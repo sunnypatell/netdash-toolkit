@@ -238,6 +238,18 @@ describe("results arrive from the query string", () => {
     expect(screen.getByText(/invalid ipv6 address/i)).toBeTruthy()
   })
 
+  it.each(["64abc", "2e1", "6 4", ""])(
+    "rejects an ipv6 calculator prefix of %j instead of reading its leading digits",
+    (prefix) => {
+      // parseInt read 64abc as /64 and 2e1 as /2, so a typo still produced a network prefix
+      mount(createElement(IPv6Calculator), `?prefix=${encodeURIComponent(prefix)}`)
+      expect(screen.getByText(/prefix length must be a whole number from 0 to 128/i)).toBeTruthy()
+      expect(screen.queryByText("2001:db8::/64")).toBeNull()
+      expect(screen.queryByText("::/2")).toBeNull()
+      expect(document.getElementById("ipv6-prefix")?.getAttribute("aria-invalid")).toBe("true")
+    }
+  )
+
   it("cidr tables print masks that match their own prefix", () => {
     mount(createElement(CommonCIDRs))
     expect(screen.getByText("255.255.255.192")).toBeTruthy()

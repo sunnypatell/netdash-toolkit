@@ -4,6 +4,8 @@ import { useMemo } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Calculator, Download, Info } from "lucide-react"
@@ -13,16 +15,61 @@ import { LoadFromProject } from "@/components/ui/load-from-project"
 import { ResultCard } from "@/components/ui/result-card"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { downloadTextFile, dateStamp } from "@/lib/download"
+import { toCsv } from "@/lib/csv"
 import {
   calculateIPv4Subnet,
   calculateIPv6Subnet,
   isValidIPv4,
   isValidIPv6,
+  netmaskToPrefix,
+  parsePrefixText,
 } from "@/lib/network-utils"
 import type { IPv4Result, IPv6Result } from "@/lib/network-utils"
 
 // which field an error names, derived from the compute's guard order rather than the message text
 type Culprit = "address" | "prefix" | "both" | null
+
+type IPVersion = "ipv4" | "ipv6"
+
+// strict digits only: parseInt read "24abc" as 24 and "2e1" as 2. ipv4 also takes a dotted mask
+function parsePrefixField(
+  text: string,
+  version: IPVersion
+): { prefix: number; error: null } | { prefix: null; error: string } {
+  const trimmed = text.trim()
+  const prefix = parsePrefixText(trimmed, version === "ipv4" ? 32 : 128)
+  if (prefix !== null) return { prefix, error: null }
+  if (version === "ipv4" && isValidIPv4(trimmed)) {
+    try {
+      return { prefix: netmaskToPrefix(trimmed), error: null }
+    } catch {
+      return {
+        prefix: null,
+        error: `Subnet mask ${trimmed} is not contiguous: every 1 bit must come before every 0 bit`,
+      }
+    }
+  }
+  return {
+    prefix: null,
+    error:
+      version === "ipv4"
+        ? "Prefix length must be a whole number from 0 to 32, or a dotted mask such as 255.255.255.0"
+        : "Prefix length must be a whole number from 0 to 128",
+  }
+}
+
+// a paste brings "/26" in one change, a typed slash comes alone; onChange because 3.3.8 bans onPaste
+function splitArrivingCidr(
+  value: string,
+  previous: string,
+  version: IPVersion
+): { address: string; prefix: string } | null {
+  const slash = value.lastIndexOf("/")
+  if (slash === -1 || slash === value.length - 1 || previous.includes("/")) return null
+  const address = value.slice(0, slash).trim()
+  const valid = version === "ipv4" ? isValidIPv4(address) : isValidIPv6(address)
+  return valid ? { address, prefix: value.slice(slash + 1).trim() } : null
+}
 
 function computeIPv4(address: string, prefixText: string) {
   if (!address.trim()) return { result: null, error: "", culprit: null as Culprit }
@@ -33,10 +80,8 @@ function computeIPv4(address: string, prefixText: string) {
       culprit: "address" as Culprit,
     }
   }
-  const prefix = Number.parseInt(prefixText, 10)
-  if (isNaN(prefix) || prefix < 0 || prefix > 32) {
-    return { result: null, error: "Invalid prefix length", culprit: "prefix" as Culprit }
-  }
+  const { prefix, error } = parsePrefixField(prefixText, "ipv4")
+  if (prefix === null) return { result: null, error, culprit: "prefix" as Culprit }
   try {
     return { result: calculateIPv4Subnet(address, prefix), error: "", culprit: null as Culprit }
   } catch (err) {
@@ -57,10 +102,8 @@ function computeIPv6(address: string, prefixText: string) {
       culprit: "address" as Culprit,
     }
   }
-  const prefix = Number.parseInt(prefixText, 10)
-  if (isNaN(prefix) || prefix < 0 || prefix > 128) {
-    return { result: null, error: "Invalid prefix length", culprit: "prefix" as Culprit }
-  }
+  const { prefix, error } = parsePrefixField(prefixText, "ipv6")
+  if (prefix === null) return { result: null, error, culprit: "prefix" as Culprit }
   try {
     return { result: calculateIPv6Subnet(address, prefix), error: "", culprit: null as Culprit }
   } catch (err) {
@@ -87,9 +130,15 @@ export function SubnetCalculator() {
 
   const { tab, ip: ipv4Address, prefix: ipv4Prefix, ip6: ipv6Address, prefix6: ipv6Prefix } = query
 
-  const setIpv4Address = (value: string) => void setQuery({ ip: value })
+  const setIpv4Address = (value: string) => {
+    const cidr = splitArrivingCidr(value, ipv4Address, "ipv4")
+    void setQuery(cidr ? { ip: cidr.address, prefix: cidr.prefix } : { ip: value })
+  }
   const setIpv4Prefix = (value: string) => void setQuery({ prefix: value })
-  const setIpv6Address = (value: string) => void setQuery({ ip6: value })
+  const setIpv6Address = (value: string) => {
+    const cidr = splitArrivingCidr(value, ipv6Address, "ipv6")
+    void setQuery(cidr ? { ip6: cidr.address, prefix6: cidr.prefix } : { ip6: value })
+  }
   const setIpv6Prefix = (value: string) => void setQuery({ prefix6: value })
 
   const ipv4 = useMemo(() => computeIPv4(ipv4Address, ipv4Prefix), [ipv4Address, ipv4Prefix])
@@ -114,17 +163,21 @@ export function SubnetCalculator() {
       return
     }
 
-    const entries = Object.entries(results)
-    const csv = "Property,Value\n" + entries.map(([key, value]) => `${key},${value}`).join("\n")
-    downloadTextFile(csv, filename, "text/csv")
+    downloadTextFile(toCsv(["Property", "Value"], Object.entries(results)), filename, "text/csv")
   }
 
   const getIPv4Badges = (result: IPv4Result) => {
     const badges = []
     if (result.isPrivate) badges.push({ label: "Private", variant: "secondary" as const })
+    if (result.isSharedAddressSpace) {
+      badges.push({ label: "Shared (CGNAT)", variant: "secondary" as const })
+    }
     if (result.isLoopback) badges.push({ label: "Loopback", variant: "outline" as const })
     if (result.isLinkLocal) badges.push({ label: "Link-Local", variant: "outline" as const })
+    if (result.isDocumentation) badges.push({ label: "Documentation", variant: "outline" as const })
+    if (result.isBenchmarking) badges.push({ label: "Benchmarking", variant: "outline" as const })
     if (result.isMulticast) badges.push({ label: "Multicast", variant: "destructive" as const })
+    if (result.isReserved) badges.push({ label: "Reserved", variant: "outline" as const })
     return badges
   }
 
@@ -240,15 +293,20 @@ export function SubnetCalculator() {
                   invalid={addressAtFault}
                   describedBy={addressAtFault ? ERROR_ID : undefined}
                 />
-                <IPInput
-                  label="Prefix Length"
-                  placeholder="24"
-                  value={ipv4Prefix}
-                  onChange={setIpv4Prefix}
-                  ipVersion="ipv4"
-                  invalid={prefixAtFault}
-                  describedBy={prefixAtFault ? ERROR_ID : undefined}
-                />
+                {/* text, not IPInput's number field: a number input cannot hold a dotted mask */}
+                <div className="space-y-2">
+                  <Label htmlFor="subnet-ipv4-prefix">Prefix Length</Label>
+                  <Input
+                    id="subnet-ipv4-prefix"
+                    placeholder="24 or 255.255.255.0"
+                    value={ipv4Prefix}
+                    onChange={(event) => setIpv4Prefix(event.target.value)}
+                    inputMode="decimal"
+                    className="font-mono"
+                    aria-invalid={prefixAtFault}
+                    aria-describedby={prefixAtFault ? ERROR_ID : undefined}
+                  />
+                </div>
               </div>
 
               <Alert>
@@ -287,7 +345,8 @@ export function SubnetCalculator() {
                 results={{
                   firstHost: ipv4Results.firstHost,
                   lastHost: ipv4Results.lastHost,
-                  hostCount: ipv4Results.hostCount,
+                  totalAddresses: 2 ** (32 - Number(ipv4Results.cidr.split("/")[1])),
+                  // hostCount already applies rfc 3021: 2 for a /31, 1 for a /32
                   usableHosts: ipv4Results.hostCount,
                 }}
               />
@@ -311,9 +370,13 @@ export function SubnetCalculator() {
                 <div>
                   <h4 className="mb-2 text-sm font-semibold">Special Addresses</h4>
                   <div className="space-y-1 font-mono text-xs sm:text-sm">
+                    <div>100.64.0.0/10 (Shared, CGNAT)</div>
                     <div>127.0.0.0/8 (Loopback)</div>
                     <div>169.254.0.0/16 (Link-Local)</div>
+                    <div>192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 (Documentation)</div>
+                    <div>198.18.0.0/15 (Benchmarking)</div>
                     <div>224.0.0.0/4 (Multicast)</div>
+                    <div>240.0.0.0/4 (Reserved)</div>
                   </div>
                 </div>
               </div>
@@ -341,15 +404,19 @@ export function SubnetCalculator() {
                   invalid={addressAtFault}
                   describedBy={addressAtFault ? ERROR_ID : undefined}
                 />
-                <IPInput
-                  label="Prefix Length"
-                  placeholder="64"
-                  value={ipv6Prefix}
-                  onChange={setIpv6Prefix}
-                  ipVersion="ipv6"
-                  invalid={prefixAtFault}
-                  describedBy={prefixAtFault ? ERROR_ID : undefined}
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="subnet-ipv6-prefix">Prefix Length</Label>
+                  <Input
+                    id="subnet-ipv6-prefix"
+                    placeholder="64"
+                    value={ipv6Prefix}
+                    onChange={(event) => setIpv6Prefix(event.target.value)}
+                    inputMode="numeric"
+                    className="font-mono"
+                    aria-invalid={prefixAtFault}
+                    aria-describedby={prefixAtFault ? ERROR_ID : undefined}
+                  />
+                </div>
               </div>
 
               <Alert>
