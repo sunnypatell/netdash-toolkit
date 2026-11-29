@@ -52,7 +52,7 @@ const rowClass = (active: boolean) =>
     "group relative flex h-9 w-full items-center gap-2 rounded-md pr-2 text-sm transition-colors",
     "focus-visible:ring-ring focus-visible:ring-offset-sidebar focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none",
     active
-      ? "bg-primary/15 text-sidebar-foreground font-medium"
+      ? "bg-sidebar-foreground/8 text-sidebar-foreground font-medium"
       : "text-sidebar-foreground hover:bg-sidebar-foreground/8"
   )
 

@@ -9,6 +9,7 @@ import {
   type ComponentType,
   type LazyExoticComponent,
 } from "react"
+import type React from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { toast } from "sonner"
@@ -19,6 +20,7 @@ import { copyText } from "@/lib/clipboard"
 import { canonical } from "@/lib/site"
 import { togglePin } from "@/lib/tool-memory"
 import { RuntimeDisclosure } from "@/components/ui/runtime-badge"
+import { ToolHeaderNote } from "@/components/ui/tool-header"
 import {
   categories,
   getToolBySlug,
@@ -103,15 +105,18 @@ function RelatedTools({ tool }: { tool: ToolDefinition }) {
 }
 
 // the placeholder repeats ToolHeader's title and geometry so the swap does not jump
-function ToolSkeleton({ tool }: { tool: ToolDefinition }) {
+function ToolSkeleton({ tool, note }: { tool: ToolDefinition; note: React.ReactNode }) {
   const Icon = tool.icon
   return (
     <div className="space-y-6" role="status" aria-live="polite">
-      <div className="flex items-start space-x-3">
-        <Icon className="text-primary mt-0.5 size-6 shrink-0" aria-hidden="true" />
+      <div className="flex min-w-0 items-start gap-3">
+        <Icon className="text-muted-foreground mt-1 size-6 shrink-0" aria-hidden="true" />
         <div className="min-w-0">
-          <h1 className="text-xl font-bold sm:text-2xl">{tool.title}</h1>
-          <p className="text-muted-foreground text-sm sm:text-base">{tool.description}</p>
+          <h1 className="text-2xl font-semibold text-balance">{tool.title}</h1>
+          <p className="text-muted-foreground mt-1 max-w-3xl text-sm text-pretty">
+            {tool.description}
+          </p>
+          {note && <div className="mt-2">{note}</div>}
         </div>
       </div>
 
@@ -191,6 +196,14 @@ export function ToolShell({ slug }: { slug: string }) {
   // unreachable: dynamicParams=false 404s unknown slugs before this renders
   if (!tool || !Tool) return null
 
+  // one slot, every tool, under the title: offline-only tools need no note at all
+  const note =
+    tool.runtime && !(tool.runtime.offline && !tool.runtime.desktopOnly?.length) ? (
+      <div className="border-warning/60 border-l-2 pl-3">
+        <RuntimeDisclosure tool={tool} />
+      </div>
+    ) : null
+
   return (
     <div className="space-y-4">
       <Suspense fallback={null}>
@@ -209,18 +222,13 @@ export function ToolShell({ slug }: { slug: string }) {
         />
       </div>
 
-      {/* one slot, every tool: the badge lived only in the loading skeleton, so it vanished the moment the tool arrived */}
-      {tool.runtime && !(tool.runtime.offline && !tool.runtime.desktopOnly?.length) && (
-        <div className="border-warning/60 border-l-2 pl-3">
-          <RuntimeDisclosure tool={tool} />
-        </div>
-      )}
-
-      <Suspense fallback={<ToolSkeleton tool={tool} />}>
-        {/* the rule cannot see through the module-scope table; the identity per slug is stable */}
-        {/* eslint-disable-next-line react-hooks/static-components */}
-        <Tool key={resetKey} />
-      </Suspense>
+      <ToolHeaderNote.Provider value={note}>
+        <Suspense fallback={<ToolSkeleton tool={tool} note={note} />}>
+          {/* the rule cannot see through the module-scope table; the identity per slug is stable */}
+          {/* eslint-disable-next-line react-hooks/static-components */}
+          <Tool key={resetKey} />
+        </Suspense>
+      </ToolHeaderNote.Provider>
 
       <div className="pt-2">
         <RelatedTools tool={tool} />

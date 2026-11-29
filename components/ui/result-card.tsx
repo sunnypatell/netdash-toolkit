@@ -92,81 +92,106 @@ export function ResultCard({
   )
   const announcement = useSettledText(summary)
 
+  // one line per field, label first, the way an engineer pastes results into a ticket
+  const copyable = displayData.filter((item) => item.copyable !== false)
+  const allText = copyable.map((item) => `${item.label}: ${formatValue(item.value)}`).join("\n")
+
   return (
     <Card className={cn("", className)} role="region" aria-label={title}>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <CardTitle className="text-lg">{title}</CardTitle>
+            <CardTitle>{title}</CardTitle>
             {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
           </div>
-          {badges && (
-            // a roleless div cannot carry a name; group can
-            <div
-              role="group"
-              aria-label="Result tags"
-              className="flex shrink-0 flex-wrap justify-end gap-1"
-            >
-              {badges.map((badge, index) => (
-                <Badge key={index} variant={badge.variant || "secondary"}>
-                  {badge.label}
-                </Badge>
-              ))}
-            </div>
-          )}
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+            {badges && (
+              // a roleless div cannot carry a name; group can
+              <div role="group" aria-label="Result tags" className="flex flex-wrap gap-1">
+                {badges.map((badge, index) => (
+                  <Badge key={index} variant={badge.variant || "secondary"}>
+                    {badge.label}
+                  </Badge>
+                ))}
+              </div>
+            )}
+            {copyable.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => copyToClipboard(allText, "__all")}
+                aria-label={copiedField === "__all" ? `${title} copied` : `Copy all of ${title}`}
+              >
+                {copiedField === "__all" ? (
+                  <Check className="text-success" aria-hidden="true" />
+                ) : (
+                  <Copy aria-hidden="true" />
+                )}
+                Copy all
+              </Button>
+            )}
+          </div>
         </div>
       </CardHeader>
       {/* the visible table is not live: it would re-read on every keystroke */}
       <span role="status" className="sr-only">
         {announcement}
       </span>
-      <CardContent className="space-y-3">
+      <CardContent>
         {displayData.length > 0 ? (
-          displayData.map((item, index) => (
-            <div
-              key={index}
-              className={cn(
-                "flex items-center justify-between rounded-lg p-3 transition-colors",
-                // a 10% primary wash put primary text at 4.38:1; a rule marks the row without tinting what is on it
-                item.highlight ? "bg-muted/50 border-primary border-l-2" : "bg-muted/50"
-              )}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="text-muted-foreground text-sm font-medium">{item.label}</div>
-                <div
-                  className={cn(
-                    "mt-1 font-mono text-sm break-all",
-                    item.highlight && "text-foreground font-semibold"
-                  )}
-                >
-                  {formatValue(item.value)}
-                </div>
-                {item.description && (
-                  <div className="text-muted-foreground mt-1 text-xs">{item.description}</div>
+          // a spec sheet, not a stack of boxes: label, value and copy on one row, about twice as dense
+          <dl className="divide-border -my-1 divide-y">
+            {displayData.map((item, index) => (
+              // a dl group may hold only dt and dd, so the copy button lives inside the dd
+              <div
+                key={index}
+                className={cn(
+                  "grid grid-cols-1 gap-x-3 py-2 sm:grid-cols-[minmax(8rem,14rem)_1fr] sm:items-center",
+                  // a 10% primary wash put primary text at 4.38:1; a rule marks the row without tinting what is on it
+                  item.highlight && "border-l-primary -ml-3 border-l-2 pl-2.5"
                 )}
-              </div>
-              {item.copyable !== false && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => copyToClipboard(formatValue(item.value), item.label)}
-                  className="ml-2 shrink-0"
-                  aria-label={
-                    copiedField === item.label
-                      ? `${item.label} copied to clipboard`
-                      : `Copy ${item.label} to clipboard`
-                  }
-                >
-                  {copiedField === item.label ? (
-                    <Check className="text-success h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-4 w-4" aria-hidden="true" />
+              >
+                <dt className="text-muted-foreground text-xs sm:text-sm">{item.label}</dt>
+                <dd className="flex min-w-0 items-center justify-between gap-3">
+                  <span
+                    className={cn(
+                      "min-w-0 font-mono text-[0.8125rem] leading-5 break-all",
+                      item.highlight && "font-semibold"
+                    )}
+                  >
+                    {formatValue(item.value)}
+                    {item.description && (
+                      <span className="text-muted-foreground mt-0.5 block font-sans text-xs">
+                        {item.description}
+                      </span>
+                    )}
+                  </span>
+                  {item.copyable !== false && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(formatValue(item.value), item.label)}
+                      className="shrink-0"
+                      aria-label={
+                        copiedField === item.label
+                          ? `${item.label} copied to clipboard`
+                          : `Copy ${item.label} to clipboard`
+                      }
+                    >
+                      {copiedField === item.label ? (
+                        <Check className="text-success h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      <span className="sr-only">
+                        {copiedField === item.label ? "Copied" : "Copy"}
+                      </span>
+                    </Button>
                   )}
-                  <span className="sr-only">{copiedField === item.label ? "Copied" : "Copy"}</span>
-                </Button>
-              )}
-            </div>
-          ))
+                </dd>
+              </div>
+            ))}
+          </dl>
         ) : (
           <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
             {emptyHint}

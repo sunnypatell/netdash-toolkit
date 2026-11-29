@@ -1,7 +1,11 @@
 "use client"
 
+import { createContext, useContext } from "react"
 import type { LucideIcon } from "lucide-react"
 import type React from "react"
+
+// the shell fills this with the tool's privacy note, so it reads under the title instead of above it
+export const ToolHeaderNote = createContext<React.ReactNode>(null)
 
 interface ToolHeaderProps {
   icon: LucideIcon
@@ -11,13 +15,15 @@ interface ToolHeaderProps {
 }
 
 export function ToolHeader({ icon: Icon, title, description, actions }: ToolHeaderProps) {
+  const note = useContext(ToolHeaderNote)
   return (
-    <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-      <div className="flex items-start space-x-3">
-        <Icon className="text-primary mt-0.5 h-6 w-6 flex-shrink-0" aria-hidden="true" />
-        <div>
-          <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
-          <p className="text-muted-foreground text-sm sm:text-base">{description}</p>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex min-w-0 items-start gap-3">
+        <Icon className="text-muted-foreground mt-1 size-6 shrink-0" aria-hidden="true" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-balance">{title}</h1>
+          <p className="text-muted-foreground mt-1 max-w-3xl text-sm text-pretty">{description}</p>
+          {note && <div className="mt-2">{note}</div>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

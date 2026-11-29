@@ -1,113 +1,65 @@
 "use client"
 
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { BookOpen, ExternalLink, Globe, Heart, Monitor } from "lucide-react"
-import { Github, Linkedin } from "@/components/icons/brand-icons"
+import { useIsElectron } from "@/components/use-is-electron"
 import { REPO_URL, SITE_NAME } from "@/lib/site"
 
 // the docs are an astro build copied into public/, so a Link would soft-navigate a page the router has never heard of
 const DOCS_URL = "/docs/"
 const RELEASES_URL = `${REPO_URL}/releases/latest`
 
-export function Footer() {
+const linkClass =
+  "hover:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background inline-flex min-h-6 items-center rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+
+function External({ href, children, label }: { href: string; children: string; label: string }) {
   return (
-    <footer className="border-border bg-background/95 supports-[backdrop-filter]:bg-background/60 border-t backdrop-blur">
-      <div className="container mx-auto px-6 py-8">
-        <div className="flex flex-col items-center justify-between space-y-4 md:flex-row md:space-y-0">
-          <div className="text-center md:text-left">
-            <div className="flex items-center justify-center space-x-2 md:justify-start">
-              <span className="text-foreground font-semibold">{SITE_NAME}</span>
-              <span className="text-muted-foreground">&bull;</span>
-              <span className="text-muted-foreground text-sm">Network engineering tools</span>
-            </div>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Built with <Heart className="text-destructive inline h-3 w-3" aria-hidden="true" />{" "}
-              <span className="sr-only">love</span> by Sunny Patel
-            </p>
-          </div>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={linkClass}
+      aria-label={label}
+    >
+      {children}
+    </a>
+  )
+}
 
-          {/* the docs site and the desktop build were both shipped and then never linked from the app */}
-          <nav aria-label="Site links" className="flex flex-wrap items-center justify-center gap-1">
-            <Button variant="ghost" size="sm" asChild>
-              <a href={DOCS_URL} className="flex items-center space-x-1">
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-                <span>Docs</span>
-              </a>
-            </Button>
-
-            <Button variant="ghost" size="sm" asChild>
-              <a
-                href={RELEASES_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-1"
-                aria-label="Desktop app downloads on GitHub (opens in new tab)"
-              >
-                <Monitor className="h-4 w-4" aria-hidden="true" />
-                <span>Desktop app</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </Button>
-
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/about" className="flex items-center space-x-1">
-                <span>About</span>
-              </Link>
-            </Button>
-
-            <Button variant="ghost" size="sm" asChild>
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-1"
-                aria-label={`${SITE_NAME} on GitHub (opens in new tab)`}
-              >
-                <Github className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">GitHub</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </Button>
-
-            <Button variant="ghost" size="sm" asChild>
-              <a
-                href="https://www.sunnypatel.net/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-1"
-                aria-label="Sunny Patel's portfolio (opens in new tab)"
-              >
-                <Globe className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Portfolio</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </Button>
-
-            <Button variant="ghost" size="sm" asChild>
-              <a
-                href="https://www.linkedin.com/in/sunny-patel-30b460204/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-1"
-                aria-label="Sunny Patel on LinkedIn (opens in new tab)"
-              >
-                <Linkedin className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">LinkedIn</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </Button>
-          </nav>
-        </div>
-
-        <div className="border-border mt-6 border-t pt-6 text-center">
-          {/* one sentence, the same two terms the rest of the app uses */}
-          <p className="text-muted-foreground text-xs">
-            &copy; {new Date().getFullYear()} Sunny Patel. Free to use, MIT licensed. Most tools run
-            offline and never leave your browser; the ones that send data name the host first, and
-            cloud sync is opt-in.
-          </p>
-        </div>
+// one line under every page: a tool's answer should not be followed by a portfolio block
+export function Footer() {
+  const desktop = useIsElectron()
+  return (
+    <footer className="border-border border-t">
+      <div className="text-muted-foreground mx-auto flex w-full max-w-350 flex-col gap-2 px-3 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <p>
+          {SITE_NAME} is free and MIT licensed. Tools that send data name the host first, and cloud
+          sync is opt-in.
+        </p>
+        <nav aria-label="Site links" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a href={DOCS_URL} className={linkClass}>
+            Docs
+          </a>
+          <Link href="/about" className={linkClass}>
+            About
+          </Link>
+          {!desktop && (
+            <External
+              href={RELEASES_URL}
+              label="Desktop app downloads on GitHub (opens in new tab)"
+            >
+              Desktop app
+            </External>
+          )}
+          <External href={REPO_URL} label={`${SITE_NAME} on GitHub (opens in new tab)`}>
+            GitHub
+          </External>
+          <External
+            href="https://www.sunnypatel.net/"
+            label="Sunny Patel's portfolio (opens in new tab)"
+          >
+            Made by Sunny Patel
+          </External>
+        </nav>
       </div>
     </footer>
   )

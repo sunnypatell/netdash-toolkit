@@ -18,6 +18,7 @@ import type { LucideIcon } from "lucide-react"
 import {
   categories,
   categoryLabelOf,
+  getToolBySlug,
   isOffline,
   searchTools,
   tools,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/tool-registry"
 import { resumeHref } from "@/lib/tool-memory"
 import { useToolMemory } from "@/components/use-tool-memory"
+import { useQuickAnswer } from "@/components/use-quick-answer"
 
 const OPEN_EVENT = "netdash:open-command-palette"
 
@@ -69,7 +71,7 @@ const pages: Array<{ href: string; label: string; icon: LucideIcon; external?: b
 ]
 
 const groupClass =
-  "text-muted-foreground [&_[cmdk-group-heading]]:bg-popover [&_[cmdk-group-heading]]:sticky [&_[cmdk-group-heading]]:top-0 [&_[cmdk-group-heading]]:z-10 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[0.6875rem] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:uppercase"
+  "text-muted-foreground [&_[cmdk-group-heading]]:bg-popover [&_[cmdk-group-heading]]:sticky [&_[cmdk-group-heading]]:top-0 [&_[cmdk-group-heading]]:z-10 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium"
 
 // 48 tools reachable only by scrolling a category tree, and search existed on exactly one route
 export function CommandPalette() {
@@ -100,6 +102,7 @@ export function CommandPalette() {
   }, [open])
 
   const results = useMemo(() => (query.trim() ? searchTools(query) : []), [query])
+  const answer = useQuickAnswer(query)
 
   const go = useCallback(
     (tool: ToolDefinition, href = `/tools/${tool.slug}/`) => {
@@ -157,6 +160,28 @@ export function CommandPalette() {
               each resolve.
             </p>
           </Command.Empty>
+
+          {/* a pasted address opens its tool with the input filled in, ahead of any name match */}
+          {answer && (
+            <Command.Group heading={answer.title} className={groupClass}>
+              {answer.actions.map((action) => {
+                const tool = getToolBySlug(action.slug)
+                if (!tool) return null
+                const Icon = tool.icon
+                return (
+                  <Command.Item
+                    key={action.slug}
+                    value={`answer:${action.slug}`}
+                    onSelect={() => go(tool, action.href)}
+                    className="data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm"
+                  >
+                    <Icon className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{action.label}</span>
+                  </Command.Item>
+                )
+              })}
+            </Command.Group>
+          )}
 
           {!query.trim() && pins.length > 0 && (
             <Command.Group heading="Pinned" className={groupClass}>

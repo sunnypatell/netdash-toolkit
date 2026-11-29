@@ -6,20 +6,12 @@ import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  ArrowRight,
-  Clock,
-  Cloud,
-  CornerDownLeft,
-  Pin,
-  Search,
-  Star,
-  WifiOff,
-  X,
-} from "lucide-react"
+import { Clock, Cloud, CornerDownLeft, Pin, Search, Star, WifiOff, X } from "lucide-react"
 import { ShortcutHint } from "@/components/command-palette"
 import { useToolMemory } from "@/components/use-tool-memory"
 import { resumeHref } from "@/lib/tool-memory"
+import type { QuickAnswer } from "@/lib/quick-answer"
+import { useQuickAnswer } from "@/components/use-quick-answer"
 import {
   categories,
   categoryLabelOf,
@@ -71,7 +63,7 @@ function ToolTile({
       )}
     >
       <span
-        className="bg-primary/10 text-primary group-hover:bg-primary/20 mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
+        className="bg-muted text-foreground group-hover:text-primary mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
         aria-hidden="true"
       >
         <Icon className="size-4" />
@@ -81,12 +73,6 @@ function ToolTile({
           <span className="text-foreground min-w-0 flex-1 text-sm leading-snug font-medium">
             {tool.title}
           </span>
-          {tool.popular && (
-            <Star
-              className="text-primary mt-0.5 size-3.5 shrink-0 fill-current"
-              aria-label="Commonly used"
-            />
-          )}
         </span>
         <span className="text-muted-foreground mt-1 block text-xs leading-relaxed">
           {tool.description}
@@ -119,7 +105,7 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+        "inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors",
         "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         active
           ? "border-primary bg-primary/10 text-primary"
@@ -157,6 +143,44 @@ function SectionHeading({
   )
 }
 
+function QuickAnswerCard({ answer }: { answer: QuickAnswer }) {
+  const [primary, ...rest] = answer.actions
+  return (
+    <section
+      aria-label={answer.title}
+      className="bg-background border-primary/40 border-l-primary max-w-3xl rounded-lg border border-l-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-3">
+        <h2 className="text-sm font-semibold">{answer.title}</h2>
+        <Button size="sm" asChild>
+          <Link href={primary.href}>{primary.label}</Link>
+        </Button>
+      </div>
+      {answer.facts.length > 0 && (
+        <dl className="grid grid-cols-1 gap-x-6 px-4 pt-2 sm:grid-cols-[auto_1fr]">
+          {answer.facts.map((f) => (
+            <div key={f.label} className="contents">
+              <dt className="text-muted-foreground pt-1.5 text-xs">{f.label}</dt>
+              <dd className="font-mono text-[0.8125rem] leading-5 break-all sm:pt-1">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-2 pb-3">
+        {rest.map((a) => (
+          <Link
+            key={a.slug}
+            href={a.href}
+            className="text-primary focus-visible:ring-ring rounded-sm text-xs font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+          >
+            {a.label}
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function Dashboard() {
   const router = useRouter()
   const [query, setQuery] = useState("")
@@ -166,6 +190,7 @@ export function Dashboard() {
   const { recents, pins } = useToolMemory()
 
   const searching = query.trim().length > 0
+  const answer = useQuickAnswer(query)
 
   const byRuntime = useCallback(
     (tool: ToolDefinition) =>
@@ -207,6 +232,11 @@ export function Dashboard() {
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault()
+    // a recognised address outranks a name match: pasting 10.0.0.0/22 and pressing enter should open it
+    if (answer) {
+      router.push(answer.actions[0].href)
+      return
+    }
     const first = results[0]
     if (first) router.push(`/tools/${first.slug}`)
   }
@@ -220,35 +250,35 @@ export function Dashboard() {
     if (input instanceof HTMLInputElement) input.focus()
   }
 
-  const leadTool = popularTools[0] ?? tools[0]
-
   return (
     <div className="space-y-8 sm:space-y-10">
       <section className="border-border bg-card relative overflow-hidden rounded-xl border">
         <div className="grid-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative space-y-5 p-4 sm:p-6 lg:p-8">
-          <div className="space-y-3">
-            <p className="eyebrow">Network engineering toolkit</p>
-            <h1 className="text-2xl font-semibold text-balance sm:text-3xl lg:text-4xl">
-              <span className="text-primary tabular">{tools.length}</span> tools for subnetting,
-              addressing, config and diagnostics
+          <div className="space-y-2">
+            <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
+              Paste an address, get the answer
             </h1>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed text-pretty sm:text-base">
-              <span className="text-foreground font-medium">
-                {offlineCount} of the {tools.length} run offline
-              </span>{" "}
-              and never leave your browser. The other {networkCount} query DNS, TLS, WHOIS or vendor
-              lookups, and each one names the host it contacts before it sends.
+              {tools.length} tools for subnetting, addressing, config and diagnostics.{" "}
+              {offlineCount} run offline and never leave your browser; the other {networkCount} name
+              the host they contact before they send anything.{" "}
+              <Link
+                href="/about"
+                className="text-foreground focus-visible:ring-ring rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+              >
+                How it works
+              </Link>
             </p>
           </div>
 
-          <form onSubmit={onSubmit} role="search" className="max-w-2xl">
+          <form onSubmit={onSubmit} role="search" className="max-w-3xl">
             <label htmlFor={SEARCH_ID} className="sr-only">
-              Search {tools.length} tools by name or keyword
+              Search {tools.length} tools, or paste an address, MAC, port, timestamp or cron line
             </label>
             <div className="relative">
               <Search
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
                 aria-hidden="true"
               />
               <Input
@@ -256,14 +286,16 @@ export function Dashboard() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name or keyword"
-                className="h-11 pr-3 pl-9 text-sm sm:pr-44"
+                placeholder="Search tools, or paste 10.0.0.0/22, a MAC or a port"
+                autoComplete="off"
+                spellCheck={false}
+                className="bg-background h-12 pr-3 pl-10 font-mono text-sm sm:pr-44"
               />
               <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 items-center gap-1.5 text-xs sm:flex">
                 {searching ? (
                   <>
                     <CornerDownLeft className="size-3" aria-hidden="true" />
-                    opens the top match
+                    {answer ? "opens the answer" : "opens the top match"}
                   </>
                 ) : (
                   <ShortcutHint />
@@ -272,18 +304,7 @@ export function Dashboard() {
             </div>
           </form>
 
-          {/* a second search button under a search box is the same route twice; "start using it" and "tell me what it is" are not */}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" asChild>
-              <Link href={`/tools/${leadTool.slug}`}>
-                Open {leadTool.title}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button size="sm" variant="outline" asChild>
-              <Link href="/about">How it works</Link>
-            </Button>
-          </div>
+          {answer && <QuickAnswerCard answer={answer} />}
         </div>
       </section>
 
