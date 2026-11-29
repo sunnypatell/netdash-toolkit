@@ -28,8 +28,9 @@ function offenders(path: string): string[] {
   return [...readFileSync(path, "utf8").matchAll(PALETTE())].map((m) => m[0])
 }
 
-// files not yet moved onto the status tokens; delete an entry when its file is migrated
-const PENDING = new Set<string>(["components/tools/acl-generator/rule-list.tsx"])
+// files not yet moved onto the status tokens; empty since the migration finished, kept so a
+// deliberate exception has somewhere to live instead of loosening the scan
+const PENDING = new Set<string>([])
 
 const files = ["components", "app", "lib"].flatMap(sources)
 
