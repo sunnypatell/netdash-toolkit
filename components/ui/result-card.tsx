@@ -127,7 +127,8 @@ export function ResultCard({
               key={index}
               className={cn(
                 "flex items-center justify-between rounded-lg p-3 transition-colors",
-                item.highlight ? "bg-primary/10 border-primary/20 border" : "bg-muted/50"
+                // a 10% primary wash put primary text at 4.38:1; a rule marks the row without tinting what is on it
+                item.highlight ? "bg-muted/50 border-primary border-l-2" : "bg-muted/50"
               )}
             >
               <div className="min-w-0 flex-1">
@@ -135,7 +136,7 @@ export function ResultCard({
                 <div
                   className={cn(
                     "mt-1 font-mono text-sm break-all",
-                    item.highlight && "text-primary font-semibold"
+                    item.highlight && "text-foreground font-semibold"
                   )}
                 >
                   {formatValue(item.value)}

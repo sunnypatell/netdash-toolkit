@@ -546,7 +546,7 @@ export function UserMenu() {
           Account Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={signOut} className="text-red-600 focus:text-red-600">
+        <DropdownMenuItem onClick={signOut} variant="destructive">
           <LogOut className="mr-2 h-4 w-4" />
           Sign Out
         </DropdownMenuItem>

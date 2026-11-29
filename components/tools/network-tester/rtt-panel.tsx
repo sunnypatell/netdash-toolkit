@@ -323,7 +323,7 @@ export function RTTPanel({ isNative }: { isNative: boolean }) {
 
                   {!result.success && (
                     <div className="space-y-2">
-                      <div className="text-sm text-red-600">{result.error}</div>
+                      <div className="text-destructive text-sm">{result.error}</div>
                       {result.errorDetails && result.errorDetails.length > 0 && (
                         <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-xs">
                           {result.errorDetails.map((detail, detailIndex) => (

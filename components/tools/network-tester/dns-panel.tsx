@@ -229,7 +229,7 @@ export function DNSPanel() {
                       <div className="text-muted-foreground text-sm">No records found</div>
                     )
                   ) : (
-                    <div className="text-sm text-red-600">{result.error}</div>
+                    <div className="text-destructive text-sm">{result.error}</div>
                   )}
                 </Card>
               ))}
