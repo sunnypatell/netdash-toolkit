@@ -353,8 +353,9 @@ export function WifiQRGenerator() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">WIFI: URI</CardTitle>
                 <CardDescription className="text-xs">
-                  Reserved characters are backslash-escaped, and an all-hex value is quoted so it is
-                  not read as hex bytes. This string contains the passphrase.
+                  Reserved characters are backslash-escaped. A raw hex key (64 digits for WPA, 10 or
+                  26 for WEP) is left bare so it is read as key bytes; any other all-hex value is
+                  quoted so it is read as a passphrase. This string contains the passphrase.
                 </CardDescription>
               </CardHeader>
               <CardContent>
