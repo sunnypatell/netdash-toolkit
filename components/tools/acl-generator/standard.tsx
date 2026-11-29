@@ -17,6 +17,7 @@ import { ACLOutputCard } from "./output-card"
 import { RuleShell, RulesCard } from "./rule-list"
 import {
   SAMPLE_STANDARD_RULES,
+  aclErrors,
   validateStandardRule,
   type ACLPlatform,
   type StandardACLRule,
@@ -48,6 +49,13 @@ export function StandardACLPanel({
   saveAction,
 }: StandardACLPanelProps) {
   const [validationResults, setValidationResults] = useState<ValidationResult[]>([])
+  const errorCount = aclErrors({
+    aclType: "standard",
+    aclName,
+    platform,
+    standardRules: rules,
+    extendedRules: [],
+  }).length
 
   const updateRule = (id: string, field: keyof StandardACLRule, value: string) => {
     onRulesChange(rules.map((rule) => (rule.id === id ? { ...rule, [field]: value } : rule)))
@@ -67,7 +75,9 @@ export function StandardACLPanel({
             onRulesChange(SAMPLE_STANDARD_RULES)
             setValidationResults([])
           }}
-          onValidate={() => setValidationResults(rules.map(validateStandardRule))}
+          onValidate={() =>
+            setValidationResults(rules.map((rule) => validateStandardRule(rule, platform)))
+          }
         />
 
         <RulesCard
@@ -141,6 +151,7 @@ export function StandardACLPanel({
           aclType="standard"
           platform={platform}
           config={config}
+          errorCount={errorCount}
           onExport={onExport}
           saveAction={saveAction}
         />

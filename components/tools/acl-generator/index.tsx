@@ -8,6 +8,7 @@ import { LoadFromProject } from "@/components/ui/load-from-project"
 import { SaveToProject } from "@/components/ui/save-to-project"
 import { dateStamp, downloadTextFile } from "@/lib/download"
 import {
+  aclErrors,
   generateACL,
   SAMPLE_EXTENDED_RULES,
   SAMPLE_STANDARD_RULES,
@@ -65,6 +66,8 @@ export function ACLGenerator() {
   }
 
   const exportConfig = () => {
+    // the button is disabled too; this holds even if a caller wires export elsewhere
+    if (aclErrors({ aclType, aclName, platform, standardRules, extendedRules }).length > 0) return
     downloadTextFile(config, `acl-${aclName}-${aclType}-${platform}-${dateStamp()}.txt`)
   }
 

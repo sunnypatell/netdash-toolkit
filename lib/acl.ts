@@ -19,6 +19,9 @@ export const MIN_PORT = 1
 export const MAX_PORT = 65535
 export const PORT_RANGE_LABEL = `${MIN_PORT}-${MAX_PORT}`
 
+// ios gt/lt/neq compare the whole 16-bit port field, so port 0 is inside their ranges
+const PORT_FLOOR = 0
+
 // cisco ios numbered acl ranges, per the "ip access-list" command reference
 export const STANDARD_ACL_RANGES: readonly [number, number][] = [
   [1, 99],
@@ -95,24 +98,63 @@ export type ParsedACLNetwork = {
   network: string
   wildcard: string
   host?: string
+  // undefined for a non-contiguous wildcard, which no prefix length can express
   prefix?: number
   warnings: string[]
 }
 
-export function parseACLNetwork(input: string): ParsedACLNetwork {
+function fromWildcard(address: string, wildcard: string): ParsedACLNetwork {
+  if (!isValidIPv4(wildcard)) {
+    throw new Error("Invalid wildcard mask")
+  }
+  const mask = ipv4ToInt(wildcard)
+  // ios ignores the address bits the wildcard marks as don't-care, so normalize them away
+  const network = intToIpv4((ipv4ToInt(address) & ~mask) >>> 0)
+  const warnings = network === address ? [] : [`Normalized network to ${network} ${wildcard}`]
+
+  if (mask === 0) {
+    return { kind: "host", network, wildcard, host: network, prefix: 32, warnings }
+  }
+
+  // a contiguous wildcard is a run of trailing 1 bits, so adding 1 clears every one of them
+  const contiguous = (mask & (mask + 1)) === 0
+  return {
+    kind: "network",
+    network,
+    wildcard,
+    prefix: contiguous ? wildcardToPrefix(wildcard) : undefined,
+    warnings,
+  }
+}
+
+export function parseACLNetwork(input: string, wildcardField?: string): ParsedACLNetwork {
   const trimmed = input.trim()
+  const separateWildcard = wildcardField?.trim()
 
   if (!trimmed) {
     throw new Error("Network value is required")
   }
 
-  if (trimmed.toLowerCase() === "any") {
+  const tokens = trimmed.split(/\s+/)
+  const lower = trimmed.toLowerCase()
+
+  if (separateWildcard) {
+    if (tokens.length !== 1 || trimmed.includes("/") || lower === "any" || lower === "host") {
+      throw new Error("A separate wildcard needs a bare network address beside it")
+    }
+    if (!isValidIPv4(trimmed)) {
+      throw new Error("Invalid IPv4 address")
+    }
+    return fromWildcard(trimmed, separateWildcard)
+  }
+
+  if (lower === "any") {
     return { kind: "any", network: "any", wildcard: "", warnings: [] }
   }
 
-  if (trimmed.toLowerCase().startsWith("host ")) {
-    const hostIp = trimmed.slice(5).trim()
-    if (!isValidIPv4(hostIp)) {
+  if (tokens[0].toLowerCase() === "host") {
+    const hostIp = tokens[1] ?? ""
+    if (tokens.length !== 2 || !isValidIPv4(hostIp)) {
       throw new Error("Invalid host address")
     }
     return {
@@ -125,15 +167,15 @@ export function parseACLNetwork(input: string): ParsedACLNetwork {
     }
   }
 
-  const [address, prefixStr] = trimmed.split("/")
-  const normalizedAddress = address.trim()
+  if (trimmed.includes("/")) {
+    const parts = trimmed.split("/")
+    const normalizedAddress = parts[0].trim()
 
-  if (!isValidIPv4(normalizedAddress)) {
-    throw new Error("Invalid IPv4 address")
-  }
+    if (!isValidIPv4(normalizedAddress)) {
+      throw new Error("Invalid IPv4 address")
+    }
 
-  if (prefixStr !== undefined) {
-    const prefix = parsePrefixText(prefixStr, 32)
+    const prefix = parts.length === 2 ? parsePrefixText(parts[1], 32) : null
     if (prefix === null) {
       throw new Error("Invalid prefix length (must be 0-32)")
     }
@@ -155,16 +197,34 @@ export function parseACLNetwork(input: string): ParsedACLNetwork {
     }
   }
 
+  if (!isValidIPv4(tokens[0])) {
+    throw new Error("Invalid IPv4 address")
+  }
+
+  if (tokens.length === 2) {
+    return fromWildcard(tokens[0], tokens[1])
+  }
+
+  if (tokens.length > 2) {
+    throw new Error("Use any, host x.x.x.x, x.x.x.x/nn, or x.x.x.x y.y.y.y")
+  }
+
   // no prefix provided, treat as host with implicit wildcard
   return {
     kind: "host",
-    network: normalizedAddress,
+    network: trimmed,
     wildcard: "0.0.0.0",
-    host: normalizedAddress,
+    host: trimmed,
     prefix: 32,
     warnings: ["No prefix provided; treating value as a host entry"],
   }
 }
+
+const sourceOf = (rule: ACLRule): ParsedACLNetwork =>
+  parseACLNetwork(rule.sourceNetwork, rule.sourceWildcard)
+
+const destOf = (rule: ExtendedACLRule): ParsedACLNetwork =>
+  parseACLNetwork(rule.destNetwork, rule.destWildcard)
 
 export interface ACLNameCheck {
   kind: "numbered" | "named"
@@ -214,24 +274,6 @@ export function checkACLName(name: string, aclType: ACLType): ACLNameCheck {
   return { kind: "named", errors, warnings }
 }
 
-// null when the operator has no usable value, so callers can omit the clause
-// instead of emitting a half-written match
-function portClause(
-  operator: PortOperator | undefined,
-  port: string | undefined,
-  range: string | undefined
-): string | null {
-  const op = operator ?? "eq"
-
-  if (op === "range") {
-    const bounds = parsePortRange(range)
-    return bounds ? `range ${bounds[0]} ${bounds[1]}` : null
-  }
-
-  const value = port?.trim()
-  return value ? `${op} ${value}` : null
-}
-
 export function parsePortRange(range: string | undefined): [number, number] | null {
   if (!range) return null
   const parts = range
@@ -245,10 +287,54 @@ export function parsePortRange(range: string | undefined): [number, number] | nu
   return [start, end]
 }
 
+type PortRange = [number, number]
+
+// the exact port set an ios operator matches; null when the rule places no limit on the port.
+// only called on validated rules, so an unreadable value throws rather than widening to null
+function portRanges(
+  operator: PortOperator | undefined,
+  port: string | undefined,
+  range: string | undefined
+): PortRange[] | null {
+  const op = operator ?? "eq"
+  if (op === "range") {
+    const bounds = parsePortRange(range)
+    if (!bounds) throw new Error(`Invalid port range (${PORT_RANGE_LABEL})`)
+    return [bounds]
+  }
+  const raw = port?.trim()
+  if (!raw) return null
+  const value = decimalInt(raw)
+  if (!isValidPort(value)) throw new Error(`Invalid port (${PORT_RANGE_LABEL})`)
+  switch (op) {
+    case "gt":
+      return [[value + 1, MAX_PORT]]
+    case "lt":
+      return [[PORT_FLOOR, value - 1]]
+    case "neq":
+      return (
+        [
+          [PORT_FLOOR, value - 1],
+          [value + 1, MAX_PORT],
+        ] as PortRange[]
+      ).filter(([lo, hi]) => lo <= hi)
+    default:
+      return [[value, value]]
+  }
+}
+
+const formatRange = ([lo, hi]: PortRange): string => (lo === hi ? `${lo}` : `${lo}-${hi}`)
+
 // "ip" is the ios keyword for any ip protocol; "any" is not a protocol keyword
 const ciscoProtocol = (protocol: ACLProtocol): string => (protocol === "any" ? "ip" : protocol)
 
 const hasPorts = (protocol: ACLProtocol): boolean => protocol === "tcp" || protocol === "udp"
+
+// rule text lands in comments, remarks and quoted strings, where a newline or a closing
+// token would start config of its own
+const oneLine = (text: string): string => text.replace(/[\r\n]+/g, " ")
+const junosComment = (text: string): string => oneLine(text).replace(/\*\//g, "* /")
+const panQuoted = (text: string): string => oneLine(text).replace(/"/g, "'")
 
 function networkClause(parsed: ParsedACLNetwork): string {
   if (parsed.kind === "any") return "any"
@@ -256,24 +342,93 @@ function networkClause(parsed: ParsedACLNetwork): string {
   return `${parsed.network} ${parsed.wildcard}`
 }
 
-function toCidr(parsed: ParsedACLNetwork): string | null {
+// junos and pan-os take prefixes only; null means any, and a refusal lands in errors
+function prefixOf(
+  label: "Source" | "Destination",
+  parsed: ParsedACLNetwork,
+  platform: string,
+  errors: string[]
+): string | null {
   if (parsed.kind === "any") return null
-  if (parsed.kind === "host") return `${parsed.host ?? parsed.network}/32`
-  return `${parsed.network}/${parsed.prefix ?? wildcardToPrefix(parsed.wildcard)}`
+  if (parsed.prefix === undefined) {
+    errors.push(
+      `${label} wildcard ${parsed.wildcard} is non-contiguous, and ${platform} takes prefixes only`
+    )
+    return null
+  }
+  return `${parsed.network}/${parsed.prefix}`
 }
 
-export function validateStandardRule(rule: StandardACLRule): ValidationResult {
+function checkNetwork(
+  label: "Source" | "Destination",
+  network: string,
+  wildcard: string | undefined,
+  errors: string[],
+  warnings: string[]
+) {
+  try {
+    warnings.push(...parseACLNetwork(network, wildcard).warnings)
+  } catch (error) {
+    errors.push(`${label} network: ${error instanceof Error ? error.message : "invalid format"}`)
+  }
+}
+
+function checkPort(
+  label: "Source" | "Destination",
+  operator: PortOperator | undefined,
+  port: string | undefined,
+  range: string | undefined,
+  errors: string[]
+) {
+  const op = operator ?? "eq"
+  const side = label.toLowerCase()
+
+  if (op === "range") {
+    const bounds = parsePortRange(range)
+    if (!bounds) {
+      errors.push(`Invalid ${side} port range (${PORT_RANGE_LABEL})`)
+    } else if (bounds[0] >= bounds[1]) {
+      errors.push(`${label} port range start must be lower than its end`)
+    }
+    return
+  }
+
+  const raw = port?.trim()
+  if (!raw) {
+    // eq with no value is the "any port" default; any other operator needs its operand
+    if (op !== "eq") errors.push(`${label} port ${op} needs a port number`)
+    return
+  }
+
+  const value = decimalInt(raw)
+  if (!isValidPort(value)) {
+    errors.push(`Invalid ${side} port (${PORT_RANGE_LABEL})`)
+  } else if (op === "gt" && value === MAX_PORT) {
+    errors.push(`${label} port gt ${MAX_PORT} matches no port`)
+  }
+}
+
+// what the platform cannot express exactly; the generator refuses those rules instead of widening them
+function platformErrors(rule: ACLRule, aclType: ACLType, platform: ACLPlatform): string[] {
+  try {
+    if (platform === "juniper-junos") return junosMatches(rule, aclType).errors
+    if (platform === "paloalto-panos") return panRuleBody(rule, aclType).errors
+    return []
+  } catch (error) {
+    return [error instanceof Error ? error.message : "Rule cannot be translated"]
+  }
+}
+
+export function validateStandardRule(
+  rule: StandardACLRule,
+  platform: ACLPlatform = "cisco-ios"
+): ValidationResult {
   const errors: string[] = []
   const warnings: string[] = []
 
-  if (rule.sourceNetwork !== "any") {
-    try {
-      const parsed = parseACLNetwork(rule.sourceNetwork)
-      warnings.push(...parsed.warnings)
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : "Invalid source network format")
-    }
-  }
+  checkNetwork("Source", rule.sourceNetwork, rule.sourceWildcard, errors, warnings)
+
+  if (errors.length === 0) errors.push(...platformErrors(rule, "standard", platform))
 
   if (!rule.description) {
     warnings.push("Consider adding a description for documentation")
@@ -282,50 +437,19 @@ export function validateStandardRule(rule: StandardACLRule): ValidationResult {
   return { isValid: errors.length === 0, errors, warnings }
 }
 
-export function validateExtendedRule(rule: ExtendedACLRule): ValidationResult {
+export function validateExtendedRule(
+  rule: ExtendedACLRule,
+  platform: ACLPlatform = "cisco-ios"
+): ValidationResult {
   const errors: string[] = []
   const warnings: string[] = []
 
-  if (rule.sourceNetwork !== "any") {
-    try {
-      const parsed = parseACLNetwork(rule.sourceNetwork)
-      warnings.push(...parsed.warnings)
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : "Invalid source network format")
-    }
-  }
-
-  if (rule.destNetwork !== "any") {
-    try {
-      const parsed = parseACLNetwork(rule.destNetwork)
-      warnings.push(...parsed.warnings)
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : "Invalid destination network format")
-    }
-  }
+  checkNetwork("Source", rule.sourceNetwork, rule.sourceWildcard, errors, warnings)
+  checkNetwork("Destination", rule.destNetwork, rule.destWildcard, errors, warnings)
 
   if (hasPorts(rule.protocol)) {
-    if (rule.sourcePortOperator === "range") {
-      const bounds = parsePortRange(rule.sourcePortRange)
-      if (!bounds) {
-        errors.push(`Invalid source port range (${PORT_RANGE_LABEL})`)
-      } else if (bounds[0] >= bounds[1]) {
-        errors.push("Source port range start must be lower than its end")
-      }
-    } else if (rule.sourcePort && !isValidPort(decimalInt(rule.sourcePort))) {
-      errors.push(`Invalid source port (${PORT_RANGE_LABEL})`)
-    }
-
-    if (rule.destPortOperator === "range") {
-      const bounds = parsePortRange(rule.destPortRange)
-      if (!bounds) {
-        errors.push(`Invalid destination port range (${PORT_RANGE_LABEL})`)
-      } else if (bounds[0] >= bounds[1]) {
-        errors.push("Destination port range start must be lower than its end")
-      }
-    } else if (rule.destPort && !isValidPort(decimalInt(rule.destPort))) {
-      errors.push(`Invalid destination port (${PORT_RANGE_LABEL})`)
-    }
+    checkPort("Source", rule.sourcePortOperator, rule.sourcePort, rule.sourcePortRange, errors)
+    checkPort("Destination", rule.destPortOperator, rule.destPort, rule.destPortRange, errors)
   } else if (rule.sourcePort || rule.destPort || rule.sourcePortRange || rule.destPortRange) {
     warnings.push(`Ports do not apply to ${ciscoProtocol(rule.protocol)}; they will be omitted`)
   }
@@ -342,8 +466,9 @@ export function validateExtendedRule(rule: ExtendedACLRule): ValidationResult {
       if (isNaN(code) || code < 0 || code > 255) {
         errors.push("Invalid ICMP code (0-255)")
       }
+      // a code only means something within its type; dropping it would match every icmp message
       if (!rule.icmpType) {
-        warnings.push("ICMP code is ignored without an ICMP type")
+        errors.push("ICMP code needs an ICMP type")
       }
     }
   } else if (rule.icmpType || rule.icmpCode) {
@@ -353,6 +478,8 @@ export function validateExtendedRule(rule: ExtendedACLRule): ValidationResult {
   if (rule.established && rule.protocol !== "tcp") {
     warnings.push("established applies to TCP only; it will be omitted")
   }
+
+  if (errors.length === 0) errors.push(...platformErrors(rule, "extended", platform))
 
   if (rule.action === "permit" && rule.sourceNetwork === "any" && rule.destNetwork === "any") {
     warnings.push("Overly permissive rule - consider restricting source or destination")
@@ -369,46 +496,85 @@ export function validateExtendedRule(rule: ExtendedACLRule): ValidationResult {
   return { isValid: errors.length === 0, errors, warnings }
 }
 
-export function validateRules(spec: Pick<ACLSpec, "aclType" | "standardRules" | "extendedRules">) {
+const validateRule = (rule: ACLRule, aclType: ACLType, platform: ACLPlatform): ValidationResult =>
+  aclType === "standard"
+    ? validateStandardRule(rule as StandardACLRule, platform)
+    : validateExtendedRule(rule as ExtendedACLRule, platform)
+
+export function validateRules(
+  spec: Pick<ACLSpec, "aclType" | "standardRules" | "extendedRules"> & { platform?: ACLPlatform }
+) {
+  const platform = spec.platform ?? "cisco-ios"
   return spec.aclType === "standard"
-    ? spec.standardRules.map(validateStandardRule)
-    : spec.extendedRules.map(validateExtendedRule)
+    ? spec.standardRules.map((rule) => validateStandardRule(rule, platform))
+    : spec.extendedRules.map((rule) => validateExtendedRule(rule, platform))
 }
+
+// every error that makes the generated config unsafe to export, name errors included
+export function aclErrors(spec: Omit<ACLSpec, "timestamp">): string[] {
+  const rules: ACLRule[] = spec.aclType === "standard" ? spec.standardRules : spec.extendedRules
+  return [
+    ...checkACLName(spec.aclName, spec.aclType).errors,
+    ...rules.flatMap((rule, index) =>
+      validateRule(rule, spec.aclType, spec.platform).errors.map(
+        (error) => `Rule ${index + 1}: ${error}`
+      )
+    ),
+  ]
+}
+
+const refusal = (index: number, errors: string[]): string =>
+  `Error in rule ${index + 1}: ${errors.join("; ")}; rule not generated`
+
+const incomplete = (refused: number, total: number): string =>
+  `ERROR: ${refused} of ${total} rules could not be generated; this config is incomplete`
 
 interface ClauseResult {
   text: string
   warnings: string[]
 }
 
+function ciscoPort(
+  operator: PortOperator | undefined,
+  port: string | undefined,
+  range: string | undefined
+): string | null {
+  const op = operator ?? "eq"
+  const ranges = portRanges(op, port, range)
+  if (!ranges) return null
+  if (op === "range") return `range ${ranges[0][0]} ${ranges[0][1]}`
+  return `${op} ${decimalInt(port ?? "")}`
+}
+
 // everything after the permit/deny keyword, shared by numbered and named ios forms
 function ciscoStandardBody(rule: StandardACLRule): ClauseResult {
-  const parsed = parseACLNetwork(rule.sourceNetwork)
+  const parsed = sourceOf(rule)
   let text = networkClause(parsed)
   if (rule.log) text += " log"
   return { text, warnings: parsed.warnings }
 }
 
 function ciscoExtendedBody(rule: ExtendedACLRule): ClauseResult {
-  const source = parseACLNetwork(rule.sourceNetwork)
-  const dest = parseACLNetwork(rule.destNetwork)
+  const source = sourceOf(rule)
+  const dest = destOf(rule)
 
   let text = `${ciscoProtocol(rule.protocol)} ${networkClause(source)}`
 
   if (hasPorts(rule.protocol)) {
-    const sourcePort = portClause(rule.sourcePortOperator, rule.sourcePort, rule.sourcePortRange)
+    const sourcePort = ciscoPort(rule.sourcePortOperator, rule.sourcePort, rule.sourcePortRange)
     if (sourcePort) text += ` ${sourcePort}`
   }
 
   text += ` ${networkClause(dest)}`
 
   if (hasPorts(rule.protocol)) {
-    const destPort = portClause(rule.destPortOperator, rule.destPort, rule.destPortRange)
+    const destPort = ciscoPort(rule.destPortOperator, rule.destPort, rule.destPortRange)
     if (destPort) text += ` ${destPort}`
   }
 
   if (rule.protocol === "icmp" && rule.icmpType) {
-    text += ` ${rule.icmpType}`
-    if (rule.icmpCode) text += ` ${rule.icmpCode}`
+    text += ` ${decimalInt(rule.icmpType)}`
+    if (rule.icmpCode) text += ` ${decimalInt(rule.icmpCode)}`
   }
 
   if (rule.protocol === "tcp" && rule.established) text += " established"
@@ -426,9 +592,14 @@ function ciscoBody(rule: ACLRule, aclType: ACLType): ClauseResult {
 const ciscoDenyAll = (aclType: ACLType): string =>
   aclType === "standard" ? "deny any" : "deny ip any any"
 
+const rulesOf = (spec: ACLSpec): ACLRule[] =>
+  spec.aclType === "standard" ? spec.standardRules : spec.extendedRules
+
 function generateCiscoACL(spec: ACLSpec, timestamp: string): string {
-  const { aclType, aclName, standardRules, extendedRules } = spec
-  const rules: ACLRule[] = aclType === "standard" ? standardRules : extendedRules
+  const { aclType, aclName } = spec
+  const rules = rulesOf(spec)
+  const checks = rules.map((rule) => validateRule(rule, aclType, "cisco-ios"))
+  const refused = checks.filter((check) => !check.isValid).length
   const nameCheck = checkACLName(aclName, aclType)
   const lines: string[] = []
 
@@ -438,6 +609,7 @@ function generateCiscoACL(spec: ACLSpec, timestamp: string): string {
   for (const error of nameCheck.errors) {
     lines.push(`! WARNING: ${error}`)
   }
+  if (refused > 0) lines.push(`! ${incomplete(refused, rules.length)}`)
   lines.push("!")
 
   const named = nameCheck.kind === "named"
@@ -446,20 +618,23 @@ function generateCiscoACL(spec: ACLSpec, timestamp: string): string {
   }
 
   rules.forEach((rule, index) => {
+    const comment = named ? " remark" : "!"
     try {
+      if (!checks[index].isValid) throw new Error(checks[index].errors.join("; "))
       const { text, warnings } = ciscoBody(rule, aclType)
+      const description = rule.description ? oneLine(rule.description) : ""
       if (named) {
-        if (rule.description) lines.push(` remark ${rule.description}`)
+        if (description) lines.push(` remark ${description}`)
         for (const warning of warnings) lines.push(` remark ${warning}`)
         lines.push(` ${rule.action} ${text}`)
       } else {
-        if (rule.description) lines.push(`! Rule ${index + 1}: ${rule.description}`)
+        if (description) lines.push(`! Rule ${index + 1}: ${description}`)
         for (const warning of warnings) lines.push(`! ${warning}`)
         lines.push(`access-list ${aclName} ${rule.action} ${text}`)
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error"
-      lines.push(`${named ? " remark" : "!"} Error in rule ${index + 1}: ${message}`)
+      lines.push(`${comment} ${oneLine(refusal(index, [message]))}`)
     }
   })
 
@@ -477,9 +652,70 @@ function generateCiscoACL(spec: ACLSpec, timestamp: string): string {
   return lines.join("\n") + "\n"
 }
 
+// junos matches ports by value or range, and neq through its -except form
+function junosPort(
+  keyword: "source-port" | "destination-port",
+  operator: PortOperator | undefined,
+  port: string | undefined,
+  range: string | undefined
+): string[] {
+  const raw = port?.trim()
+  if (operator === "neq" && raw) return [`${keyword}-except ${decimalInt(raw)};`]
+  const ranges = portRanges(operator, port, range)
+  if (!ranges) return []
+  const value =
+    ranges.length === 1 ? formatRange(ranges[0]) : `[ ${ranges.map(formatRange).join(" ")} ]`
+  return [`${keyword} ${value};`]
+}
+
+function junosMatches(rule: ACLRule, aclType: ACLType): { errors: string[]; matches: string[] } {
+  const errors: string[] = []
+  const matches: string[] = []
+
+  const address = (
+    keyword: "source-address" | "destination-address",
+    label: "Source" | "Destination",
+    parsed: ParsedACLNetwork
+  ) => {
+    const cidr = prefixOf(label, parsed, "Junos", errors)
+    if (cidr) matches.push(`${keyword} ${cidr};`)
+  }
+
+  address("source-address", "Source", sourceOf(rule))
+
+  if (aclType === "extended") {
+    const ext = rule as ExtendedACLRule
+    address("destination-address", "Destination", destOf(ext))
+
+    if (ext.protocol !== "ip" && ext.protocol !== "any") {
+      matches.push(`protocol ${ext.protocol};`)
+    }
+
+    if (hasPorts(ext.protocol)) {
+      matches.push(
+        ...junosPort("source-port", ext.sourcePortOperator, ext.sourcePort, ext.sourcePortRange),
+        ...junosPort("destination-port", ext.destPortOperator, ext.destPort, ext.destPortRange)
+      )
+    }
+
+    if (ext.protocol === "icmp" && ext.icmpType) {
+      matches.push(`icmp-type ${decimalInt(ext.icmpType)};`)
+      if (ext.icmpCode) matches.push(`icmp-code ${decimalInt(ext.icmpCode)};`)
+    }
+
+    if (ext.protocol === "tcp" && ext.established) {
+      matches.push("tcp-established;")
+    }
+  }
+
+  return { errors, matches }
+}
+
 function generateJuniperFilter(spec: ACLSpec, timestamp: string): string {
-  const { aclType, aclName, standardRules, extendedRules } = spec
-  const rules: ACLRule[] = aclType === "standard" ? standardRules : extendedRules
+  const { aclType, aclName } = spec
+  const rules = rulesOf(spec)
+  const checks = rules.map((rule) => validateRule(rule, aclType, "juniper-junos"))
+  const refused = checks.filter((check) => !check.isValid).length
   const lines: string[] = []
 
   lines.push(
@@ -487,56 +723,27 @@ function generateJuniperFilter(spec: ACLSpec, timestamp: string): string {
   )
   lines.push(`/* Generated on: ${timestamp} */`)
   lines.push(`/* Total terms: ${rules.length} */`)
+  if (refused > 0) lines.push(`/* ${incomplete(refused, rules.length)} */`)
   lines.push("")
   lines.push("firewall {")
   lines.push("    family inet {")
   lines.push(`        filter ${aclName} {`)
 
   rules.forEach((rule, index) => {
-    const matches: string[] = []
-    const notes: string[] = []
+    lines.push(`            /* ${junosComment(rule.description || `Rule ${index + 1}`)} */`)
 
-    const addAddress = (keyword: string, value: string) => {
-      if (value === "any") return
-      try {
-        const cidr = toCidr(parseACLNetwork(value))
-        if (cidr) matches.push(`${keyword} ${cidr};`)
-      } catch {
-        notes.push(`Error: invalid ${keyword.replace("-address", "")} network "${value}"`)
-      }
+    let matches: string[]
+    try {
+      if (!checks[index].isValid) throw new Error(checks[index].errors.join("; "))
+      const translated = junosMatches(rule, aclType)
+      if (translated.errors.length > 0) throw new Error(translated.errors.join("; "))
+      matches = translated.matches
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error"
+      lines.push(`            /* ${junosComment(refusal(index, [message]))} */`)
+      return
     }
 
-    addAddress("source-address", rule.sourceNetwork)
-
-    if (aclType === "extended") {
-      const ext = rule as ExtendedACLRule
-      addAddress("destination-address", ext.destNetwork)
-
-      if (ext.protocol !== "ip" && ext.protocol !== "any") {
-        matches.push(`protocol ${ext.protocol};`)
-      }
-
-      if (hasPorts(ext.protocol)) {
-        const source = junosPort(ext.sourcePortOperator, ext.sourcePort, ext.sourcePortRange)
-        if (source.note) notes.push(`source-port: ${source.note}`)
-        if (source.value) matches.push(`source-port ${source.value};`)
-        const dest = junosPort(ext.destPortOperator, ext.destPort, ext.destPortRange)
-        if (dest.note) notes.push(`destination-port: ${dest.note}`)
-        if (dest.value) matches.push(`destination-port ${dest.value};`)
-      }
-
-      if (ext.protocol === "icmp" && ext.icmpType) {
-        matches.push(`icmp-type ${ext.icmpType};`)
-        if (ext.icmpCode) matches.push(`icmp-code ${ext.icmpCode};`)
-      }
-
-      if (ext.protocol === "tcp" && ext.established) {
-        matches.push("tcp-established;")
-      }
-    }
-
-    lines.push(`            /* ${rule.description || `Rule ${index + 1}`} */`)
-    for (const note of notes) lines.push(`            /* ${note} */`)
     lines.push(`            term rule-${index + 1} {`)
 
     // an empty from block matches nothing useful; omit it so the term is a
@@ -570,37 +777,6 @@ function generateJuniperFilter(spec: ACLSpec, timestamp: string): string {
   return lines.join("\n") + "\n"
 }
 
-// junos matches ports by value or range only, so gt/lt become explicit ranges
-// and neq is reported rather than silently widened to a match-all
-function junosPort(
-  operator: PortOperator | undefined,
-  port: string | undefined,
-  range: string | undefined
-): { value: string | null; note?: string } {
-  const op = operator ?? "eq"
-  if (op === "range") {
-    const bounds = parsePortRange(range)
-    return { value: bounds ? `${bounds[0]}-${bounds[1]}` : null }
-  }
-  const raw = port?.trim()
-  if (!raw) return { value: null }
-  const parsed = decimalInt(raw)
-  if (!isValidPort(parsed)) return { value: null }
-  if (op === "gt") {
-    return parsed < MAX_PORT ? { value: `${parsed + 1}-${MAX_PORT}` } : { value: null }
-  }
-  if (op === "lt") {
-    return parsed > MIN_PORT ? { value: `${MIN_PORT}-${parsed - 1}` } : { value: null }
-  }
-  if (op === "neq") {
-    return {
-      value: null,
-      note: `neq ${parsed} has no single junos port match; invert it with a second term`,
-    }
-  }
-  return { value: `${parsed}` }
-}
-
 interface PanServiceObject {
   name: string
   protocol: "tcp" | "udp"
@@ -608,48 +784,95 @@ interface PanServiceObject {
   sourcePort?: string
 }
 
-function panService(rule: ExtendedACLRule): {
-  object: PanServiceObject | null
-  notes: string[]
-} {
-  const notes: string[] = []
-  if (!hasPorts(rule.protocol)) return { object: null, notes }
+// a bare any also matches ipv6 on pan-os; the ios and junos output are ipv4-only
+const PAN_IPV4_ANY = "0.0.0.0/0"
 
-  const operator = rule.destPortOperator ?? "eq"
-  let port: string | null = null
+const PAN_ICMP_ONLY_PING = "only echo request (type 8) maps exactly, to the ping application"
 
-  if (operator === "range") {
-    const bounds = parsePortRange(rule.destPortRange)
-    if (bounds) port = `${bounds[0]}-${bounds[1]}`
-  } else if (operator === "eq") {
-    const value = rule.destPort?.trim()
-    if (value && isValidPort(decimalInt(value))) port = value
-  } else {
-    notes.push(
-      `PAN-OS service objects cannot express "${operator} ${rule.destPort ?? ""}"; using service any`
+// pan-os service objects carry an explicit protocol and comma-separated port ranges,
+// so every ios operator has an exact equivalent
+function panService(rule: ExtendedACLRule): PanServiceObject {
+  const protocol = rule.protocol as "tcp" | "udp"
+  const dest = portRanges(rule.destPortOperator, rule.destPort, rule.destPortRange) ?? [
+    [PORT_FLOOR, MAX_PORT],
+  ]
+  const source = portRanges(rule.sourcePortOperator, rule.sourcePort, rule.sourcePortRange)
+  const port = dest.map(formatRange).join(",")
+  const sourcePort = source?.map(formatRange).join(",")
+  // object names take letters, digits, _ - . and space, so no commas
+  const name = `service-${protocol}-${port}${sourcePort ? `-src-${sourcePort}` : ""}`.replace(
+    /,/g,
+    "_"
+  )
+  return { name, protocol, port, sourcePort }
+}
+
+function panIcmpError(rule: ExtendedACLRule): string | null {
+  const type = rule.icmpType?.trim()
+  const code = rule.icmpCode?.trim()
+  if (!type) {
+    return `PAN-OS matches ICMP by App-ID, not by protocol, so it cannot match every ICMP type; ${PAN_ICMP_ONLY_PING}`
+  }
+  if (decimalInt(type) === 8 && (!code || decimalInt(code) === 0)) return null
+  const what = `ICMP type ${decimalInt(type)}${code ? ` code ${decimalInt(code)}` : ""}`
+  return `PAN-OS has no security rule match for ${what}; ${PAN_ICMP_ONLY_PING}`
+}
+
+function panRuleBody(
+  rule: ACLRule,
+  aclType: ACLType
+): { errors: string[]; fragments: string[]; service?: PanServiceObject } {
+  const errors: string[] = []
+  const fragments: string[] = []
+
+  const address = (
+    keyword: "source" | "destination",
+    label: "Source" | "Destination",
+    parsed: ParsedACLNetwork
+  ) => {
+    const cidr = parsed.kind === "any" ? PAN_IPV4_ANY : prefixOf(label, parsed, "PAN-OS", errors)
+    if (cidr) fragments.push(`${keyword} ${cidr}`)
+  }
+
+  address("source", "Source", sourceOf(rule))
+
+  if (aclType === "standard") {
+    fragments.push(`destination ${PAN_IPV4_ANY}`, "application any", "service any")
+    return { errors, fragments }
+  }
+
+  const ext = rule as ExtendedACLRule
+  address("destination", "Destination", destOf(ext))
+
+  // pan-os requires an application on every security rule
+  if (ext.protocol === "icmp") {
+    const icmpError = panIcmpError(ext)
+    if (icmpError) errors.push(icmpError)
+    fragments.push("application [ ping ]", "service application-default")
+    return { errors, fragments }
+  }
+
+  if (!hasPorts(ext.protocol)) {
+    fragments.push("application any", "service any")
+    return { errors, fragments }
+  }
+
+  if (ext.protocol === "tcp" && ext.established) {
+    errors.push(
+      "PAN-OS is stateful and has no established match, so this rule would admit new sessions; return traffic already follows the session that opened it, so clear Established or drop the rule"
     )
   }
 
-  if (!port) return { object: null, notes }
-
-  const protocol = rule.protocol as "tcp" | "udp"
-  let sourcePort: string | undefined
-  const sourceOperator = rule.sourcePortOperator ?? "eq"
-  if (sourceOperator === "range") {
-    const bounds = parsePortRange(rule.sourcePortRange)
-    if (bounds) sourcePort = `${bounds[0]}-${bounds[1]}`
-  } else if (sourceOperator === "eq") {
-    const value = rule.sourcePort?.trim()
-    if (value && isValidPort(decimalInt(value))) sourcePort = value
-  }
-
-  const name = `service-${protocol}-${port}${sourcePort ? `-src-${sourcePort}` : ""}`
-  return { object: { name, protocol, port, sourcePort }, notes }
+  const service = panService(ext)
+  fragments.push("application any", `service [ ${service.name} ]`)
+  return { errors, fragments, service }
 }
 
 function generatePaloAltoRules(spec: ACLSpec, timestamp: string): string {
-  const { aclType, aclName, standardRules, extendedRules } = spec
-  const rules: ACLRule[] = aclType === "standard" ? standardRules : extendedRules
+  const { aclType, aclName } = spec
+  const rules = rulesOf(spec)
+  const checks = rules.map((rule) => validateRule(rule, aclType, "paloalto-panos"))
+  const refused = checks.filter((check) => !check.isValid).length
   const rulebase = "set rulebase security rules"
   const lines: string[] = []
   const services: PanServiceObject[] = []
@@ -658,59 +881,35 @@ function generatePaloAltoRules(spec: ACLSpec, timestamp: string): string {
   lines.push(`# Generated on: ${timestamp}`)
   lines.push(`# Total rules: ${rules.length}`)
   lines.push("# Format: PAN-OS CLI set commands")
+  if (refused > 0) lines.push(`# ${incomplete(refused, rules.length)}`)
   lines.push("")
 
   const ruleLines: string[] = []
 
   rules.forEach((rule, index) => {
     const ruleName = `${aclName}-rule-${index + 1}`
-    const description = rule.description || `Rule ${index + 1}`
+    const description = panQuoted(rule.description || `Rule ${index + 1}`)
     const emit = (fragment: string) => ruleLines.push(`${rulebase} "${ruleName}" ${fragment}`)
 
     ruleLines.push(`# ${description}`)
+
+    let body: ReturnType<typeof panRuleBody>
+    try {
+      if (!checks[index].isValid) throw new Error(checks[index].errors.join("; "))
+      body = panRuleBody(rule, aclType)
+      if (body.errors.length > 0) throw new Error(body.errors.join("; "))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error"
+      ruleLines.push(`# ${oneLine(refusal(index, [message]))}`)
+      ruleLines.push("")
+      return
+    }
+
+    if (body.service) services.push(body.service)
+
     emit("from any")
     emit("to any")
-
-    const address = (keyword: "source" | "destination", value: string) => {
-      if (value === "any") {
-        emit(`${keyword} any`)
-        return
-      }
-      try {
-        const cidr = toCidr(parseACLNetwork(value))
-        emit(`${keyword} ${cidr ?? "any"}`)
-      } catch {
-        ruleLines.push(`# Error: Invalid ${keyword} network`)
-      }
-    }
-
-    address("source", rule.sourceNetwork)
-
-    if (aclType === "standard") {
-      emit("destination any")
-      emit("application any")
-      emit("service any")
-    } else {
-      const ext = rule as ExtendedACLRule
-      address("destination", ext.destNetwork)
-
-      // pan-os requires an application on every security rule
-      emit(ext.protocol === "icmp" ? "application [ ping ]" : "application any")
-
-      if (ext.protocol === "icmp") {
-        emit("service application-default")
-      } else {
-        const { object, notes } = panService(ext)
-        for (const note of notes) ruleLines.push(`# ${note}`)
-        if (object) {
-          services.push(object)
-          emit(`service [ ${object.name} ]`)
-        } else {
-          emit("service any")
-        }
-      }
-    }
-
+    for (const fragment of body.fragments) emit(fragment)
     emit(`action ${rule.action === "permit" ? "allow" : "deny"}`)
 
     if (rule.log) {
