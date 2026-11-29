@@ -186,7 +186,8 @@ export function VLSMPlanner() {
               baseNetwork={query.network}
               basePrefix={query.prefix}
               requirements={requirements}
-              planFailed={plan?.success === false || basePrefix === null}
+              planFailed={plan?.success === false}
+              prefixInvalid={basePrefix === null}
               onBaseNetworkChange={(network) => void setQuery({ network })}
               onBasePrefixChange={(prefix) => void setQuery({ prefix })}
               onRequirementsChange={setRequirements}
