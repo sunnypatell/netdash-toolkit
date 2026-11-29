@@ -1,7 +1,17 @@
-// jose parses; the local diagnostics only turn its one coarse throw into an accurate message.
-// nothing here verifies a signature, so every label talks about time claims, never validity.
+// jose parses and verifies; the local diagnostics only turn its coarse throws into accurate messages.
+// decoding never implies validity: only verifyJwtSignature, given a key, can say a token is genuine.
 
-import { decodeJwt, decodeProtectedHeader } from "jose"
+import {
+  compactVerify,
+  createLocalJWKSet,
+  decodeJwt,
+  decodeProtectedHeader,
+  importJWK,
+  importSPKI,
+  importX509,
+  type JSONWebKeySet,
+  type JWK,
+} from "jose"
 
 export type JwtErrorCode = "empty" | "jwe" | "parts" | "base64" | "json" | "not-object" | "unknown"
 
@@ -25,6 +35,9 @@ export interface JwtTimeClaims {
 }
 
 export interface DecodedJwt {
+  // the compact token actually decoded, after any "Bearer " prefix came off
+  token: string
+  strippedPrefix: string | null
   header: Record<string, unknown>
   payload: Record<string, unknown>
   signature: string
@@ -134,8 +147,18 @@ function normalizeAudience(aud: unknown): string[] {
   return []
 }
 
+// a copied header line or curl flag carries the scheme too; rfc 7235 2.1 makes it case-insensitive
+const AUTH_PREFIX = /^(?:authorization\s*:\s*)?bearer\s+/i
+
+export function normalizeTokenInput(raw: string): { token: string; strippedPrefix: string | null } {
+  const trimmed = raw.trim()
+  const prefix = AUTH_PREFIX.exec(trimmed)
+  if (!prefix) return { token: trimmed, strippedPrefix: null }
+  return { token: trimmed.slice(prefix[0].length).trim(), strippedPrefix: prefix[0].trim() }
+}
+
 export function inspectJwt(token: string, now: number = Date.now()): JwtInspection {
-  const trimmed = token.trim()
+  const { token: trimmed, strippedPrefix } = normalizeTokenInput(token)
   if (!trimmed) return { ok: false, error: { code: "empty", message: "No token supplied." } }
 
   const parts = trimmed.split(".")
@@ -183,6 +206,8 @@ export function inspectJwt(token: string, now: number = Date.now()): JwtInspecti
   return {
     ok: true,
     jwt: {
+      token: trimmed,
+      strippedPrefix,
       header,
       payload,
       signature: parts[2],
@@ -227,4 +252,359 @@ export function timeClaimLabel(time: JwtTimeClaims): string {
     case "no-time-claims":
       return "No exp or nbf claim - no expiry to check"
   }
+}
+
+// ---- clock skew ----
+
+export const DEFAULT_LEEWAY_SECONDS = 60
+const MAX_LEEWAY_SECONDS = 86400
+
+export function parseLeeway(text: string): { seconds: number } | { error: string } {
+  const value = text.trim()
+  if (!/^\d+$/.test(value) || Number(value) > MAX_LEEWAY_SECONDS) {
+    return { error: `Leeway must be a whole number of seconds from 0 to ${MAX_LEEWAY_SECONDS}.` }
+  }
+  return { seconds: Number(value) }
+}
+
+export interface ClockFinding {
+  claim: "iat" | "nbf"
+  aheadMs: number
+  beyondLeeway: boolean
+  message: string
+}
+
+// strict exp/nbf state stays in readTimeClaims; this is how a verifier allowing skew would see it
+export function clockFindings(
+  payload: Record<string, unknown>,
+  now: number,
+  leewaySeconds: number
+): ClockFinding[] {
+  const findings: ClockFinding[] = []
+  const leeway = `${leewaySeconds}s leeway`
+  for (const claim of ["iat", "nbf"] as const) {
+    const value = finiteNumber(payload[claim])
+    if (value === null) continue
+    const aheadMs = value * 1000 - now
+    if (aheadMs <= 0) continue
+    const ahead = formatTokenLifetime(aheadMs)
+    const beyondLeeway = aheadMs > leewaySeconds * 1000
+    let message: string
+    if (claim === "iat") {
+      message = beyondLeeway
+        ? `iat says this token was issued ${ahead} from now, past the ${leeway}. The issuer's clock is ahead of this device's, or the token was minted with a bad clock; verifiers that check iat reject it.`
+        : `iat is ${ahead} ahead of this device's clock, inside the ${leeway}: ordinary clock skew.`
+    } else {
+      message = beyondLeeway
+        ? `nbf is not reached for another ${ahead}, past the ${leeway}. A verifier rejects this token until then.`
+        : `nbf is ${ahead} ahead of this device's clock, inside the ${leeway}, so a verifier allowing the same skew accepts it now.`
+    }
+    findings.push({ claim, aheadMs, beyondLeeway, message })
+  }
+  return findings
+}
+
+// ---- signature verification ----
+
+const HMAC_ALGS = ["HS256", "HS384", "HS512"] as const
+const ASYMMETRIC_ALGS = [
+  "RS256",
+  "RS384",
+  "RS512",
+  "PS256",
+  "PS384",
+  "PS512",
+  "ES256",
+  "ES384",
+  "ES512",
+  "EdDSA",
+  "Ed25519",
+] as const
+
+export type VerifiableAlg = (typeof HMAC_ALGS)[number] | (typeof ASYMMETRIC_ALGS)[number]
+
+export function isHmacAlg(alg: string | null): boolean {
+  return alg !== null && (HMAC_ALGS as readonly string[]).includes(alg)
+}
+
+function isVerifiableAlg(alg: string | null): alg is VerifiableAlg {
+  return alg !== null && ([...HMAC_ALGS, ...ASYMMETRIC_ALGS] as readonly string[]).includes(alg)
+}
+
+// what a public key for each family must be, said the way an engineer would ask for it
+function keyNeededFor(alg: VerifiableAlg): string {
+  if (alg.startsWith("RS") || alg.startsWith("PS")) return "an RSA public key of 2048 bits or more"
+  if (alg === "ES256") return "an EC P-256 public key"
+  if (alg === "ES384") return "an EC P-384 public key"
+  if (alg === "ES512") return "an EC P-521 public key"
+  return "an Ed25519 public key"
+}
+
+export type KeyKind =
+  "none" | "secret" | "spki" | "x509" | "pkcs1" | "private" | "jwk" | "jwks" | "url" | "bad-json"
+
+export const KEY_KIND_LABELS: Record<KeyKind, string> = {
+  none: "No key yet",
+  secret: "Shared secret",
+  spki: "PEM public key (SPKI)",
+  x509: "PEM certificate",
+  pkcs1: "PEM RSA public key (PKCS#1)",
+  private: "Private key",
+  jwk: "JWK",
+  jwks: "JWKS",
+  url: "A URL",
+  "bad-json": "JSON that is not a key",
+}
+
+export function classifyKey(text: string): KeyKind {
+  const value = text.trim()
+  if (!value) return "none"
+  if (/-----BEGIN (?:RSA |EC |ENCRYPTED |OPENSSH )?PRIVATE KEY-----/.test(value)) return "private"
+  if (value.includes("-----BEGIN PUBLIC KEY-----")) return "spki"
+  if (value.includes("-----BEGIN CERTIFICATE-----")) return "x509"
+  if (value.includes("-----BEGIN RSA PUBLIC KEY-----")) return "pkcs1"
+  if (/^https?:\/\/\S+$/i.test(value)) return "url"
+  if (value.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(value) as unknown
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        if (Array.isArray((parsed as { keys?: unknown }).keys)) return "jwks"
+        if (typeof (parsed as { kty?: unknown }).kty === "string") return "jwk"
+      }
+    } catch {
+      // not json after all; reported as bad-json below
+    }
+    return "bad-json"
+  }
+  return "secret"
+}
+
+export type SecretEncoding = "utf8" | "base64"
+
+export type VerifyOutcome =
+  | { status: "valid"; alg: VerifiableAlg; keyKind: KeyKind; warnings: string[] }
+  | { status: "invalid"; reason: string; keyProblem: boolean }
+
+const fail = (reason: string, keyProblem = true): VerifyOutcome => ({
+  status: "invalid",
+  reason,
+  keyProblem,
+})
+
+const PRIVATE_JWK_MEMBERS = ["d", "p", "q", "dp", "dq", "qi"]
+
+function hasPrivateMembers(value: unknown): boolean {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    PRIVATE_JWK_MEMBERS.some((member) => member in value)
+  )
+}
+
+function decodeSecret(text: string, encoding: SecretEncoding): Uint8Array | null {
+  if (encoding === "utf8") return new TextEncoder().encode(text)
+  // base64 and base64url both: issuers print either
+  const normalized = text.trim().replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "")
+  if (!normalized || !/^[A-Za-z0-9+/]*={0,2}$/.test(normalized)) return null
+  try {
+    const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="))
+    return Uint8Array.from(binary, (c) => c.charCodeAt(0))
+  } catch {
+    return null
+  }
+}
+
+function joseCode(error: unknown): string | undefined {
+  return error && typeof error === "object" && "code" in error
+    ? String((error as { code: unknown }).code)
+    : undefined
+}
+
+function joseMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+// everything runs on web crypto in this tab; nothing here may touch the network, a jwks url included
+export async function verifyJwtSignature(
+  jwt: Pick<DecodedJwt, "token" | "alg" | "kid">,
+  keyText: string,
+  options: { secretEncoding?: SecretEncoding } = {}
+): Promise<VerifyOutcome> {
+  const { alg, kid } = jwt
+  const kind = classifyKey(keyText)
+
+  if (alg !== null && alg.toLowerCase() === "none") {
+    return fail(
+      'This token is alg "none": it carries no signature, so there is nothing to verify.',
+      false
+    )
+  }
+  if (!isVerifiableAlg(alg)) {
+    return fail(
+      alg === null
+        ? "The header has no alg, so there is no way to know how it was signed."
+        : `alg ${alg} is not one this page verifies. Supported: ${[...HMAC_ALGS, ...ASYMMETRIC_ALGS].join(", ")}.`,
+      false
+    )
+  }
+  if (typeof globalThis.crypto?.subtle === "undefined") {
+    return fail(
+      "This browser does not offer Web Crypto on this page (it needs HTTPS), so nothing can be verified here.",
+      false
+    )
+  }
+
+  switch (kind) {
+    case "none":
+      return fail("Paste a key to verify the signature.")
+    case "private":
+      return fail(
+        "That is a private key. Verifying needs only the public half, and a private key should never be pasted into a web page: treat this one as exposed."
+      )
+    case "pkcs1":
+      return fail(
+        'That is a PKCS#1 "RSA PUBLIC KEY". Convert it to SPKI first: openssl rsa -RSAPublicKey_in -in key.pem -pubout'
+      )
+    case "url":
+      return fail(
+        "That is a URL. This page never fetches keys: open the JWKS URL yourself and paste the JSON it returns."
+      )
+    case "bad-json":
+      return fail(
+        'That JSON is neither a JWK (an object with "kty") nor a JWKS (an object with "keys").'
+      )
+  }
+
+  const hmac = isHmacAlg(alg)
+  if (hmac && kind !== "secret" && kind !== "jwk") {
+    // the classic alg confusion: a public key must never be accepted as an hmac secret
+    return fail(
+      `alg ${alg} is an HMAC: it is verified with the shared secret the issuer signed with, not with a ${KEY_KIND_LABELS[kind]}.`
+    )
+  }
+  if (!hmac && kind === "secret") {
+    return fail(
+      `alg ${alg} is signed with a private key, so it is verified with ${keyNeededFor(alg)} (PEM, JWK or JWKS), not a shared secret.`
+    )
+  }
+
+  const warnings: string[] = []
+  try {
+    if (kind === "secret") {
+      const secret = decodeSecret(keyText, options.secretEncoding ?? "utf8")
+      if (!secret || secret.length === 0) {
+        return fail(
+          "The secret is not valid base64. Turn the base64 option off if it is plain text."
+        )
+      }
+      // rfc 7518 3.2: the key must be at least as long as the hash output
+      const minimum = Number(alg.slice(2)) / 8
+      if (secret.length < minimum) {
+        warnings.push(
+          `The secret is ${secret.length} bytes; RFC 7518 3.2 requires at least ${minimum} for ${alg}. A short HMAC secret can be brute-forced offline from any one token.`
+        )
+      }
+      await compactVerify(jwt.token, secret, { algorithms: [alg] })
+    } else if (kind === "spki" || kind === "x509") {
+      let key: CryptoKey
+      try {
+        const pem = keyText.trim()
+        key = kind === "spki" ? await importSPKI(pem, alg) : await importX509(pem, alg)
+      } catch (error) {
+        return fail(
+          `The key could not be used for ${alg}, which needs ${keyNeededFor(alg)}: ${joseMessage(error)}`
+        )
+      }
+      await compactVerify(jwt.token, key, { algorithms: [alg] })
+    } else if (kind === "jwk") {
+      const jwk = JSON.parse(keyText) as JWK
+      if (hasPrivateMembers(jwk)) {
+        return fail(
+          'That JWK holds private key material ("d"). Verifying needs only the public members: treat this key as exposed.'
+        )
+      }
+      if (hmac !== (jwk.kty === "oct")) {
+        return fail(
+          hmac
+            ? `alg ${alg} is an HMAC, so it needs a kty "oct" JWK holding the shared secret, not kty "${jwk.kty}".`
+            : `alg ${alg} needs ${keyNeededFor(alg)}; a kty "oct" JWK is a shared secret.`
+        )
+      }
+      if (typeof jwk.alg === "string" && jwk.alg !== alg) {
+        return fail(`That JWK is for ${jwk.alg}, but the token says ${alg}.`)
+      }
+      let key: CryptoKey | Uint8Array
+      try {
+        key = await importJWK(jwk, alg)
+      } catch (error) {
+        return fail(`The JWK could not be used for ${alg}: ${joseMessage(error)}`)
+      }
+      await compactVerify(jwt.token, key, { algorithms: [alg] })
+    } else {
+      const set = JSON.parse(keyText) as JSONWebKeySet
+      if (set.keys.some(hasPrivateMembers)) {
+        return fail(
+          'That JWKS holds private key material ("d"). A published set only ever has public keys: treat these as exposed.'
+        )
+      }
+      if (hmac) {
+        return fail(
+          `alg ${alg} is an HMAC; a JWKS publishes public keys, and an HMAC needs the shared secret.`
+        )
+      }
+      let jwks: ReturnType<typeof createLocalJWKSet>
+      try {
+        jwks = createLocalJWKSet(set)
+      } catch (error) {
+        return fail(`That JWKS could not be read: ${joseMessage(error)}`)
+      }
+      try {
+        await compactVerify(jwt.token, jwks, { algorithms: [alg] })
+      } catch (error) {
+        if (joseCode(error) !== "ERR_JWKS_MULTIPLE_MATCHING_KEYS") throw error
+        // compactVerify stops at the ambiguity; jose hands the candidates over to try in turn
+        const candidates = error as AsyncIterable<CryptoKey>
+        for await (const candidate of candidates) {
+          try {
+            await compactVerify(jwt.token, candidate, { algorithms: [alg] })
+            return { status: "valid", alg, keyKind: kind, warnings }
+          } catch {
+            // the next candidate may be the one
+          }
+        }
+        throw error
+      }
+    }
+  } catch (error) {
+    const code = joseCode(error)
+    if (code === "ERR_JWS_SIGNATURE_VERIFICATION_FAILED") {
+      return fail(
+        "The signature does not match. Either the token was altered after it was signed, or it was signed with a different key than this one.",
+        false
+      )
+    }
+    if (code === "ERR_JWKS_NO_MATCHING_KEY") {
+      return fail(
+        `No key in the set fits this token: none has ${kid ? `kid "${kid}" and ` : ""}a key type usable for ${alg}.`
+      )
+    }
+    if (code === "ERR_JWKS_MULTIPLE_MATCHING_KEYS") {
+      return fail(
+        `More than one key in the set fits ${kid ? `kid "${kid}"` : "this token"}, and none of them verifies it.`,
+        false
+      )
+    }
+    if (code === "ERR_JOSE_NOT_SUPPORTED") {
+      return fail(
+        `The token uses something this verifier does not support: ${joseMessage(error)}`,
+        false
+      )
+    }
+    if (code === "ERR_JWS_INVALID") {
+      return fail(`The token is not a well-formed JWS: ${joseMessage(error)}`, false)
+    }
+    return fail(`The key could not be used for ${alg}: ${joseMessage(error)}`)
+  }
+
+  return { status: "valid", alg, keyKind: kind, warnings }
 }
