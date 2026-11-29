@@ -69,15 +69,20 @@ function positiveNumber(text: string): number | null {
 
 export function formatTransferDuration(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds)) return "n/a"
-  if (totalSeconds < 1) return `${(totalSeconds * 1000).toPrecision(3)} ms`
+  // 999.9 ms is "1.00e+3" at three figures and 59.999 s is "60.00", so both fall through
+  const ms = (totalSeconds * 1000).toPrecision(3)
+  if (totalSeconds < 1 && Number(ms) < 1000) return `${ms} ms`
   // flooring under a minute hid the whole point of picking GB over GiB: 8.59 s
   // and 8 s both printed "8s"
-  if (totalSeconds < 60) return `${+totalSeconds.toFixed(2)}s`
+  if (totalSeconds < 60 && Number(totalSeconds.toFixed(2)) < 60)
+    return `${+totalSeconds.toFixed(2)}s`
 
-  const days = Math.floor(totalSeconds / 86400)
-  const hours = Math.floor((totalSeconds % 86400) / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = Math.floor(totalSeconds % 60)
+  // the floors below never carry; only a sub-minute value that rounded to 60.00 needs lifting
+  const total = Math.max(totalSeconds, 60)
+  const days = Math.floor(total / 86400)
+  const hours = Math.floor((total % 86400) / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = Math.floor(total % 60)
 
   const parts: string[] = []
   if (days > 0) parts.push(`${days}d`)

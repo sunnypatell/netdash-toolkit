@@ -93,6 +93,19 @@ describe("transfer time arithmetic", () => {
     expect(formatTransferDuration(3661)).toBe("1h 1m 1s")
     expect(formatTransferDuration(90061)).toBe("1d 1h 1m 1s")
   })
+
+  it("carries a value that rounds up into the next unit", () => {
+    // 999.9 ms at three significant figures printed as "1.00e+3 ms"
+    expect(formatTransferDuration(0.9999)).toBe("1s")
+    expect(formatTransferDuration(0.9994)).toBe("999 ms")
+    // 59.999 s at two decimals printed as "60s"
+    expect(formatTransferDuration(59.999)).toBe("1m 0s")
+    expect(formatTransferDuration(59.994)).toBe("59.99s")
+    for (let s = 0.99; s < 120; s += 0.0137) {
+      const text = formatTransferDuration(s)
+      expect(text, `${s}s -> ${text}`).not.toMatch(/e\+|\b60(\.0+)?s\b|\b60m\b|\b1000 ms\b/)
+    }
+  })
 })
 
 describe("download size arithmetic", () => {

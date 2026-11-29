@@ -114,6 +114,15 @@ describe("duration formatting carries between units", () => {
     expect(formatDowntime(3153600)).toBe("36d 12h 0m")
   })
 
+  it("carries a sub-minute value that rounds up to 60s", () => {
+    // the integer sweep above never lands on 59.996, which toFixed(2) turns into "60.00"
+    expect(formatDowntime(59.996)).toBe("1m 0s")
+    expect(formatDowntime(59.994)).toBe("59.99s")
+    for (let s = 59.9; s < 60; s += 0.0007) {
+      expect(formatDowntime(s), String(s)).not.toMatch(/\b60(\.0+)?s\b/)
+    }
+  })
+
   it("handles the ends of the range", () => {
     expect(formatDowntime(0)).toBe("0s")
     expect(formatDowntime(0.5)).toBe("0.500s")

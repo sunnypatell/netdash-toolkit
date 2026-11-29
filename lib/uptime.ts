@@ -70,7 +70,8 @@ export function formatDowntime(seconds: number): string {
   if (!Number.isFinite(seconds)) return "-"
   if (seconds <= 0) return "0s"
   if (seconds < 1) return `${seconds.toFixed(3)}s`
-  if (seconds < 60) return `${Number(seconds.toFixed(2))}s`
+  // 59.996 is "60.00" at two decimals, so it belongs to the minutes branch
+  if (seconds < 60 && Number(seconds.toFixed(2)) < 60) return `${Number(seconds.toFixed(2))}s`
 
   const total = Math.round(seconds)
   const d = Math.floor(total / 86400)
