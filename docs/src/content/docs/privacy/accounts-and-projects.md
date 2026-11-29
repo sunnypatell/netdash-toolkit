@@ -3,7 +3,7 @@ title: Accounts and saved projects
 description: How the optional Firebase account works in NetDash Toolkit, why the SDK is not on the critical path, exactly what Firestore stores, and why a deleted project is tombstoned in localStorage rather than trusted to a resolved delete.
 ---
 
-Signing in is optional and buys exactly one thing: saved projects that sync across devices. Every one of the 48 tools works signed out, and 11 of them can save output once you are signed in.
+Signing in is optional and buys exactly one thing: saved projects that sync across devices. Every one of the 48 tools works signed out, and 11 of them can save output to a project, which lives in this browser's storage until you sign in and sync it.
 
 ## Firebase is optional, and the code proves it
 
