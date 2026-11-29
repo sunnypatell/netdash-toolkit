@@ -259,15 +259,14 @@ describe("which provider can answer which type", () => {
       "PTR",
       "SRV",
     ])
-    expect(unsupportedReason("A", "native", "Native")).toBeNull()
-    expect(unsupportedReason("CAA", "native", "Native")).toMatch(/Pick a DoH provider/)
+    expect(unsupportedReason("A", "native")).toBeNull()
+    expect(unsupportedReason("CAA", "native")).toMatch(/Pick a DoH provider/)
   })
 
-  it("steers sshfp away from the wire-format providers only", () => {
-    expect(unsupportedReason("SSHFP", "quad9", "Quad9")).toMatch(/wire format/)
-    expect(unsupportedReason("SSHFP", "opendns", "OpenDNS")).toMatch(/wire format/)
-    expect(unsupportedReason("SSHFP", "cloudflare", "Cloudflare")).toBeNull()
-    expect(unsupportedReason("TLSA", "quad9", "Quad9")).toBeNull()
+  it("lets every doh provider answer every type, wire format included", () => {
+    for (const provider of ["cloudflare", "google", "quad9", "opendns", "adguard"]) {
+      for (const type of RECORD_TYPES) expect(unsupportedReason(type, provider), type).toBeNull()
+    }
   })
 })
 
@@ -302,13 +301,15 @@ describe("the real resolver path, through mocked fetch", () => {
     }
   )
 
-  it("sshfp over the wire format is the one combination the lib cannot render", async () => {
+  it("sshfp over the wire format reads as fields too", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       wireDnsResponse(buildDnsResponse(44, [4, 2, ...new Array(32).fill(0xab)]))
     )
     const result = await queryDNSOverHTTPS("example.com", "SSHFP", "quad9", { skipCache: true })
-    // when lib/network-testing learns to format sshfp this flips, and the gate can go
-    expect(result.records[0].data).toBe("[object Object]")
+    expect(result.records[0].data).toBe(`4 2 ${"ab".repeat(32)}`)
+    const record = readRecord("SSHFP", result.records[0].data)
+    expect(record.undecodable).toBe(false)
+    expect(record.fields.find((f) => f.label === "Key algorithm")?.note).toBe("Ed25519")
   })
 
   it.each([

@@ -1027,9 +1027,33 @@ function formatAnswerData(answer: dnsPacket.Answer): string {
       const hinfo = data as dnsPacket.HInfoData
       return `${quoteTxtString(hinfo.cpu)} ${quoteTxtString(hinfo.os)}`
     }
+    case "SSHFP": {
+      const fp = data as dnsPacket.SSHFP
+      return `${fp.algorithm} ${fp.hash} ${fp.fingerprint.toLowerCase()}`
+    }
+    case "RRSIG": {
+      // signed zones answer these alongside the asked type, because queries set the do bit
+      const sig = data as dnsPacket.RRSigData
+      return [
+        sig.typeCovered,
+        sig.algorithm,
+        sig.labels,
+        sig.originalTTL,
+        dnssecTime(sig.expiration),
+        dnssecTime(sig.inception),
+        sig.keyTag,
+        trimTrailingDot(sig.signersName),
+        bytesToBase64(sig.signature),
+      ].join(" ")
+    }
     default:
       return data instanceof Uint8Array ? toHex(data) : String(data ?? "")
   }
+}
+
+// rfc 4034 3.2: YYYYMMDDHHmmSS in utc
+function dnssecTime(seconds: number): string {
+  return new Date(seconds * 1000).toISOString().replace(/[-:T]/g, "").slice(0, 14)
 }
 
 function trimTrailingDot(value: string): string {

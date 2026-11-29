@@ -82,23 +82,10 @@ export const NATIVE_RECORD_TYPES: readonly RecordType[] = [
   "SRV",
 ]
 
-// dns-packet decodes sshfp to an object that lib/network-testing stringifies as "[object Object]"
-export const WIRE_UNREADABLE_TYPES: readonly RecordType[] = ["SSHFP"]
-export const WIRE_FORMAT_PROVIDERS = ["quad9", "opendns"] as const
-
-export function unsupportedReason(
-  type: RecordType,
-  provider: string,
-  providerLabel: string
-): string | null {
+// every doh provider answers every type here; only the desktop resolver is narrower
+export function unsupportedReason(type: RecordType, provider: string): string | null {
   if (provider === "native" && !NATIVE_RECORD_TYPES.includes(type)) {
     return `The system resolver answers ${NATIVE_RECORD_TYPES.join(", ")} only. Pick a DoH provider to look up ${type}.`
-  }
-  if (
-    (WIRE_FORMAT_PROVIDERS as readonly string[]).includes(provider) &&
-    WIRE_UNREADABLE_TYPES.includes(type)
-  ) {
-    return `${providerLabel} answers in DNS wire format, and this page cannot decode ${type} from it yet. Cloudflare, Google and AdGuard answer ${type} readably.`
   }
   return null
 }

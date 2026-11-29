@@ -80,18 +80,20 @@ describe("dns tools record types", () => {
     expect(screen.getByRole("button", { name: "Copy CAA record data" })).toBeTruthy()
   })
 
-  it("refuses sshfp on a wire-format provider and says why, before anything is sent", () => {
+  it("refuses a type the desktop resolver cannot answer and says why, before anything is sent", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch")
-    mount("?name=example.com&type=SSHFP&provider=quad9")
-    const button = screen.getByRole("button", { name: /query dns/i }) as HTMLButtonElement
-    expect(button.disabled).toBe(true)
+    Object.defineProperty(window, "electronAPI", { value: {}, configurable: true })
+    mount("?name=example.com&type=CAA&provider=native")
+    const button = (await screen.findByRole("button", { name: /query dns/i })) as HTMLButtonElement
+    await waitFor(() => expect(button.disabled).toBe(true))
     const note = document.getElementById("dns-type-unsupported")
-    expect(note?.textContent).toMatch(/wire format/)
+    expect(note?.textContent).toMatch(/system resolver/)
     expect(screen.getByLabelText("Record Type").getAttribute("aria-describedby")).toBe(
       "dns-type-unsupported"
     )
     fireEvent.keyDown(screen.getByLabelText("Domain Name"), { key: "Enter" })
     expect(fetchMock).not.toHaveBeenCalled()
+    Reflect.deleteProperty(window, "electronAPI")
   })
 
   it("keeps the url to name, type and provider", async () => {

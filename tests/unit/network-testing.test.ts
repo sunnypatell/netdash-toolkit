@@ -255,6 +255,33 @@ describe("parseDnsMessage AAAA rendering", () => {
 })
 
 describe("parseDnsMessage rdata formatting", () => {
+  it("formats sshfp instead of stringifying the decoded object", () => {
+    const parsed = parseDnsMessage(
+      buildDnsResponse([{ type: 44, rdata: [4, 2, ...new Array(32).fill(0xab)] }])
+    )
+    expect(parsed.Answer[0].data).toBe(`4 2 ${"ab".repeat(32)}`)
+  })
+
+  it("formats rrsig in rfc 4034 presentation form", () => {
+    const rdata = [
+      ...u16(1), // covers A
+      13, // ecdsa p-256
+      2,
+      ...u32(300),
+      ...u32(Date.UTC(2026, 11, 29) / 1000),
+      ...u32(Date.UTC(2026, 10, 29, 12, 30, 5) / 1000),
+      ...u16(60485),
+      ...wireName("example.com"),
+      1,
+      2,
+      3,
+    ]
+    const parsed = parseDnsMessage(buildDnsResponse([{ type: 46, rdata }]))
+    expect(parsed.Answer[0].data).toBe(
+      "A 13 2 300 20261229000000 20261129123005 60485 example.com AQID"
+    )
+  })
+
   it("parses soa rdata instead of dumping a hex blob", () => {
     const rdata = [
       ...wireName("ns1.example.com"),

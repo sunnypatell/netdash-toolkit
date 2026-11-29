@@ -77,11 +77,7 @@ export function DNSTools() {
 
   // a native pick outside the desktop app falls through to doh below, so judge what is really asked
   const effectiveProvider = dnsProvider === "native" && !isNative ? "cloudflare" : dnsProvider
-  const unsupported = unsupportedReason(
-    dnsRecordType,
-    effectiveProvider,
-    PROVIDER_LABELS[effectiveProvider]
-  )
+  const unsupported = unsupportedReason(dnsRecordType, effectiveProvider)
 
   const exportResults = () => {
     if (outcomes.length === 0) return
