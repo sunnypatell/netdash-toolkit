@@ -340,11 +340,13 @@ export function isInterfaceName(value: string): boolean {
   return INTERFACE_NAME.test(value)
 }
 
-const splitList = (text: string) =>
+export const splitInterfaceList = (text: string) =>
   text
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean)
+
+const splitList = splitInterfaceList
 
 // printable ascii and no spaces: "any continuous string of characters that can be entered from the keyboard"
 const KEY_CHARACTERS = /^[\x21-\x7e]+$/
@@ -355,6 +357,7 @@ export interface OspfAreaEvaluation {
   // the area type that could not be applied, said in words
   typeError: string | null
   keyError: string | null
+  keyIdError: string | null
   keyWarning: string | null
   interfaces: string[]
   invalidInterfaces: string[]
@@ -373,11 +376,15 @@ export function evaluateOspfArea(area: OSPFArea): OspfAreaEvaluation {
   const invalidInterfaces = all.filter((name) => !isInterfaceName(name))
 
   let keyError: string | null = null
+  let keyIdError: string | null = null
   let keyWarning: string | null = null
   if (area.authentication) {
     const md5 = area.authMode === "message-digest"
     const key = (area.authKey ?? "").trim()
     const keyId = (area.authKeyId ?? "").trim() || "1"
+    if (md5 && (!/^\d{1,3}$/.test(keyId) || Number(keyId) < 1 || Number(keyId) > 255)) {
+      keyIdError = "the MD5 key ID must be 1-255"
+    }
     if (!key) {
       keyWarning = `authentication is on but no key is set; every interface in area ${id} needs ${
         md5
@@ -386,15 +393,22 @@ export function evaluateOspfArea(area: OSPFArea): OspfAreaEvaluation {
       }`
     } else if (md5 && (key.length > 16 || !KEY_CHARACTERS.test(key))) {
       keyError = "the MD5 key is up to 16 characters with no spaces (ip ospf message-digest-key)"
-    } else if (md5 && (!/^\d{1,3}$/.test(keyId) || Number(keyId) < 1 || Number(keyId) > 255)) {
-      keyError = "the MD5 key ID must be 1-255"
     } else if (!md5 && (key.length > 8 || !KEY_CHARACTERS.test(key))) {
       keyError =
         "the simple password is up to 8 characters with no spaces (ip ospf authentication-key)"
     }
   }
 
-  return { id, idError, typeError, keyError, keyWarning, interfaces, invalidInterfaces }
+  return {
+    id,
+    idError,
+    typeError,
+    keyError,
+    keyIdError,
+    keyWarning,
+    interfaces,
+    invalidInterfaces,
+  }
 }
 
 function interfaceKeyCommand(area: OSPFArea): string {
@@ -447,8 +461,9 @@ export function buildOspfConfig(
       areaLines += `! Warning [area ${id}]: ${evaluation.keyWarning}\n`
       continue
     }
-    if (evaluation.keyError) {
-      areaLines += `! Skipped the area ${id} key: ${evaluation.keyError}\n`
+    const keyProblem = evaluation.keyError ?? evaluation.keyIdError
+    if (keyProblem) {
+      areaLines += `! Skipped the area ${id} key: ${keyProblem}\n`
       continue
     }
 
