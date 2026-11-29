@@ -600,8 +600,8 @@ export function parseFlexibleFormat(
   const lines = text.split("\n")
 
   // Look for any line containing both IP and MAC
-  const flexibleRegex =
-    /(\d+\.\d+\.\d+\.\d+).*?([0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F])/
+  // 12 hex digits with an optional separator between each
+  const flexibleRegex = /(\d+\.\d+\.\d+\.\d+).*?([0-9a-f](?:[-:.]?[0-9a-f]){11})/i
 
   for (const line of lines) {
     const match = line.match(flexibleRegex)

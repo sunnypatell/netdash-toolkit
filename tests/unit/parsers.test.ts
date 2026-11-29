@@ -15,6 +15,7 @@ import {
   parseEnhancedDHCPLeases,
   parseNetworkDiscovery,
   autoParseNetworkData,
+  parseFlexibleFormat,
 } from "@/lib/parsers"
 
 describe("normalizeMac", () => {
@@ -347,6 +348,30 @@ describe("parseEnhancedDHCPLeases", () => {
     expect(entries[1].ip).toBe("192.168.1.101")
     expect(entries[1].mac).toBe("66:77:88:99:aa:bb")
     expect(entries[1].hostname).toBeUndefined()
+  })
+})
+
+describe("parseFlexibleFormat", () => {
+  it("keeps all six octets of a colon-separated mac", () => {
+    expect(parseFlexibleFormat("192.0.2.1 is at 02:00:5e:00:53:01")).toEqual([
+      { ip: "192.0.2.1", mac: "02:00:5e:00:53:01", source: "arp" },
+    ])
+  })
+
+  it("reads cisco dotted and bare macs", () => {
+    const results = parseFlexibleFormat(
+      ["198.51.100.7 via 0200.5e00.5302", "203.0.113.9 -> 02005e005303"].join("\n")
+    )
+    expect(results).toEqual([
+      { ip: "198.51.100.7", mac: "02:00:5e:00:53:02", source: "arp" },
+      { ip: "203.0.113.9", mac: "02:00:5e:00:53:03", source: "arp" },
+    ])
+  })
+
+  it("is what autoParseNetworkData falls back to for unknown formats", () => {
+    expect(autoParseNetworkData("192.0.2.1 is at 02:00:5e:00:53:01")).toEqual([
+      { ip: "192.0.2.1", mac: "02:00:5e:00:53:01", source: "arp" },
+    ])
   })
 })
 
