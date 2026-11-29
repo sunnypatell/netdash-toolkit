@@ -91,7 +91,9 @@ export function zoneOffsetMs(utcMs: number, timeZone: string): number {
   return asUtc - Math.floor(utcMs / 1000) * 1000
 }
 
-/** wall-clock fields in `timeZone` -> epoch ms. two passes so dst transitions land right. */
+const DAY_MS = 86_400_000
+
+/** wall-clock fields in `timeZone` -> epoch ms, with temporal's "compatible" disambiguation */
 export function zonedTimeToEpochMs(
   fields: {
     year: number
@@ -111,12 +113,20 @@ export function zonedTimeToEpochMs(
     fields.minute ?? 0,
     fields.second ?? 0
   )
-  const first = guess - zoneOffsetMs(guess, timeZone)
-  const second = guess - zoneOffsetMs(first, timeZone)
-  // inside a spring-forward gap the second pass lands an hour early, so keep the first: this is
-  // java.time ZonedDateTime.of and Temporal's "compatible" disambiguation
-  if (guess - zoneOffsetMs(second, timeZone) !== second) return first
-  return second
+  // probing at the utc guess alone sat on opposite sides of the transition east and west of utc
+  const before = zoneOffsetMs(guess - DAY_MS, timeZone)
+  const offsets = new Set([
+    before,
+    zoneOffsetMs(guess, timeZone),
+    zoneOffsetMs(guess + DAY_MS, timeZone),
+  ])
+  const candidates = [...offsets]
+    .map((offset) => guess - offset)
+    .filter((instant) => zoneOffsetMs(instant, timeZone) === guess - instant)
+  // an overlap has two valid instants, take the earlier (java.time ZonedDateTime.of does too)
+  if (candidates.length > 0) return Math.min(...candidates)
+  // a gap has none: the pre-transition offset pushes the wall clock forward by the gap length
+  return guess - before
 }
 
 export function formatOffset(offsetMs: number): string {

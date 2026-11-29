@@ -300,3 +300,99 @@ describe("a wall clock inside a spring-forward gap resolves forward", () => {
     }
   })
 })
+
+describe("dst gaps and overlaps resolve the same way east and west of utc", () => {
+  // temporal "compatible": a gap moves forward by its length, an overlap takes the earlier instant
+  const at = (zone: string, fields: Parameters<typeof zonedTimeToEpochMs>[0]) =>
+    new Date(zonedTimeToEpochMs(fields, zone)).toISOString()
+
+  it("moves a london gap time forward, like new york", () => {
+    // 01:00-02:00 does not exist on 2026-03-29; 01:30 read at GMT is 02:30 BST
+    expect(at("Europe/London", { year: 2026, month: 3, day: 29, hour: 1, minute: 30 })).toBe(
+      "2026-03-29T01:30:00.000Z"
+    )
+  })
+
+  it("takes the earlier, BST, occurrence of a repeated london hour", () => {
+    expect(at("Europe/London", { year: 2026, month: 10, day: 25, hour: 1, minute: 30 })).toBe(
+      "2026-10-25T00:30:00.000Z"
+    )
+  })
+
+  it("moves a sydney gap time forward", () => {
+    // 2026-10-04 02:00 AEST jumps to 03:00 AEDT; 02:30 read at +10 is 03:30 AEDT
+    expect(at("Australia/Sydney", { year: 2026, month: 10, day: 4, hour: 2, minute: 30 })).toBe(
+      "2026-10-03T16:30:00.000Z"
+    )
+  })
+
+  it("takes the earlier, AEDT, occurrence of a repeated sydney hour", () => {
+    expect(at("Australia/Sydney", { year: 2026, month: 4, day: 5, hour: 2, minute: 30 })).toBe(
+      "2026-04-04T15:30:00.000Z"
+    )
+  })
+
+  it("leaves the new york answers where they were", () => {
+    expect(at("America/New_York", { year: 2026, month: 3, day: 8, hour: 2, minute: 30 })).toBe(
+      "2026-03-08T07:30:00.000Z"
+    )
+    expect(at("America/New_York", { year: 2026, month: 11, day: 1, hour: 1, minute: 30 })).toBe(
+      "2026-11-01T05:30:00.000Z"
+    )
+  })
+})
+
+describe("out-of-range iso fields are rejected, not rolled over", () => {
+  const rejects = (input: string, message: RegExp) => {
+    const result = parseTimestampInput(input, { timeZone: "UTC" })
+    expect(result.ok, input).toBe(false)
+    if (!result.ok) expect(result.error, input).toMatch(message)
+  }
+
+  it("rejects an hour, minute or second past the clock face", () => {
+    // Date.UTC rolled 25:61:61 into 02:02:01 the next day
+    rejects("2024-01-01T25:61:61", /hour 25/i)
+    rejects("2024-01-01T23:61:00", /minute 61/i)
+    rejects("2024-01-01T23:59:60", /second 60/i)
+    rejects("2024-01-01T25:00:00Z", /hour 25/i)
+  })
+
+  it("rejects a day the month does not have, with or without an offset", () => {
+    // Date.UTC and Date.parse both rolled 2023-02-30 into 2 March
+    rejects("2023-02-30", /february 2023 has 28 days/i)
+    rejects("2023-02-30T00:00:00Z", /february 2023 has 28 days/i)
+    rejects("2024-04-31T12:00:00+02:00", /april 2024 has 30 days/i)
+    rejects("2024-13-01", /month 13/i)
+  })
+
+  it("still accepts the edges that exist", () => {
+    for (const input of ["2024-02-29", "2024-01-31T23:59:59", "2024-12-31T23:59:59.999Z"]) {
+      expect(parseTimestampInput(input, { timeZone: "UTC" }).ok, input).toBe(true)
+    }
+    // ecma-262 date time string format allows 24:00:00 as the end of the day
+    const endOfDay = parseTimestampInput("2024-01-01T24:00:00", { timeZone: "UTC" })
+    expect(endOfDay.ok && endOfDay.date.toISOString()).toBe("2024-01-02T00:00:00.000Z")
+    rejects("2024-01-01T24:00:01", /hour 24/i)
+  })
+
+  it("reads a comma fraction with an offset, as it already did without one", () => {
+    const comma = parseTimestampInput("2024-01-01T12:00:00,5Z")
+    expect(comma.ok && comma.date.toISOString()).toBe("2024-01-01T12:00:00.500Z")
+  })
+})
+
+describe("formatRelativeToNow carries a rounded value into the next unit", () => {
+  const now = 1609459200000
+
+  it("says 1 hour, not 60 minutes, at 59.5 minutes", () => {
+    expect(formatRelativeToNow(now - 59.5 * 60000, now)).toBe("1 hour ago")
+    expect(formatRelativeToNow(now + 59.5 * 1000, now)).toBe("in 1 minute")
+    expect(formatRelativeToNow(now - 23.5 * 3600000, now)).toBe("1 day ago")
+    expect(formatRelativeToNow(now - 6.5 * 86400000, now)).toBe("1 week ago")
+  })
+
+  it("keeps ordinary rounding inside a unit", () => {
+    expect(formatRelativeToNow(now - 59.4 * 60000, now)).toBe("59 minutes ago")
+    expect(formatRelativeToNow(now - 90 * 60000, now)).toBe("2 hours ago")
+  })
+})
