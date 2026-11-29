@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
@@ -116,7 +116,11 @@ describe("enter submits once and never while busy", () => {
     expect(urls(), "a second enter while scanning probed again").toHaveLength(1)
 
     pending[0].resolve(json(null))
-    expect(await screen.findByText(/1 open/i)).toBeTruthy()
+    // the history row repeats the count once it lands, so read the results card itself
+    const results = (await screen.findByText(/scan results - example\.com/i)).closest(
+      "[data-slot=card]"
+    )
+    expect(await within(results as HTMLElement).findByText(/1 open/i)).toBeTruthy()
     expect(urls()).toHaveLength(1)
   })
 
