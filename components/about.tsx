@@ -1,11 +1,12 @@
 "use client"
 
+import { useState } from "react"
+
 import Link from "next/link"
 import { useIsElectron } from "@/components/use-is-electron"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Github, Linkedin } from "@/components/icons/brand-icons"
 import {
   BookOpen,
@@ -84,8 +85,12 @@ const getVersionIcon = (type: string) => {
   }
 }
 
+const RECENT_RELEASES = 3
+
 export function About() {
   const desktop = useIsElectron()
+  const [allReleases, setAllReleases] = useState(false)
+  const shownReleases = allReleases ? changelog : changelog.slice(0, RECENT_RELEASES)
   return (
     <div className="space-y-8">
       <header className="space-y-3">
@@ -115,7 +120,9 @@ export function About() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Where your input goes</CardTitle>
+          <CardTitle role="heading" aria-level={2}>
+            Where your input goes
+          </CardTitle>
           <CardDescription>
             The full list, not a summary. Anything not on it never leaves your browser.
           </CardDescription>
@@ -177,7 +184,9 @@ export function About() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">How it is built</CardTitle>
+            <CardTitle role="heading" aria-level={2}>
+              How it is built
+            </CardTitle>
           </CardHeader>
           <CardContent className="text-muted-foreground space-y-3 text-sm leading-relaxed">
             <p>
@@ -198,7 +207,7 @@ export function About() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle role="heading" aria-level={2} className="flex items-center gap-2">
               <Monitor className="size-4" aria-hidden="true" />
               What the desktop build adds
             </CardTitle>
@@ -242,7 +251,9 @@ export function About() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">How the math is done</CardTitle>
+          <CardTitle role="heading" aria-level={2}>
+            How the math is done
+          </CardTitle>
           <CardDescription>The four calculations most likely to be wrong elsewhere</CardDescription>
         </CardHeader>
         <CardContent>
@@ -261,7 +272,9 @@ export function About() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Accessibility</CardTitle>
+          <CardTitle role="heading" aria-level={2}>
+            Accessibility
+          </CardTitle>
           <CardDescription>What the WCAG 2.2 AA claim is actually backed by</CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground space-y-3 text-sm leading-relaxed">
@@ -280,7 +293,7 @@ export function About() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle role="heading" aria-level={2} className="flex items-center gap-2">
             <GitCommit className="size-4" aria-hidden="true" />
             Changelog
           </CardTitle>
@@ -290,76 +303,87 @@ export function About() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ScrollArea className="scrollbar-slim h-128 pr-4">
-            <div className="space-y-6">
-              {changelog.map((release, index) => {
-                const VersionIcon = getVersionIcon(release.type)
-                return (
-                  <div key={release.version} className="relative">
-                    {index < changelog.length - 1 && (
-                      <div
-                        className="bg-border absolute top-8 bottom-0 left-4 w-px"
-                        aria-hidden="true"
-                      />
-                    )}
+          {/* the page already scrolls; a 512px box inside it was a second scrollbar for the same reading */}
+          <div id="changelog-releases" className="space-y-6">
+            {shownReleases.map((release, index) => {
+              const VersionIcon = getVersionIcon(release.type)
+              return (
+                <div key={release.version} className="relative">
+                  {index < shownReleases.length - 1 && (
+                    <div
+                      className="bg-border absolute top-8 bottom-0 left-4 w-px"
+                      aria-hidden="true"
+                    />
+                  )}
 
-                    <div className="flex items-start gap-4">
-                      <div className="bg-background border-border flex size-8 shrink-0 items-center justify-center rounded-full border-2">
-                        <VersionIcon className="text-muted-foreground size-4" aria-hidden="true" />
+                  <div className="flex items-start gap-4">
+                    <div className="bg-background border-border flex size-8 shrink-0 items-center justify-center rounded-full border-2">
+                      <VersionIcon className="text-muted-foreground size-4" aria-hidden="true" />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="tabular text-base font-semibold">v{release.version}</h3>
+                        <Badge variant={getVersionBadgeVariant(release.type)}>{release.type}</Badge>
                       </div>
 
-                      <div className="min-w-0 flex-1 space-y-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="tabular text-base font-semibold">v{release.version}</h3>
-                          <Badge variant={getVersionBadgeVariant(release.type)}>
-                            {release.type}
-                          </Badge>
-                        </div>
+                      <h4 className="text-foreground text-sm font-medium">{release.title}</h4>
 
-                        <h4 className="text-foreground text-sm font-medium">{release.title}</h4>
+                      <ul className="space-y-1">
+                        {release.changes.map((change, changeIndex) => (
+                          <li key={changeIndex} className="flex items-start gap-2 text-sm">
+                            <span
+                              className="bg-primary mt-2 size-1.5 shrink-0 rounded-full"
+                              aria-hidden="true"
+                            />
+                            <span className="text-muted-foreground leading-relaxed">{change}</span>
+                          </li>
+                        ))}
+                      </ul>
 
+                      {release.technical && release.technical.length > 0 && (
                         <ul className="space-y-1">
-                          {release.changes.map((change, changeIndex) => (
-                            <li key={changeIndex} className="flex items-start gap-2 text-sm">
+                          {release.technical.map((tech, techIndex) => (
+                            <li key={techIndex} className="flex items-start gap-2">
                               <span
-                                className="bg-primary mt-2 size-1.5 shrink-0 rounded-full"
+                                className="bg-muted-foreground mt-2 size-1.5 shrink-0 rounded-full"
                                 aria-hidden="true"
                               />
-                              <span className="text-muted-foreground leading-relaxed">
-                                {change}
+                              <span className="text-muted-foreground font-mono text-xs leading-relaxed">
+                                {tech}
                               </span>
                             </li>
                           ))}
                         </ul>
-
-                        {release.technical && release.technical.length > 0 && (
-                          <ul className="space-y-1">
-                            {release.technical.map((tech, techIndex) => (
-                              <li key={techIndex} className="flex items-start gap-2">
-                                <span
-                                  className="bg-muted-foreground mt-2 size-1.5 shrink-0 rounded-full"
-                                  aria-hidden="true"
-                                />
-                                <span className="text-muted-foreground font-mono text-xs leading-relaxed">
-                                  {tech}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
+                      )}
                     </div>
                   </div>
-                )
-              })}
-            </div>
-          </ScrollArea>
+                </div>
+              )
+            })}
+          </div>
+          {changelog.length > RECENT_RELEASES && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-6"
+              aria-expanded={allReleases}
+              aria-controls="changelog-releases"
+              onClick={() => setAllReleases((v) => !v)}
+            >
+              {allReleases
+                ? "Show the latest releases only"
+                : `Show all ${changelog.length} releases`}
+            </Button>
+          )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Who built it</CardTitle>
+          <CardTitle role="heading" aria-level={2}>
+            Who built it
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground text-sm leading-relaxed">
