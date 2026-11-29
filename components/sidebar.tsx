@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { openCommandPalette } from "@/components/command-palette"
+import { useToolMemory } from "@/components/use-tool-memory"
 import {
   Network,
   BookOpen,
@@ -117,6 +118,7 @@ export function Sidebar({ isOpen, onToggle, variant = "desktop" }: SidebarProps)
 
   const query = filter.trim()
   const matches = useMemo(() => (query ? searchTools(query) : []), [query])
+  const { pins } = useToolMemory()
 
   // the drawer is always full width; only the desktop rail collapses
   const showLabels = isDrawer || isOpen
@@ -253,6 +255,28 @@ export function Sidebar({ isOpen, onToggle, variant = "desktop" }: SidebarProps)
                     showLabel={showLabels}
                     onNavigate={handleNavigate}
                   />
+
+                  {/* pinned from a tool page; the rail keeps them as bare icons with their names as labels */}
+                  {pins.length > 0 && (
+                    <div className="space-y-1 pb-1" role="group" aria-label="Pinned tools">
+                      {showLabels && (
+                        <p className="text-muted-foreground px-2 pt-2 pb-0.5 text-xs font-medium">
+                          Pinned
+                        </p>
+                      )}
+                      {pins.map((tool) => (
+                        <NavRow
+                          key={tool.slug}
+                          href={`/tools/${tool.slug}`}
+                          label={tool.label}
+                          icon={tool.icon}
+                          active={isActive(`/tools/${tool.slug}`)}
+                          showLabel={showLabels}
+                          onNavigate={handleNavigate}
+                        />
+                      ))}
+                    </div>
+                  )}
 
                   {categories.map((category) => {
                     const CategoryIcon = category.icon

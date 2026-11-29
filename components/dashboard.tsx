@@ -1,13 +1,25 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ArrowRight, Clock, Cloud, CornerDownLeft, Search, Star, WifiOff, X } from "lucide-react"
-import { ShortcutHint, readRecents } from "@/components/command-palette"
+import {
+  ArrowRight,
+  Clock,
+  Cloud,
+  CornerDownLeft,
+  Pin,
+  Search,
+  Star,
+  WifiOff,
+  X,
+} from "lucide-react"
+import { ShortcutHint } from "@/components/command-palette"
+import { useToolMemory } from "@/components/use-tool-memory"
+import { resumeHref } from "@/lib/tool-memory"
 import {
   categories,
   categoryLabelOf,
@@ -40,11 +52,19 @@ function RuntimeMark({ tool }: { tool: ToolDefinition }) {
   )
 }
 
-function ToolTile({ tool, showCategory }: { tool: ToolDefinition; showCategory?: boolean }) {
+function ToolTile({
+  tool,
+  showCategory,
+  href,
+}: {
+  tool: ToolDefinition
+  showCategory?: boolean
+  href?: string
+}) {
   const Icon = tool.icon
   return (
     <Link
-      href={`/tools/${tool.slug}`}
+      href={href ?? `/tools/${tool.slug}`}
       className={cn(
         "group bg-card hover:border-primary/40 hover:bg-muted/40 flex gap-3 rounded-lg border p-3 transition-colors",
         "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -142,12 +162,8 @@ export function Dashboard() {
   const [query, setQuery] = useState("")
   const [runtime, setRuntime] = useState<RuntimeFilter>("all")
   const [category, setCategory] = useState<CategoryFilter>("all")
-  const [recents, setRecents] = useState<ToolDefinition[]>([])
-
-  // localStorage is unreadable during the static render, so the list only arrives after mount
-  useEffect(() => {
-    setRecents(readRecents())
-  }, [])
+  // localStorage is unreadable during the static render, so both lists arrive after hydration
+  const { recents, pins } = useToolMemory()
 
   const searching = query.trim().length > 0
 
@@ -174,13 +190,14 @@ export function Dashboard() {
       .filter((s) => s.items.length > 0)
   }, [searching, category, byRuntime])
 
-  const recentList = useMemo(() => recents.filter(byRuntime), [recents, byRuntime])
+  const recentList = useMemo(() => recents.filter((r) => byRuntime(r.tool)), [recents, byRuntime])
+  const pinList = useMemo(() => pins.filter(byRuntime), [pins, byRuntime])
 
   // recency outranks general popularity, so the two lists stay complementary rather than repeating a tile
   const quickStart = useMemo(() => {
-    const seen = new Set(recentList.map((t) => t.slug))
+    const seen = new Set([...recentList.map((r) => r.tool.slug), ...pinList.map((t) => t.slug)])
     return popularTools.filter((t) => byRuntime(t) && !seen.has(t.slug))
-  }, [byRuntime, recentList])
+  }, [byRuntime, recentList, pinList])
 
   const visibleCount = searching
     ? results.length
@@ -365,6 +382,22 @@ export function Dashboard() {
           )
         ) : (
           <>
+            {category === "all" && pinList.length > 0 && (
+              <div className="space-y-3">
+                <SectionHeading
+                  icon={Pin}
+                  title="Pinned"
+                  hint="Pin a tool from its page to keep it here"
+                  count={pinList.length}
+                />
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {pinList.map((tool) => (
+                    <ToolTile key={tool.slug} tool={tool} showCategory />
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* the palette already remembered what you opened; the page you land on a week later never showed it */}
             {category === "all" && recentList.length > 0 && (
               <div className="space-y-3">
@@ -375,8 +408,13 @@ export function Dashboard() {
                   count={recentList.length}
                 />
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {recentList.map((tool) => (
-                    <ToolTile key={tool.slug} tool={tool} showCategory />
+                  {recentList.map((recent) => (
+                    <ToolTile
+                      key={recent.tool.slug}
+                      tool={recent.tool}
+                      href={resumeHref(recent)}
+                      showCategory
+                    />
                   ))}
                 </div>
               </div>
