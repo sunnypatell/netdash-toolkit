@@ -569,4 +569,17 @@ describe("dnsCache eviction", () => {
     expect(dnsCache.getRemainingTTL("node0.example.com", "A", "cloudflare")).not.toBeNull()
     expect(dnsCache.getRemainingTTL("node1.example.com", "A", "cloudflare")).toBeNull()
   })
+
+  it("treats a TTL of 0 as zero, not as missing", () => {
+    // `ttl || 300` read rfc 1035's "do not cache" as five minutes; the 30 s floor still applies
+    const zero = cachedResult("ttl0.example.com")
+    zero.records = [
+      { name: "ttl0.example.com", type: "A", ttl: 0, data: "203.0.113.1" },
+      { name: "ttl0.example.com", type: "A", ttl: 600, data: "203.0.113.2" },
+    ]
+    dnsCache.set("ttl0.example.com", "A", "cloudflare", zero)
+    const remaining = dnsCache.getRemainingTTL("ttl0.example.com", "A", "cloudflare")
+    expect(remaining).not.toBeNull()
+    expect(remaining).toBeLessThanOrEqual(30)
+  })
 })

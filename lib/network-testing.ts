@@ -59,7 +59,7 @@ class DNSCache {
     }
 
     const minTTL = Math.min(
-      Math.max(30, Math.min(...result.records.map((r) => r.ttl || 300))),
+      Math.max(30, Math.min(...result.records.map((r) => r.ttl ?? 300))),
       3600
     )
 

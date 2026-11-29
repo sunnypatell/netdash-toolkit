@@ -359,4 +359,73 @@ describe("validators", () => {
     expect(isValidIPv6("2001:db8::")).toBe(true)
     expect(isValidIPv6("::1")).toBe(true)
   })
+
+  it("isValidIPv6 requires :: to stand for at least one group (rfc 4291 2.2)", () => {
+    // eight explicit groups plus :: expanded to nine with zero fill, and was accepted
+    expect(isValidIPv6("1::2:3:4:5:6:7:8")).toBe(false)
+    expect(isValidIPv6("1:2:3:4:5:6:7::8")).toBe(false)
+    expect(isValidIPv6("::1:2:3:4:5:6:7:8")).toBe(false)
+    expect(isValidIPv6("1:2:3:4:5:6:7:8::")).toBe(false)
+    // an embedded ipv4 tail is two groups
+    expect(isValidIPv6("1:2:3:4:5:6::192.0.2.1")).toBe(false)
+    expect(isValidIPv6("1:2:3:4:5::192.0.2.1")).toBe(true)
+    // :: standing for exactly one group is still legal input
+    expect(isValidIPv6("1::3:4:5:6:7:8")).toBe(true)
+    expect(isValidIPv6("1:2:3:4:5:6:7::")).toBe(true)
+    expect(isValidIPv6("::2:3:4:5:6:7:8")).toBe(true)
+    expect(isValidIPv6("::")).toBe(true)
+    expect(isValidIPv6("fe80::1:2:3:4:5:6%eth0")).toBe(true)
+  })
+})
+
+describe("ipv4 special-purpose classification (iana registry)", () => {
+  const classify = (ip: string) => {
+    const r = calculateIPv4Subnet(ip, 32)
+    return {
+      shared: r.isSharedAddressSpace,
+      documentation: r.isDocumentation,
+      benchmarking: r.isBenchmarking,
+      reserved: r.isReserved,
+      private: r.isPrivate,
+    }
+  }
+
+  it("flags rfc 6598 shared address space without calling it private", () => {
+    expect(classify("100.64.0.1")).toMatchObject({ shared: true, private: false })
+    expect(classify("100.127.255.254").shared).toBe(true)
+    expect(classify("100.63.255.255").shared).toBe(false)
+    expect(classify("100.128.0.0").shared).toBe(false)
+  })
+
+  it("flags the three rfc 5737 documentation blocks and nothing beside them", () => {
+    for (const ip of ["192.0.2.1", "198.51.100.200", "203.0.113.255"]) {
+      expect(classify(ip).documentation, ip).toBe(true)
+    }
+    for (const ip of ["192.0.3.1", "198.51.101.1", "203.0.112.255", "192.0.1.255"]) {
+      expect(classify(ip).documentation, ip).toBe(false)
+    }
+  })
+
+  it("flags rfc 2544 benchmarking as the whole /15", () => {
+    expect(classify("198.18.0.1").benchmarking).toBe(true)
+    expect(classify("198.19.255.255").benchmarking).toBe(true)
+    expect(classify("198.17.255.255").benchmarking).toBe(false)
+    expect(classify("198.20.0.0").benchmarking).toBe(false)
+  })
+
+  it("flags 240.0.0.0/4 as reserved, broadcast included", () => {
+    expect(classify("240.0.0.1").reserved).toBe(true)
+    expect(classify("255.255.255.255").reserved).toBe(true)
+    expect(classify("239.255.255.255").reserved).toBe(false)
+  })
+
+  it("leaves a public address unflagged", () => {
+    expect(classify("8.8.8.8")).toEqual({
+      shared: false,
+      documentation: false,
+      benchmarking: false,
+      reserved: false,
+      private: false,
+    })
+  })
 })
