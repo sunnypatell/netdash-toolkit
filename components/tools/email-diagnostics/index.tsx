@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, lazy, useCallback, useState } from "react"
+import { Suspense, lazy, useState, type FormEvent } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AlertTriangle, Download, ExternalLink, Loader2, Mail, Server } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { dateStamp, downloadTextFile } from "@/lib/download"
 import {
   COMMON_DKIM_SELECTORS,
@@ -24,7 +25,7 @@ const SPFPanel = lazy(() => import("./spf").then((m) => ({ default: m.SPFPanel }
 const DKIMPanel = lazy(() => import("./dkim").then((m) => ({ default: m.DKIMPanel })))
 const DMARCPanel = lazy(() => import("./dmarc").then((m) => ({ default: m.DMARCPanel })))
 
-type DiagnosticStatus = "idle" | "loading" | "success" | "error"
+type DiagnosticStatus = "idle" | "success" | "error"
 
 const TAB_CLASS =
   "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
@@ -56,7 +57,33 @@ export function EmailDiagnostics() {
     )
   }
 
-  const performDiagnostics = useCallback(async () => {
+  const diagnose = useAsyncAction(
+    (signal, cleanedDomain: string, selectors: string[]) =>
+      runEmailDiagnostics(cleanedDomain, {
+        selectors,
+        onProgress: (message) => {
+          if (!signal.aborted) setProgress(message)
+        },
+        // the signal rides the existing fetch seam, so leaving the page stops the remaining queries
+        fetchImpl: (input, init) => fetch(input, { ...init, signal }),
+      }),
+    {
+      onSuccess: (diagnostics) => {
+        setResult(diagnostics)
+        setStatus("success")
+        setProgress("")
+      },
+      onError: (err) => {
+        setError(err.message || "Diagnostics failed")
+        setStatus("error")
+        setProgress("")
+      },
+    }
+  )
+
+  const performDiagnostics = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (diagnose.busy) return
     const cleanedDomain = cleanDomain(domain)
     if (!cleanedDomain) {
       setDomainInvalid(true)
@@ -69,25 +96,15 @@ export function EmailDiagnostics() {
       return
     }
 
-    setStatus("loading")
+    setStatus("idle")
     setDomainInvalid(false)
     setError(null)
     setResult(null)
-
-    try {
-      const selectors = customSelector
-        ? [customSelector.trim(), ...COMMON_DKIM_SELECTORS]
-        : COMMON_DKIM_SELECTORS
-
-      setResult(await runEmailDiagnostics(cleanedDomain, { selectors, onProgress: setProgress }))
-      setStatus("success")
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Diagnostics failed")
-      setStatus("error")
-    } finally {
-      setProgress("")
-    }
-  }, [domain, customSelector])
+    void diagnose.run(
+      cleanedDomain,
+      customSelector ? [customSelector.trim(), ...COMMON_DKIM_SELECTORS] : COMMON_DKIM_SELECTORS
+    )
+  }
 
   return (
     <div className="tool-container">
@@ -118,50 +135,57 @@ export function EmailDiagnostics() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="domain">Domain</Label>
-              <Input
-                id="domain"
-                placeholder="example.com or user@example.com"
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && performDiagnostics()}
-                aria-invalid={domainInvalid}
-                aria-describedby={error ? "email-diagnostics-error" : undefined}
-              />
+          <form onSubmit={performDiagnostics} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="domain">Domain</Label>
+                <Input
+                  id="domain"
+                  placeholder="example.com or user@example.com"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value)}
+                  aria-invalid={domainInvalid}
+                  aria-describedby={error ? "email-diagnostics-error" : undefined}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="selector">Custom DKIM Selector (optional)</Label>
+                <Input
+                  id="selector"
+                  placeholder="e.g., google, selector1"
+                  value={customSelector}
+                  onChange={(e) => setCustomSelector(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="selector">Custom DKIM Selector (optional)</Label>
-              <Input
-                id="selector"
-                placeholder="e.g., google, selector1"
-                value={customSelector}
-                onChange={(e) => setCustomSelector(e.target.value)}
-              />
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={performDiagnostics} disabled={status === "loading"}>
-              {status === "loading" ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                  {progress || "Analyzing..."}
-                </>
-              ) : (
-                <>
-                  <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Run Diagnostics
-                </>
-              )}
-            </Button>
-            {EXAMPLE_DOMAINS.map((example) => (
-              <Button key={example} variant="outline" size="sm" onClick={() => setDomain(example)}>
-                {example}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="submit" disabled={diagnose.busy}>
+                {diagnose.busy ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                    {progress || "Analyzing..."}
+                  </>
+                ) : (
+                  <>
+                    <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Run Diagnostics
+                  </>
+                )}
               </Button>
-            ))}
-          </div>
+              {EXAMPLE_DOMAINS.map((example) => (
+                <Button
+                  key={example}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDomain(example)}
+                >
+                  {example}
+                </Button>
+              ))}
+            </div>
+          </form>
 
           {error && (
             <Alert variant="destructive">
@@ -174,8 +198,8 @@ export function EmailDiagnostics() {
 
       {/* the score is the headline, so it is what gets announced. the tab panels
           below stay outside, or every tab switch re-reads the whole result. */}
-      <div role="status" aria-busy={status === "loading"} className="space-y-4">
-        {status === "idle" && (
+      <div role="status" aria-busy={diagnose.busy} className="space-y-4">
+        {status === "idle" && !diagnose.busy && (
           <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
             The authentication score, MX records, SPF, DKIM and DMARC appear here. Nothing is looked
             up until you run the diagnostics.

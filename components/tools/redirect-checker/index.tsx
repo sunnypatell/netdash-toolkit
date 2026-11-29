@@ -100,8 +100,10 @@ export function RedirectChecker() {
           <CardContent className="space-y-4">
             <div>
               <Label htmlFor="rc-url">Starting URL</Label>
+              {/* above the tabs, but enter submits the relay form when that tab is open */}
               <Input
                 id="rc-url"
+                form={tab === "relay" ? "rc-relay-form" : undefined}
                 aria-describedby="rc-url-error"
                 value={url}
                 onChange={(e) => void setQuery({ url: e.target.value })}
@@ -135,7 +137,12 @@ export function RedirectChecker() {
 
               <TabsContent value="relay">
                 <Suspense fallback={<PanelFallback />}>
-                  <RelayPanel target={target} onTrace={setResult} onBusyChange={setBusy} />
+                  <RelayPanel
+                    formId="rc-relay-form"
+                    target={target}
+                    onTrace={setResult}
+                    onBusyChange={setBusy}
+                  />
                 </Suspense>
               </TabsContent>
             </Tabs>

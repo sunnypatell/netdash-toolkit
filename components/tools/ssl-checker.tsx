@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useState, type FormEvent } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { CopyButton } from "@/components/ui/copy-button"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { downloadTextFile, dateStamp } from "@/lib/download"
 import {
   CT_SOURCE_HOST,
@@ -39,7 +40,7 @@ import {
 } from "@/lib/cert-transparency"
 import { toast } from "sonner"
 
-type CheckStatus = "idle" | "checking" | "complete" | "error"
+type CheckStatus = "idle" | "complete" | "error"
 
 export function SSLChecker() {
   // the hostname is in the url so a check is shareable, but arriving with ?host= set does not fetch
@@ -55,7 +56,31 @@ export function SSLChecker() {
   const [trust, setTrust] = useState<TrustProbe | null>(null)
   const [issuances, setIssuances] = useState<CtIssuance[]>([])
 
-  const runCheck = useCallback(async () => {
+  const check = useAsyncAction(
+    async (signal, host: string) => {
+      const probe = await probeBrowserTrust(host)
+      signal.throwIfAborted()
+      // the probe card shows while the ct lookup is still in flight
+      setTrust(probe)
+      return fetchIssuances(host)
+    },
+    {
+      onSuccess: (found) => {
+        setIssuances(found)
+        setStatus("complete")
+      },
+      onError: (err) => {
+        const message = err.message || "Certificate lookup failed"
+        setError(message)
+        setStatus("error")
+        toast.error(message)
+      },
+    }
+  )
+
+  const runCheck = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (check.busy) return
     const host = cleanHostname(hostname)
     // one message, in the alert the input is described by; a toast used to word it differently
     if (!host) {
@@ -64,24 +89,13 @@ export function SSLChecker() {
       return
     }
 
-    setStatus("checking")
+    setStatus("idle")
     setError(null)
     setTrust(null)
     setIssuances([])
     setCheckedHost(host)
-
-    try {
-      // inside the try: a rejection here used to leave status on "checking" and aria-busy with it
-      setTrust(await probeBrowserTrust(host))
-      setIssuances(await fetchIssuances(host))
-      setStatus("complete")
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Certificate lookup failed"
-      setError(message)
-      setStatus("error")
-      toast.error(message)
-    }
-  }, [hostname])
+    void check.run(host)
+  }
 
   const matching = issuances.filter((cert) => coversHost(cert.dns_names, checkedHost))
   const newest = matching[0]
@@ -149,7 +163,7 @@ export function SSLChecker() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <form onSubmit={runCheck} className="flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <Label htmlFor="ssl-hostname" className="sr-only">
                 Hostname
@@ -159,14 +173,13 @@ export function SSLChecker() {
                 placeholder="example.com"
                 value={hostname}
                 onChange={(e) => void setQuery({ host: e.target.value })}
-                onKeyDown={(e) => e.key === "Enter" && runCheck()}
                 className="font-mono"
                 aria-invalid={status === "error"}
                 aria-describedby={error ? "ssl-checker-error" : undefined}
               />
             </div>
-            <Button onClick={runCheck} disabled={status === "checking"}>
-              {status === "checking" ? (
+            <Button type="submit" disabled={check.busy}>
+              {check.busy ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Checking...
@@ -178,7 +191,7 @@ export function SSLChecker() {
                 </>
               )}
             </Button>
-          </div>
+          </form>
 
           <div className="flex flex-wrap gap-2">
             {commonSites.map((site) => (
@@ -203,7 +216,7 @@ export function SSLChecker() {
       </Card>
 
       {/* live region so the async result is announced when it lands */}
-      <div aria-live="polite" aria-busy={status === "checking"} className="space-y-4 sm:space-y-6">
+      <div aria-live="polite" aria-busy={check.busy} className="space-y-4 sm:space-y-6">
         {!trust && (
           <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
             Enter a hostname and press Check - the trust probe and the certificate transparency

@@ -28,7 +28,13 @@ export function OUIPanel() {
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="oui-mac">MAC Address</Label>
-          <div className="flex space-x-2">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (mac.trim()) setResult(lookupOUI(mac))
+            }}
+            className="flex space-x-2"
+          >
             <Input
               id="oui-mac"
               placeholder="00:11:22:33:44:55"
@@ -36,10 +42,10 @@ export function OUIPanel() {
               onChange={(e) => setMac(e.target.value)}
               className="flex-1"
             />
-            <Button onClick={() => setResult(lookupOUI(mac))} disabled={!mac.trim()}>
+            <Button type="submit" disabled={!mac.trim()}>
               Lookup
             </Button>
-          </div>
+          </form>
         </div>
 
         <div aria-live="polite">

@@ -46,41 +46,49 @@ export function MTUPanel() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <Label htmlFor="link-mtu">Link MTU</Label>
-            <Input
-              id="link-mtu"
-              type="number"
-              value={linkMTU}
-              onChange={(e) => setLinkMTU(e.target.value)}
-              placeholder="1500"
-            />
-          </div>
-          <div>
-            <Label id="protocol-stack-label">Protocol Stack</Label>
-            <div
-              role="group"
-              aria-labelledby="protocol-stack-label"
-              className="mt-2 flex flex-wrap gap-2"
-            >
-              {Object.keys(protocolOverheads).map((protocol) => (
-                <Badge
-                  key={protocol}
-                  variant={selected.includes(protocol) ? "default" : "outline"}
-                  className="cursor-pointer"
-                  onClick={() => toggle(protocol)}
-                >
-                  {protocol} ({protocolOverheads[protocol as keyof typeof protocolOverheads]}B)
-                </Badge>
-              ))}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            calculate()
+          }}
+          className="space-y-4"
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <Label htmlFor="link-mtu">Link MTU</Label>
+              <Input
+                id="link-mtu"
+                type="number"
+                value={linkMTU}
+                onChange={(e) => setLinkMTU(e.target.value)}
+                placeholder="1500"
+              />
+            </div>
+            <div>
+              <Label id="protocol-stack-label">Protocol Stack</Label>
+              <div
+                role="group"
+                aria-labelledby="protocol-stack-label"
+                className="mt-2 flex flex-wrap gap-2"
+              >
+                {Object.keys(protocolOverheads).map((protocol) => (
+                  <Badge
+                    key={protocol}
+                    variant={selected.includes(protocol) ? "default" : "outline"}
+                    className="cursor-pointer"
+                    onClick={() => toggle(protocol)}
+                  >
+                    {protocol} ({protocolOverheads[protocol as keyof typeof protocolOverheads]}B)
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <Button onClick={calculate} className="w-full">
-          Calculate MTU
-        </Button>
+          <Button type="submit" className="w-full">
+            Calculate MTU
+          </Button>
+        </form>
 
         <div aria-live="polite">
           {!calculation && (

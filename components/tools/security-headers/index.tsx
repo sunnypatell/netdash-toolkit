@@ -96,8 +96,10 @@ export function SecurityHeaders() {
         <CardContent className="space-y-4">
           <div>
             <Label htmlFor="sh-url">Website URL</Label>
+            {/* above the tabs, but enter submits the open scan or relay form */}
             <Input
               id="sh-url"
+              form={tab === "paste" ? undefined : `sh-${tab}-form`}
               aria-describedby="sh-url-error sh-observatory-error"
               value={url}
               onChange={(e) => void setQuery({ url: e.target.value })}
@@ -131,13 +133,14 @@ export function SecurityHeaders() {
 
             <TabsContent value="observatory">
               <Suspense fallback={<PanelFallback />}>
-                <ObservatoryPanel host={host} onBusyChange={setBusy} />
+                <ObservatoryPanel formId="sh-observatory-form" host={host} onBusyChange={setBusy} />
               </Suspense>
             </TabsContent>
 
             <TabsContent value="relay">
               <Suspense fallback={<PanelFallback />}>
                 <RelayPanel
+                  formId="sh-relay-form"
                   target={target}
                   hostLabel={host}
                   onGrade={setResult}

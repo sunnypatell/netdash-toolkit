@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,7 @@ import { calculateMedian, calculatePercentile, testRTT } from "@/lib/network-tes
 import type { RTTTestResult } from "@/lib/network-testing"
 import { electronNetwork } from "@/lib/electron"
 import { formatDuration } from "@/lib/format"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { ResultActions } from "./result-actions"
 
 type NativePing = NonNullable<Awaited<ReturnType<typeof electronNetwork.ping>>>
@@ -65,7 +66,6 @@ export function RTTPanel({ isNative }: { isNative: boolean }) {
   const [url, setUrl] = useState("google.com")
   const [method, setMethod] = useState<"HEAD" | "GET" | "ICMP">("HEAD")
   const [samples, setSamples] = useState("10")
-  const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [results, setResults] = useState<RttEntry[]>([])
 
@@ -84,36 +84,38 @@ export function RTTPanel({ isNative }: { isNative: boolean }) {
     )
     .join("\n")
 
-  const runTest = async () => {
-    if (!url.trim()) return
-
-    setRunning(true)
-    setError(null)
-    try {
-      if (useICMP) {
-        const host = url
+  const rtt = useAsyncAction(
+    async (
+      _signal,
+      input: string,
+      icmp: boolean,
+      httpMethod: "HEAD" | "GET",
+      count: number
+    ): Promise<RttEntry> => {
+      if (icmp) {
+        const host = input
           .trim()
           .replace(/^https?:\/\//, "")
           .split("/")[0]
-        const ping = await electronNetwork.ping(host, { count: sampleCount, timeout: 5000 })
-        if (!ping) {
-          setError("The desktop bridge returned no ping result")
-          return
-        }
-        setResults((previous) => [fromNativePing(host, ping), ...previous.slice(0, 9)])
-      } else {
-        const target = url.startsWith("http") ? url : `https://${url.trim()}`
-        const result = await testRTT(target, method === "ICMP" ? "HEAD" : method, sampleCount)
-        setResults((previous) => [
-          { ...result, transport: "HTTPS request" },
-          ...previous.slice(0, 9),
-        ])
+        const ping = await electronNetwork.ping(host, { count, timeout: 5000 })
+        if (!ping) throw new Error("The desktop bridge returned no ping result")
+        return fromNativePing(host, ping)
       }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "RTT test failed")
-    } finally {
-      setRunning(false)
+      const target = input.startsWith("http") ? input : `https://${input.trim()}`
+      return { ...(await testRTT(target, httpMethod, count)), transport: "HTTPS request" }
+    },
+    {
+      onSuccess: (entry) => setResults((previous) => [entry, ...previous.slice(0, 9)]),
+      onError: (err) => setError(err.message || "RTT test failed"),
     }
+  )
+  const running = rtt.busy
+
+  const runTest = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (running || !url.trim()) return
+    setError(null)
+    void rtt.run(url, useICMP, method === "ICMP" ? "HEAD" : method, sampleCount)
   }
 
   return (
@@ -152,60 +154,62 @@ export function RTTPanel({ isNative }: { isNative: boolean }) {
           </AlertDescription>
         </Alert>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <Label htmlFor="rtt-url">Test URL</Label>
-            <Input
-              id="rtt-url"
-              placeholder="https://example.com"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? "rtt-url-error" : undefined}
-            />
+        <form onSubmit={runTest} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+            <div className="md:col-span-2">
+              <Label htmlFor="rtt-url">Test URL</Label>
+              <Input
+                id="rtt-url"
+                placeholder="https://example.com"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "rtt-url-error" : undefined}
+              />
+            </div>
+            <div>
+              <Label htmlFor="rtt-method">Method</Label>
+              <Select
+                value={method}
+                onValueChange={(value: "HEAD" | "GET" | "ICMP") => setMethod(value)}
+              >
+                <SelectTrigger id="rtt-method">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {isNative && <SelectItem value="ICMP">ICMP Ping (Native)</SelectItem>}
+                  <SelectItem value="HEAD">HTTP HEAD (faster)</SelectItem>
+                  <SelectItem value="GET">HTTP GET (full request)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="rtt-samples">Samples</Label>
+              <Input
+                id="rtt-samples"
+                type="number"
+                min="1"
+                max={MAX_SAMPLES}
+                value={samples}
+                onChange={(e) => setSamples(e.target.value)}
+              />
+            </div>
           </div>
-          <div>
-            <Label htmlFor="rtt-method">Method</Label>
-            <Select
-              value={method}
-              onValueChange={(value: "HEAD" | "GET" | "ICMP") => setMethod(value)}
-            >
-              <SelectTrigger id="rtt-method">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {isNative && <SelectItem value="ICMP">ICMP Ping (Native)</SelectItem>}
-                <SelectItem value="HEAD">HTTP HEAD (faster)</SelectItem>
-                <SelectItem value="GET">HTTP GET (full request)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="rtt-samples">Samples</Label>
-            <Input
-              id="rtt-samples"
-              type="number"
-              min="1"
-              max={MAX_SAMPLES}
-              value={samples}
-              onChange={(e) => setSamples(e.target.value)}
-            />
-          </div>
-        </div>
 
-        <Button onClick={runTest} disabled={!url.trim() || running} className="w-full">
-          {running ? (
-            <>
-              <StopCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-              Testing...
-            </>
-          ) : (
-            <>
-              <Play className="mr-2 h-4 w-4" aria-hidden="true" />
-              Start RTT Test
-            </>
-          )}
-        </Button>
+          <Button type="submit" disabled={!url.trim() || running} className="w-full">
+            {running ? (
+              <>
+                <StopCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+                Testing...
+              </>
+            ) : (
+              <>
+                <Play className="mr-2 h-4 w-4" aria-hidden="true" />
+                Start RTT Test
+              </>
+            )}
+          </Button>
+        </form>
 
         {error && (
           <Alert variant="destructive">

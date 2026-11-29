@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, lazy, useCallback, useState } from "react"
+import { Suspense, lazy, useState, type FormEvent } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AlertTriangle, Download, ExternalLink, Globe, Loader2, Search } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { dateStamp, downloadTextFile } from "@/lib/download"
 import {
   cleanQuery,
@@ -35,7 +36,7 @@ const TABS = ["info", "contacts", "nameservers"] as const
 const TRIGGER_CLASS =
   "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
 
-type LookupStatus = "idle" | "loading" | "success" | "error"
+type LookupStatus = "idle" | "success" | "error"
 
 function PanelFallback() {
   return (
@@ -66,7 +67,29 @@ export function WhoisLookup() {
   const [ipResult, setIPResult] = useState<RDAPIPResponse | null>(null)
   const [asnResult, setASNResult] = useState<RDAPASNResponse | null>(null)
 
-  const performLookup = useCallback(async () => {
+  const lookup = useAsyncAction(
+    async (_signal, type: LookupType, cleaned: string) => ({
+      type,
+      ...(await fetchRdap<unknown>(type, cleaned)),
+    }),
+    {
+      onSuccess: ({ type, data, authoritativeUrl: self }) => {
+        if (type === "domain") setDomainResult(data as RDAPDomainResponse)
+        else if (type === "ip") setIPResult(data as RDAPIPResponse)
+        else setASNResult(data as RDAPASNResponse)
+        setAuthoritativeUrl(self)
+        setStatus("success")
+      },
+      onError: (err) => {
+        setError(err.message || "Lookup failed")
+        setStatus("error")
+      },
+    }
+  )
+
+  const performLookup = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (lookup.busy) return
     if (!query.trim()) {
       setError("Enter a domain, IP address, or ASN")
       setStatus("error")
@@ -74,36 +97,17 @@ export function WhoisLookup() {
     }
 
     const type = detectQueryType(query)
+    const cleaned = cleanQuery(query, type)
     setLookupType(type)
-    setStatus("loading")
+    setLookedUp(cleaned)
+    setStatus("idle")
     setError(null)
     setAuthoritativeUrl(undefined)
     setDomainResult(null)
     setIPResult(null)
     setASNResult(null)
-
-    try {
-      const cleaned = cleanQuery(query, type)
-      setLookedUp(cleaned)
-      if (type === "domain") {
-        const { data, authoritativeUrl: self } = await fetchRdap<RDAPDomainResponse>(type, cleaned)
-        setDomainResult(data)
-        setAuthoritativeUrl(self)
-      } else if (type === "ip") {
-        const { data, authoritativeUrl: self } = await fetchRdap<RDAPIPResponse>(type, cleaned)
-        setIPResult(data)
-        setAuthoritativeUrl(self)
-      } else {
-        const { data, authoritativeUrl: self } = await fetchRdap<RDAPASNResponse>(type, cleaned)
-        setASNResult(data)
-        setAuthoritativeUrl(self)
-      }
-      setStatus("success")
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Lookup failed")
-      setStatus("error")
-    }
-  }, [query])
+    void lookup.run(type, cleaned)
+  }
 
   // the rdap response is the answer, so the export is that object verbatim
   const answer = domainResult ?? ipResult ?? asnResult
@@ -149,7 +153,7 @@ export function WhoisLookup() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <form onSubmit={performLookup} className="flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <Label htmlFor="whois-query" className="sr-only">
                 Query
@@ -159,13 +163,12 @@ export function WhoisLookup() {
                 placeholder="example.com, 8.8.8.8, or AS15169"
                 value={query}
                 onChange={(e) => void setUrlState({ q: e.target.value })}
-                onKeyDown={(e) => e.key === "Enter" && performLookup()}
                 aria-invalid={status === "error"}
                 aria-describedby={error ? "whois-lookup-error" : undefined}
               />
             </div>
-            <Button onClick={performLookup} disabled={status === "loading"}>
-              {status === "loading" ? (
+            <Button type="submit" disabled={lookup.busy}>
+              {lookup.busy ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Looking up...
@@ -177,7 +180,7 @@ export function WhoisLookup() {
                 </>
               )}
             </Button>
-          </div>
+          </form>
 
           <div className="flex flex-wrap gap-2">
             {exampleQueries.map((ex) => (
@@ -205,7 +208,7 @@ export function WhoisLookup() {
       </Card>
 
       {/* live region: the rdap response arrives asynchronously */}
-      <div aria-live="polite" aria-busy={status === "loading"} className="space-y-4 sm:space-y-6">
+      <div aria-live="polite" aria-busy={lookup.busy} className="space-y-4 sm:space-y-6">
         {status === "success" && answer && (
           <div className="flex justify-end">
             <Button variant="outline" size="sm" onClick={exportAnswer}>

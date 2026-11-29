@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AlertCircle, Shield, Zap } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { isElectron, electronNetwork } from "@/lib/electron"
 import { pageIsHttps } from "@/lib/browser-limits"
 import { probePortOverHttp, serviceNameFor, summarizeStates } from "@/lib/port-probe"
@@ -44,7 +45,6 @@ export function PortScanner() {
   )
   const { tab, host, ports: customPorts } = query
 
-  const [isScanning, setIsScanning] = useState(false)
   const [scanProgress, setScanProgress] = useState(0)
   const [currentScan, setCurrentScan] = useState<ScanSession | null>(null)
   const [scanHistory, setScanHistory] = useState<ScanSession[]>([])
@@ -54,27 +54,14 @@ export function PortScanner() {
     setIsNative(isElectron())
   }, [])
 
-  const runScan = async (portList: number[]) => {
-    if (!host.trim() || portList.length === 0) return
-
-    setIsScanning(true)
-    setScanProgress(0)
-
-    const session: ScanSession = {
-      target: host.trim(),
-      timestamp: Date.now(),
-      results: [],
-      completed: false,
-      method: isNative ? "tcp-connect" : "http-probe",
-    }
-    setCurrentScan(session)
-
+  const scan = useAsyncAction(async (signal, session: ScanSession, portList: number[]) => {
     try {
-      if (isNative) {
-        const nativeResults = await electronNetwork.portScan(host.trim(), portList, {
+      if (session.method === "tcp-connect") {
+        const nativeResults = await electronNetwork.portScan(session.target, portList, {
           timeout: 3000,
           concurrent: 100,
         })
+        signal.throwIfAborted()
         for (const [i, native] of (nativeResults ?? []).entries()) {
           session.results.push({
             port: native.port,
@@ -89,17 +76,36 @@ export function PortScanner() {
       } else {
         const scheme = pageIsHttps() ? "https" : "http"
         for (const [i, port] of portList.entries()) {
-          session.results.push(await probePortOverHttp(host.trim(), port, { scheme }))
+          const probe = await probePortOverHttp(session.target, port, { scheme })
+          // a scan nobody is watching any more stops probing instead of running to the end
+          signal.throwIfAborted()
+          session.results.push(probe)
           setScanProgress(((i + 1) / portList.length) * 100)
           setCurrentScan({ ...session })
         }
       }
     } finally {
-      session.completed = true
-      setCurrentScan({ ...session })
-      setScanHistory((prev) => [session, ...prev.slice(0, 4)])
-      setIsScanning(false)
+      if (!signal.aborted) {
+        session.completed = true
+        setCurrentScan({ ...session })
+        setScanHistory((prev) => [session, ...prev.slice(0, 4)])
+      }
     }
+  })
+
+  const startScan = (portList: number[]) => {
+    if (scan.busy || !host.trim() || portList.length === 0) return
+
+    setScanProgress(0)
+    const session: ScanSession = {
+      target: host.trim(),
+      timestamp: Date.now(),
+      results: [],
+      completed: false,
+      method: isNative ? "tcp-connect" : "http-probe",
+    }
+    setCurrentScan(session)
+    void scan.run(session, portList)
   }
 
   const exportResults = (session: ScanSession) => {
@@ -168,12 +174,14 @@ export function PortScanner() {
               repeat the same sentence a second time */}
           <div>
             <Label htmlFor="target-host">Target Host</Label>
+            {/* above the tabs, but it submits with whichever panel is open */}
             <Input
               id="target-host"
+              form={`port-scan-${tab}`}
               value={host}
               onChange={(e) => void setQuery({ host: e.target.value })}
               placeholder="example.com or 192.168.1.1"
-              disabled={isScanning}
+              disabled={scan.busy}
             />
             <p className="text-muted-foreground mt-1 text-xs">
               Only scan hosts you own or have written permission to test.
@@ -193,9 +201,10 @@ export function PortScanner() {
             <TabsContent value="common">
               <Suspense fallback={<PanelFallback />}>
                 <CommonPortsPanel
-                  disabled={!host.trim() || isScanning}
+                  formId="port-scan-common"
+                  disabled={!host.trim() || scan.busy}
                   browserMode={!isNative}
-                  onScan={runScan}
+                  onScan={startScan}
                 />
               </Suspense>
             </TabsContent>
@@ -203,17 +212,18 @@ export function PortScanner() {
             <TabsContent value="custom">
               <Suspense fallback={<PanelFallback />}>
                 <CustomPortsPanel
+                  formId="port-scan-custom"
                   value={customPorts}
                   onValueChange={(value) => void setQuery({ ports: value })}
-                  disabled={!host.trim() || isScanning}
+                  disabled={!host.trim() || scan.busy}
                   browserMode={!isNative}
-                  onScan={runScan}
+                  onScan={startScan}
                 />
               </Suspense>
             </TabsContent>
           </Tabs>
 
-          {isScanning && (
+          {scan.busy && (
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Scanning {host}...</span>
@@ -226,7 +236,7 @@ export function PortScanner() {
       </Card>
 
       {/* live region: probes land one at a time */}
-      <div aria-live="polite" aria-busy={isScanning} className="space-y-4 sm:space-y-6">
+      <div aria-live="polite" aria-busy={scan.busy} className="space-y-4 sm:space-y-6">
         {currentScan ? (
           <Suspense fallback={<PanelFallback />}>
             <ScanResults session={currentScan} onExport={exportResults} />

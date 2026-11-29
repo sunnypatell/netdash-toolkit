@@ -57,7 +57,13 @@ export function IPv6Panel() {
         <div className="space-y-2">
           <h4 className="mb-3 font-semibold">Solicited-Node Multicast</h4>
           <Label htmlFor="ipv6-address">IPv6 Address</Label>
-          <div className="flex space-x-2">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              generateMulticast()
+            }}
+            className="flex space-x-2"
+          >
             <Input
               id="ipv6-address"
               placeholder="2001:db8::1"
@@ -67,8 +73,8 @@ export function IPv6Panel() {
               aria-invalid={multicastError !== null}
               aria-describedby={multicastError ? "ipv6-multicast-error" : undefined}
             />
-            <Button onClick={generateMulticast}>Generate</Button>
-          </div>
+            <Button type="submit">Generate</Button>
+          </form>
 
           {multicastError && (
             <Alert variant="destructive">
@@ -98,33 +104,40 @@ export function IPv6Panel() {
 
         <div>
           <h4 className="mb-3 font-semibold">EUI-64 from MAC</h4>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <Label htmlFor="eui64-mac">MAC Address</Label>
-              <Input
-                id="eui64-mac"
-                placeholder="00:11:22:33:44:55"
-                value={mac}
-                onChange={(e) => setMac(e.target.value)}
-                aria-invalid={eui64Error !== null}
-                aria-describedby={eui64Error ? "ipv6-eui64-error" : undefined}
-              />
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              generateEUI64()
+            }}
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <Label htmlFor="eui64-mac">MAC Address</Label>
+                <Input
+                  id="eui64-mac"
+                  placeholder="00:11:22:33:44:55"
+                  value={mac}
+                  onChange={(e) => setMac(e.target.value)}
+                  aria-invalid={eui64Error !== null}
+                  aria-describedby={eui64Error ? "ipv6-eui64-error" : undefined}
+                />
+              </div>
+              <div>
+                <Label htmlFor="eui64-prefix">IPv6 Prefix</Label>
+                <Input
+                  id="eui64-prefix"
+                  placeholder="2001:db8::/64"
+                  value={prefix}
+                  onChange={(e) => setPrefix(e.target.value)}
+                  aria-invalid={eui64Error !== null}
+                  aria-describedby={eui64Error ? "ipv6-eui64-error" : undefined}
+                />
+              </div>
             </div>
-            <div>
-              <Label htmlFor="eui64-prefix">IPv6 Prefix</Label>
-              <Input
-                id="eui64-prefix"
-                placeholder="2001:db8::/64"
-                value={prefix}
-                onChange={(e) => setPrefix(e.target.value)}
-                aria-invalid={eui64Error !== null}
-                aria-describedby={eui64Error ? "ipv6-eui64-error" : undefined}
-              />
-            </div>
-          </div>
-          <Button onClick={generateEUI64} className="mt-4 w-full">
-            Generate EUI-64
-          </Button>
+            <Button type="submit" className="mt-4 w-full">
+              Generate EUI-64
+            </Button>
+          </form>
 
           {eui64Error && (
             <Alert variant="destructive" className="mt-4">

@@ -9,6 +9,8 @@ import { isBlockedPort } from "@/lib/browser-limits"
 import { parsePortList } from "@/lib/port-probe"
 
 interface CustomPortsPanelProps {
+  // the id the shell's host field points its form attribute at
+  formId?: string
   value: string
   onValueChange: (value: string) => void
   disabled: boolean
@@ -17,6 +19,7 @@ interface CustomPortsPanelProps {
 }
 
 export default function CustomPortsPanel({
+  formId,
   value,
   onValueChange,
   disabled,
@@ -27,7 +30,14 @@ export default function CustomPortsPanel({
   const blocked = browserMode ? parsed.ports.filter(isBlockedPort) : []
 
   return (
-    <div className="space-y-4">
+    <form
+      id={formId}
+      onSubmit={(event) => {
+        event.preventDefault()
+        onScan(parsed.ports)
+      }}
+      className="space-y-4"
+    >
       <div>
         <Label htmlFor="custom-ports">Ports (comma-separated, ranges allowed)</Label>
         <Input
@@ -69,14 +79,10 @@ export default function CustomPortsPanel({
         </p>
       )}
 
-      <Button
-        onClick={() => onScan(parsed.ports)}
-        disabled={disabled || parsed.ports.length === 0}
-        className="w-full"
-      >
+      <Button type="submit" disabled={disabled || parsed.ports.length === 0} className="w-full">
         <Search className="mr-2 h-4 w-4" />
         Scan Custom Ports
       </Button>
-    </div>
+    </form>
   )
 }

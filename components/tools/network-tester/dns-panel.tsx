@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,7 @@ import { Activity, AlertCircle, CheckCircle, Globe, Search } from "lucide-react"
 import { queryDNSOverHTTPS } from "@/lib/network-testing"
 import type { DNSResult } from "@/lib/network-testing"
 import { formatDuration } from "@/lib/format"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { ResultActions } from "./result-actions"
 
 const PROVIDERS = [
@@ -34,7 +35,6 @@ export function DNSPanel() {
   const [domain, setDomain] = useState("example.com")
   const [recordType, setRecordType] = useState("A")
   const [provider, setProvider] = useState("cloudflare")
-  const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [results, setResults] = useState<DNSResult[]>([])
 
@@ -51,19 +51,20 @@ export function DNSPanel() {
     )
     .join("\n")
 
-  const runQuery = async () => {
-    if (!domain.trim()) return
-
-    setRunning(true)
-    setError(null)
-    try {
-      const result = await queryDNSOverHTTPS(domain.trim(), recordType, provider)
-      setResults((previous) => [result, ...previous.slice(0, 9)])
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "DNS query failed")
-    } finally {
-      setRunning(false)
+  const dns = useAsyncAction(
+    (_signal, name: string, type: string, via: string) => queryDNSOverHTTPS(name, type, via),
+    {
+      onSuccess: (result) => setResults((previous) => [result, ...previous.slice(0, 9)]),
+      onError: (err) => setError(err.message || "DNS query failed"),
     }
+  )
+  const running = dns.busy
+
+  const runQuery = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (running || !domain.trim()) return
+    setError(null)
+    void dns.run(domain.trim(), recordType, provider)
   }
 
   return (
@@ -88,7 +89,7 @@ export function DNSPanel() {
           </AlertDescription>
         </Alert>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <form onSubmit={runQuery} className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <div>
             <Label htmlFor="dns-query">Domain</Label>
             <Input
@@ -131,7 +132,7 @@ export function DNSPanel() {
             </Select>
           </div>
           <div className="flex items-end">
-            <Button onClick={runQuery} disabled={!domain.trim() || running} className="w-full">
+            <Button type="submit" disabled={!domain.trim() || running} className="w-full">
               {running ? (
                 <>
                   <Activity className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
@@ -145,7 +146,7 @@ export function DNSPanel() {
               )}
             </Button>
           </div>
-        </div>
+        </form>
 
         {error && (
           <Alert variant="destructive">
