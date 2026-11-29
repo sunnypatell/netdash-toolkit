@@ -86,6 +86,42 @@ describe("analyzeConflicts", () => {
     const stale = result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
     expect(stale).toHaveLength(1)
   })
+
+  const macA = "02:00:5e:00:53:0a"
+  const macB = "02:00:5e:00:53:0b"
+  const staleOf = (result: ReturnType<typeof analyzeConflicts>) =>
+    result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
+
+  it("compares arp only against the newest lease for an ip", () => {
+    // lease files keep history; the later lease is the one that owns the ip now
+    const result = analyzeConflicts(
+      [dhcp("192.0.2.5", macA), dhcp("192.0.2.5", macB), arp("192.0.2.5", macB)],
+      ["combined"]
+    )
+    expect(staleOf(result)).toHaveLength(0)
+  })
+
+  it("picks the newest lease by start time when the export is not chronological", () => {
+    const result = analyzeConflicts(
+      [
+        { ...dhcp("192.0.2.5", macB), leaseStart: "2026-07-02 09:00" },
+        { ...dhcp("192.0.2.5", macA), leaseStart: "2026-07-01 09:00" },
+        arp("192.0.2.5", macB),
+      ],
+      ["combined"]
+    )
+    expect(staleOf(result)).toHaveLength(0)
+  })
+
+  it("still flags arp that disagrees with the newest lease", () => {
+    const result = analyzeConflicts(
+      [dhcp("192.0.2.5", macB), dhcp("192.0.2.5", macA), arp("192.0.2.5", macB)],
+      ["combined"]
+    )
+    const stale = staleOf(result)
+    expect(stale).toHaveLength(1)
+    expect(stale[0]).toMatchObject({ dhcpEntry: { mac: macA }, staticEntry: { mac: macB } })
+  })
 })
 
 describe("sameSubnet", () => {

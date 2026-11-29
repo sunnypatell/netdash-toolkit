@@ -254,11 +254,33 @@ function detectMACConflicts(entries: ConflictEntry[], prefixLength = 24): MACCon
   return conflicts
 }
 
+// lease files keep history, so only the newest lease per ip says who holds it now
+function currentLeasesByIP(
+  parsedData: (ParsedARPEntry | ParsedDHCPLease | ParsedMACEntry)[],
+  entries: ConflictEntry[]
+): Map<string, ConflictEntry> {
+  const leases = new Map<string, ConflictEntry>()
+  const starts = new Map<string, number>()
+
+  parsedData.forEach((item, i) => {
+    if (item.source !== "dhcp" || !item.ip) return
+    const start = Date.parse(item.leaseStart ?? "")
+    // only a parseable older start loses; otherwise file order decides and the later lease wins
+    if (start < (starts.get(item.ip) ?? NaN)) return
+    leases.set(item.ip, entries[i])
+    starts.set(item.ip, start)
+  })
+
+  return leases
+}
+
 // a mismatch usually means the lease is stale, rarely spoofing
-function detectStaleLeaseConflicts(entries: ConflictEntry[]): StaleLeaseConflict[] {
+function detectStaleLeaseConflicts(
+  entries: ConflictEntry[],
+  currentLeases: Map<string, ConflictEntry>
+): StaleLeaseConflict[] {
   const conflicts: StaleLeaseConflict[] = []
   const liveEntries = entries.filter((e) => e.source === "arp" || e.source === "mac-table")
-  const dhcpEntries = entries.filter((e) => e.source === "dhcp")
 
   // one conflict per ip, not one per matching entry
   const reportedIPs = new Set<string>()
@@ -266,9 +288,8 @@ function detectStaleLeaseConflicts(entries: ConflictEntry[]): StaleLeaseConflict
   for (const liveEntry of liveEntries) {
     if (!liveEntry.ip || reportedIPs.has(liveEntry.ip)) continue
 
-    const conflictingDHCP = dhcpEntries.find(
-      (dhcp) => dhcp.ip === liveEntry.ip && dhcp.mac !== liveEntry.mac
-    )
+    const lease = currentLeases.get(liveEntry.ip)
+    const conflictingDHCP = lease && lease.mac !== liveEntry.mac ? lease : undefined
 
     if (conflictingDHCP) {
       reportedIPs.add(liveEntry.ip)
@@ -326,7 +347,10 @@ export function analyzeConflicts(
 
   const ipConflicts = detectIPConflicts(entries)
   const macConflicts = detectMACConflicts(entries, subnetPrefixLength)
-  const staleLeaseConflicts = detectStaleLeaseConflicts(entries)
+  const staleLeaseConflicts = detectStaleLeaseConflicts(
+    entries,
+    currentLeasesByIP(parsedData, entries)
+  )
 
   const allConflicts: Conflict[] = [...ipConflicts, ...macConflicts, ...staleLeaseConflicts]
 
