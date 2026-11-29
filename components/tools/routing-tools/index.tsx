@@ -41,7 +41,7 @@ const TABS = ["ospf", "eigrp", "static", "admin-distance", "summarize", "lpm"] a
 type RoutingTab = (typeof TABS)[number]
 
 const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
+  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs xl:rounded-sm xl:border-0 xl:bg-transparent xl:text-sm"
 
 function PanelFallback() {
   return (
@@ -144,7 +144,8 @@ export function RoutingTools() {
         onValueChange={(value) => void setActiveTab(value as RoutingTab)}
         className="space-y-4"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-6 sm:gap-0 sm:p-1">
+        {/* six labels only fit one equal row once the content is wide; below that they wrap */}
+        <TabsList className="xl:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 xl:grid xl:w-full xl:grid-cols-6 xl:gap-0 xl:p-1">
           <TabsTrigger value="ospf" className={TRIGGER_CLASS}>
             OSPF
           </TabsTrigger>
