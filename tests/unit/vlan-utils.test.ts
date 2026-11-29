@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   checkSubnetOverlaps,
+  exportVLANsToCSV,
   generateArubaAccessConfig,
   generateArubaTrunkConfig,
   generateCiscoTrunkConfig,
@@ -137,6 +138,25 @@ describe("validateTrunkConfig", () => {
       [vlan(10, "Management")]
     )
     expect(result.errors).toContain("Native VLAN 2 does not exist")
+  })
+})
+
+describe("exportVLANsToCSV", () => {
+  it("escapes commas and quotes and neutralises a leading formula character", () => {
+    const csv = exportVLANsToCSV([
+      vlan(10, "Mgmt", {
+        purpose: "+voice",
+        subnets: ["192.0.2.0/24", "2001:db8::/64"],
+        description: 'Floor 2, "east" wing',
+      }),
+      vlan(20, "Users"),
+    ])
+
+    expect(csv).toBe(
+      "VLAN ID,Name,Purpose,Subnets,Description\r\n" +
+        '10,Mgmt,\'+voice,192.0.2.0/24; 2001:db8::/64,"Floor 2, ""east"" wing"\r\n' +
+        "20,Users,,,\r\n"
+    )
   })
 })
 

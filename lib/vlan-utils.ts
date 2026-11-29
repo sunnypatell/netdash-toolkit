@@ -1,6 +1,7 @@
 // VLAN management utilities and switch configuration generators
 
 import { cidrToRange, expandIPv6, isValidCIDR, isValidIPv4, isValidIPv6 } from "@/lib/network-utils"
+import { toCsv } from "@/lib/csv"
 
 export interface VLAN {
   id: number
@@ -439,7 +440,5 @@ export function exportVLANsToCSV(vlans: VLAN[]): string {
     vlan.description || "",
   ])
 
-  return [headers.join(","), ...rows.map((row) => row.map((cell) => `"${cell}"`).join(","))].join(
-    "\n"
-  )
+  return toCsv(headers, rows)
 }

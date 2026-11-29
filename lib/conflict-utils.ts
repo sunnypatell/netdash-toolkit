@@ -2,6 +2,7 @@
 
 import type { ParsedARPEntry, ParsedDHCPLease, ParsedMACEntry } from "./parsers"
 import { ipv4ToInt, isValidIPv4 } from "@/lib/network-utils"
+import { toCsv } from "@/lib/csv"
 
 export interface ConflictEntry {
   ip?: string
@@ -391,9 +392,7 @@ export function exportConflictsToCSV(conflicts: Conflict[]): string {
     return [conflict.type, conflict.severity, conflict.description, ip, mac, sources, remediation]
   })
 
-  return [headers.join(","), ...rows.map((row) => row.map((cell) => `"${cell}"`).join(","))].join(
-    "\n"
-  )
+  return toCsv(headers, rows)
 }
 
 export function generateRemediationReport(conflicts: Conflict[]): string {
