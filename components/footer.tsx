@@ -22,7 +22,7 @@ export function Footer() {
               <span className="text-muted-foreground text-sm">Network engineering tools</span>
             </div>
             <p className="text-muted-foreground mt-1 text-xs">
-              Built with <Heart className="inline h-3 w-3 text-red-500" aria-hidden="true" />{" "}
+              Built with <Heart className="text-destructive inline h-3 w-3" aria-hidden="true" />{" "}
               <span className="sr-only">love</span> by Sunny Patel
             </p>
           </div>

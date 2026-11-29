@@ -15,10 +15,7 @@ export function RuntimeBadge({ tool }: { tool: ToolDefinition }) {
   }
 
   return (
-    <Badge
-      variant="outline"
-      className="gap-1 border-amber-500/40 text-xs font-normal text-amber-700 dark:text-amber-400"
-    >
+    <Badge variant="outline" className="border-warning/40 text-warning gap-1 text-xs font-normal">
       <Cloud className="h-3 w-3" aria-hidden="true" />
       Sends data
     </Badge>

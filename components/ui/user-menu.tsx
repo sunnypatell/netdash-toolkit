@@ -418,7 +418,7 @@ export function UserMenu() {
             <div className="space-y-4">
               {resetSent ? (
                 <Alert>
-                  <CheckCircle className="h-4 w-4 text-green-500" />
+                  <CheckCircle className="text-success h-4 w-4" />
                   <AlertDescription>
                     Password reset email sent! Check your inbox for a link to reset your password.
                   </AlertDescription>
@@ -489,9 +489,9 @@ export function UserMenu() {
           {syncEnabled && (
             <span className="pointer-events-none absolute -top-1 -right-1">
               {syncing ? (
-                <Loader2 className="h-3 w-3 animate-spin text-blue-500" aria-hidden="true" />
+                <Loader2 className="text-info h-3 w-3 animate-spin" aria-hidden="true" />
               ) : (
-                <Cloud className="h-3 w-3 text-green-500" aria-hidden="true" />
+                <Cloud className="text-success h-3 w-3" aria-hidden="true" />
               )}
               {/* the glyph and its colour were the whole message */}
               <span className="sr-only">{syncing ? "Syncing" : "Synced"}</span>
@@ -510,7 +510,7 @@ export function UserMenu() {
         <DropdownMenuItem disabled className="flex items-center justify-between">
           <span className="flex items-center">
             {syncEnabled ? (
-              <Cloud className="mr-2 h-4 w-4 text-green-500" />
+              <Cloud className="text-success mr-2 h-4 w-4" />
             ) : (
               <CloudOff className="text-muted-foreground mr-2 h-4 w-4" />
             )}

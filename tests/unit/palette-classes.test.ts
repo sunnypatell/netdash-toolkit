@@ -30,12 +30,6 @@ function offenders(path: string): string[] {
 
 // files not yet moved onto the status tokens; delete an entry when its file is migrated
 const PENDING = new Set([
-  "app/auth/action/page.tsx",
-  "components/command-palette.tsx",
-  "components/dashboard.tsx",
-  "components/footer.tsx",
-  "components/project-manager.tsx",
-  "components/tool-shell.tsx",
   "components/tools/acl-generator/rule-list.tsx",
   "components/tools/cable-calculator/warning-list.tsx",
   "components/tools/color-converter.tsx",
@@ -79,11 +73,6 @@ const PENDING = new Set([
   "components/tools/vlsm-planner/results.tsx",
   "components/tools/wireless-tools/channel-planning.tsx",
   "components/tools/wireless-tools/security-guide.tsx",
-  "components/ui/account-settings-dialog.tsx",
-  "components/ui/result-card.tsx",
-  "components/ui/runtime-badge.tsx",
-  "components/ui/share-project-dialog.tsx",
-  "components/ui/user-menu.tsx",
   "lib/password-gen.ts",
 ])
 

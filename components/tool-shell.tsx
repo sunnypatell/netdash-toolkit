@@ -211,7 +211,7 @@ export function ToolShell({ slug }: { slug: string }) {
 
       {/* one slot, every tool: the badge lived only in the loading skeleton, so it vanished the moment the tool arrived */}
       {tool.runtime && !(tool.runtime.offline && !tool.runtime.desktopOnly?.length) && (
-        <div className="border-l-2 border-amber-500/50 pl-3">
+        <div className="border-warning/60 border-l-2 pl-3">
           <RuntimeDisclosure tool={tool} />
         </div>
       )}

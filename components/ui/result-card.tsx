@@ -158,7 +158,7 @@ export function ResultCard({
                   }
                 >
                   {copiedField === item.label ? (
-                    <Check className="h-4 w-4 text-green-600" aria-hidden="true" />
+                    <Check className="text-success h-4 w-4" aria-hidden="true" />
                   ) : (
                     <Copy className="h-4 w-4" aria-hidden="true" />
                   )}

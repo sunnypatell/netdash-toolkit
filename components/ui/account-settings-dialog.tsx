@@ -217,7 +217,7 @@ export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDia
         )}
 
         {success && (
-          <Alert className="border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
+          <Alert variant="success">
             <CheckCircle className="h-4 w-4" />
             <AlertDescription>{success}</AlertDescription>
           </Alert>

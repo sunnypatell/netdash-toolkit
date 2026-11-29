@@ -45,7 +45,7 @@ const SEARCH_ID = "tool-search"
 function RuntimeMark({ tool }: { tool: ToolDefinition }) {
   if (isOffline(tool)) return null
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+    <span className="text-warning inline-flex items-center gap-1 text-xs font-medium">
       <Cloud className="size-3" aria-hidden="true" />
       Sends data
     </span>

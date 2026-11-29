@@ -266,7 +266,7 @@ function PaletteItem({
       <Icon className="size-4 shrink-0 opacity-70" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{tool.label}</span>
       {!isOffline(tool) && (
-        <span className="flex shrink-0 items-center gap-1 text-[0.6875rem] text-amber-700 group-data-[selected=true]:text-current dark:text-amber-400">
+        <span className="text-warning flex shrink-0 items-center gap-1 text-[0.6875rem] group-data-[selected=true]:text-current">
           <Cloud className="size-3" aria-hidden="true" />
           {/* sr-only, not hidden: display:none would drop the privacy signal from the name below 640px */}
           <span className="sr-only sm:not-sr-only">Sends data</span>

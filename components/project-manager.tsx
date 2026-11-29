@@ -373,7 +373,7 @@ export function ProjectManager() {
         </div>
         <div className="flex items-center space-x-2">
           {syncEnabled ? (
-            <Badge variant="outline" className="text-green-600">
+            <Badge variant="success">
               <Cloud className="mr-1 h-3 w-3" aria-hidden="true" />
               {syncing ? "Syncing" : "Cloud sync on"}
             </Badge>
@@ -915,10 +915,7 @@ export function ProjectManager() {
                                     aria-label={`Copy ${item.name} data`}
                                   >
                                     {copiedField === item.id ? (
-                                      <Check
-                                        className="h-4 w-4 text-green-600"
-                                        aria-hidden="true"
-                                      />
+                                      <Check className="text-success h-4 w-4" aria-hidden="true" />
                                     ) : (
                                       <Copy className="h-4 w-4" aria-hidden="true" />
                                     )}
