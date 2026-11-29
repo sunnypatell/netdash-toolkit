@@ -10,6 +10,9 @@ import {
   evaluateNetworkStatement,
   evaluateStaticRoute,
   isInterfaceName,
+  longestPrefixMatch,
+  parseRoutingTable,
+  summarizePrefixList,
   validateAreaId,
   validateOspfProcessId,
   validateRouterId,
@@ -484,6 +487,168 @@ describe("eigrp config generation", () => {
     )
     expect(config).toContain(" variance 2")
     expect(config).toContain(" maximum-paths 8")
+  })
+})
+
+describe("summarise", () => {
+  it("returns the minimal covering set for adjacent and overlapping prefixes", () => {
+    const result = summarizePrefixList(
+      "192.0.2.0/26\n192.0.2.64/26, 192.0.2.128/25\n192.0.2.10/32\n198.51.100.0/24"
+    )
+    expect(result.summary).toEqual(["192.0.2.0/24", "198.51.100.0/24"])
+    expect(result.addresses).toBe(512)
+    expect(result.invalid).toEqual([])
+  })
+
+  it("keeps blocks that cannot merge apart instead of over-covering them", () => {
+    // 192.0.2.0/24 and 198.51.100.0/24 are not siblings, so no single /n covers only them
+    expect(summarizePrefixList("192.0.2.0/24 198.51.100.0/24").summary).toHaveLength(2)
+    expect(summarizePrefixList("192.0.2.0/25 192.0.2.192/26").summary).toEqual([
+      "192.0.2.0/25",
+      "192.0.2.192/26",
+    ])
+  })
+
+  it("reads a bare address as a /32 and normalises host bits with a warning", () => {
+    const result = summarizePrefixList("203.0.113.7 203.0.113.9/24")
+    expect(result.prefixes).toEqual(["203.0.113.7/32", "203.0.113.0/24"])
+    expect(result.warnings).toEqual(["203.0.113.9/24 has host bits set; read as 203.0.113.0/24"])
+    expect(result.summary).toEqual(["203.0.113.0/24"])
+  })
+
+  it("names every token it could not use, and why", () => {
+    const result = summarizePrefixList("192.0.2.0/33, 2001:db8::/32, router, 192.0.2.0/24")
+    expect(result.invalid.map((i) => i.token)).toEqual(["192.0.2.0/33", "2001:db8::/32", "router"])
+    expect(result.invalid[1].reason).toMatch(/IPv4 only/)
+    expect(result.summary).toEqual(["192.0.2.0/24"])
+  })
+})
+
+const SHOW_IP_ROUTE = `R1#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       + - replicated route, % - next hop override
+
+Gateway of last resort is 198.51.100.1 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 198.51.100.1
+      192.0.2.0/24 is variably subnetted, 3 subnets, 3 masks
+O IA     192.0.2.0/24 [110/20] via 198.51.100.2, 00:01:12, GigabitEthernet0/1
+                      [110/20] via 198.51.100.6, 00:01:12, GigabitEthernet0/2
+C        192.0.2.64/26 is directly connected, GigabitEthernet0/0
+L        192.0.2.65/32 is directly connected, GigabitEthernet0/0
+      203.0.113.0/27 is subnetted, 2 subnets
+D        203.0.113.0 [90/3072] via 198.51.100.2, 1w2d, GigabitEthernet0/1
+D EX     203.0.113.32 [170/3328] via 198.51.100.2, 1w2d, GigabitEthernet0/1`
+
+describe("routing table parsing", () => {
+  it("reads show ip route output and ignores the legend, gateway line and headers", () => {
+    const { routes, skipped } = parseRoutingTable(SHOW_IP_ROUTE)
+    expect(routes.map((r) => r.prefix)).toEqual([
+      "0.0.0.0/0",
+      "192.0.2.0/24",
+      "192.0.2.64/26",
+      "192.0.2.65/32",
+      "203.0.113.0/27",
+      "203.0.113.32/27",
+    ])
+    expect(skipped).toEqual([])
+  })
+
+  it("keeps the protocol code, distance and every equal-cost next hop", () => {
+    const { routes } = parseRoutingTable(SHOW_IP_ROUTE)
+    const oia = routes.find((r) => r.prefix === "192.0.2.0/24")!
+    expect(oia.source).toBe("O IA")
+    expect(oia.preference).toBe("[110/20]")
+    expect(oia.nextHops).toEqual([
+      "198.51.100.2, GigabitEthernet0/1",
+      "198.51.100.6, GigabitEthernet0/2",
+    ])
+    expect(routes.find((r) => r.prefix === "192.0.2.64/26")!.nextHops).toEqual([
+      "directly connected, GigabitEthernet0/0",
+    ])
+    expect(routes.find((r) => r.prefix === "203.0.113.32/27")!.source).toBe("D EX")
+  })
+
+  it("reads plain prefix lines, ip route lines and show ipv6 route's two-line entries", () => {
+    const { routes, skipped } = parseRoutingTable(
+      [
+        "192.0.2.0/24 198.51.100.1",
+        "ip route 198.51.100.0 255.255.255.0 GigabitEthernet0/0",
+        "203.0.113.5/24",
+        "S   2001:DB8:1::/48 [1/0]",
+        "     via 2001:DB8::1",
+        "192.0.2.300/24 nonsense",
+      ].join("\n")
+    )
+    expect(routes.map((r) => [r.prefix, r.source, r.nextHops])).toEqual([
+      ["192.0.2.0/24", null, ["198.51.100.1"]],
+      ["198.51.100.0/24", "ip route", ["GigabitEthernet0/0"]],
+      ["203.0.113.0/24", null, []],
+      ["2001:db8:1::/48", "S", ["2001:DB8::1"]],
+    ])
+    expect(skipped).toEqual([{ line: 6, text: "192.0.2.300/24 nonsense" }])
+  })
+})
+
+describe("longest prefix match", () => {
+  const { routes } = parseRoutingTable(SHOW_IP_ROUTE)
+  const match = (address: string) => {
+    const result = longestPrefixMatch(routes, address)
+    if ("error" in result) throw new Error(result.error)
+    return result
+  }
+
+  it("picks the most specific route and lists every candidate by length", () => {
+    const result = match("192.0.2.70")
+    expect(result.best.map((r) => r.prefix)).toEqual(["192.0.2.64/26"])
+    expect(result.candidates.map((r) => r.prefix)).toEqual([
+      "192.0.2.64/26",
+      "192.0.2.0/24",
+      "0.0.0.0/0",
+    ])
+    expect(result.explanation).toMatch(/192\.0\.2\.64\/26 is the longest prefix/)
+    expect(result.explanation).toMatch(/shorter: 192\.0\.2\.0\/24, 0\.0\.0\.0\/0/)
+  })
+
+  it("prefers the /32 local route for the router's own address", () => {
+    expect(match("192.0.2.65").best[0].prefix).toBe("192.0.2.65/32")
+  })
+
+  it("falls back to the default route, and says when there is none", () => {
+    expect(match("203.0.113.200").best[0].prefix).toBe("0.0.0.0/0")
+    const { routes: noDefault } = parseRoutingTable("192.0.2.0/24 198.51.100.1")
+    const result = longestPrefixMatch(noDefault, "203.0.113.1")
+    expect("error" in result).toBe(false)
+    if (!("error" in result)) {
+      expect(result.best).toEqual([])
+      expect(result.explanation).toMatch(/no default route \(0\.0\.0\.0\/0\)/)
+    }
+  })
+
+  it("reports a tie at the same length instead of picking one silently", () => {
+    const { routes: tied } = parseRoutingTable(
+      "192.0.2.0/24 198.51.100.1\n192.0.2.0/24 198.51.100.5"
+    )
+    const result = longestPrefixMatch(tied, "192.0.2.1")
+    if ("error" in result) throw new Error(result.error)
+    expect(result.best).toHaveLength(2)
+    expect(result.explanation).toMatch(/2 entries share \/24/)
+  })
+
+  it("matches ipv6 against ipv6 routes only", () => {
+    const { routes: mixed } = parseRoutingTable(
+      "2001:db8::/32 2001:db8::1\n2001:db8:1::/48 2001:db8::2\n0.0.0.0/0 192.0.2.1"
+    )
+    const result = longestPrefixMatch(mixed, "2001:db8:1::10")
+    if ("error" in result) throw new Error(result.error)
+    expect(result.candidates.map((r) => r.prefix)).toEqual(["2001:db8:1::/48", "2001:db8::/32"])
+  })
+
+  it("rejects an address it cannot read", () => {
+    expect(longestPrefixMatch(routes, "192.0.2.0/24")).toEqual({
+      error: "Enter one IPv4 or IPv6 address, such as 192.0.2.10 or 2001:db8::10",
+    })
   })
 })
 

@@ -30,8 +30,14 @@ const StaticRoutesPanel = lazy(() =>
 const AdminDistancePanel = lazy(() =>
   import("./admin-distance").then((m) => ({ default: m.AdminDistancePanel }))
 )
+const SummarizePanel = lazy(() =>
+  import("./summarize").then((m) => ({ default: m.SummarizePanel }))
+)
+const LongestMatchPanel = lazy(() =>
+  import("./longest-match").then((m) => ({ default: m.LongestMatchPanel }))
+)
 
-const TABS = ["ospf", "eigrp", "static", "admin-distance"] as const
+const TABS = ["ospf", "eigrp", "static", "admin-distance", "summarize", "lpm"] as const
 type RoutingTab = (typeof TABS)[number]
 
 const TRIGGER_CLASS =
@@ -57,6 +63,10 @@ export function RoutingTools() {
   const [ospfConfig, setOspfConfig] = useState<OSPFConfig>(defaultOspfConfig)
   const [eigrpConfig, setEigrpConfig] = useState<EIGRPConfig>(defaultEigrpConfig)
   const [staticRoutes, setStaticRoutes] = useState<StaticRoute[]>([{ ...emptyStaticRoute }])
+  // pasted tables stay local like the route lists: a partial restore from a link would mislead
+  const [summaryText, setSummaryText] = useState("")
+  const [lpmTable, setLpmTable] = useState("")
+  const [lpmAddress, setLpmAddress] = useState("")
 
   // one save target per tab so the tool renders a single SaveToProject in the header
   const saveTarget = useMemo(() => {
@@ -134,7 +144,7 @@ export function RoutingTools() {
         onValueChange={(value) => void setActiveTab(value as RoutingTab)}
         className="space-y-4"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-4 sm:gap-0 sm:p-1">
+        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-6 sm:gap-0 sm:p-1">
           <TabsTrigger value="ospf" className={TRIGGER_CLASS}>
             OSPF
           </TabsTrigger>
@@ -146,6 +156,12 @@ export function RoutingTools() {
           </TabsTrigger>
           <TabsTrigger value="admin-distance" className={TRIGGER_CLASS}>
             Admin Distance
+          </TabsTrigger>
+          <TabsTrigger value="summarize" className={TRIGGER_CLASS}>
+            Summarise
+          </TabsTrigger>
+          <TabsTrigger value="lpm" className={TRIGGER_CLASS}>
+            Longest Match
           </TabsTrigger>
         </TabsList>
 
@@ -170,6 +186,23 @@ export function RoutingTools() {
         <TabsContent value="admin-distance" className="space-y-4">
           <Suspense fallback={<PanelFallback />}>
             <AdminDistancePanel />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="summarize" className="space-y-4">
+          <Suspense fallback={<PanelFallback />}>
+            <SummarizePanel text={summaryText} onTextChange={setSummaryText} />
+          </Suspense>
+        </TabsContent>
+
+        <TabsContent value="lpm" className="space-y-4">
+          <Suspense fallback={<PanelFallback />}>
+            <LongestMatchPanel
+              table={lpmTable}
+              address={lpmAddress}
+              onTableChange={setLpmTable}
+              onAddressChange={setLpmAddress}
+            />
           </Suspense>
         </TabsContent>
       </Tabs>

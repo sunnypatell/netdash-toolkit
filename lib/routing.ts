@@ -3,13 +3,17 @@
 
 import {
   calculateIPv4Subnet,
+  compressIPv6,
+  expandIPv6,
   intToIpv4,
   ipv4ToInt,
   isValidIPv4,
+  isValidIPv6,
   netmaskToPrefix,
   parsePrefixText,
   prefixToMaskInt,
   prefixToNetmask,
+  summarizeCIDRs,
 } from "@/lib/network-utils"
 
 export interface OSPFArea {
@@ -691,3 +695,254 @@ export const administrativeDistances: AdministrativeDistance[] = [
   { protocol: "Internal BGP", distance: 200, description: "Routes from internal BGP peers" },
   { protocol: "Unknown", distance: 255, description: "Never installed in the routing table" },
 ]
+
+// ---- summarise: the minimal covering set of a pasted prefix list ----
+
+export interface PrefixListParse {
+  prefixes: string[]
+  invalid: Array<{ token: string; reason: string }>
+  warnings: string[]
+}
+
+export function parsePrefixList(text: string): PrefixListParse {
+  const prefixes: string[] = []
+  const invalid: PrefixListParse["invalid"] = []
+  const warnings: string[] = []
+  for (const token of text.split(/[\s,;]+/).filter(Boolean)) {
+    const [ip, length, extra] = token.split("/")
+    if (extra === undefined && isValidIPv4(ip)) {
+      const prefix = length === undefined ? 32 : parsePrefixText(length, 32)
+      if (prefix === null) {
+        invalid.push({ token, reason: "the prefix length must be 0-32" })
+        continue
+      }
+      const network = calculateIPv4Subnet(ip, prefix).network
+      if (network !== ip) warnings.push(`${token} has host bits set; read as ${network}/${prefix}`)
+      prefixes.push(`${network}/${prefix}`)
+    } else if (ip.includes(":")) {
+      invalid.push({ token, reason: "IPv6 is not summarised here; this mode is IPv4 only" })
+    } else {
+      invalid.push({ token, reason: "not an IPv4 prefix such as 192.0.2.0/24" })
+    }
+  }
+  return { prefixes, invalid, warnings }
+}
+
+export interface PrefixSummary extends PrefixListParse {
+  summary: string[]
+  addresses: number
+}
+
+export function summarizePrefixList(text: string): PrefixSummary {
+  const parsed = parsePrefixList(text)
+  const summary = summarizeCIDRs(parsed.prefixes)
+  const addresses = summary.reduce((sum, cidr) => sum + 2 ** (32 - Number(cidr.split("/")[1])), 0)
+  return { ...parsed, summary, addresses }
+}
+
+// ---- longest prefix match over a pasted routing table ----
+
+export interface RouteEntry {
+  line: number
+  family: 4 | 6
+  prefix: string
+  length: number
+  // protocol code from show ip route ("O IA", "S*"), "ip route" for a config line, null for plain lines
+  source: string | null
+  // [distance/metric] when the line carried one
+  preference: string | null
+  nextHops: string[]
+  network: bigint
+}
+
+export interface RouteTableParse {
+  routes: RouteEntry[]
+  skipped: Array<{ line: number; text: string }>
+}
+
+function v6ToBigInt(address: string): bigint {
+  return BigInt(`0x${expandIPv6(address).replace(/:/g, "")}`)
+}
+
+const v4ToBigInt = (address: string) => BigInt(ipv4ToInt(address))
+
+function maskBits(family: 4 | 6, length: number): bigint {
+  const width = family === 4 ? 32n : 128n
+  return length === 0 ? 0n : ((1n << BigInt(length)) - 1n) << (width - BigInt(length))
+}
+
+function bigIntToV6(value: bigint): string {
+  const hex = value.toString(16).padStart(32, "0")
+  return compressIPv6(hex.match(/.{4}/g)!.join(":"))
+}
+
+function toRoute(
+  address: string,
+  length: number,
+  line: number
+): Pick<RouteEntry, "family" | "prefix" | "length" | "network" | "line"> {
+  const family = isValidIPv4(address) ? 4 : 6
+  const raw = family === 4 ? v4ToBigInt(address) : v6ToBigInt(address)
+  const network = raw & maskBits(family, length)
+  const text = family === 4 ? intToIpv4(Number(network)) : bigIntToV6(network)
+  return { family, prefix: `${text}/${length}`, length, network, line }
+}
+
+const stripPunctuation = (token: string) => token.replace(/[,;]+$/, "")
+
+// "via 192.0.2.1, 00:00:12, GigabitEthernet0/0" -> "192.0.2.1, GigabitEthernet0/0"; the age is noise
+function describeVia(tokens: string[]): string {
+  const [hop, ...rest] = tokens
+  const extra =
+    rest.find(isInterfaceName) ?? /directly connected|receive/i.exec(rest.join(" "))?.[0] ?? null
+  return extra ? `${hop}, ${extra}` : hop
+}
+
+function netmaskLength(token: string): number | null {
+  if (!isValidIPv4(token)) return null
+  try {
+    return netmaskToPrefix(token)
+  } catch {
+    return null
+  }
+}
+
+// lines that are part of show ip route / show ipv6 route output but describe no route
+const NOISE = [
+  /^codes:/i,
+  /^gateway of last resort/i,
+  /routing table/i,
+  /^%/,
+  /^\S+[#>]\s*\S/,
+  /^show\s/i,
+]
+
+const ADDRESS_LIKE = /\d+\.\d+\.\d+\.\d+|[0-9a-f]*:[0-9a-f:]*:/i
+
+export function parseRoutingTable(text: string): RouteTableParse {
+  const routes: RouteEntry[] = []
+  const skipped: RouteTableParse["skipped"] = []
+  // "172.16.0.0/24 is subnetted" gives the length its bare child lines leave out
+  let inheritedLength: number | null = null
+
+  text.split("\n").forEach((rawLine, index) => {
+    const line = index + 1
+    const trimmed = rawLine.trim()
+    if (!trimmed || NOISE.some((pattern) => pattern.test(trimmed))) return
+
+    const header = /^(\d+\.\d+\.\d+\.\d+)\/(\d+) is (variably )?subnetted/i.exec(trimmed)
+    if (header) {
+      inheritedLength = header[3] ? null : parsePrefixText(header[2], 32)
+      return
+    }
+
+    const tokens = trimmed.split(/\s+/).map(stripPunctuation)
+    const previous = routes.at(-1)
+
+    // an ecmp continuation ("[110/2] via 192.0.2.5") or show ipv6 route's "via" line
+    if ((tokens[0].startsWith("[") || tokens[0].toLowerCase() === "via") && previous) {
+      const via = tokens.findIndex((t) => t.toLowerCase() === "via")
+      if (via !== -1 && tokens[via + 1]) {
+        previous.nextHops.push(describeVia(tokens.slice(via + 1)))
+        return
+      }
+    }
+
+    let found: { at: number; address: string; length: number; consumed: number } | null = null
+    for (let i = 0; i < tokens.length && !found; i++) {
+      const [address, lengthText, extra] = tokens[i].split("/")
+      if (extra !== undefined) continue
+      if (lengthText !== undefined) {
+        const max = isValidIPv4(address) ? 32 : 128
+        const length = parsePrefixText(lengthText, max)
+        if (length !== null && (isValidIPv4(address) || isValidIPv6(address))) {
+          found = { at: i, address, length, consumed: 1 }
+        }
+      } else if (isValidIPv4(address)) {
+        const masked = netmaskLength(tokens[i + 1] ?? "")
+        if (masked !== null) found = { at: i, address, length: masked, consumed: 2 }
+        else if (inheritedLength !== null) {
+          found = { at: i, address, length: inheritedLength, consumed: 1 }
+        }
+      }
+    }
+
+    if (!found) {
+      if (ADDRESS_LIKE.test(trimmed)) skipped.push({ line, text: trimmed })
+      return
+    }
+
+    const before = tokens.slice(0, found.at)
+    const source =
+      before.length >= 2 && before[0].toLowerCase() === "ip" && before[1].toLowerCase() === "route"
+        ? "ip route"
+        : before.join(" ") || null
+    const after = tokens.slice(found.at + found.consumed)
+    const preference = after.find((t) => /^\[\d+\/\d+\]$/.test(t)) ?? null
+
+    const nextHops: string[] = []
+    const via = after.findIndex((t) => t.toLowerCase() === "via")
+    const connected = /is directly connected/i.test(trimmed)
+    if (via !== -1 && after[via + 1]) {
+      nextHops.push(describeVia(after.slice(via + 1)))
+    } else if (connected) {
+      const iface = after.at(-1)
+      nextHops.push(`directly connected${iface && isInterfaceName(iface) ? `, ${iface}` : ""}`)
+    } else {
+      const hop = after.find((t) => isValidIPv4(t) || isValidIPv6(t) || isInterfaceName(t))
+      if (hop) nextHops.push(hop)
+    }
+
+    routes.push({ ...toRoute(found.address, found.length, line), source, preference, nextHops })
+  })
+
+  return { routes, skipped }
+}
+
+export type LongestMatch =
+  | { error: string }
+  | {
+      address: string
+      family: 4 | 6
+      // every route containing the address, most specific first
+      candidates: RouteEntry[]
+      // the candidates sharing the longest length; more than one is a tie for distance to break
+      best: RouteEntry[]
+      explanation: string
+    }
+
+export function longestPrefixMatch(routes: RouteEntry[], input: string): LongestMatch {
+  const address = input.trim()
+  const family = isValidIPv4(address) ? 4 : isValidIPv6(address) && !address.includes("%") ? 6 : 0
+  if (family === 0) {
+    return { error: "Enter one IPv4 or IPv6 address, such as 192.0.2.10 or 2001:db8::10" }
+  }
+  const value = family === 4 ? v4ToBigInt(address) : v6ToBigInt(address)
+  const candidates = routes
+    .filter((r) => r.family === family && (value & maskBits(family, r.length)) === r.network)
+    .sort((a, b) => b.length - a.length || a.line - b.line)
+
+  const shown = family === 4 ? address : compressIPv6(address)
+  if (candidates.length === 0) {
+    const defaultRoute = family === 4 ? "0.0.0.0/0" : "::/0"
+    return {
+      address: shown,
+      family,
+      candidates,
+      best: [],
+      explanation: `No route contains ${shown}, and there is no default route (${defaultRoute}), so a router would drop it.`,
+    }
+  }
+
+  const longest = candidates[0].length
+  const best = candidates.filter((r) => r.length === longest)
+  const shorter = candidates.filter((r) => r.length < longest)
+  let explanation = `${best[0].prefix} is the longest prefix containing ${shown}: its first ${longest} bits match. A router always prefers the most specific route; administrative distance and metric only choose between routes of the same length.`
+  if (shorter.length > 0) {
+    explanation += ` Also contains it, but shorter: ${shorter.map((r) => r.prefix).join(", ")}.`
+  }
+  if (best.length > 1) {
+    explanation += ` ${best.length} entries share /${longest}: a real routing table installs the source with the lowest administrative distance, and equal-cost paths share the traffic.`
+  }
+  return { address: shown, family, candidates, best, explanation }
+}

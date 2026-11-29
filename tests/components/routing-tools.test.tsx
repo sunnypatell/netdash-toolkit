@@ -1,11 +1,15 @@
 import { useState } from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import axe from "axe-core"
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
+import { RoutingTools } from "@/components/tools/routing-tools"
 import { OspfPanel } from "@/components/tools/routing-tools/ospf"
 import { defaultOspfConfig } from "@/lib/routing"
 
-// the ospf options the lib models, driven through the panel the way a user would
+// the new ospf options, summarise and longest match, driven through the ui the way a user would
 
 const AXE_OPTIONS: axe.RunOptions = {
   runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
@@ -25,6 +29,18 @@ function OspfHost() {
   return <OspfPanel config={config} onConfigChange={setConfig} />
 }
 
+function mountTools(searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) {
+  return render(
+    <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
+      <AuthProvider>
+        <ProjectProvider>
+          <RoutingTools />
+        </ProjectProvider>
+      </AuthProvider>
+    </NuqsTestingAdapter>
+  )
+}
+
 const output = () =>
   (screen.getByLabelText("Generated OSPF configuration") as HTMLTextAreaElement).value
 
@@ -33,7 +49,10 @@ const pick = (label: string, option: string) => {
   fireEvent.click(screen.getByRole("option", { name: option }))
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe("ospf options in the panel", () => {
   it("writes the area type the select picks", () => {
@@ -103,5 +122,98 @@ describe("ospf options in the panel", () => {
     const { container } = render(<OspfHost />)
     pick("Authentication", "Simple password (type 1)")
     expect(await violationsOf(container)).toEqual([])
+  })
+})
+
+describe("summarise tab", () => {
+  it("opens from the link and returns the covering set", async () => {
+    const { container } = mountTools("?tab=summarize")
+    const input = await screen.findByLabelText("Prefixes to summarise")
+    fireEvent.change(input, { target: { value: "192.0.2.0/25\n192.0.2.128/25, 198.51.100.0/24" } })
+    expect(screen.getByText("192.0.2.0/24")).toBeTruthy()
+    expect(screen.getByText("198.51.100.0/24")).toBeTruthy()
+    expect(
+      screen.getByRole("button", { name: "Copy covering prefixes, one per line" })
+    ).toBeTruthy()
+    expect(await violationsOf(container)).toEqual([])
+  })
+
+  it("names the tokens it skipped, tied to the field", async () => {
+    mountTools("?tab=summarize")
+    const input = await screen.findByLabelText("Prefixes to summarise")
+    fireEvent.change(input, { target: { value: "192.0.2.0/24, 2001:db8::/32" } })
+    expect(input.getAttribute("aria-invalid")).toBe("true")
+    expect(input.getAttribute("aria-describedby")).toContain("route-summary-error")
+    expect(document.getElementById("route-summary-error")?.textContent).toMatch(
+      /2001:db8::\/32 \(IPv6/
+    )
+  })
+
+  it("announces the result once typing stops, not per keystroke", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    mountTools("?tab=summarize")
+    const input = await screen.findByLabelText("Prefixes to summarise")
+    const region = () =>
+      screen.getByRole("region", { name: "Summary" }).querySelector('[role="status"]')!
+    for (const value of ["1", "19", "192.0.2.0/2", "192.0.2.0/24"]) {
+      fireEvent.change(input, { target: { value } })
+      await act(async () => {
+        vi.advanceTimersByTime(80)
+      })
+      expect(region().textContent).toBe("")
+    }
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(region().textContent).toMatch(/Covering prefixes: 1/)
+  })
+
+  it("keeps the pasted prefixes out of the url", async () => {
+    const onUrlUpdate = vi.fn()
+    mountTools("?tab=summarize", onUrlUpdate)
+    fireEvent.change(await screen.findByLabelText("Prefixes to summarise"), {
+      target: { value: "192.0.2.0/24" },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(onUrlUpdate).not.toHaveBeenCalled()
+  })
+})
+
+describe("longest match tab", () => {
+  it("shows the matching route, why, and every candidate", async () => {
+    const { container } = mountTools("?tab=lpm")
+    fireEvent.click(await screen.findByRole("button", { name: "Load example" }))
+    expect((screen.getByLabelText("Destination address") as HTMLInputElement).value).toBe(
+      "192.0.2.70"
+    )
+    const lookup = screen.getByRole("region", { name: "Route Lookup" })
+    expect(lookup.textContent).toContain("192.0.2.64/26")
+    expect(lookup.textContent).toMatch(/is the longest prefix containing 192\.0\.2\.70/)
+
+    const rows = screen.getAllByRole("row").slice(1)
+    expect(rows.map((row) => row.querySelector("td")?.textContent)).toEqual([
+      "192.0.2.64/26",
+      "192.0.2.0/24",
+      "0.0.0.0/0",
+    ])
+    expect(rows[0].textContent).toContain("Longest match")
+    expect(rows[1].textContent).toContain("Shorter, not used")
+    expect(await violationsOf(container)).toEqual([])
+  })
+
+  it("ties an unreadable address to the address field", async () => {
+    mountTools("?tab=lpm")
+    const address = await screen.findByLabelText("Destination address")
+    fireEvent.change(address, { target: { value: "192.0.2.0/24" } })
+    await waitFor(() => expect(address.getAttribute("aria-invalid")).toBe("true"))
+    expect(address.getAttribute("aria-describedby")).toBe("route-lpm-address-error")
+  })
+
+  it("lists the lines it could not read", async () => {
+    mountTools("?tab=lpm")
+    const table = await screen.findByLabelText("Routing table")
+    fireEvent.change(table, { target: { value: "192.0.2.0/24 198.51.100.1\n192.0.2.999/24" } })
+    expect(document.getElementById("route-lpm-skipped")?.textContent).toMatch(/line 2/)
+    expect(table.getAttribute("aria-describedby")).toContain("route-lpm-skipped")
   })
 })
