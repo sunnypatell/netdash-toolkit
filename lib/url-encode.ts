@@ -16,8 +16,8 @@ export const URL_MODE_LABELS: Record<UrlEncodeMode, string> = {
 
 export const URL_MODE_HELP: Record<UrlEncodeMode, string> = {
   component:
-    "For a single query value or path segment. Percent-encodes the reserved delimiters : / ? # [ ] @ ! $ & ' ( ) * + , ; = so the value cannot break out of its slot. ECMA-262 19.2.6.5.",
-  uri: "For a whole URL that is already assembled. Leaves the reserved delimiters : / ? # [ ] @ & = + $ , and ; intact so the URL keeps its structure, and only escapes what is never legal. ECMA-262 19.2.6.4.",
+    "For a single query value or path segment. Percent-encodes the reserved delimiters : / ? # [ ] @ $ & + , ; = so the value cannot break out of its slot. Leaves letters, digits and - _ . ! ~ * ' ( ) alone, which is why the RFC 3986 strict mode exists. ECMA-262 19.2.6.5.",
+  uri: "For a whole URL that is already assembled. Leaves the reserved delimiters : / ? # @ & = + $ , and ; intact so the URL keeps its structure. It escapes [ ] even though RFC 3986 allows them around an IPv6 host, so a bracketed address comes out as %5B...%5D. ECMA-262 19.2.6.4.",
   form: "For an HTML form body or a query string built by a browser. A space becomes + rather than %20, and * - . _ are the only non-alphanumerics left alone. WHATWG URL 5.2.",
   rfc3986:
     "encodeURIComponent leaves ! ' ( ) * unescaped, but RFC 3986 2.2 reserves them as sub-delims. This escapes those five as well, which is what a strict RFC 3986 parser expects.",

@@ -7,6 +7,7 @@ import {
   serializeParams,
   splitUrl,
   URL_ENCODING_REFERENCE,
+  URL_MODE_HELP,
 } from "@/lib/url-encode"
 
 describe("encodeUrlText: the four encodings are not interchangeable", () => {
@@ -167,5 +168,43 @@ describe("param round-tripping through the query string", () => {
 
   it("returns null for something that is not a url", () => {
     expect(splitUrl("not a url")).toBeNull()
+  })
+})
+
+describe("the mode help text agrees with the platform", () => {
+  // the single characters listed between `lead` and `stop`, checked against the real encoder
+  const listed = (text: string, lead: string, stop: string): string[] => {
+    const start = text.indexOf(lead)
+    expect(start, `"${lead}" is gone from the help text`).toBeGreaterThan(-1)
+    const end = text.indexOf(stop, start + lead.length)
+    expect(end, `"${stop}" no longer closes the list after "${lead}"`).toBeGreaterThan(-1)
+    return text
+      .slice(start + lead.length, end)
+      .split(/\s+/)
+      .filter((token) => token.length === 1)
+  }
+
+  it("lists only characters encodeURIComponent actually escapes", () => {
+    const chars = listed(URL_MODE_HELP.component, "Percent-encodes", " so ")
+    expect(chars.length).toBeGreaterThan(5)
+    for (const char of chars) expect(encodeURIComponent(char), char).not.toBe(char)
+  })
+
+  it("lists only characters encodeURIComponent leaves alone as unescaped", () => {
+    const chars = listed(URL_MODE_HELP.component, "Leaves", " alone")
+    expect(chars).toEqual(expect.arrayContaining(["!", "'", "(", ")", "*"]))
+    for (const char of chars) expect(encodeURIComponent(char), char).toBe(char)
+  })
+
+  it("lists only characters encodeURI actually keeps", () => {
+    const chars = listed(URL_MODE_HELP.uri, "Leaves the reserved delimiters", " intact")
+    expect(chars.length).toBeGreaterThan(5)
+    for (const char of chars) expect(encodeURI(char), char).toBe(char)
+  })
+
+  it("names the brackets encodeURI escapes", () => {
+    const chars = listed(URL_MODE_HELP.uri, "escapes", " even")
+    expect(chars).toEqual(["[", "]"])
+    for (const char of chars) expect(encodeURI(char), char).not.toBe(char)
   })
 })

@@ -42,6 +42,16 @@ describe("only the algorithms Web Crypto actually registers are offered", () => 
     expect(sha1?.status).toBe("deprecated")
     expect(sha1?.description).toMatch(/collision/i)
   })
+
+  it("does not describe SHA-384 as a truncated SHA-512 digest", async () => {
+    // fips 180-4 5.3.4 gives SHA-384 its own initial hash values, so the prefix differs
+    const sha512 = await computeHash(encodeText("abc"), "SHA-512")
+    const sha384 = await computeHash(encodeText("abc"), "SHA-384")
+    expect(sha512.slice(0, 96)).not.toBe(sha384)
+    const description = HASH_ALGORITHMS.find((a) => a.name === "SHA-384")?.description
+    expect(description).toMatch(/initial hash values/i)
+    expect(description).not.toMatch(/^SHA-512 truncated/)
+  })
 })
 
 describe("published test vectors", () => {

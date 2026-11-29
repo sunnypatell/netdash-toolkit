@@ -1,5 +1,5 @@
 // the WIFI: URI scheme per ZXing's Barcode Contents reference, which the phone scanners implement.
-// two rules decide correctness: escape \ ; , : and " MECARD style, and quote all-hex values.
+// two rules decide correctness: escape \ ; , : and " MECARD style, and quote all-hex text but not a raw hex key.
 
 export type WifiSecurity = "wpa2" | "wpa3" | "wep" | "open"
 
@@ -46,11 +46,26 @@ export function encodeWifiValue(value: string): string {
   return looksLikeHex(value) ? `"${escaped}"` : escaped
 }
 
+const isPrintableAscii = (value: string) => /^[\x20-\x7e]*$/.test(value)
+const isHexKey = (value: string, digits: number) =>
+  value.length === digits && /^[0-9a-fA-F]+$/.test(value)
+
+/** a 64-digit WPA PSK or a 10/26-digit WEP key; sae takes only a password, so it has none */
+export function isRawHexKey(security: WifiSecurity, password: string): boolean {
+  if (security === "wpa2") return isHexKey(password, 64)
+  if (security === "wep") return isHexKey(password, 10) || isHexKey(password, 26)
+  return false
+}
+
 export function buildWifiUri(config: WifiConfig): string {
   const token = SECURITY_TOKENS[config.security]
   let uri = `WIFI:T:${token};S:${encodeWifiValue(config.ssid)};`
   if (config.security !== "open" && config.password) {
-    uri += `P:${encodeWifiValue(config.password)};`
+    // hex digits need no escaping, and quoting would turn the key into a passphrase
+    const password = isRawHexKey(config.security, config.password)
+      ? config.password
+      : encodeWifiValue(config.password)
+    uri += `P:${password};`
   }
   if (config.hidden) uri += "H:true;"
   // the scheme is terminated by an empty field, hence the doubled semicolon
@@ -60,10 +75,6 @@ export function buildWifiUri(config: WifiConfig): string {
 export function utf8Length(value: string): number {
   return new TextEncoder().encode(value).length
 }
-
-const isPrintableAscii = (value: string) => /^[\x20-\x7e]*$/.test(value)
-const isHexKey = (value: string, digits: number) =>
-  value.length === digits && /^[0-9a-fA-F]+$/.test(value)
 
 export interface WifiValidation {
   /** blocking problems: no QR code should be produced */
