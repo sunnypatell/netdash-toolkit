@@ -14,7 +14,11 @@ const badgeVariants = cva(
           "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
         // a linked badge focuses, and the ring is its only indicator, so full alpha
         destructive:
-          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive dark:bg-destructive/60",
+          "border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive/90 focus-visible:ring-destructive",
+        // status badges: tinted surface, status text, both checked by tests/unit/contrast.test.ts
+        success: "border-success/30 bg-success-surface text-success",
+        warning: "border-warning/30 bg-warning-surface text-warning",
+        info: "border-info/30 bg-info-surface text-info",
         outline: "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
       },
     },
