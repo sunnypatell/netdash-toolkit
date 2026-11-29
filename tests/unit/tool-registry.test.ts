@@ -158,6 +158,28 @@ describe("tool registry", () => {
     expect(searchTools("")).toEqual([])
   })
 
+  it.each([
+    ["dns lookup", "dns-tools"],
+    ["tls cert", "ssl-checker"],
+    ["nslookup", "dns-tools"],
+    ["dig", "dns-tools"],
+    ["mtr", "ping-traceroute"],
+    ["ipcalc", "subnet-calculator"],
+    ["subent", "subnet-calculator"],
+    ["travceroute", "ping-traceroute"],
+    ["  Subnet   Calculator ", "subnet-calculator"],
+  ])("ranks %j to %s first", (query, slug) => {
+    expect(searchTools(query)[0]?.slug).toBe(slug)
+  })
+
+  it("requires every word of a multi-word query to match", () => {
+    expect(searchTools("dns zzzz")).toEqual([])
+  })
+
+  it("keeps typo tolerance off short words, where one edit reaches anything", () => {
+    expect(searchTools("ipz")).toEqual([])
+  })
+
   it("resolves a tool by slug", () => {
     expect(getToolBySlug("subnet-calculator")?.title).toBeTruthy()
     expect(getToolBySlug("does-not-exist")).toBeUndefined()

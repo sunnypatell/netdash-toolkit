@@ -7,7 +7,7 @@ Nothing to install and nothing to sign up for. Pick a tool, type an address, rea
 
 ## 1. Open a tool
 
-Every tool lives at `/tools/<slug>/`. The sidebar groups them into seven categories, and `cmd`+`k` (or `ctrl`+`k`) opens a command palette that searches labels, descriptions and keywords. Search is ranked rather than filtered: an exact slug match scores 100, a label prefix match scores 70, and a description hit scores 20, so typing `subnet` puts the Subnet Calculator first.
+Every tool lives at `/tools/<slug>/`. The sidebar groups them into seven categories, and `cmd`+`k` (or `ctrl`+`k`) opens a command palette that searches labels, descriptions and keywords. Search is ranked rather than filtered: an exact slug match scores 100, a label prefix match scores 70, and a description hit scores 20, so typing `subnet` puts the Subnet Calculator first. A query of several words has to match on every word, so `dns lookup` and `tls cert` land on the right tool, the command-line names engineers reach for (`dig`, `nslookup`, `mtr`, `ipcalc`, `nmap`) are keywords, and a word of four or more letters still matches with one typo, ranked below every exact hit.
 
 If you would rather browse, [all 48 tools](/docs/tools/) are listed by category with a note on what each one sends.
 

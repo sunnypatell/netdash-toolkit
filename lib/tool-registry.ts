@@ -178,7 +178,18 @@ export const tools: ToolDefinition[] = [
     features: ["IPv4 & IPv6 support", "CIDR notation", "Wildcard masks"],
     popular: true,
     projectItemType: "subnet",
-    keywords: ["subnet", "cidr", "network", "ip", "mask", "calculate"],
+    keywords: [
+      "subnet",
+      "cidr",
+      "network",
+      "ip",
+      "mask",
+      "calculate",
+      "ipcalc",
+      "sipcalc",
+      "netmask",
+      "ipv6",
+    ],
   },
   {
     slug: "vlsm-planner",
@@ -371,7 +382,19 @@ export const tools: ToolDefinition[] = [
       ],
       desktopOnly: ["direct DNS queries"],
     },
-    keywords: ["dns", "lookup", "doh", "resolver", "records"],
+    keywords: [
+      "dns",
+      "lookup",
+      "doh",
+      "resolver",
+      "records",
+      "dig",
+      "nslookup",
+      "host",
+      "mx",
+      "txt",
+      "aaaa",
+    ],
   },
   {
     slug: "ping-traceroute",
@@ -387,7 +410,7 @@ export const tools: ToolDefinition[] = [
       thirdParty: ["the host you enter"],
       desktopOnly: ["real ICMP ping", "system traceroute", "local network interface enumeration"],
     },
-    keywords: ["ping", "traceroute", "tracert", "icmp", "path"],
+    keywords: ["ping", "traceroute", "tracert", "icmp", "path", "mtr"],
   },
   {
     slug: "port-scanner",
@@ -402,7 +425,7 @@ export const tools: ToolDefinition[] = [
       thirdParty: ["the host you enter"],
       desktopOnly: ["real TCP connect scanning"],
     },
-    keywords: ["port", "scan", "service", "open", "tcp"],
+    keywords: ["port", "scan", "service", "open", "tcp", "nmap"],
   },
   {
     slug: "ssl-checker",
@@ -416,7 +439,17 @@ export const tools: ToolDefinition[] = [
       offline: false,
       thirdParty: ["the hostname you enter", "api.certspotter.com"],
     },
-    keywords: ["ssl", "tls", "certificate", "https", "security"],
+    keywords: [
+      "ssl",
+      "tls",
+      "certificate",
+      "https",
+      "security",
+      "cert",
+      "openssl",
+      "x509",
+      "expiry",
+    ],
   },
   {
     slug: "whois-lookup",
@@ -430,7 +463,7 @@ export const tools: ToolDefinition[] = [
       offline: false,
       thirdParty: ["rdap.org", "the registry or RIR RDAP server rdap.org redirects to"],
     },
-    keywords: ["whois", "domain", "registration", "ownership", "registrar"],
+    keywords: ["whois", "domain", "registration", "ownership", "registrar", "rdap"],
   },
   {
     slug: "email-diagnostics",
@@ -511,7 +544,7 @@ export const tools: ToolDefinition[] = [
       offline: false,
       thirdParty: ["api.hackertarget.com"],
     },
-    keywords: ["http", "headers", "response", "security", "web"],
+    keywords: ["http", "headers", "response", "security", "web", "curl"],
   },
   {
     slug: "security-headers",
@@ -799,14 +832,78 @@ function matchScore(tool: ToolDefinition, q: string): number {
   if (tool.keywords.some((k) => k.startsWith(q))) return 40
   if (tool.keywords.some((k) => k.includes(q))) return 30
   if (tool.description.toLowerCase().includes(q)) return 20
+  if (q.length < FUZZY_MIN) return 0
+  const { name, keyword } = wordsOf(tool)
+  if (name.some((w) => withinOneEdit(q, w))) return 12
+  if (keyword.some((w) => withinOneEdit(q, w))) return 10
   return 0
 }
 
+// below this a single edit reaches too many words to mean anything
+const FUZZY_MIN = 4
+
+const toolWords = new Map<string, { name: string[]; keyword: string[] }>()
+
+const splitWords = (parts: string[]) => [
+  ...new Set(
+    parts
+      .join(" ")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= FUZZY_MIN - 1)
+  ),
+]
+
+// a near-miss on the tool's own name outranks one on a keyword it merely mentions
+function wordsOf(tool: ToolDefinition) {
+  let words = toolWords.get(tool.slug)
+  if (!words) {
+    words = {
+      name: splitWords([tool.slug, tool.label, tool.title]),
+      keyword: splitWords(tool.keywords),
+    }
+    toolWords.set(tool.slug, words)
+  }
+  return words
+}
+
+// optimal string alignment: a swapped pair counts once, so "subent" still reaches "subnet"
+function withinOneEdit(a: string, b: string): boolean {
+  if (a === b) return true
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i++
+  if (a.length === b.length) {
+    if (a.slice(i + 1) === b.slice(i + 1)) return true
+    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
+  }
+  const [long, short] = a.length > b.length ? [a, b] : [b, a]
+  return long.slice(i + 1) === short.slice(i)
+}
+
+// engineers type "dns lookup" or "tls cert": every word has to land, and the whole phrase outranks the parts
+function queryScore(tool: ToolDefinition, q: string): number {
+  const phrase = matchScore(tool, q)
+  const words = q.split(/\s+/)
+  if (words.length === 1) return phrase
+  if (phrase > 0) return PHRASE_BONUS + phrase
+  let total = 0
+  for (const word of words) {
+    const score = matchScore(tool, word)
+    if (score === 0) return 0
+    total += score
+  }
+  return total
+}
+
+// above any sum of per-word scores a realistic query can reach
+const PHRASE_BONUS = 1000
+
 export function searchTools(query: string): ToolDefinition[] {
-  const q = query.trim().toLowerCase()
+  const q = query.trim().toLowerCase().replace(/\s+/g, " ")
   if (!q) return []
   return tools
-    .map((tool) => ({ tool, score: matchScore(tool, q) }))
+    .map((tool) => ({ tool, score: queryScore(tool, q) }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score || a.tool.label.localeCompare(b.tool.label))
     .map((r) => r.tool)
