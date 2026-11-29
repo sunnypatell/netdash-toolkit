@@ -78,7 +78,7 @@ export function IPv6SpecialAddresses({ embedded }: PanelProps) {
                     </td>
                     <td className="text-muted-foreground p-2 text-xs">{entry.rfc}</td>
                     <td className="p-2">
-                      <CopyButton value={entry.range} size="sm" />
+                      <CopyButton value={entry.range} label={`${entry.range} range`} size="sm" />
                     </td>
                   </tr>
                 ))}

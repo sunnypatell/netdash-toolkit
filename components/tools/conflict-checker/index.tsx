@@ -120,7 +120,7 @@ export function ConflictChecker() {
           <>
             {isNative && (
               <>
-                <Badge variant="outline" className="border-green-600 text-green-600">
+                <Badge variant="success">
                   <Zap className="mr-1 h-3 w-3" aria-hidden="true" />
                   Native Mode
                 </Badge>
@@ -157,8 +157,8 @@ export function ConflictChecker() {
 
       <div aria-live="polite" aria-busy={isScanning}>
         {isNative && (
-          <Alert className="border-green-500/50 bg-green-500/10">
-            <Zap className="h-4 w-4 text-green-600" />
+          <Alert variant="success">
+            <Zap className="h-4 w-4" />
             <AlertDescription>
               <strong>Native mode:</strong> Scan Local Network reads the system ARP table on this
               machine. Nothing is sent off the device. You can also paste data from other sources

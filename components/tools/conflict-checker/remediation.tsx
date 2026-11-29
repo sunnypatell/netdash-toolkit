@@ -13,24 +13,24 @@ const PRIORITIES = [
   {
     severity: "high" as const,
     label: "High Priority",
-    className: "text-red-600",
-    background: "bg-red-50 dark:bg-red-950/20",
+    className: "text-destructive",
+    background: "bg-destructive-surface",
     blurb: "These can cause an outage or indicate spoofing, so fix them first.",
     Icon: XCircle,
   },
   {
     severity: "medium" as const,
     label: "Medium Priority",
-    className: "text-orange-600",
-    background: "bg-orange-50 dark:bg-orange-950/20",
+    className: "text-warning",
+    background: "bg-warning-surface",
     blurb: "Plan these into the next change window before they escalate.",
     Icon: AlertCircle,
   },
   {
     severity: "low" as const,
     label: "Low Priority",
-    className: "text-yellow-600",
-    background: "bg-yellow-50 dark:bg-yellow-950/20",
+    className: "text-info",
+    background: "bg-info-surface",
     blurb: "Worth monitoring, but no immediate action is required.",
     Icon: AlertTriangle,
   },
@@ -67,7 +67,7 @@ export function ConflictRemediationPanel({ analysis }: ConflictRemediationPanelP
   return (
     <div className="space-y-6">
       {conflicts.length === 0 ? (
-        <Alert>
+        <Alert variant="success">
           <CheckCircle className="h-4 w-4" />
           <AlertDescription>
             Nothing to remediate. Keep monitoring and keep the address records current.

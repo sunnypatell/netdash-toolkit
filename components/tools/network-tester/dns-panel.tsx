@@ -177,12 +177,12 @@ export function DNSPanel() {
                     <div className="flex flex-wrap items-center gap-2">
                       {result.success ? (
                         <>
-                          <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+                          <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
                           <span className="sr-only">Succeeded. </span>
                         </>
                       ) : (
                         <>
-                          <AlertCircle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                          <AlertCircle className="text-destructive h-4 w-4" aria-hidden="true" />
                           <span className="sr-only">Failed. </span>
                         </>
                       )}
@@ -205,7 +205,7 @@ export function DNSPanel() {
                         {result.records.map((record, recordIndex) => (
                           <div
                             key={recordIndex}
-                            className="bg-muted/50 rounded p-2 font-mono text-sm"
+                            className="bg-muted/50 rounded-md p-2 font-mono text-sm"
                           >
                             <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
                               <div>

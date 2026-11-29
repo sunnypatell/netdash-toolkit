@@ -206,6 +206,7 @@ export function OspfPanel({ config, onConfigChange }: OspfPanelProps) {
                 />
                 <CopyButton
                   value={configText}
+                  label="ospf configuration"
                   variant="outline"
                   className="absolute top-2 right-2"
                 />

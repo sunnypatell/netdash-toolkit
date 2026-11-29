@@ -112,7 +112,7 @@ export function IPv6FormatRules({ embedded }: PanelProps) {
           <ul className="space-y-2">
             {WRONG.map((entry) => (
               <li key={entry.bad} className="rounded-lg border p-3">
-                <code className="bg-muted rounded px-1 font-mono text-sm">{entry.bad}</code>
+                <code className="bg-muted rounded-md px-1 font-mono text-sm">{entry.bad}</code>
                 <p className="text-muted-foreground mt-1 text-sm">{entry.why}</p>
               </li>
             ))}

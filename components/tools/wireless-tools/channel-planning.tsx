@@ -110,9 +110,9 @@ export function ChannelPlanningPanel({
             )}
 
             {band === "6" && (
-              <Alert className="border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950">
-                <Info className="h-4 w-4 text-blue-600" aria-hidden="true" />
-                <AlertDescription className="text-blue-800 dark:text-blue-200">
+              <Alert variant="info">
+                <Info className="h-4 w-4" aria-hidden="true" />
+                <AlertDescription>
                   <strong>6GHz Band Requirements:</strong> Only WiFi 6E (802.11ax) and WiFi 7
                   (802.11be) devices can connect. Legacy devices will not see this network. 320 MHz
                   channels are exclusive to WiFi 7.
@@ -132,7 +132,7 @@ export function ChannelPlanningPanel({
           <CardContent className="space-y-4" aria-live="polite">
             <div>
               <div className="mb-2 flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+                <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
                 <span className="font-medium">Recommended Channels</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -142,11 +142,7 @@ export function ChannelPlanningPanel({
                   </span>
                 )}
                 {recommended.map((channel) => (
-                  <Badge
-                    key={channel.channel}
-                    variant="default"
-                    className="bg-green-100 text-green-800"
-                  >
+                  <Badge key={channel.channel} variant="success">
                     {channel.channel} ({channel.frequency} MHz)
                     {channel.dfs && " DFS"}
                   </Badge>
@@ -156,16 +152,12 @@ export function ChannelPlanningPanel({
 
             <div>
               <div className="mb-2 flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-yellow-600" aria-hidden="true" />
+                <AlertTriangle className="text-warning h-4 w-4" aria-hidden="true" />
                 <span className="font-medium">Acceptable Channels</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {acceptable.map((channel) => (
-                  <Badge
-                    key={channel.channel}
-                    variant="secondary"
-                    className="bg-yellow-100 text-yellow-800"
-                  >
+                  <Badge key={channel.channel} variant="warning">
                     {channel.channel} ({channel.frequency} MHz)
                     {channel.dfs && " DFS"}
                   </Badge>
@@ -175,15 +167,16 @@ export function ChannelPlanningPanel({
 
             <div>
               <div className="mb-2 flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                <AlertTriangle className="text-destructive h-4 w-4" aria-hidden="true" />
                 <span className="font-medium">Avoid These Channels</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {avoid.map((channel) => (
+                  // tinted like its siblings: a row of solid destructive fills outshouts the recommendations
                   <Badge
                     key={channel.channel}
                     variant="destructive"
-                    className="bg-red-100 text-red-800"
+                    className="border-destructive/30 bg-destructive-surface text-destructive"
                   >
                     {channel.channel} ({channel.frequency} MHz)
                   </Badge>
@@ -206,10 +199,10 @@ export function ChannelPlanningPanel({
                 key={channel.channel}
                 className={`rounded-lg border p-3 ${
                   channel.recommended
-                    ? "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950"
+                    ? "border-success/30 bg-success-surface"
                     : channel.interference === "high"
-                      ? "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950"
-                      : "border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-950"
+                      ? "border-destructive/30 bg-destructive-surface"
+                      : "border-warning/30 bg-warning-surface"
                 }`}
               >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -224,9 +217,9 @@ export function ChannelPlanningPanel({
                     <Badge
                       variant={
                         channel.interference === "low"
-                          ? "default"
+                          ? "success"
                           : channel.interference === "medium"
-                            ? "secondary"
+                            ? "warning"
                             : "destructive"
                       }
                     >

@@ -21,12 +21,12 @@ export interface ScanSession {
 }
 
 function stateIcon(state: PortState) {
-  if (state === "open") return <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+  if (state === "open") return <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
   if (state === "browser-blocked")
     return <Ban className="text-muted-foreground h-4 w-4" aria-hidden="true" />
   if (state === "unknown")
     return <HelpCircle className="text-muted-foreground h-4 w-4" aria-hidden="true" />
-  return <X className="h-4 w-4 text-red-600" aria-hidden="true" />
+  return <X className="text-destructive h-4 w-4" aria-hidden="true" />
 }
 
 // "blocked by browser" has to read as a limit of the tool, not a fact about the host
@@ -62,7 +62,7 @@ export function ScanResults({ session, onExport }: ScanResultsProps) {
             <Badge variant="secondary">{session.results.length} total</Badge>
             {session.completed && (
               <>
-                <CopyButton value={resultsText} variant="outline" />
+                <CopyButton value={resultsText} label="scan results" variant="outline" />
                 <Button variant="outline" size="sm" onClick={() => onExport(session)}>
                   <Download className="mr-2 h-4 w-4" aria-hidden="true" />
                   Export
@@ -89,10 +89,7 @@ export function ScanResults({ session, onExport }: ScanResultsProps) {
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Badge
-                    variant={result.state === "open" ? "default" : "secondary"}
-                    className={result.state === "open" ? "bg-green-100 text-green-800" : undefined}
-                  >
+                  <Badge variant={result.state === "open" ? "success" : "secondary"}>
                     {stateLabel(result.state)}
                   </Badge>
                   {result.responseTime !== undefined && (

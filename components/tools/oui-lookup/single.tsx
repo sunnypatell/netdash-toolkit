@@ -51,14 +51,11 @@ export function SingleLookupPanel({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="flex items-center gap-2">
               {parsed ? (
-                <CheckCircle className="h-3 w-3 text-green-600" aria-hidden="true" />
+                <CheckCircle className="text-success h-3 w-3" aria-hidden="true" />
               ) : (
-                <AlertCircle className="h-3 w-3 text-red-600" aria-hidden="true" />
+                <AlertCircle className="text-destructive h-3 w-3" aria-hidden="true" />
               )}
-              <span
-                id="mac-input-status"
-                className={parsed ? "text-green-700 dark:text-green-500" : "text-red-600"}
-              >
+              <span id="mac-input-status" className={parsed ? "text-success" : "text-destructive"}>
                 {parsed
                   ? `${parsed.isFullMac ? "Full MAC" : "OUI only"} - prefix ${parsed.ouiFormatted}`
                   : "Not a MAC address or OUI prefix"}

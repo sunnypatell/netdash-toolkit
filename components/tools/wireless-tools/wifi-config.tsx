@@ -228,7 +228,7 @@ export function WifiConfigPanel({ config, onConfigChange }: WifiConfigPanelProps
             className="min-h-[400px] font-mono text-sm"
           />
           <div className="mt-4 flex space-x-2">
-            <CopyButton value={configText} variant="outline" />
+            <CopyButton value={configText} label="wireless configuration" variant="outline" />
             <Button onClick={exportConfig} variant="outline" className="flex-1">
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Export

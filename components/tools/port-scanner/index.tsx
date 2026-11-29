@@ -136,8 +136,8 @@ export function PortScanner() {
       />
 
       {isNative ? (
-        <Alert className="border-green-500/50 bg-green-500/10">
-          <Zap className="h-4 w-4 text-green-600" />
+        <Alert variant="success">
+          <Zap className="h-4 w-4" />
           <AlertDescription>
             <strong>Desktop app:</strong> real TCP connect scanning, so closed and filtered are
             distinguishable and no port is off limits.

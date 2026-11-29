@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Database, ExternalLink, Info, Network, WifiOff } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { dateStamp, downloadTextFile } from "@/lib/download"
+import { toCsv } from "@/lib/csv"
 import { toast } from "sonner"
 import {
   OUI_PREFIX_COUNT,
@@ -150,23 +151,19 @@ export function OUILookup() {
   }
 
   const exportCsv = () => {
-    const csv = [
-      "Input,MAC,OUI,Vendor,Found,Source,Timestamp,Error",
-      ...rows.map((r) =>
-        [
-          r.input,
-          r.mac ?? "",
-          r.ouiFormatted,
-          r.vendor ?? "",
-          r.found,
-          sourceLabel(r.source),
-          new Date(r.timestamp).toISOString(),
-          r.error ?? "",
-        ]
-          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
-          .join(",")
-      ),
-    ].join("\n")
+    const csv = toCsv(
+      ["Input", "MAC", "OUI", "Vendor", "Found", "Source", "Timestamp", "Error"],
+      rows.map((r) => [
+        r.input,
+        r.mac ?? "",
+        r.ouiFormatted,
+        r.vendor ?? "",
+        r.found,
+        sourceLabel(r.source),
+        new Date(r.timestamp).toISOString(),
+        r.error ?? "",
+      ])
+    )
     downloadTextFile(csv, `oui-lookup-results-${dateStamp()}.csv`, "text/csv")
   }
 

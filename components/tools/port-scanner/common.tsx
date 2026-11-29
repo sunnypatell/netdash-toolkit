@@ -22,7 +22,10 @@ export default function CommonPortsPanel({ disabled, browserMode, onScan }: Comm
         {COMMON_PORTS.map(({ port, service }) => {
           const unreachable = browserMode && isBlockedPort(port)
           return (
-            <div key={port} className="bg-muted/50 flex items-center justify-between rounded p-2">
+            <div
+              key={port}
+              className="bg-muted/50 flex items-center justify-between rounded-md p-2"
+            >
               <span className="font-mono">{port}</span>
               <span className="text-muted-foreground flex items-center gap-1">
                 {service}

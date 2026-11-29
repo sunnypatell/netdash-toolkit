@@ -406,7 +406,7 @@ export function FiberPanel({ embedded }: PanelProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Specified Reach (IEEE 802.3)</CardTitle>
+              <CardTitle>Specified Reach (IEEE 802.3)</CardTitle>
               <CardDescription>{spec.name}</CardDescription>
             </CardHeader>
             <CardContent>

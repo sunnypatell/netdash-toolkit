@@ -247,6 +247,7 @@ export function EigrpPanel({ config, onConfigChange }: EigrpPanelProps) {
                 />
                 <CopyButton
                   value={configText}
+                  label="eigrp configuration"
                   variant="outline"
                   className="absolute top-2 right-2"
                 />

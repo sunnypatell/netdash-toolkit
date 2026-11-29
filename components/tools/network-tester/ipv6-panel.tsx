@@ -84,7 +84,11 @@ export function IPv6Panel() {
                   <p className="text-muted-foreground text-xs">Solicited-node multicast</p>
                   <p className="font-mono text-sm break-all">{multicast}</p>
                 </div>
-                <CopyButton value={multicast} className="shrink-0" />
+                <CopyButton
+                  value={multicast}
+                  label="solicited-node multicast address"
+                  className="shrink-0"
+                />
               </div>
             )}
           </div>
@@ -136,7 +140,7 @@ export function IPv6Panel() {
                   <p className="text-muted-foreground text-xs">EUI-64 address</p>
                   <p className="font-mono text-sm break-all">{eui64}</p>
                 </div>
-                <CopyButton value={eui64} className="shrink-0" />
+                <CopyButton value={eui64} label="eui-64 address" className="shrink-0" />
               </div>
             )}
           </div>

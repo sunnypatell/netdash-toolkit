@@ -66,9 +66,13 @@ export function ResultsPanel({ rows, onExportJson, onExportCsv }: ResultsPanelPr
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
                     <span className="font-mono text-sm">{result.mac ?? result.input}</span>
-                    <CopyButton value={result.mac ?? result.input} className="h-6 w-6 p-0" />
+                    <CopyButton
+                      value={result.mac ?? result.input}
+                      label="mac address"
+                      className="h-6 w-6 p-0"
+                    />
                   </span>
-                  <Badge variant={result.found ? "default" : "secondary"}>
+                  <Badge variant={result.found ? "success" : "secondary"}>
                     {result.found ? "Found" : "Not found"}
                   </Badge>
                 </div>
@@ -95,7 +99,7 @@ export function ResultsPanel({ rows, onExportJson, onExportCsv }: ResultsPanelPr
                   )}
                 </dl>
                 {result.locallyAdministered && (
-                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                  <p className="text-warning mt-1 text-xs">
                     Locally administered address (U/L bit set) - randomized or manually assigned, so
                     no vendor is registered for it.
                   </p>

@@ -54,9 +54,9 @@ export function OUIPanel() {
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   {result.found ? (
-                    <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+                    <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <AlertCircle className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                    <AlertCircle className="text-warning h-4 w-4" aria-hidden="true" />
                   )}
                   <span className="font-mono">{result.mac}</span>
                 </div>
