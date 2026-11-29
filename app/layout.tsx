@@ -66,10 +66,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  // both values are the real --background tokens, so browser chrome matches the painted page instead of flashing
+  // the header is the top edge of every page and paints --card, so the browser chrome matches that
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#121519" },
   ],
 }
 

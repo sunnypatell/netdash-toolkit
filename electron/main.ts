@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, session, shell, Menu, dialog } from "electron"
+import { app, BrowserWindow, ipcMain, session, shell, Menu, dialog, nativeTheme } from "electron"
 import * as path from "path"
 import * as http from "http"
 import handler from "serve-handler"
@@ -77,7 +77,8 @@ function createWindow(): void {
     minWidth: 1024,
     minHeight: 768,
     title: APP_NAME,
-    backgroundColor: "#09090b",
+    // the --background tokens, so the first frame before the page paints matches the theme it will paint
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0d10" : "#f6f7f9",
     show: false,
     webPreferences: {
       nodeIntegration: false,

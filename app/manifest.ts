@@ -23,8 +23,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     // matches --background in app/globals.css for both themes
-    background_color: "#0f172a",
-    theme_color: "#047857",
+    background_color: "#0b0d10",
+    theme_color: "#086f7b",
     categories: ["utilities", "developer", "productivity"],
     icons: [
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

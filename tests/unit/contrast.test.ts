@@ -67,6 +67,17 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ["destructive", "background"],
   ["destructive", "card"],
   ["destructive", "popover"],
+  // status text replaces 319 raw palette classes, so it is held to the floor on every surface it lands on
+  ...(["success", "warning", "info", "destructive"] as const).flatMap(
+    (s): Array<[string, string]> => [
+      [s, "background"],
+      [s, "card"],
+      [s, "muted"],
+      [s, `${s}-surface`],
+      [`${s}-foreground`, s],
+      ["foreground", `${s}-surface`],
+    ]
+  ),
   // the sidebar carries its own token family and needs the same floor
   ["sidebar-foreground", "sidebar"],
   ["sidebar-primary-foreground", "sidebar-primary"],
@@ -98,6 +109,31 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
       `--${token} (${themes[theme][token]}) on --${surface} (${themes[theme][surface]}) is ${r.toFixed(2)}:1`
     ).toBeGreaterThanOrEqual(3)
   })
+})
+
+function mix(top: string, alpha: number, base: string) {
+  const c = (h: string, i: number) => Number.parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
+  const out = [0, 1, 2].map((i) => Math.round(c(top, i) * alpha + c(base, i) * (1 - alpha)))
+  return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`
+}
+
+// text does sit on translucent layers: `bg-muted/50` rows inside cards and on the page
+const OVERLAYS: Array<[text: string, layer: string, alpha: number, base: string]> = [
+  ["foreground", "muted", 0.5, "card"],
+  ["foreground", "muted", 0.5, "background"],
+  ["muted-foreground", "muted", 0.5, "card"],
+  ["muted-foreground", "muted", 0.5, "background"],
+]
+
+describe.each(["light", "dark"] as const)("%s theme, composited", (theme) => {
+  it.each(OVERLAYS)(
+    "1.4.3: --%s on --%s at %s over --%s clears 4.5:1",
+    (fg, layer, alpha, base) => {
+      const surface = mix(hex(theme, layer), alpha, hex(theme, base))
+      const r = ratio(hex(theme, fg), surface)
+      expect(r, `--${fg} on ${surface} is ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5)
+    }
+  )
 })
 
 const isColor = (v: string) => /^(#|rgb|hsl|oklch|color-mix)/.test(v)
