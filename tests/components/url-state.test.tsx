@@ -86,7 +86,12 @@ describe("subnet calculator url state", () => {
 // the value printed beside a ResultCard label
 function resultValue(card: string, label: string): string | null | undefined {
   const region = screen.getByRole("region", { name: card })
-  return within(region).getByText(label).nextElementSibling?.textContent
+  const value = within(region).getByText(label).nextElementSibling
+  if (!value) return value
+  // the copy button sits inside the dd, so its label is not part of the value
+  const copy = value.cloneNode(true) as Element
+  copy.querySelectorAll("button").forEach((b) => b.remove())
+  return copy.textContent
 }
 
 describe("subnet calculator prefix parsing", () => {
