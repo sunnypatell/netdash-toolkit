@@ -16,6 +16,12 @@ export interface OSPFArea {
   id: string
   type: "standard" | "stub" | "nssa" | "totally-stub"
   authentication: boolean
+  // optional so routing configs saved to a project before these existed still load
+  authMode?: "simple" | "message-digest"
+  authKey?: string
+  authKeyId?: string
+  // comma separated, as typed; the interfaces in this area that carry the key
+  authInterfaces?: string
 }
 
 export interface OSPFConfig {
@@ -279,21 +285,200 @@ export function evaluateStaticRoute(route: StaticRoute): StaticRouteEvaluation {
   }
 }
 
+// ---- ospf identity, areas and interfaces ----
+// cisco ios ip routing: ospf command reference (router ospf, router-id, area stub, area nssa,
+// area authentication, ip ospf authentication-key, ip ospf message-digest-key) and the
+// protocol-independent reference for passive-interface
+
+// a value echoed into a "!" comment must stay on that comment's line
+const quoted = (value: string) => JSON.stringify(value)
+const oneLine = (value: string) => value.replace(/[\r\n]+/g, " ")
+
+export function validateOspfProcessId(value: string): string | null {
+  const id = value.trim()
+  if (!id) return `Process ID is required: "router ospf <1-65535>"`
+  if (!/^\d{1,5}$/.test(id) || Number(id) < 1 || Number(id) > 65535) {
+    return `Process ID must be a whole number from 1 to 65535, not ${quoted(id)}`
+  }
+  return null
+}
+
+// blank is allowed: ios then picks the highest loopback or interface address
+export function validateRouterId(value: string): string | null {
+  const id = value.trim()
+  if (!id) return null
+  if (!isValidIPv4(id)) {
+    return `Router ID must be an IPv4-format value such as 192.0.2.1, not ${quoted(id)}`
+  }
+  if (ipv4ToInt(id) === 0) return "Router ID 0.0.0.0 is reserved; IOS rejects it"
+  return null
+}
+
+// a decimal 32-bit value or the same value in dotted decimal
+export function validateAreaId(value: string): string | null {
+  const id = value.trim()
+  if (!id) return "Area ID is required"
+  if (/^\d+$/.test(id)) {
+    return Number(id) <= 0xffffffff
+      ? null
+      : `Area ID ${id} is above 4294967295, the largest 32-bit area`
+  }
+  if (isValidIPv4(id)) return null
+  return `Area ID must be decimal (0-4294967295) or dotted decimal such as 0.0.0.1, not ${quoted(id)}`
+}
+
+export function isBackboneArea(value: string): boolean {
+  const id = value.trim()
+  if (/^\d+$/.test(id)) return Number(id) === 0
+  return isValidIPv4(id) && ipv4ToInt(id) === 0
+}
+
+// type then number, with an optional space ios accepts: GigabitEthernet0/0/1.100, Serial0/0/0:0
+const INTERFACE_NAME = /^[A-Za-z][A-Za-z-]*\s?\d+(?:[/:.]\d+)*$/
+
+export function isInterfaceName(value: string): boolean {
+  return INTERFACE_NAME.test(value)
+}
+
+const splitList = (text: string) =>
+  text
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+// printable ascii and no spaces: "any continuous string of characters that can be entered from the keyboard"
+const KEY_CHARACTERS = /^[\x21-\x7e]+$/
+
+export interface OspfAreaEvaluation {
+  id: string
+  idError: string | null
+  // the area type that could not be applied, said in words
+  typeError: string | null
+  keyError: string | null
+  keyWarning: string | null
+  interfaces: string[]
+  invalidInterfaces: string[]
+}
+
+export function evaluateOspfArea(area: OSPFArea): OspfAreaEvaluation {
+  const id = area.id.trim()
+  const idError = validateAreaId(id)
+  const typeError =
+    !idError && area.type !== "standard" && isBackboneArea(id)
+      ? `the backbone cannot be a stub or NSSA (RFC 2328 3.6), so area ${id} stays standard`
+      : null
+
+  const all = splitList(area.authInterfaces ?? "")
+  const interfaces = all.filter(isInterfaceName)
+  const invalidInterfaces = all.filter((name) => !isInterfaceName(name))
+
+  let keyError: string | null = null
+  let keyWarning: string | null = null
+  if (area.authentication) {
+    const md5 = area.authMode === "message-digest"
+    const key = (area.authKey ?? "").trim()
+    const keyId = (area.authKeyId ?? "").trim() || "1"
+    if (!key) {
+      keyWarning = `authentication is on but no key is set; every interface in area ${id} needs ${
+        md5
+          ? `"ip ospf message-digest-key <1-255> md5 <key>"`
+          : `"ip ospf authentication-key <key>"`
+      }`
+    } else if (md5 && (key.length > 16 || !KEY_CHARACTERS.test(key))) {
+      keyError = "the MD5 key is up to 16 characters with no spaces (ip ospf message-digest-key)"
+    } else if (md5 && (!/^\d{1,3}$/.test(keyId) || Number(keyId) < 1 || Number(keyId) > 255)) {
+      keyError = "the MD5 key ID must be 1-255"
+    } else if (!md5 && (key.length > 8 || !KEY_CHARACTERS.test(key))) {
+      keyError =
+        "the simple password is up to 8 characters with no spaces (ip ospf authentication-key)"
+    }
+  }
+
+  return { id, idError, typeError, keyError, keyWarning, interfaces, invalidInterfaces }
+}
+
+function interfaceKeyCommand(area: OSPFArea): string {
+  const key = (area.authKey ?? "").trim()
+  return area.authMode === "message-digest"
+    ? `ip ospf message-digest-key ${(area.authKeyId ?? "").trim() || "1"} md5 ${key}`
+    : `ip ospf authentication-key ${key}`
+}
+
 export function buildOspfConfig(
   config: OSPFConfig,
   evaluations: NetworkStatementEvaluation[]
 ): string {
   let out = `! OSPF Configuration\n`
 
-  if (!config.processId.trim()) {
-    out += `! Process ID is required: "router ospf <1-65535>"\n`
+  const processError = validateOspfProcessId(config.processId)
+  if (processError) {
+    out += `! ${processError}\n`
     return out
   }
 
-  out += `router ospf ${config.processId}\n`
+  // interface stanzas first, the order the area authentication reference example uses
+  const keyed = new Map<string, string>()
+  let interfaceBlocks = ""
+  let areaLines = ""
 
-  if (config.routerId) {
-    out += ` router-id ${config.routerId}\n`
+  for (const area of config.areas) {
+    const evaluation = evaluateOspfArea(area)
+    const { id } = evaluation
+    if (evaluation.idError) {
+      areaLines += `! Skipped area ${quoted(id)}: ${evaluation.idError}\n`
+      continue
+    }
+
+    if (evaluation.typeError) {
+      areaLines += `! Skipped the ${area.type} type on area ${id}: ${evaluation.typeError}\n`
+    } else if (area.type === "stub") {
+      areaLines += ` area ${id} stub\n`
+    } else if (area.type === "nssa") {
+      areaLines += ` area ${id} nssa\n`
+    } else if (area.type === "totally-stub") {
+      areaLines += ` area ${id} stub no-summary\n`
+    }
+
+    if (!area.authentication) continue
+    const md5 = area.authMode === "message-digest"
+    areaLines += ` area ${id} authentication${md5 ? " message-digest" : ""}\n`
+
+    if (evaluation.keyWarning) {
+      areaLines += `! Warning [area ${id}]: ${evaluation.keyWarning}\n`
+      continue
+    }
+    if (evaluation.keyError) {
+      areaLines += `! Skipped the area ${id} key: ${evaluation.keyError}\n`
+      continue
+    }
+
+    const command = interfaceKeyCommand(area)
+    for (const name of evaluation.invalidInterfaces) {
+      interfaceBlocks += `! Skipped interface ${quoted(name)}: not an interface name such as GigabitEthernet0/1\n`
+    }
+    if (evaluation.interfaces.length === 0) {
+      areaLines += `! area ${id}: put "${command}" under every interface in area ${id} (none listed here)\n`
+      continue
+    }
+    for (const name of evaluation.interfaces) {
+      const owner = keyed.get(name.toLowerCase())
+      if (owner !== undefined) {
+        interfaceBlocks += `! Skipped ${name} for area ${id}: already keyed for area ${owner}, and an interface sits in one area\n`
+        continue
+      }
+      keyed.set(name.toLowerCase(), id)
+      interfaceBlocks += `interface ${name}\n ${command}\n!\n`
+    }
+  }
+
+  out += interfaceBlocks
+  out += `router ospf ${config.processId.trim()}\n`
+
+  const routerIdError = validateRouterId(config.routerId)
+  if (routerIdError) {
+    out += `! Skipped router-id ${quoted(config.routerId.trim())}: ${routerIdError}\n`
+  } else if (config.routerId.trim()) {
+    out += ` router-id ${config.routerId.trim()}\n`
   }
 
   if (config.defaultOriginate) {
@@ -303,10 +488,17 @@ export function buildOspfConfig(
   config.networks.forEach((raw, index) => {
     if (!raw.address) return
     const evaluation = evaluations[index]
-    const label = raw.address || `entry ${index + 1}`
+    const label = oneLine(raw.address || `entry ${index + 1}`)
 
     if (!evaluation?.isValid || !evaluation.network || !evaluation.wildcard) {
       out += `! Skipped network ${label}: ${evaluation?.error || "Invalid definition"}\n`
+      return
+    }
+
+    const area = (raw.area || "0").trim()
+    const areaError = validateAreaId(area)
+    if (areaError) {
+      out += `! Skipped network ${label}: area ${quoted(area)} is not an area ID. ${areaError}\n`
       return
     }
 
@@ -314,7 +506,7 @@ export function buildOspfConfig(
       out += `! Warning [${label}]: ${warning}\n`
     })
 
-    out += ` network ${evaluation.network} ${evaluation.wildcard} area ${raw.area || "0"}\n`
+    out += ` network ${evaluation.network} ${evaluation.wildcard} area ${area}\n`
   })
 
   if (config.redistributeStatic) {
@@ -325,29 +517,18 @@ export function buildOspfConfig(
     out += ` redistribute connected subnets\n`
   }
 
-  config.passiveInterfaces.forEach((intf) => {
-    if (intf) out += ` passive-interface ${intf}\n`
-  })
+  for (const name of config.passiveInterfaces.flatMap(splitList)) {
+    if (name.toLowerCase() === "default") {
+      out += ` passive-interface default\n`
+    } else if (isInterfaceName(name)) {
+      out += ` passive-interface ${name}\n`
+    } else {
+      out += `! Skipped passive-interface ${quoted(name)}: not an interface name such as GigabitEthernet0/1\n`
+    }
+  }
 
+  out += areaLines
   out += `!\n`
-
-  config.areas.forEach((area) => {
-    // area 0 is the backbone and cannot be stub or nssa, but it can and often
-    // does carry authentication
-    if (area.id !== "0") {
-      if (area.type === "stub") {
-        out += `area ${area.id} stub\n`
-      } else if (area.type === "nssa") {
-        out += `area ${area.id} nssa\n`
-      } else if (area.type === "totally-stub") {
-        out += `area ${area.id} stub no-summary\n`
-      }
-    }
-
-    if (area.authentication) {
-      out += `area ${area.id} authentication\n`
-    }
-  })
 
   return out
 }

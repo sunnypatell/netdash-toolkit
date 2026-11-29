@@ -9,6 +9,11 @@ import {
   emptyStaticRoute,
   evaluateNetworkStatement,
   evaluateStaticRoute,
+  isInterfaceName,
+  validateAreaId,
+  validateOspfProcessId,
+  validateRouterId,
+  type OSPFArea,
   type StaticRoute,
 } from "@/lib/routing"
 
@@ -249,6 +254,211 @@ describe("ospf config generation", () => {
     )
     expect(config).toContain(" network 192.168.1.0 0.0.0.255 area 0")
     expect(config).toMatch(/^! Skipped network nope/m)
+  })
+})
+
+describe("ospf identity is validated before it is written", () => {
+  const build = (overrides: Partial<typeof defaultOspfConfig>) =>
+    buildOspfConfig({ ...defaultOspfConfig, networks: [], ...overrides }, [])
+
+  it("never writes a router-id that is not an ipv4-format value", () => {
+    for (const routerId of ["not-an-ip", "192.0.2", "192.0.2.256", "192.0.2.1; router bgp 1"]) {
+      const config = build({ routerId })
+      expect({ routerId, emitted: /^ router-id/m.test(config) }).toEqual({
+        routerId,
+        emitted: false,
+      })
+      expect(config).toContain(`! Skipped router-id "${routerId}"`)
+    }
+  })
+
+  it("refuses router-id 0.0.0.0, which ios reserves", () => {
+    const config = build({ routerId: "0.0.0.0" })
+    expect(config).not.toMatch(/^ router-id/m)
+    expect(config).toMatch(/0\.0\.0\.0 is reserved/)
+  })
+
+  it("still writes a valid router-id, trimmed", () => {
+    expect(build({ routerId: " 192.0.2.1 " })).toContain(" router-id 192.0.2.1\n")
+  })
+
+  it("never writes router ospf with a process id outside 1-65535", () => {
+    for (const processId of ["0", "65536", "abc", "1.5", "-1", "1 vrf x"]) {
+      const config = build({ processId })
+      expect({ processId, emitted: /^router ospf/m.test(config) }).toEqual({
+        processId,
+        emitted: false,
+      })
+      expect(config).toMatch(/Process ID must be a whole number from 1 to 65535/)
+    }
+    expect(build({ processId: "65535" })).toMatch(/^router ospf 65535$/m)
+  })
+
+  it("comments out a network statement whose area id is not an ospf area", () => {
+    const networks = [{ address: "192.0.2.0/24", wildcardMask: "", area: "backbone" }]
+    const config = buildOspfConfig(
+      { ...defaultOspfConfig, networks },
+      networks.map((n) => evaluateNetworkStatement(n.address, n.wildcardMask))
+    )
+    expect(config).not.toMatch(/area backbone/)
+    expect(config).toMatch(/^! Skipped network 192\.0\.2\.0\/24: area "backbone"/m)
+  })
+})
+
+describe("ospf area authentication writes the keys it depends on", () => {
+  const build = (areas: OSPFArea[]) =>
+    buildOspfConfig({ ...defaultOspfConfig, networks: [], areas }, [])
+
+  it("puts the simple password on every listed interface", () => {
+    const config = build([
+      {
+        id: "0",
+        type: "standard",
+        authentication: true,
+        authMode: "simple",
+        authKey: "s3cret",
+        authInterfaces: "GigabitEthernet0/0, GigabitEthernet0/1",
+      },
+    ])
+    expect(config).toContain("interface GigabitEthernet0/0\n ip ospf authentication-key s3cret\n!")
+    expect(config).toContain("interface GigabitEthernet0/1\n ip ospf authentication-key s3cret\n!")
+    expect(config).toContain(" area 0 authentication\n")
+  })
+
+  it("writes message-digest on the area and the md5 key on the interface", () => {
+    const config = build([
+      {
+        id: "10",
+        type: "standard",
+        authentication: true,
+        authMode: "message-digest",
+        authKey: "k3y-md5",
+        authKeyId: "7",
+        authInterfaces: "Serial0/0/0",
+      },
+    ])
+    expect(config).toContain(" area 10 authentication message-digest\n")
+    expect(config).toContain("interface Serial0/0/0\n ip ospf message-digest-key 7 md5 k3y-md5\n!")
+  })
+
+  it("rejects keys ios would truncate or refuse, and says which limit", () => {
+    const simple = build([
+      {
+        id: "0",
+        type: "standard",
+        authentication: true,
+        authMode: "simple",
+        authKey: "nine-char",
+        authInterfaces: "GigabitEthernet0/0",
+      },
+    ])
+    expect(simple).not.toMatch(/^ ip ospf authentication-key/m)
+    expect(simple).toMatch(/up to 8 characters/)
+
+    const md5 = build([
+      {
+        id: "0",
+        type: "standard",
+        authentication: true,
+        authMode: "message-digest",
+        authKey: "fine",
+        authKeyId: "256",
+        authInterfaces: "GigabitEthernet0/0",
+      },
+    ])
+    expect(md5).not.toMatch(/^ ip ospf message-digest-key/m)
+    expect(md5).toMatch(/key ID must be 1-255/)
+  })
+
+  it("says what is missing instead of writing a lone area authentication", () => {
+    const noKey = build([{ id: "0", type: "standard", authentication: true }])
+    expect(noKey).toContain(" area 0 authentication\n")
+    expect(noKey).toMatch(/no key is set/)
+
+    const noInterfaces = build([
+      { id: "0", type: "standard", authentication: true, authMode: "simple", authKey: "s3cret" },
+    ])
+    expect(noInterfaces).toMatch(
+      /ip ospf authentication-key s3cret" under every interface in area 0/
+    )
+  })
+
+  it("skips interface names that are not interface names", () => {
+    const config = build([
+      {
+        id: "0",
+        type: "standard",
+        authentication: true,
+        authMode: "simple",
+        authKey: "s3cret",
+        authInterfaces: "GigabitEthernet0/0, not an interface!",
+      },
+    ])
+    expect(config).toContain("interface GigabitEthernet0/0\n")
+    expect(config).toMatch(/Skipped interface "not an interface!"/)
+  })
+})
+
+describe("ospf area types and passive interfaces", () => {
+  it("treats 0.0.0.0 as the backbone too, and says why it will not stub it", () => {
+    const config = buildOspfConfig(
+      {
+        ...defaultOspfConfig,
+        networks: [],
+        areas: [{ id: "0.0.0.0", type: "nssa", authentication: false }],
+      },
+      []
+    )
+    expect(config).not.toMatch(/area 0\.0\.0\.0 nssa/)
+    expect(config).toMatch(/backbone cannot be a stub or NSSA/)
+  })
+
+  it("accepts dotted-decimal area ids and rejects junk ones", () => {
+    const config = buildOspfConfig(
+      {
+        ...defaultOspfConfig,
+        networks: [],
+        areas: [
+          { id: "0.0.0.1", type: "stub", authentication: false },
+          { id: "4294967296", type: "stub", authentication: false },
+        ],
+      },
+      []
+    )
+    expect(config).toContain(" area 0.0.0.1 stub\n")
+    expect(config).not.toMatch(/area 4294967296 stub/)
+    expect(config).toMatch(/Skipped area "4294967296"/)
+  })
+
+  it("writes passive-interface per valid name, including default", () => {
+    const config = buildOspfConfig(
+      {
+        ...defaultOspfConfig,
+        networks: [],
+        passiveInterfaces: ["default", "Loopback0, Vlan10", "", "bogus name!"],
+      },
+      []
+    )
+    expect(config).toContain(" passive-interface default\n")
+    expect(config).toContain(" passive-interface Loopback0\n")
+    expect(config).toContain(" passive-interface Vlan10\n")
+    expect(config).not.toMatch(/passive-interface bogus/)
+    expect(config).toMatch(/Skipped passive-interface "bogus name!"/)
+  })
+
+  it("validates the pieces on their own for the form", () => {
+    expect(validateRouterId("")).toBeNull()
+    expect(validateRouterId("192.0.2.1")).toBeNull()
+    expect(validateRouterId("192.0.2.300")).toMatch(/IPv4-format/)
+    expect(validateOspfProcessId("1")).toBeNull()
+    expect(validateOspfProcessId("")).toMatch(/required/)
+    expect(validateAreaId("0")).toBeNull()
+    expect(validateAreaId("4294967295")).toBeNull()
+    expect(validateAreaId("area1")).toMatch(/decimal/)
+    expect(isInterfaceName("GigabitEthernet 0/0")).toBe(true)
+    expect(isInterfaceName("Port-channel1.100")).toBe(true)
+    expect(isInterfaceName("Serial0/0/0:0")).toBe(true)
+    expect(isInterfaceName("Gi0/0\nrouter bgp 1")).toBe(false)
   })
 })
 
