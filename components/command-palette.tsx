@@ -193,7 +193,13 @@ export function CommandPalette() {
           {!query.trim() && recents.length > 0 && (
             <Command.Group heading="Recent" className={groupClass}>
               {recents.map((tool) => (
-                <PaletteItem key={tool.slug} tool={tool} onSelect={go} icon={Clock} />
+                <PaletteItem
+                  key={tool.slug}
+                  group="recent"
+                  tool={tool}
+                  onSelect={go}
+                  icon={Clock}
+                />
               ))}
             </Command.Group>
           )}
@@ -228,7 +234,7 @@ export function CommandPalette() {
                   className={groupClass}
                 >
                   {inCategory.map((tool) => (
-                    <PaletteItem key={tool.slug} tool={tool} onSelect={go} />
+                    <PaletteItem key={tool.slug} group="tool" tool={tool} onSelect={go} />
                   ))}
                 </Command.Group>
               )
@@ -236,7 +242,7 @@ export function CommandPalette() {
 
           {query.trim() &&
             results.map((tool) => (
-              <PaletteItem key={tool.slug} tool={tool} onSelect={go} showCategory />
+              <PaletteItem key={tool.slug} group="tool" tool={tool} onSelect={go} showCategory />
             ))}
         </Command.List>
 
@@ -261,11 +267,14 @@ export function CommandPalette() {
 }
 
 function PaletteItem({
+  group,
   tool,
   onSelect,
   icon,
   showCategory,
 }: {
+  // cmdk selects by value, so a recent tool listed again under its category must not share one
+  group: "recent" | "tool"
   tool: ToolDefinition
   onSelect: (tool: ToolDefinition) => void
   icon?: LucideIcon
@@ -274,7 +283,7 @@ function PaletteItem({
   const Icon = icon ?? tool.icon
   return (
     <Command.Item
-      value={tool.slug}
+      value={`${group}:${tool.slug}`}
       onSelect={() => onSelect(tool)}
       className="data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground group flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm"
     >
