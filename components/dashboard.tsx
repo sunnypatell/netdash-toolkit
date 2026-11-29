@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -181,11 +181,60 @@ function QuickAnswerCard({ answer }: { answer: QuickAnswer }) {
   )
 }
 
+const RUNTIMES: readonly RuntimeFilter[] = ["all", "offline", "network"]
+
+// back from a tool used to land on a blank search; the filters live in the url instead.
+// read after mount, not through useSearchParams, which would empty the page's static html
+function useFiltersInUrl({
+  query,
+  runtime,
+  category,
+  setQuery,
+  setRuntime,
+  setCategory,
+}: {
+  query: string
+  runtime: RuntimeFilter
+  category: CategoryFilter
+  setQuery: (q: string) => void
+  setRuntime: (r: RuntimeFilter) => void
+  setCategory: (c: CategoryFilter) => void
+}) {
+  // state, not a ref: the write must wait for the render that carries the restored values
+  const [restored, setRestored] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const q = params.get("q")
+    const cat = params.get("cat")
+    const rt = params.get("runtime")
+    if (q) setQuery(q.slice(0, 200))
+    if (cat && categories.some((c) => c.id === cat)) setCategory(cat as ToolCategory)
+    if (rt && (RUNTIMES as readonly string[]).includes(rt)) setRuntime(rt as RuntimeFilter)
+    setRestored(true)
+  }, [setQuery, setRuntime, setCategory])
+
+  useEffect(() => {
+    if (!restored) return
+    const params = new URLSearchParams()
+    if (query.trim()) params.set("q", query)
+    if (category !== "all") params.set("cat", category)
+    if (runtime !== "all") params.set("runtime", runtime)
+    const current = new URLSearchParams(window.location.search)
+    params.sort()
+    current.sort()
+    if (params.toString() !== current.toString()) {
+      window.history.replaceState(null, "", params.size ? `/?${params}` : "/")
+    }
+  }, [restored, query, runtime, category])
+}
+
 export function Dashboard() {
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [runtime, setRuntime] = useState<RuntimeFilter>("all")
   const [category, setCategory] = useState<CategoryFilter>("all")
+  useFiltersInUrl({ query, runtime, category, setQuery, setRuntime, setCategory })
   // localStorage is unreadable during the static render, so both lists arrive after hydration
   const { recents, pins } = useToolMemory()
 

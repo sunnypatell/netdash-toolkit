@@ -60,7 +60,13 @@ function Breadcrumb({ tool }: { tool: ToolDefinition }) {
         {category && (
           <li className="flex items-center gap-1">
             <ChevronRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
-            {category.label}
+            {/* the home page reads ?cat=, so this lands on the category already filtered */}
+            <Link
+              href={`/?cat=${category.id}`}
+              className="focus-visible:ring-ring focus-visible:ring-offset-background hover:text-foreground rounded underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {category.label}
+            </Link>
           </li>
         )}
         <li className="flex items-center gap-1">
