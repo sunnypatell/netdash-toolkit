@@ -16,15 +16,15 @@ export interface TracedChain extends RedirectChain {
 }
 
 function statusColor(status: number) {
-  if (status >= 200 && status < 300) return "bg-green-500"
-  if (status >= 300 && status < 400) return "bg-blue-500"
-  if (status >= 400 && status < 500) return "bg-yellow-500"
-  if (status >= 500) return "bg-red-500"
-  return "bg-gray-500"
+  if (status >= 200 && status < 300) return "bg-success text-success-foreground"
+  if (status >= 300 && status < 400) return "bg-info text-info-foreground"
+  if (status >= 400 && status < 500) return "bg-warning text-warning-foreground"
+  if (status >= 500) return "bg-destructive text-destructive-foreground"
+  return "bg-muted text-muted-foreground"
 }
 
 function statusVariant(status: number) {
-  if (status >= 200 && status < 300) return "default" as const
+  if (status >= 200 && status < 300) return "success" as const
   if (status >= 300 && status < 400) return "secondary" as const
   return "destructive" as const
 }
@@ -46,9 +46,7 @@ export function ChainSummary({ result }: { result: TracedChain }) {
         {result.isHttpsUpgrade && (
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground text-sm">HTTPS upgrade</span>
-            <Badge variant="default" className="bg-green-600">
-              Yes
-            </Badge>
+            <Badge variant="success">Yes</Badge>
           </div>
         )}
       </div>
@@ -59,7 +57,7 @@ export function ChainSummary({ result }: { result: TracedChain }) {
         </p>
         <div className="flex items-start gap-2">
           <p className="flex-1 font-mono text-xs break-all">{result.finalUrl}</p>
-          <CopyButton value={result.finalUrl} />
+          <CopyButton value={result.finalUrl} label="final url" />
         </div>
       </div>
 
@@ -127,7 +125,7 @@ export function ChainView({ result }: { result: TracedChain | null }) {
                   {!isLast && <div className="bg-border absolute top-12 left-4 h-full w-0.5" />}
                   <div className="flex items-start gap-4">
                     <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-full ${statusColor(hop.status)} flex-shrink-0 text-sm font-bold text-white`}
+                      className={`flex h-8 w-8 items-center justify-center rounded-full ${statusColor(hop.status)} flex-shrink-0 text-sm font-semibold`}
                     >
                       {index + 1}
                     </div>
@@ -140,14 +138,16 @@ export function ChainView({ result }: { result: TracedChain | null }) {
                           (result.truncated ? (
                             <Badge variant="outline">Chain truncated - not final</Badge>
                           ) : (
-                            <Badge variant="default" className="bg-green-600">
-                              Final
-                            </Badge>
+                            <Badge variant="success">Final</Badge>
                           ))}
                       </div>
                       <div className="flex items-center gap-2">
                         <p className="flex-1 font-mono text-sm break-all">{hop.url}</p>
-                        <CopyButton value={hop.url} className="flex-shrink-0" />
+                        <CopyButton
+                          value={hop.url}
+                          label={`hop ${index + 1} url`}
+                          className="flex-shrink-0"
+                        />
                         <a
                           href={hop.url}
                           target="_blank"

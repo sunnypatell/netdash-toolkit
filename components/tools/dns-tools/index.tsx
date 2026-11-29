@@ -142,8 +142,8 @@ export function DNSTools() {
       />
 
       {isNative ? (
-        <Alert className="border-green-500/50 bg-green-500/10">
-          <Zap className="h-4 w-4 text-green-600" />
+        <Alert variant="success">
+          <Zap className="h-4 w-4" />
           <AlertDescription>
             <strong>Desktop app:</strong> the Native (System DNS) provider asks your own configured
             resolver over port 53, which a browser cannot do. The DoH providers below stay

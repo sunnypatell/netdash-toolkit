@@ -58,7 +58,7 @@ function RowCopyButton({ value, label }: { value: string; label: string }) {
     <Button
       variant="ghost"
       size="sm"
-      className={cn("transition-all duration-200", copied && "text-green-600 dark:text-green-400")}
+      className={cn("transition-all duration-200", copied && "text-success")}
       onClick={handleCopy}
       aria-label={copied ? "Copied!" : label}
     >

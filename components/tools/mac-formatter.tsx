@@ -26,7 +26,7 @@ function FormatRow({ label, value }: { label: string; value: string }) {
         <p className="text-muted-foreground text-xs">{label}</p>
         <p className="font-mono text-sm break-all">{value}</p>
       </div>
-      <CopyButton value={value} size="sm" />
+      <CopyButton value={value} label={`${label.toLowerCase()} format`} size="sm" />
     </div>
   )
 }
@@ -92,9 +92,9 @@ export function MACFormatter() {
                 <div className="space-y-2">
                   <div className="flex items-start gap-2">
                     {result.isMulticast ? (
-                      <AlertTriangle className="mt-0.5 h-4 w-4 text-yellow-600" />
+                      <AlertTriangle className="text-warning mt-0.5 h-4 w-4" />
                     ) : (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 text-green-600" />
+                      <CheckCircle2 className="text-success mt-0.5 h-4 w-4" />
                     )}
                     <span className="text-sm">
                       {result.isMulticast ? "Group (multicast)" : "Individual (unicast)"}
@@ -106,9 +106,9 @@ export function MACFormatter() {
 
                   <div className="flex items-start gap-2">
                     {result.isLocallyAdministered ? (
-                      <AlertTriangle className="mt-0.5 h-4 w-4 text-yellow-600" />
+                      <AlertTriangle className="text-warning mt-0.5 h-4 w-4" />
                     ) : (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 text-green-600" />
+                      <CheckCircle2 className="text-success mt-0.5 h-4 w-4" />
                     )}
                     <span className="text-sm">
                       {result.isLocallyAdministered
@@ -187,7 +187,11 @@ export function MACFormatter() {
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <p className="font-mono text-sm break-all">{result.modifiedEui64}</p>
-                  <CopyButton value={result.modifiedEui64} size="sm" />
+                  <CopyButton
+                    value={result.modifiedEui64}
+                    label="modified eui-64 identifier"
+                    size="sm"
+                  />
                 </div>
                 <p className="text-muted-foreground mt-2 text-xs">
                   FFFE inserted and the U/L bit inverted per RFC 4291 appendix A. RFC 8064 now

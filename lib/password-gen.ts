@@ -83,6 +83,7 @@ export function generatePassword(options: PasswordOptions, fill: RandomFill = de
 export interface PasswordStrength {
   score: number
   label: string
+  // fill and its foreground: the badge's default primary-foreground does not pair with a status fill
   color: string
   entropy: number
   charsetSize: number
@@ -99,28 +100,28 @@ export function strengthOf(charsetSize: number, length: number): PasswordStrengt
 
   let score = 0
   let label = "Very Weak"
-  let color = "bg-red-500"
+  let color = "bg-destructive text-destructive-foreground"
 
   if (entropy >= 128) {
     score = 100
     label = "Excellent"
-    color = "bg-green-600"
+    color = "bg-success text-success-foreground"
   } else if (entropy >= 80) {
     score = 80
     label = "Strong"
-    color = "bg-green-500"
+    color = "bg-success text-success-foreground"
   } else if (entropy >= 60) {
     score = 60
     label = "Good"
-    color = "bg-yellow-500"
+    color = "bg-warning text-warning-foreground"
   } else if (entropy >= 40) {
     score = 40
     label = "Fair"
-    color = "bg-orange-500"
+    color = "bg-warning text-warning-foreground"
   } else if (entropy >= 28) {
     score = 20
     label = "Weak"
-    color = "bg-red-500"
+    color = "bg-destructive text-destructive-foreground"
   }
 
   return { score, label, color, entropy: Math.round(entropy), charsetSize }

@@ -41,12 +41,12 @@ export function DNSResults({
               <div className="flex flex-wrap items-center gap-2">
                 {result.success ? (
                   <>
-                    <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+                    <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">Succeeded. </span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                    <AlertCircle className="text-destructive h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">Failed. </span>
                   </>
                 )}
@@ -54,20 +54,20 @@ export function DNSResults({
                 <Badge variant="outline">{result.recordType}</Badge>
                 <Badge variant="secondary">{result.provider}</Badge>
                 {result.dnssec && (
-                  <Badge variant="outline" className="text-green-600">
+                  <Badge variant="outline" className="text-success">
                     <Shield className="mr-1 h-3 w-3" aria-hidden="true" />
                     Resolver set AD
                   </Badge>
                 )}
                 {fromCache ? (
-                  <Badge variant="outline" className="text-emerald-600">
+                  <Badge variant="outline" className="text-info">
                     <Database className="mr-1 h-3 w-3" aria-hidden="true" />
                     From this page&apos;s cache
                   </Badge>
                 ) : (
                   result.success &&
                   result.responseTime > 0 && (
-                    <Badge variant="outline" className="text-blue-600">
+                    <Badge variant="outline" className="text-info">
                       <Clock className="mr-1 h-3 w-3" aria-hidden="true" />
                       {formatDuration(result.responseTime)}
                     </Badge>
@@ -110,7 +110,11 @@ export function DNSResults({
                             <span className="text-muted-foreground font-medium">Data:</span>
                             <div className="font-mono text-xs break-all">{record.data}</div>
                           </div>
-                          <CopyButton value={record.data} className="shrink-0" />
+                          <CopyButton
+                            value={record.data}
+                            label="record data"
+                            className="shrink-0"
+                          />
                         </div>
                       </div>
                     </div>

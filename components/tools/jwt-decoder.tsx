@@ -30,21 +30,21 @@ function timeToneClasses(state: DecodedJwt["time"]["state"]) {
   switch (state) {
     case "expired":
       return {
-        box: "bg-red-100 dark:bg-red-900/30",
-        icon: "text-red-600",
-        text: "text-red-700 dark:text-red-400",
+        box: "bg-destructive-surface",
+        icon: "text-destructive",
+        text: "text-destructive",
       }
     case "not-yet-valid":
       return {
-        box: "bg-amber-100 dark:bg-amber-900/30",
-        icon: "text-amber-600",
-        text: "text-amber-700 dark:text-amber-400",
+        box: "bg-warning-surface",
+        icon: "text-warning",
+        text: "text-warning",
       }
     case "active":
       return {
-        box: "bg-green-100 dark:bg-green-900/30",
-        icon: "text-green-600",
-        text: "text-green-700 dark:text-green-400",
+        box: "bg-success-surface",
+        icon: "text-success",
+        text: "text-success",
       }
     default:
       return {
@@ -113,7 +113,7 @@ export function JWTDecoder() {
                       decoded.time.state === "expired"
                         ? "destructive"
                         : decoded.time.state === "active"
-                          ? "default"
+                          ? "success"
                           : "secondary"
                     }
                   >
@@ -199,7 +199,7 @@ export function JWTDecoder() {
                   )}
                 </div>
                 {decoded.time.malformed.length > 0 && (
-                  <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+                  <p className="text-warning mt-1 text-xs">
                     Ignored non-numeric time claim(s): {decoded.time.malformed.join(", ")}
                   </p>
                 )}
@@ -225,8 +225,12 @@ export function JWTDecoder() {
               <Card>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">Header</CardTitle>
-                    <CopyButton value={JSON.stringify(decoded.header, null, 2)} size="sm" />
+                    <CardTitle>Header</CardTitle>
+                    <CopyButton
+                      value={JSON.stringify(decoded.header, null, 2)}
+                      label="header json"
+                      size="sm"
+                    />
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -264,8 +268,12 @@ export function JWTDecoder() {
               <Card>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">Payload</CardTitle>
-                    <CopyButton value={JSON.stringify(decoded.payload, null, 2)} size="sm" />
+                    <CardTitle>Payload</CardTitle>
+                    <CopyButton
+                      value={JSON.stringify(decoded.payload, null, 2)}
+                      label="payload json"
+                      size="sm"
+                    />
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -330,7 +338,7 @@ export function JWTDecoder() {
 
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">Signature</CardTitle>
+                  <CardTitle>Signature</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="bg-muted/50 rounded-lg p-3">

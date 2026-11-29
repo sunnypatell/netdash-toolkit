@@ -106,7 +106,7 @@ export default function ObservatoryPanel({ host, onBusyChange }: ObservatoryPane
           <div className="space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-center gap-3">
               <div
-                className={`inline-flex h-14 w-14 items-center justify-center rounded-full text-xl font-bold ${gradeColor(result.grade)}`}
+                className={`inline-flex h-14 w-14 items-center justify-center rounded-full text-xl font-semibold ${gradeColor(result.grade)}`}
               >
                 {result.grade}
               </div>

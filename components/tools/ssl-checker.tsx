@@ -216,9 +216,9 @@ export function SSLChecker() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 {trust.ok ? (
-                  <ShieldCheck className="h-5 w-5 text-green-500" />
+                  <ShieldCheck className="text-success h-5 w-5" />
                 ) : (
-                  <ShieldAlert className="h-5 w-5 text-yellow-500" />
+                  <ShieldAlert className="text-warning h-5 w-5" />
                 )}
                 Browser trust probe
               </CardTitle>
@@ -229,7 +229,7 @@ export function SSLChecker() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex flex-wrap items-center gap-3">
-                <Badge variant={trust.ok ? "default" : "secondary"}>
+                <Badge variant={trust.ok ? "success" : "secondary"}>
                   {trust.ok ? "Handshake completed" : "Request did not complete"}
                 </Badge>
                 <Badge variant="outline">{trust.ms}ms round trip</Badge>
@@ -306,7 +306,7 @@ export function SSLChecker() {
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Badge
                       variant={
-                        newestDays < 0 ? "destructive" : newestDays < 30 ? "secondary" : "default"
+                        newestDays < 0 ? "destructive" : newestDays < 30 ? "secondary" : "success"
                       }
                     >
                       {newestDays < 0
@@ -338,7 +338,7 @@ export function SSLChecker() {
                     <div key={cert.id} className="rounded-lg border p-4">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
                         {covers ? (
-                          <Badge variant="default">covers {checkedHost}</Badge>
+                          <Badge variant="success">covers {checkedHost}</Badge>
                         ) : (
                           <Badge variant="outline">other names</Badge>
                         )}
@@ -369,7 +369,11 @@ export function SSLChecker() {
                               {cert.cert_sha256 || "n/a"}
                             </p>
                             {cert.cert_sha256 && (
-                              <CopyButton value={cert.cert_sha256} className="h-6 w-6 p-0" />
+                              <CopyButton
+                                value={cert.cert_sha256}
+                                label="sha-256 fingerprint"
+                                className="h-6 w-6 p-0"
+                              />
                             )}
                           </div>
                         </div>
@@ -416,19 +420,27 @@ export function SSLChecker() {
           <div className="space-y-2">
             <p className="text-sm font-medium">Live certificate, issuer, dates and fingerprint</p>
             <div className="flex items-start gap-2">
-              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded p-3 font-mono text-xs">
+              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded-md p-3 font-mono text-xs">
                 {opensslCommand}
               </pre>
-              <CopyButton value={opensslCommand} variant="outline" />
+              <CopyButton
+                value={opensslCommand}
+                label="openssl certificate command"
+                variant="outline"
+              />
             </div>
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">Which TLS versions the host accepts</p>
             <div className="flex items-start gap-2">
-              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded p-3 font-mono text-xs">
+              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded-md p-3 font-mono text-xs">
                 {opensslProtocolCommand}
               </pre>
-              <CopyButton value={opensslProtocolCommand} variant="outline" />
+              <CopyButton
+                value={opensslProtocolCommand}
+                label="openssl tls version command"
+                variant="outline"
+              />
             </div>
           </div>
           <p className="text-muted-foreground text-sm">
@@ -454,7 +466,7 @@ export function SSLChecker() {
         </CardHeader>
         <CardContent className="text-muted-foreground space-y-3 text-sm">
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+            <CheckCircle2 className="text-success mt-0.5 h-4 w-4 shrink-0" />
             <p>
               <span className="text-foreground font-medium">Trustworthy here:</span> the browser
               trust probe (your own browser made the connection) and the CT log entries (fetched
@@ -462,7 +474,7 @@ export function SSLChecker() {
             </p>
           </div>
           <div className="flex items-start gap-2">
-            <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+            <XCircle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
             <p>
               <span className="text-foreground font-medium">Not available here:</span> negotiated
               TLS version, cipher suites, chain order and completeness, OCSP/CRL status, HSTS

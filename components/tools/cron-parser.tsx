@@ -108,9 +108,9 @@ export function CronParser() {
               Cron Expression
               {trimmed &&
                 (result.valid ? (
-                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <CheckCircle2 className="text-success h-5 w-5" />
                 ) : (
-                  <XCircle className="h-5 w-5 text-red-500" />
+                  <XCircle className="text-destructive h-5 w-5" />
                 ))}
             </CardTitle>
             <CardDescription>
@@ -132,7 +132,7 @@ export function CronParser() {
                     trimmed !== "" && !result.valid ? "cron-expression-error" : undefined
                   }
                 />
-                <CopyButton value={expression} variant="outline" />
+                <CopyButton value={expression} label="cron expression" variant="outline" />
               </div>
             </div>
 
@@ -197,7 +197,7 @@ export function CronParser() {
                 >
                   {result.fields.map((field) => (
                     <div key={field.role} className="text-center">
-                      <div className="bg-muted/50 truncate rounded border p-2 font-mono text-sm">
+                      <div className="bg-muted/50 truncate rounded-md border p-2 font-mono text-sm">
                         {field.value}
                       </div>
                       <p className="text-muted-foreground mt-1 text-xs">{field.short}</p>
@@ -208,7 +208,7 @@ export function CronParser() {
                   {result.fields.map((field) => (
                     <div
                       key={field.role}
-                      className="flex items-center justify-between gap-2 rounded border p-2"
+                      className="flex items-center justify-between gap-2 rounded-md border p-2"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <Badge variant="outline" className="font-mono">
@@ -226,7 +226,7 @@ export function CronParser() {
             )}
 
             {result.macro && result.valid && (
-              <div className="rounded border p-2 text-sm">
+              <div className="rounded-md border p-2 text-sm">
                 <Badge variant="outline" className="mr-2 font-mono">
                   macro
                 </Badge>
@@ -375,8 +375,8 @@ export function CronParser() {
               { char: "#", desc: "Nth weekday (5#3)" },
               { char: "?", desc: "No specific value" },
             ].map((item) => (
-              <div key={item.char} className="rounded border p-2 text-center">
-                <code className="text-lg font-bold">{item.char}</code>
+              <div key={item.char} className="rounded-md border p-2 text-center">
+                <code className="text-lg font-semibold">{item.char}</code>
                 <p className="text-muted-foreground text-xs">{item.desc}</p>
               </div>
             ))}
@@ -386,7 +386,7 @@ export function CronParser() {
               <button
                 key={macro}
                 onClick={() => setExpression(macro)}
-                className="bg-muted hover:bg-muted/60 rounded px-2 py-1 text-center font-mono text-xs transition-colors"
+                className="bg-muted hover:bg-muted/60 rounded-md px-2 py-1 text-center font-mono text-xs transition-colors"
               >
                 {macro}
                 <span className="text-muted-foreground block">{equivalent || "event-based"}</span>

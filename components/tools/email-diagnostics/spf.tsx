@@ -27,7 +27,7 @@ export function SPFPanel({ result }: SPFPanelProps) {
             <div className="bg-muted rounded-lg p-3">
               <div className="flex items-start justify-between gap-2">
                 <code className="text-sm break-all">{result.record}</code>
-                <CopyButton value={result.record || ""} className="shrink-0" />
+                <CopyButton value={result.record || ""} label="spf record" className="shrink-0" />
               </div>
             </div>
 
@@ -47,7 +47,7 @@ export function SPFPanel({ result }: SPFPanelProps) {
                 <Badge
                   variant={
                     result.all === "-all"
-                      ? "default"
+                      ? "success"
                       : result.all === "~all"
                         ? "secondary"
                         : "destructive"

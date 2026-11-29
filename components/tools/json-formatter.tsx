@@ -75,9 +75,9 @@ export function JSONFormatter() {
                   Input
                   {analysis.valid !== null &&
                     (analysis.valid ? (
-                      <CheckCircle2 className="h-5 w-5 text-green-500" aria-hidden="true" />
+                      <CheckCircle2 className="text-success h-5 w-5" aria-hidden="true" />
                     ) : (
-                      <XCircle className="h-5 w-5 text-red-500" aria-hidden="true" />
+                      <XCircle className="text-destructive h-5 w-5" aria-hidden="true" />
                     ))}
                 </CardTitle>
                 <CardDescription>Paste or type JSON to format</CardDescription>
@@ -151,7 +151,7 @@ export function JSONFormatter() {
                 </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {analysis.output && <CopyButton value={analysis.output} />}
+                {analysis.output && <CopyButton value={analysis.output} label="json output" />}
                 <Label htmlFor="json-output-mode" className="text-sm">
                   Output:
                 </Label>
@@ -238,7 +238,7 @@ export function JSONFormatter() {
                 { label: "Max Depth", value: stats.depth },
               ].map((stat) => (
                 <div key={stat.label} className="rounded-lg border p-3 text-center">
-                  <p className="text-2xl font-bold">{stat.value.toLocaleString()}</p>
+                  <p className="stat">{stat.value.toLocaleString()}</p>
                   <p className="text-muted-foreground text-xs">{stat.label}</p>
                 </div>
               ))}

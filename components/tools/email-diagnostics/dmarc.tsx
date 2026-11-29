@@ -32,7 +32,7 @@ export function DMARCPanel({ domain, result }: DMARCPanelProps) {
             <div className="bg-muted rounded-lg p-3">
               <div className="flex items-start justify-between gap-2">
                 <code className="text-sm break-all">{result.record}</code>
-                <CopyButton value={result.record || ""} className="shrink-0" />
+                <CopyButton value={result.record || ""} label="dmarc record" className="shrink-0" />
               </div>
             </div>
 
@@ -42,7 +42,7 @@ export function DMARCPanel({ domain, result }: DMARCPanelProps) {
                 <Badge
                   variant={
                     result.policy === "reject"
-                      ? "default"
+                      ? "success"
                       : result.policy === "quarantine"
                         ? "secondary"
                         : "outline"

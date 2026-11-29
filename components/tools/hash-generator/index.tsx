@@ -172,10 +172,10 @@ export function HashGenerator() {
               {verification && (
                 <div
                   id="hash-verify-status"
-                  className={`flex items-center gap-2 rounded p-2 ${
+                  className={`flex items-center gap-2 rounded-md p-2 ${
                     verification.state === "match"
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                      ? "bg-success-surface text-success"
+                      : "bg-destructive-surface text-destructive"
                   }`}
                 >
                   {verification.state === "match" ? (
@@ -220,7 +220,7 @@ export function HashGenerator() {
                         <Badge variant="secondary">{result.algorithm}</Badge>
                         <span className="text-muted-foreground text-xs">{result.bits} bits</span>
                       </div>
-                      <CopyButton value={result.hash} />
+                      <CopyButton value={result.hash} label={`${result.algorithm} digest`} />
                     </div>
                     <div className="bg-muted/50 rounded-lg border p-3">
                       <p className="font-mono text-xs break-all select-all">{result.hash}</p>
@@ -256,7 +256,7 @@ export function HashGenerator() {
               <div key={algo.name} className="rounded-lg border p-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <h4 className="font-semibold">{algo.name}</h4>
-                  <Badge variant={algo.status === "secure" ? "default" : "destructive"}>
+                  <Badge variant={algo.status === "secure" ? "success" : "destructive"}>
                     {algo.status === "secure" ? "Secure" : "Deprecated"}
                   </Badge>
                 </div>

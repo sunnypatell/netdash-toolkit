@@ -106,18 +106,19 @@ function toDisplayFields(block: ResponseBlock): DisplayField[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
+// categorical, not status: the tint tells categories apart, the label carries the meaning
 function categoryColor(category: HeaderCategory) {
   switch (category) {
     case "security":
-      return "bg-green-500/10 text-green-600 border-green-500/20"
+      return "bg-chart-1/15 text-foreground border-chart-1/30"
     case "cache":
-      return "bg-blue-500/10 text-blue-600 border-blue-500/20"
+      return "bg-chart-2/15 text-foreground border-chart-2/30"
     case "content":
-      return "bg-purple-500/10 text-purple-600 border-purple-500/20"
+      return "bg-chart-5/15 text-foreground border-chart-5/30"
     case "cors":
-      return "bg-orange-500/10 text-orange-600 border-orange-500/20"
+      return "bg-chart-4/15 text-foreground border-chart-4/30"
     default:
-      return "bg-gray-500/10 text-gray-600 border-gray-500/20"
+      return "bg-chart-3/15 text-foreground border-chart-3/30"
   }
 }
 
@@ -240,7 +241,11 @@ export function HeaderReport({ analysis, blockIndex, onBlockIndexChange }: Heade
                       </Badge>
                       <span className="truncate font-mono text-sm font-medium">{field.name}</span>
                     </div>
-                    <CopyButton value={field.value} className="flex-shrink-0" />
+                    <CopyButton
+                      value={field.value}
+                      label={`${field.name.toLowerCase()} value`}
+                      className="flex-shrink-0"
+                    />
                   </div>
                   <p className="text-muted-foreground font-mono text-xs break-all">{field.value}</p>
                   {field.description && (
@@ -277,9 +282,9 @@ export function HeaderReport({ analysis, blockIndex, onBlockIndexChange }: Heade
                   {!active ? (
                     <Info className="text-muted-foreground mt-0.5 h-5 w-5 flex-shrink-0" />
                   ) : hasHeader ? (
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-500" />
+                    <CheckCircle2 className="text-success mt-0.5 h-5 w-5 flex-shrink-0" />
                   ) : (
-                    <XCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" />
+                    <XCircle className="text-destructive mt-0.5 h-5 w-5 flex-shrink-0" />
                   )}
                   <div>
                     <p className="font-mono text-sm font-medium">{header}</p>

@@ -29,23 +29,23 @@ export interface GradeInput {
 }
 
 export function gradeColor(grade: string) {
-  if (grade.startsWith("A")) return "text-green-600 bg-green-100"
-  if (grade.startsWith("B")) return "text-blue-600 bg-blue-100"
-  if (grade.startsWith("C")) return "text-yellow-600 bg-yellow-100"
-  if (grade === "?") return "text-gray-600 bg-gray-100"
-  return "text-red-600 bg-red-100"
+  if (grade.startsWith("A")) return "text-success bg-success-surface"
+  if (grade.startsWith("B")) return "text-info bg-info-surface"
+  if (grade.startsWith("C")) return "text-warning bg-warning-surface"
+  if (grade === "?") return "text-muted-foreground bg-muted"
+  return "text-destructive bg-destructive-surface"
 }
 
 function verdictIcon(verdict: HeaderVerdict) {
   switch (verdict) {
     case "effective":
-      return <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600" />
+      return <CheckCircle2 className="text-success mt-0.5 h-5 w-5 flex-shrink-0" />
     case "ineffective":
-      return <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600" />
+      return <AlertTriangle className="text-warning mt-0.5 h-5 w-5 flex-shrink-0" />
     case "missing":
-      return <XCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-600" />
+      return <XCircle className="text-destructive mt-0.5 h-5 w-5 flex-shrink-0" />
     default:
-      return <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-500" />
+      return <Info className="text-info mt-0.5 h-5 w-5 flex-shrink-0" />
   }
 }
 
@@ -64,7 +64,7 @@ function verdictLabel(verdict: HeaderVerdict) {
 }
 
 function verdictVariant(verdict: HeaderVerdict) {
-  if (verdict === "effective") return "default" as const
+  if (verdict === "effective") return "success" as const
   if (verdict === "missing") return "destructive" as const
   if (verdict === "ineffective") return "secondary" as const
   return "outline" as const
@@ -140,11 +140,11 @@ export function GradeReport({ input }: { input: GradeInput }) {
 
           <div className="text-center">
             <div
-              className={`inline-flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold ${gradeColor(grade.grade)}`}
+              className={`stat inline-flex h-20 w-20 items-center justify-center rounded-full ${gradeColor(grade.grade)}`}
             >
               {grade.grade}
             </div>
-            <p className="mt-2 text-2xl font-bold">{grade.score}%</p>
+            <p className="stat mt-2">{grade.score}%</p>
             <p className="text-muted-foreground text-sm">
               {input.source === "relay" ? "Unverified header score" : "Header score"}
             </p>
@@ -154,11 +154,11 @@ export function GradeReport({ input }: { input: GradeInput }) {
 
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg border p-2">
-              <p className="text-2xl font-bold text-green-600">{grade.effectiveCount}</p>
+              <p className="stat text-success">{grade.effectiveCount}</p>
               <p className="text-muted-foreground text-xs">In force</p>
             </div>
             <div className="rounded-lg border p-2">
-              <p className="text-2xl font-bold text-amber-600">
+              <p className="stat text-warning">
                 {
                   grade.assessments.filter((a) => a.verdict === "ineffective" && a.weight > 0)
                     .length
@@ -167,7 +167,7 @@ export function GradeReport({ input }: { input: GradeInput }) {
               <p className="text-muted-foreground text-xs">Sent but inert</p>
             </div>
             <div className="rounded-lg border p-2">
-              <p className="text-2xl font-bold text-red-600">
+              <p className="stat text-destructive">
                 {grade.assessments.filter((a) => a.verdict === "missing").length}
               </p>
               <p className="text-muted-foreground text-xs">Not sent</p>
@@ -205,11 +205,11 @@ export function GradeReport({ input }: { input: GradeInput }) {
             {grade.assessments.map((assessment) => {
               const tone =
                 assessment.verdict === "effective"
-                  ? "border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20"
+                  ? "border-success/30 bg-success-surface"
                   : assessment.verdict === "missing"
-                    ? "border-red-200 bg-red-50/50 dark:border-red-900 dark:bg-red-950/20"
+                    ? "border-destructive/30 bg-destructive-surface"
                     : assessment.verdict === "ineffective"
-                      ? "border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20"
+                      ? "border-warning/30 bg-warning-surface"
                       : "border-border"
               return (
                 <div key={assessment.key} className={`rounded-lg border p-4 ${tone}`}>
@@ -235,7 +235,7 @@ export function GradeReport({ input }: { input: GradeInput }) {
                         {assessment.values.map((value, i) => (
                           <p
                             key={i}
-                            className="text-muted-foreground bg-muted/50 mt-2 rounded p-2 font-mono text-xs break-all"
+                            className="text-muted-foreground bg-muted/50 mt-2 rounded-md p-2 font-mono text-xs break-all"
                           >
                             {value}
                           </p>
@@ -249,7 +249,7 @@ export function GradeReport({ input }: { input: GradeInput }) {
                         )}
                         {assessment.recommendation && (
                           <div className="mt-2 flex items-start gap-2 text-sm">
-                            <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-500" />
+                            <Info className="text-info mt-0.5 h-4 w-4 flex-shrink-0" />
                             <span className="text-muted-foreground">
                               {assessment.recommendation}
                             </span>
