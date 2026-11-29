@@ -75,6 +75,15 @@ describe("VLAN list parsing", () => {
   it("returns nothing for junk", () => {
     expect(parseVLANList("abc,,--")).toEqual([])
   })
+
+  it("rejects a range with an endpoint outside 1-4094 instead of walking it", () => {
+    const started = performance.now()
+    expect(parseVLANList("1-1000000000")).toEqual([])
+    expect(parseVLANList("10,4000-4095,20,0-5")).toEqual([10, 20])
+    // used to iterate every id up to the end before filtering, freezing the tab
+    expect(performance.now() - started).toBeLessThan(100)
+    expect(parseVLANList("4090-4094")).toEqual([4090, 4091, 4092, 4093, 4094])
+  })
 })
 
 describe("tag sizes", () => {

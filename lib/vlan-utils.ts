@@ -193,11 +193,10 @@ export function parseVLANList(vlanString: string): number[] {
   for (const part of parts) {
     if (part.includes("-")) {
       const [start, end] = part.split("-").map((s) => Number.parseInt(s.trim()))
-      if (!isNaN(start) && !isNaN(end) && start <= end) {
+      // check the endpoints before expanding: walking 1-1000000000 to filter it froze the tab
+      if (isValidVLANId(start) && isValidVLANId(end) && start <= end) {
         for (let i = start; i <= end; i++) {
-          if (isValidVLANId(i)) {
-            vlans.push(i)
-          }
+          vlans.push(i)
         }
       }
     } else {
