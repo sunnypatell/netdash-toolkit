@@ -131,9 +131,29 @@ function createWindow(): void {
   })
   windowSession.setPermissionCheckHandler((_wc, permission) => isPermissionAllowed(permission))
 
+  // mouse back/forward buttons on windows and linux, and the trackpad swipe on macos
+  mainWindow.on("app-command", (_event, command) => {
+    if (command === "browser-backward") goBack()
+    if (command === "browser-forward") goForward()
+  })
+  mainWindow.on("swipe", (_event, direction) => {
+    if (direction === "right") goBack()
+    if (direction === "left") goForward()
+  })
+
   mainWindow.on("closed", () => {
     mainWindow = null
   })
+}
+
+function goBack(): void {
+  const history = mainWindow?.webContents.navigationHistory
+  if (history?.canGoBack()) history.goBack()
+}
+
+function goForward(): void {
+  const history = mainWindow?.webContents.navigationHistory
+  if (history?.canGoForward()) history.goForward()
 }
 
 function createMenu(): void {
@@ -182,6 +202,35 @@ function createMenu(): void {
         { role: "zoomOut" },
         { type: "separator" },
         { role: "togglefullscreen" },
+      ],
+    },
+    // the window has no address bar or toolbar, so this was the only way back without a mouse button
+    {
+      label: "Go",
+      submenu: [
+        { label: "Back", accelerator: "CmdOrCtrl+[", click: goBack },
+        { label: "Forward", accelerator: "CmdOrCtrl+]", click: goForward },
+        { type: "separator" },
+        {
+          label: "Home",
+          accelerator: "CmdOrCtrl+Shift+H",
+          click: () => {
+            // the current origin, so dev (next on :3000) and the packaged static server both work
+            const url = mainWindow?.webContents.getURL()
+            if (mainWindow && url) void mainWindow.loadURL(new URL("/", url).href)
+          },
+        },
+        {
+          label: "Find a Tool…",
+          accelerator: "CmdOrCtrl+K",
+          // the page already handles cmd+k; registering it here would swallow the keystroke
+          registerAccelerator: false,
+          click: () => {
+            void mainWindow?.webContents.executeJavaScript(
+              'document.dispatchEvent(new CustomEvent("netdash:open-command-palette"))'
+            )
+          },
+        },
       ],
     },
     {

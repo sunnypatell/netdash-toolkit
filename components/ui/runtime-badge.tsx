@@ -1,6 +1,7 @@
 import { Cloud, Monitor, WifiOff } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { isOffline, type ToolDefinition } from "@/lib/tool-registry"
+import { useIsElectron } from "@/components/use-is-electron"
 
 // discloses whether a tool leaves the device. not a tooltip: hover-only disclosure fails WCAG 1.4.13 for touch and keyboard.
 
@@ -24,6 +25,7 @@ export function RuntimeBadge({ tool }: { tool: ToolDefinition }) {
 
 // visible text, rendered near a tool's inputs so it is read before the request rather than after
 export function RuntimeDisclosure({ tool }: { tool: ToolDefinition }) {
+  const desktop = useIsElectron()
   const runtime = tool.runtime
   // an offline tool can still have a desktop-only capability, so gating on `offline` alone hid conflict-checker's arp read
   const desktopOnly = runtime?.desktopOnly?.length ? runtime.desktopOnly : null
@@ -41,7 +43,9 @@ export function RuntimeDisclosure({ tool }: { tool: ToolDefinition }) {
       {desktopOnly && (
         <p>
           <Monitor className="mr-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
-          The desktop app adds {desktopOnly.join(", ")}, which a browser cannot do at all.
+          {desktop
+            ? `This app runs ${desktopOnly.join(", ")} directly, which a browser cannot do at all.`
+            : `The desktop app adds ${desktopOnly.join(", ")}, which a browser cannot do at all.`}
         </p>
       )}
     </div>

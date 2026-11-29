@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useIsElectron } from "@/components/use-is-electron"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -84,6 +85,7 @@ const getVersionIcon = (type: string) => {
 }
 
 export function About() {
+  const desktop = useIsElectron()
   return (
     <div className="space-y-8">
       <header className="space-y-3">
@@ -219,8 +221,8 @@ export function About() {
               In the browser, the ping tool measures an HTTPS round trip. That is a useful
               reachability signal, but it is not ICMP and the tool says so.
             </p>
-            {/* the app names the desktop build in ten places and linked it in none */}
-            <div className="mt-4 flex flex-wrap gap-2">
+            {/* the app names the desktop build in ten places and linked it in none; inside it, the link is noise */}
+            <div className={desktop ? "hidden" : "mt-4 flex flex-wrap gap-2"}>
               <Button variant="outline" size="sm" asChild>
                 <a href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
                   <Monitor className="size-4" aria-hidden="true" />
