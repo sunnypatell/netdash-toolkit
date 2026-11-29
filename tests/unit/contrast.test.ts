@@ -76,6 +76,8 @@ const TEXT_PAIRS: Array<[string, string]> = [
       [s, `${s}-surface`],
       [`${s}-foreground`, s],
       ["foreground", `${s}-surface`],
+      // alert descriptions and secondary lines inside status rows are muted text on the tint
+      ["muted-foreground", `${s}-surface`],
     ]
   ),
   // the sidebar carries its own token family and needs the same floor
@@ -123,6 +125,11 @@ const OVERLAYS: Array<[text: string, layer: string, alpha: number, base: string]
   ["foreground", "muted", 0.5, "background"],
   ["muted-foreground", "muted", 0.5, "card"],
   ["muted-foreground", "muted", 0.5, "background"],
+  // categorical chips are bg-chart-N/15 with foreground text, often with a muted secondary line
+  ...[1, 2, 3, 4, 5].flatMap((n): Array<[string, string, number, string]> => [
+    ["foreground", `chart-${n}`, 0.15, "card"],
+    ["muted-foreground", `chart-${n}`, 0.15, "card"],
+  ]),
 ]
 
 describe.each(["light", "dark"] as const)("%s theme, composited", (theme) => {
