@@ -404,46 +404,28 @@ export function parseCSV(text: string, hasHeader = true): string[][] {
 export function parseDHCPLeases(text: string): ParsedDHCPLease[] {
   const entries: ParsedDHCPLease[] = []
 
-  try {
-    const rows = parseCSV(text, true)
+  for (const row of parseCSV(text, true)) {
+    // ip and mac live in columns 2 and 3; anything past that is optional
+    if (row.length < 4 || !row[2] || !row[3]) continue
 
-    for (const row of rows) {
-      // ip and mac live in columns 2 and 3; anything past that is optional
-      if (row.length >= 4) {
-        const lease: ParsedDHCPLease = {
-          ip: row[2] || "",
-          mac: row[3] ? normalizeMac(row[3]) : "",
-          hostname: row[4] || undefined,
-          vlan: row[5] || undefined,
-          scope: row[6] || undefined,
-          leaseStart: row[0] || undefined,
-          leaseEnd: row[1] || undefined,
-          source: "dhcp",
-        }
+    // a bad mac skips its own row only
+    let mac: string
+    try {
+      mac = normalizeMac(row[3])
+    } catch {
+      continue
+    }
 
-        if (lease.ip && lease.mac) {
-          entries.push(lease)
-        }
-      }
-    }
-  } catch (e) {
-    // If CSV parsing fails, try simple comma-separated parsing
-    const lines = text.split("\n")
-    for (const line of lines) {
-      const parts = line.split(",").map((p) => p.trim())
-      if (parts.length >= 4 && parts[2] && parts[3]) {
-        try {
-          entries.push({
-            ip: parts[2],
-            mac: normalizeMac(parts[3]),
-            hostname: parts[4] || undefined,
-            source: "dhcp",
-          })
-        } catch (e) {
-          continue
-        }
-      }
-    }
+    entries.push({
+      ip: row[2],
+      mac,
+      hostname: row[4] || undefined,
+      vlan: row[5] || undefined,
+      scope: row[6] || undefined,
+      leaseStart: row[0] || undefined,
+      leaseEnd: row[1] || undefined,
+      source: "dhcp",
+    })
   }
 
   return entries
@@ -454,7 +436,9 @@ export function parseEnhancedDHCPLeases(text: string): ParsedDHCPLease[] {
   const entries: ParsedDHCPLease[] = []
 
   // Try Windows DHCP server format first
-  const windowsDHCPRegex = /(\d+\.\d+\.\d+\.\d+),([0-9a-f-]{17}),([^,]*),([^,]*),([^,]*)/gi
+  // columns stop at line ends, or a 5-column row's last field swallows the next row's ip
+  const windowsDHCPRegex =
+    /(\d+\.\d+\.\d+\.\d+),([0-9a-f-]{17}),([^,\r\n]*),([^,\r\n]*),([^,\r\n]*)/gi
   let match
   while ((match = windowsDHCPRegex.exec(text)) !== null) {
     try {
@@ -600,8 +584,8 @@ export function parseFlexibleFormat(
   const lines = text.split("\n")
 
   // Look for any line containing both IP and MAC
-  const flexibleRegex =
-    /(\d+\.\d+\.\d+\.\d+).*?([0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F][-:.]?[0-9a-fA-F])/
+  // 12 hex digits with an optional separator between each
+  const flexibleRegex = /(\d+\.\d+\.\d+\.\d+).*?([0-9a-f](?:[-:.]?[0-9a-f]){11})/i
 
   for (const line of lines) {
     const match = line.match(flexibleRegex)

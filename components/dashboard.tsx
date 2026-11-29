@@ -6,8 +6,13 @@ import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ArrowRight, Clock, Cloud, CornerDownLeft, Search, Star, WifiOff, X } from "lucide-react"
-import { ShortcutHint, readRecents } from "@/components/command-palette"
+import { Clock, Cloud, CornerDownLeft, Pin, Search, Star, WifiOff, X } from "lucide-react"
+import { ShortcutHint } from "@/components/command-palette"
+import { useToolMemory } from "@/components/use-tool-memory"
+import { resumeHref } from "@/lib/tool-memory"
+import type { QuickAnswer } from "@/lib/quick-answer"
+import { useQuickAnswer } from "@/components/use-quick-answer"
+import { BitRuler } from "@/components/ui/bit-ruler"
 import {
   categories,
   categoryLabelOf,
@@ -33,25 +38,33 @@ const SEARCH_ID = "tool-search"
 function RuntimeMark({ tool }: { tool: ToolDefinition }) {
   if (isOffline(tool)) return null
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
+    <span className="text-warning inline-flex items-center gap-1 text-xs font-medium">
       <Cloud className="size-3" aria-hidden="true" />
       Sends data
     </span>
   )
 }
 
-function ToolTile({ tool, showCategory }: { tool: ToolDefinition; showCategory?: boolean }) {
+function ToolTile({
+  tool,
+  showCategory,
+  href,
+}: {
+  tool: ToolDefinition
+  showCategory?: boolean
+  href?: string
+}) {
   const Icon = tool.icon
   return (
     <Link
-      href={`/tools/${tool.slug}`}
+      href={href ?? `/tools/${tool.slug}`}
       className={cn(
         "group bg-card hover:border-primary/40 hover:bg-muted/40 flex gap-3 rounded-lg border p-3 transition-colors",
         "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       )}
     >
       <span
-        className="bg-primary/10 text-primary group-hover:bg-primary/20 mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
+        className="bg-muted text-foreground group-hover:text-primary mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
         aria-hidden="true"
       >
         <Icon className="size-4" />
@@ -61,12 +74,6 @@ function ToolTile({ tool, showCategory }: { tool: ToolDefinition; showCategory?:
           <span className="text-foreground min-w-0 flex-1 text-sm leading-snug font-medium">
             {tool.title}
           </span>
-          {tool.popular && (
-            <Star
-              className="text-primary mt-0.5 size-3.5 shrink-0 fill-current"
-              aria-label="Commonly used"
-            />
-          )}
         </span>
         <span className="text-muted-foreground mt-1 block text-xs leading-relaxed">
           {tool.description}
@@ -99,7 +106,7 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+        "inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors",
         "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         active
           ? "border-primary bg-primary/10 text-primary"
@@ -107,7 +114,8 @@ function FilterChip({
       )}
     >
       {children}
-      <span className="tabular opacity-70">{count}</span>
+      {/* full strength: at opacity-70 the count measured 2.83:1 in light, under the 4.5:1 floor */}
+      <span className="tabular">{count}</span>
     </button>
   )
 }
@@ -137,19 +145,108 @@ function SectionHeading({
   )
 }
 
+function QuickAnswerCard({ answer }: { answer: QuickAnswer }) {
+  const [primary, ...rest] = answer.actions
+  return (
+    <section
+      aria-label={answer.title}
+      className="bg-background border-primary/40 border-l-primary max-w-3xl rounded-lg border border-l-2"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-3">
+        <h2 className="text-sm font-semibold">{answer.title}</h2>
+        <Button size="sm" asChild>
+          <Link href={primary.href}>{primary.label}</Link>
+        </Button>
+      </div>
+      {answer.bits && (
+        <div className="px-4 pt-3">
+          <BitRuler address={answer.bits.address} prefix={answer.bits.prefix} />
+        </div>
+      )}
+      {answer.facts.length > 0 && (
+        <dl className="grid grid-cols-1 gap-x-6 px-4 pt-2 sm:grid-cols-[auto_1fr]">
+          {answer.facts.map((f) => (
+            <div key={f.label} className="contents">
+              <dt className="text-muted-foreground pt-1.5 text-xs">{f.label}</dt>
+              <dd className="font-mono text-[0.8125rem] leading-5 break-all sm:pt-1">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-2 pb-3">
+        {rest.map((a) => (
+          <Link
+            key={a.slug}
+            href={a.href}
+            className="text-primary focus-visible:ring-ring rounded-sm text-xs font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+          >
+            {a.label}
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+const RUNTIMES: readonly RuntimeFilter[] = ["all", "offline", "network"]
+
+// back from a tool used to land on a blank search; the filters live in the url instead.
+// read after mount, not through useSearchParams, which would empty the page's static html
+function useFiltersInUrl({
+  query,
+  runtime,
+  category,
+  setQuery,
+  setRuntime,
+  setCategory,
+}: {
+  query: string
+  runtime: RuntimeFilter
+  category: CategoryFilter
+  setQuery: (q: string) => void
+  setRuntime: (r: RuntimeFilter) => void
+  setCategory: (c: CategoryFilter) => void
+}) {
+  // state, not a ref: the write must wait for the render that carries the restored values
+  const [restored, setRestored] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const q = params.get("q")
+    const cat = params.get("cat")
+    const rt = params.get("runtime")
+    if (q) setQuery(q.slice(0, 200))
+    if (cat && categories.some((c) => c.id === cat)) setCategory(cat as ToolCategory)
+    if (rt && (RUNTIMES as readonly string[]).includes(rt)) setRuntime(rt as RuntimeFilter)
+    setRestored(true)
+  }, [setQuery, setRuntime, setCategory])
+
+  useEffect(() => {
+    if (!restored) return
+    const params = new URLSearchParams()
+    if (query.trim()) params.set("q", query)
+    if (category !== "all") params.set("cat", category)
+    if (runtime !== "all") params.set("runtime", runtime)
+    const current = new URLSearchParams(window.location.search)
+    params.sort()
+    current.sort()
+    if (params.toString() !== current.toString()) {
+      window.history.replaceState(null, "", params.size ? `/?${params}` : "/")
+    }
+  }, [restored, query, runtime, category])
+}
+
 export function Dashboard() {
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [runtime, setRuntime] = useState<RuntimeFilter>("all")
   const [category, setCategory] = useState<CategoryFilter>("all")
-  const [recents, setRecents] = useState<ToolDefinition[]>([])
-
-  // localStorage is unreadable during the static render, so the list only arrives after mount
-  useEffect(() => {
-    setRecents(readRecents())
-  }, [])
+  useFiltersInUrl({ query, runtime, category, setQuery, setRuntime, setCategory })
+  // localStorage is unreadable during the static render, so both lists arrive after hydration
+  const { recents, pins } = useToolMemory()
 
   const searching = query.trim().length > 0
+  const answer = useQuickAnswer(query)
 
   const byRuntime = useCallback(
     (tool: ToolDefinition) =>
@@ -174,13 +271,14 @@ export function Dashboard() {
       .filter((s) => s.items.length > 0)
   }, [searching, category, byRuntime])
 
-  const recentList = useMemo(() => recents.filter(byRuntime), [recents, byRuntime])
+  const recentList = useMemo(() => recents.filter((r) => byRuntime(r.tool)), [recents, byRuntime])
+  const pinList = useMemo(() => pins.filter(byRuntime), [pins, byRuntime])
 
   // recency outranks general popularity, so the two lists stay complementary rather than repeating a tile
   const quickStart = useMemo(() => {
-    const seen = new Set(recentList.map((t) => t.slug))
+    const seen = new Set([...recentList.map((r) => r.tool.slug), ...pinList.map((t) => t.slug)])
     return popularTools.filter((t) => byRuntime(t) && !seen.has(t.slug))
-  }, [byRuntime, recentList])
+  }, [byRuntime, recentList, pinList])
 
   const visibleCount = searching
     ? results.length
@@ -190,6 +288,11 @@ export function Dashboard() {
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault()
+    // a recognised address outranks a name match: pasting 10.0.0.0/22 and pressing enter should open it
+    if (answer) {
+      router.push(answer.actions[0].href)
+      return
+    }
     const first = results[0]
     if (first) router.push(`/tools/${first.slug}`)
   }
@@ -203,35 +306,35 @@ export function Dashboard() {
     if (input instanceof HTMLInputElement) input.focus()
   }
 
-  const leadTool = popularTools[0] ?? tools[0]
-
   return (
     <div className="space-y-8 sm:space-y-10">
       <section className="border-border bg-card relative overflow-hidden rounded-xl border">
         <div className="grid-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative space-y-5 p-4 sm:p-6 lg:p-8">
-          <div className="space-y-3">
-            <p className="eyebrow">Network engineering toolkit</p>
-            <h1 className="text-2xl font-semibold text-balance sm:text-3xl lg:text-4xl">
-              <span className="text-primary tabular">{tools.length}</span> tools for subnetting,
-              addressing, config and diagnostics
+          <div className="space-y-2">
+            <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
+              Paste an address, get the answer
             </h1>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed text-pretty sm:text-base">
-              <span className="text-foreground font-medium">
-                {offlineCount} of the {tools.length} run offline
-              </span>{" "}
-              and never leave your browser. The other {networkCount} query DNS, TLS, WHOIS or vendor
-              lookups, and each one names the host it contacts before it sends.
+              {tools.length} tools for subnetting, addressing, config and diagnostics.{" "}
+              {offlineCount} run offline and never leave your browser; the other {networkCount} name
+              the host they contact before they send anything.{" "}
+              <Link
+                href="/about"
+                className="text-foreground focus-visible:ring-ring rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+              >
+                How it works
+              </Link>
             </p>
           </div>
 
-          <form onSubmit={onSubmit} role="search" className="max-w-2xl">
+          <form onSubmit={onSubmit} role="search" className="max-w-3xl">
             <label htmlFor={SEARCH_ID} className="sr-only">
-              Search {tools.length} tools by name or keyword
+              Search {tools.length} tools, or paste an address, MAC, port, timestamp or cron line
             </label>
             <div className="relative">
               <Search
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
                 aria-hidden="true"
               />
               <Input
@@ -239,14 +342,16 @@ export function Dashboard() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name or keyword"
-                className="h-11 pr-3 pl-9 text-sm sm:pr-44"
+                placeholder="Search tools, or paste 10.0.0.0/22, a MAC or a port"
+                autoComplete="off"
+                spellCheck={false}
+                className="bg-background h-12 pr-3 pl-10 font-mono text-sm sm:pr-44"
               />
               <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 items-center gap-1.5 text-xs sm:flex">
                 {searching ? (
                   <>
                     <CornerDownLeft className="size-3" aria-hidden="true" />
-                    opens the top match
+                    {answer ? "opens the answer" : "opens the top match"}
                   </>
                 ) : (
                   <ShortcutHint />
@@ -255,18 +360,7 @@ export function Dashboard() {
             </div>
           </form>
 
-          {/* a second search button under a search box is the same route twice; "start using it" and "tell me what it is" are not */}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" asChild>
-              <Link href={`/tools/${leadTool.slug}`}>
-                Open {leadTool.title}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button size="sm" variant="outline" asChild>
-              <Link href="/about">How it works</Link>
-            </Button>
-          </div>
+          {answer && <QuickAnswerCard answer={answer} />}
         </div>
       </section>
 
@@ -365,6 +459,22 @@ export function Dashboard() {
           )
         ) : (
           <>
+            {category === "all" && pinList.length > 0 && (
+              <div className="space-y-3">
+                <SectionHeading
+                  icon={Pin}
+                  title="Pinned"
+                  hint="Pin a tool from its page to keep it here"
+                  count={pinList.length}
+                />
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {pinList.map((tool) => (
+                    <ToolTile key={tool.slug} tool={tool} showCategory />
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* the palette already remembered what you opened; the page you land on a week later never showed it */}
             {category === "all" && recentList.length > 0 && (
               <div className="space-y-3">
@@ -375,8 +485,13 @@ export function Dashboard() {
                   count={recentList.length}
                 />
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {recentList.map((tool) => (
-                    <ToolTile key={tool.slug} tool={tool} showCategory />
+                  {recentList.map((recent) => (
+                    <ToolTile
+                      key={recent.tool.slug}
+                      tool={recent.tool}
+                      href={resumeHref(recent)}
+                      showCategory
+                    />
                   ))}
                 </div>
               </div>

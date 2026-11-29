@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useId, useState, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { FolderOpen, FileDown, Users } from "lucide-react"
 import { useProjects, type ProjectItem } from "@/contexts/project-context"
+import { itemKind } from "@/components/projects/item-kind"
 import { toast } from "sonner"
 
 interface CombinedProject {
@@ -53,6 +54,8 @@ export function LoadFromProject({
   const [open, setOpen] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState<string>("")
   const [selectedItemId, setSelectedItemId] = useState<string>("")
+  const id = useId()
+  const kindLabel = itemKind(itemType).label
 
   const allProjects = useMemo((): CombinedProject[] => {
     const ownProjects: CombinedProject[] = projects.map((p) => ({
@@ -89,7 +92,7 @@ export function LoadFromProject({
 
   const handleLoad = () => {
     if (!selectedProjectId || !selectedItemId) {
-      toast.error("No item selected", { description: "Please select a project and item to load" })
+      toast.error("No item selected", { description: "Choose a project and an item to load" })
       return
     }
 
@@ -103,7 +106,7 @@ export function LoadFromProject({
 
     try {
       onLoad(item.data, item)
-      toast.success("Configuration loaded", {
+      toast.success("Loaded from project", {
         description: `Loaded "${item.name}" from ${project?.name}`,
       })
       setOpen(false)
@@ -116,31 +119,29 @@ export function LoadFromProject({
     }
   }
 
-  const hasItems = projectsWithItems.length > 0
+  // a disabled button explained nothing; it appears once there is something to load
+  if (projectsWithItems.length === 0) return null
+
+  const selectedItem = availableItems.find((i) => i.id === selectedItemId)
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant={variant}
-          size={size}
-          className={className}
-          disabled={disabled || !hasItems}
-        >
+        <Button variant={variant} size={size} className={className} disabled={disabled}>
           <FolderOpen className="mr-2 h-4 w-4" aria-hidden="true" />
-          Load from Project
+          Load from project
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Load from Project</DialogTitle>
+          <DialogTitle>Load from project</DialogTitle>
           <DialogDescription>
-            Load a previously saved {itemType} configuration from your projects.
+            Load a {kindLabel} result you saved to one of your projects.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="project-select">Select Project</Label>
+            <Label htmlFor={`${id}-project`}>Project</Label>
             <Select
               value={selectedProjectId}
               onValueChange={(value) => {
@@ -148,46 +149,37 @@ export function LoadFromProject({
                 setSelectedItemId("")
               }}
             >
-              <SelectTrigger id="project-select">
-                <SelectValue placeholder="Choose a project..." />
+              <SelectTrigger id={`${id}-project`}>
+                <SelectValue placeholder="Choose a project" />
               </SelectTrigger>
               <SelectContent>
-                {projectsWithItems.length === 0 ? (
-                  <SelectItem value="_empty" disabled>
-                    No projects with {itemType} configs
-                  </SelectItem>
-                ) : (
-                  projectsWithItems.map((project) => {
-                    const itemCount = project.items.filter((i) => i.type === itemType).length
-                    return (
-                      <SelectItem key={project.id} value={project.id}>
-                        <div className="flex items-center gap-2">
-                          <span>{project.name}</span>
-                          <span className="text-muted-foreground text-xs">
-                            ({itemCount} {itemType}
-                            {itemCount !== 1 ? "s" : ""})
-                          </span>
-                          {project.isShared && (
-                            <Badge variant="secondary" className="ml-1 text-xs">
-                              <Users className="mr-1 h-3 w-3" />
-                              Shared
-                            </Badge>
-                          )}
-                        </div>
-                      </SelectItem>
-                    )
-                  })
-                )}
+                {projectsWithItems.map((project) => {
+                  const itemCount = project.items.filter((i) => i.type === itemType).length
+                  return (
+                    <SelectItem key={project.id} value={project.id}>
+                      <div className="flex items-center gap-2">
+                        <span>{project.name}</span>
+                        <span className="text-muted-foreground text-xs">({itemCount} saved)</span>
+                        {project.isShared && (
+                          <Badge variant="secondary" className="ml-1 text-xs">
+                            <Users className="mr-1 h-3 w-3" aria-hidden="true" />
+                            Shared
+                          </Badge>
+                        )}
+                      </div>
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
           </div>
 
           {selectedProjectId && (
             <div className="space-y-2">
-              <Label htmlFor="item-select">Select Configuration</Label>
+              <Label htmlFor={`${id}-item`}>Saved item</Label>
               <Select value={selectedItemId} onValueChange={setSelectedItemId}>
-                <SelectTrigger id="item-select">
-                  <SelectValue placeholder="Choose a configuration..." />
+                <SelectTrigger id={`${id}-item`}>
+                  <SelectValue placeholder="Choose an item" />
                 </SelectTrigger>
                 <SelectContent>
                   {availableItems.map((item) => (
@@ -205,22 +197,15 @@ export function LoadFromProject({
             </div>
           )}
 
-          {selectedItemId && (
+          {selectedItem && (
             <div className="bg-muted/50 rounded-lg border p-3">
               <div className="text-sm">
-                <p className="font-medium">
-                  {availableItems.find((i) => i.id === selectedItemId)?.name}
-                </p>
-                {availableItems.find((i) => i.id === selectedItemId)?.notes && (
-                  <p className="text-muted-foreground mt-1 text-xs">
-                    {availableItems.find((i) => i.id === selectedItemId)?.notes}
-                  </p>
+                <p className="font-medium">{selectedItem.name}</p>
+                {selectedItem.notes && (
+                  <p className="text-muted-foreground mt-1 text-xs">{selectedItem.notes}</p>
                 )}
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Saved:{" "}
-                  {new Date(
-                    availableItems.find((i) => i.id === selectedItemId)?.createdAt || ""
-                  ).toLocaleString()}
+                  Saved {new Date(selectedItem.createdAt).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -231,7 +216,7 @@ export function LoadFromProject({
             Cancel
           </Button>
           <Button onClick={handleLoad} disabled={!selectedItemId}>
-            <FileDown className="mr-2 h-4 w-4" />
+            <FileDown className="mr-2 h-4 w-4" aria-hidden="true" />
             Load
           </Button>
         </DialogFooter>

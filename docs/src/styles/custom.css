@@ -12,19 +12,19 @@
     "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
-/* light: --primary #047857 from app/globals.css. the palette was re-picked for
+/* light: --primary #086f7b from app/globals.css. the palette was re-picked for
    WCAG 1.4.3, so do not "brighten" these without re-running the contrast gate. */
 :root[data-theme="light"] {
-  --sl-color-accent-low: #d1fae5;
-  --sl-color-accent: #047857;
-  --sl-color-accent-high: #064e3b;
+  --sl-color-accent-low: #d4eef0;
+  --sl-color-accent: #086f7b;
+  --sl-color-accent-high: #04434a;
 }
 
-/* dark: --primary #10b981 from the .dark block in app/globals.css */
+/* dark: --primary #2fbccb from the .dark block in app/globals.css */
 :root[data-theme="dark"] {
-  --sl-color-accent-low: #064e3b;
-  --sl-color-accent: #10b981;
-  --sl-color-accent-high: #a7f3d0;
+  --sl-color-accent-low: #0a3338;
+  --sl-color-accent: #2fbccb;
+  --sl-color-accent-high: #b5ecf2;
 }
 
 /* app/globals.css sets --radius: 0.5rem */

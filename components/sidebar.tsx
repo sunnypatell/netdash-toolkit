@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { openCommandPalette } from "@/components/command-palette"
+import { useToolMemory } from "@/components/use-tool-memory"
 import {
   Network,
   BookOpen,
@@ -51,7 +52,7 @@ const rowClass = (active: boolean) =>
     "group relative flex h-9 w-full items-center gap-2 rounded-md pr-2 text-sm transition-colors",
     "focus-visible:ring-ring focus-visible:ring-offset-sidebar focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none",
     active
-      ? "bg-primary/15 text-sidebar-foreground font-medium"
+      ? "bg-sidebar-foreground/8 text-sidebar-foreground font-medium"
       : "text-sidebar-foreground hover:bg-sidebar-foreground/8"
   )
 
@@ -117,6 +118,7 @@ export function Sidebar({ isOpen, onToggle, variant = "desktop" }: SidebarProps)
 
   const query = filter.trim()
   const matches = useMemo(() => (query ? searchTools(query) : []), [query])
+  const { pins } = useToolMemory()
 
   // the drawer is always full width; only the desktop rail collapses
   const showLabels = isDrawer || isOpen
@@ -253,6 +255,28 @@ export function Sidebar({ isOpen, onToggle, variant = "desktop" }: SidebarProps)
                     showLabel={showLabels}
                     onNavigate={handleNavigate}
                   />
+
+                  {/* pinned from a tool page; the rail keeps them as bare icons with their names as labels */}
+                  {pins.length > 0 && (
+                    <div className="space-y-1 pb-1" role="group" aria-label="Pinned tools">
+                      {showLabels && (
+                        <p className="text-muted-foreground px-2 pt-2 pb-0.5 text-xs font-medium">
+                          Pinned
+                        </p>
+                      )}
+                      {pins.map((tool) => (
+                        <NavRow
+                          key={tool.slug}
+                          href={`/tools/${tool.slug}`}
+                          label={tool.label}
+                          icon={tool.icon}
+                          active={isActive(`/tools/${tool.slug}`)}
+                          showLabel={showLabels}
+                          onNavigate={handleNavigate}
+                        />
+                      ))}
+                    </div>
+                  )}
 
                   {categories.map((category) => {
                     const CategoryIcon = category.icon
@@ -408,6 +432,8 @@ function NavRow({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       aria-label={showLabel ? undefined : label}
+      // the collapsed rail is bare icons; a native title gives mouse users the name keyboards already get
+      title={showLabel ? undefined : label}
       className={cn(rowClass(active), showLabel ? "pl-2" : "justify-center pr-0 pl-0")}
     >
       {active && showLabel && <ActiveRail />}

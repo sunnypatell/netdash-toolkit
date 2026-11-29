@@ -1,6 +1,7 @@
 // VLAN management utilities and switch configuration generators
 
 import { cidrToRange, expandIPv6, isValidCIDR, isValidIPv4, isValidIPv6 } from "@/lib/network-utils"
+import { toCsv } from "@/lib/csv"
 
 export interface VLAN {
   id: number
@@ -193,11 +194,10 @@ export function parseVLANList(vlanString: string): number[] {
   for (const part of parts) {
     if (part.includes("-")) {
       const [start, end] = part.split("-").map((s) => Number.parseInt(s.trim()))
-      if (!isNaN(start) && !isNaN(end) && start <= end) {
+      // check the endpoints before expanding: walking 1-1000000000 to filter it froze the tab
+      if (isValidVLANId(start) && isValidVLANId(end) && start <= end) {
         for (let i = start; i <= end; i++) {
-          if (isValidVLANId(i)) {
-            vlans.push(i)
-          }
+          vlans.push(i)
         }
       }
     } else {
@@ -388,9 +388,11 @@ export function validateTrunkConfig(port: SwitchPort, vlans: VLAN[]): VLANValida
     return { isValid: true, errors, warnings }
   }
 
+  // vlan 1 is the default vlan on every switch, listed here or not
+  const vlanExists = (id: number) => id === 1 || vlans.some((v) => v.id === id)
+
   if (port.nativeVlan) {
-    const nativeVlanExists = vlans.some((v) => v.id === port.nativeVlan)
-    if (!nativeVlanExists) {
+    if (!vlanExists(port.nativeVlan)) {
       errors.push(`Native VLAN ${port.nativeVlan} does not exist`)
     }
 
@@ -412,8 +414,7 @@ export function validateTrunkConfig(port: SwitchPort, vlans: VLAN[]): VLANValida
     try {
       const allowedVlanIds = parseVLANList(port.allowedVlans)
       for (const vlanId of allowedVlanIds) {
-        const vlanExists = vlans.some((v) => v.id === vlanId)
-        if (!vlanExists) {
+        if (!vlanExists(vlanId)) {
           warnings.push(`Allowed VLAN ${vlanId} does not exist in VLAN database`)
         }
       }
@@ -439,7 +440,5 @@ export function exportVLANsToCSV(vlans: VLAN[]): string {
     vlan.description || "",
   ])
 
-  return [headers.join(","), ...rows.map((row) => row.map((cell) => `"${cell}"`).join(","))].join(
-    "\n"
-  )
+  return toCsv(headers, rows)
 }

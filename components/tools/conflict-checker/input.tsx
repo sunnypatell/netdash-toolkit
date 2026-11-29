@@ -39,19 +39,21 @@ export function ConflictInputPanel({
           <CardContent>
             <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div className="text-center">
-                <dd className="text-primary text-2xl font-bold">{analysis.totalEntries}</dd>
+                <dd className="stat">{analysis.totalEntries}</dd>
                 <dt className="text-muted-foreground text-sm">Total Entries</dt>
               </div>
               <div className="text-center">
-                <dd className="text-2xl font-bold text-blue-600">{analysis.uniqueIPs}</dd>
+                <dd className="stat">{analysis.uniqueIPs}</dd>
                 <dt className="text-muted-foreground text-sm">Unique IPs</dt>
               </div>
               <div className="text-center">
-                <dd className="text-2xl font-bold text-green-600">{analysis.uniqueMACs}</dd>
+                <dd className="stat">{analysis.uniqueMACs}</dd>
                 <dt className="text-muted-foreground text-sm">Unique MACs</dt>
               </div>
               <div className="text-center">
-                <dd className="text-2xl font-bold text-orange-600">{analysis.conflicts.length}</dd>
+                <dd className={analysis.conflicts.length > 0 ? "stat text-destructive" : "stat"}>
+                  {analysis.conflicts.length}
+                </dd>
                 <dt className="text-muted-foreground text-sm">Conflicts</dt>
               </div>
             </dl>
@@ -70,15 +72,15 @@ export function ConflictInputPanel({
             {analysis.conflicts.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
                 <span className="flex items-center gap-1">
-                  <XCircle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                  <XCircle className="text-destructive h-4 w-4" aria-hidden="true" />
                   High: {analysis.summary.high}
                 </span>
                 <span className="flex items-center gap-1">
-                  <AlertCircle className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                  <AlertCircle className="text-warning h-4 w-4" aria-hidden="true" />
                   Medium: {analysis.summary.medium}
                 </span>
                 <span className="flex items-center gap-1">
-                  <AlertTriangle className="h-4 w-4 text-yellow-600" aria-hidden="true" />
+                  <AlertTriangle className="text-info h-4 w-4" aria-hidden="true" />
                   Low: {analysis.summary.low}
                 </span>
               </div>

@@ -4,76 +4,96 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #475569;
-  --card: #f1f5f9;
-  --card-foreground: #475569;
+  --background: #f6f7f9;
+  --foreground: #14181f;
+  --card: #ffffff;
+  --card-foreground: #14181f;
   --popover: #ffffff;
-  --popover-foreground: #475569;
-  --primary: #047857;
+  --popover-foreground: #14181f;
+  --primary: #086f7b;
   --primary-foreground: #ffffff;
-  --secondary: #10b981;
-  --secondary-foreground: #0f172a;
-  --muted: #ecfeff;
-  --muted-foreground: #475569;
-  --accent: #047857;
+  --secondary: #eef0f3;
+  --secondary-foreground: #14181f;
+  --muted: #f0f2f5;
+  --muted-foreground: #576070;
+  --accent: #086f7b;
   --accent-foreground: #ffffff;
-  --destructive: #b91c1c;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #7f8fa3;
-  --ring: #047857;
-  --chart-1: #059669;
-  --chart-2: #10b981;
-  --chart-3: #4b5563;
-  --chart-4: #a16207;
-  --chart-5: #164e63;
-  --radius: 0.5rem;
-  --sidebar: #f1f5f9;
-  --sidebar-foreground: #475569;
-  --sidebar-primary: #047857;
+  --destructive-surface: #fdeeec;
+  --success: #137a3f;
+  --success-foreground: #ffffff;
+  --success-surface: #e8f5ec;
+  --warning: #935800;
+  --warning-foreground: #ffffff;
+  --warning-surface: #fcf1dd;
+  --info: #1f5bc6;
+  --info-foreground: #ffffff;
+  --info-surface: #e9f0fc;
+  --border: #e2e5ea;
+  --input: #838c9a;
+  --ring: #086f7b;
+  --chart-1: #086f7b;
+  --chart-2: #1f5bc6;
+  --chart-3: #576070;
+  --chart-4: #935800;
+  --chart-5: #7c3aed;
+  --radius: 0.375rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3b4350;
+  --sidebar-primary: #086f7b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #047857;
+  --sidebar-accent: #086f7b;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #047857;
+  --sidebar-border: #e2e5ea;
+  --sidebar-ring: #086f7b;
   --font-inter: "Inter", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", monospace;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --primary: #10b981;
-  --primary-foreground: #0f172a;
-  --secondary: #059669;
-  --secondary-foreground: #0f172a;
-  --muted: #334155;
-  --muted-foreground: #a3b0c0;
-  --accent: #10b981;
-  --accent-foreground: #0f172a;
-  --destructive: #f87171;
-  --destructive-foreground: #0f172a;
-  --border: #334155;
-  --input: #64748b;
-  --ring: #10b981;
-  --chart-1: #10b981;
-  --chart-2: #059669;
-  --chart-3: #64748b;
-  --chart-4: #f59e0b;
-  --chart-5: #06b6d4;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #334155;
-  --sidebar-primary-foreground: #f1f5f9;
-  --sidebar-accent: #10b981;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #334155;
-  --sidebar-ring: #10b981;
+  --background: #0b0d10;
+  --foreground: #e6e9ed;
+  --card: #121519;
+  --card-foreground: #e6e9ed;
+  --popover: #171a1f;
+  --popover-foreground: #e6e9ed;
+  --primary: #2fbccb;
+  --primary-foreground: #03181b;
+  --secondary: #1f242b;
+  --secondary-foreground: #e6e9ed;
+  --muted: #1b1f25;
+  --muted-foreground: #959eaa;
+  --accent: #2fbccb;
+  --accent-foreground: #03181b;
+  --destructive: #f2716a;
+  --destructive-foreground: #1c0605;
+  --destructive-surface: #2a1515;
+  --success: #3dbd7d;
+  --success-foreground: #03170c;
+  --success-surface: #10231a;
+  --warning: #e3a43c;
+  --warning-foreground: #1c1200;
+  --warning-surface: #281f10;
+  --info: #6ea6ff;
+  --info-foreground: #06142b;
+  --info-surface: #111d33;
+  --border: #262b32;
+  --input: #6b7583;
+  --ring: #2fbccb;
+  --chart-1: #2fbccb;
+  --chart-2: #6ea6ff;
+  --chart-3: #959eaa;
+  --chart-4: #e3a43c;
+  --chart-5: #a78bfa;
+  --sidebar: #121519;
+  --sidebar-foreground: #c5cbd3;
+  --sidebar-primary: #2fbccb;
+  --sidebar-primary-foreground: #03181b;
+  --sidebar-accent: #2fbccb;
+  --sidebar-accent-foreground: #03181b;
+  --sidebar-border: #262b32;
+  --sidebar-ring: #2fbccb;
   --font-inter: "Inter", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", monospace;
 }
@@ -97,6 +117,16 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-surface: var(--warning-surface);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-surface: var(--info-surface);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -105,6 +135,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  /* flat by default: borders carry cards, shadows only lift what floats (menus, dialogs) */
+  --shadow-xs: 0 1px 0 rgb(15 20 30 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(15 20 30 / 0.06);
+  --shadow-md: 0 6px 16px -4px rgb(15 20 30 / 0.12), 0 2px 4px -2px rgb(15 20 30 / 0.06);
+  --shadow-lg: 0 16px 40px -12px rgb(15 20 30 / 0.22), 0 4px 10px -4px rgb(15 20 30 / 0.08);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -128,12 +163,12 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  /* inter's slashed-zero and straight-l alternates both matter in a ui full of addresses and masks */
+  /* slashed zero ("zero"; cv05/cv08/ss01 never were it), l with tail and serifed I: 0/O and l/I/1 must not blur in addresses */
   body {
     font-feature-settings:
+      "zero" 1,
       "cv05" 1,
-      "cv08" 1,
-      "ss01" 1;
+      "cv08" 1;
   }
   /* headings tighten as they grow, so a 36px h1 does not read as loose as a 14px label */
   h1,
@@ -157,9 +192,15 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* section label: the small all-caps eyebrow above a group of content */
+  /* section label above a group of content; sentence case, the tracked all-caps version shouted */
   .eyebrow {
-    @apply text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase;
+    @apply text-muted-foreground text-xs font-medium;
+  }
+
+  /* a headline figure: mono and fixed-width so a recalculated count does not jitter its row */
+  .stat {
+    @apply font-mono text-2xl font-medium tracking-tight;
+    font-variant-numeric: tabular-nums;
   }
 
   /* drawn from --border so it re-tints per theme, and masked so it fades instead of ending on a seam */

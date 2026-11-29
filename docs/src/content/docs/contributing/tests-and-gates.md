@@ -142,38 +142,41 @@ Those are [relative luminance](https://www.w3.org/TR/WCAG22/#dfn-relative-lumina
 
 ### Worked example: the palette change this gate forced
 
-The light-mode primary is `#047857` and the dark-mode primary is `#10b981`. Run the numbers for light-mode `--primary` against a white `--background`, which the `UI_PAIRS` list checks at the 3:1 floor of [1.4.11 non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html):
+The light-mode primary is `#086f7b` and the dark-mode primary is `#2fbccb`. Run the numbers for light-mode `--primary` against the light `--background`, `#f6f7f9`, which the `UI_PAIRS` list checks at the 3:1 floor of [1.4.11 non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html):
 
 ```text
-#047857 -> R=0x04=4  G=0x78=120  B=0x57=87
+#086f7b -> R=0x08=8  G=0x6f=111  B=0x7b=123
 
-channel(4)   = (4/255)/12.92                      = 0.001214   # below 0.04045, linear branch
-channel(120) = ((120/255 + 0.055)/1.055) ^ 2.4    = 0.187821
-channel(87)  = ((87/255  + 0.055)/1.055) ^ 2.4    = 0.095307
+channel(8)   = (8/255)/12.92                      = 0.002428   # below 0.04045, linear branch
+channel(111) = ((111/255 + 0.055)/1.055) ^ 2.4    = 0.158961
+channel(123) = ((123/255 + 0.055)/1.055) ^ 2.4    = 0.198069
 
-L(#047857) = 0.2126(0.001214) + 0.7152(0.187821) + 0.0722(0.095307)
-           = 0.000258 + 0.134329 + 0.006881
-           = 0.141469
+L(#086f7b) = 0.2126(0.002428) + 0.7152(0.158961) + 0.0722(0.198069)
+           = 0.000516 + 0.113689 + 0.014301
+           = 0.128506
 
-L(#ffffff) = 1.0
+L(#f6f7f9) = 0.2126(0.921582) + 0.7152(0.930111) + 0.0722(0.947307)
+           = 0.195928 + 0.665215 + 0.068396
+           = 0.929539
 
-ratio = (1.0 + 0.05) / (0.141469 + 0.05)
-      = 1.05 / 0.191469
-      = 5.48:1
+ratio = (0.929539 + 0.05) / (0.128506 + 0.05)
+      = 0.979539 / 0.178506
+      = 5.49:1
 ```
 
-5.48 clears both the 3:1 non-text floor and the 4.5:1 text floor, against the light theme's `--background: #ffffff`. Run the same arithmetic on the dark theme's primary `#10b981` over white and you get **2.54:1**, which fails both. That is the whole reason the two themes carry different primaries instead of sharing one value: `#10b981` is fine on the dark `--background: #0f172a` and unusable on white. These docs reuse the same two colours for the same reason.
+5.49 clears both the 3:1 non-text floor and the 4.5:1 text floor, against the light theme's `--background: #f6f7f9`, and it is 5.88:1 on the white `--card`. Run the same arithmetic on the dark theme's primary `#2fbccb` over the light background and you get **2.13:1**, which fails both. That is the whole reason the two themes carry different primaries instead of sharing one value: `#2fbccb` is fine on the dark `--background: #0b0d10`, at 8.50:1, and unusable on a light one. These docs reuse the same two colours for the same reason.
 
-The green channel dominates both results, which is what the `0.7152` coefficient is for; changing the red or blue component of a green barely moves the ratio, so tuning a failing token means moving its lightness, not its hue.
+The green channel dominates both results, which is what the `0.7152` coefficient is for: it carries 0.113689 of the 0.128506 above, even though `#086f7b` has more blue than green. Changing the red or blue component barely moves the ratio, so tuning a failing token means moving its lightness, not its hue.
 
 ### What it checks, and what it deliberately does not
 
-| List         | Floor | Criterion                                                                    | Contents                                                                  |
-| ------------ | ----- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `TEXT_PAIRS` | 4.5:1 | [1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)   | 15 foreground-on-surface pairs, including the sidebar token family        |
-| `UI_PAIRS`   | 3:1   | [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | `--input`, `--ring`, `--primary`, `--sidebar-ring` against their surfaces |
+| List         | Floor | Criterion                                                                    | Contents                                                                                                                                                          |
+| ------------ | ----- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TEXT_PAIRS` | 4.5:1 | [1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)   | 46 foreground-on-surface pairs: the base and sidebar families, and each status colour on the page, cards, muted fills and its own surface                         |
+| `OVERLAYS`   | 4.5:1 | [1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)   | text on translucent layers (`muted/50` rows, `chart-N/15` chips, the active filter chip, the primary hover), composited over the surface beneath before measuring |
+| `UI_PAIRS`   | 3:1   | [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | `--input`, `--ring`, `--primary`, `--sidebar-ring` against their surfaces                                                                                         |
 
-Both lists run twice, once per theme, via `describe.each(["light", "dark"])`.
+All three lists run twice, once per theme, via `describe.each(["light", "dark"])`.
 
 The exclusions are argued rather than assumed. `--border` is **NOT** in `UI_PAIRS`, and the comment gives the reason: it draws decorative separators and card hairlines, which 1.4.11 does not bind, since the criterion covers boundaries required to identify a control or its state. `--input` and `--ring` are in, because a text field's boundary and a focus indicator both carry exactly that required information.
 

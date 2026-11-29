@@ -13,6 +13,7 @@ import { ensureFirestore, isFirebaseConfigured } from "@/lib/firebase"
 import { useAuth } from "./auth-context"
 import type { ShareEntry, ProjectShare, Permission } from "@/types/sharing"
 import type { ProjectItemType } from "@/lib/tool-registry"
+import type { safeItemHref } from "@/components/projects/item-link"
 import { toast } from "sonner"
 
 // biggest chunk in the app, so it loads only when a session reaches the cloud. the promise
@@ -34,6 +35,8 @@ export interface ProjectItem {
   createdAt: number
   notes?: string
   toolSource?: string
+  // tool route plus query at save time; cloud and shared copies are unchecked, so render via itemLink
+  href?: string
 }
 
 export interface Project {
@@ -135,6 +138,19 @@ const generateId = (): string => {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
+}
+
+// the guard reads the tool registry, which /auth/action would otherwise ship from this provider
+const loadHrefGuard = () => import("@/components/projects/item-link").then((m) => m.safeItemHref)
+
+// an href that would not render is dropped rather than stored, synced and shared onward
+function withSafeHref<T extends { type?: unknown; href?: unknown }>(
+  item: T,
+  guard: typeof safeItemHref
+): Omit<T, "href"> & { href?: string } {
+  const { href, ...rest } = item
+  const safe = guard(href, item.type)
+  return safe ? { ...rest, href: safe } : rest
 }
 
 // the minimum an imported entry must carry to render as a project at all
@@ -563,7 +579,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     item: Omit<ProjectItem, "id" | "createdAt">
   ) => {
     const newItem: ProjectItem = {
-      ...item,
+      ...withSafeHref(item, await loadHrefGuard()),
       id: generateId(),
       createdAt: Date.now(),
     }
@@ -670,7 +686,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     const { doc, setDoc } = cloud.api
 
     const newItem: ProjectItem = {
-      ...item,
+      ...withSafeHref(item, await loadHrefGuard()),
       id: generateId(),
       createdAt: Date.now(),
     }
@@ -788,13 +804,14 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     // every field is re-derived: an unrelated json file used to import "successfully" and leave
     // projects with no items/tags array, crashing the list and syncing that state to firestore
     const now = Date.now()
+    const guard = await loadHrefGuard()
     const processedProjects = candidates.filter(isImportableProject).map((p) => ({
       ...p,
       name: p.name,
       description: typeof p.description === "string" ? p.description : "",
       tags: Array.isArray(p.tags) ? p.tags.filter((t): t is string => typeof t === "string") : [],
       items: p.items.filter(isRecord).map((item) => ({
-        ...item,
+        ...withSafeHref(item, guard),
         id: typeof item.id === "string" ? item.id : generateId(),
         type: (typeof item.type === "string" ? item.type : "other") as ProjectItemType,
         name: typeof item.name === "string" ? item.name : "Untitled item",

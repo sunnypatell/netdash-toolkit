@@ -252,6 +252,7 @@ export function StaticRoutesPanel({ routes, onRoutesChange }: StaticRoutesPanelP
                 />
                 <CopyButton
                   value={configText}
+                  label="static route configuration"
                   variant="outline"
                   className="absolute top-2 right-2"
                 />

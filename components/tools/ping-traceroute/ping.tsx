@@ -214,7 +214,7 @@ export default function PingPanel({ host, onHostChange, isNative }: PingPanelPro
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold">Results</h4>
                 <div className="flex items-center gap-2">
-                  <CopyButton value={resultsText} variant="outline" />
+                  <CopyButton value={resultsText} label="ping results" variant="outline" />
                   <Button variant="outline" size="sm" onClick={exportResults}>
                     <Download className="mr-2 h-4 w-4" />
                     Export
@@ -228,9 +228,9 @@ export default function PingPanel({ host, onHostChange, isNative }: PingPanelPro
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         {result.success ? (
-                          <CheckCircle className="h-4 w-4 text-green-600" />
+                          <CheckCircle className="text-success h-4 w-4" />
                         ) : (
-                          <AlertCircle className="h-4 w-4 text-red-600" />
+                          <AlertCircle className="text-destructive h-4 w-4" />
                         )}
                         <div>
                           <div className="font-mono text-sm">{result.host}</div>
@@ -257,7 +257,7 @@ export default function PingPanel({ host, onHostChange, isNative }: PingPanelPro
                         </div>
                         {result.success ? (
                           <div className="flex items-center space-x-2">
-                            <Clock className="h-3 w-3 text-blue-600" />
+                            <Clock className="text-muted-foreground h-3 w-3" />
                             <span className="font-mono text-sm">
                               {result.roundTripMs?.toFixed(1)}ms
                             </span>

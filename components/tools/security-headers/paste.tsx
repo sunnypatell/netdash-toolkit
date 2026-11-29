@@ -55,10 +55,10 @@ export default function PastePanel({ target, hostLabel, onGrade }: PastePanelPro
           Run this, then paste everything it prints
         </p>
         <div className="flex items-start gap-2">
-          <pre className="bg-muted/50 flex-1 overflow-x-auto rounded p-3 font-mono text-xs">
+          <pre className="bg-muted/50 flex-1 overflow-x-auto rounded-md p-3 font-mono text-xs">
             {curlCommand}
           </pre>
-          <CopyButton value={curlCommand} variant="outline" />
+          <CopyButton value={curlCommand} label="curl command" variant="outline" />
         </div>
       </div>
       <div>

@@ -104,8 +104,10 @@ export function HTTPHeaders() {
           <CardContent className="space-y-4">
             <div>
               <Label htmlFor="hh-url">Website URL</Label>
+              {/* above the tabs, but enter submits the relay form when that tab is open */}
               <Input
                 id="hh-url"
+                form={tab === "relay" ? "hh-relay-form" : undefined}
                 aria-describedby="hh-url-error"
                 value={url}
                 onChange={(e) => void setQuery({ url: e.target.value })}
@@ -137,6 +139,7 @@ export function HTTPHeaders() {
               <TabsContent value="relay">
                 <Suspense fallback={<PanelFallback />}>
                   <RelayPanel
+                    formId="hh-relay-form"
                     target={target}
                     hostLabel={hostLabel}
                     onAnalysis={applyAnalysis}

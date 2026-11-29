@@ -18,6 +18,8 @@ interface PlanningPanelProps {
   requirements: VLSMRequirement[]
   // the plan is computed in the parent and reported in the results panel
   planFailed?: boolean
+  // a bad prefix is the prefix field's fault alone; the host counts are not wrong
+  prefixInvalid?: boolean
   onBaseNetworkChange: (value: string) => void
   onBasePrefixChange: (value: string) => void
   onRequirementsChange: (requirements: VLSMRequirement[]) => void
@@ -28,6 +30,7 @@ export function PlanningPanel({
   basePrefix,
   requirements,
   planFailed,
+  prefixInvalid,
   onBaseNetworkChange,
   onBasePrefixChange,
   onRequirementsChange,
@@ -86,8 +89,8 @@ export function PlanningPanel({
                 placeholder="20"
                 value={basePrefix}
                 onChange={(e) => onBasePrefixChange(e.target.value)}
-                aria-invalid={planFailed}
-                aria-describedby={planDescribedBy}
+                aria-invalid={planFailed || prefixInvalid}
+                aria-describedby={planFailed || prefixInvalid ? "vlsm-plan-error" : undefined}
               />
             </div>
           </div>

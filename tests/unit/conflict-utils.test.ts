@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { analyzeConflicts, sameSubnet } from "@/lib/conflict-utils"
+import { analyzeConflicts, exportConflictsToCSV, sameSubnet } from "@/lib/conflict-utils"
+import type { Conflict } from "@/lib/conflict-utils"
 import type { ParsedARPEntry, ParsedDHCPLease } from "@/lib/parsers"
 
 function arp(ip: string, mac: string): ParsedARPEntry {
@@ -85,6 +86,64 @@ describe("analyzeConflicts", () => {
 
     const stale = result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
     expect(stale).toHaveLength(1)
+  })
+
+  const macA = "02:00:5e:00:53:0a"
+  const macB = "02:00:5e:00:53:0b"
+  const staleOf = (result: ReturnType<typeof analyzeConflicts>) =>
+    result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
+
+  it("compares arp only against the newest lease for an ip", () => {
+    // lease files keep history; the later lease is the one that owns the ip now
+    const result = analyzeConflicts(
+      [dhcp("192.0.2.5", macA), dhcp("192.0.2.5", macB), arp("192.0.2.5", macB)],
+      ["combined"]
+    )
+    expect(staleOf(result)).toHaveLength(0)
+  })
+
+  it("picks the newest lease by start time when the export is not chronological", () => {
+    const result = analyzeConflicts(
+      [
+        { ...dhcp("192.0.2.5", macB), leaseStart: "2026-07-02 09:00" },
+        { ...dhcp("192.0.2.5", macA), leaseStart: "2026-07-01 09:00" },
+        arp("192.0.2.5", macB),
+      ],
+      ["combined"]
+    )
+    expect(staleOf(result)).toHaveLength(0)
+  })
+
+  it("still flags arp that disagrees with the newest lease", () => {
+    const result = analyzeConflicts(
+      [dhcp("192.0.2.5", macB), dhcp("192.0.2.5", macA), arp("192.0.2.5", macB)],
+      ["combined"]
+    )
+    const stale = staleOf(result)
+    expect(stale).toHaveLength(1)
+    expect(stale[0]).toMatchObject({ dhcpEntry: { mac: macA }, staticEntry: { mac: macB } })
+  })
+})
+
+describe("exportConflictsToCSV", () => {
+  it("quotes commas and doubles embedded quotes, keeping the column order", () => {
+    const conflict: Conflict = {
+      type: "ip-duplicate",
+      ip: "192.0.2.5",
+      severity: "high",
+      description: 'IP address 192.0.2.5 is claimed by "printer-a"',
+      entries: [
+        { ip: "192.0.2.5", mac: "02:00:5e:00:53:0a", source: "arp", sourceData: "" },
+        { ip: "192.0.2.5", mac: "02:00:5e:00:53:0b", source: "dhcp", sourceData: "" },
+      ],
+      remediation: ["Release the lease, then renew it", "Flush ARP caches"],
+    }
+
+    expect(exportConflictsToCSV([conflict])).toBe(
+      "Type,Severity,Description,IP,MAC,Sources,Remediation\r\n" +
+        'ip-duplicate,high,"IP address 192.0.2.5 is claimed by ""printer-a""",192.0.2.5,,' +
+        'arp; dhcp,"Release the lease, then renew it; Flush ARP caches"\r\n'
+    )
   })
 })
 

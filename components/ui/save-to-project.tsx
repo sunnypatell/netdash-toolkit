@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -23,6 +23,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { FolderPlus, Save, Plus } from "lucide-react"
 import { useProjects, type ProjectItem } from "@/contexts/project-context"
+import { itemKind } from "@/components/projects/item-kind"
+import { hrefForSave } from "@/components/projects/item-link"
 import { toast } from "sonner"
 
 interface SaveToProjectProps {
@@ -50,10 +52,28 @@ export function SaveToProject({
   const [createNew, setCreateNew] = useState(false)
   const [newProjectName, setNewProjectName] = useState("")
   const [itemNotes, setItemNotes] = useState("")
+  const id = useId()
+  const newNameRef = useRef<HTMLInputElement>(null)
+  const selectRef = useRef<HTMLButtonElement>(null)
+
+  const switched = useRef(false)
+
+  // the toggle unmounts itself, so focus follows it into the field that replaced it
+  const switchTo = (create: boolean) => {
+    switched.current = true
+    setCreateNew(create)
+  }
+
+  useEffect(() => {
+    if (!switched.current) return
+    switched.current = false
+    ;(createNew ? newNameRef : selectRef).current?.focus()
+  }, [createNew])
 
   const handleSave = async () => {
     try {
       let projectId = selectedProjectId
+      let projectName = projects.find((p) => p.id === projectId)?.name
 
       if (createNew && newProjectName.trim()) {
         const newProject = await addProject({
@@ -63,24 +83,30 @@ export function SaveToProject({
           tags: [itemType],
         })
         projectId = newProject.id
+        projectName = newProject.name
       }
 
       if (!projectId) {
         toast.error("No project selected", {
-          description: "Please select a project or create a new one",
+          description: "Choose a project or create a new one",
         })
         return
       }
 
+      // read at save time: the query is the tool's state, so the item can reopen exactly this
+      const href = hrefForSave(window.location.pathname, window.location.search, itemType)
       await addItemToProject(projectId, {
         type: itemType,
         name: itemName,
         data: itemData,
         toolSource,
         notes: itemNotes || undefined,
+        ...(href ? { href } : {}),
       })
 
-      toast.success("Saved to project", { description: `${itemName} has been saved successfully` })
+      toast.success("Saved to project", {
+        description: projectName ? `"${itemName}" is in ${projectName}` : `"${itemName}" saved`,
+      })
 
       setOpen(false)
       setSelectedProjectId("")
@@ -88,7 +114,7 @@ export function SaveToProject({
       setNewProjectName("")
       setItemNotes("")
     } catch (error) {
-      toast.error("Failed to save", {
+      toast.error("Could not save", {
         description: error instanceof Error ? error.message : "An error occurred",
       })
     }
@@ -99,28 +125,28 @@ export function SaveToProject({
       <DialogTrigger asChild>
         <Button variant={variant} size={size} className={className}>
           <Save className="mr-2 h-4 w-4" aria-hidden="true" />
-          Save to Project
+          Save to project
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Save to Project</DialogTitle>
+          <DialogTitle>Save to project</DialogTitle>
           <DialogDescription>
-            Save this {itemType} configuration to a project for later use.
+            Keep this {itemKind(itemType).label} result in a project, so it can be reopened later.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="configuration-name">Configuration Name</Label>
-            <Input id="configuration-name" value={itemName} disabled className="bg-muted" />
+            <Label htmlFor={`${id}-name`}>Name</Label>
+            <Input id={`${id}-name`} value={itemName} disabled className="bg-muted" />
           </div>
 
           {!createNew ? (
             <div className="space-y-2">
-              <Label htmlFor="project-select">Select Project</Label>
+              <Label htmlFor={`${id}-project`}>Project</Label>
               <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-                <SelectTrigger id="project-select">
-                  <SelectValue placeholder="Choose a project..." />
+                <SelectTrigger id={`${id}-project`} ref={selectRef}>
+                  <SelectValue placeholder="Choose a project" />
                 </SelectTrigger>
                 <SelectContent>
                   {projects.length === 0 ? (
@@ -130,7 +156,8 @@ export function SaveToProject({
                   ) : (
                     projects.map((project) => (
                       <SelectItem key={project.id} value={project.id}>
-                        {project.name} ({project.items.length} items)
+                        {project.name} ({project.items.length}{" "}
+                        {project.items.length === 1 ? "item" : "items"})
                       </SelectItem>
                     ))
                   )}
@@ -140,37 +167,33 @@ export function SaveToProject({
                 variant="ghost"
                 size="sm"
                 className="mt-2 w-full"
-                onClick={() => setCreateNew(true)}
+                onClick={() => switchTo(true)}
               >
-                <Plus className="mr-2 h-4 w-4" />
-                Create New Project
+                <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                New project
               </Button>
             </div>
           ) : (
             <div className="space-y-2">
-              <Label htmlFor="new-project-name">New Project Name</Label>
+              <Label htmlFor={`${id}-new-project`}>New project name</Label>
               <Input
-                id="new-project-name"
-                placeholder="My Network Project"
+                id={`${id}-new-project`}
+                ref={newNameRef}
+                placeholder="My network project"
                 value={newProjectName}
                 onChange={(e) => setNewProjectName(e.target.value)}
               />
-              <Button
-                variant="ghost"
-                size="sm"
-                className="mt-2"
-                onClick={() => setCreateNew(false)}
-              >
-                Cancel - Select Existing
+              <Button variant="ghost" size="sm" className="mt-2" onClick={() => switchTo(false)}>
+                Choose an existing project
               </Button>
             </div>
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="item-notes">Notes (optional)</Label>
+            <Label htmlFor={`${id}-notes`}>Notes (optional)</Label>
             <Textarea
-              id="item-notes"
-              placeholder="Add any notes about this configuration..."
+              id={`${id}-notes`}
+              placeholder="Anything worth remembering about this result"
               value={itemNotes}
               onChange={(e) => setItemNotes(e.target.value)}
               className="min-h-[80px]"
@@ -181,8 +204,11 @@ export function SaveToProject({
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={!createNew && !selectedProjectId}>
-            <FolderPlus className="mr-2 h-4 w-4" />
+          <Button
+            onClick={handleSave}
+            disabled={createNew ? !newProjectName.trim() : !selectedProjectId}
+          >
+            <FolderPlus className="mr-2 h-4 w-4" aria-hidden="true" />
             Save
           </Button>
         </DialogFooter>

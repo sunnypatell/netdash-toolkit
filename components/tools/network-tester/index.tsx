@@ -48,8 +48,8 @@ export function NetworkTester() {
       />
 
       {isNative && (
-        <Alert className="border-green-500/50 bg-green-500/10">
-          <Zap className="h-4 w-4 text-green-600" aria-hidden="true" />
+        <Alert variant="success">
+          <Zap className="h-4 w-4" aria-hidden="true" />
           <AlertDescription>
             <strong>Desktop build:</strong> real ICMP ping is available. Pick &quot;ICMP Ping
             (Native)&quot; in the RTT panel for network-layer latency instead of HTTPS timings.

@@ -280,11 +280,21 @@ describe("jwt decoder keeps the token out of the url", () => {
     expect(screen.getByText(/\(empty - unsigned token\)/i)).toBeTruthy()
   })
 
-  it("never implies it checked a signature", async () => {
+  it("never implies it checked a signature before a key is given", async () => {
     mount(createElement(JWTDecoder))
     await userEvent.type(screen.getByLabelText(/jwt token/i), UNSIGNED)
     expect(await screen.findByText(/signature not verified/i)).toBeTruthy()
-    expect(screen.getByText(/it cannot and does not check the signature/i)).toBeTruthy()
-    expect(screen.queryByText(/signature valid/i)).toBeNull()
+    expect(screen.getByText(/until then a decoded token proves nothing/i)).toBeTruthy()
+    expect(screen.queryByText(/signature verified/i)).toBeNull()
+  })
+
+  it("keeps the verification key out of the query string too", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(createElement(JWTDecoder), "", onUrlUpdate)
+    await userEvent.type(screen.getByLabelText(/jwt token/i), UNSIGNED)
+    await userEvent.type(screen.getByLabelText(/verification key/i), "a-shared-secret")
+    await userEvent.clear(screen.getByLabelText(/clock-skew leeway/i))
+    await userEvent.type(screen.getByLabelText(/clock-skew leeway/i), "30")
+    expect(onUrlUpdate).not.toHaveBeenCalled()
   })
 })

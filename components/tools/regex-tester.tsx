@@ -169,8 +169,9 @@ export function RegexTester() {
     result.matches.forEach((match, i) => {
       if (match.index < lastIndex) return
       if (match.index > lastIndex) parts.push(request.input.slice(lastIndex, match.index))
+      // solid, not the -surface tint: a tint barely separates a match from the text beside it
       parts.push(
-        <mark key={i} className="rounded bg-yellow-300 px-0.5 dark:bg-yellow-700">
+        <mark key={i} className="bg-warning text-warning-foreground rounded-md px-0.5">
           {match.match}
         </mark>
       )
@@ -208,9 +209,9 @@ export function RegexTester() {
               {pattern &&
                 !stale &&
                 (invalid || timedOut ? (
-                  <XCircle className="h-5 w-5 text-red-500" />
+                  <XCircle className="text-destructive h-5 w-5" />
                 ) : (
-                  <CheckCircle2 className="h-5 w-5 text-green-500" />
+                  <CheckCircle2 className="text-success h-5 w-5" />
                 ))}
             </CardTitle>
             <CardDescription>Enter a regular expression pattern</CardDescription>
@@ -234,7 +235,7 @@ export function RegexTester() {
                   />
                   <span className="text-muted-foreground px-3">/{flagStr}</span>
                 </div>
-                <CopyButton value={pattern} variant="outline" />
+                <CopyButton value={pattern} label="regex pattern" variant="outline" />
               </div>
             </div>
 
@@ -451,7 +452,7 @@ export function RegexTester() {
               { char: "(?<=)", desc: "Lookbehind" },
             ].map((item) => (
               <div key={item.char} className="flex items-center gap-2">
-                <code className="bg-muted rounded px-2 py-1 font-bold">{item.char}</code>
+                <code className="bg-muted rounded-md px-2 py-1 font-semibold">{item.char}</code>
                 <span className="text-muted-foreground text-xs">{item.desc}</span>
               </div>
             ))}

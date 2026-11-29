@@ -63,7 +63,7 @@ export function ConfigPanel({ vlans, ports, vendor, onVendorChange }: ConfigPane
               </SelectItem>
             </SelectContent>
           </Select>
-          <CopyButton value={config} variant="outline" size="default" />
+          <CopyButton value={config} label="vlan configuration" variant="outline" size="default" />
         </div>
 
         <div className="space-y-2" aria-live="polite">

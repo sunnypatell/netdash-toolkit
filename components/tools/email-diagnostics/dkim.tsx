@@ -35,9 +35,9 @@ export function DKIMPanel({ results }: DKIMPanelProps) {
                 <AccordionTrigger>
                   <div className="flex items-center gap-2">
                     {dkim.valid && !dkim.testing ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-500" aria-hidden="true" />
+                      <CheckCircle2 className="text-success h-4 w-4" aria-hidden="true" />
                     ) : (
-                      <AlertTriangle className="h-4 w-4 text-yellow-500" aria-hidden="true" />
+                      <AlertTriangle className="text-warning h-4 w-4" aria-hidden="true" />
                     )}
                     <span>Selector: {dkim.selector}</span>
                     <Badge variant="outline" className="text-xs">

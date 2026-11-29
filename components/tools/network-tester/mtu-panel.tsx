@@ -46,41 +46,49 @@ export function MTUPanel() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <Label htmlFor="link-mtu">Link MTU</Label>
-            <Input
-              id="link-mtu"
-              type="number"
-              value={linkMTU}
-              onChange={(e) => setLinkMTU(e.target.value)}
-              placeholder="1500"
-            />
-          </div>
-          <div>
-            <Label id="protocol-stack-label">Protocol Stack</Label>
-            <div
-              role="group"
-              aria-labelledby="protocol-stack-label"
-              className="mt-2 flex flex-wrap gap-2"
-            >
-              {Object.keys(protocolOverheads).map((protocol) => (
-                <Badge
-                  key={protocol}
-                  variant={selected.includes(protocol) ? "default" : "outline"}
-                  className="cursor-pointer"
-                  onClick={() => toggle(protocol)}
-                >
-                  {protocol} ({protocolOverheads[protocol as keyof typeof protocolOverheads]}B)
-                </Badge>
-              ))}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            calculate()
+          }}
+          className="space-y-4"
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <Label htmlFor="link-mtu">Link MTU</Label>
+              <Input
+                id="link-mtu"
+                type="number"
+                value={linkMTU}
+                onChange={(e) => setLinkMTU(e.target.value)}
+                placeholder="1500"
+              />
+            </div>
+            <div>
+              <Label id="protocol-stack-label">Protocol Stack</Label>
+              <div
+                role="group"
+                aria-labelledby="protocol-stack-label"
+                className="mt-2 flex flex-wrap gap-2"
+              >
+                {Object.keys(protocolOverheads).map((protocol) => (
+                  <Badge
+                    key={protocol}
+                    variant={selected.includes(protocol) ? "default" : "outline"}
+                    className="cursor-pointer"
+                    onClick={() => toggle(protocol)}
+                  >
+                    {protocol} ({protocolOverheads[protocol as keyof typeof protocolOverheads]}B)
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <Button onClick={calculate} className="w-full">
-          Calculate MTU
-        </Button>
+          <Button type="submit" className="w-full">
+            Calculate MTU
+          </Button>
+        </form>
 
         <div aria-live="polite">
           {!calculation && (
@@ -95,25 +103,20 @@ export function MTUPanel() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="text-center">
-                    <div className="text-primary text-2xl font-bold">{calculation.linkMTU}</div>
+                    <div className="stat">{calculation.linkMTU}</div>
                     <div className="text-muted-foreground text-sm">Link MTU</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-orange-600">
-                      {calculation.totalOverhead}
-                    </div>
+                    <div className="stat">{calculation.totalOverhead}</div>
                     <div className="text-muted-foreground text-sm">Total Overhead</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-green-600">
-                      {calculation.payloadMTU}
-                    </div>
+                    <div className="stat">{calculation.payloadMTU}</div>
                     <div className="text-muted-foreground text-sm">Payload MTU</div>
                   </div>
                 </div>
 
-                {/* sc 1.4.1: the green payload figure above is the same colour
-                    whatever the verdict, so the verdict is stated in words */}
+                {/* sc 1.4.1: the payload figure is uncoloured, so the verdict is stated in words */}
                 {calculation.fragmentationWarning ? (
                   <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" aria-hidden="true" />

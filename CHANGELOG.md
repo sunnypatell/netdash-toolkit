@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **dns answers that read as `[object Object]`.** quad9 and opendns answer in wire format, and sshfp and rrsig records were stringified as objects. rrsig rows come back on any signed zone because queries set the do bit, so this reached ordinary lookups too.
+- **routing configs that ios rejects.** ospf router-id and process id, and eigrp as number and router-id, were written unchecked, and ospf area authentication left out the interface keys it depends on. the limits now come from the cisco command references.
+- **acl translations that permitted more than the rules said** on junos and pan-os.
+- **inputs that parsed loosely.** `24abc` read as a /24 in the subnet, ipv6 and vlsm tools; cron day-of-month and day-of-week are now ANDed when either starts with `*`, as cronie does; windows and csv dhcp rows were dropped or doubled, and a mac in free-form arp output lost its last octet; rounded sizes and durations now carry into the next unit instead of printing `1024.0 KiB` or `1m 60s`.
+- **network checks** submit once per enter, and a stale reply can no longer overwrite a newer one.
 - **networking math that returned confident wrong answers.** `/0` produced netmask `255.255.255.255` (js shift counts are mod 32), so every default route generated as a host route and the classic `network 0.0.0.0 255.255.255.255` ospf statement was rejected. `summarizeCIDRs` emitted an impossible `/33` and dropped merged ranges. `ipv4ToInt` accepted `a.b.c.d`. addresses were classified from the network address, so `192.168.1.5/8` read as public.
 - **five vendor parsers matched zero lines of real cli output.** aruba, juniper, fortigate, hp and mikrotik all had the wrong column order or mac format; juniper and fortigate shared a byte-identical regex that produced duplicate entries with conflicting interfaces.
 - **ping and port scan were dead on the deployed site.** a bare hostname defaulted to `http://`, which an https page blocks as mixed content before the request leaves the browser. it worked on localhost (http), which is why it survived. bare hosts now adopt the page's scheme.
@@ -20,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **answers from pasted input.** paste a cidr, address, mac, port, epoch, cron line or domain into the home search and the answer shows inline, offline, with the owning tool one enter away
+- **pins, resumable recents, copy link and reset** on every tool. search matches every word, command-line names such as `dig`, `mtr` and `ipcalc`, and one typo
+- **dns record types** caa, ds, dnskey, https, svcb, tlsa, naptr and sshfp, read field by field and copyable as dig lines
+- **local jwt signature verification** with `jose`, from a secret, pem, jwk or jwks, with no network request
+- **routing:** ospf area types, area authentication and passive interfaces, eigrp passive interfaces, and summarise and longest-prefix-match modes
+- **a desktop go menu** with back, forward, home and find a tool
 - **a route per tool** at `/tools/<slug>`, so tools are deep-linkable and the back button works
 - **1,250+ unit tests** across 76 files in `tests/unit/`, over the address math, the vendor parsers, the electron output parsers and the csp/egress invariants, with fixtures captured from real `ping`/`traceroute`/`arp` output, plus a component suite in `tests/components/` that mounts every tool and runs axe against the wcag 2.2 aa tag set
 - **registry invariant tests** that fail when the registry and the code disagree
@@ -32,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **a graphite and teal design system** with success, warning and info tokens. every tool is off raw tailwind palette classes, `tests/unit/palette-classes.test.ts` keeps it that way, and `tests/unit/contrast.test.ts` measures composited overlays as well as token pairs
+- **saved project items reopen their tool** at the link they were saved from, and an untrusted href is refused
+- **result cards are spec sheets**: a definition list with a named copy per row and a copy all
 - **the registry is the single source of truth.** the 51-case switch, the sidebar's duplicated lists, about.tsx's 16 hand-written tool entries, and a second copy of the `ProjectItemType` union are gone.
 - **dashboard first load js: 530 kB -> 131 kB**, since tools are per-route chunks instead of 49 eager imports
 - shared `lib/clipboard`, `lib/download` and `lib/format` replace 21 hand-rolled clipboard handlers, 19 blob-download blocks, and two conflicting byte-unit ladders

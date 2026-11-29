@@ -3,8 +3,9 @@
 import { Suspense, lazy, useMemo, useState } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Download, Network } from "lucide-react"
+import { AlertTriangle, Download, Network } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { CopyButton } from "@/components/ui/copy-button"
 import { SaveToProject } from "@/components/ui/save-to-project"
@@ -13,6 +14,7 @@ import { downloadTextFile, dateStamp } from "@/lib/download"
 import type { DownloadMime } from "@/lib/download"
 import { calculateVLSM, exportVLSMPlan } from "@/lib/vlsm-utils"
 import type { VLSMPlan, VLSMRequirement } from "@/lib/vlsm-utils"
+import { parsePrefixText } from "@/lib/network-utils"
 import { nextId } from "@/lib/id"
 
 // the base network goes in the url; the requirement rows are unbounded free text and would not fit
@@ -69,13 +71,14 @@ export function VLSMPlanner() {
     withIds(DEFAULT_REQUIREMENTS)
   )
 
+  // digits only: parseInt read "24abc" as 24 and "2e1" as 2, then planned that block silently
+  const basePrefix = parsePrefixText(query.prefix.trim(), 32)
+
   // derived, so an unfittable requirement can never sit beside a stale plan
   const plan = useMemo<VLSMPlan | null>(() => {
-    const prefix = Number.parseInt(query.prefix, 10)
-    if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) return null
-    if (requirements.length === 0) return null
-    return calculateVLSM(query.network, prefix, requirements)
-  }, [query.network, query.prefix, requirements])
+    if (basePrefix === null || requirements.length === 0) return null
+    return calculateVLSM(query.network, basePrefix, requirements)
+  }, [query.network, basePrefix, requirements])
 
   const exportPlan = (format: "csv" | "json" | "text") => {
     if (!plan) return
@@ -114,7 +117,13 @@ export function VLSMPlanner() {
             <Button variant="outline" size="sm" onClick={() => setRequirements(withIds(SAMPLE))}>
               <span className="hidden sm:inline">Load </span>Sample
             </Button>
-            {plan?.success && <CopyButton value={exportVLSMPlan(plan, "text")} variant="outline" />}
+            {plan?.success && (
+              <CopyButton
+                value={exportVLSMPlan(plan, "text")}
+                variant="outline"
+                label="VLSM plan as text"
+              />
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -139,7 +148,7 @@ export function VLSMPlanner() {
                 itemName={`VLSM ${query.network}/${query.prefix}`}
                 itemData={{
                   baseNetwork: query.network,
-                  basePrefix: Number.parseInt(query.prefix, 10),
+                  basePrefix: plan.basePrefix,
                   requirements,
                 }}
                 toolSource="VLSM Planner"
@@ -149,6 +158,16 @@ export function VLSMPlanner() {
           </>
         }
       />
+
+      {/* shares the results panel's id, which only renders when there is a plan */}
+      {basePrefix === null && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription id="vlsm-plan-error">
+            Prefix length must be a whole number from 0 to 32
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Tabs
         value={query.tab}
@@ -168,6 +187,7 @@ export function VLSMPlanner() {
               basePrefix={query.prefix}
               requirements={requirements}
               planFailed={plan?.success === false}
+              prefixInvalid={basePrefix === null}
               onBaseNetworkChange={(network) => void setQuery({ network })}
               onBasePrefixChange={(prefix) => void setQuery({ prefix })}
               onRequirementsChange={setRequirements}

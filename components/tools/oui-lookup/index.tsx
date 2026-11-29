@@ -11,7 +11,9 @@ import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Database, ExternalLink, Info, Network, WifiOff } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { dateStamp, downloadTextFile } from "@/lib/download"
+import { toCsv } from "@/lib/csv"
 import { toast } from "sonner"
 import {
   OUI_PREFIX_COUNT,
@@ -90,44 +92,57 @@ export function OUILookup() {
     }
   }
 
-  const runBulk = async (lines: string[]) => {
-    if (lines.length === 0) return
-    setBusy(true)
-    const groups = dedupeByOui(lines)
-    const collected: LookupRow[] = []
-    let lastRemoteAt = 0
+  const bulk = useAsyncAction(
+    async (signal, lines: string[]) => {
+      const groups = dedupeByOui(lines)
+      const collected: LookupRow[] = []
+      let lastRemoteAt = 0
 
-    try {
-      for (const [index, group] of groups.entries()) {
-        setProgress(`Prefix ${index + 1} of ${groups.length}`)
+      try {
+        for (const [index, group] of groups.entries()) {
+          // a list nobody is waiting on any more stops before its next lookup
+          signal.throwIfAborted()
+          setProgress(`Prefix ${index + 1} of ${groups.length}`)
 
-        // only network calls are rate limited; offline hits are instant
-        const needsRemote =
-          !offlineOnly &&
-          group.oui !== "" &&
-          !lookupLocal(group.oui) &&
-          !cache.current.has(group.oui)
-        if (needsRemote && lastRemoteAt > 0) {
-          const wait = REMOTE_SPACING_MS - (Date.now() - lastRemoteAt)
-          if (wait > 0) await sleep(wait)
+          // only network calls are rate limited; offline hits are instant
+          const needsRemote =
+            !offlineOnly &&
+            group.oui !== "" &&
+            !lookupLocal(group.oui) &&
+            !cache.current.has(group.oui)
+          if (needsRemote && lastRemoteAt > 0) {
+            const wait = REMOTE_SPACING_MS - (Date.now() - lastRemoteAt)
+            if (wait > 0) await sleep(wait)
+            signal.throwIfAborted()
+          }
+
+          const result = await lookupOui(group.inputs[0], { offlineOnly, cache: cache.current })
+          if (needsRemote) lastRemoteAt = Date.now()
+
+          // one row per input line so exports line up with what was pasted
+          for (const input of group.inputs) {
+            collected.push({ ...result, input, timestamp: Date.now() })
+          }
         }
-
-        const result = await lookupOui(group.inputs[0], { offlineOnly, cache: cache.current })
-        if (needsRemote) lastRemoteAt = Date.now()
-
-        // one row per input line so exports line up with what was pasted
-        for (const input of group.inputs) {
-          collected.push({ ...result, input, timestamp: Date.now() })
+        return collected
+      } finally {
+        if (!signal.aborted) {
+          syncCachedOuis()
+          setProgress(null)
         }
       }
-      setRows(collected)
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Bulk lookup failed")
-    } finally {
-      syncCachedOuis()
-      setProgress(null)
-      setBusy(false)
+    },
+    {
+      onSuccess: setRows,
+      onError: (error) => toast.error(error.message || "Bulk lookup failed"),
     }
+  )
+  // single mode still owns its own flag; either run blocks the other
+  const anyBusy = busy || bulk.busy
+
+  const runBulk = (lines: string[]) => {
+    if (anyBusy || lines.length === 0) return
+    void bulk.run(lines)
   }
 
   const exportJson = () => {
@@ -150,23 +165,19 @@ export function OUILookup() {
   }
 
   const exportCsv = () => {
-    const csv = [
-      "Input,MAC,OUI,Vendor,Found,Source,Timestamp,Error",
-      ...rows.map((r) =>
-        [
-          r.input,
-          r.mac ?? "",
-          r.ouiFormatted,
-          r.vendor ?? "",
-          r.found,
-          sourceLabel(r.source),
-          new Date(r.timestamp).toISOString(),
-          r.error ?? "",
-        ]
-          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
-          .join(",")
-      ),
-    ].join("\n")
+    const csv = toCsv(
+      ["Input", "MAC", "OUI", "Vendor", "Found", "Source", "Timestamp", "Error"],
+      rows.map((r) => [
+        r.input,
+        r.mac ?? "",
+        r.ouiFormatted,
+        r.vendor ?? "",
+        r.found,
+        sourceLabel(r.source),
+        new Date(r.timestamp).toISOString(),
+        r.error ?? "",
+      ])
+    )
     downloadTextFile(csv, `oui-lookup-results-${dateStamp()}.csv`, "text/csv")
   }
 
@@ -213,7 +224,7 @@ export function OUILookup() {
               <Suspense fallback={<PanelFallback />}>
                 <SingleLookupPanel
                   value={query.mac}
-                  busy={busy}
+                  busy={anyBusy}
                   willGoRemote={willGoRemote}
                   onChange={(mac) => void setQuery({ mac })}
                   onLookup={() => void runSingle()}
@@ -225,12 +236,12 @@ export function OUILookup() {
               <Suspense fallback={<PanelFallback />}>
                 <BulkLookupPanel
                   value={bulkInput}
-                  busy={busy}
+                  busy={anyBusy}
                   progress={progress}
                   offlineOnly={offlineOnly}
                   cached={cached}
                   onChange={setBulkInput}
-                  onLookup={(lines) => void runBulk(lines)}
+                  onLookup={runBulk}
                 />
               </Suspense>
             </TabsContent>
@@ -299,7 +310,7 @@ export function OUILookup() {
           </Card>
         </div>
 
-        <div role="status" aria-busy={busy}>
+        <div role="status" aria-busy={anyBusy}>
           <Suspense fallback={<PanelFallback />}>
             <ResultsPanel rows={rows} onExportJson={exportJson} onExportCsv={exportCsv} />
           </Suspense>

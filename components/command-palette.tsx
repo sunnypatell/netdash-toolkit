@@ -11,6 +11,7 @@ import {
   FolderOpen,
   Home,
   Info,
+  Pin,
   Search,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -23,6 +24,9 @@ import {
   tools,
   type ToolDefinition,
 } from "@/lib/tool-registry"
+import { resumeHref } from "@/lib/tool-memory"
+import { useToolMemory } from "@/components/use-tool-memory"
+import { useQuickAnswer } from "@/components/use-quick-answer"
 
 const OPEN_EVENT = "netdash:open-command-palette"
 
@@ -58,9 +62,6 @@ export function ShortcutHint({ className }: { className?: string }) {
   )
 }
 
-const RECENTS_KEY = "netdash-recent-tools"
-const RECENTS_MAX = 6
-
 // external: the docs are static astro output under public/, so the router has never heard of them
 const pages: Array<{ href: string; label: string; icon: LucideIcon; external?: boolean }> = [
   { href: "/", label: "Dashboard", icon: Home },
@@ -69,42 +70,15 @@ const pages: Array<{ href: string; label: string; icon: LucideIcon; external?: b
   { href: "/docs/", label: "Docs", icon: BookOpen, external: true },
 ]
 
-// exported so the dashboard can show the same list; one store, one reader
-export function readRecents(): ToolDefinition[] {
-  try {
-    const raw = localStorage.getItem(RECENTS_KEY)
-    if (!raw) return []
-    const slugs: unknown = JSON.parse(raw)
-    if (!Array.isArray(slugs)) return []
-    return slugs
-      .filter((s): s is string => typeof s === "string")
-      .map(getToolBySlug)
-      .filter((t): t is ToolDefinition => Boolean(t))
-      .slice(0, RECENTS_MAX)
-  } catch {
-    return []
-  }
-}
-
-export function rememberToolVisit(slug: string) {
-  try {
-    const prev = readRecents().map((t) => t.slug)
-    const next = [slug, ...prev.filter((s) => s !== slug)].slice(0, RECENTS_MAX)
-    localStorage.setItem(RECENTS_KEY, JSON.stringify(next))
-  } catch {
-    // a full or blocked localStorage must never break navigation
-  }
-}
-
 const groupClass =
-  "text-muted-foreground [&_[cmdk-group-heading]]:bg-popover [&_[cmdk-group-heading]]:sticky [&_[cmdk-group-heading]]:top-0 [&_[cmdk-group-heading]]:z-10 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[0.6875rem] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:uppercase"
+  "text-muted-foreground [&_[cmdk-group-heading]]:bg-popover [&_[cmdk-group-heading]]:sticky [&_[cmdk-group-heading]]:top-0 [&_[cmdk-group-heading]]:z-10 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium"
 
 // 48 tools reachable only by scrolling a category tree, and search existed on exactly one route
 export function CommandPalette() {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
-  const [recents, setRecents] = useState<ToolDefinition[]>([])
+  const { recents, pins } = useToolMemory()
 
   useEffect(() => {
     // sc 2.1.4: a bare "/" met none of the three exceptions and was dropped; cmd/ctrl+k uses a modifier
@@ -124,19 +98,16 @@ export function CommandPalette() {
   }, [])
 
   useEffect(() => {
-    if (open) {
-      setRecents(readRecents())
-      setQuery("")
-    }
+    if (open) setQuery("")
   }, [open])
 
   const results = useMemo(() => (query.trim() ? searchTools(query) : []), [query])
+  const answer = useQuickAnswer(query)
 
   const go = useCallback(
-    (tool: ToolDefinition) => {
-      rememberToolVisit(tool.slug)
+    (tool: ToolDefinition, href = `/tools/${tool.slug}/`) => {
       setOpen(false)
-      router.push(`/tools/${tool.slug}`)
+      router.push(href)
     },
     [router]
   )
@@ -190,10 +161,46 @@ export function CommandPalette() {
             </p>
           </Command.Empty>
 
+          {/* a pasted address opens its tool with the input filled in, ahead of any name match */}
+          {answer && (
+            <Command.Group heading={answer.title} className={groupClass}>
+              {answer.actions.map((action) => {
+                const tool = getToolBySlug(action.slug)
+                if (!tool) return null
+                const Icon = tool.icon
+                return (
+                  <Command.Item
+                    key={action.slug}
+                    value={`answer:${action.slug}`}
+                    onSelect={() => go(tool, action.href)}
+                    className="data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm"
+                  >
+                    <Icon className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{action.label}</span>
+                  </Command.Item>
+                )
+              })}
+            </Command.Group>
+          )}
+
+          {!query.trim() && pins.length > 0 && (
+            <Command.Group heading="Pinned" className={groupClass}>
+              {pins.map((tool) => (
+                <PaletteItem key={tool.slug} group="pinned" tool={tool} onSelect={go} icon={Pin} />
+              ))}
+            </Command.Group>
+          )}
+
           {!query.trim() && recents.length > 0 && (
             <Command.Group heading="Recent" className={groupClass}>
-              {recents.map((tool) => (
-                <PaletteItem key={tool.slug} tool={tool} onSelect={go} icon={Clock} />
+              {recents.map((recent) => (
+                <PaletteItem
+                  key={recent.tool.slug}
+                  group="recent"
+                  tool={recent.tool}
+                  onSelect={(tool) => go(tool, resumeHref(recent))}
+                  icon={Clock}
+                />
               ))}
             </Command.Group>
           )}
@@ -228,7 +235,7 @@ export function CommandPalette() {
                   className={groupClass}
                 >
                   {inCategory.map((tool) => (
-                    <PaletteItem key={tool.slug} tool={tool} onSelect={go} />
+                    <PaletteItem key={tool.slug} group="tool" tool={tool} onSelect={go} />
                   ))}
                 </Command.Group>
               )
@@ -236,7 +243,7 @@ export function CommandPalette() {
 
           {query.trim() &&
             results.map((tool) => (
-              <PaletteItem key={tool.slug} tool={tool} onSelect={go} showCategory />
+              <PaletteItem key={tool.slug} group="tool" tool={tool} onSelect={go} showCategory />
             ))}
         </Command.List>
 
@@ -261,11 +268,14 @@ export function CommandPalette() {
 }
 
 function PaletteItem({
+  group,
   tool,
   onSelect,
   icon,
   showCategory,
 }: {
+  // cmdk selects by value, so a recent tool listed again under its category must not share one
+  group: "pinned" | "recent" | "tool"
   tool: ToolDefinition
   onSelect: (tool: ToolDefinition) => void
   icon?: LucideIcon
@@ -274,14 +284,14 @@ function PaletteItem({
   const Icon = icon ?? tool.icon
   return (
     <Command.Item
-      value={tool.slug}
+      value={`${group}:${tool.slug}`}
       onSelect={() => onSelect(tool)}
       className="data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground group flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm"
     >
       <Icon className="size-4 shrink-0 opacity-70" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{tool.label}</span>
       {!isOffline(tool) && (
-        <span className="flex shrink-0 items-center gap-1 text-[0.6875rem] text-amber-700 group-data-[selected=true]:text-current dark:text-amber-400">
+        <span className="text-warning flex shrink-0 items-center gap-1 text-[0.6875rem] group-data-[selected=true]:text-current">
           <Cloud className="size-3" aria-hidden="true" />
           {/* sr-only, not hidden: display:none would drop the privacy signal from the name below 640px */}
           <span className="sr-only sm:not-sr-only">Sends data</span>

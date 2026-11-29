@@ -102,6 +102,31 @@ describe("the URI a scanner receives", () => {
       'WIFI:T:WPA;S:"ABCD";P:"DEADBEEF";;'
     )
   })
+
+  // zxing barcode contents: a quoted P: is an ascii value, a bare all-hex one is read as hex
+  it("leaves a 64 hex digit WPA PSK bare, since quoting makes it a 64 character passphrase", () => {
+    const psk = "a1".repeat(32)
+    expect(validateWifiConfig(config({ password: psk })).errors).toEqual([])
+    expect(buildWifiUri(config({ password: psk }))).toBe(`WIFI:T:WPA;S:Lab-Net;P:${psk};;`)
+  })
+
+  it("leaves 10 and 26 hex digit WEP keys bare", () => {
+    for (const key of ["0123456789", "0123456789abcdef0123456789"]) {
+      expect(validateWifiConfig(config({ security: "wep", password: key })).errors, key).toEqual([])
+      expect(buildWifiUri(config({ security: "wep", password: key })), key).toBe(
+        `WIFI:T:WEP;S:Lab-Net;P:${key};;`
+      )
+    }
+  })
+
+  it("still quotes hex that can only be a passphrase", () => {
+    // 62 hex digits is no PSK length, so it stays a literal passphrase
+    const almost = "ab".repeat(31)
+    expect(buildWifiUri(config({ password: almost }))).toContain(`P:"${almost}";`)
+    // sae has no raw-PSK form, so 64 hex digits there are a password string
+    const psk = "a1".repeat(32)
+    expect(buildWifiUri(config({ security: "wpa3", password: psk }))).toContain(`P:"${psk}";`)
+  })
 })
 
 describe("validation follows IEEE 802.11", () => {

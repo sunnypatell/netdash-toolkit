@@ -11,6 +11,11 @@ export interface IPv4Result {
   isLoopback: boolean
   isLinkLocal: boolean
   isMulticast: boolean
+  // rfc 6598 carrier-grade nat space: not rfc 1918, so isPrivate stays false for it
+  isSharedAddressSpace: boolean
+  isDocumentation: boolean
+  isBenchmarking: boolean
+  isReserved: boolean
 }
 
 export interface IPv6Result {
@@ -128,6 +133,15 @@ export function calculateIPv4Subnet(ip: string, prefix: number): IPv4Result {
   const isLinkLocal = firstOctet === 169 && secondOctet === 254
   const isMulticast = firstOctet >= 224 && firstOctet <= 239
 
+  // iana ipv4 special-purpose registry entries a subnet calculator user is likely to type
+  const inBlock = (base: string, length: number) =>
+    (ipInt & prefixToMaskInt(length)) >>> 0 === ipv4ToInt(base)
+  const isSharedAddressSpace = inBlock("100.64.0.0", 10)
+  const isDocumentation =
+    inBlock("192.0.2.0", 24) || inBlock("198.51.100.0", 24) || inBlock("203.0.113.0", 24)
+  const isBenchmarking = inBlock("198.18.0.0", 15)
+  const isReserved = inBlock("240.0.0.0", 4)
+
   return {
     network,
     broadcast,
@@ -141,6 +155,10 @@ export function calculateIPv4Subnet(ip: string, prefix: number): IPv4Result {
     isLoopback,
     isLinkLocal,
     isMulticast,
+    isSharedAddressSpace,
+    isDocumentation,
+    isBenchmarking,
+    isReserved,
   }
 }
 
@@ -436,6 +454,12 @@ export function isValidIPv6(ip: string): boolean {
     if (address.split("::").length > 2) return false
     // a lone leading/trailing colon leaves an empty group that padStart hides
     if (/^:[^:]/.test(address) || /[^:]:$/.test(address)) return false
+    // rfc 4291 2.2: :: is one or more zero groups, so at most seven can be written beside it
+    if (address.includes("::")) {
+      const written = address.split("::").flatMap((side) => (side ? side.split(":") : []))
+      const groups = written.length + (written.at(-1)?.includes(".") ? 1 : 0)
+      if (groups > 7) return false
+    }
 
     const parts = expandIPv6(address).split(":")
 

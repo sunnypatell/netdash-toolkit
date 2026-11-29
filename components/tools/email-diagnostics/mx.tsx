@@ -38,7 +38,7 @@ export function MXPanel({ domain, result }: MXPanelProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground text-sm">TTL: {mx.ttl}s</span>
-                  <CopyButton value={mx.exchange} />
+                  <CopyButton value={mx.exchange} label={`mail server ${mx.exchange}`} />
                 </div>
               </div>
             ))}

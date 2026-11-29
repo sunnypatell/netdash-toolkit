@@ -28,7 +28,8 @@ export const HASH_ALGORITHMS: HashAlgorithm[] = [
     bits: 384,
     hexChars: 96,
     status: "secure",
-    description: "SHA-512 truncated to 384 bits. FIPS 180-4.",
+    description:
+      "The SHA-512 algorithm with its own initial hash values, cut to 384 bits, so it is not a prefix of the SHA-512 digest. FIPS 180-4.",
   },
   {
     name: "SHA-512",

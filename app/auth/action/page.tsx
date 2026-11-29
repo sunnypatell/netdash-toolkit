@@ -121,8 +121,8 @@ function AuthActionContent() {
       <div className="bg-background flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
-              <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
+            <div className="bg-destructive-surface mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+              <AlertCircle className="text-destructive h-6 w-6" />
             </div>
             <CardTitle>Invalid Link</CardTitle>
             <CardDescription>
@@ -145,8 +145,8 @@ function AuthActionContent() {
       <div className="bg-background flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20">
-              <Mail className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <div className="bg-success-surface mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+              <Mail className="text-success h-6 w-6" />
             </div>
             <CardTitle>Email Verified</CardTitle>
             <CardDescription>
@@ -169,8 +169,8 @@ function AuthActionContent() {
       <div className="bg-background flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/20">
-              <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <div className="bg-success-surface mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+              <CheckCircle className="text-success h-6 w-6" />
             </div>
             <CardTitle>Password Reset Complete</CardTitle>
             <CardDescription>
@@ -193,8 +193,8 @@ function AuthActionContent() {
       <div className="bg-background flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
-              <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
+            <div className="bg-destructive-surface mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+              <AlertCircle className="text-destructive h-6 w-6" />
             </div>
             <CardTitle>Link Expired</CardTitle>
             <CardDescription>{error}</CardDescription>
@@ -215,8 +215,8 @@ function AuthActionContent() {
       <div className="bg-background flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/20">
-              <KeyRound className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+            <div className="bg-info-surface mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+              <KeyRound className="text-info h-6 w-6" />
             </div>
             <CardTitle>Reset Your Password</CardTitle>
             <CardDescription>

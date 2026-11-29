@@ -244,7 +244,7 @@ export function ShareProjectDialog({
             )}
 
             {success && (
-              <Alert className="mt-2 border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
+              <Alert variant="success" className="mt-2">
                 <AlertDescription>{success}</AlertDescription>
               </Alert>
             )}

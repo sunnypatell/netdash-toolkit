@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { AlertTriangle, Loader2, Radio, ShieldAlert } from "lucide-react"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { RELAY_HOST, fetchRelayHeaders, isProbeableUrl } from "@/lib/http-relay"
 import { toast } from "sonner"
 import type { HeaderAnalysis } from "./header-report"
@@ -16,6 +17,8 @@ interface RelayPanelProps {
   onAnalysis: (analysis: HeaderAnalysis) => void
   // lets the shell mark its result region aria-busy while the request is in flight
   onBusyChange?: (busy: boolean) => void
+  // the id the shell's url field points its form attribute at
+  formId?: string
 }
 
 export default function RelayPanel({
@@ -23,17 +26,40 @@ export default function RelayPanel({
   hostLabel,
   onAnalysis,
   onBusyChange,
+  formId,
 }: RelayPanelProps) {
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [raw, setRaw] = useState("")
 
-  const setBusy = (busy: boolean) => {
-    setLoading(busy)
-    onBusyChange?.(busy)
-  }
+  const relay = useAsyncAction(
+    async (signal, url: string, label: string) => ({
+      label,
+      response: await fetchRelayHeaders(url, signal),
+    }),
+    {
+      onSuccess: ({ label, response }) => {
+        setRaw(response.raw)
+        onAnalysis({ label, source: "relay", blocks: response.blocks })
+        toast.success("Fetched via relay - values are labelled unverified")
+      },
+      onError: (err) => {
+        const message = err.message || "Relay request failed"
+        setError(message)
+        toast.error(message)
+      },
+    }
+  )
 
-  const run = async () => {
+  // cleared on unmount too, so leaving the tab mid-request cannot strand the shell's aria-busy
+  useEffect(() => {
+    if (!relay.busy) return
+    onBusyChange?.(true)
+    return () => onBusyChange?.(false)
+  }, [relay.busy, onBusyChange])
+
+  const run = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (relay.busy) return
     if (!target) {
       setError("Enter a URL first")
       toast.error("Enter a URL first")
@@ -43,24 +69,12 @@ export default function RelayPanel({
       setError("Only http:// and https:// URLs can be fetched.")
       return
     }
-    setBusy(true)
     setError(null)
-    try {
-      const response = await fetchRelayHeaders(target)
-      setRaw(response.raw)
-      onAnalysis({ label: hostLabel, source: "relay", blocks: response.blocks })
-      toast.success("Fetched via relay - values are labelled unverified")
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Relay request failed"
-      setError(message)
-      toast.error(message)
-    } finally {
-      setBusy(false)
-    }
+    void relay.run(target, hostLabel)
   }
 
   return (
-    <div className="space-y-3">
+    <form id={formId} onSubmit={run} className="space-y-3">
       <Alert variant="destructive">
         <ShieldAlert className="h-4 w-4" />
         <AlertTitle>Values come from an unaffiliated third party</AlertTitle>
@@ -72,8 +86,8 @@ export default function RelayPanel({
           cannot reach itself.
         </AlertDescription>
       </Alert>
-      <Button onClick={run} disabled={loading} variant="outline" className="w-full">
-        {loading ? (
+      <Button type="submit" disabled={relay.busy} variant="outline" className="w-full">
+        {relay.busy ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Fetching via relay...
@@ -100,6 +114,6 @@ export default function RelayPanel({
           <Textarea id="hh-relay-raw" readOnly value={raw} className="min-h-32 font-mono text-xs" />
         </div>
       )}
-    </div>
+    </form>
   )
 }

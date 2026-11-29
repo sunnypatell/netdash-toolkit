@@ -284,7 +284,7 @@ export function CopperPanel({ embedded }: PanelProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Category Notes</CardTitle>
+              <CardTitle>Category Notes</CardTitle>
               <CardDescription>{spec.name}</CardDescription>
             </CardHeader>
             <CardContent>

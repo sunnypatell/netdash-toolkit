@@ -229,7 +229,7 @@ export function CapacityCalculatorPanel({ value, onChange }: CapacityCalculatorP
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Performance Factors</CardTitle>
+              <CardTitle>Performance Factors</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div>

@@ -26,12 +26,16 @@ import {
   GoogleAuthProvider,
 } from "firebase/auth"
 import { useAuth } from "@/contexts/auth-context"
+import { useIsElectron } from "@/components/use-is-electron"
 import { auth } from "@/lib/firebase"
 
 interface AccountSettingsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
+
+const GOOGLE_REAUTH_ON_DESKTOP =
+  "Confirming a Google account needs a browser popup, which the desktop app blocks. Make this change on the web version."
 
 export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDialogProps) {
   const { user } = useAuth()
@@ -49,6 +53,7 @@ export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDia
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const desktop = useIsElectron()
   const [success, setSuccess] = useState<string | null>(null)
 
   const isGoogleUser = user?.providerData[0]?.providerId === "google.com"
@@ -101,6 +106,12 @@ export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDia
 
     try {
       if (isGoogleUser) {
+        // the popup is denied in the desktop app, so the attempt would hang rather than fail
+        if (desktop) {
+          setError(GOOGLE_REAUTH_ON_DESKTOP)
+          setLoading(false)
+          return
+        }
         await reauthenticateWithPopup(user, new GoogleAuthProvider())
       } else {
         if (!emailPassword) {
@@ -154,6 +165,12 @@ export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDia
 
     try {
       if (isGoogleUser) {
+        // the popup is denied in the desktop app, so the attempt would hang rather than fail
+        if (desktop) {
+          setError(GOOGLE_REAUTH_ON_DESKTOP)
+          setLoading(false)
+          return
+        }
         await reauthenticateWithPopup(user, new GoogleAuthProvider())
       } else {
         if (!currentPassword) {
@@ -217,7 +234,7 @@ export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDia
         )}
 
         {success && (
-          <Alert className="border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
+          <Alert variant="success">
             <CheckCircle className="h-4 w-4" />
             <AlertDescription>{success}</AlertDescription>
           </Alert>

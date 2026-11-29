@@ -168,6 +168,31 @@ describe("referrer-policy", () => {
     expect(rp.verdict).toBe("effective")
     expect(rp.notes.join(" ")).toMatch(/sends referrer information across origins/)
   })
+
+  // referrer policy 4.1 is a 1# list and 8.1 walks the comma-split values, so a space is no separator
+  it("does not split on whitespace, so a space-joined pair is one unknown token", () => {
+    expect(effectiveReferrerPolicy(["no-referrer origin"])).toBeNull()
+    const rp = assess(["referrer-policy: no-referrer origin"]).of("referrer-policy")
+    expect(rp.verdict).toBe("ineffective")
+    expect(rp.detail).toMatch(/comma/i)
+  })
+
+  it("still trims the optional whitespace around each comma-separated token", () => {
+    expect(effectiveReferrerPolicy([" no-referrer ,  origin "])).toBe("origin")
+    expect(effectiveReferrerPolicy(["no-referrer", "same-origin"])).toBe("same-origin")
+    expect(effectiveReferrerPolicy(["strict-origin, no-referrer origin"])).toBe("strict-origin")
+  })
+
+  it("counts tokens by comma when noting that the last one wins", () => {
+    const rp = assess(["referrer-policy: no-referrer, strict-origin-when-cross-origin"]).of(
+      "referrer-policy"
+    )
+    expect(rp.notes.join(" ")).toMatch(/^2 tokens/)
+    const single = assess(["referrer-policy: strict-origin, no-referrer origin"]).of(
+      "referrer-policy"
+    )
+    expect(single.notes.join(" ")).toMatch(/^2 tokens/)
+  })
 })
 
 describe("cross-origin-opener-policy", () => {

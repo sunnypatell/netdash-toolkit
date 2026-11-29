@@ -145,9 +145,9 @@ export function UptimeCalculator() {
               <div className="space-y-2 rounded-lg border p-3">
                 <div className="flex items-center gap-2">
                   {results.level ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="text-success h-4 w-4" />
                   ) : (
-                    <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                    <AlertTriangle className="text-warning h-4 w-4" />
                   )}
                   <span className="text-sm font-medium">
                     {results.level ? results.level.label : "Below one nine"}
@@ -172,7 +172,7 @@ export function UptimeCalculator() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2">
               Allowed downtime
-              {results && <CopyButton value={budgetText} />}
+              {results && <CopyButton value={budgetText} label="downtime budget" />}
             </CardTitle>
             <CardDescription>
               {results
@@ -184,9 +184,7 @@ export function UptimeCalculator() {
             {results && selected ? (
               <div className="space-y-6">
                 <div className="text-center">
-                  <p className="font-mono text-4xl font-bold sm:text-5xl">
-                    {formatDowntime(selected.seconds)}
-                  </p>
+                  <p className="stat text-4xl sm:text-5xl">{formatDowntime(selected.seconds)}</p>
                   <p className="text-muted-foreground mt-2">per {periodMeta.label.toLowerCase()}</p>
                 </div>
 

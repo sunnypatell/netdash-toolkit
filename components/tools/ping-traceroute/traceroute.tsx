@@ -167,7 +167,7 @@ export default function TraceroutePanel({ host, onHostChange, isNative }: Tracer
                 <h4 className="font-semibold">Route to {activeTarget || host}</h4>
                 {hops.length > 0 && (
                   <div className="flex items-center gap-2">
-                    <CopyButton value={hopsText} variant="outline" />
+                    <CopyButton value={hopsText} label="traceroute hops" variant="outline" />
                     <Button variant="outline" size="sm" onClick={exportResults}>
                       <Download className="mr-2 h-4 w-4" />
                       Export
@@ -195,7 +195,7 @@ export default function TraceroutePanel({ host, onHostChange, isNative }: Tracer
                         </Badge>
                       ) : (
                         <div className="flex items-center space-x-2">
-                          <Clock className="h-3 w-3 text-blue-600" />
+                          <Clock className="text-muted-foreground h-3 w-3" />
                           <span className="font-mono text-sm">
                             {hop.responseTime?.toFixed(1)}ms
                           </span>

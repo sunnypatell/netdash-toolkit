@@ -10,11 +10,9 @@ export interface ScoreCardProps {
 }
 
 const scoreColor = (score: number): string => {
-  if (score >= 80) return "text-green-500"
-  if (score >= 60) return "text-lime-500"
-  if (score >= 40) return "text-yellow-500"
-  if (score >= 20) return "text-orange-500"
-  return "text-red-500"
+  if (score >= 60) return "text-success"
+  if (score >= 20) return "text-warning"
+  return "text-destructive"
 }
 
 const scoreLabel = (score: number): string => {
@@ -34,7 +32,7 @@ export function ScoreCard({ result }: ScoreCardProps) {
         <CardTitle className="flex items-center justify-between">
           <span>Email Security Score</span>
           <div className="text-right">
-            <span className={`text-4xl font-bold ${scoreColor(result.overallScore)}`}>
+            <span className={`stat text-4xl ${scoreColor(result.overallScore)}`}>
               {result.overallScore}
             </span>
             <span className="text-muted-foreground text-2xl">/100</span>
@@ -44,7 +42,7 @@ export function ScoreCard({ result }: ScoreCardProps) {
           <Badge
             variant={
               result.overallScore >= 60
-                ? "default"
+                ? "success"
                 : result.overallScore >= 40
                   ? "secondary"
                   : "destructive"
@@ -59,9 +57,9 @@ export function ScoreCard({ result }: ScoreCardProps) {
           <div className="space-y-1 text-center">
             <div className="flex items-center justify-center">
               {result.mx.records.length > 0 ? (
-                <CheckCircle2 className="h-6 w-6 text-green-500" aria-hidden="true" />
+                <CheckCircle2 className="text-success h-6 w-6" aria-hidden="true" />
               ) : (
-                <XCircle className="h-6 w-6 text-red-500" aria-hidden="true" />
+                <XCircle className="text-destructive h-6 w-6" aria-hidden="true" />
               )}
             </div>
             <p className="text-sm font-medium">MX</p>
@@ -77,12 +75,12 @@ export function ScoreCard({ result }: ScoreCardProps) {
             <div className="flex items-center justify-center">
               {result.spf.found ? (
                 result.spf.valid ? (
-                  <ShieldCheck className="h-6 w-6 text-green-500" aria-hidden="true" />
+                  <ShieldCheck className="text-success h-6 w-6" aria-hidden="true" />
                 ) : (
-                  <ShieldAlert className="h-6 w-6 text-yellow-500" aria-hidden="true" />
+                  <ShieldAlert className="text-warning h-6 w-6" aria-hidden="true" />
                 )
               ) : (
-                <ShieldX className="h-6 w-6 text-red-500" aria-hidden="true" />
+                <ShieldX className="text-destructive h-6 w-6" aria-hidden="true" />
               )}
             </div>
             <p className="text-sm font-medium">SPF</p>
@@ -95,10 +93,10 @@ export function ScoreCard({ result }: ScoreCardProps) {
               <Key
                 className={`h-6 w-6 ${
                   enforcedDkim
-                    ? "text-green-500"
+                    ? "text-success"
                     : result.dkim.length > 0
-                      ? "text-yellow-500"
-                      : "text-red-500"
+                      ? "text-warning"
+                      : "text-destructive"
                 }`}
                 aria-hidden="true"
               />
@@ -114,9 +112,9 @@ export function ScoreCard({ result }: ScoreCardProps) {
                 className={`h-6 w-6 ${
                   result.dmarc.found
                     ? result.dmarc.valid
-                      ? "text-green-500"
-                      : "text-yellow-500"
-                    : "text-red-500"
+                      ? "text-success"
+                      : "text-warning"
+                    : "text-destructive"
                 }`}
                 aria-hidden="true"
               />

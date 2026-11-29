@@ -34,9 +34,9 @@ export function SecurityGuidePanel() {
             <div>
               <h4 className="mb-2 font-semibold">Authentication Methods</h4>
               <div className="space-y-3">
-                <div className="rounded-lg border border-green-200 bg-green-50 p-3">
+                <div className="border-success/30 bg-success-surface rounded-lg border p-3">
                   <div className="mb-1 flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+                    <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
                     <span className="font-medium">WPA3 (Recommended)</span>
                   </div>
                   <p className="text-muted-foreground text-sm">
@@ -44,18 +44,18 @@ export function SecurityGuidePanel() {
                     attacks.
                   </p>
                 </div>
-                <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3">
+                <div className="border-warning/30 bg-warning-surface rounded-lg border p-3">
                   <div className="mb-1 flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-yellow-600" aria-hidden="true" />
+                    <AlertTriangle className="text-warning h-4 w-4" aria-hidden="true" />
                     <span className="font-medium">WPA2 (Acceptable)</span>
                   </div>
                   <p className="text-muted-foreground text-sm">
                     Widely supported and secure when properly configured with strong passwords.
                   </p>
                 </div>
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+                <div className="border-destructive/30 bg-destructive-surface rounded-lg border p-3">
                   <div className="mb-1 flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                    <AlertTriangle className="text-destructive h-4 w-4" aria-hidden="true" />
                     <span className="font-medium">WEP (Avoid)</span>
                   </div>
                   <p className="text-muted-foreground text-sm">

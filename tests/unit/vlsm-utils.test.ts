@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { calculateVLSM } from "@/lib/vlsm-utils"
+import { calculateVLSM, exportVLSMPlan } from "@/lib/vlsm-utils"
 
 const reqs = (...hosts: number[]) =>
   hosts.map((h, i) => ({ id: String(i), name: `net${i}`, hostsRequired: h }))
@@ -50,5 +50,29 @@ describe("calculateVLSM", () => {
     const plan = calculateVLSM("10.0.0.0", 24, reqs(100))
     expect(plan.success).toBe(true)
     expect(plan.utilizationPercent).toBe(50)
+  })
+})
+
+describe("exportVLSMPlan csv", () => {
+  // requirement names are free text, so they reach the csv with commas, quotes and a leading =
+  const plan = calculateVLSM("10.0.0.0", 24, [
+    { id: "a", name: 'Lab "B", floor 2', hostsRequired: 50 },
+    { id: "b", name: "=Annex", hostsRequired: 10 },
+  ])
+
+  it("quotes a name holding a comma or a quote, per rfc 4180", () => {
+    const rows = exportVLSMPlan(plan, "csv").split("\r\n")
+    expect(rows[0]).toBe(
+      "Name,Hosts Required,Hosts Allocated,Slack Hosts,Network,CIDR,First Host,Last Host,Broadcast,Netmask"
+    )
+    // unescaped, the comma split this row into eleven columns
+    expect(rows[1]).toBe(
+      '"Lab ""B"", floor 2",50,62,12,10.0.0.0,10.0.0.0/26,10.0.0.1,10.0.0.62,10.0.0.63,255.255.255.192'
+    )
+  })
+
+  it("keeps a name that opens with = from being read as a formula", () => {
+    const rows = exportVLSMPlan(plan, "csv").split("\r\n")
+    expect(rows[2].startsWith("'=Annex,")).toBe(true)
   })
 })

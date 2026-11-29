@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { AlertTriangle, Loader2, Radio, ShieldAlert } from "lucide-react"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { fetchRelayHeaders, isProbeableUrl } from "@/lib/http-relay"
 import { buildRedirectChain } from "@/lib/redirect-chain"
 import { toast } from "sonner"
@@ -15,19 +16,40 @@ interface RelayPanelProps {
   target: string
   onTrace: (chain: TracedChain) => void
   onBusyChange?: (busy: boolean) => void
+  // the id the shell's url field points its form attribute at
+  formId?: string
 }
 
-export default function RelayPanel({ target, onTrace, onBusyChange }: RelayPanelProps) {
-  const [loading, setLoading] = useState(false)
+export default function RelayPanel({ target, onTrace, onBusyChange, formId }: RelayPanelProps) {
   const [error, setError] = useState<string | null>(null)
   const [raw, setRaw] = useState("")
 
-  const setBusy = (busy: boolean) => {
-    setLoading(busy)
-    onBusyChange?.(busy)
-  }
+  const relay = useAsyncAction(
+    async (signal, url: string) => ({ url, response: await fetchRelayHeaders(url, signal) }),
+    {
+      onSuccess: ({ url, response }) => {
+        setRaw(response.raw)
+        onTrace({ ...buildRedirectChain(response.blocks, url), source: "relay" })
+        toast.success("Traced via relay - chain is labelled unverified")
+      },
+      onError: (err) => {
+        const message = err.message || "Relay request failed"
+        setError(message)
+        toast.error(message)
+      },
+    }
+  )
 
-  const run = async () => {
+  // cleared on unmount too, so leaving the tab mid-request cannot strand the shell's aria-busy
+  useEffect(() => {
+    if (!relay.busy) return
+    onBusyChange?.(true)
+    return () => onBusyChange?.(false)
+  }, [relay.busy, onBusyChange])
+
+  const run = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (relay.busy) return
     // the alert the input is described by carries the message; a toast said the same thing twice
     if (!target) {
       setError("Enter a URL first")
@@ -37,24 +59,12 @@ export default function RelayPanel({ target, onTrace, onBusyChange }: RelayPanel
       setError("Only http:// and https:// URLs can be traced")
       return
     }
-    setBusy(true)
     setError(null)
-    try {
-      const response = await fetchRelayHeaders(target)
-      setRaw(response.raw)
-      onTrace({ ...buildRedirectChain(response.blocks, target), source: "relay" })
-      toast.success("Traced via relay - chain is labelled unverified")
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Relay request failed"
-      setError(message)
-      toast.error(message)
-    } finally {
-      setBusy(false)
-    }
+    void relay.run(target)
   }
 
   return (
-    <div className="space-y-3">
+    <form id={formId} onSubmit={run} className="space-y-3">
       <Alert variant="destructive">
         <ShieldAlert className="h-4 w-4" />
         <AlertTitle>The chain comes from an unaffiliated third party</AlertTitle>
@@ -67,8 +77,8 @@ export default function RelayPanel({ target, onTrace, onBusyChange }: RelayPanel
           from what you would get.
         </AlertDescription>
       </Alert>
-      <Button onClick={run} disabled={loading} variant="outline" className="w-full">
-        {loading ? (
+      <Button type="submit" disabled={relay.busy} variant="outline" className="w-full">
+        {relay.busy ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Tracing via relay...
@@ -96,6 +106,6 @@ export default function RelayPanel({ target, onTrace, onBusyChange }: RelayPanel
           <Textarea id="rc-relay-raw" readOnly value={raw} className="min-h-32 font-mono text-xs" />
         </div>
       )}
-    </div>
+    </form>
   )
 }

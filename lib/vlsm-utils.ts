@@ -1,6 +1,7 @@
 // VLSM (Variable Length Subnet Masking) planning utilities
 
 import { ipv4ToInt, intToIpv4, calculateIPv4Subnet } from "./network-utils"
+import { toCsv } from "./csv"
 
 export interface VLSMRequirement {
   id: string
@@ -232,9 +233,9 @@ export function exportVLSMPlan(plan: VLSMPlan, format: "csv" | "json" | "text"):
 
     const rows = plan.allocations.map((alloc) => [
       alloc.name,
-      alloc.hostsRequired.toString(),
-      alloc.hostsAllocated.toString(),
-      alloc.slackHosts.toString(),
+      alloc.hostsRequired,
+      alloc.hostsAllocated,
+      alloc.slackHosts,
       alloc.network,
       alloc.cidr,
       alloc.firstHost,
@@ -243,7 +244,8 @@ export function exportVLSMPlan(plan: VLSMPlan, format: "csv" | "json" | "text"):
       alloc.netmask,
     ])
 
-    return [headers.join(","), ...rows.map((row) => row.join(","))].join("\n")
+    // names are free text: a comma or quote in one broke the row, a leading = ran as a formula
+    return toCsv(headers, rows)
   }
 
   let output = `VLSM Plan for ${plan.baseNetwork}/${plan.basePrefix}\n`

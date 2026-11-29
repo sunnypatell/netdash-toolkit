@@ -6,15 +6,16 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Info } from "lucide-react"
 import { administrativeDistances } from "@/lib/routing"
 
-const PRIORITY_TINT: Record<string, string> = {
-  Highest: "bg-green-100 text-green-800",
-  High: "bg-blue-100 text-blue-800",
-  Medium: "bg-cyan-100 text-cyan-800",
-  Low: "bg-yellow-100 text-yellow-800",
-  Never: "bg-red-100 text-red-800",
-}
+// ordinal, so the middle steps fall back to info and muted; the badge text names the level
+const PRIORITY_VARIANT = {
+  Highest: "success",
+  High: "info",
+  Medium: "secondary",
+  Low: "warning",
+  Never: "destructive",
+} as const
 
-function priorityOf(distance: number): string {
+function priorityOf(distance: number): keyof typeof PRIORITY_VARIANT {
   if (distance === 255) return "Never"
   if (distance === 0) return "Highest"
   if (distance <= 20) return "High"
@@ -59,7 +60,7 @@ export function AdminDistancePanel() {
                       <p className="text-muted-foreground text-sm">{item.description}</p>
                     </div>
                   </div>
-                  <Badge className={PRIORITY_TINT[priority]}>
+                  <Badge variant={PRIORITY_VARIANT[priority]}>
                     {priority === "Never" ? "Never installed" : `${priority} Priority`}
                   </Badge>
                 </div>
@@ -69,7 +70,7 @@ export function AdminDistancePanel() {
 
           <Card className="mt-6">
             <CardHeader>
-              <CardTitle className="text-lg">Bridge Priority (STP) Reference</CardTitle>
+              <CardTitle>Bridge Priority (STP) Reference</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

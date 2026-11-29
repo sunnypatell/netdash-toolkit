@@ -23,12 +23,21 @@ import { resolveQueryName } from "@/lib/reverse-dns"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { dateStamp, downloadTextFile } from "@/lib/download"
 import type { QueryOutcome } from "./results"
+import { RECORD_TYPES, RECORD_TYPE_LABELS, unsupportedReason, type RecordType } from "./records"
 
 // the result list only exists after an answer; as a static import it rode along in every page
 const DNSResults = lazy(() => import("./results").then((m) => ({ default: m.DNSResults })))
 
-const RECORD_TYPES = ["A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "PTR", "SRV"] as const
 const PROVIDERS = ["native", "cloudflare", "google", "quad9", "opendns", "adguard"] as const
+
+const PROVIDER_LABELS: Record<(typeof PROVIDERS)[number], string> = {
+  native: "Native (System DNS)",
+  cloudflare: "Cloudflare (1.1.1.1)",
+  google: "Google (8.8.8.8)",
+  quad9: "Quad9 (9.9.9.9)",
+  opendns: "OpenDNS",
+  adguard: "AdGuard DNS",
+}
 
 function ResultsFallback() {
   return (
@@ -66,6 +75,10 @@ export function DNSTools() {
 
   const updateCacheStats = () => setCacheStats(dnsCache.getStats())
 
+  // a native pick outside the desktop app falls through to doh below, so judge what is really asked
+  const effectiveProvider = dnsProvider === "native" && !isNative ? "cloudflare" : dnsProvider
+  const unsupported = unsupportedReason(dnsRecordType, effectiveProvider)
+
   const exportResults = () => {
     if (outcomes.length === 0) return
     downloadTextFile(
@@ -85,7 +98,7 @@ export function DNSTools() {
   }
 
   const runDNSQuery = async () => {
-    if (!dnsQuery.trim()) return
+    if (!dnsQuery.trim() || unsupported) return
 
     // PTR names live under in-addr.arpa / ip6.arpa (rfc 1035 3.5, rfc 3596 2.5), not at the address
     const { name: sentName, rewrittenFrom } = resolveQueryName(dnsQuery, dnsRecordType)
@@ -130,8 +143,7 @@ export function DNSTools() {
     }
   }
 
-  const applyPreset = (name: string, type: (typeof RECORD_TYPES)[number]) =>
-    void setQuery({ name, type })
+  const applyPreset = (name: string, type: RecordType) => void setQuery({ name, type })
 
   return (
     <div className="tool-container">
@@ -142,8 +154,8 @@ export function DNSTools() {
       />
 
       {isNative ? (
-        <Alert className="border-green-500/50 bg-green-500/10">
-          <Zap className="h-4 w-4 text-green-600" />
+        <Alert variant="success">
+          <Zap className="h-4 w-4" />
           <AlertDescription>
             <strong>Desktop app:</strong> the Native (System DNS) provider asks your own configured
             resolver over port 53, which a browser cannot do. The DoH providers below stay
@@ -198,23 +210,20 @@ export function DNSTools() {
               <Label htmlFor="dns-record-type">Record Type</Label>
               <Select
                 value={dnsRecordType}
-                onValueChange={(value) =>
-                  void setQuery({ type: value as (typeof RECORD_TYPES)[number] })
-                }
+                onValueChange={(value) => void setQuery({ type: value as RecordType })}
               >
-                <SelectTrigger id="dns-record-type">
+                <SelectTrigger
+                  id="dns-record-type"
+                  aria-describedby={unsupported ? "dns-type-unsupported" : undefined}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="A">A (IPv4 Address)</SelectItem>
-                  <SelectItem value="AAAA">AAAA (IPv6 Address)</SelectItem>
-                  <SelectItem value="CNAME">CNAME (Canonical Name)</SelectItem>
-                  <SelectItem value="MX">MX (Mail Exchange)</SelectItem>
-                  <SelectItem value="NS">NS (Name Server)</SelectItem>
-                  <SelectItem value="TXT">TXT (Text Record)</SelectItem>
-                  <SelectItem value="SOA">SOA (Start of Authority)</SelectItem>
-                  <SelectItem value="PTR">PTR (Reverse DNS)</SelectItem>
-                  <SelectItem value="SRV">SRV (Service Record)</SelectItem>
+                  {RECORD_TYPES.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {RECORD_TYPE_LABELS[type]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -226,23 +235,25 @@ export function DNSTools() {
                   void setQuery({ provider: value as (typeof PROVIDERS)[number] })
                 }
               >
-                <SelectTrigger id="dns-provider">
+                <SelectTrigger
+                  id="dns-provider"
+                  aria-describedby={unsupported ? "dns-type-unsupported" : undefined}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {isNative && <SelectItem value="native">Native (System DNS)</SelectItem>}
-                  <SelectItem value="cloudflare">Cloudflare (1.1.1.1)</SelectItem>
-                  <SelectItem value="google">Google (8.8.8.8)</SelectItem>
-                  <SelectItem value="quad9">Quad9 (9.9.9.9)</SelectItem>
-                  <SelectItem value="opendns">OpenDNS</SelectItem>
-                  <SelectItem value="adguard">AdGuard DNS</SelectItem>
+                  {PROVIDERS.filter((p) => p !== "native" || isNative).map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {PROVIDER_LABELS[p]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="flex items-end">
               <Button
                 onClick={runDNSQuery}
-                disabled={!dnsQuery.trim() || activeQuery}
+                disabled={!dnsQuery.trim() || activeQuery || Boolean(unsupported)}
                 className="w-full"
               >
                 {activeQuery ? (
@@ -259,6 +270,13 @@ export function DNSTools() {
               </Button>
             </div>
           </div>
+
+          {unsupported && (
+            <Alert variant="warning">
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+              <AlertDescription id="dns-type-unsupported">{unsupported}</AlertDescription>
+            </Alert>
+          )}
 
           {error && (
             <Alert variant="destructive">

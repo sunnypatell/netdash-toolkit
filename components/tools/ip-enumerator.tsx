@@ -278,7 +278,9 @@ export function IPEnumerator() {
                     {addresses.length.toLocaleString("en-US")} of{" "}
                     {available.toLocaleString("en-US")}
                   </Badge>
-                  {addresses.length > 0 && <CopyButton value={addresses.join("\n")} />}
+                  {addresses.length > 0 && (
+                    <CopyButton value={addresses.join("\n")} label="address list" />
+                  )}
                 </span>
               )}
             </CardTitle>
@@ -314,16 +316,16 @@ export function IPEnumerator() {
                     return (
                       <li
                         key={address}
-                        className="hover:bg-muted/50 flex items-center justify-between gap-2 rounded px-2 py-1 font-mono text-sm"
+                        className="hover:bg-muted/50 flex items-center justify-between gap-2 rounded-md px-2 py-1 font-mono text-sm"
                       >
                         <span
                           className={
                             isNetwork
-                              ? "text-blue-600"
+                              ? "text-info"
                               : isBroadcast
-                                ? "text-orange-600"
+                                ? "text-warning"
                                 : isGateway
-                                  ? "text-green-600"
+                                  ? "text-success"
                                   : undefined
                           }
                         >

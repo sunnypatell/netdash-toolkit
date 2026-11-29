@@ -17,6 +17,7 @@ import { ACLOutputCard } from "./output-card"
 import { RuleShell, RulesCard } from "./rule-list"
 import {
   SAMPLE_EXTENDED_RULES,
+  aclErrors,
   validateExtendedRule,
   type ACLPlatform,
   type ExtendedACLRule,
@@ -61,6 +62,13 @@ export function ExtendedACLPanel({
   saveAction,
 }: ExtendedACLPanelProps) {
   const [validationResults, setValidationResults] = useState<ValidationResult[]>([])
+  const errorCount = aclErrors({
+    aclType: "extended",
+    aclName,
+    platform,
+    standardRules: [],
+    extendedRules: rules,
+  }).length
 
   const updateRule = (
     id: string,
@@ -84,7 +92,9 @@ export function ExtendedACLPanel({
             onRulesChange(SAMPLE_EXTENDED_RULES)
             setValidationResults([])
           }}
-          onValidate={() => setValidationResults(rules.map(validateExtendedRule))}
+          onValidate={() =>
+            setValidationResults(rules.map((rule) => validateExtendedRule(rule, platform)))
+          }
         />
 
         <RulesCard
@@ -301,6 +311,7 @@ export function ExtendedACLPanel({
           aclType="extended"
           platform={platform}
           config={config}
+          errorCount={errorCount}
           onExport={onExport}
           saveAction={saveAction}
         />

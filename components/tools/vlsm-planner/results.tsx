@@ -24,9 +24,9 @@ export function ResultsPanel({ plan }: { plan: VLSMPlan | null }) {
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
             {plan.success ? (
-              <CheckCircle className="h-5 w-5 text-green-600" aria-hidden="true" />
+              <CheckCircle className="text-success h-5 w-5" aria-hidden="true" />
             ) : (
-              <AlertCircle className="h-5 w-5 text-red-600" aria-hidden="true" />
+              <AlertCircle className="text-destructive h-5 w-5" aria-hidden="true" />
             )}
             <span>VLSM Plan Summary</span>
           </CardTitle>
@@ -36,21 +36,19 @@ export function ResultsPanel({ plan }: { plan: VLSMPlan | null }) {
           {plan.success && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <div className="text-center">
-                <div className="text-primary text-2xl font-bold">{plan.totalHosts}</div>
+                <div className="stat">{plan.totalHosts}</div>
                 <div className="text-muted-foreground text-sm">Total Hosts</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{plan.allocatedHosts}</div>
+                <div className="stat">{plan.allocatedHosts}</div>
                 <div className="text-muted-foreground text-sm">Allocated</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-orange-600">{plan.wastedHosts}</div>
+                <div className="stat">{plan.wastedHosts}</div>
                 <div className="text-muted-foreground text-sm">Unallocated</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">
-                  {plan.utilizationPercent.toFixed(1)}%
-                </div>
+                <div className="stat">{plan.utilizationPercent.toFixed(1)}%</div>
                 <div className="text-muted-foreground text-sm">Address Space Used</div>
               </div>
             </div>

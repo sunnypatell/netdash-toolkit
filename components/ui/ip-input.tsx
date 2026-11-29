@@ -4,7 +4,7 @@ import { useState, useEffect, useId } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { isValidIPv4, isValidIPv6, isValidCIDR } from "@/lib/network-utils"
+import { isValidIPv4, isValidIPv6, isValidCIDR, parsePrefixText } from "@/lib/network-utils"
 import { cn } from "@/lib/utils"
 
 interface IPInputProps {
@@ -67,8 +67,9 @@ export function IPInput({
     let type = ""
 
     if (isPrefixInput) {
-      const prefix = Number.parseInt(value)
-      if (!isNaN(prefix)) {
+      // strict, not parseInt: "24abc" read as 24 and "2e1" as 2 and both showed as valid
+      const prefix = parsePrefixText(value, ipVersion === "ipv4" ? 32 : 128)
+      if (prefix !== null) {
         if (ipVersion === "ipv4" && prefix >= 0 && prefix <= 32) {
           valid = true
           type = "IPv4 Prefix"

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { ThemeToggle } from "@/components/theme-toggle"
 import dynamic from "next/dynamic"
 import { Badge } from "@/components/ui/badge"
@@ -30,9 +31,10 @@ interface HeaderProps {
 export function Header({ onToggleSidebar, sidebarOpen }: HeaderProps) {
   const shortcutKey = useShortcutKey()
 
+  // h-14 to meet the sidebar's top bar; no sticky or blur, the header sits outside the scroll container
   return (
-    <header className="bg-card border-border supports-[backdrop-filter]:bg-card/95 sticky top-0 z-50 border-b px-3 py-3 backdrop-blur sm:px-4 sm:py-4 lg:px-6">
-      <div className="flex items-center justify-between">
+    <header className="bg-card border-border flex h-14 shrink-0 items-center border-b px-3 sm:px-4 lg:px-6">
+      <div className="flex w-full items-center justify-between">
         <div className="flex items-center space-x-2 sm:space-x-4">
           <Button
             variant="ghost"
@@ -44,21 +46,14 @@ export function Header({ onToggleSidebar, sidebarOpen }: HeaderProps) {
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
           </Button>
-          {!sidebarOpen && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onToggleSidebar}
-              className="text-foreground hidden lg:flex"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          )}
           {/* not an h1: every page already owns one. a link because the wordmark was the only dead element on a deep tool route. */}
           <Link
             href="/"
-            className="text-foreground focus-visible:ring-ring focus-visible:ring-offset-card truncate rounded text-base font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:text-lg"
+            className={cn(
+              "text-foreground focus-visible:ring-ring focus-visible:ring-offset-card truncate rounded-sm text-base font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+              // the open sidebar already carries the brand at lg
+              sidebarOpen && "lg:hidden"
+            )}
           >
             {SITE_NAME}
           </Link>

@@ -61,11 +61,11 @@ const INVALID_COLOR_MESSAGE =
 
 function PassFail({ label, pass, threshold }: { label: string; pass: boolean; threshold: string }) {
   return (
-    <div className="flex items-center justify-between rounded border px-2 py-1.5 text-xs">
+    <div className="flex items-center justify-between rounded-md border px-2 py-1.5 text-xs">
       <span className="text-muted-foreground">
         {label} <span className="font-mono">{threshold}</span>
       </span>
-      <Badge variant={pass ? "default" : "destructive"} className="ml-2">
+      <Badge variant={pass ? "success" : "destructive"} className="ml-2">
         {pass ? "Pass" : "Fail"}
       </Badge>
     </div>
@@ -86,7 +86,7 @@ function ContrastPanel({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
-            className="h-5 w-5 rounded border"
+            className="h-5 w-5 rounded-md border"
             style={{ backgroundColor: swatch }}
             aria-hidden="true"
           />
@@ -240,11 +240,7 @@ export function ColorConverter() {
               {/* status, not alert: this re-validates on every keystroke, so an
                   assertive region would interrupt mid-value */}
               {textError && (
-                <p
-                  id="color-input-error"
-                  role="status"
-                  className="text-xs text-red-600 dark:text-red-400"
-                >
+                <p id="color-input-error" role="status" className="text-destructive text-xs">
                   {textError}
                 </p>
               )}
@@ -300,7 +296,7 @@ export function ColorConverter() {
                   <button
                     key={e}
                     onClick={() => handleText(e)}
-                    className="hover:bg-muted/50 rounded border px-1.5 py-0.5 font-mono text-[0.625rem]"
+                    className="hover:bg-muted/50 rounded-md border px-1.5 py-0.5 font-mono text-[0.625rem]"
                   >
                     {e}
                   </button>
@@ -319,7 +315,7 @@ export function ColorConverter() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>RGB</Label>
-                <CopyButton value={strings.rgb} />
+                <CopyButton value={strings.rgb} label="rgb value" />
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {(["r", "g", "b"] as const).map((channel) => (
@@ -346,7 +342,7 @@ export function ColorConverter() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>HSL</Label>
-                <CopyButton value={strings.hsl} />
+                <CopyButton value={strings.hsl} label="hsl value" />
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {(["h", "s", "l"] as const).map((channel) => (
@@ -376,7 +372,7 @@ export function ColorConverter() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>OKLCH</Label>
-                <CopyButton value={strings.oklch} />
+                <CopyButton value={strings.oklch} label="oklch value" />
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {(
@@ -412,7 +408,7 @@ export function ColorConverter() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>CMYK</Label>
-                <CopyButton value={strings.cmyk} />
+                <CopyButton value={strings.cmyk} label="cmyk value" />
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {(["c", "m", "y", "k"] as const).map((channel) => (
@@ -482,7 +478,7 @@ export function ColorConverter() {
                 <>
                   <div className="flex items-center justify-between">
                     <span
-                      className="h-5 w-16 rounded border"
+                      className="h-5 w-16 rounded-md border"
                       style={{ backgroundColor: bgText }}
                       aria-hidden="true"
                     />
@@ -502,11 +498,7 @@ export function ColorConverter() {
                   </div>
                 </>
               ) : (
-                <p
-                  id="bg-input-error"
-                  role="status"
-                  className="text-xs text-red-600 dark:text-red-400"
-                >
+                <p id="bg-input-error" role="status" className="text-destructive text-xs">
                   Unrecognised background color. Expected a CSS colour such as #0f172a,
                   rebeccapurple or oklch(0.62 0.19 260).
                 </p>
@@ -547,7 +539,7 @@ export function ColorConverter() {
               <div key={label} className="rounded-lg border p-3">
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-sm font-medium">{label}</span>
-                  <CopyButton value={value} />
+                  <CopyButton value={value} label={`${label.toLowerCase()} value`} />
                 </div>
                 <code className="text-muted-foreground text-xs break-all">{value}</code>
               </div>

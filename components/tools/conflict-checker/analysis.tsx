@@ -21,17 +21,18 @@ export interface ConflictAnalysisPanelProps {
 
 type Severity = Conflict["severity"]
 
-const SEVERITY_VARIANT: Record<Severity, "destructive" | "secondary" | "outline"> = {
+const SEVERITY_VARIANT: Record<Severity, "destructive" | "warning" | "info"> = {
   high: "destructive",
-  medium: "secondary",
-  low: "outline",
+  medium: "warning",
+  low: "info",
 }
 
 function SeverityIcon({ severity }: { severity: Severity }) {
-  if (severity === "high") return <XCircle className="h-4 w-4 text-red-600" aria-hidden="true" />
+  if (severity === "high")
+    return <XCircle className="text-destructive h-4 w-4" aria-hidden="true" />
   if (severity === "medium")
-    return <AlertCircle className="h-4 w-4 text-orange-600" aria-hidden="true" />
-  return <AlertTriangle className="h-4 w-4 text-yellow-600" aria-hidden="true" />
+    return <AlertCircle className="text-warning h-4 w-4" aria-hidden="true" />
+  return <AlertTriangle className="text-info h-4 w-4" aria-hidden="true" />
 }
 
 function ConflictTypeIcon({ type }: { type: Conflict["type"] }) {
@@ -42,7 +43,7 @@ function ConflictTypeIcon({ type }: { type: Conflict["type"] }) {
 
 function EntryRow({ entry, label }: { entry: ConflictEntry; label?: string }) {
   return (
-    <div className="bg-muted/50 rounded p-2 text-sm">
+    <div className="bg-muted/50 rounded-md p-2 text-sm">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {label && (
           <div>
@@ -53,14 +54,14 @@ function EntryRow({ entry, label }: { entry: ConflictEntry; label?: string }) {
           <div className="flex items-center gap-1">
             <span className="text-muted-foreground">IP:</span>
             <span className="font-mono">{entry.ip}</span>
-            <CopyButton value={entry.ip} />
+            <CopyButton value={entry.ip} label="ip address" />
           </div>
         )}
         {entry.mac && (
           <div className="flex items-center gap-1">
             <span className="text-muted-foreground">MAC:</span>
             <span className="font-mono">{entry.mac}</span>
-            <CopyButton value={entry.mac} />
+            <CopyButton value={entry.mac} label="mac address" />
           </div>
         )}
         {entry.hostname && (
@@ -90,7 +91,7 @@ export function ConflictAnalysisPanel({ analysis }: ConflictAnalysisPanelProps) 
 
   if (analysis.conflicts.length === 0) {
     return (
-      <Alert>
+      <Alert variant="success">
         <CheckCircle className="h-4 w-4" />
         <AlertDescription>
           <strong>No conflicts detected.</strong> No duplicate IP or MAC addresses were found across
@@ -109,7 +110,7 @@ export function ConflictAnalysisPanel({ analysis }: ConflictAnalysisPanelProps) 
               <div className="flex items-center gap-3">
                 <ConflictTypeIcon type={conflict.type} />
                 <div>
-                  <CardTitle className="text-lg">{conflict.description}</CardTitle>
+                  <CardTitle>{conflict.description}</CardTitle>
                   <div className="mt-1 flex items-center gap-2">
                     <Badge variant={SEVERITY_VARIANT[conflict.severity]}>
                       {conflict.severity.toUpperCase()}

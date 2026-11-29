@@ -55,13 +55,13 @@ export function RuleShell({ index, validation, onDelete, children }: RuleShellPr
           {validation &&
             (validation.isValid ? (
               <CheckCircle
-                className="h-4 w-4 text-green-600"
+                className="text-success h-4 w-4"
                 role="img"
                 aria-label={`Rule ${index + 1} is valid`}
               />
             ) : (
               <AlertCircle
-                className="h-4 w-4 text-red-600"
+                className="text-destructive h-4 w-4"
                 role="img"
                 aria-label={`Rule ${index + 1} has errors`}
               />
@@ -91,7 +91,7 @@ export function RuleShell({ index, validation, onDelete, children }: RuleShellPr
       )}
 
       {validation && validation.warnings.length > 0 && (
-        <Alert>
+        <Alert variant="warning">
           <AlertCircle className="h-4 w-4" aria-hidden="true" />
           <AlertDescription>{validation.warnings.join(", ")}</AlertDescription>
         </Alert>

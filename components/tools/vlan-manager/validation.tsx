@@ -18,15 +18,15 @@ function IssueList({ label, result }: { label: string; result: VLANValidationRes
   const messages = [...result.errors, ...result.warnings]
 
   return (
-    <div className="bg-muted/50 space-y-1 rounded p-2">
+    <div className="bg-muted/50 space-y-1 rounded-md p-2">
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 text-sm wrap-break-word">{label}</span>
         {/* the icon colour alone carried pass/fail; name it for screen readers */}
         <span className="shrink-0">
           {result.isValid ? (
-            <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+            <CheckCircle className="text-success h-4 w-4" aria-hidden="true" />
           ) : (
-            <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden="true" />
+            <AlertTriangle className="text-destructive h-4 w-4" aria-hidden="true" />
           )}
           <span className="sr-only">{result.isValid ? "Valid" : "Has errors"}</span>
         </span>
@@ -70,7 +70,7 @@ export function ValidationPanel({ vlans, ports }: ValidationPanelProps) {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <h4 className="mb-3 flex items-center space-x-2 font-semibold">
-              <CheckCircle className="h-4 w-4 text-green-600" aria-hidden="true" />
+              <CheckCircle className="text-muted-foreground h-4 w-4" aria-hidden="true" />
               <span>VLAN Validation</span>
             </h4>
             <div className="space-y-2">
@@ -86,7 +86,7 @@ export function ValidationPanel({ vlans, ports }: ValidationPanelProps) {
 
           <div>
             <h4 className="mb-3 flex items-center space-x-2 font-semibold">
-              <Settings className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              <Settings className="text-muted-foreground h-4 w-4" aria-hidden="true" />
               <span>Port Validation</span>
             </h4>
             <div className="space-y-2">

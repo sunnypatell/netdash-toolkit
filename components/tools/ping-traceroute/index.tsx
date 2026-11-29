@@ -54,8 +54,8 @@ export function PingTraceroute() {
       />
 
       {isNative ? (
-        <Alert className="border-green-500/50 bg-green-500/10">
-          <Zap className="h-4 w-4 text-green-600" />
+        <Alert variant="success">
+          <Zap className="h-4 w-4" />
           <AlertDescription>
             <strong>Desktop app:</strong> real ICMP ping and the system traceroute, so latency here
             is packet round-trip time and the path is the real path.

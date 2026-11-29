@@ -11,7 +11,13 @@ import { Badge } from "@/components/ui/badge"
 import { AlertTriangle, Download, Globe, Network } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { ResultCard } from "@/components/ui/result-card"
-import { compressIPv6, expandIPv6, ipv6NetworkPrefix, isValidIPv6 } from "@/lib/network-utils"
+import {
+  compressIPv6,
+  expandIPv6,
+  ipv6NetworkPrefix,
+  isValidIPv6,
+  parsePrefixText,
+} from "@/lib/network-utils"
 import { classifyIPv6, eui64Address, linkLocalFromMac, solicitedNode } from "@/lib/ipv6-address"
 import { downloadTextFile, dateStamp } from "@/lib/download"
 import type { PanelProps } from "@/lib/tool-panel"
@@ -29,6 +35,9 @@ interface IPv6Results {
   linkLocal: string
 }
 
+// digits only: parseInt read "64abc" as 64 and "2e1" as 2
+const parsePrefix = (text: string) => parsePrefixText(text.trim(), 128)
+
 // derived: every field is a pure function of the three inputs, so no stale answer can survive
 function compute(
   address: string,
@@ -38,9 +47,9 @@ function compute(
   if (!address.trim()) return { result: null, error: "" }
   if (!isValidIPv6(address)) return { result: null, error: "Invalid IPv6 address" }
 
-  const prefixLength = Number.parseInt(prefixText, 10)
-  if (!Number.isInteger(prefixLength) || prefixLength < 0 || prefixLength > 128) {
-    return { result: null, error: "Invalid prefix length (must be 0-128)" }
+  const prefixLength = parsePrefix(prefixText)
+  if (prefixLength === null) {
+    return { result: null, error: "Prefix length must be a whole number from 0 to 128" }
   }
 
   try {
@@ -112,9 +121,7 @@ export function IPv6Calculator({ embedded }: PanelProps) {
     if (!isValidIPv6(ip6)) return "address"
     // the eui-64 failure is the only one that still produces a result
     if (result) return "mac"
-    const prefixLength = Number.parseInt(prefix, 10)
-    const prefixOk = Number.isInteger(prefixLength) && prefixLength >= 0 && prefixLength <= 128
-    return prefixOk ? "address" : "prefix"
+    return parsePrefix(prefix) === null ? "prefix" : "address"
   }, [error, ip6, prefix, result])
 
   const exportResults = () => {

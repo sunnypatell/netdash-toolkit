@@ -12,6 +12,10 @@ const alertVariants = cva(
         // opaque, not 90% alpha: alpha took the description to 4.00:1 on --card, under the 4.5:1 floor
         destructive:
           "text-destructive bg-card [&>svg]:text-current *:data-[slot=alert-description]:text-destructive",
+        // body text stays foreground on the tint; the icon and border carry the status
+        success: "border-success/30 bg-success-surface text-foreground [&>svg]:text-success",
+        warning: "border-warning/30 bg-warning-surface text-foreground [&>svg]:text-warning",
+        info: "border-info/30 bg-info-surface text-foreground [&>svg]:text-info",
       },
     },
     defaultVariants: {

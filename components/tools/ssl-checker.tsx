@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useState, type FormEvent } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { CopyButton } from "@/components/ui/copy-button"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { downloadTextFile, dateStamp } from "@/lib/download"
 import {
   CT_SOURCE_HOST,
@@ -39,7 +40,7 @@ import {
 } from "@/lib/cert-transparency"
 import { toast } from "sonner"
 
-type CheckStatus = "idle" | "checking" | "complete" | "error"
+type CheckStatus = "idle" | "complete" | "error"
 
 export function SSLChecker() {
   // the hostname is in the url so a check is shareable, but arriving with ?host= set does not fetch
@@ -55,7 +56,31 @@ export function SSLChecker() {
   const [trust, setTrust] = useState<TrustProbe | null>(null)
   const [issuances, setIssuances] = useState<CtIssuance[]>([])
 
-  const runCheck = useCallback(async () => {
+  const check = useAsyncAction(
+    async (signal, host: string) => {
+      const probe = await probeBrowserTrust(host)
+      signal.throwIfAborted()
+      // the probe card shows while the ct lookup is still in flight
+      setTrust(probe)
+      return fetchIssuances(host)
+    },
+    {
+      onSuccess: (found) => {
+        setIssuances(found)
+        setStatus("complete")
+      },
+      onError: (err) => {
+        const message = err.message || "Certificate lookup failed"
+        setError(message)
+        setStatus("error")
+        toast.error(message)
+      },
+    }
+  )
+
+  const runCheck = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (check.busy) return
     const host = cleanHostname(hostname)
     // one message, in the alert the input is described by; a toast used to word it differently
     if (!host) {
@@ -64,24 +89,13 @@ export function SSLChecker() {
       return
     }
 
-    setStatus("checking")
+    setStatus("idle")
     setError(null)
     setTrust(null)
     setIssuances([])
     setCheckedHost(host)
-
-    try {
-      // inside the try: a rejection here used to leave status on "checking" and aria-busy with it
-      setTrust(await probeBrowserTrust(host))
-      setIssuances(await fetchIssuances(host))
-      setStatus("complete")
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Certificate lookup failed"
-      setError(message)
-      setStatus("error")
-      toast.error(message)
-    }
-  }, [hostname])
+    void check.run(host)
+  }
 
   const matching = issuances.filter((cert) => coversHost(cert.dns_names, checkedHost))
   const newest = matching[0]
@@ -149,7 +163,7 @@ export function SSLChecker() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <form onSubmit={runCheck} className="flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <Label htmlFor="ssl-hostname" className="sr-only">
                 Hostname
@@ -159,14 +173,13 @@ export function SSLChecker() {
                 placeholder="example.com"
                 value={hostname}
                 onChange={(e) => void setQuery({ host: e.target.value })}
-                onKeyDown={(e) => e.key === "Enter" && runCheck()}
                 className="font-mono"
                 aria-invalid={status === "error"}
                 aria-describedby={error ? "ssl-checker-error" : undefined}
               />
             </div>
-            <Button onClick={runCheck} disabled={status === "checking"}>
-              {status === "checking" ? (
+            <Button type="submit" disabled={check.busy}>
+              {check.busy ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Checking...
@@ -178,7 +191,7 @@ export function SSLChecker() {
                 </>
               )}
             </Button>
-          </div>
+          </form>
 
           <div className="flex flex-wrap gap-2">
             {commonSites.map((site) => (
@@ -203,7 +216,7 @@ export function SSLChecker() {
       </Card>
 
       {/* live region so the async result is announced when it lands */}
-      <div aria-live="polite" aria-busy={status === "checking"} className="space-y-4 sm:space-y-6">
+      <div aria-live="polite" aria-busy={check.busy} className="space-y-4 sm:space-y-6">
         {!trust && (
           <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
             Enter a hostname and press Check - the trust probe and the certificate transparency
@@ -216,9 +229,9 @@ export function SSLChecker() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 {trust.ok ? (
-                  <ShieldCheck className="h-5 w-5 text-green-500" />
+                  <ShieldCheck className="text-success h-5 w-5" />
                 ) : (
-                  <ShieldAlert className="h-5 w-5 text-yellow-500" />
+                  <ShieldAlert className="text-warning h-5 w-5" />
                 )}
                 Browser trust probe
               </CardTitle>
@@ -229,7 +242,7 @@ export function SSLChecker() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex flex-wrap items-center gap-3">
-                <Badge variant={trust.ok ? "default" : "secondary"}>
+                <Badge variant={trust.ok ? "success" : "secondary"}>
                   {trust.ok ? "Handshake completed" : "Request did not complete"}
                 </Badge>
                 <Badge variant="outline">{trust.ms}ms round trip</Badge>
@@ -306,7 +319,7 @@ export function SSLChecker() {
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <Badge
                       variant={
-                        newestDays < 0 ? "destructive" : newestDays < 30 ? "secondary" : "default"
+                        newestDays < 0 ? "destructive" : newestDays < 30 ? "secondary" : "success"
                       }
                     >
                       {newestDays < 0
@@ -338,7 +351,7 @@ export function SSLChecker() {
                     <div key={cert.id} className="rounded-lg border p-4">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
                         {covers ? (
-                          <Badge variant="default">covers {checkedHost}</Badge>
+                          <Badge variant="success">covers {checkedHost}</Badge>
                         ) : (
                           <Badge variant="outline">other names</Badge>
                         )}
@@ -369,7 +382,11 @@ export function SSLChecker() {
                               {cert.cert_sha256 || "n/a"}
                             </p>
                             {cert.cert_sha256 && (
-                              <CopyButton value={cert.cert_sha256} className="h-6 w-6 p-0" />
+                              <CopyButton
+                                value={cert.cert_sha256}
+                                label="sha-256 fingerprint"
+                                className="h-6 w-6 p-0"
+                              />
                             )}
                           </div>
                         </div>
@@ -416,19 +433,27 @@ export function SSLChecker() {
           <div className="space-y-2">
             <p className="text-sm font-medium">Live certificate, issuer, dates and fingerprint</p>
             <div className="flex items-start gap-2">
-              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded p-3 font-mono text-xs">
+              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded-md p-3 font-mono text-xs">
                 {opensslCommand}
               </pre>
-              <CopyButton value={opensslCommand} variant="outline" />
+              <CopyButton
+                value={opensslCommand}
+                label="openssl certificate command"
+                variant="outline"
+              />
             </div>
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">Which TLS versions the host accepts</p>
             <div className="flex items-start gap-2">
-              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded p-3 font-mono text-xs">
+              <pre className="bg-muted/50 flex-1 overflow-x-auto rounded-md p-3 font-mono text-xs">
                 {opensslProtocolCommand}
               </pre>
-              <CopyButton value={opensslProtocolCommand} variant="outline" />
+              <CopyButton
+                value={opensslProtocolCommand}
+                label="openssl tls version command"
+                variant="outline"
+              />
             </div>
           </div>
           <p className="text-muted-foreground text-sm">
@@ -454,7 +479,7 @@ export function SSLChecker() {
         </CardHeader>
         <CardContent className="text-muted-foreground space-y-3 text-sm">
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+            <CheckCircle2 className="text-success mt-0.5 h-4 w-4 shrink-0" />
             <p>
               <span className="text-foreground font-medium">Trustworthy here:</span> the browser
               trust probe (your own browser made the connection) and the CT log entries (fetched
@@ -462,7 +487,7 @@ export function SSLChecker() {
             </p>
           </div>
           <div className="flex items-start gap-2">
-            <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+            <XCircle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
             <p>
               <span className="text-foreground font-medium">Not available here:</span> negotiated
               TLS version, cipher suites, chain order and completeness, OCSP/CRL status, HSTS

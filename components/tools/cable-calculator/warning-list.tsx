@@ -12,18 +12,19 @@ interface WarningListProps {
 export function WarningList({ title, items, emptyLabel }: WarningListProps) {
   if (items.length === 0) {
     if (!emptyLabel) return null
+    // not an <Alert>: its role="status" would announce the verdict again beside the ResultCard
     return (
-      <div className="flex items-center gap-2 rounded-md border border-green-500/50 bg-green-500/10 px-3 py-2">
-        <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-500" aria-hidden="true" />
-        <span className="text-sm text-green-700 dark:text-green-400">{emptyLabel}</span>
+      <div className="border-success/30 bg-success-surface flex items-center gap-2 rounded-md border px-3 py-2">
+        <CheckCircle2 className="text-success h-4 w-4" aria-hidden="true" />
+        <span className="text-success text-sm">{emptyLabel}</span>
       </div>
     )
   }
 
   return (
-    <Card className="border-yellow-500/50">
+    <Card className="border-warning/30">
       <CardContent className="pt-4">
-        <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-500">
+        <div className="text-warning flex items-center gap-2">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
           <h3 className="text-sm font-medium">{title}</h3>
         </div>

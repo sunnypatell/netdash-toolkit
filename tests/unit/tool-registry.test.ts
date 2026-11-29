@@ -7,6 +7,9 @@ import {
   isOffline,
   offlineToolCount,
   searchTools,
+  getRelatedTools,
+  relatedToolTable,
+  RELATED_MAX,
   tools,
 } from "@/lib/tool-registry"
 
@@ -156,6 +159,50 @@ describe("tool registry", () => {
     expect(searchTools("subnet").some((t) => t.slug === "subnet-calculator")).toBe(true)
     expect(searchTools("jwt").some((t) => t.slug === "jwt-decoder")).toBe(true)
     expect(searchTools("")).toEqual([])
+  })
+
+  it.each([
+    ["dns lookup", "dns-tools"],
+    ["tls cert", "ssl-checker"],
+    ["nslookup", "dns-tools"],
+    ["dig", "dns-tools"],
+    ["mtr", "ping-traceroute"],
+    ["ipcalc", "subnet-calculator"],
+    ["subent", "subnet-calculator"],
+    ["travceroute", "ping-traceroute"],
+    ["  Subnet   Calculator ", "subnet-calculator"],
+  ])("ranks %j to %s first", (query, slug) => {
+    expect(searchTools(query)[0]?.slug).toBe(slug)
+  })
+
+  it("requires every word of a multi-word query to match", () => {
+    expect(searchTools("dns zzzz")).toEqual([])
+  })
+
+  it("keeps typo tolerance off short words, where one edit reaches anything", () => {
+    expect(searchTools("ipz")).toEqual([])
+  })
+
+  it("curates related tools from real slugs, never the tool itself", () => {
+    for (const [slug, related] of Object.entries(relatedToolTable)) {
+      expect(getToolBySlug(slug), slug).toBeDefined()
+      expect(related, slug).not.toContain(slug)
+      expect(new Set(related).size, `${slug} lists a tool twice`).toBe(related.length)
+      for (const r of related) expect(getToolBySlug(r), `${slug} -> ${r}`).toBeDefined()
+    }
+  })
+
+  it("puts curated tools first and fills from the category", () => {
+    const subnet = getRelatedTools(getToolBySlug("subnet-calculator")!)
+    expect(subnet.map((t) => t.slug).slice(0, 2)).toEqual([
+      "cidr-reference",
+      "subnet-mask-converter",
+    ])
+    for (const tool of tools) {
+      const related = getRelatedTools(tool)
+      expect(related.length).toBeLessThanOrEqual(RELATED_MAX)
+      expect(related.map((t) => t.slug)).not.toContain(tool.slug)
+    }
   })
 
   it("resolves a tool by slug", () => {

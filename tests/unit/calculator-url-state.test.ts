@@ -154,6 +154,29 @@ describe("results arrive from the link, with no Calculate button", () => {
     expect(screen.queryByText("Subnet Allocations")).toBeNull()
   })
 
+  it.each(["24abc", "2e1"])(
+    "vlsm planner rejects a base prefix of %s instead of planning its leading digits",
+    async (prefix) => {
+      // parseInt read 24abc as /24 and 2e1 as /2, then planned that block without a word
+      mount(VLSMPlanner, `?tab=planning&network=192.168.0.0&prefix=${prefix}`)
+      expect(
+        await screen.findByText(/prefix length must be a whole number from 0 to 32/i)
+      ).toBeTruthy()
+      const field = await screen.findByLabelText("Prefix Length")
+      expect(field.getAttribute("aria-invalid")).toBe("true")
+      expect(
+        document.getElementById(field.getAttribute("aria-describedby") ?? "")?.textContent
+      ).toMatch(/prefix length/i)
+      expect(screen.queryByRole("button", { name: /^copy/i })).toBeNull()
+    }
+  )
+
+  it("vlsm planner names what its copy button copies", async () => {
+    mount(VLSMPlanner, "?tab=results&network=192.168.0.0&prefix=24")
+    await screen.findByText("192.168.0.0/25")
+    expect(screen.getByRole("button", { name: "Copy VLSM plan as text" })).toBeTruthy()
+  })
+
   it("vlan manager opens the config tab in the linked vendor dialect", async () => {
     mount(VLANManager, "?tab=config&vendor=aruba-cx")
     const textarea = (await screen.findByLabelText("Configuration")) as HTMLTextAreaElement

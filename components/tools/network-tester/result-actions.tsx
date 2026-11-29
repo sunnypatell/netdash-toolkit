@@ -31,7 +31,7 @@ export function ResultActions({ kind, measurement, results, text }: ResultAction
 
   return (
     <div className="flex items-center gap-2">
-      <CopyButton value={text} variant="outline" />
+      <CopyButton value={text} label="results" variant="outline" />
       <Button variant="outline" size="sm" onClick={exportResults}>
         <Download className="mr-2 h-4 w-4" aria-hidden="true" />
         Export

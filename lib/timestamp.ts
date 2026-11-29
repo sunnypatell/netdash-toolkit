@@ -147,14 +147,6 @@ export function parseTimestampInput(
 
   if (kind === "iso") {
     const m = ISO_RE.exec(value)!
-    const hasOffset = Boolean(m[8])
-    if (hasOffset) {
-      const epochMs = Date.parse(value.replace(" ", "T"))
-      if (Number.isNaN(epochMs))
-        return { ok: false, error: `"${value}" is not a valid ISO 8601 date` }
-      return finish(epochMs, kind, null, false, null)
-    }
-    const zone = options.timeZone
     const fields = {
       year: Number(m[1]),
       month: Number(m[2]),
@@ -163,10 +155,20 @@ export function parseTimestampInput(
       minute: Number(m[5] ?? 0),
       second: Number(m[6] ?? 0),
     }
-    if (fields.month < 1 || fields.month > 12 || fields.day < 1 || fields.day > 31) {
-      return { ok: false, error: `"${value}" is not a valid ISO 8601 date` }
-    }
     const fraction = m[7] ? Number(`0.${m[7]}`) * 1000 : 0
+    // Date.UTC and Date.parse both roll 25:61 or 30 February into the next day or month
+    const fieldError = isoFieldError(fields, fraction)
+    if (fieldError)
+      return { ok: false, error: `"${value}" is not a valid ISO 8601 date: ${fieldError}` }
+
+    const hasOffset = Boolean(m[8])
+    if (hasOffset) {
+      const epochMs = Date.parse(value.replace(" ", "T").replace(",", "."))
+      if (Number.isNaN(epochMs))
+        return { ok: false, error: `"${value}" is not a valid ISO 8601 date` }
+      return finish(epochMs, kind, null, false, null)
+    }
+    const zone = options.timeZone
     const epochMs = zone
       ? zonedTimeToEpochMs(fields, zone) + fraction
       : Date.UTC(
@@ -191,6 +193,39 @@ export function parseTimestampInput(
     return { ok: false, error: `Could not read "${value}" as a timestamp or a date` }
   }
   return finish(epochMs, "text", null, false, "Parsed as a date string (RFC 2822 style)")
+}
+
+const MONTH_LABELS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+function isoFieldError(
+  f: { year: number; month: number; day: number; hour: number; minute: number; second: number },
+  fractionMs: number
+): string | null {
+  if (f.month < 1 || f.month > 12) return `month ${f.month} is out of range (01-12)`
+  const leap = (f.year % 4 === 0 && f.year % 100 !== 0) || f.year % 400 === 0
+  const days = f.month === 2 && leap ? 29 : DAYS_IN_MONTH[f.month - 1]
+  if (f.day < 1) return `day ${f.day} is out of range (01-${days})`
+  if (f.day > days) return `${MONTH_LABELS[f.month - 1]} ${f.year} has ${days} days`
+  // ecma-262 allows 24:00:00 for the midnight that ends a day, and nothing past it
+  const endOfDay = f.hour === 24 && f.minute === 0 && f.second === 0 && fractionMs === 0
+  if (f.hour > 23 && !endOfDay) return `hour ${f.hour} is out of range (00-23)`
+  if (f.minute > 59) return `minute ${f.minute} is out of range (00-59)`
+  if (f.second > 59) return `second ${f.second} is out of range (00-59)`
+  return null
 }
 
 function finish(
@@ -244,9 +279,15 @@ export function formatRelativeToNow(epochMs: number, nowMs: number): string {
     [60000, "minute"],
     [1000, "second"],
   ]
-  for (const [size, label] of steps) {
+  for (let i = 0; i < steps.length; i++) {
+    let [size, label] = steps[i]
     if (abs >= size) {
-      const value = Math.round(abs / size)
+      let value = Math.round(abs / size)
+      // 59.5 minutes rounds to 60, which is the next unit up
+      if (i > 0 && value * size >= steps[i - 1][0]) {
+        ;[size, label] = steps[i - 1]
+        value = Math.round(abs / size)
+      }
       const plural = value === 1 ? label : `${label}s`
       return diff < 0 ? `${value} ${plural} ago` : `in ${value} ${plural}`
     }

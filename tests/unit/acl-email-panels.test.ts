@@ -24,6 +24,11 @@ vi.mock("@/components/ui/save-to-project", () => ({
 vi.mock("@/components/ui/load-from-project", () => ({
   LoadFromProject: () => createElement("button", {}, "Load from Project"),
 }))
+const { downloadTextFile } = vi.hoisted(() => ({ downloadTextFile: vi.fn() }))
+vi.mock("@/lib/download", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/download")>()),
+  downloadTextFile,
+}))
 
 for (const name of ["ResizeObserver", "IntersectionObserver"] as const) {
   if (!(name in window)) {
@@ -303,6 +308,56 @@ describe("acl-generator index", () => {
     await configOf("extended")
     fireEvent.change(screen.getByLabelText("ACL Name/Number"), { target: { value: "WEB-ACL" } })
     expect(await configOf("extended")).toContain("ip access-list extended WEB-ACL")
+  })
+})
+
+describe("acl export is blocked while there are errors", () => {
+  const copyButton = () => screen.getByRole("button", { name: "Copy ACL config" })
+  const exportButton = () => screen.getByRole("button", { name: /Export/ })
+
+  it("disables copy and export and says how many errors are left", () => {
+    render(
+      extendedPanel({ rules: [{ ...SAMPLE_EXTENDED_RULES[0], sourceNetwork: "10.0.0.300/24" }] })
+    )
+    expect(copyButton()).toHaveProperty("disabled", true)
+    expect(exportButton()).toHaveProperty("disabled", true)
+    expect(screen.getByText("Fix 1 error before exporting")).toBeTruthy()
+  })
+
+  it("counts what the selected platform cannot express", () => {
+    const rules = [{ ...SAMPLE_EXTENDED_RULES[0], protocol: "icmp", icmpType: "3" }]
+    render(extendedPanel({ rules }))
+    expect(copyButton()).toHaveProperty("disabled", false)
+    cleanup()
+    render(extendedPanel({ rules, platform: "paloalto-panos" }))
+    expect(copyButton()).toHaveProperty("disabled", true)
+  })
+
+  it("counts an acl name error on the standard panel too", () => {
+    render(standardPanel({ aclName: "101" }))
+    expect(exportButton()).toHaveProperty("disabled", true)
+    expect(screen.getByText("Fix 1 error before exporting")).toBeTruthy()
+  })
+
+  it("leaves both enabled, with no reason shown, when the rules are clean", () => {
+    render(extendedPanel())
+    expect(copyButton()).toHaveProperty("disabled", false)
+    expect(exportButton()).toHaveProperty("disabled", false)
+    expect(screen.queryByText(/before exporting/)).toBeNull()
+  })
+
+  it("the index downloads a clean config and refuses one with errors", async () => {
+    downloadTextFile.mockClear()
+    render(createElement(ACLGenerator))
+    await screen.findByLabelText("Generated extended ACL configuration")
+    fireEvent.click(exportButton())
+    expect(downloadTextFile).toHaveBeenCalledTimes(1)
+
+    fireEvent.change(screen.getByLabelText("ACL Name/Number"), { target: { value: "1web" } })
+    // click first, so the index guard is checked on its own and not only the disabled button
+    fireEvent.click(exportButton())
+    expect(downloadTextFile).toHaveBeenCalledTimes(1)
+    expect(exportButton()).toHaveProperty("disabled", true)
   })
 })
 

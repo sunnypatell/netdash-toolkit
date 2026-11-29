@@ -28,7 +28,7 @@ export default function InfoPanel({ domain, authoritativeUrl }: InfoPanelProps) 
             <p className="text-muted-foreground text-sm">Domain Name</p>
             <div className="flex items-center gap-2">
               <p className="font-medium">{domain.ldhName}</p>
-              <CopyButton value={domain.ldhName} className="h-6 w-6 p-0" />
+              <CopyButton value={domain.ldhName} label="domain name" className="h-6 w-6 p-0" />
             </div>
           </div>
           {domain.unicodeName && domain.unicodeName !== domain.ldhName && (

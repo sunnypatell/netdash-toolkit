@@ -13,7 +13,9 @@ export function formatBytes(
   const base = binary ? 1024 : 1000
   const units = binary ? IEC_BYTE_UNITS : SI_BYTE_UNITS
   if (bytes < base) return `${bytes} B`
-  const exp = Math.min(Math.floor(Math.log(bytes) / Math.log(base)), units.length - 1)
+  let exp = Math.min(Math.floor(Math.log(bytes) / Math.log(base)), units.length - 1)
+  // 1023.96 KiB rounds to "1024.0 KiB", which is 1.0 MiB
+  if (exp < units.length - 1 && Number((bytes / base ** exp).toFixed(decimals)) >= base) exp++
   return `${(bytes / base ** exp).toFixed(decimals)} ${units[exp]}`
 }
 
@@ -29,9 +31,12 @@ export function formatCompactNumber(value: number): string {
 // milliseconds -> "1.2s" / "340ms" / "2m 05s"; shared by dns + network tester
 export function formatDuration(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "0ms"
-  if (ms < 1000) return `${Math.round(ms)}ms`
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`
-  const minutes = Math.floor(ms / 60_000)
-  const seconds = Math.round((ms % 60_000) / 1000)
+  // each band is chosen on the rounded value, so 999.6ms and 59.96s carry upward
+  if (Math.round(ms) < 1000) return `${Math.round(ms)}ms`
+  const tenths = Math.round(ms / 100)
+  if (tenths < 600) return `${(tenths / 10).toFixed(1)}s`
+  const total = Math.round(ms / 1000)
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
   return `${minutes}m ${seconds.toString().padStart(2, "0")}s`
 }

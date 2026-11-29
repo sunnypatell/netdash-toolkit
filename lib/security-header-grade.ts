@@ -278,28 +278,39 @@ const LEAKY_REFERRER_POLICIES = new Set([
   "no-referrer-when-downgrade",
 ])
 
+// referrer policy 4.1 is a 1# (comma) list: whitespace pads a token, it never separates two
+function referrerTokens(values: string[]): string[] {
+  return values
+    .flatMap((value) => value.split(","))
+    .map((token) => token.trim())
+    .filter(Boolean)
+}
+
 export function effectiveReferrerPolicy(values: string[]): string | null {
   // the spec keeps the last recognised token, so a trailing modern value overrides its fallback
   let policy: string | null = null
-  for (const value of values) {
-    for (const token of value.split(/[\s,]+/)) {
-      const candidate = token.trim().toLowerCase()
-      if (candidate && REFERRER_POLICIES.includes(candidate)) policy = candidate
-    }
+  for (const token of referrerTokens(values)) {
+    const candidate = token.toLowerCase()
+    if (REFERRER_POLICIES.includes(candidate)) policy = candidate
   }
   return policy
 }
 
 function evaluateReferrerPolicy(values: string[]): Evaluation {
   const policy = effectiveReferrerPolicy(values)
+  const tokens = referrerTokens(values)
   if (!policy) {
+    const spaced = tokens.find((token) => /\s/.test(token))
     return {
       verdict: "ineffective",
-      detail: `No token in "${values.join(", ")}" is a referrer policy, so the header is ignored and the browser default applies.`,
+      detail:
+        `No token in "${values.join(", ")}" is a referrer policy, so the header is ignored and the browser default applies.` +
+        (spaced
+          ? ` "${spaced}" is a single token: policies are separated by commas, not spaces.`
+          : ""),
     }
   }
   const notes: string[] = []
-  const tokens = values.flatMap((v) => v.split(/[\s,]+/)).filter(Boolean)
   if (tokens.length > 1) {
     notes.push(
       `${tokens.length} tokens were sent; the last recognised one wins, so the policy in force is "${policy}".`

@@ -82,7 +82,7 @@ function TypeList({ entries }: { entries: AddressType[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="font-mono">{entry.prefix}</Badge>
             <span className="font-medium">{entry.name}</span>
-            <CopyButton value={entry.prefix} />
+            <CopyButton value={entry.prefix} label={`${entry.prefix} prefix`} />
           </div>
           <p className="text-muted-foreground mt-1 text-sm">{entry.description}</p>
           <p className="text-muted-foreground mt-1 text-xs">{entry.source}</p>
@@ -133,22 +133,22 @@ export function IPv6AddressTypes({ embedded }: PanelProps) {
         <CardContent>
           <div className="overflow-x-auto">
             <div className="flex min-w-[600px] items-center gap-1 font-mono text-sm">
-              <div className="rounded border bg-blue-100 p-2 dark:bg-blue-900">
-                <p className="text-center font-bold">001</p>
+              <div className="bg-chart-2/15 text-foreground rounded-md border p-2">
+                <p className="text-center font-semibold">001</p>
                 <p className="text-muted-foreground text-xs">3 bits</p>
               </div>
-              <div className="flex-1 rounded border bg-green-100 p-2 dark:bg-green-900">
-                <p className="text-center font-bold">Global Routing Prefix</p>
+              <div className="bg-chart-1/15 text-foreground flex-1 rounded-md border p-2">
+                <p className="text-center font-semibold">Global Routing Prefix</p>
                 <p className="text-muted-foreground text-center text-xs">
                   45 bits, assigned by the RIR or ISP
                 </p>
               </div>
-              <div className="rounded border bg-yellow-100 p-2 dark:bg-yellow-900">
-                <p className="text-center font-bold">Subnet ID</p>
+              <div className="bg-chart-4/15 text-foreground rounded-md border p-2">
+                <p className="text-center font-semibold">Subnet ID</p>
                 <p className="text-muted-foreground text-center text-xs">16 bits</p>
               </div>
-              <div className="flex-1 rounded border bg-red-100 p-2 dark:bg-red-900">
-                <p className="text-center font-bold">Interface ID</p>
+              <div className="bg-chart-5/15 text-foreground flex-1 rounded-md border p-2">
+                <p className="text-center font-semibold">Interface ID</p>
                 <p className="text-muted-foreground text-center text-xs">64 bits</p>
               </div>
             </div>

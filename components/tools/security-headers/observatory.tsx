@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { AlertTriangle, ExternalLink, Info, Loader2 } from "lucide-react"
+import { useAsyncAction } from "@/components/tools/shared/use-async-action"
 import { gradeColor } from "./grade-report"
 
 // mozilla runs the scan themselves and sends access-control-allow-origin: *, so nothing is relayed
@@ -24,57 +25,64 @@ interface ObservatoryResult {
 interface ObservatoryPanelProps {
   host: string
   onBusyChange?: (busy: boolean) => void
+  // the id the shell's url field points its form attribute at
+  formId?: string
 }
 
-export default function ObservatoryPanel({ host, onBusyChange }: ObservatoryPanelProps) {
-  const [loading, setLoading] = useState(false)
+async function scanHost(host: string, signal: AbortSignal): Promise<ObservatoryResult> {
+  const res = await fetch(`${OBSERVATORY_ENDPOINT}?host=${encodeURIComponent(host)}`, {
+    method: "POST",
+    signal,
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(data?.message ? String(data.message) : `Observatory returned ${res.status}`)
+  }
+  if (data?.error) throw new Error(String(data.error))
+  return {
+    grade: String(data?.grade ?? "?"),
+    score: Number(data?.score ?? 0),
+    testsPassed: Number(data?.tests_passed ?? 0),
+    testsFailed: Number(data?.tests_failed ?? 0),
+    testsQuantity: Number(data?.tests_quantity ?? 0),
+    scannedAt: String(data?.scanned_at ?? ""),
+    detailsUrl: String(
+      data?.details_url ?? `https://developer.mozilla.org/en-US/observatory/analyze?host=${host}`
+    ),
+    host,
+  }
+}
+
+export default function ObservatoryPanel({ host, onBusyChange, formId }: ObservatoryPanelProps) {
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ObservatoryResult | null>(null)
 
-  const setBusy = (busy: boolean) => {
-    setLoading(busy)
-    onBusyChange?.(busy)
-  }
+  const scan = useAsyncAction((signal, target: string) => scanHost(target, signal), {
+    onSuccess: setResult,
+    onError: (err) => setError(err.message || "Observatory scan failed"),
+  })
 
-  const run = async () => {
+  // cleared on unmount too, so leaving the tab mid-scan cannot strand the shell's aria-busy
+  useEffect(() => {
+    if (!scan.busy) return
+    onBusyChange?.(true)
+    return () => onBusyChange?.(false)
+  }, [scan.busy, onBusyChange])
+
+  const run = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (scan.busy) return
     if (!host) {
       setError("Enter a hostname first")
       return
     }
-    setBusy(true)
     setError(null)
     setResult(null)
-    try {
-      const res = await fetch(`${OBSERVATORY_ENDPOINT}?host=${encodeURIComponent(host)}`, {
-        method: "POST",
-      })
-      const data = await res.json().catch(() => null)
-      if (!res.ok) {
-        throw new Error(data?.message ? String(data.message) : `Observatory returned ${res.status}`)
-      }
-      if (data?.error) throw new Error(String(data.error))
-      setResult({
-        grade: String(data?.grade ?? "?"),
-        score: Number(data?.score ?? 0),
-        testsPassed: Number(data?.tests_passed ?? 0),
-        testsFailed: Number(data?.tests_failed ?? 0),
-        testsQuantity: Number(data?.tests_quantity ?? 0),
-        scannedAt: String(data?.scanned_at ?? ""),
-        detailsUrl: String(
-          data?.details_url ??
-            `https://developer.mozilla.org/en-US/observatory/analyze?host=${host}`
-        ),
-        host,
-      })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Observatory scan failed")
-    } finally {
-      setBusy(false)
-    }
+    void scan.run(host)
   }
 
   return (
-    <div className="space-y-3">
+    <form id={formId} onSubmit={run} className="space-y-3">
       <Alert>
         <Info className="h-4 w-4" />
         <AlertDescription className="text-sm">
@@ -85,8 +93,8 @@ export default function ObservatoryPanel({ host, onBusyChange }: ObservatoryPane
           subresource integrity, CORS policy), so its grade will not match the header checklist.
         </AlertDescription>
       </Alert>
-      <Button onClick={run} disabled={loading || !host} className="w-full">
-        {loading ? (
+      <Button type="submit" disabled={scan.busy || !host} className="w-full">
+        {scan.busy ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Scanning {host}...
@@ -101,12 +109,12 @@ export default function ObservatoryPanel({ host, onBusyChange }: ObservatoryPane
           <AlertDescription id="sh-observatory-error">{error}</AlertDescription>
         </Alert>
       )}
-      <div aria-live="polite" aria-busy={loading}>
+      <div aria-live="polite" aria-busy={scan.busy}>
         {result && (
           <div className="space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-center gap-3">
               <div
-                className={`inline-flex h-14 w-14 items-center justify-center rounded-full text-xl font-bold ${gradeColor(result.grade)}`}
+                className={`inline-flex h-14 w-14 items-center justify-center rounded-full text-xl font-semibold ${gradeColor(result.grade)}`}
               >
                 {result.grade}
               </div>
@@ -134,6 +142,6 @@ export default function ObservatoryPanel({ host, onBusyChange }: ObservatoryPane
           </div>
         )}
       </div>
-    </div>
+    </form>
   )
 }
