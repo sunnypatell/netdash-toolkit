@@ -91,7 +91,29 @@ const SURFACES: Array<[string, () => React.ReactElement]> = [
   ],
 ]
 
-afterEach(cleanup)
+// load from project renders nothing until a compatible item is saved, so it needs one to scan
+const SEEDS: Record<string, () => void> = {
+  "load from project": () =>
+    localStorage.setItem(
+      "netdash-projects",
+      JSON.stringify([
+        {
+          id: "p1",
+          name: "Lab",
+          description: "",
+          tags: [],
+          createdAt: 1,
+          updatedAt: 1,
+          items: [{ id: "i1", type: "subnet", name: "10.0.0.0/24", data: {}, createdAt: 1 }],
+        },
+      ])
+    ),
+}
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
 
 // radix portals to body, so scanning `container` handed axe zero nodes; this floor makes that fail
 const MINIMUM_NODES: Record<string, number> = {
@@ -105,6 +127,7 @@ const MINIMUM_NODES: Record<string, number> = {
 
 describe("wcag 2.2 aa: the shared surfaces the tool suite never renders", () => {
   it.each(SURFACES)("%s has no detectable violations", async (name, mount) => {
+    SEEDS[name]?.()
     const { baseElement } = render(<Providers>{mount()}</Providers>)
     const scanned = baseElement.querySelectorAll("*").length
     expect(scanned, `${name}: axe was handed ${scanned} nodes`).toBeGreaterThanOrEqual(
