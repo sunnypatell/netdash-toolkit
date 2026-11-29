@@ -117,6 +117,7 @@ export function ResultCard({
             )}
             {copyable.length > 1 && (
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => copyToClipboard(allText, "__all")}
@@ -168,6 +169,7 @@ export function ResultCard({
                   </span>
                   {item.copyable !== false && (
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => copyToClipboard(formatValue(item.value), item.label)}

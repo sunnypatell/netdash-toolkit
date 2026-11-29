@@ -49,7 +49,9 @@ export function CopyButton({
   const name = label ? `Copy ${label}` : "Copy to clipboard"
 
   return (
+    // type="button": inside a form a bare button is a submit, and copying must never submit
     <Button
+      type="button"
       variant={variant}
       size={size}
       className={cn("transition-colors duration-200", copied && "text-success", className)}
