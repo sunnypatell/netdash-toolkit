@@ -113,7 +113,8 @@ function FilterChip({
       )}
     >
       {children}
-      <span className="tabular opacity-70">{count}</span>
+      {/* full strength: at opacity-70 the count measured 2.83:1 in light, under the 4.5:1 floor */}
+      <span className="tabular">{count}</span>
     </button>
   )
 }

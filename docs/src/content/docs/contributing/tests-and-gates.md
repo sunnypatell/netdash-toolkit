@@ -170,12 +170,13 @@ The green channel dominates both results, which is what the `0.7152` coefficient
 
 ### What it checks, and what it deliberately does not
 
-| List         | Floor | Criterion                                                                    | Contents                                                                  |
-| ------------ | ----- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `TEXT_PAIRS` | 4.5:1 | [1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)   | 15 foreground-on-surface pairs, including the sidebar token family        |
-| `UI_PAIRS`   | 3:1   | [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | `--input`, `--ring`, `--primary`, `--sidebar-ring` against their surfaces |
+| List         | Floor | Criterion                                                                    | Contents                                                                                                                                                          |
+| ------------ | ----- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TEXT_PAIRS` | 4.5:1 | [1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)   | 46 foreground-on-surface pairs: the base and sidebar families, and each status colour on the page, cards, muted fills and its own surface                         |
+| `OVERLAYS`   | 4.5:1 | [1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)   | text on translucent layers (`muted/50` rows, `chart-N/15` chips, the active filter chip, the primary hover), composited over the surface beneath before measuring |
+| `UI_PAIRS`   | 3:1   | [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) | `--input`, `--ring`, `--primary`, `--sidebar-ring` against their surfaces                                                                                         |
 
-Both lists run twice, once per theme, via `describe.each(["light", "dark"])`.
+All three lists run twice, once per theme, via `describe.each(["light", "dark"])`.
 
 The exclusions are argued rather than assumed. `--border` is **NOT** in `UI_PAIRS`, and the comment gives the reason: it draws decorative separators and card hairlines, which 1.4.11 does not bind, since the criterion covers boundaries required to identify a control or its state. `--input` and `--ring` are in, because a text field's boundary and a focus indicator both carry exactly that required information.
 
