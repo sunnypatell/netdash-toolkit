@@ -117,6 +117,27 @@ describe("validateTrunkConfig", () => {
     expect(result.isValid).toBe(true)
     expect(result.warnings.some((w) => w.includes("VLAN-hopping"))).toBe(false)
   })
+
+  it("treats vlan 1 as present even when the database does not list it", () => {
+    // the vlan manager defaults ship 10, 20 and 30 only
+    const defaults = [vlan(10, "Management"), vlan(20, "Users"), vlan(30, "Servers")]
+    const result = validateTrunkConfig(
+      { name: "Gi1/0/24", mode: "trunk", nativeVlan: 1, allowedVlans: "1,10,20,30" },
+      defaults
+    )
+    expect(result.errors).toEqual([])
+    expect(result.isValid).toBe(true)
+    expect(result.warnings.some((w) => w.includes("Allowed VLAN 1 "))).toBe(false)
+    expect(result.warnings.some((w) => w.includes("VLAN-hopping"))).toBe(true)
+  })
+
+  it("still errors on a missing native vlan other than 1", () => {
+    const result = validateTrunkConfig(
+      { name: "Gi1/0/24", mode: "trunk", nativeVlan: 2, allowedVlans: "2,10" },
+      [vlan(10, "Management")]
+    )
+    expect(result.errors).toContain("Native VLAN 2 does not exist")
+  })
 })
 
 describe("checkSubnetOverlaps", () => {

@@ -388,9 +388,11 @@ export function validateTrunkConfig(port: SwitchPort, vlans: VLAN[]): VLANValida
     return { isValid: true, errors, warnings }
   }
 
+  // vlan 1 is the default vlan on every switch, listed here or not
+  const vlanExists = (id: number) => id === 1 || vlans.some((v) => v.id === id)
+
   if (port.nativeVlan) {
-    const nativeVlanExists = vlans.some((v) => v.id === port.nativeVlan)
-    if (!nativeVlanExists) {
+    if (!vlanExists(port.nativeVlan)) {
       errors.push(`Native VLAN ${port.nativeVlan} does not exist`)
     }
 
@@ -412,8 +414,7 @@ export function validateTrunkConfig(port: SwitchPort, vlans: VLAN[]): VLANValida
     try {
       const allowedVlanIds = parseVLANList(port.allowedVlans)
       for (const vlanId of allowedVlanIds) {
-        const vlanExists = vlans.some((v) => v.id === vlanId)
-        if (!vlanExists) {
+        if (!vlanExists(vlanId)) {
           warnings.push(`Allowed VLAN ${vlanId} does not exist in VLAN database`)
         }
       }
