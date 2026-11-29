@@ -12,6 +12,7 @@ import { useToolMemory } from "@/components/use-tool-memory"
 import { resumeHref } from "@/lib/tool-memory"
 import type { QuickAnswer } from "@/lib/quick-answer"
 import { useQuickAnswer } from "@/components/use-quick-answer"
+import { BitRuler } from "@/components/ui/bit-ruler"
 import {
   categories,
   categoryLabelOf,
@@ -157,6 +158,11 @@ function QuickAnswerCard({ answer }: { answer: QuickAnswer }) {
           <Link href={primary.href}>{primary.label}</Link>
         </Button>
       </div>
+      {answer.bits && (
+        <div className="px-4 pt-3">
+          <BitRuler address={answer.bits.address} prefix={answer.bits.prefix} />
+        </div>
+      )}
       {answer.facts.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-6 px-4 pt-2 sm:grid-cols-[auto_1fr]">
           {answer.facts.map((f) => (

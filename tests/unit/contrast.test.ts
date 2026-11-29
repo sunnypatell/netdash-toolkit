@@ -128,6 +128,9 @@ const OVERLAYS: Array<[text: string, layer: string, alpha: number, base: string]
   // the active filter chip (text-primary on bg-primary/10) and the primary button's hover fill
   ["primary", "primary", 0.1, "background"],
   ["primary-foreground", "primary", 0.9, "background"],
+  // the bit ruler's network bits: foreground on primary/15, in a card and in the home answer card
+  ["foreground", "primary", 0.15, "card"],
+  ["foreground", "primary", 0.15, "background"],
   // categorical chips are bg-chart-N/15 with foreground text, often with a muted secondary line
   ...[1, 2, 3, 4, 5].flatMap((n): Array<[string, string, number, string]> => [
     ["foreground", `chart-${n}`, 0.15, "card"],

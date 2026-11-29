@@ -13,6 +13,7 @@ import { IPInput } from "@/components/ui/ip-input"
 import { SaveToProject } from "@/components/ui/save-to-project"
 import { LoadFromProject } from "@/components/ui/load-from-project"
 import { ResultCard } from "@/components/ui/result-card"
+import { BitRuler } from "@/components/ui/bit-ruler"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { downloadTextFile, dateStamp } from "@/lib/download"
 import { toCsv } from "@/lib/csv"
@@ -324,6 +325,20 @@ export function SubnetCalculator() {
               Enter an IPv4 address and prefix length - network, broadcast and host range appear
               here.
             </p>
+          )}
+
+          {ipv4Results && (
+            <Card>
+              <CardHeader>
+                <CardTitle>The address in binary</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <BitRuler
+                  address={ipv4Address.trim()}
+                  prefix={Number(ipv4Results.cidr.split("/")[1])}
+                />
+              </CardContent>
+            </Card>
           )}
 
           {ipv4Results && (

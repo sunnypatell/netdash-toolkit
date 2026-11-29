@@ -24,6 +24,8 @@ export interface QuickAnswer {
   facts: Array<{ label: string; value: string }>
   // the tool that owns this input first, opened with the input already filled in
   actions: Array<{ slug: string; label: string; href: string }>
+  // an ipv4 address and its prefix, drawn as a bit ruler
+  bits?: { address: string; prefix: number }
 }
 
 const href = (slug: string, params?: Record<string, string>) =>
@@ -48,6 +50,7 @@ function ipv4Network(ip: string, prefix: number): QuickAnswer {
     kind: "ipv4-network",
     title: `IPv4 network ${r.network}/${prefix}`,
     facts,
+    bits: { address: ip, prefix },
     actions: [
       {
         slug: "subnet-calculator",
