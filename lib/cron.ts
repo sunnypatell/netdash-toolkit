@@ -152,7 +152,8 @@ function roleIndex(parts: string[], role: CronFieldRole): number {
   return layout ? layout.indexOf(role) : -1
 }
 
-const unrestricted = (field: string | undefined) => field === undefined || field === "*"
+// cronie entry.c sets DOM_STAR / DOW_STAR on the field's first character, so "*/2" counts as starred
+const starred = (field: string | undefined) => field === undefined || field.startsWith("*")
 
 // croner reads quartz's `?` in either day field as cancelling both, so `0 0 ? * 5` fired daily
 export function normalizeQuestionMarks(expression: string): string {
@@ -172,8 +173,7 @@ export function normalizeCron(expression: string): string {
   return expandWrapRanges(normalizeQuestionMarks(expression))
 }
 
-// posix.1-2017: with dom and dow both restricted the job runs when EITHER matches. croner drops
-// the dom match on 1 March after a 28-day february, so split into halves and merge instead.
+// cronie find_jobs: AND when either day field is starred, else OR, merged by hand (croner drops 1 march)
 function splitDayOr(normalized: string): [string, string] | null {
   if (normalized.startsWith("@")) return null
   const parts = normalized.split(" ")
@@ -181,7 +181,7 @@ function splitDayOr(normalized: string): [string, string] | null {
   const domIndex = roleIndex(parts, "dayOfMonth")
   const dowIndex = roleIndex(parts, "dayOfWeek")
   if (domIndex === -1 || dowIndex === -1) return null
-  if (unrestricted(parts[domIndex]) || unrestricted(parts[dowIndex])) return null
+  if (starred(parts[domIndex]) || starred(parts[dowIndex])) return null
 
   const domOnly = [...parts]
   domOnly[dowIndex] = "*"
@@ -249,7 +249,8 @@ export function nextCronRuns(
   }
   try {
     const normalized = normalizeCron(trimmed)
-    const options = timeZone ? { timezone: timeZone } : {}
+    // the OR is built by hand below, so croner only ever answers the AND case
+    const options = { domAndDow: true, ...(timeZone ? { timezone: timeZone } : {}) }
     const project = (expression: string) => new Cron(expression, options).nextRuns(count, from)
 
     const halves = splitDayOr(normalized)

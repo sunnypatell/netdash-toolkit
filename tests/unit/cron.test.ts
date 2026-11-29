@@ -321,6 +321,52 @@ describe("the dom/dow OR does not drop a day", () => {
     expect(days).toContain("2026-02-02") // a monday
   })
 
+  // cronie: entry.c flags a day field starting with '*', find_jobs ANDs the fields if either is flagged
+  it("ANDs the day fields when either one starts with *, as cronie does", () => {
+    const runs = nextCronRuns("0 0 */2 * 1", {
+      timeZone: "UTC",
+      count: 6,
+      from: new Date("2026-02-01T00:00:00Z"),
+    }).runs
+    // odd days that are also mondays, not every odd day plus every monday
+    expect(runs.map((r) => r.date.toISOString().slice(0, 10))).toEqual([
+      "2026-02-09",
+      "2026-02-23",
+      "2026-03-09",
+      "2026-03-23",
+      "2026-04-13",
+      "2026-04-27",
+    ])
+    for (const run of runs) {
+      expect(run.date.getUTCDay()).toBe(1)
+      expect(run.date.getUTCDate() % 2).toBe(1)
+    }
+  })
+
+  it("ANDs a starred day-of-week too", () => {
+    // 13th of the month on sun, tue, thu or sat only
+    const days = nextCronRuns("0 0 13 * */2", {
+      timeZone: "UTC",
+      count: 4,
+      from: new Date("2026-01-01T00:00:00Z"),
+    }).runs.map((r) => r.date)
+    expect(days).toHaveLength(4)
+    for (const day of days) {
+      expect(day.getUTCDate()).toBe(13)
+      expect([0, 2, 4, 6]).toContain(day.getUTCDay())
+    }
+  })
+
+  it("keeps the OR when the same days are written without a leading *", () => {
+    // 1-31/2 lists the odd days too, but it does not start with '*', so DOM_STAR stays clear
+    const days = nextCronRuns("0 0 1-31/2 * 1", {
+      timeZone: "UTC",
+      count: 4,
+      from: new Date("2026-01-31T12:00:00Z"),
+    }).runs.map((r) => r.date.toISOString().slice(0, 10))
+    expect(days).toEqual(["2026-02-01", "2026-02-02", "2026-02-03", "2026-02-05"])
+  })
+
   it("leaves a single-restriction expression on the plain engine path", () => {
     const only13th = nextCronRuns("0 0 13 * *", {
       timeZone: "UTC",
