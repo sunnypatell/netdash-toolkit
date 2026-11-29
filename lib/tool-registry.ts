@@ -908,3 +908,68 @@ export function searchTools(query: string): ToolDefinition[] {
     .sort((a, b) => b.score - a.score || a.tool.label.localeCompare(b.tool.label))
     .map((r) => r.tool)
 }
+
+// first six of the same category put cable calculators under the subnet calculator; these are the
+// tools an engineer reaches for next, across categories, with the category filling any gap
+const RELATED: Record<string, string[]> = {
+  "subnet-calculator": [
+    "cidr-reference",
+    "subnet-mask-converter",
+    "vlsm-planner",
+    "ip-enumerator",
+    "ipv6-tools",
+    "ip-converter",
+  ],
+  "vlsm-planner": ["subnet-calculator", "cidr-reference", "ip-enumerator", "conflict-checker"],
+  "cidr-reference": ["subnet-calculator", "subnet-mask-converter", "vlsm-planner"],
+  "subnet-mask-converter": ["subnet-calculator", "cidr-reference", "ip-converter"],
+  "ipv6-tools": ["subnet-calculator", "ipv6-reference", "mac-formatter"],
+  "ipv6-reference": ["ipv6-tools", "subnet-calculator"],
+  "ip-converter": ["subnet-calculator", "subnet-mask-converter", "ip-enumerator"],
+  "ip-enumerator": ["subnet-calculator", "conflict-checker", "ping-traceroute"],
+  "conflict-checker": ["ip-enumerator", "oui-lookup", "mac-formatter"],
+  "mac-formatter": ["oui-lookup", "ipv6-tools", "conflict-checker"],
+  "oui-lookup": ["mac-formatter", "conflict-checker"],
+  "vlan-manager": ["routing-tools", "acl-generator", "wireless-tools"],
+  "routing-tools": ["acl-generator", "vlan-manager", "subnet-calculator", "cidr-reference"],
+  "acl-generator": ["routing-tools", "port-reference", "protocol-reference", "vlan-manager"],
+  "port-reference": ["port-scanner", "protocol-reference", "acl-generator"],
+  "port-scanner": ["port-reference", "ping-traceroute", "ssl-checker"],
+  "ping-traceroute": ["network-tester", "dns-tools", "port-scanner", "mtu-calculator"],
+  "network-tester": ["ping-traceroute", "bandwidth-calculator", "mtu-calculator"],
+  "dns-tools": ["whois-lookup", "email-diagnostics", "ssl-checker", "ping-traceroute"],
+  "whois-lookup": ["dns-tools", "ssl-checker"],
+  "ssl-checker": ["security-headers", "http-headers", "dns-tools", "timestamp-converter"],
+  "security-headers": ["http-headers", "ssl-checker", "redirect-checker"],
+  "http-headers": ["security-headers", "redirect-checker", "ssl-checker"],
+  "redirect-checker": ["http-headers", "url-encoder", "ssl-checker"],
+  "email-diagnostics": ["dns-tools", "whois-lookup"],
+  "mtu-calculator": ["bandwidth-calculator", "ping-traceroute", "protocol-reference"],
+  "bandwidth-calculator": ["data-unit-converter", "mtu-calculator", "uptime-calculator"],
+  "data-unit-converter": ["bandwidth-calculator"],
+  "uptime-calculator": ["bandwidth-calculator", "timestamp-converter"],
+  "jwt-decoder": ["base64-encoder", "timestamp-converter", "json-formatter", "hash-generator"],
+  "base64-encoder": ["url-encoder", "hash-generator", "jwt-decoder"],
+  "url-encoder": ["base64-encoder", "redirect-checker"],
+  "hash-generator": ["password-generator", "base64-encoder"],
+  "password-generator": ["random-generator", "hash-generator", "wifi-qr"],
+  "wifi-qr": ["password-generator", "wireless-tools"],
+  "wireless-tools": ["wifi-qr", "cable-calculator"],
+  "timestamp-converter": ["cron-parser", "jwt-decoder"],
+  "cron-parser": ["timestamp-converter"],
+  "regex-tester": ["json-formatter"],
+  "json-formatter": ["jwt-decoder", "regex-tester"],
+}
+
+export const RELATED_MAX = 6
+
+export function getRelatedTools(tool: ToolDefinition): ToolDefinition[] {
+  const picked = (RELATED[tool.slug] ?? [])
+    .map(getToolBySlug)
+    .filter((t): t is ToolDefinition => Boolean(t))
+  const seen = new Set([tool.slug, ...picked.map((t) => t.slug)])
+  const fill = getToolsByCategory(tool.category).filter((t) => !seen.has(t.slug))
+  return [...picked, ...fill].slice(0, RELATED_MAX)
+}
+
+export const relatedToolTable = RELATED

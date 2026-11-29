@@ -24,13 +24,11 @@ import { ToolHeaderNote } from "@/components/ui/tool-header"
 import {
   categories,
   getToolBySlug,
-  getToolsByCategory,
+  getRelatedTools,
   type ToolDefinition,
 } from "@/lib/tool-registry"
 import { rememberToolVisit } from "@/lib/tool-memory"
 import { loadTool } from "@/lib/tool-loaders"
-
-const RELATED_MAX = 6
 
 // one lazy component per slug, at module scope: a fresh identity per render would remount the tool
 const lazyTools = new Map<string, LazyExoticComponent<ComponentType>>()
@@ -82,17 +80,14 @@ function Breadcrumb({ tool }: { tool: ToolDefinition }) {
 
 // a tool page used to end in nothing at all: no way back, no next step
 function RelatedTools({ tool }: { tool: ToolDefinition }) {
-  const category = categories.find((c) => c.id === tool.category)
-  const siblings = getToolsByCategory(tool.category)
-    .filter((t) => t.slug !== tool.slug)
-    .slice(0, RELATED_MAX)
+  const siblings = getRelatedTools(tool)
 
   if (siblings.length === 0) return null
 
   return (
     <section aria-labelledby="related-tools" className="border-border border-t pt-6">
       <h2 id="related-tools" className="text-muted-foreground text-xs font-medium">
-        More in {category?.label ?? "this category"}
+        Related tools
       </h2>
       <ul className="mt-2 flex flex-wrap gap-2">
         {siblings.map((sibling) => (
