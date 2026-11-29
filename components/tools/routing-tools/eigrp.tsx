@@ -20,7 +20,15 @@ import { CopyButton } from "@/components/ui/copy-button"
 import { ResultCard } from "@/components/ui/result-card"
 import { toast } from "sonner"
 import { dateStamp, downloadTextFile } from "@/lib/download"
-import { buildEigrpConfig, evaluateNetworkStatement, type EIGRPConfig } from "@/lib/routing"
+import {
+  buildEigrpConfig,
+  evaluateNetworkStatement,
+  isInterfaceName,
+  splitInterfaceList,
+  validateEigrpAsNumber,
+  validateEigrpRouterId,
+  type EIGRPConfig,
+} from "@/lib/routing"
 
 interface EigrpPanelProps {
   config: EIGRPConfig
@@ -37,6 +45,13 @@ export function EigrpPanel({ config, onConfigChange }: EigrpPanelProps) {
   )
 
   const configText = useMemo(() => buildEigrpConfig(config, evaluations), [config, evaluations])
+
+  // blank is the starting state, so an empty as number waits for input rather than shouting
+  const asError = config.asNumber.trim() ? validateEigrpAsNumber(config.asNumber) : null
+  const routerIdError = validateEigrpRouterId(config.routerId)
+  const badPassive = config.passiveInterfaces
+    .flatMap(splitInterfaceList)
+    .filter((name) => name.toLowerCase() !== "default" && !isInterfaceName(name))
 
   const issues = useMemo(() => {
     const errors: string[] = []
@@ -81,19 +96,34 @@ export function EigrpPanel({ config, onConfigChange }: EigrpPanelProps) {
                 <Label htmlFor="eigrp-as">AS Number</Label>
                 <Input
                   id="eigrp-as"
+                  inputMode="numeric"
                   placeholder="100"
                   value={config.asNumber}
                   onChange={(e) => onConfigChange({ ...config, asNumber: e.target.value })}
+                  aria-invalid={asError !== null}
+                  aria-describedby={asError ? "eigrp-as-error" : undefined}
                 />
+                {asError && (
+                  <p id="eigrp-as-error" className="text-destructive mt-1 text-sm">
+                    {asError}
+                  </p>
+                )}
               </div>
               <div>
                 <Label htmlFor="eigrp-router-id">Router ID</Label>
                 <Input
                   id="eigrp-router-id"
-                  placeholder="1.1.1.1"
+                  placeholder="192.0.2.1"
                   value={config.routerId}
                   onChange={(e) => onConfigChange({ ...config, routerId: e.target.value })}
+                  aria-invalid={routerIdError !== null}
+                  aria-describedby={routerIdError ? "eigrp-router-id-error" : undefined}
                 />
+                {routerIdError && (
+                  <p id="eigrp-router-id-error" className="text-destructive mt-1 text-sm">
+                    {routerIdError}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -129,6 +159,35 @@ export function EigrpPanel({ config, onConfigChange }: EigrpPanelProps) {
                   />
                 </div>
               ))}
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="eigrp-passive-interfaces">Passive interfaces</Label>
+              <Textarea
+                id="eigrp-passive-interfaces"
+                className="min-h-16 font-mono text-sm"
+                placeholder={"Loopback0\nGigabitEthernet0/2"}
+                value={config.passiveInterfaces.join("\n")}
+                onChange={(e) =>
+                  onConfigChange({ ...config, passiveInterfaces: e.target.value.split("\n") })
+                }
+                aria-invalid={badPassive.length > 0}
+                aria-describedby={
+                  badPassive.length > 0
+                    ? "eigrp-passive-error eigrp-passive-hint"
+                    : "eigrp-passive-hint"
+                }
+              />
+              <p id="eigrp-passive-hint" className="text-muted-foreground text-xs">
+                One per line or comma separated. Hellos stop on these, so no neighbors form there,
+                and their subnets are still advertised. &quot;default&quot; makes every interface
+                passive.
+              </p>
+              {badPassive.length > 0 && (
+                <p id="eigrp-passive-error" className="text-destructive text-sm">
+                  Not interface names, skipped: {badPassive.join(", ")}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -227,8 +286,14 @@ export function EigrpPanel({ config, onConfigChange }: EigrpPanelProps) {
           <ResultCard
             title="Generated EIGRP Configuration"
             data={[
-              { label: "AS Number", value: config.asNumber || "Not set" },
-              { label: "Router ID", value: config.routerId || "Auto-selected" },
+              {
+                label: "AS Number",
+                value: asError ? "Invalid" : config.asNumber.trim() || "Not set",
+              },
+              {
+                label: "Router ID",
+                value: routerIdError ? "Invalid" : config.routerId.trim() || "Auto-selected",
+              },
               { label: "Valid Networks", value: `${validNetworks}/${config.networks.length}` },
             ]}
           />

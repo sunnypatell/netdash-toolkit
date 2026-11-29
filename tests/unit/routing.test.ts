@@ -480,6 +480,48 @@ describe("eigrp config generation", () => {
     expect(config).not.toContain("maximum-paths")
   })
 
+  it("refuses an as number outside 1 to 65535 instead of writing it", () => {
+    for (const as of ["0", "65536", "10.5", "abc"]) {
+      const config = buildEigrpConfig({ ...defaultEigrpConfig, asNumber: as, networks: [] }, [])
+      expect(config, as).not.toMatch(/^router eigrp/m)
+      expect(config, as).toMatch(/1 to 65535/)
+    }
+    expect(buildEigrpConfig({ ...defaultEigrpConfig, asNumber: " 65535 " }, [])).toContain(
+      "router eigrp 65535\n"
+    )
+  })
+
+  it("skips a router id ios would reject, 255.255.255.255 included", () => {
+    for (const id of ["0.0.0.0", "255.255.255.255", "192.0.2"]) {
+      const config = buildEigrpConfig(
+        { ...defaultEigrpConfig, asNumber: "100", routerId: id, networks: [] },
+        []
+      )
+      expect(config, id).not.toMatch(/^ eigrp router-id/m)
+      expect(config, id).toMatch(/^! Skipped eigrp router-id/m)
+    }
+    expect(
+      buildEigrpConfig(
+        { ...defaultEigrpConfig, asNumber: "100", routerId: "192.0.2.1", networks: [] },
+        []
+      )
+    ).toContain(" eigrp router-id 192.0.2.1\n")
+  })
+
+  it("writes only real interface names as passive", () => {
+    const config = buildEigrpConfig(
+      {
+        ...defaultEigrpConfig,
+        asNumber: "100",
+        networks: [],
+        passiveInterfaces: ["Loopback0, Vlan10", "exit", ""],
+      },
+      []
+    )
+    expect(config).toContain(" passive-interface Loopback0\n passive-interface Vlan10\n")
+    expect(config).toMatch(/^! Skipped passive-interface "exit"/m)
+  })
+
   it("writes variance and maximum-paths when they differ from the ios defaults", () => {
     const config = buildEigrpConfig(
       { ...defaultEigrpConfig, asNumber: "100", networks: [], variance: "2", maximumPaths: "8" },

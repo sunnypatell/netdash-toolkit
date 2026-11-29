@@ -6,8 +6,9 @@ import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/test
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { RoutingTools } from "@/components/tools/routing-tools"
+import { EigrpPanel } from "@/components/tools/routing-tools/eigrp"
 import { OspfPanel } from "@/components/tools/routing-tools/ospf"
-import { defaultOspfConfig } from "@/lib/routing"
+import { defaultEigrpConfig, defaultOspfConfig } from "@/lib/routing"
 
 // the new ospf options, summarise and longest match, driven through the ui the way a user would
 
@@ -27,6 +28,11 @@ async function violationsOf(container: HTMLElement) {
 function OspfHost() {
   const [config, setConfig] = useState(defaultOspfConfig)
   return <OspfPanel config={config} onConfigChange={setConfig} />
+}
+
+function EigrpHost() {
+  const [config, setConfig] = useState(defaultEigrpConfig)
+  return <EigrpPanel config={config} onConfigChange={setConfig} />
 }
 
 function mountTools(searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) {
@@ -121,6 +127,43 @@ describe("ospf options in the panel", () => {
   it("has no axe violations with authentication open", async () => {
     const { container } = render(<OspfHost />)
     pick("Authentication", "Simple password (type 1)")
+    expect(await violationsOf(container)).toEqual([])
+  })
+})
+
+describe("eigrp fields in the panel", () => {
+  const eigrpOutput = () =>
+    (screen.getByLabelText("Generated EIGRP configuration") as HTMLTextAreaElement).value
+
+  it("ties an out-of-range as number to its field and writes no router block", () => {
+    render(<EigrpHost />)
+    const as = screen.getByLabelText("AS Number")
+    expect(as.getAttribute("aria-invalid")).toBe("false")
+    fireEvent.change(as, { target: { value: "70000" } })
+    expect(as.getAttribute("aria-invalid")).toBe("true")
+    expect(document.getElementById("eigrp-as-error")?.textContent).toMatch(/1 to 65535/)
+    expect(eigrpOutput()).not.toMatch(/^router eigrp/m)
+  })
+
+  it("keeps a reserved router id out of the config and says why on the field", () => {
+    render(<EigrpHost />)
+    fireEvent.change(screen.getByLabelText("AS Number"), { target: { value: "100" } })
+    const routerId = screen.getByLabelText("Router ID")
+    fireEvent.change(routerId, { target: { value: "255.255.255.255" } })
+    expect(routerId.getAttribute("aria-describedby")).toBe("eigrp-router-id-error")
+    expect(document.getElementById("eigrp-router-id-error")?.textContent).toMatch(/reserved/)
+    expect(eigrpOutput()).not.toMatch(/^ eigrp router-id/m)
+  })
+
+  it("writes passive interfaces and names the entries it skipped", async () => {
+    const { container } = render(<EigrpHost />)
+    fireEvent.change(screen.getByLabelText("AS Number"), { target: { value: "100" } })
+    fireEvent.change(screen.getByLabelText("Passive interfaces"), {
+      target: { value: "Loopback0\nnot an interface" },
+    })
+    expect(eigrpOutput()).toContain(" passive-interface Loopback0\n")
+    expect(eigrpOutput()).not.toMatch(/^ passive-interface not/m)
+    expect(document.getElementById("eigrp-passive-error")?.textContent).toMatch(/not an interface/)
     expect(await violationsOf(container)).toEqual([])
   })
 })

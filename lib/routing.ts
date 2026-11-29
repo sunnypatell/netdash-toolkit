@@ -318,6 +318,25 @@ export function validateRouterId(value: string): string | null {
   return null
 }
 
+// cisco eigrp command reference: router eigrp "valid range is 1 to 65535"
+export function validateEigrpAsNumber(value: string): string | null {
+  const as = value.trim()
+  if (!as) return `Autonomous system number is required: "router eigrp <1-65535>"`
+  if (!/^\d{1,5}$/.test(as) || Number(as) < 1 || Number(as) > 65535) {
+    return `AS number must be a whole number from 1 to 65535, not ${quoted(as)}`
+  }
+  return null
+}
+
+// eigrp router-id: "0.0.0.0 and 255.255.255.255 are not legal values"
+export function validateEigrpRouterId(value: string): string | null {
+  const error = validateRouterId(value)
+  if (error) return error
+  if (value.trim() === "255.255.255.255")
+    return "Router ID 255.255.255.255 is reserved; IOS rejects it"
+  return null
+}
+
 // a decimal 32-bit value or the same value in dotted decimal
 export function validateAreaId(value: string): string | null {
   const id = value.trim()
@@ -536,7 +555,17 @@ export function buildOspfConfig(
     out += ` redistribute connected subnets\n`
   }
 
-  for (const name of config.passiveInterfaces.flatMap(splitList)) {
+  out += passiveInterfaceLines(config.passiveInterfaces)
+
+  out += areaLines
+  out += `!\n`
+
+  return out
+}
+
+function passiveInterfaceLines(entries: string[]): string {
+  let out = ""
+  for (const name of entries.flatMap(splitList)) {
     if (name.toLowerCase() === "default") {
       out += ` passive-interface default\n`
     } else if (isInterfaceName(name)) {
@@ -545,10 +574,6 @@ export function buildOspfConfig(
       out += `! Skipped passive-interface ${quoted(name)}: not an interface name such as GigabitEthernet0/1\n`
     }
   }
-
-  out += areaLines
-  out += `!\n`
-
   return out
 }
 
@@ -558,15 +583,19 @@ export function buildEigrpConfig(
 ): string {
   let out = `! EIGRP Configuration\n`
 
-  if (!config.asNumber.trim()) {
-    out += `! Autonomous system number is required: "router eigrp <1-65535>"\n`
+  const asError = validateEigrpAsNumber(config.asNumber)
+  if (asError) {
+    out += `! ${asError}\n`
     return out
   }
 
-  out += `router eigrp ${config.asNumber}\n`
+  out += `router eigrp ${config.asNumber.trim()}\n`
 
-  if (config.routerId) {
-    out += ` eigrp router-id ${config.routerId}\n`
+  const routerIdError = validateEigrpRouterId(config.routerId)
+  if (routerIdError) {
+    out += `! Skipped eigrp router-id ${quoted(config.routerId.trim())}: ${routerIdError}\n`
+  } else if (config.routerId.trim()) {
+    out += ` eigrp router-id ${config.routerId.trim()}\n`
   }
 
   config.networks.forEach((raw, index) => {
@@ -606,9 +635,7 @@ export function buildEigrpConfig(
     out += ` redistribute connected\n`
   }
 
-  config.passiveInterfaces.forEach((intf) => {
-    if (intf) out += ` passive-interface ${intf}\n`
-  })
+  out += passiveInterfaceLines(config.passiveInterfaces)
 
   out += `!\n`
   return out
