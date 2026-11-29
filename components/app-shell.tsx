@@ -21,6 +21,8 @@ function useIsDesktop() {
   return isDesktop
 }
 
+const RAIL_KEY = "netdash-sidebar-open"
+
 // owns the one piece of chrome state; navigation is real routes, so the chrome persists and every tool is deep-linkable
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -33,7 +35,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setSidebarOpen(open)
   }, [])
 
-  const toggleSidebar = useCallback(() => setDrawer(!sidebarOpen), [setDrawer, sidebarOpen])
+  // the desktop rail remembers whether it was open; the mobile drawer never reopens on load
+  useEffect(() => {
+    if (!isDesktop) return
+    try {
+      if (localStorage.getItem(RAIL_KEY) === "1") setSidebarOpen(true)
+    } catch {
+      // blocked storage just means the rail starts collapsed
+    }
+  }, [isDesktop])
+
+  // written on the click, not from an effect, so a mount can never overwrite the stored choice
+  const toggleSidebar = useCallback(() => {
+    const next = !sidebarOpen
+    if (isDesktop) {
+      try {
+        localStorage.setItem(RAIL_KEY, next ? "1" : "0")
+      } catch {
+        // persistence is a nicety; never let it break the click
+      }
+    }
+    setDrawer(next)
+  }, [setDrawer, sidebarOpen, isDesktop])
 
   return (
     <div className="bg-background flex h-dvh">
