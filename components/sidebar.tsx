@@ -432,6 +432,8 @@ function NavRow({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       aria-label={showLabel ? undefined : label}
+      // the collapsed rail is bare icons; a native title gives mouse users the name keyboards already get
+      title={showLabel ? undefined : label}
       className={cn(rowClass(active), showLabel ? "pl-2" : "justify-center pr-0 pl-0")}
     >
       {active && showLabel && <ActiveRail />}

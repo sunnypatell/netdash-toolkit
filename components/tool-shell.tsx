@@ -167,11 +167,11 @@ function ToolActions({ tool, onReset }: { tool: ToolDefinition; onReset: () => v
         title={pinned ? "Remove from pinned tools" : "Keep this tool at the top of the home page"}
       >
         {pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}
-        {pinned ? "Unpin" : "Pin"}
+        <span className="sr-only sm:not-sr-only">{pinned ? "Unpin" : "Pin"}</span>
       </Button>
       <Button variant="ghost" size="sm" onClick={copyLink}>
         <Link2 aria-hidden="true" />
-        Copy link
+        <span className="sr-only sm:not-sr-only">Copy link</span>
       </Button>
       <Button
         variant="ghost"
@@ -180,7 +180,7 @@ function ToolActions({ tool, onReset }: { tool: ToolDefinition; onReset: () => v
         title="Clear every input back to its default"
       >
         <RotateCcw aria-hidden="true" />
-        Reset
+        <span className="sr-only sm:not-sr-only">Reset</span>
       </Button>
     </div>
   )

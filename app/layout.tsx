@@ -115,7 +115,31 @@ export default function RootLayout({
               </AuthProvider>
             </NuqsAdapter>
             {/* two toast systems were declared and neither mounted, so every "copied"/"saved"/"failed" message was silent */}
-            <Toaster richColors closeButton position="bottom-right" />
+            <Toaster
+              richColors
+              closeButton
+              position="bottom-right"
+              // sonner's own greens and reds bypassed every token; these are pairs contrast.test.ts asserts
+              style={
+                {
+                  "--normal-bg": "var(--popover)",
+                  "--normal-text": "var(--popover-foreground)",
+                  "--normal-border": "var(--border)",
+                  "--success-bg": "var(--success-surface)",
+                  "--success-text": "var(--success)",
+                  "--success-border": "var(--border)",
+                  "--error-bg": "var(--destructive-surface)",
+                  "--error-text": "var(--destructive)",
+                  "--error-border": "var(--border)",
+                  "--warning-bg": "var(--warning-surface)",
+                  "--warning-text": "var(--warning)",
+                  "--warning-border": "var(--border)",
+                  "--info-bg": "var(--info-surface)",
+                  "--info-text": "var(--info)",
+                  "--info-border": "var(--border)",
+                } as React.CSSProperties
+              }
+            />
           </ThemeProvider>
         </Suspense>
         <WebAnalytics />
