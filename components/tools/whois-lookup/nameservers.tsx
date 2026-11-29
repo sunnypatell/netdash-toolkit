@@ -37,7 +37,11 @@ export default function NameserversPanel({ domain }: { domain: RDAPDomainRespons
             <div key={index} className="rounded-lg border p-3">
               <div className="flex items-center justify-between">
                 <p className="font-medium">{ns.ldhName}</p>
-                <CopyButton value={ns.ldhName} className="h-6 w-6 p-0" />
+                <CopyButton
+                  value={ns.ldhName}
+                  label={`nameserver ${ns.ldhName}`}
+                  className="h-6 w-6 p-0"
+                />
               </div>
               {ns.ipAddresses && (
                 <div className="mt-2 flex flex-wrap gap-2">
