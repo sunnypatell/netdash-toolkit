@@ -37,7 +37,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner (egress audit)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -117,7 +117,7 @@ jobs:
       hash-windows-latest: ${{ steps.hash.outputs.hash-windows-latest }}
     steps:
       - name: Harden runner (egress audit)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -221,7 +221,7 @@ jobs:
       hashes: ${{ steps.combine.outputs.hashes }}
     steps:
       - name: Harden runner (egress audit)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -278,7 +278,7 @@ jobs:
       dmg_x64_sha: ${{ steps.dmg.outputs.x64 }}
     steps:
       - name: Harden runner (egress audit)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -294,7 +294,7 @@ jobs:
         run: mkdir -p sbom
 
       - name: Generate SBOM (CycloneDX)
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           file: pnpm-lock.yaml
           format: cyclonedx-json
@@ -480,7 +480,7 @@ jobs:
       contents: write # commit the cask bump back to main
     steps:
       - name: Harden runner (egress audit)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
