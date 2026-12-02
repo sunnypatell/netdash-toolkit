@@ -14,6 +14,7 @@
     "main": "dist-electron/main.js"
   },
   "asar": true,
+  "npmRebuild": false,
   "compression": "maximum",
   "afterPack": "electron/after-pack.cjs",
   "mac": {

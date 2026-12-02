@@ -1,6 +1,10 @@
 # pnpm 11+ reads settings from here only; this is a single project, not a workspace
 # matches the 7-day cooldown dependabot.yml applies, so no install resolves anything younger
 minimumReleaseAge: 10080
+# security fixes younger than the cooldown, pinned to the exact versions whose npm gitHead matches the release tag
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
+  - websocket-driver@0.8.2
 
 allowBuilds:
   electron: true
@@ -24,3 +28,7 @@ overrides:
   "@grpc/grpc-js@~1.9.0": "~1.13.6"
   "minimatch@^9.0.0": "^11.0.1"
   "minimatch@^10.0.0": "^11.0.1"
+  # GHSA-ghv9-86vm-4v8m, cmd.exe injection; 7.1.2 also fixes 7.1.0's batch-file-in-path regression
+  "cross-spawn@^7.0.0": "^7.1.2"
+  # GHSA-7487-9gcw-9w8w and GHSA-v674-7268-hvqh, unbounded buffering; via firebase's unused rtdb transport
+  "websocket-driver@^0.8.0": "^0.8.2"
