@@ -9,6 +9,7 @@ import { Examples } from "@/components/ui/examples"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
 import {
@@ -18,8 +19,10 @@ import {
   readIPv6Input,
   type IPv6Input,
 } from "@/lib/ipv6-address"
-import { AddressReport, isNetwork } from "./address"
-import { MacReport } from "./mac"
+import { fieldLabel } from "@/lib/projects/field-label"
+import { factText } from "@/lib/projects/saved-report"
+import { AddressReport, addressAnswer, isNetwork } from "./address"
+import { MacReport, macSentence } from "./mac"
 
 const DEFAULT = "2001:db8:0:1:211:22ff:fe33:4455/64"
 const EXAMPLES = [
@@ -59,14 +62,29 @@ export function IPv6Tools() {
         title="IPv6 Tools"
         description="What an IPv6 address, prefix or MAC address is, bit by bit"
         actions={
-          <ExportMenu
-            name="ipv6"
-            disabled={!good}
-            formats={[
-              csvFormat(() => toCsv(["Property", "Value"], Object.entries(record(good!)))),
-              jsonFormat(() => record(good!)),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="ipv6"
+              disabled={!good}
+              formats={[
+                csvFormat(() => toCsv(["Property", "Value"], Object.entries(record(good!)))),
+                jsonFormat(() => record(good!)),
+              ]}
+            />
+            {good && (
+              <SaveReport
+                {...answerOf(good)}
+                text={() =>
+                  factText(
+                    Object.entries(record(good))
+                      // the expanded address has these already
+                      .filter(([key]) => !key.startsWith("bits "))
+                      .map(([key, value]) => [fieldLabel(key), value])
+                  )
+                }
+              />
+            )}
+          </>
         }
       />
 
@@ -118,6 +136,13 @@ export function IPv6Tools() {
       </p>
     </div>
   )
+}
+
+function answerOf({ address, mac }: IPv6Input): { name: string; summary: string } {
+  const { subject, sentence } = address
+    ? addressAnswer(address)
+    : { subject: mac!.colon.toLowerCase(), sentence: macSentence(mac!) }
+  return { name: subject, summary: `${subject} ${sentence}` }
 }
 
 function legacyText(query: Record<"ip6" | "prefix" | "mac", string | null>): string | null {

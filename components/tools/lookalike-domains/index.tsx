@@ -6,11 +6,13 @@ import { ScanSearch } from "lucide-react"
 import { RawOutput } from "@/components/net/raw-output"
 import { EmptyResult, RunError } from "@/components/net/run-status"
 import { Section } from "@/components/net/section"
+import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { TargetForm } from "@/components/net/target-form"
 import { useRun } from "@/components/net/use-run"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Progress } from "@/components/ui/progress"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -96,11 +98,21 @@ export function LookalikeDomains() {
         title="Lookalike Domain Checker"
         description="Find registered domains that imitate yours by typo, swap or homoglyph"
         actions={
-          <ExportMenu
-            name="lookalike-domains"
-            disabled={!data || busy}
-            formats={[csvFormat(() => toCsv(CSV_HEAD, csvRows(data!))), jsonFormat(() => data)]}
-          />
+          <>
+            <ExportMenu
+              name="lookalike-domains"
+              disabled={!data || busy}
+              formats={[csvFormat(() => toCsv(CSV_HEAD, csvRows(data!))), jsonFormat(() => data)]}
+            />
+            {data && !busy && data.checked > 0 && (
+              <SaveReport
+                name={data.domain}
+                summary={plain(verdictOf(data))}
+                table={() => toCsv(CSV_HEAD, csvRows(data))}
+                query={{ q: data.domain }}
+              />
+            )}
+          </>
         }
       />
 
@@ -130,7 +142,7 @@ export function LookalikeDomains() {
                 Checking {data.total} names that look like <strong>{data.domain}</strong>
               </>
             ) : (
-              <Verdict report={data} />
+              <Sentence pieces={verdictOf(data)} />
             )}
           </p>
         )}
@@ -224,33 +236,35 @@ export function LookalikeDomains() {
   )
 }
 
-function Verdict({ report }: { report: ScanReport }) {
+function verdictOf(report: ScanReport): Piece[] {
   const { registered, checked, total, domain } = report
   const mail = registered.filter((item) => item.mail.length > 0 && !sameOwner(item)).length
   const own = registered.filter(sameOwner).length
   const unclear = report.unclear.length
   const answered = checked - unclear
   if (answered === 0) {
-    return checked < total
-      ? "Stopped before any name was checked."
-      : `None of the ${total} names could be checked, so this says nothing about who holds them.`
+    return [
+      checked < total
+        ? "Stopped before any name was checked."
+        : `None of the ${total} names could be checked, so this says nothing about who holds them.`,
+    ]
   }
-  return (
-    <>
-      {checked < total && `Stopped after ${checked} of ${total} names. `}
-      <strong>{registered.length === 0 ? "None" : registered.length}</strong> of {answered} names
-      that look like <strong className="font-mono">{domain}</strong>{" "}
-      {registered.length === 1 ? "is" : "are"} registered.
-      {own > 0 && ` ${own} probably ${own === 1 ? "belongs" : "belong"} to the same owner.`}
-      {mail > 0 && (
-        <>
-          {" "}
-          <strong>{mail}</strong> held by others {mail === 1 ? "accepts" : "accept"} mail.
-        </>
-      )}
-      {unclear > 0 && ` ${unclear} more could not be checked.`}
-    </>
-  )
+  return [
+    checked < total ? `Stopped after ${checked} of ${total} names. ` : "",
+    { strong: registered.length === 0 ? "None" : String(registered.length) },
+    ` of ${answered} names that look like `,
+    { strong: domain },
+    ` ${registered.length === 1 ? "is" : "are"} registered.`,
+    own > 0 ? ` ${own} probably ${own === 1 ? "belongs" : "belong"} to the same owner.` : "",
+    ...(mail > 0
+      ? [
+          " ",
+          { strong: String(mail) },
+          ` held by others ${mail === 1 ? "accepts" : "accept"} mail.`,
+        ]
+      : []),
+    unclear > 0 ? ` ${unclear} more could not be checked.` : "",
+  ]
 }
 
 function Notes({ report, partly }: { report: ScanReport; partly: boolean }) {

@@ -207,6 +207,56 @@ describe("a saved item reopens the tool it came from", () => {
     await user.click(within(row).getByRole("button", { name: /hide data/i }))
     expect(within(row).queryByText("First usable")).toBeNull()
   })
+
+  it("shows a report as it was saved, names its tool, and opens at the one in the address", async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal("isSecureContext", true)
+    seed(
+      project("p1", "Case 12", [
+        {
+          id: "r",
+          type: "report",
+          name: "example.com",
+          href: "/tools/ssl-checker/?host=example.com",
+          data: {
+            summary: "Trusted for 75 more days.",
+            text: "Issuer: R11",
+            table: "Host,days_left\r\nexample.com,75\r\nexample.net,3\r\n",
+            kept: "the first 2 of 9 rows",
+          },
+        },
+        { id: "o", type: "report", name: "example.org", href: "/tools/lookup/?q=example.org" },
+      ])
+    )
+    const { baseElement } = render(
+      <NuqsTestingAdapter hasMemory searchParams="?project=p1&item=r">
+        <ProjectProvider>
+          <ProjectManager />
+        </ProjectProvider>
+      </NuqsTestingAdapter>
+    )
+    await screen.findByRole("region", { name: "Case 12" })
+    const row = rowOf("example.com")
+    expect(document.activeElement).toBe(within(row).getByRole("heading"))
+    expect(row.textContent).toContain("SSL/TLS Checker, saved")
+    expect(within(row).getByText("Trusted for 75 more days.")).toBeTruthy()
+    expect(within(row).getByText("Issuer: R11")).toBeTruthy()
+    expect(within(row).getByRole("columnheader", { name: "Days left" })).toBeTruthy()
+    expect(within(row).getByText("Only the first 2 of 9 rows were kept.")).toBeTruthy()
+    expect(within(row).getByRole("link").getAttribute("href")).toBe(
+      "/tools/ssl-checker/?host=example.com"
+    )
+    // it would look the name up again on arrival, so the tool opens empty and says only that
+    expect(
+      within(rowOf("example.org")).getByRole("link", { name: "Open Lookup" }).getAttribute("href")
+    ).toBe("/tools/lookup/")
+    expect(await violationsOf(baseElement)).toEqual([])
+
+    await user.click(within(row).getByRole("button", { name: "Copy report on example.com" }))
+    await waitFor(async () =>
+      expect(await navigator.clipboard.readText()).toMatch(/### example\.com[^]*Issuer: R11/)
+    )
+  })
 })
 
 const HIDDEN = /(^|\s)hidden(\s|$)/

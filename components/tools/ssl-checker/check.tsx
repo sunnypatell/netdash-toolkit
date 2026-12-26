@@ -16,6 +16,7 @@ import { ValidityBar } from "@/components/tools/certificate-decoder/validity-bar
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
 import { ResultCard } from "@/components/ui/result-card"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -33,7 +34,7 @@ import {
 } from "@/components/ui/table"
 import { useIsElectron } from "@/components/use-is-electron"
 import { issuedCertificates } from "@/lib/cert-transparency"
-import type { Finding } from "@/lib/findings"
+import { findingsToText, type Finding } from "@/lib/findings"
 import {
   caaPolicy,
   checkTls,
@@ -48,6 +49,7 @@ import {
 } from "@/lib/net/providers/tls"
 import { NetError, describeNetError } from "@/lib/net/request"
 import { hiddenReason } from "@/lib/net/special-use"
+import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { buildChains, type Chain } from "@/lib/x509/chain"
 import { formatDay, formatMinute, validityText } from "@/lib/x509/dates"
 import {
@@ -293,6 +295,35 @@ function nothingToFix({ live, issued, caa }: Report, busy: boolean): string {
     : "Nothing. The certificate and its setup are in order."
 }
 
+const CHECKED_BY: Record<TlsCheck["source"], string> = {
+  globalping: "a Globalping probe",
+  networkcalc: "NetworkCalc",
+  desktop: "this computer",
+}
+
+function savedText(report: Report, { seen, source }: TlsCheck): string {
+  const { certificate } = seen
+  return paragraphs(
+    findingsToText(collectFindings(report)),
+    factText([
+      ["Issuer", certificate?.issuer],
+      ["Valid from", certificate && formatMinute(certificate.validFrom)],
+      ["Valid until", certificate && formatMinute(certificate.validTo)],
+      ["Names", certificate?.names.join(", ")],
+      ["Key", certificate?.key.label],
+      ["Signature", certificate?.signature],
+      ["Serial number", certificate?.serial],
+      ["SHA-256 fingerprint", certificate?.sha256],
+      ["Protocol", seen.protocol?.replace("TLSv", "TLS ")],
+      ["Cipher", seen.cipher],
+      ["Address", seen.ip],
+      ["HSTS", report.target.port === 443 ? hstsText(seen.hsts) : null],
+      ["CAA", partText(report.caa, false, caaText)],
+      ["Checked by", CHECKED_BY[source]],
+    ])
+  )
+}
+
 function Results({ report, busy, at }: { report: Report; busy: boolean; at: number | null }) {
   const { target, live, issued, caa } = report
   const check = live.state === "ok" ? live.data : null
@@ -321,33 +352,42 @@ function Results({ report, busy, at }: { report: Report; busy: boolean; at: numb
           <Section
             title="What to fix"
             aside={
-              <ExportMenu
-                name={`tls-${target.host}`}
-                formats={[
-                  jsonFormat(() => ({
-                    checkedAt: new Date(now).toISOString(),
-                    source: check.source,
-                    ...readable(seen),
-                    findings: collectFindings(report),
-                    caa: caa.state === "ok" ? caa.data : null,
-                    issued:
-                      issued.state === "ok"
-                        ? { ...issued.data, certificates: issued.data.certificates.map(isoDates) }
-                        : null,
-                  })),
-                  ...calendarFormat(
-                    [
-                      {
-                        host: label,
-                        issuer: certificate.issuer,
-                        validTo: certificate.validTo,
-                        id: certificate.sha256,
-                      },
-                    ],
-                    now
-                  ),
-                ]}
-              />
+              <div className="flex flex-wrap gap-2">
+                <ExportMenu
+                  name={`tls-${target.host}`}
+                  formats={[
+                    jsonFormat(() => ({
+                      checkedAt: new Date(now).toISOString(),
+                      source: check.source,
+                      ...readable(seen),
+                      findings: collectFindings(report),
+                      caa: caa.state === "ok" ? caa.data : null,
+                      issued:
+                        issued.state === "ok"
+                          ? { ...issued.data, certificates: issued.data.certificates.map(isoDates) }
+                          : null,
+                    })),
+                    ...calendarFormat(
+                      [
+                        {
+                          host: label,
+                          issuer: certificate.issuer,
+                          validTo: certificate.validTo,
+                          id: certificate.sha256,
+                        },
+                      ],
+                      now
+                    ),
+                  ]}
+                />
+                <SaveReport
+                  name={label}
+                  summary={headline(report, busy).sentence}
+                  text={() => savedText(report, check)}
+                  query={{ host: label }}
+                  disabled={busy}
+                />
+              </div>
             }
           >
             <FindingList findings={collectFindings(report)} empty={nothingToFix(report, busy)} />

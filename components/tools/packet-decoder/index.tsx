@@ -1,6 +1,6 @@
 "use client"
 
-import { useDeferredValue, useMemo, useRef, useState, type RefObject } from "react"
+import { useDeferredValue, useId, useMemo, useRef, useState, type RefObject } from "react"
 import { Binary, FolderOpen, X } from "lucide-react"
 import { parseAsStringLiteral, useQueryState } from "nuqs"
 import { EmptyResult } from "@/components/net/run-status"
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Examples } from "@/components/ui/examples"
 import { ExportMenu } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { findingsToText } from "@/lib/findings"
 import {
   captureOf,
   decodeCaptured,
@@ -30,8 +32,10 @@ import { parseDump } from "@/lib/packet/dump"
 import { EXAMPLE_IDS, EXAMPLE_LABELS, exampleDump } from "@/lib/packet/examples"
 import { plural, sizeText, stampText } from "@/lib/packet/format"
 import type { DecodedPacket } from "@/lib/packet/types"
+import { paragraphs } from "@/lib/projects/saved-report"
+import { withoutSecrets } from "@/lib/projects/without-secrets"
 import { cn } from "@/lib/utils"
-import { formatsFor } from "./export"
+import { formatsFor, headerTable } from "./export"
 import { openFile } from "./files"
 import { PacketList } from "./packet-list"
 import { PacketView } from "./packet-view"
@@ -56,6 +60,12 @@ const SLOW_FILE = 5_000_000
 const LONG_TEXT = 500_000
 
 type Pasted = { capture: Capture; hint: string } | { error: string }
+
+// what could not be read, and the control it came in through
+interface Failure {
+  from: "file" | "box"
+  text: string
+}
 
 function readPaste(text: string): Pasted {
   const parsed = parseDump(text)
@@ -85,7 +95,7 @@ export function PacketDecoder() {
   // a packet can hold passwords and addresses, so a paste stays out of the url
   const [typed, setTyped] = useState<string | null>(null)
   const [file, setFile] = useState<{ id: number; name: string; capture: Capture } | null>(null)
-  const [fileError, setFileError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<Failure | null>(null)
   const [reading, setReading] = useState<string | null>(null)
   // a large file can still be loading when the next one, or a paste, takes its place
   const turn = useRef(0)
@@ -94,6 +104,7 @@ export function PacketDecoder() {
   const picker = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
   const closer = useRef<HTMLButtonElement>(null)
+  const statusId = useId()
 
   const text = typed ?? exampleDump(example)
   const settled = useDeferredValue(text)
@@ -108,7 +119,7 @@ export function PacketDecoder() {
   const startOver = () => {
     turn.current++
     setReading(null)
-    setFileError(null)
+    setFailure(null)
     setIndex(0)
   }
 
@@ -120,13 +131,13 @@ export function PacketDecoder() {
   }
 
   // long text is listed the way a file is, without going through the box
-  const load = (value: string, name: string) => {
+  const load = (value: string, name: string, from: Failure["from"]) => {
     if (value.length < LONG_TEXT) {
       setFile(null)
       return change(value)
     }
     const read = readPaste(value)
-    if ("error" in read) return setFileError(read.error)
+    if ("error" in read) return setFailure({ from, text: read.error })
     startOver()
     setFile({ id: turn.current, name, capture: read.capture })
   }
@@ -134,12 +145,14 @@ export function PacketDecoder() {
   const open = async (picked: File | undefined) => {
     if (!picked) return
     const id = ++turn.current
+    // the same message twice in a row is only announced when it goes away in between
+    setFailure(null)
     if (picked.size > SLOW_FILE) setReading(picked.name)
     const opened = await openFile(picked)
     if (id !== turn.current) return
     setReading(null)
-    if ("error" in opened) return setFileError(opened.error)
-    if ("text" in opened) return load(opened.text, picked.name)
+    if ("error" in opened) return setFailure({ from: "file", text: opened.error })
+    if ("text" in opened) return load(opened.text, picked.name, "file")
     startOver()
     setFile({ id, name: picked.name, capture: opened.capture })
     // a capture names its own first layer, so a choice made for a paste must not outlive it
@@ -152,6 +165,9 @@ export function PacketDecoder() {
     // the button that was pressed is gone, so focus goes back to the box it replaced
     requestAnimationFrame(() => box.current?.focus())
   }
+
+  const unread = failure?.from === "file" ? failure.text : null
+  const caution = file && cautionOf(file.capture)
 
   return (
     <div
@@ -177,27 +193,39 @@ export function PacketDecoder() {
         title="Packet Decoder"
         description="Paste a hex dump or open a capture, and read every header field from Ethernet to TLS"
         actions={
-          <ExportMenu
-            name="packet"
-            disabled={!packet}
-            formats={packet && capture ? formatsFor(packet, capture, first) : []}
-          />
+          <>
+            <ExportMenu
+              name="packet"
+              disabled={!packet}
+              formats={packet && capture ? formatsFor(packet, capture, first) : []}
+            />
+            {packet && capture && (
+              <SaveReport
+                name={file?.name ?? `${packet.protocol} packet`}
+                summary={withoutSecrets(packet.verdict)}
+                text={() =>
+                  paragraphs(captionOf(capture, selected) ?? "", findingsToText(packet.findings))
+                }
+                table={() => headerTable(packet)}
+              />
+            )}
+          </>
         }
       />
 
       <div className={cn("space-y-3 rounded-lg", over && "ring-ring ring-2 ring-offset-4")}>
         {file ? (
-          <OpenFile
-            name={file.name}
-            capture={file.capture}
-            error={fileError}
-            onClose={closeFile}
-            closeRef={closer}
-          />
+          <OpenFile name={file.name} capture={file.capture} onClose={closeFile} closeRef={closer} />
         ) : (
           <Field
             label="Packet bytes"
-            error={fileError ?? (pasted && "error" in pasted ? pasted.error : null)}
+            error={
+              failure?.from === "box"
+                ? failure.text
+                : pasted && "error" in pasted
+                  ? pasted.error
+                  : null
+            }
             hint={
               pasted && "hint" in pasted
                 ? pasted.hint
@@ -215,7 +243,7 @@ export function PacketDecoder() {
                   const clip = event.clipboardData.getData("text")
                   if (!clip || (typed !== null && clip.length < LONG_TEXT)) return
                   event.preventDefault()
-                  load(clip, "Pasted text")
+                  load(clip, "Pasted text", "box")
                   requestAnimationFrame(() => closer.current?.focus())
                 }}
                 placeholder="45 00 00 3c 1c 46 40 00 40 06 de 96 0a 00 00 05"
@@ -228,8 +256,16 @@ export function PacketDecoder() {
             )}
           </Field>
         )}
-        <p role="status" className="text-muted-foreground text-sm empty:hidden">
-          {reading && `Reading ${reading}…`}
+        <p
+          id={statusId}
+          role="status"
+          className={cn(
+            "text-muted-foreground text-sm empty:hidden",
+            caution && "text-warning",
+            unread && "text-destructive"
+          )}
+        >
+          {reading ? `Reading ${reading}…` : (unread ?? caution)}
         </p>
         <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
           <input
@@ -243,7 +279,12 @@ export function PacketDecoder() {
               event.target.value = ""
             }}
           />
-          <Button type="button" variant="outline" onClick={() => picker.current?.click()}>
+          <Button
+            type="button"
+            variant="outline"
+            aria-describedby={unread ? statusId : undefined}
+            onClick={() => picker.current?.click()}
+          >
             <FolderOpen aria-hidden="true" />
             Open a capture
           </Button>
@@ -335,26 +376,25 @@ const autoLabel = (first: string, packet: DecodedPacket | null) =>
     ? `Detected: ${FIRST_LAYER_LABELS[packet.firstLayer]}`
     : "Detect"
 
+const cautionOf = ({ problem, more }: Capture): string | null =>
+  problem ??
+  (more
+    ? `Only the first ${MAX_PACKETS.toLocaleString("en-US")} packets are listed. Split the file to see the rest.`
+    : null)
+
 interface OpenFileProps {
   name: string
   capture: Capture
-  error: string | null
   onClose: () => void
   closeRef: RefObject<HTMLButtonElement | null>
 }
 
-function OpenFile({ name, capture, error, onClose, closeRef }: OpenFileProps) {
-  const { packets, format, more, problem } = capture
+function OpenFile({ name, capture, onClose, closeRef }: OpenFileProps) {
+  const { packets, format } = capture
   const start = packets[0].time
   const end = packets[packets.length - 1].time
   const span =
     start !== null && end !== null && end > start ? ` over ${durationText(end - start)}` : ""
-  const trouble =
-    error ??
-    problem ??
-    (more
-      ? `Only the first ${MAX_PACKETS.toLocaleString("en-US")} packets are listed. Split the file to see the rest.`
-      : null)
   return (
     <div className="rounded-lg border px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -371,11 +411,6 @@ function OpenFile({ name, capture, error, onClose, closeRef }: OpenFileProps) {
           {format === "paste" ? "Close" : "Close file"}
         </Button>
       </div>
-      {trouble && (
-        <p role="status" className="text-warning mt-1">
-          {trouble}
-        </p>
-      )}
     </div>
   )
 }

@@ -9,6 +9,8 @@ import { Section } from "@/components/net/section"
 import { Answer } from "@/components/ui/answer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -18,10 +20,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { DIRECTIVES, type CspPolicy } from "@/lib/csp-policy"
-import { countBySeverity, sortFindings } from "@/lib/findings"
+import { countBySeverity, findingsToMarkdown, findingsToText, sortFindings } from "@/lib/findings"
 import { statusName } from "@/lib/http-response"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { hiddenReason } from "@/lib/net/special-use"
+import { linkable, withoutSecrets } from "@/lib/projects/without-secrets"
 import {
   EXTRA_CREDIT_FROM,
   type HeaderAssessment,
@@ -61,7 +64,7 @@ export default function SecurityReport({
   review: SecurityReview
   at: number | null
 }) {
-  const { trace, hop, grade, findings, policies, preload, missing, server } = review
+  const { host, trace, hop, grade, findings, policies, preload, missing, server } = review
   const sentence = headline(review)
   // what already works is in the points table
   const open = findings.filter(({ severity }) => severity !== "ok")
@@ -72,7 +75,35 @@ export default function SecurityReport({
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <Answer spoken={sentence}>{sentence}</Answer>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <Answer spoken={sentence} className="min-w-0 flex-1 basis-80">
+            {sentence}
+          </Answer>
+          <div className="flex flex-wrap gap-2">
+            <ExportMenu
+              name="security-headers"
+              formats={[
+                jsonFormat(() => review),
+                {
+                  label: "Markdown",
+                  extension: "md",
+                  mime: "text/plain",
+                  build: () =>
+                    findingsToMarkdown(
+                      `${host ?? "Pasted headers"}: ${grade.grade}, ${grade.score} points`,
+                      findings
+                    ),
+                },
+              ]}
+            />
+            <SaveReport
+              name={host ?? "Pasted headers"}
+              summary={sentence}
+              text={() => withoutSecrets(findingsToText(findings))}
+              query={{ url: linkable(trace.start) }}
+            />
+          </div>
+        </div>
         {hop.url && (
           <p className="text-muted-foreground text-sm">
             Graded: <span className="text-foreground font-mono break-all">{hop.url}</span>

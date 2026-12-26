@@ -41,9 +41,10 @@ export default function BulkReport({
 
   const rows = data ?? []
   const unanswered = rows.some((row) => row.state !== "done")
+  const pieces = [rows.length > 0 ? bulkVerdict(rows, busy) : "Looking up the list."]
   return (
     <div className="space-y-6">
-      <Verdict pieces={[rows.length > 0 ? bulkVerdict(rows, busy) : "Looking up the list."]}>
+      <Verdict pieces={pieces}>
         {busy ? (
           <Button type="button" variant="outline" size="sm" onClick={stop}>
             Stop
@@ -57,6 +58,8 @@ export default function BulkReport({
             )}
             <ReportActions
               name="lookup-list"
+              subject={`${rows.length} lookups`}
+              pieces={pieces}
               summary={rows.map((row) => [
                 row.text,
                 [

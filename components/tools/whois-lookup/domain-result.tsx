@@ -6,6 +6,7 @@ import { SourceNote } from "@/components/net/source-note"
 import { Badge } from "@/components/ui/badge"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/net/rdap/describe"
 import type { Registration } from "@/lib/net/rdap/registration"
 import { lookupHref } from "@/lib/net/target"
+import { factText } from "@/lib/projects/saved-report"
 import { contactName, explainStatus, type StatusTone } from "@/lib/rdap"
 import { AbuseLine, Contacts, WebLink } from "./contacts"
 
@@ -105,13 +107,32 @@ function factsOf(record: Registration): Fact[] {
   ]
 }
 
+const savedText = (record: Registration) =>
+  factText([
+    ["Domain", record.domain],
+    ["Registrar", record.registrar?.name ?? record.registrar?.url],
+    ["Registrar IANA number", record.registrar?.ianaId],
+    ["Holder", contactName(record.holder)],
+    ["Expires", record.expires && formatDay(record.expires)],
+    ["First registered", record.created && formatDay(record.created)],
+    ["Last changed", record.updated && formatDay(record.updated)],
+    ["DNSSEC", record.signed === null ? null : record.signed ? "Signed" : "Not signed"],
+    ["Status codes", record.status.join(", ")],
+    ["Name servers", record.nameservers.join(", ")],
+    ["Report abuse to", record.abuse.join(", ")],
+    ["Held back", record.withheld.join(", ")],
+    ["Read from", record.source?.host],
+  ])
+
 export function DomainResult({
   host,
+  answer,
   record,
   pending,
   at,
 }: {
   host: string
+  answer: string
   record: Registration
   // the registrar's own record is still on its way
   pending: boolean
@@ -136,7 +157,16 @@ export function DomainResult({
             )}
           </p>
           {record.state !== "unknown" && (
-            <ExportMenu name={`whois-${record.domain}`} formats={[jsonFormat(() => record)]} />
+            <div className="flex flex-wrap gap-2">
+              <ExportMenu name={`whois-${record.domain}`} formats={[jsonFormat(() => record)]} />
+              <SaveReport
+                name={record.domain}
+                summary={answer}
+                text={() => savedText(record)}
+                query={{ q: host }}
+                disabled={pending}
+              />
+            </div>
           )}
         </div>
         {host !== record.domain && (

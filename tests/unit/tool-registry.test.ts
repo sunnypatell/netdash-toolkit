@@ -135,13 +135,27 @@ describe("tool registry", () => {
     expect(both, `both a file and a directory: ${both.join(", ")}`).toEqual([])
   })
 
-  it("only declares projectItemType when the tool actually saves to a project", () => {
+  it("declares projectItemType for exactly the tools that save to a project", () => {
     // the registry promised persistence for 12 tools that never rendered SaveToProject
-    const liars = tools
-      .filter((t) => t.projectItemType)
-      .filter((t) => !sourceOf(t.slug)?.includes("SaveToProject"))
+    const inSource = (slug: string) => {
+      const source = sourceOf(slug) ?? ""
+      if (source.includes("<SaveReport")) return "report"
+      return /<SaveToProject\s[^>]*?itemType="([^"]+)"/.exec(source)?.[1]
+    }
+    for (const { slug, projectItemType } of tools) {
+      expect(projectItemType, slug).toBe(inSource(slug))
+    }
+  })
+
+  it("lets every tool with an export save too, unless there is nothing to keep", () => {
+    const secrets = ["password-generator", "url-encoder"]
+    const rewrites = ["data-unit-converter", "mac-formatter", "timestamp-converter"]
+    const samples = ["lorem-generator", "regex-tester"]
+    const references = ["cidr-reference", "port-reference", "protocol-reference", "reference-hub"]
+    const cannot = tools
+      .filter((t) => !t.projectItemType && sourceOf(t.slug)?.includes("<ExportMenu"))
       .map((t) => t.slug)
-    expect(liars, `declare projectItemType but never save: ${liars.join(", ")}`).toEqual([])
+    expect(cannot.sort()).toEqual([...secrets, ...rewrites, ...samples, ...references].sort())
   })
 
   it("declares runtime.offline=false for exactly the tools that do network i/o", () => {
@@ -297,6 +311,22 @@ describe("tool registry", () => {
     ["merge subnets", "cidr-workbench"],
     ["ssh port", "port-reference"],
     ["qos", "reference-hub"],
+    ["base32 decode", "base64-encoder"],
+    ["base58", "base64-encoder"],
+    ["hex to text", "base64-encoder"],
+    ["passphrase generator", "password-generator"],
+    ["wi-fi key", "password-generator"],
+    ["repair json", "json-formatter"],
+    ["jsonpath", "json-formatter"],
+    ["yaml", "json-formatter"],
+    ["csv to json", "json-formatter"],
+    ["md5 checksum", "hash-generator"],
+    ["sha256sums", "hash-generator"],
+    ["stix", "ioc-extractor"],
+    ["defang ip", "ioc-extractor"],
+    ["routing table lookup", "routing-tools"],
+    ["lookup route", "routing-tools"],
+    ["longest prefix match", "routing-tools"],
   ])("ranks %j to %s first", (query, slug) => {
     expect(searchTools(query)[0]?.slug).toBe(slug)
   })

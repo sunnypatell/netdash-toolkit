@@ -3,10 +3,15 @@ import { ResultCard } from "@/components/ui/result-card"
 import { eui64InterfaceId, linkLocalFromMac, solicitedNode } from "@/lib/ipv6-address"
 import type { MacInfo } from "@/lib/mac-format"
 
+export const macSentence = (mac: MacInfo) =>
+  mac.isMulticast
+    ? "is a group address, so no device makes an IPv6 address from it."
+    : `makes the link-local address ${linkLocalFromMac(mac.colon)}.`
+
 export function MacReport({ mac }: { mac: MacInfo }) {
   const written = mac.colon.toLowerCase()
   if (mac.isMulticast) {
-    const sentence = "is a group address, so no device makes an IPv6 address from it."
+    const sentence = macSentence(mac)
     return (
       <Answer spoken={`${written} ${sentence}`}>
         <strong className="font-mono">{written}</strong> {sentence}
@@ -16,7 +21,7 @@ export function MacReport({ mac }: { mac: MacInfo }) {
   const linkLocal = linkLocalFromMac(mac.colon)
   return (
     <div className="space-y-8">
-      <Answer spoken={`${written} makes the link-local address ${linkLocal}.`}>
+      <Answer spoken={`${written} ${macSentence(mac)}`}>
         <strong className="font-mono">{written}</strong> makes the link-local address{" "}
         <strong className="font-mono break-all">{linkLocal}</strong>.
       </Answer>

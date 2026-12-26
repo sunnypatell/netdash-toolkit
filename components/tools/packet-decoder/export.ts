@@ -38,6 +38,19 @@ function fieldRows(packet: DecodedPacket): unknown[][] {
   return rows
 }
 
+const TRANSPORT = ["TCP", "UDP", "ICMP", "ICMPv6"]
+
+// one row a header. what they carry can hold passwords, so that part stays out of a project
+export function headerTable({ layers }: DecodedPacket): string {
+  const last = layers.findIndex(({ label }) => TRANSPORT.includes(label))
+  const headers =
+    last === -1 ? layers.filter(({ label }) => label !== "Data") : layers.slice(0, last + 1)
+  return toCsv(
+    ["Header", "What it says"],
+    headers.map(({ label, value }) => [label, value])
+  )
+}
+
 export function formatsFor(
   packet: DecodedPacket,
   capture: Capture,

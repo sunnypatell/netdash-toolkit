@@ -36,6 +36,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { useLinkedText } from "@/components/use-linked-text"
+import { readingNotes } from "@/lib/cidr-workbench"
 import { dateStamp, downloadBlob } from "@/lib/download"
 import {
   COPY_MAX,
@@ -83,7 +84,10 @@ export function IPEnumerator() {
     (q) => void setQuery({ q, cidr: null })
   )
 
-  const { entries, problems } = useMemo(() => readRanges(text), [text])
+  const list = useMemo(() => readRanges(text), [text])
+  const { entries, problems } = list
+  const hints = readingNotes(list)
+  if (unlinked) hints.push("This list is too long for the link, so a shared link opens without it.")
   const lastOctets = useMemo(
     () => (query.octets.trim() ? parseNumbers(query.octets, 0, 255) : null),
     [query.octets]
@@ -140,9 +144,8 @@ export function IPEnumerator() {
         <Field
           label="Prefix, range or wildcard"
           hint={
-            unlinked
-              ? "This list is too long for the link, so a shared link opens without it."
-              : "10.0.0.0/24, 10.0.0.5-10.0.0.90, 10.0.*.* or an address and mask. Several at once is fine."
+            hints.join(" ") ||
+            "10.0.0.0/24, 10.0.0.5-10.0.0.90, 10.0.*.* or an address and mask. Several at once is fine."
           }
           error={problems.length > 0 ? `${problems[0].text}: ${problems[0].reason}` : null}
           className="max-w-3xl"

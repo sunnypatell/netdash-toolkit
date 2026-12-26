@@ -7,6 +7,7 @@ import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, csvFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { toCsv } from "@/lib/csv"
 import { formatPrefix } from "@/lib/oui/describe"
 import { countryName, searchVendors, type VendorMatch } from "@/lib/oui/lookup"
@@ -83,7 +84,17 @@ export function VendorSearch({ name }: { name: string }) {
         <Section
           title="Registered names"
           aside={
-            <ExportMenu name="vendor-prefixes" formats={[csvFormat(() => matchesToCsv(matches))]} />
+            <div className="flex flex-wrap gap-2">
+              <ExportMenu
+                name="vendor-prefixes"
+                formats={[csvFormat(() => matchesToCsv(matches))]}
+              />
+              <SaveReport
+                name={found.name}
+                summary={sentence}
+                table={() => matchesToCsv(matches)}
+              />
+            </div>
           }
         >
           <ul className="divide-y">

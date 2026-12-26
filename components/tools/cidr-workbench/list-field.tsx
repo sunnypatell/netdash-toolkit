@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Field } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import type { ParsedList } from "@/lib/cidr-list"
-import { counted } from "@/lib/cidr-workbench"
+import { counted, readingNotes } from "@/lib/cidr-workbench"
 
 const PROBLEMS_SHOWN = 100
 
@@ -78,22 +78,16 @@ export function ListField({ label, value, list, unlinked, onChange }: ListFieldP
   )
 }
 
-function summary({ entries, hostBits, anyLines, asides }: ParsedList, unlinked: boolean): string {
-  if (entries.length === 0) {
+function summary(list: ParsedList, unlinked: boolean): string {
+  const { length } = list.entries
+  if (length === 0) {
     return "Prefixes, ranges, single addresses, masks or whole config lines, IPv4 and IPv6."
   }
   return [
-    `${counted(entries.length, "entry", "entries")} read.`,
-    hostBits > 0 &&
-      `${formatHostBits(hostBits)} a host address, so the network around it was used.`,
-    anyLines > 0 && `"any" was left out on ${counted(anyLines, "line")}.`,
-    asides > 0 &&
-      `${counted(asides, "next hop, gateway or broadcast address was", "next hop, gateway or broadcast addresses were")} left out.`,
+    `${counted(length, "entry", "entries")} read.`,
+    ...readingNotes(list),
     unlinked && "This list is too long for the link, so a shared link opens without it.",
   ]
     .filter(Boolean)
     .join(" ")
 }
-
-const formatHostBits = (count: number) =>
-  `${counted(count, "entry", "entries")} ${count === 1 ? "has" : "have"}`

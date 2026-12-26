@@ -19,17 +19,20 @@ const POWER_EXAMPLES = ["-67 dBm", "20 dBm", "100 mW", "4 W"]
 
 const trim = (value: number) => Number(value.toFixed(2))
 
+// nobody receives above zero, so past that the number is a transmitter
+const gradeOf = (dbm: number) => (dbm <= -20 ? gradeFor(dbm) : null)
+
+export function powerSentence(dbm: number): string {
+  const grade = gradeOf(dbm)
+  const watts = `${trim(dbm)} dBm is ${formatWatts(dbm)}.`
+  return grade ? `${watts} As a Wi-Fi signal that is ${grade.name.toLowerCase()}.` : watts
+}
+
 export function PowerTab({ text, onText }: { text: string; onText: (text: string) => void }) {
   const parsed = parsePower(text)
   const dbm = parsed.ok ? parsed.dbm : null
-  // nobody receives above zero, so past that the number is a transmitter
-  const grade = dbm !== null && dbm <= -20 ? gradeFor(dbm) : null
-  const sentence =
-    dbm === null
-      ? ""
-      : grade
-        ? `${trim(dbm)} dBm is ${formatWatts(dbm)}. As a Wi-Fi signal that is ${grade.name.toLowerCase()}.`
-        : `${trim(dbm)} dBm is ${formatWatts(dbm)}.`
+  const grade = dbm === null ? null : gradeOf(dbm)
+  const sentence = dbm === null ? "" : powerSentence(dbm)
 
   return (
     <div className="space-y-8">

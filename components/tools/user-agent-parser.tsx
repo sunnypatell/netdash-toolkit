@@ -12,6 +12,7 @@ import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -105,25 +106,17 @@ export function UserAgentParser() {
         description="Read the browser, system or crawler out of a user agent, a request's headers or whole log files"
         actions={
           rows.length > 1 && (
-            <ExportMenu
-              name="user-agents"
-              formats={[
-                csvFormat(() =>
-                  toCsv(
-                    ["Lines", "Name", "Version", "System", "Device", "User agent"],
-                    rows.map((row) => [
-                      row.count,
-                      row.name,
-                      row.version,
-                      row.system,
-                      row.device,
-                      row.ua,
-                    ])
-                  )
-                ),
-                jsonFormat(() => rows),
-              ]}
-            />
+            <>
+              <ExportMenu
+                name="user-agents"
+                formats={[csvFormat(() => rowsToCsv(rows)), jsonFormat(() => rows)]}
+              />
+              <SaveReport
+                name={source.name ?? `${rows.length.toLocaleString("en-US")} user agents`}
+                summary={Object.values(manyAnswer(rows)).join("")}
+                table={() => rowsToCsv(rows)}
+              />
+            </>
           )
         }
       />
@@ -179,6 +172,21 @@ function rowOf({ ua, count }: UaCount): UaRow {
     system: report.os.name === "Unknown" ? "" : `${report.os.name} ${report.os.version}`.trim(),
     device: deviceLabel(report),
     bot: report.isBot,
+  }
+}
+
+const rowsToCsv = (rows: readonly UaRow[]) =>
+  toCsv(
+    ["Lines", "Name", "Version", "System", "Device", "User agent"],
+    rows.map((row) => [row.count, row.name, row.version, row.system, row.device, row.ua])
+  )
+
+function manyAnswer(rows: readonly UaRow[]): { lead: string; rest: string } {
+  const total = rows.reduce((sum, row) => sum + row.count, 0)
+  const bots = rows.reduce((sum, row) => sum + (row.bot ? row.count : 0), 0)
+  return {
+    lead: `${rows.length.toLocaleString("en-US")} user agents in ${total.toLocaleString("en-US")} lines`,
+    rest: `, and ${automatedShare(bots, total)} of the lines name an automated client`,
   }
 }
 
@@ -367,10 +375,7 @@ function Hints({ hints }: { hints: UaClientHints }) {
 function Many({ rows, skipped }: { rows: UaRow[]; skipped: number }) {
   const [all, setAll] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
-  const total = rows.reduce((sum, row) => sum + row.count, 0)
-  const bots = rows.reduce((sum, row) => sum + (row.bot ? row.count : 0), 0)
-  const lead = `${rows.length.toLocaleString("en-US")} user agents in ${total.toLocaleString("en-US")} lines`
-  const rest = `, and ${automatedShare(bots, total)} of the lines name an automated client`
+  const { lead, rest } = manyAnswer(rows)
   const shown = rows.find((row) => row.ua === picked)
 
   return (

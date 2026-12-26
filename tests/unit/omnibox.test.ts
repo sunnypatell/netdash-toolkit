@@ -34,6 +34,14 @@ const project: Project = {
       createdAt: 1,
       href: "//evil.example",
     },
+    {
+      id: "i3",
+      type: "report",
+      name: "printers.example",
+      data: { summary: "Trusted until 1 March 2027" },
+      createdAt: 1,
+      href: "/tools/ssl-checker/?host=printers.example",
+    },
   ],
 }
 
@@ -66,6 +74,18 @@ describe("what the search box offers", () => {
   it("finds a project by its name or tag and links to it", () => {
     expect(items("branch", "projects")[0].href).toBe("/projects/?project=p1")
     expect(items("berlin", "projects")).toHaveLength(1)
+  })
+
+  it("opens a saved result where it was saved, and never at a crafted address", () => {
+    const hrefs = items("printers", "projects").map((item) => item.href)
+    expect(hrefs).toEqual([
+      "/tools/subnet-calculator/?q=10.0.0.0%2F24&saved=p1.i1",
+      "/tools/subnet-calculator/?saved=p1.i2",
+      "/projects/?project=p1&item=i3",
+    ])
+    expect(items("printers.example", "projects")[0].detail).toBe(
+      "SSL/TLS Checker, saved in Branch office"
+    )
   })
 
   it("puts a page first when its own name was typed", () => {

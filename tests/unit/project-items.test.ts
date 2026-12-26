@@ -8,6 +8,7 @@ import {
   itemLink,
   openLink,
   readSavedRef,
+  reportHref,
   safeItemHref,
   savedSearch,
 } from "@/lib/projects/item-link"
@@ -76,6 +77,19 @@ describe("a report comes from many tools", () => {
       expect(itemKind({ type: "report", href })).toEqual({ type: "report", label: "Report" })
       expect(itemLink({ type: "report", href })).toBeNull()
     }
+  })
+
+  it("links to its question only when the tool waits for a press", () => {
+    const link = (slug: string) =>
+      itemLink({ type: "report", href: `/tools/${slug}/?q=example.com` })?.href
+    for (const { slug, runtime } of reporting) {
+      const expected = { open: undefined, link: `/tools/${slug}/` }
+      expect(link(slug), slug).toBe(
+        runtime?.starts ? expected[runtime.starts] : `/tools/${slug}/?q=example.com`
+      )
+    }
+    expect(link("lookup")).toBe("/tools/lookup/")
+    expect(link("my-connection")).toBeUndefined()
   })
 })
 
@@ -209,6 +223,14 @@ describe("opening an item from a project", () => {
     expect(openLink("p1", { id: "a", type: "routing" })?.href).toBe(
       "/tools/routing-tools/?saved=p1.a"
     )
+  })
+
+  it("does not name an item no tool can load", () => {
+    expect(openLink("p1", { id: "a", type: "mtu" })?.href).toBe("/tools/mtu-calculator/")
+    expect(openLink("p1", { id: "a", type: "other" })).toBeNull()
+    const report = { id: "a", type: "report", href: "/tools/ssl-checker/?host=example.com" }
+    expect(openLink("p1", report)?.href).toBe(report.href)
+    expect(reportHref("p1", "a")).toBe("/projects/?project=p1&item=a")
   })
 
   it("reads its own links back and refuses anything else", () => {

@@ -16,7 +16,6 @@ import { Field } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
-import { rememberToolVisit } from "@/lib/tool-memory"
 import {
   URL_MODE_HELP,
   URL_MODE_LABELS,
@@ -65,11 +64,10 @@ export function URLEncoder() {
 
   const { q, mode, enc, base, params } = query
   const built = mode === "build" || (q === null && (base !== null || params !== null))
-  const text =
-    local ??
-    (built
-      ? urlFromBuilder(base ?? "https://example.com/path", params ?? "search=hello+world&page=1")
-      : (q ?? ""))
+  const linked = built
+    ? urlFromBuilder(base ?? "https://example.com/path", params ?? "search=hello+world&page=1")
+    : (q ?? "")
+  const text = local ?? linked
 
   const change = (next: string, undo: string | null = null) => {
     const keep = next.length > MAX_SHARED || holdsSecret(next)
@@ -80,12 +78,10 @@ export function URLEncoder() {
 
   const parts = useMemo(() => takeApart(text), [text])
   const secret = useMemo(() => holdsSecret(text), [text])
-  // a link made before this was checked can still arrive with one
-  const exposed = secret && local === null
+  // a link can open this page with a secret in it, and the first write of a page can be dropped
+  const exposed = useMemo(() => holdsSecret(linked), [linked])
   useEffect(() => {
-    if (!exposed) return
-    // the shell has already noted the address for the recent list, secret and all
-    void change(text).then(() => rememberToolVisit("url-encoder"))
+    if (exposed) void change(linked)
   })
   const encodedText = hasPercent(text)
   const decoding =

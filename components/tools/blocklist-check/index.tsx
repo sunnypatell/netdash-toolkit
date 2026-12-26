@@ -7,10 +7,12 @@ import { AppLink } from "@/components/app-link"
 import { Entity } from "@/components/net/entity"
 import { EmptyResult, RunError } from "@/components/net/run-status"
 import { Section } from "@/components/net/section"
+import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { TargetForm } from "@/components/net/target-form"
 import { useRun } from "@/components/net/use-run"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
 import { heaviest, mergeVerdicts, spamhausLink, tally, type Weight } from "@/lib/net/dnsbl"
@@ -84,19 +86,22 @@ export function BlocklistCheck() {
         title="IP and Domain Blocklist Check"
         description="See whether an IP address or domain is on the mail and abuse blocklists"
         actions={
-          <ExportMenu
-            name="blocklist-check"
-            disabled={!data || check.busy}
-            formats={[
-              csvFormat(() =>
-                toCsv(
-                  ["Checked", "Where it is used", "List", "Zone", "Result", "Codes", "Detail"],
-                  reportRows(data!)
-                )
-              ),
-              jsonFormat(() => reportJson(data!)),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="blocklist-check"
+              disabled={!data || check.busy}
+              formats={[csvFormat(() => tableOf(data!)), jsonFormat(() => reportJson(data!))]}
+            />
+            {data && !check.busy && (
+              <SaveReport
+                name={data.input}
+                summary={plain(verdictOf(data))}
+                text={() => reportText(data)}
+                table={() => tableOf(data)}
+                query={{ q: data.input }}
+              />
+            )}
+          </>
         }
       />
 
@@ -121,7 +126,7 @@ export function BlocklistCheck() {
       <div aria-live="polite">
         {data && (
           <p className="text-lg text-pretty">
-            {done ? <Verdict report={data} /> : `Checking ${data.input}`}
+            {done ? <Sentence pieces={verdictOf(data)} /> : `Checking ${data.input}`}
           </p>
         )}
       </div>
@@ -259,17 +264,13 @@ export function BlocklistCheck() {
   )
 }
 
-// "a", "a and b": at most the name and the domain it sits in
-function Names({ values }: { values: readonly string[] }) {
-  return values.map((value, index) => (
-    <span key={value}>
-      {index > 0 && " and "}
-      <strong className="font-mono break-all">{value}</strong>
-    </span>
-  ))
-}
+const tableOf = (report: Report) =>
+  toCsv(
+    ["Checked", "Where it is used", "List", "Zone", "Result", "Codes", "Detail"],
+    reportRows(report)
+  )
 
-function Verdict({ report }: { report: Report }) {
+function verdictOf(report: Report): Piece[] {
   const addresses = report.subjects.filter((one) => one.role === "web" || one.role === "mail")
   const askedFor = report.subjects.filter((one) => !addresses.includes(one))
   const own = tally(
@@ -290,60 +291,58 @@ function Verdict({ report }: { report: Report }) {
   const lists = report.kind === "ip" ? "lists" : "domain lists"
 
   if (!report.settled && own.checked + own.unchecked === 0 && listed === 0) {
-    return `Stopped before any list had answered for ${report.input}.`
+    return [`Stopped before any list had answered for ${report.input}.`]
   }
-  return (
-    <>
-      {!report.settled && "Stopped before every list had answered. "}
-      {own.listed > 0 && !subject.includes(report.input) && (
-        <>
-          <Names values={[report.input]} /> sits inside a listed domain.{" "}
-        </>
-      )}
-      <Names values={subject} />{" "}
-      {own.checked === 0 ? (
-        <>could not be checked. None of the {lists} gave an answer that can be trusted.</>
-      ) : own.listed === 0 ? (
-        <>
-          {isAre} on <strong>none of the {own.checked}</strong> {lists} that could be checked.
-        </>
-      ) : (
-        <>
-          {isAre} on{" "}
-          <strong>
-            {own.listed} of {own.checked}
-          </strong>{" "}
-          {lists} that could be checked.
-        </>
-      )}
-      {own.checked > 0 && own.unchecked > 0 && (
-        <> {own.unchecked === 1 ? "One more" : `${own.unchecked} more`} could not be checked.</>
-      )}
-      {report.missing && ` ${report.missing} does not exist in DNS, so check the spelling.`}
-      {reached > 0 && listed === 0 && (
-        <>
-          {" "}
-          {total === 1
-            ? "No listing was found for its address."
-            : `No listing was found for its ${total} addresses.`}
-        </>
-      )}
-      {listed > 0 &&
-        (total === 1 ? (
-          <>
-            {" "}
-            Its address <strong>is listed</strong>.
-          </>
-        ) : (
-          <>
-            {" "}
-            Of its {total} addresses, <strong>{listed}</strong> {listed === 1 ? "is" : "are"}{" "}
-            listed.
-          </>
-        ))}{" "}
-      {consequence(askedFor, addresses)}
-    </>
+
+  const sentences: Piece[][] = []
+  if (!report.settled) sentences.push(["Stopped before every list had answered."])
+  if (own.listed > 0 && !subject.includes(report.input)) {
+    sentences.push([{ strong: report.input }, " sits inside a listed domain."])
+  }
+  // at most the name and the domain it sits in
+  const who = subject.flatMap((value, index): Piece[] =>
+    index > 0 ? [" and ", { strong: value }] : [{ strong: value }]
   )
+  sentences.push(
+    own.checked === 0
+      ? [...who, ` could not be checked. None of the ${lists} gave an answer that can be trusted.`]
+      : [
+          ...who,
+          ` ${isAre} on `,
+          {
+            strong:
+              own.listed === 0 ? `none of the ${own.checked}` : `${own.listed} of ${own.checked}`,
+          },
+          ` ${lists} that could be checked.`,
+        ]
+  )
+  if (own.checked > 0 && own.unchecked > 0) {
+    sentences.push([`${own.unchecked === 1 ? "One" : own.unchecked} more could not be checked.`])
+  }
+  if (report.missing) {
+    sentences.push([`${report.missing} does not exist in DNS, so check the spelling.`])
+  }
+  if (reached > 0 && listed === 0) {
+    sentences.push([
+      total === 1
+        ? "No listing was found for its address."
+        : `No listing was found for its ${total} addresses.`,
+    ])
+  }
+  if (listed > 0) {
+    sentences.push(
+      total === 1
+        ? ["Its address ", { strong: "is listed" }, "."]
+        : [
+            `Of its ${total} addresses, `,
+            { strong: String(listed) },
+            ` ${listed === 1 ? "is" : "are"} listed.`,
+          ]
+    )
+  }
+  const effect = consequence(askedFor, addresses)
+  if (effect) sentences.push([effect])
+  return sentences.flatMap((sentence, index) => (index > 0 ? [" ", ...sentence] : sentence))
 }
 
 const worstOf = (subjects: readonly Subject[]): Weight | null => {

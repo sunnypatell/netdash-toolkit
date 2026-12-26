@@ -7,6 +7,8 @@ import { RawOutput } from "@/components/net/raw-output"
 import { Facts, Section } from "@/components/net/section"
 import { Answer } from "@/components/ui/answer"
 import { CopyButton } from "@/components/ui/copy-button"
+import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -15,7 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { Finding } from "@/lib/findings"
+import { toCsv } from "@/lib/csv"
+import { findingsToText, type Finding } from "@/lib/findings"
 import { GROUP_LABEL, groupFields } from "@/lib/http-header-info"
 import { firstFieldValue, type ResponseBlock } from "@/lib/http-header-parse"
 import {
@@ -31,6 +34,8 @@ import {
   type Cookie,
 } from "@/lib/http-response"
 import { formatMs, tlsErrorText } from "@/lib/net/globalping/results"
+import { factText, paragraphs } from "@/lib/projects/saved-report"
+import { linkable, safeHeaderValue, withoutSecrets } from "@/lib/projects/without-secrets"
 import { chainFindings, type HttpExchange, type HttpTrace } from "@/lib/redirect-chain"
 import { hstsInForce } from "@/lib/security-header-grade"
 import { cn } from "@/lib/utils"
@@ -95,10 +100,57 @@ export default function HeadersReport({ trace, at }: { trace: HttpTrace; at: num
     }),
   ]
 
+  const savedText = () =>
+    withoutSecrets(
+      paragraphs(
+        factText([
+          ["Address", hop.url],
+          ["Version", block.httpVersion && `HTTP/${block.httpVersion}`],
+          ["From a cache", CACHE[cache.hit]],
+          ["Answered by", hop.ip],
+          ["Time", typeof hop.timings?.total === "number" ? formatMs(hop.timings.total) : null],
+        ]),
+        findingsToText(findings)
+      )
+    )
+
   return (
     <div className="space-y-8">
       <div className="space-y-5">
-        <Answer spoken={sentence}>{sentence}</Answer>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <Answer spoken={sentence} className="min-w-0 flex-1 basis-80">
+            {sentence}
+          </Answer>
+          <div className="flex flex-wrap gap-2">
+            <ExportMenu
+              name="http-headers"
+              formats={[
+                jsonFormat(() => trace),
+                {
+                  label: "Text",
+                  extension: "txt",
+                  mime: "text/plain",
+                  build: () => trace.hops.map((each) => each.raw).join("\n\n"),
+                },
+              ]}
+            />
+            <SaveReport
+              name={host ?? "Pasted headers"}
+              summary={sentence}
+              text={savedText}
+              table={() =>
+                toCsv(
+                  ["Header", "Value"],
+                  block.fields.map(({ name, value }) => [
+                    name.toLowerCase(),
+                    safeHeaderValue(name, value),
+                  ])
+                )
+              }
+              query={{ url: linkable(trace.start) }}
+            />
+          </div>
+        </div>
         <AnswerPicker hops={trace.hops} value={index} onChange={setPicked} />
         <Facts
           className="max-sm:grid-cols-2"

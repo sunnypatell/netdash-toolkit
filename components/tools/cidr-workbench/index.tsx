@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { ExportMenu, csvFormat, type ExportFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -30,8 +31,9 @@ import {
 import { toCsv } from "@/lib/csv"
 import { formatBlock, parsePrefix } from "@/lib/net/cidr"
 import { parsePrefixText } from "@/lib/network-utils"
+import { paragraphs } from "@/lib/projects/saved-report"
 import { ListField } from "./list-field"
-import { OperationPicker } from "./operation-picker"
+import { OPERATION_TEXT, OperationPicker } from "./operation-picker"
 import { ConvertedTable, GroupResult, OverlapTable, RELATION_TEXT, rangeText } from "./results"
 
 const SAMPLE_A = `# paste anything: prefixes, ranges, masks, config lines
@@ -135,7 +137,7 @@ export function CIDRWorkbench() {
   const facts = [
     ...(skipped > 0
       ? [
-          `${counted(skipped, "line")} above ${skipped === 1 ? "was" : "were"} not used, so this answer leaves ${skipped === 1 ? "it" : "them"} out.`,
+          `${counted(skipped, "pasted line")} ${skipped === 1 ? "was" : "were"} not used, so this answer leaves ${skipped === 1 ? "it" : "them"} out.`,
         ]
       : []),
     ...(outcome?.details ?? []),
@@ -148,11 +150,31 @@ export function CIDRWorkbench() {
         title="CIDR Workbench"
         description="Merge, subtract, compare and split lists of prefixes, and turn ranges into CIDR"
         actions={
-          <ExportMenu
-            name={`cidr-${op}`}
-            disabled={!outcome}
-            formats={outcome ? exportsOf(outcome, format, options) : []}
-          />
+          <>
+            <ExportMenu
+              name={`cidr-${op}`}
+              disabled={!outcome}
+              formats={outcome ? exportsOf(outcome, format, options) : []}
+            />
+            {outcome && (
+              <SaveReport
+                name={`${OPERATION_TEXT[op].label}, ${counted(listA.entries.length, "line")}`}
+                summary={outcome.sentence}
+                text={() =>
+                  paragraphs(
+                    facts.join("\n"),
+                    ...outcome.groups
+                      .filter((group) => group.blocks.length > 0)
+                      .map((group) => {
+                        const kind = format ?? PREFIX_EXPORTS.find((item) => item.id === "plain")!
+                        return `${group.title}\n${kind.build(group.blocks, options)}`
+                      })
+                  )
+                }
+                table={outcome.overlaps ? () => overlapsToCsv(outcome.overlaps!.rows) : undefined}
+              />
+            )}
+          </>
         }
       />
 
@@ -397,6 +419,19 @@ function FormatBar({
   )
 }
 
+const overlapsToCsv = (rows: NonNullable<Outcome["overlaps"]>["rows"]) =>
+  toCsv(
+    ["Line", "Entry", "How they meet", "Other line", "Other entry", "Shared range"],
+    rows.map((row) => [
+      row.first.line,
+      row.first.text,
+      RELATION_TEXT[row.relation],
+      row.second.line,
+      row.second.text,
+      rangeText(row.shared),
+    ])
+  )
+
 function exportsOf(
   { groups, overlaps }: Outcome,
   chosen: PrefixExport | null,
@@ -416,19 +451,7 @@ function exportsOf(
     )
   if (overlaps && overlaps.rows.length > 0) {
     files.push({
-      ...csvFormat(() =>
-        toCsv(
-          ["Line", "Entry", "How they meet", "Other line", "Other entry", "Shared range"],
-          overlaps.rows.map((row) => [
-            row.first.line,
-            row.first.text,
-            RELATION_TEXT[row.relation],
-            row.second.line,
-            row.second.text,
-            rangeText(row.shared),
-          ])
-        )
-      ),
+      ...csvFormat(() => overlapsToCsv(overlaps.rows)),
       label: "Overlapping pairs, CSV",
     })
   }

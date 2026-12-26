@@ -16,6 +16,7 @@ import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -53,6 +54,7 @@ import {
   type SimpleCron,
 } from "@/lib/cron-convert"
 import { toCsv } from "@/lib/csv"
+import { findingsToText } from "@/lib/findings"
 import { isTimeZone, listTimeZones, localTimeZone, pad, sayInZone } from "@/lib/timezones"
 
 const DEFAULT = "0 9 * * 1-5"
@@ -120,6 +122,7 @@ export function CronParser() {
           date.toISOString(),
         ])
       : []
+  const toTable = () => toCsv([`Local time (${timeZone})`, "UTC"], longList())
 
   return (
     <div className="tool-container">
@@ -128,19 +131,29 @@ export function CronParser() {
         title="Cron Expression Parser"
         description="Read, build and convert a cron schedule, with its next runs in any time zone"
         actions={
-          <ExportMenu
-            name="cron-runs"
-            disabled={runs.length === 0}
-            formats={[
-              csvFormat(() => toCsv([`Local time (${timeZone})`, "UTC"], longList())),
-              jsonFormat(() => ({
-                expression: query.cron,
-                description: result.description,
-                timeZone,
-                runs: longList().map(([, utc]) => utc),
-              })),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="cron-runs"
+              disabled={runs.length === 0}
+              formats={[
+                csvFormat(toTable),
+                jsonFormat(() => ({
+                  expression: query.cron,
+                  description: result.description,
+                  timeZone,
+                  runs: longList().map(([, utc]) => utc),
+                })),
+              ]}
+            />
+            {runs.length > 0 && result.description && (
+              <SaveReport
+                name={query.cron.trim()}
+                summary={result.description}
+                text={() => findingsToText(notes)}
+                table={toTable}
+              />
+            )}
+          </>
         }
       />
 

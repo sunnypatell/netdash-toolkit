@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Entity } from "@/components/net/entity"
 import { Facts, Section } from "@/components/net/section"
+import { plain } from "@/components/net/sentence"
 import { SourceNote } from "@/components/net/source-note"
 import { Button } from "@/components/ui/button"
 import { csvFormat, jsonFormat } from "@/components/ui/export-menu"
@@ -52,6 +53,7 @@ import {
   Value,
   Verdict,
   dataOf,
+  isWaiting,
   knownOf,
   said,
   useMore,
@@ -60,7 +62,7 @@ import {
 } from "./parts"
 import { AbuseContact, RegistrationSection, abuseLine, abuseOf } from "./registration"
 import { RpkiState, withoutRaw } from "./routing"
-import { asnVerdict, plain } from "./verdict"
+import { asnVerdict } from "./verdict"
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const whole = (value: number) => value.toLocaleString("en")
@@ -110,6 +112,18 @@ export default function AsnReport({ asn }: { asn: number }) {
       <Verdict pieces={pieces}>
         <ReportActions
           name={`lookup-as${asn}`}
+          subject={`AS${asn}`}
+          pieces={pieces}
+          waiting={isWaiting([
+            overview,
+            facts,
+            announced,
+            providers,
+            customers,
+            peering,
+            abuse,
+            registration,
+          ])}
           summary={[
             ["AS number", `AS${asn}`],
             ["Holder", said(overview, ({ holder }) => holder?.name ?? "not assigned")],

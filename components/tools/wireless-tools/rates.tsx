@@ -61,6 +61,23 @@ export function fitRate(text: RateText, snr: number | null): RateInput | null {
   }
 }
 
+export function readRates(text: RateText) {
+  const parsed = parseSnr(text.snr)
+  const snr = parsed.ok ? parsed.snr : null
+  const input = fitRate(text, snr)
+  const rows = input ? rateTable(input) : []
+  const best = bestRate(rows)
+  const name = STANDARD_NAMES[text.std]
+  const sentence = !input
+    ? `${name} does not run in the ${text.band} GHz band.`
+    : !best
+      ? `${snr} dB is too little for ${name}. Even its slowest rate needs about ${rows[0].snr} dB.`
+      : snr === null
+        ? `${name} tops out at ${mbit(best.mbps)} here, about ${mbit(best.mbps * REAL_WORLD_FACTOR)} of real traffic.`
+        : `${snr} dB of SNR carries up to ${mbit(best.mbps)} (MCS ${best.index}), about ${mbit(best.mbps * REAL_WORLD_FACTOR)} of real traffic.`
+  return { snr, input, rows, best, sentence }
+}
+
 export function RatesTab({
   text,
   onText,
@@ -69,20 +86,8 @@ export function RatesTab({
   onText: (next: Partial<RateText>) => void
 }) {
   const parsed = parseSnr(text.snr)
-  const snr = parsed.ok ? parsed.snr : null
-  const input = fitRate(text, snr)
-  const rows = input ? rateTable(input) : []
-  const best = bestRate(rows)
+  const { snr, input, rows, best, sentence } = readRates(text)
   const clients = isCount(text.clients) ? Number(text.clients) : null
-  const name = STANDARD_NAMES[text.std]
-
-  const sentence = !input
-    ? `${name} does not run in the ${text.band} GHz band.`
-    : !best
-      ? `${snr} dB is too little for ${name}. Even its slowest rate needs about ${rows[0].snr} dB.`
-      : snr === null
-        ? `${name} tops out at ${mbit(best.mbps)} here, about ${mbit(best.mbps * REAL_WORLD_FACTOR)} of real traffic.`
-        : `${snr} dB of SNR carries up to ${mbit(best.mbps)} (MCS ${best.index}), about ${mbit(best.mbps * REAL_WORLD_FACTOR)} of real traffic.`
 
   return (
     <div className="space-y-8">

@@ -4,10 +4,12 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Calculator } from "lucide-react"
 import { AppLink } from "@/components/app-link"
 import { EmptyResult } from "@/components/net/run-status"
+import { plain } from "@/components/net/sentence"
 import { Examples } from "@/components/ui/examples"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -26,8 +28,9 @@ import {
   type Medium,
   type TcpPath,
 } from "@/lib/network-math"
+import { factText } from "@/lib/projects/saved-report"
 import { Distances } from "./distances"
-import { Verdict } from "./verdict"
+import { Verdict, verdictOf } from "./verdict"
 
 const MEDIA: Record<Medium, string> = {
   fiber: "Fibre, 0.67 c",
@@ -102,11 +105,30 @@ export function NetworkCalculator() {
         title="TCP Throughput Calculator"
         description="Why a transfer is slower than the line: distance, window size or packet loss"
         actions={
-          <ExportMenu
-            name="tcp-throughput"
-            disabled={!limits}
-            formats={[jsonFormat(() => ({ path: read.path, limits }))]}
-          />
+          <>
+            <ExportMenu
+              name="tcp-throughput"
+              disabled={!limits}
+              formats={[jsonFormat(() => ({ path: read.path, limits }))]}
+            />
+            {read.path && limits && (
+              <SaveReport
+                name={`${fields.bandwidth} over ${fields.rtt}`}
+                summary={plain(verdictOf(read.path, limits))}
+                text={() =>
+                  factText([
+                    ["Line speed", fields.bandwidth],
+                    ["Round trip or distance", fields.rtt],
+                    ["TCP window", fields.window],
+                    ["Packet loss", fields.loss],
+                    ["Connections at once", fields.connections],
+                    ["MTU", fields.mtu],
+                    ["Speed you measured", fields.measured],
+                  ])
+                }
+              />
+            )}
+          </>
         }
       />
 

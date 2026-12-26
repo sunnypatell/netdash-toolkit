@@ -6,7 +6,7 @@ import { Section } from "@/components/net/section"
 import { TextOutput } from "@/components/tools/cidr-workbench/text-output"
 import { ListBox } from "@/components/tools/vlan-manager/list-box"
 import { Answer } from "@/components/ui/answer"
-import { counted, formatCount } from "@/lib/cidr-workbench"
+import { counted, formatCount, readingNotes } from "@/lib/cidr-workbench"
 import { formatBlock, type Block } from "@/lib/net/cidr"
 import { planSummary, prefixList, SAMPLE_PREFIXES, type SummaryPlan } from "@/lib/routing/plan"
 import { ANNOUNCE, ANNOUNCE_LABELS, announceConfig } from "@/lib/routing/summary"
@@ -22,7 +22,10 @@ export function SummarizePanel({ values, onChange, unlinked }: PanelProps) {
       <div className="space-y-2">
         <ListBox
           label="Prefixes to summarise"
-          hint="IPv4 and IPv6 prefixes, ranges, masks, or whole config lines."
+          hint={
+            readingNotes(list).join(" ") ||
+            "IPv4 and IPv6 prefixes, ranges, masks, or whole config lines."
+          }
           value={plan.text}
           placeholder={SAMPLE_PREFIXES}
           problems={list.problems}

@@ -14,6 +14,7 @@ import { usePlaces } from "@/components/net/use-places"
 import { useRun } from "@/components/net/use-run"
 import { WorldMap } from "@/components/net/world-map"
 import { CopyButton } from "@/components/ui/copy-button"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -30,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useIsElectron } from "@/components/use-is-electron"
+import { toCsv } from "@/lib/csv"
 import { formatMs } from "@/lib/net/globalping/results"
 import { missingPlaces, placeName } from "@/lib/net/globalping/locations"
 import {
@@ -44,6 +46,7 @@ import {
   type PingRow,
 } from "@/lib/net/ping"
 import { nonPublicReason } from "@/lib/net/target"
+import { factText } from "@/lib/projects/saved-report"
 import { cn } from "@/lib/utils"
 
 interface PingResult extends PingAsk {
@@ -226,8 +229,19 @@ export default function PingPanel({
             <Section
               title={world ? "By place" : "From this device"}
               aside={
-                !ping.busy && rows.length > 0 ? (
-                  <CopyButton value={toText(data?.host ?? "", rows)} label="results" />
+                data && outcome && rows.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CopyButton value={toText(data.host, rows)} label="results" />
+                    <SaveReport
+                      name={`Ping ${data.host}`}
+                      summary={pingText(outcome)}
+                      text={() => factText([["Resolved to", addresses.join(", ")]])}
+                      table={() =>
+                        toCsv(["From", "Network", "Average", "Packets"], rows.map(cellsOf))
+                      }
+                      query={{ host: data.host }}
+                    />
+                  </div>
                 ) : undefined
               }
             >
@@ -346,15 +360,13 @@ function countriesOf(rows: readonly PingRow[]) {
   )
 }
 
-function toText(host: string, rows: readonly PingRow[]): string {
-  const lines = rows.map((row) =>
-    [
-      row.from,
-      row.network,
-      row.failure ??
-        (row.avg !== null ? `${row.avg.toFixed(1)} ms` : row.pending ? "not finished" : "no reply"),
-      row.loss === null ? "" : `${Math.round(row.loss)}% loss`,
-    ].join("\t")
-  )
-  return [`ping ${host}`, ...lines].join("\n")
-}
+const cellsOf = (row: PingRow) => [
+  row.from,
+  row.network,
+  row.failure ??
+    (row.avg !== null ? `${row.avg.toFixed(1)} ms` : row.pending ? "not finished" : "no reply"),
+  row.loss === null ? "" : `${Math.round(row.loss)}% loss`,
+]
+
+const toText = (host: string, rows: readonly PingRow[]) =>
+  [`ping ${host}`, ...rows.map((row) => cellsOf(row).join("\t"))].join("\n")

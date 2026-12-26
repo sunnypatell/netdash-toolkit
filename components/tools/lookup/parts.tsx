@@ -2,15 +2,17 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { CircleHelp, ExternalLink } from "lucide-react"
-import { Entity } from "@/components/net/entity"
 import { LoadingRows } from "@/components/net/run-status"
+import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, type ExportFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { describeNetError } from "@/lib/net/request"
+import { factText } from "@/lib/projects/saved-report"
 import { cn } from "@/lib/utils"
-import { plain, type Known, type Piece } from "./verdict"
+import type { Known } from "./verdict"
 
 type Outcome<T> = { status: "done"; data: T } | { status: "failed"; error: unknown }
 
@@ -135,22 +137,7 @@ export function Verdict({ pieces, children }: { pieces: readonly Piece[]; childr
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
       <Answer spoken={plain(pieces)} className="max-w-4xl">
         <p>
-          {pieces.map((piece, index) =>
-            typeof piece === "string" ? (
-              piece
-            ) : "strong" in piece ? (
-              <strong key={index} className="font-semibold">
-                {piece.strong}
-              </strong>
-            ) : (
-              <Entity
-                key={index}
-                value={piece.entity}
-                // a short prefix split over two lines reads as two addresses
-                className={cn("text-base", piece.entity.length <= 24 && "whitespace-nowrap")}
-              />
-            )
-          )}
+          <Sentence pieces={pieces} />
         </p>
       </Answer>
       {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
@@ -169,24 +156,37 @@ export const said = <T,>(source: Source<T>, read: (data: T) => string | null | u
       ? read(source.data)
       : null
 
-export const summaryText = (lines: readonly SummaryLine[]) =>
-  lines.flatMap(([label, value]) => (value ? [`${label}: ${value}`] : [])).join("\n")
+export const isWaiting = (sources: readonly Source<unknown>[]) =>
+  sources.some((source) => source.status === "loading")
 
 export function ReportActions({
   name,
+  subject,
+  pieces,
+  waiting,
   summary,
   formats,
 }: {
   name: string
+  subject: string
+  pieces: readonly Piece[]
+  // a saved copy never fills in later, so it waits for every source
+  waiting?: boolean
   summary: readonly SummaryLine[]
   formats: readonly ExportFormat[]
 }) {
   return (
     <>
-      <CopyButton value={summaryText(summary)} label="summary" variant="outline">
+      <CopyButton value={factText(summary)} label="summary" variant="outline">
         Copy summary
       </CopyButton>
       <ExportMenu name={name.replace(/[^\w.-]+/g, "-").toLowerCase()} formats={formats} />
+      <SaveReport
+        name={subject}
+        summary={plain(pieces)}
+        text={() => factText(summary)}
+        disabled={waiting}
+      />
     </>
   )
 }

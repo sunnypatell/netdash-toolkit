@@ -7,9 +7,15 @@ import { Facts, Section } from "@/components/net/section"
 import { Answer } from "@/components/ui/answer"
 import { Badge } from "@/components/ui/badge"
 import { CopyButton } from "@/components/ui/copy-button"
-import { fieldValues, hasField } from "@/lib/http-header-parse"
+import { csvFormat, ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
+import { toCsv } from "@/lib/csv"
+import { findingsToText } from "@/lib/findings"
+import { describeStatus, fieldValues, hasField } from "@/lib/http-header-parse"
 import { statusName, statusWords } from "@/lib/http-response"
 import { formatMs } from "@/lib/net/globalping/results"
+import { factText, paragraphs } from "@/lib/projects/saved-report"
+import { linkable, withoutSecrets } from "@/lib/projects/without-secrets"
 import {
   chainFindings,
   finalUrl,
@@ -90,9 +96,61 @@ export default function Chain({
     <div className="space-y-8">
       {!busy && (
         <div className="space-y-5">
-          <Answer spoken={sentence} className="break-words">
-            {sentence}
-          </Answer>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <Answer spoken={sentence} className="min-w-0 flex-1 basis-80 break-words">
+              {sentence}
+            </Answer>
+            <div className="flex flex-wrap gap-2">
+              <ExportMenu
+                name="redirects"
+                formats={[
+                  csvFormat(() =>
+                    toCsv(
+                      ["step", "url", "status", "location", "ms", "ip"],
+                      hops.map((hop, index) => [
+                        index + 1,
+                        hop.url ?? "",
+                        describeStatus(hop.block),
+                        fieldValues(hop.block, "location")[0] ?? "",
+                        hop.timings?.total ?? "",
+                        hop.ip ?? "",
+                      ])
+                    )
+                  ),
+                  jsonFormat(() => trace),
+                ]}
+              />
+              <SaveReport
+                name={withoutSecrets(trace.start ?? hops[0].url ?? "Pasted headers")}
+                summary={withoutSecrets(sentence)}
+                text={() =>
+                  withoutSecrets(
+                    paragraphs(
+                      factText([
+                        ["Ends at", final],
+                        ["Without tracking tags", clean?.removed.length ? clean.url : null],
+                        ["Sites visited", [...sites].join(", ")],
+                      ]),
+                      findingsToText(findings)
+                    )
+                  )
+                }
+                table={() =>
+                  toCsv(
+                    ["Step", "Address", "Answer", "Time", "Answered by"],
+                    hops.map((hop, index) => [
+                      index + 1,
+                      withoutSecrets(hop.url ?? "Not in the paste"),
+                      describeStatus(hop.block),
+                      typeof hop.timings?.total === "number" ? formatMs(hop.timings.total) : "",
+                      hop.ip ?? "",
+                    ])
+                  )
+                }
+                query={{ url: linkable(trace.start) }}
+              />
+            </div>
+          </div>
           {final && (
             <dl className="space-y-3">
               <Address label="Ends at" url={final}>

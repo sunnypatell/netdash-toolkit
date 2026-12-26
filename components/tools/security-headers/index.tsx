@@ -3,9 +3,7 @@
 import { Suspense, lazy } from "react"
 import { Shield } from "lucide-react"
 import { EmptyResult, LoadingRows } from "@/components/net/run-status"
-import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { findingsToMarkdown } from "@/lib/findings"
 import type { ResponseBlock } from "@/lib/http-header-parse"
 import { traceFromPaste } from "@/lib/redirect-chain"
 import { HttpForm, HttpTrouble } from "../http-headers/http-form"
@@ -43,27 +41,6 @@ export function SecurityHeaders() {
         icon={Shield}
         title="Security Headers"
         description="Grades the headers that protect visitors, on the scale MDN Observatory uses, with the exact lines to add"
-        actions={
-          <ExportMenu
-            name="security-headers"
-            disabled={!review}
-            formats={[
-              jsonFormat(() => review),
-              {
-                label: "Markdown",
-                extension: "md",
-                mime: "text/plain",
-                build: () =>
-                  review
-                    ? findingsToMarkdown(
-                        `${review.host ?? "Pasted headers"}: ${review.grade.grade}, ${review.grade.score} points`,
-                        review.findings
-                      )
-                    : "",
-              },
-            ]}
-          />
-        }
       />
       <HttpForm
         tool={tool}

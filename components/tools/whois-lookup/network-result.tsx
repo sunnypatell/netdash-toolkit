@@ -1,14 +1,16 @@
 import { Entity } from "@/components/net/entity"
 import { RawOutput } from "@/components/net/raw-output"
-import { Facts, Section, type Fact } from "@/components/net/section"
+import { Facts, Section } from "@/components/net/section"
 import { SourceNote } from "@/components/net/source-note"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { describeAge, formatDay } from "@/lib/net/rdap/describe"
 import { countryName } from "@/lib/net/providers/geo"
 import { holderName, type NetworkRecord } from "@/lib/net/rdap/network"
+import { factText } from "@/lib/projects/saved-report"
 import { AbuseLine, Contacts } from "./contacts"
 
-function factsOf(record: NetworkRecord): Fact[] {
+function factsOf(record: NetworkRecord) {
   const plain: [string, string | undefined, boolean?][] = [
     [record.kind === "asn" ? "AS name" : "Network name", record.name, true],
     ["Range", record.range, true],
@@ -31,7 +33,23 @@ function factsOf(record: NetworkRecord): Fact[] {
   ]
 }
 
-export function NetworkResult({ record, at }: { record: NetworkRecord; at?: number }) {
+const savedText = (record: NetworkRecord) =>
+  factText([
+    ...factsOf(record).map(({ label, value }) => [label, value] as const),
+    ["Report abuse to", record.abuse.join(", ")],
+    ["Comments from the holder", record.remarks.join(" ")],
+    ["Read from", record.source.host],
+  ])
+
+export function NetworkResult({
+  record,
+  answer,
+  at,
+}: {
+  record: NetworkRecord
+  answer: string
+  at?: number
+}) {
   const holder = holderName(record)
   const around = record.prefixes.filter((prefix) => prefix !== record.query)
   return (
@@ -54,10 +72,18 @@ export function NetworkResult({ record, at }: { record: NetworkRecord; at?: numb
           )}
           .
         </p>
-        <ExportMenu
-          name={`whois-${record.query.replace(/[^\w.-]+/g, "-")}`}
-          formats={[jsonFormat(() => record)]}
-        />
+        <div className="flex flex-wrap gap-2">
+          <ExportMenu
+            name={`whois-${record.query.replace(/[^\w.-]+/g, "-")}`}
+            formats={[jsonFormat(() => record)]}
+          />
+          <SaveReport
+            name={record.query}
+            summary={answer}
+            text={() => savedText(record)}
+            query={{ q: record.query }}
+          />
+        </div>
       </div>
 
       <Section title="Registration">

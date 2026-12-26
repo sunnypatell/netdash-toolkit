@@ -9,6 +9,7 @@ import { useRun } from "@/components/net/use-run"
 import { Button } from "@/components/ui/button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -38,6 +39,7 @@ import {
   type Exposure,
   type Sentence,
 } from "@/lib/port-probe"
+import { factText } from "@/lib/projects/saved-report"
 import { portEntry } from "@/lib/reference/service-ports"
 
 const OutsideResult = lazy(() => import("./outside"))
@@ -148,6 +150,9 @@ export function PortScanner() {
   // a scan that failed before the first port has nothing to show under its error
   const scan = device && (busy || inside.data?.done) ? inside.data : null
   const sentence = busy ? null : describe(exposure, scan, own)
+  const tested = exposure?.host ?? scan?.host
+  // a local address gets advice, not a result
+  const found = exposure?.local ? null : sentence
   const shownPortError = portError ?? (errors.length > 0 && portText ? errors[0] : null)
 
   return (
@@ -161,11 +166,27 @@ export function PortScanner() {
             : "Test whether a port is open from the internet, and see what Shodan last saw"
         }
         actions={
-          <ExportMenu
-            name={`ports-${exposure?.host ?? scan?.host ?? "scan"}`}
-            disabled={busy || !sentence || Boolean(exposure?.local)}
-            formats={[csvFormat(() => rows(exposure, scan)), jsonFormat(() => exposure ?? scan)]}
-          />
+          <>
+            <ExportMenu
+              name={`ports-${tested ?? "scan"}`}
+              disabled={!found}
+              formats={[csvFormat(() => rows(exposure, scan)), jsonFormat(() => exposure ?? scan)]}
+            />
+            {found && (
+              <SaveReport
+                name={tested ?? host}
+                summary={`${found.lead}${found.rest}`}
+                text={() => onRecord(exposure)}
+                table={() => rows(exposure, scan)}
+                query={{
+                  host: tested ?? host,
+                  ...(exposure?.checks.length && {
+                    ports: exposure.checks.map(({ port }) => port).join(", "),
+                  }),
+                }}
+              />
+            )}
+          </>
         }
       />
 
@@ -368,6 +389,16 @@ function describe(
   return exposure.seen.state === "done"
     ? seenSentence(exposure.host, exposure.seen.ip, exposure.seen.record)
     : null
+}
+
+function onRecord(exposure: Exposure | null): string {
+  const record = exposure?.seen.state === "done" ? exposure.seen.record : null
+  return factText([
+    ["Addresses", exposure?.addresses.join(", ")],
+    ["Names on record", record?.hostnames.join(", ")],
+    ["Software on record", record?.software.join(", ")],
+    ["Possible vulnerabilities on record", record?.vulns.join(", ")],
+  ])
 }
 
 function rows(exposure: Exposure | null, scan: DeviceScan | null): string {

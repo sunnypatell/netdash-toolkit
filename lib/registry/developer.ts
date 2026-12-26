@@ -25,6 +25,7 @@ export const developerTools: ToolDefinition[] = [
     icon: Monitor,
     category: "developer",
     features: ["Browser and system", "Known crawlers", "Log files"],
+    projectItemType: "report",
     keywords: [
       "user agent",
       "browser",
@@ -52,6 +53,7 @@ export const developerTools: ToolDefinition[] = [
     ],
     popular: true,
     notInLink: "the text, files or key",
+    projectItemType: "report",
     keywords: [
       "hash",
       "sha256",
@@ -258,6 +260,7 @@ export const developerTools: ToolDefinition[] = [
     icon: Timer,
     category: "developer",
     features: ["In plain words", "Next runs", "Cron builder"],
+    projectItemType: "report",
     keywords: [
       "cron",
       "crontab",
@@ -345,6 +348,7 @@ export const developerTools: ToolDefinition[] = [
     category: "developer",
     features: ["PEM and DER", "Chain check", "Key match"],
     notInLink: "the certificate or key",
+    projectItemType: "report",
     keywords: [
       "certificate",
       "x509",
@@ -372,6 +376,7 @@ export const developerTools: ToolDefinition[] = [
     category: "developer",
     features: ["Hex or .pcap", "Byte by byte", "Checksum check"],
     notInLink: "the packet",
+    projectItemType: "report",
     keywords: [
       "packet",
       "hex dump",

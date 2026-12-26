@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Label } from "@/components/ui/label"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { copyText } from "@/lib/clipboard"
 import { IOC_TYPES, defangText, inSlices, refangText, type Indicator } from "@/lib/ioc"
@@ -21,6 +22,7 @@ import {
   indicatorsToText,
   stixBundle,
 } from "@/lib/ioc-export"
+import { withoutSecrets } from "@/lib/projects/without-secrets"
 import { EXAMPLES } from "./examples"
 import { IndicatorList } from "./indicator-list"
 import { useIndicators } from "./use-indicators"
@@ -35,6 +37,22 @@ interface Group {
 }
 
 const count = (value: number) => value.toLocaleString("en-US")
+
+// a project can be shared, and a link in a pasted mail may still sign its reader in
+function toKeep(shown: readonly Indicator[], defang: boolean) {
+  const cut = (item: Indicator) =>
+    item.type === "url" ? { ...item, value: withoutSecrets(item.value) } : item
+  return {
+    table: () => indicatorsToCsv(shown.map(cut), defang),
+    text: () => {
+      const hidden = shown.filter((item) => cut(item).value !== item.value).length
+      if (!hidden) return ""
+      return hidden === 1
+        ? "1 link held a key or token, so only its host was kept."
+        : `${count(hidden)} links held a key or token, so only their hosts were kept.`
+    },
+  }
+}
 
 export function IOCExtractor() {
   const [query, setQuery] = useQueryStates(
@@ -89,32 +107,46 @@ export function IOCExtractor() {
         title="Indicator Extractor"
         description="Pull addresses, domains, links, hashes and CVEs out of any text, then defang or export them"
         actions={
-          <ExportMenu
-            name="indicators"
-            disabled={shown.length === 0}
-            formats={[
-              csvFormat(() => indicatorsToCsv(shown, query.defang)),
-              jsonFormat(() => indicatorsToJson(shown)),
-              ...(stix.length > 0
-                ? [
-                    {
-                      ...jsonFormat(() => stixBundle(stix)),
-                      label:
-                        stix.length === shown.length
-                          ? "STIX 2.1 bundle"
-                          : `STIX 2.1 bundle (${count(stix.length)} of ${count(shown.length)} fit)`,
-                      extension: "stix.json",
-                    },
-                  ]
-                : []),
-              {
-                label: "Plain text",
-                extension: "txt",
-                mime: "text/plain",
-                build: () => indicatorsToText(shown, query.defang),
-              },
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="indicators"
+              disabled={shown.length === 0}
+              formats={[
+                csvFormat(() => indicatorsToCsv(shown, query.defang)),
+                jsonFormat(() => indicatorsToJson(shown)),
+                ...(stix.length > 0
+                  ? [
+                      {
+                        ...jsonFormat(() => stixBundle(stix)),
+                        label:
+                          stix.length === shown.length
+                            ? "STIX 2.1 bundle"
+                            : `STIX 2.1 bundle (${count(stix.length)} of ${count(shown.length)} fit)`,
+                        extension: "stix.json",
+                      },
+                    ]
+                  : []),
+                {
+                  label: "Plain text",
+                  extension: "txt",
+                  mime: "text/plain",
+                  build: () => indicatorsToText(shown, query.defang),
+                },
+              ]}
+            />
+            {shown.length > 0 && progress === null && (
+              <SaveReport
+                name={
+                  source.name ??
+                  `${count(shown.length)} ${shown.length === 1 ? "indicator" : "indicators"}`
+                }
+                summary={sentence}
+                {...toKeep(shown, query.defang)}
+                // a link may have brought the text, and it stays out of the project too
+                query={{ q: "" }}
+              />
+            )}
+          </>
         }
       />
 

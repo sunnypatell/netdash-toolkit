@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -106,6 +107,7 @@ export default function BulkPanel({
   const waiting = check.busy
     ? asked.filter((domain) => !rows.some((row) => row.domain === domain))
     : []
+  const toTable = () => toCsv(COLUMNS, rows.map(toRow))
   const hint = [
     `Up to ${BULK_LIMIT} names, one per line or separated by commas. Links work too.`,
     parsed.over > 0 && `${parsed.over} more than that will be left out.`,
@@ -171,18 +173,27 @@ export default function BulkPanel({
           <Section
             title="Expiry dates"
             aside={
-              <ExportMenu
-                name="domain-expiry"
-                disabled={rows.length === 0}
-                formats={[
-                  csvFormat(() => toCsv(COLUMNS, rows.map(toRow))),
-                  jsonFormat(() =>
-                    rows.map((row) =>
-                      Object.fromEntries(COLUMNS.map((key, i) => [key, toRow(row)[i] ?? null]))
-                    )
-                  ),
-                ]}
-              />
+              <div className="flex flex-wrap gap-2">
+                <ExportMenu
+                  name="domain-expiry"
+                  disabled={rows.length === 0}
+                  formats={[
+                    csvFormat(toTable),
+                    jsonFormat(() =>
+                      rows.map((row) =>
+                        Object.fromEntries(COLUMNS.map((key, i) => [key, toRow(row)[i] ?? null]))
+                      )
+                    ),
+                  ]}
+                />
+                <SaveReport
+                  name={rows.length === 1 ? rows[0].domain : `${rows.length} domains`}
+                  summary={describeBulk(rows, asked.length)}
+                  table={toTable}
+                  query={{ list: asked.join(",") }}
+                  disabled={check.busy}
+                />
+              </div>
             }
           >
             <Table>

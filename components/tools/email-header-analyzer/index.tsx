@@ -12,6 +12,7 @@ import { Answer } from "@/components/ui/answer"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Label } from "@/components/ui/label"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -24,8 +25,9 @@ import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
 import { readMessage, type Mailbox, type MailReport } from "@/lib/email-headers"
 import { readFilters, readSignals, readVerdict, type FilterNote } from "@/lib/email-verdict"
-import { findingsToMarkdown, type Finding } from "@/lib/findings"
+import { findingsToMarkdown, findingsToText, type Finding } from "@/lib/findings"
 import { formatDelay } from "@/lib/mail-delay"
+import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { CheckList } from "./check-list"
 import { EXAMPLES } from "./examples"
 import { RouteList } from "./route-list"
@@ -65,20 +67,41 @@ export function EmailHeaderAnalyzer() {
         title="Email Header Analyzer"
         description="See who really sent a message, the route it took, where it waited and which checks it passed"
         actions={
-          <ExportMenu
-            name="email-headers"
-            disabled={!result}
-            formats={[
-              {
-                label: "Findings (Markdown)",
-                extension: "md",
-                mime: "text/plain",
-                build: () => findingsToMarkdown(result!.verdict.sentence, result!.findings),
-              },
-              csvFormat(() => hopsToCsv(result!.report)),
-              jsonFormat(() => ({ verdict: result!.verdict, ...result!.report })),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="email-headers"
+              disabled={!result}
+              formats={[
+                {
+                  label: "Findings (Markdown)",
+                  extension: "md",
+                  mime: "text/plain",
+                  build: () => findingsToMarkdown(result!.verdict.sentence, result!.findings),
+                },
+                csvFormat(() => hopsToCsv(result!.report)),
+                jsonFormat(() => ({ verdict: result!.verdict, ...result!.report })),
+              ]}
+            />
+            {result && (
+              <SaveReport
+                name={result.report.subject ?? result.report.from[0]?.address ?? "Message headers"}
+                summary={`${result.verdict.sentence} ${result.verdict.note}`}
+                text={() =>
+                  paragraphs(
+                    factText([
+                      ["From", result.report.from.map(({ address }) => address).join(", ")],
+                      ["Reply to", result.report.replyTo.map(({ address }) => address).join(", ")],
+                      ["Return path", result.report.returnPath?.address],
+                      ["Date", result.report.dateText],
+                      ["Message id", result.report.messageId],
+                    ]),
+                    findingsToText(result.findings)
+                  )
+                }
+                table={() => hopsToCsv(result.report)}
+              />
+            )}
+          </>
         }
       />
 
