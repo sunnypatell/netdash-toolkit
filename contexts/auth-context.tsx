@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const services = requested || (await hasStoredSession()) ? await ensureAuth() : null
       if (cancelled) return
       if (!services) return setLoading(false)
-      const { onIdTokenChanged } = await import("firebase/auth")
+      const { onIdTokenChanged } = await import("@/lib/account")
       if (cancelled) return
       // token rather than auth state: it also fires when a verified email reaches the token
       unsubscribe = onIdTokenChanged(services.auth, async (next) => {

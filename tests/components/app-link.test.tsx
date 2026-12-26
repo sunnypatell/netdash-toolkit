@@ -10,7 +10,7 @@ const link = (href: string) => {
   render(<AppLink href={href}>go</AppLink>)
   return screen.getByRole("link")
 }
-const hover = (element: HTMLElement) => fireEvent.pointerEnter(element, { pointerType: "mouse" })
+const hover = (element: HTMLElement) => fireEvent.pointerMove(element, { pointerType: "mouse" })
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -20,6 +20,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   Reflect.deleteProperty(navigator, "connection")
+  Reflect.deleteProperty(navigator, "serviceWorker")
 })
 
 describe("what a link fetches ahead", () => {
@@ -45,8 +46,27 @@ describe("what a link fetches ahead", () => {
 
   it("fetches on focus, for the keyboard", () => {
     fireEvent.focus(link("/c/"))
-    vi.advanceTimersByTime(100)
+    vi.advanceTimersByTime(200)
+    expect(prefetch, "tabbing past a link is not going there").not.toHaveBeenCalled()
+    vi.advanceTimersByTime(200)
     expect(prefetch).toHaveBeenCalledTimes(1)
+  })
+
+  it("ignores links that scroll under a pointer nobody moved", () => {
+    fireEvent.pointerEnter(link("/e/"), { pointerType: "mouse" })
+    vi.advanceTimersByTime(500)
+    expect(prefetch).not.toHaveBeenCalled()
+  })
+
+  it("asks the service worker when there is one, without what was typed", () => {
+    const postMessage = vi.fn()
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: { controller: { postMessage } },
+      configurable: true,
+    })
+    fireEvent.pointerDown(link("/f/?q=private"))
+    expect(postMessage).toHaveBeenCalledExactlyOnceWith({ type: "expected", pathname: "/f/" })
+    expect(prefetch).not.toHaveBeenCalled()
   })
 
   it("fetches nothing when the browser asks for less data", () => {

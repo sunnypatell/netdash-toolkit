@@ -46,7 +46,15 @@ function worker(network: (url: string) => Response | Promise<Response>, build = 
     skipWaiting: () => {},
     addEventListener: (type: string, handler: Handler) => (handlers[type] = handler),
   }
-  runInNewContext(SOURCE, { self, caches, fetch: fetchMock, URL, Response, setTimeout })
+  runInNewContext(SOURCE, {
+    self,
+    caches,
+    fetch: fetchMock,
+    URL,
+    Response,
+    TextDecoderStream,
+    setTimeout,
+  })
 
   async function send(type: string, event: Record<string, unknown>) {
     const work: unknown[] = []
@@ -161,6 +169,31 @@ describe("service worker", () => {
       (u) => new URL(u).pathname
     )
     expect(files.sort()).toEqual(["/_next/static/a.js", "/_next/static/lazy.js"])
+  })
+
+  it("gets a page ready for a click, and answers the click, with one request for its html", async () => {
+    const page = html(
+      '<head><script src="/_next/static/page.js"></script></head>' +
+        "<script>(self.__next_f=self.__next_f||[]).push([0])</script>" +
+        '<script>self.__next_f.push([1,"1:\\"one\\"\\n2:[]"])</script>' +
+        '<script>self.__next_f.push([1,"\\n3:\\"\\u003c/script\\u003e])\\""])</script>'
+    )
+    const w = worker((url) => (url.endsWith("/tools/lookup/") ? page.clone() : new Response("js")))
+    await w.send("message", { data: { type: "expected", pathname: "/tools/lookup/" } })
+    const data = await w.get("/tools/lookup/index.txt?_rsc=abc")
+    expect(await data!.text()).toBe('1:"one"\n2:[]\n3:"</script>])"')
+    await w.get("/_next/static/page.js")
+    await w.send("message", { data: { type: "opened", pathname: "/tools/lookup/", assets: [] } })
+    expect(w.seen.filter((url) => !url.includes("/sw.js"))).toEqual([
+      `${ORIGIN}/tools/lookup/`,
+      `${ORIGIN}/_next/static/page.js`,
+    ])
+    expect(w.stores.get("netdash-pages-1")!.entries.size).toBe(1)
+  })
+
+  it("lets the router have its own file when the html holds no page data", async () => {
+    const w = worker((url) => (url.includes(".txt") ? new Response("data") : html("old format")))
+    expect(await (await w.get("/tools/lookup/index.txt?_rsc=abc"))!.text()).toBe("data")
   })
 
   it("drops the page data of the previous build when a new one takes over", async () => {

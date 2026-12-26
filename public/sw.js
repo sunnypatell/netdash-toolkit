@@ -24,14 +24,19 @@ self.addEventListener("fetch", (event) => {
   if (request.cache === "no-store" || request.headers.has("range") || NEVER.test(url.pathname))
     return
   if (request.mode === "navigate") event.respondWith(page(event, url.pathname))
-  else if (HASHED.test(url.pathname)) event.respondWith(fromStore(event, ASSETS, url.pathname))
+  else if (HASHED.test(url.pathname))
+    event.respondWith(fromStore(event, ASSETS, url.pathname, () => fetch(request)))
   // the router's page data, which belongs to one build and never changes within it
-  else if (url.searchParams.has("_rsc") && url.pathname.endsWith(".txt"))
-    event.respondWith(fromStore(event, PAYLOADS, url.pathname))
+  else if (url.searchParams.has("_rsc") && url.pathname.endsWith("/index.txt"))
+    event.respondWith(payload(event, url.pathname.slice(0, -"index.txt".length)))
 })
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "opened") event.waitUntil(keepOpened(event.data).catch(() => {}))
+  const { type } = event.data ?? {}
+  if (type === "opened") event.waitUntil(keepOpened(event).catch(() => {}))
+  // someone is about to click a link
+  if (type === "expected")
+    event.waitUntil(documentOf(event, pageKey(event.data.pathname)).catch(() => {}))
 })
 
 async function activate() {
@@ -57,13 +62,65 @@ const isPage = (response) =>
   !response.redirected &&
   (response.headers.get("content-type") ?? "").includes("text/html")
 
-async function fromStore(event, store, key) {
+const running = new Map()
+
+async function fromStore(event, store, key, download) {
   const cache = await caches.open(store)
   const saved = await cache.match(key, { ignoreVary: true })
   if (saved) return saved
-  const response = await fetch(event.request)
-  if (response.status === 200) event.waitUntil(cache.put(key, response.clone()).catch(() => {}))
-  return response
+  // a link pointed at and then clicked asks again before the first answer is stored
+  const id = store + key
+  if (!running.has(id)) {
+    const answer = download()
+    running.set(id, answer)
+    const stored = answer.then((r) => r.status === 200 && cache.put(key, r.clone()))
+    event.waitUntil(stored.catch(() => {}).finally(() => running.delete(id)))
+  }
+  return (await running.get(id)).clone()
+}
+
+const keepFiles = (event, paths) =>
+  Promise.all(
+    [...new Set(paths)]
+      .filter((path) => HASHED.test(path))
+      .map((path) => fromStore(event, ASSETS, path, () => fetch(path, { cache: "force-cache" })))
+  )
+
+// the html of a page in this build
+async function documentOf(event, key) {
+  const saved = await (await caches.open(PAGES)).match(key, { ignoreVary: true })
+  if (saved && (await saved.clone().text()).includes(BUILD)) return saved
+  return fromStore(event, PAYLOADS, key, async () => {
+    const response = await fetch(key, { cache: "no-cache" })
+    if (isPage(response)) event.waitUntil(startFiles(event, response.clone()).catch(() => {}))
+    return response
+  })
+}
+
+// the head names the script a page needs, which then downloads beside the rest of the html and not after it
+async function startFiles(event, response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+  let head = ""
+  for (let done = false; !done && !head.includes("</head>");) {
+    const read = await reader.read()
+    done = read.done
+    head += read.value ?? ""
+  }
+  await Promise.all([keepFiles(event, assetsIn(head)), reader.cancel()])
+}
+
+// the html carries the same data as index.txt and has to be saved anyway, so one request does for both
+async function payload(event, key) {
+  const response = await documentOf(event, key)
+  const data = isPage(response) ? payloadIn(await response.text()) : ""
+  if (!data) return fetch(event.request)
+  return new Response(data, { headers: { "content-type": "text/plain; charset=utf-8" } })
+}
+
+function payloadIn(html) {
+  const calls = html.matchAll(/<script>self\.__next_f\.push\((\[[1-9],.*?\])\)<\/script>/gs)
+  const parts = [...calls].map(([, call]) => JSON.parse(call))
+  return parts.every(([kind]) => kind === 1) ? parts.map(([, text]) => text).join("") : ""
 }
 
 // the network first, the saved copy when it fails or is slow
@@ -88,26 +145,19 @@ async function page(event, pathname) {
   return Promise.race([network.then((r) => (r.status >= 500 ? saved : r)), slow]).catch(() => saved)
 }
 
-// links inside the app never ask for html, so an opened page has its document and files fetched here
-async function keepOpened({ pathname, fromDocument, assets }) {
+// the browser asked for this page before the worker was there to see it, or a link inside the app opened it
+async function keepOpened(event) {
+  const { pathname, fromDocument, assets } = event.data
   if (NEVER.test(pathname) || !(await stillPublished())) return
   const pages = await caches.open(PAGES)
   const key = pageKey(pathname)
-  let document = await pages.match(key, { ignoreVary: true })
-  if (!document) {
-    document = await fetch(key, { cache: fromDocument ? "force-cache" : "no-cache" })
-    if (!isPage(document)) return
-    await pages.put(key, document.clone())
-  }
-  const wanted = new Set([...assets, ...assetsIn(await document.text())])
-  const store = await caches.open(ASSETS)
-  await Promise.all(
-    [...wanted].map(async (path) => {
-      if (!HASHED.test(path) || (await store.match(path, { ignoreVary: true }))) return
-      const response = await fetch(path, { cache: "force-cache" })
-      if (response.status === 200) await store.put(path, response)
-    })
-  )
+  const response = fromDocument
+    ? ((await pages.match(key, { ignoreVary: true })) ??
+      (await fetch(key, { cache: "force-cache" })))
+    : await documentOf(event, key)
+  if (!isPage(response)) return
+  await pages.put(key, response.clone())
+  await keepFiles(event, [...assets, ...assetsIn(await response.text())])
 }
 
 function assetsIn(html) {

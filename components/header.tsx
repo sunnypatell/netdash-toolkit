@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { Loader2, PanelLeft, Search } from "lucide-react"
@@ -8,11 +9,16 @@ import { openCommandPalette, useShortcutKey } from "@/components/command-palette
 import { BrandMark } from "@/components/icons/brand-mark"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/contexts/auth-context"
 import { SITE_NAME } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-// the only firebase pull in the shell, kept off first load; the fallback matches the menu's own pending state so nothing shifts
-const UserMenu = dynamic(() => import("@/components/ui/user-menu").then((m) => m.UserMenu), {
+const SignInDialog = dynamic(
+  () => import("@/components/ui/sign-in-dialog").then((m) => m.SignInDialog),
+  { ssr: false }
+)
+// only for people who are signed in, so nobody else asks for its file
+const AccountMenu = dynamic(() => import("@/components/ui/user-menu").then((m) => m.AccountMenu), {
   ssr: false,
   loading: () => (
     <Button variant="ghost" size="sm" disabled aria-hidden="true">
@@ -20,6 +26,36 @@ const UserMenu = dynamic(() => import("@/components/ui/user-menu").then((m) => m
     </Button>
   ),
 })
+
+export function UserMenu() {
+  const { user, loading, isConfigured, signInOpen, setSignInOpen } = useAuth()
+  const signIn = useRef<HTMLButtonElement>(null)
+  const before = useRef(user)
+
+  // the account menu takes the focus with it when its account goes
+  useEffect(() => {
+    if (before.current && !user && document.activeElement === document.body) signIn.current?.focus()
+    before.current = user
+  }, [user])
+
+  if (!isConfigured) return null
+  if (user) return <AccountMenu user={user} />
+  return (
+    <>
+      <Button
+        ref={signIn}
+        variant="outline"
+        size="sm"
+        disabled={loading}
+        onClick={() => setSignInOpen(true)}
+        className="h-9"
+      >
+        Sign in
+      </Button>
+      {signInOpen && <SignInDialog />}
+    </>
+  )
+}
 
 interface HeaderProps {
   onToggleNav: () => void

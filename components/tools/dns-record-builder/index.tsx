@@ -7,6 +7,7 @@ import { LoadingRows } from "@/components/net/run-status"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToolHeader } from "@/components/ui/tool-header"
 import type { PanelProps, SavedDraft } from "./draft"
+import SpfPanel from "./spf"
 
 const KINDS = [
   "spf",
@@ -22,8 +23,9 @@ const KINDS = [
 ] as const
 type Kind = (typeof KINDS)[number]
 
+// the first tab is always needed, and brings what the others share so each does not carry a copy
 const PANELS: Record<Kind, { label: string; Panel: ComponentType<PanelProps> }> = {
-  spf: { label: "SPF", Panel: lazy(() => import("./spf")) },
+  spf: { label: "SPF", Panel: SpfPanel },
   dkim: { label: "DKIM", Panel: lazy(() => import("./dkim")) },
   dmarc: { label: "DMARC", Panel: lazy(() => import("./dmarc")) },
   "mta-sts": { label: "MTA-STS", Panel: lazy(() => import("./mta-sts")) },

@@ -26,7 +26,7 @@ vi.mock("firebase/app", () => ({
   getApp: () => ({ name: "app" }),
 }))
 
-vi.mock("firebase/auth", () => {
+vi.mock("@/lib/account", () => {
   h.calls.n += 1
   return h.authImport.fn()
 })

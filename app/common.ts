@@ -1,0 +1,10 @@
+// most pages need these, so they travel in the layout's one file and not as copies or files of their own
+import "./error"
+import "./global-error"
+import "./(shell)/error"
+import "@/components/app-shell"
+import "@/components/command-palette"
+import "@/components/missing-page"
+import "@/components/tool-shell"
+import "@/components/ui/checkbox"
+import "@/components/ui/select"

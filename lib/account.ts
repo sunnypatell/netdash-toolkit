@@ -27,6 +27,16 @@ import { renewStaleToken, type FirebaseAuthServices } from "@/lib/firebase"
 import { authErrorCode } from "@/lib/auth-errors"
 import { SITE_URL } from "@/lib/site"
 
+// everything that needs the auth sdk loads this file, or each importer would download its own copy
+export {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  onIdTokenChanged,
+} from "firebase/auth"
+export { GoogleAuthProvider, browserPopupRedirectResolver }
+
 // where the link in an email leads once it has done its job
 function afterEmail(): ActionCodeSettings {
   // the desktop app and local builds have no address the account service would accept

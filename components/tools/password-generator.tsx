@@ -480,7 +480,10 @@ export function PasswordGenerator() {
         {kind === "wifi" && (
           <>
             Guests can scan it instead:{" "}
-            <AppLink href="/tools/wifi-qr" className="text-link underline-offset-4 hover:underline">
+            <AppLink
+              href="/tools/wifi-qr/"
+              className="text-link underline-offset-4 hover:underline"
+            >
               make a Wi-Fi QR code
             </AppLink>
             .{" "}

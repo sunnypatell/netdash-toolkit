@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { SignInDialog } from "@/components/ui/sign-in-dialog"
-import { UserMenu } from "@/components/ui/user-menu"
+import { UserMenu } from "@/components/header"
 
 const auth = {
   isConfigured: true,
@@ -71,11 +71,11 @@ describe("the sign-in dialog", () => {
 })
 
 describe("the account menu", () => {
-  it("hands the focus to the sign-in button when the account leaves", () => {
+  it("hands the focus to the sign-in button when the account leaves", async () => {
     auth.signInOpen = false
     auth.user = { uid: "u1", email: "ada@example.com", displayName: null }
     const { rerender } = render(<UserMenu />)
-    button("Account menu for ada@example.com").focus()
+    ;(await screen.findByRole("button", { name: "Account menu for ada@example.com" })).focus()
     auth.user = null
     rerender(<UserMenu />)
     expect(document.activeElement).toBe(button("Sign in"))

@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { AppLink } from "@/components/app-link"
 import { EmptyResult } from "@/components/net/run-status"
 import { Section } from "@/components/net/section"
 import { TextOutput } from "@/components/tools/cidr-workbench/text-output"
@@ -74,9 +74,9 @@ export function SummarizePanel({ values, onChange, unlinked }: PanelProps) {
       )}
       <p className="text-muted-foreground text-sm">
         To compare, split or subtract lists of prefixes, use the{" "}
-        <Link href="/tools/cidr-workbench/" className="text-link underline underline-offset-4">
+        <AppLink href="/tools/cidr-workbench/" className="text-link underline underline-offset-4">
           CIDR Workbench
-        </Link>
+        </AppLink>
         .
       </p>
     </div>
