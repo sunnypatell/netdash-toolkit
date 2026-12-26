@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { parseResponseBlocks } from "@/lib/http-header-parse"
 import {
+  certificateFindings,
   chainFindings,
   finalUrl,
   hopMark,
   nextStep,
   pageStep,
+  pastWarning,
   siteOf,
   traceFromPaste,
+  type HttpExchange,
 } from "@/lib/redirect-chain"
 
 const trace = (raw: string[], start: string | null) =>
@@ -180,6 +183,58 @@ describe("chainFindings", () => {
       ids(["HTTP/1.1 302 Found", `location: ${location}`, "", "HTTP/2 200"], "https://a.example/")
     expect(end("https://93.184.216.34/login")).toContain("bare-address")
     expect(end("https://xn--pple-43d.com/")).toContain("punycode")
+  })
+})
+
+describe("a certificate browsers refuse", () => {
+  const [block] = parseResponseBlocks("HTTP/2 200")
+  const hop = (url: string, tls?: Partial<HttpExchange["tls"]> | null): HttpExchange => ({
+    url,
+    method: "HEAD",
+    via: "probe",
+    block,
+    raw: "",
+    tls: tls as HttpExchange["tls"],
+  })
+  const expired = { trusted: false, protocol: "TLSv1.3", error: "CERT_HAS_EXPIRED" }
+
+  it("is named once for each site, at any step", () => {
+    const hops = [
+      hop("https://a.example/", expired),
+      hop("https://a.example/next", expired),
+      hop("https://b.example/", { trusted: false, error: "DEPTH_ZERO_SELF_SIGNED_CERT" }),
+      hop("https://c.example/", { trusted: true }),
+    ]
+    expect(certificateFindings(hops)).toMatchObject([
+      {
+        severity: "broken",
+        title: "Browsers show a warning instead of a.example",
+        evidence: "The certificate has expired",
+      },
+      { title: "Browsers show a warning instead of b.example" },
+    ])
+    const found = chainFindings({ start: null, hops, end: "arrived", tests: 0, listed: [] })
+    expect(found.map(({ id }) => id)).toContain("certificate-a.example")
+    expect(pastWarning(hops, "This link ends at c.example.")).toBe(
+      "Browsers stop at a.example with a certificate warning: the certificate has expired. Past that, this link ends at c.example."
+    )
+  })
+
+  it("is only some browsers' trouble when an intermediate is missing", () => {
+    const hops = [
+      hop("https://a.example/", { trusted: false, error: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" }),
+    ]
+    expect(certificateFindings(hops)[0].title).toBe(
+      "Some browsers show a warning instead of a.example"
+    )
+  })
+
+  it("is never read out of a missing state", () => {
+    const hops = [undefined, null, {}, { protocol: "TLSv1.3" }].map((tls) =>
+      hop("https://a.example/", tls)
+    )
+    expect(certificateFindings(hops)).toEqual([])
+    expect(pastWarning(hops, "This link ends here.")).toBe("This link ends here.")
   })
 })
 

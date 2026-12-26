@@ -3,6 +3,7 @@ import { connect as connectHttp2, constants } from "http2"
 import type { Socket } from "net"
 import type { Readable } from "stream"
 import type { TLSSocket } from "tls"
+import { roundMs } from "@/lib/net/globalping/results"
 import type { DesktopOps, HttpHop } from "@/types/desktop"
 import { literal } from "./address"
 import { Failure, pause, toFailure } from "./failure"
@@ -178,11 +179,11 @@ async function fetchHop(
       ...(location ? { location } : {}),
       ...(ip ? { ip } : {}),
       timings: {
-        ...(dnsMs === undefined ? {} : { dns: dnsMs }),
-        tcp: tcpMs,
-        ...(tlsMs === undefined ? {} : { tls: tlsMs }),
-        firstByte: firstByteAt - asked,
-        total: performance.now() - started,
+        ...(dnsMs === undefined ? {} : { dns: roundMs(dnsMs) }),
+        tcp: roundMs(tcpMs),
+        ...(tlsMs === undefined ? {} : { tls: roundMs(tlsMs) }),
+        firstByte: roundMs(firstByteAt - asked),
+        total: roundMs(performance.now() - started),
       },
       ...(tls ? { tls } : {}),
     }

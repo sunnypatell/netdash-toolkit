@@ -8,7 +8,12 @@ import {
   responseFindings,
   statusName,
 } from "@/lib/http-response"
-import { chainFindings, type HttpExchange, type HttpTrace } from "@/lib/redirect-chain"
+import {
+  certificateFindings,
+  chainFindings,
+  type HttpExchange,
+  type HttpTrace,
+} from "@/lib/redirect-chain"
 import {
   gradeBlock,
   gradeFindings,
@@ -90,6 +95,7 @@ export function reviewSecurity({ trace, httpEntry }: SecurityCheck): SecurityRev
   const explained = holes.some(({ id }) => SAYS_WHY.has(id))
 
   const findings: Finding[] = [
+    ...certificateFindings(trace.hops),
     ...chainFindings(trace).filter(({ id }) => ["listed", "loop", "plain-http"].includes(id)),
     ...gradeFindings(grade).filter(({ id }) => id !== "content-security-policy" || !explained),
     ...holes,

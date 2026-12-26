@@ -25,6 +25,7 @@ import { statusName } from "@/lib/http-response"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { hiddenReason } from "@/lib/net/special-use"
 import { linkable, withoutSecrets } from "@/lib/projects/without-secrets"
+import { pastWarning } from "@/lib/redirect-chain"
 import {
   EXTRA_CREDIT_FROM,
   type HeaderAssessment,
@@ -39,14 +40,20 @@ import { Observatory } from "./observatory"
 import type { SecurityReview } from "./review"
 import { ServerConfig } from "./server-config"
 
-function headline({ host, hop, grade, findings }: SecurityReview): string {
+function headline({ host, trace, hop, grade, findings }: SecurityReview): string {
   const mark = `${/^[AF]/.test(grade.grade) ? "an" : "a"} ${grade.grade}, ${grade.score} points`
   if (hop.block.status >= 300) {
-    return `${host ?? "The server"} answered ${statusName(hop.block)}, not a normal page. That answer alone gets ${mark}.`
+    return pastWarning(
+      trace.hops,
+      `${host ?? "The server"} answered ${statusName(hop.block)}, not a normal page. That answer alone gets ${mark}.`
+    )
   }
   const { broken, risk, improve } = countBySeverity(findings)
   const worst = sortFindings(findings)[0]
   const score = host ? `${host} gets ${mark}.` : `These headers get ${mark}.`
+  const warned = pastWarning(trace.hops, score)
+  // no header matters before the page opens
+  if (warned !== score) return warned
   if (broken + risk > 0) return `${score} Fix first: ${lowerFirst(worst.title)}.`
   if (improve === 0) return `${score} Nothing to fix.`
   return `${score} Nothing urgent, ${improve} smaller ${improve === 1 ? "thing" : "things"} to improve.`
@@ -136,7 +143,9 @@ export default function SecurityReport({
 
       {!hidden && <PreloadList preload={preload} />}
 
-      {hostname && !hidden && hop.via !== "paste" && <Observatory host={hostname} ours={grade} />}
+      {hostname && !hidden && hop.via !== "paste" && (
+        <Observatory host={hostname} ours={grade} at={at} />
+      )}
 
       <RawOutput text={hop.raw} label="Raw headers" />
     </div>
