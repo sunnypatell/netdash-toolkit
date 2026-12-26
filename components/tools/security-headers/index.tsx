@@ -22,9 +22,6 @@ const RelayPanel = lazy(() => import("./relay"))
 
 const TABS = ["paste", "observatory", "relay"] as const
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 function hostOf(target: string): string {
   try {
     return new URL(target).hostname
@@ -113,16 +110,10 @@ export function SecurityHeaders() {
             onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
             className="space-y-4"
           >
-            <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-3 sm:gap-0 sm:p-1">
-              <TabsTrigger value="paste" className={TRIGGER_CLASS}>
-                Paste curl output
-              </TabsTrigger>
-              <TabsTrigger value="observatory" className={TRIGGER_CLASS}>
-                Mozilla Observatory
-              </TabsTrigger>
-              <TabsTrigger value="relay" className={TRIGGER_CLASS}>
-                Third-party relay
-              </TabsTrigger>
+            <TabsList>
+              <TabsTrigger value="paste">Paste curl output</TabsTrigger>
+              <TabsTrigger value="observatory">Mozilla Observatory</TabsTrigger>
+              <TabsTrigger value="relay">Third-party relay</TabsTrigger>
             </TabsList>
 
             <TabsContent value="paste">

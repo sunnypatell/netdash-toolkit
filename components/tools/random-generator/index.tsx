@@ -116,7 +116,7 @@ export function RandomGenerator() {
         onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
         className="space-y-4"
       >
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList>
           <TabsTrigger value="ipv4">IPv4</TabsTrigger>
           <TabsTrigger value="mac">MAC</TabsTrigger>
           <TabsTrigger value="ipv6">IPv6</TabsTrigger>

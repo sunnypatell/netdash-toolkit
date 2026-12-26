@@ -23,9 +23,6 @@ const SubnetsPanel = lazy(() =>
   import("./subnets-panel").then((m) => ({ default: m.SubnetsPanel }))
 )
 
-const TAB_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 function PanelFallback() {
   return (
     <p
@@ -67,28 +64,28 @@ export function ReferenceHub() {
       </Card>
 
       <Tabs defaultValue="ports" className="space-y-4">
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-6 sm:gap-0 sm:p-1">
-          <TabsTrigger value="ports" className={TAB_CLASS}>
+        <TabsList>
+          <TabsTrigger value="ports">
             <Server className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
             Ports
           </TabsTrigger>
-          <TabsTrigger value="private" className={TAB_CLASS}>
+          <TabsTrigger value="private">
             <Network className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
             IPv4 Ranges
           </TabsTrigger>
-          <TabsTrigger value="ipv6" className={TAB_CLASS}>
+          <TabsTrigger value="ipv6">
             <Globe className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
             IPv6 Ranges
           </TabsTrigger>
-          <TabsTrigger value="cidr" className={TAB_CLASS}>
+          <TabsTrigger value="cidr">
             <Binary className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
             CIDR
           </TabsTrigger>
-          <TabsTrigger value="protocols" className={TAB_CLASS}>
+          <TabsTrigger value="protocols">
             <Layers className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
             Protocols
           </TabsTrigger>
-          <TabsTrigger value="subnets" className={TAB_CLASS}>
+          <TabsTrigger value="subnets">
             <Network className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
             Subnets
           </TabsTrigger>

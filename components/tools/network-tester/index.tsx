@@ -17,9 +17,6 @@ const MTUPanel = lazy(() => import("./mtu-panel").then((m) => ({ default: m.MTUP
 const OUIPanel = lazy(() => import("./oui-panel").then((m) => ({ default: m.OUIPanel })))
 const IPv6Panel = lazy(() => import("./ipv6-panel").then((m) => ({ default: m.IPv6Panel })))
 
-const TAB_CLASS =
-  "data-[state=active]:bg-background border-input bg-muted rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 function PanelFallback() {
   return (
     <p
@@ -58,25 +55,13 @@ export function NetworkTester() {
       )}
 
       <Tabs defaultValue="rtt" className="space-y-6">
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:h-10 sm:grid-cols-3 sm:gap-0 sm:p-1 lg:grid-cols-6">
-          <TabsTrigger value="rtt" className={TAB_CLASS}>
-            RTT
-          </TabsTrigger>
-          <TabsTrigger value="throughput" className={TAB_CLASS}>
-            Throughput
-          </TabsTrigger>
-          <TabsTrigger value="dns" className={TAB_CLASS}>
-            DNS
-          </TabsTrigger>
-          <TabsTrigger value="mtu" className={TAB_CLASS}>
-            MTU
-          </TabsTrigger>
-          <TabsTrigger value="oui" className={TAB_CLASS}>
-            OUI
-          </TabsTrigger>
-          <TabsTrigger value="ipv6" className={TAB_CLASS}>
-            IPv6
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="rtt">RTT</TabsTrigger>
+          <TabsTrigger value="throughput">Throughput</TabsTrigger>
+          <TabsTrigger value="dns">DNS</TabsTrigger>
+          <TabsTrigger value="mtu">MTU</TabsTrigger>
+          <TabsTrigger value="oui">OUI</TabsTrigger>
+          <TabsTrigger value="ipv6">IPv6</TabsTrigger>
         </TabsList>
 
         <TabsContent value="rtt" className="space-y-6">

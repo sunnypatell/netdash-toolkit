@@ -215,7 +215,7 @@ export function OUILookup() {
             onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
             className="space-y-4"
           >
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList>
               <TabsTrigger value="single">Single</TabsTrigger>
               <TabsTrigger value="bulk">Bulk</TabsTrigger>
             </TabsList>

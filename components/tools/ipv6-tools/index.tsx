@@ -36,7 +36,7 @@ export function IPv6Tools() {
         onValueChange={(value) => setQuery({ tab: value as (typeof TABS)[number] })}
         className="w-full space-y-6"
       >
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList>
           <TabsTrigger value="calculator">Calculator</TabsTrigger>
           <TabsTrigger value="reference">Reference</TabsTrigger>
         </TabsList>

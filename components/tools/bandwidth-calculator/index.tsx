@@ -12,9 +12,6 @@ const SpeedConverterPanel = lazy(() => import("./converter"))
 
 const TABS = ["transfer-time", "download-size", "converter"] as const
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const fallback = (
   <p className="text-muted-foreground py-8 text-center text-sm" data-panel-fallback>
     Loading panel
@@ -40,16 +37,10 @@ export function BandwidthCalculator() {
         onValueChange={(value) => setQuery({ tab: value as (typeof TABS)[number] })}
         className="space-y-4"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-3 sm:gap-0 sm:p-1">
-          <TabsTrigger value="transfer-time" className={TRIGGER_CLASS}>
-            Transfer Time
-          </TabsTrigger>
-          <TabsTrigger value="download-size" className={TRIGGER_CLASS}>
-            Download Size
-          </TabsTrigger>
-          <TabsTrigger value="converter" className={TRIGGER_CLASS}>
-            Unit Converter
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="transfer-time">Transfer Time</TabsTrigger>
+          <TabsTrigger value="download-size">Download Size</TabsTrigger>
+          <TabsTrigger value="converter">Unit Converter</TabsTrigger>
         </TabsList>
 
         <TabsContent value="transfer-time">

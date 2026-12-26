@@ -39,9 +39,6 @@ function PanelFallback() {
   )
 }
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const TABS = ["channel-planning", "capacity-calculator", "wifi-config", "security"] as const
 const BANDS = ["2.4", "5", "6"] as const
 const WIDTHS = ["20", "40", "80", "160", "320"] as const
@@ -129,19 +126,11 @@ export function WirelessTools() {
         onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
         className="space-y-4"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-4 sm:gap-0 sm:p-1">
-          <TabsTrigger value="channel-planning" className={TRIGGER_CLASS}>
-            Channel Planning
-          </TabsTrigger>
-          <TabsTrigger value="capacity-calculator" className={TRIGGER_CLASS}>
-            Capacity
-          </TabsTrigger>
-          <TabsTrigger value="wifi-config" className={TRIGGER_CLASS}>
-            WiFi Config
-          </TabsTrigger>
-          <TabsTrigger value="security" className={TRIGGER_CLASS}>
-            Security Guide
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="channel-planning">Channel Planning</TabsTrigger>
+          <TabsTrigger value="capacity-calculator">Capacity</TabsTrigger>
+          <TabsTrigger value="wifi-config">WiFi Config</TabsTrigger>
+          <TabsTrigger value="security">Security Guide</TabsTrigger>
         </TabsList>
 
         <TabsContent value="channel-planning" className="space-y-4">

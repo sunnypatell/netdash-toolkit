@@ -116,7 +116,7 @@ export function HashGenerator() {
           </CardHeader>
           <CardContent className="space-y-4">
             <Tabs value={mode} onValueChange={(value) => setQuery({ mode: value as Mode })}>
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList>
                 <TabsTrigger value="text">
                   <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
                   Text

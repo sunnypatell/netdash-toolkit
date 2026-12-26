@@ -57,7 +57,7 @@ export function NetworkCalculator() {
         onValueChange={(value) => setQuery({ tab: value as typeof query.tab })}
         className="space-y-6"
       >
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList>
           <TabsTrigger value="latency">Latency</TabsTrigger>
           <TabsTrigger value="throughput">Throughput</TabsTrigger>
           <TabsTrigger value="ipmath">IP Math</TabsTrigger>

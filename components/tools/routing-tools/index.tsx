@@ -40,9 +40,6 @@ const LongestMatchPanel = lazy(() =>
 const TABS = ["ospf", "eigrp", "static", "admin-distance", "summarize", "lpm"] as const
 type RoutingTab = (typeof TABS)[number]
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs xl:rounded-sm xl:border-0 xl:bg-transparent xl:text-sm"
-
 function PanelFallback() {
   return (
     <p
@@ -145,25 +142,13 @@ export function RoutingTools() {
         className="space-y-4"
       >
         {/* six labels only fit one equal row once the content is wide; below that they wrap */}
-        <TabsList className="xl:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 xl:grid xl:w-full xl:grid-cols-6 xl:gap-0 xl:p-1">
-          <TabsTrigger value="ospf" className={TRIGGER_CLASS}>
-            OSPF
-          </TabsTrigger>
-          <TabsTrigger value="eigrp" className={TRIGGER_CLASS}>
-            EIGRP
-          </TabsTrigger>
-          <TabsTrigger value="static" className={TRIGGER_CLASS}>
-            Static Routes
-          </TabsTrigger>
-          <TabsTrigger value="admin-distance" className={TRIGGER_CLASS}>
-            Admin Distance
-          </TabsTrigger>
-          <TabsTrigger value="summarize" className={TRIGGER_CLASS}>
-            Summarise
-          </TabsTrigger>
-          <TabsTrigger value="lpm" className={TRIGGER_CLASS}>
-            Longest Match
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="ospf">OSPF</TabsTrigger>
+          <TabsTrigger value="eigrp">EIGRP</TabsTrigger>
+          <TabsTrigger value="static">Static Routes</TabsTrigger>
+          <TabsTrigger value="admin-distance">Admin Distance</TabsTrigger>
+          <TabsTrigger value="summarize">Summarise</TabsTrigger>
+          <TabsTrigger value="lpm">Longest Match</TabsTrigger>
         </TabsList>
 
         <TabsContent value="ospf" className="space-y-4">

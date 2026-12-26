@@ -5,7 +5,7 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { tools } from "@/lib/tool-registry"
 import { settled } from "./settle"
-import { loadTool } from "@/lib/tool-loaders"
+import { loadTool } from "../load-tool"
 
 // 2.5.3: axe's label-content-name-mismatch is experimental and untagged, so the tagged run skips it
 
