@@ -266,6 +266,7 @@ export const REFERENCE_TABLES: readonly ReferenceTableInfo[] = [
     subject: "OSI layer",
     words: ["osi", "layer", "model"],
     source: { label: "ISO/IEC 7498-1", href: "https://www.iso.org/standard/20269.html" },
+    tool: toolLink("packet-decoder", "Packet Decoder"),
   },
 ]
 
