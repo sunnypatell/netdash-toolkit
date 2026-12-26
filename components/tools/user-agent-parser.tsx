@@ -2,314 +2,435 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Monitor } from "lucide-react"
+import { Entity } from "@/components/net/entity"
+import { FindingList } from "@/components/net/findings"
+import { Facts, Section } from "@/components/net/section"
+import { CommandBlock } from "@/components/tools/shared/command-block"
+import { TextSource, type SourceText } from "@/components/tools/shared/text-source"
+import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Monitor, Smartphone, Tablet, Tv, Globe, Bot, RefreshCw, Info } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
 import { CopyButton } from "@/components/ui/copy-button"
-import { ResultCard } from "@/components/ui/result-card"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import {
-  applyClientHints,
-  deviceLabel,
-  parseUa,
-  readClientHints,
-  type UaClientHints,
-} from "@/lib/ua-parse"
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { ToolHeader } from "@/components/ui/tool-header"
+import { toCsv } from "@/lib/csv"
+import { botClaim, type BotClaim } from "@/lib/ua-bots"
+import {
+  automatedShare,
+  hintRows,
+  readUaInput,
+  shortVersion,
+  summarizeUa,
+  userAgentIn,
+  type UaCount,
+} from "@/lib/ua-input"
+import { deviceLabel, parseUa, readClientHints, type UaClientHints } from "@/lib/ua-parse"
 
-const SAMPLES = [
+const EXAMPLES = [
   {
-    name: "Chrome on Windows",
-    ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    label: "Safari on an iPhone",
+    text: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
   },
   {
-    name: "Safari on macOS",
-    ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+    label: "Googlebot",
+    text: "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.6422.76 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
   },
   {
-    name: "Firefox on Linux",
-    ua: "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0",
+    label: "Request headers",
+    text: `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36
+Sec-CH-UA: "Chromium";v="140", "Not=A?Brand";v="24", "Google Chrome";v="140"
+Sec-CH-UA-Mobile: ?0
+Sec-CH-UA-Platform: "Windows"
+Sec-CH-UA-Platform-Version: "19.0.0"`,
   },
   {
-    name: "Chrome on iPhone (CriOS)",
-    ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.6099.119 Mobile/15E148 Safari/604.1",
-  },
-  {
-    name: "Edge on iPhone (EdgiOS)",
-    ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 EdgiOS/120.0.2210.126 Mobile/15E148 Safari/604.1",
-  },
-  {
-    name: "Legacy Edge 18 (EdgeHTML)",
-    ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/64.0.3282.140 Safari/537.36 Edge/18.17763",
-  },
-  {
-    name: "Samsung Internet on Galaxy S23",
-    ua: "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
-  },
-  {
-    name: "Safari on iPad",
-    ua: "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-  },
-  {
-    name: "Android WebView",
-    ua: "Mozilla/5.0 (Linux; Android 13; SM-S918B Build/TP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/115.0.0.0 Mobile Safari/537.36",
-  },
-  {
-    name: "Facebook in-app browser",
-    ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBDV/iPhone14,2]",
-  },
-  {
-    name: "Googlebot",
-    ua: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-  },
-  {
-    name: "GPTBot",
-    ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot",
-  },
-  {
-    name: "facebookexternalhit",
-    ua: "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
-  },
-  { name: "curl", ua: "curl/8.4.0" },
-  {
-    name: "Headless Chrome",
-    ua: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36",
+    label: "Log lines",
+    text: `192.0.2.10 - - [05/Jan/2026:09:00:12 +0000] "GET / HTTP/1.1" 200 5124 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+198.51.100.7 - - [05/Jan/2026:09:00:15 +0000] "GET /robots.txt HTTP/1.1" 200 68 "-" "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"
+198.51.100.7 - - [05/Jan/2026:09:00:16 +0000] "GET /docs HTTP/1.1" 200 9120 "-" "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"
+203.0.113.9 - - [05/Jan/2026:09:00:21 +0000] "GET /.env HTTP/1.1" 404 312 "-" "curl/8.5.0"`,
   },
 ]
+const ROWS = 25
+const MAX_LINKED = 600
 
 export function UserAgentParser() {
-  // a UA string is short and not a secret, and sharing one is the whole point of this tool
-  const [{ ua: queryUa }, setQuery] = useQueryStates(
+  const [query, setQuery] = useQueryStates(
     { ua: parseAsString.withDefault("") },
     { history: "replace" }
   )
-
-  // the live UA is only a fallback for an empty url, so it is never written back
-  const [liveUa, setLiveUa] = useState("")
-  const [hints, setHints] = useState<UaClientHints | null>(null)
-  const [hintsChecked, setHintsChecked] = useState(false)
-
-  const userAgent = queryUa || liveUa
-  const isLiveUa = queryUa === ""
+  // log lines and headers can hold addresses and cookies, so only a bare user agent goes in the link
+  const [held, setHeld] = useState<SourceText | null>(null)
+  const [own, setOwn] = useState<{ ua: string; hints: UaClientHints | null } | null>(null)
+  const source = held ?? { text: query.ua }
+  const live = source.text.trim() === ""
 
   useEffect(() => {
-    if (typeof navigator === "undefined") return
-    setLiveUa(navigator.userAgent)
-    void readClientHints().then((value) => {
-      setHints(value)
-      setHintsChecked(true)
+    let current = true
+    void readClientHints().then((hints) => {
+      if (current) setOwn({ ua: navigator.userAgent, hints })
     })
+    return () => {
+      current = false
+    }
   }, [])
 
-  const baseReport = useMemo(() => parseUa(userAgent), [userAgent])
-  // hints describe *this* browser, so they only apply while the live UA is loaded
-  const parsed = useMemo(
-    () => (isLiveUa && hints ? applyClientHints(baseReport, hints) : baseReport),
-    [baseReport, hints, isLiveUa]
-  )
-  const hasInput = userAgent.trim().length > 0
+  const change = (value: SourceText) => {
+    const bare = value.text.trim()
+    const linked =
+      bare === "" ||
+      (bare.length <= MAX_LINKED && !bare.includes("\n") && userAgentIn(bare) === bare)
+    setHeld(linked ? null : value)
+    void setQuery({ ua: linked ? value.text : null })
+  }
 
-  const setUa = (value: string) => void setQuery({ ua: value })
-
-  // clearing the param is what selects the live UA, so hints apply again
-  const loadCurrentUA = () => void setQuery({ ua: null })
-
-  const DeviceIcon =
-    parsed.device.type === "bot"
-      ? Bot
-      : parsed.device.type === "mobile"
-        ? Smartphone
-        : parsed.device.type === "tablet"
-          ? Tablet
-          : parsed.device.type === "tv"
-            ? Tv
-            : Monitor
+  const input = useMemo(() => readUaInput(source.text), [source.text])
+  const rows = useMemo(() => input.agents.map(rowOf), [input])
+  const single = !live && input.agents.length === 1 ? input.agents[0] : null
+  const only = live ? own : single && { ...single, hints: input.hints }
 
   return (
     <div className="tool-container">
       <ToolHeader
-        icon={Globe}
+        icon={Monitor}
         title="User Agent Parser"
-        description="Identify browser, engine, OS and device from a user agent string, with Client Hints where available"
+        description="Read the browser, system or crawler out of a user agent, a request's headers or whole log files"
+        actions={
+          rows.length > 1 && (
+            <ExportMenu
+              name="user-agents"
+              formats={[
+                csvFormat(() =>
+                  toCsv(
+                    ["Lines", "Name", "Version", "System", "Device", "User agent"],
+                    rows.map((row) => [
+                      row.count,
+                      row.name,
+                      row.version,
+                      row.system,
+                      row.device,
+                      row.ua,
+                    ])
+                  )
+                ),
+                jsonFormat(() => rows),
+              ]}
+            />
+          )
+        }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>User Agent String</CardTitle>
-            <CardDescription>Enter a user agent string to parse</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="ua">User Agent</Label>
-              <Textarea
-                id="ua"
-                value={userAgent}
-                onChange={(e) => setUa(e.target.value)}
-                placeholder="Mozilla/5.0 (Windows NT 10.0; Win64; x64) ..."
-                className="h-24 font-mono text-sm"
-              />
-            </div>
+      <TextSource
+        label="User agent, request headers or log lines"
+        value={source}
+        onChange={change}
+        placeholder="Leave empty to see what this browser sends"
+        binaryHelp="Export the log as text first."
+        accept=".log,.txt,.json,.jsonl,.csv"
+        examples={EXAMPLES}
+        error={
+          !live && input.agents.length === 0
+            ? "There is no user agent in this text. Paste one that starts like Mozilla/5.0 or curl/8.5.0, or log lines that include it."
+            : null
+        }
+      />
 
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={loadCurrentUA}>
-                <RefreshCw className="mr-2 h-4 w-4" />
-                Use Current Browser
-              </Button>
-              {hasInput && <CopyButton value={userAgent} variant="outline" />}
-            </div>
+      {single && single.ua !== source.text.trim() && (
+        <div className="space-y-2">
+          <Whole ua={single.ua} />
+          {single.count > 1 && (
+            <p className="text-sm">
+              The same user agent is on {single.count.toLocaleString("en-US")} lines.
+            </p>
+          )}
+          <Skipped count={input.skipped} />
+        </div>
+      )}
+      {only && <Report ua={only.ua} hints={only.hints} live={live} />}
+      {!live && rows.length > 1 && <Many rows={rows} skipped={input.skipped} />}
+    </div>
+  )
+}
 
-            {hasInput && (
-              <div className="space-y-4 pt-4">
-                <div className="bg-muted/50 flex items-center gap-4 rounded-lg p-4">
-                  <DeviceIcon className="text-primary h-12 w-12" />
-                  <div>
-                    <p className="text-lg font-semibold">
-                      {parsed.browser.name} {parsed.browser.version}
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                      {parsed.os.name} {parsed.os.version}
-                    </p>
-                    {parsed.osVersionAmbiguous && (
-                      <p className="text-muted-foreground text-xs">
-                        OS version unconfirmed - see the note below
-                      </p>
-                    )}
-                  </div>
-                </div>
+interface UaRow extends UaCount {
+  name: string
+  version: string
+  system: string
+  device: string
+  bot: boolean
+}
 
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant={parsed.isBot ? "destructive" : "default"}>
-                    {deviceLabel(parsed)}
-                  </Badge>
-                  <Badge variant="secondary">{parsed.engine.name}</Badge>
-                  {parsed.usedClientHints && <Badge variant="outline">Client Hints applied</Badge>}
-                </div>
+function rowOf({ ua, count }: UaCount): UaRow {
+  const report = parseUa(ua)
+  const { name, version } = botClaim(ua, report) ?? report.browser
+  return {
+    ua,
+    count,
+    name,
+    version,
+    system: report.os.name === "Unknown" ? "" : `${report.os.name} ${report.os.version}`.trim(),
+    device: deviceLabel(report),
+    bot: report.isBot,
+  }
+}
 
-                {parsed.notes.length > 0 && (
-                  <ul className="text-muted-foreground space-y-1 text-xs">
-                    {parsed.notes.map((note) => (
-                      <li key={note}>• {note}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
+function Report({ ua, hints, live }: { ua: string; hints: UaClientHints | null; live: boolean }) {
+  const report = useMemo(() => parseUa(ua, hints ?? undefined), [ua, hints])
+  const claim = botClaim(ua, report)
+  const { lead: found, rest } = summarizeUa(ua, hints)
+  const lead = live && claim ? found.replace("Claims", "claims") : found
+  const intro = live ? `This browser ${claim ? "" : "is "}` : ""
+  const browser = claim ? disguise(ua) : report.browser
+  const facts = [
+    { label: claim ? "Dressed as" : "Browser", ...browser },
+    // a crawler that names no browser gives no sign of an engine either
+    { label: "Engine", ...(!claim || BROWSER.test(ua) ? report.engine : browser) },
+    { label: "System", ...report.os },
+    {
+      label: "Device",
+      name: claim || report.device.type === "unknown" ? "Unknown" : deviceLabel(report),
+      version: "",
+    },
+    {
+      label: "Model",
+      name: report.device.model || "Unknown",
+      version: "",
+      before: report.device.vendor,
+    },
+  ]
+    .filter((fact) => fact.name !== "Unknown")
+    .map(({ label, name, version, ...more }) => ({
+      label,
+      value: ["before" in more ? more.before : "", name, version].filter(Boolean).join(" "),
+    }))
+  const notes = [report.precisionNote, ...report.notes].filter((note) => note !== null)
 
-            {hasInput && (parsed.osVersionAmbiguous || parsed.precisionNote) && (
-              <Alert>
-                <Info className="h-4 w-4" />
-                <AlertDescription className="space-y-1 text-xs">
-                  {parsed.precisionNote && <p>{parsed.precisionNote}</p>}
-                  {isLiveUa && hintsChecked && !hints && (
-                    <p>
-                      UA reduced / low entropy: this browser exposes no{" "}
-                      <code>navigator.userAgentData</code>, so nothing can raise the precision.
-                      Client Hints are Chromium-only and need a secure context.
-                    </p>
-                  )}
-                  {!isLiveUa && (
-                    <p>
-                      Pasted strings cannot be refined - Client Hints only exist for the live
-                      browser. Load the current browser to see the high-entropy values.
-                    </p>
-                  )}
-                </AlertDescription>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="space-y-4">
-          {hasInput ? (
-            <>
-              <ResultCard
-                title="Browser Information"
-                data={[
-                  { label: "Browser", value: parsed.browser.name },
-                  { label: "Version", value: parsed.browser.version || "Unknown" },
-                  { label: "Engine", value: parsed.engine.name },
-                  { label: "Engine Version", value: parsed.engine.version || "Unknown" },
-                ]}
-              />
-
-              <ResultCard
-                title="Operating System"
-                data={[
-                  { label: "OS", value: parsed.os.name },
-                  {
-                    label: "Version",
-                    value: parsed.os.version || "Unknown",
-                    description: parsed.osVersionAmbiguous
-                      ? "Cannot be pinned down from the UA string alone"
-                      : undefined,
-                  },
-                ]}
-              />
-
-              <ResultCard
-                title="Device Information"
-                data={[
-                  { label: "Type", value: deviceLabel(parsed), highlight: true },
-                  { label: "Vendor", value: parsed.device.vendor || "Unknown" },
-                  { label: "Model", value: parsed.device.model || "Unknown" },
-                ]}
-              />
-
-              {parsed.usedClientHints && hints && (
-                <ResultCard
-                  title="Client Hints (high entropy)"
-                  description="Read from navigator.userAgentData.getHighEntropyValues()"
-                  data={[
-                    { label: "Platform", value: hints.platform || "Unknown" },
-                    { label: "Platform Version", value: hints.platformVersion || "Unknown" },
-                    { label: "Model", value: hints.model || "(none)" },
-                    {
-                      label: "Full Version List",
-                      value:
-                        (hints.fullVersionList ?? [])
-                          .map((b) => `${b.brand} ${b.version}`)
-                          .join(", ") || "Unknown",
-                    },
-                  ]}
-                />
-              )}
-            </>
-          ) : (
-            <Card>
-              <CardContent className="flex h-64 items-center justify-center">
-                <p className="text-muted-foreground">Enter a user agent string to see results</p>
-              </CardContent>
-            </Card>
+  return (
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <Answer spoken={`${intro}${lead}${rest}`}>
+            {intro}
+            <strong>{lead}</strong>
+            {rest}
+          </Answer>
+          {!live && !claim && (
+            <p className="text-muted-foreground text-sm">
+              Any program can send any user agent, so take this as a claim.
+            </p>
           )}
         </div>
+        <Facts items={facts} />
+        {live && <Whole ua={ua} />}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Sample User Agents</CardTitle>
-          <CardDescription>
-            The awkward cases - iOS third-party browsers, legacy Edge, webviews and crawlers
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {SAMPLES.map((sample) => (
-              <button
-                key={sample.name}
-                onClick={() => setUa(sample.ua)}
-                className="hover:bg-muted/50 rounded-lg border p-3 text-left transition-colors"
-              >
-                <p className="text-sm font-medium">{sample.name}</p>
-                <p className="text-muted-foreground truncate font-mono text-xs">{sample.ua}</p>
-              </button>
+      {claim && !live && <Check claim={claim} />}
+
+      {notes.length > 0 && (
+        <Section title="Worth knowing">
+          <FindingList
+            findings={notes.map((note, i) => ({ id: String(i), severity: "info", title: note }))}
+          />
+        </Section>
+      )}
+
+      {hints ? (
+        <Hints hints={hints} />
+      ) : (
+        live && (
+          <Section title="Client hints">
+            <p className="text-sm">
+              This browser sends none. Only browsers built on Chromium do, and only over HTTPS.
+            </p>
+          </Section>
+        )
+      )}
+    </div>
+  )
+}
+
+function Skipped({ count }: { count: number }) {
+  if (count === 0) return null
+  return (
+    <p className="text-muted-foreground text-sm">
+      {count.toLocaleString("en-US")} {count === 1 ? "line has" : "lines have"} no user agent.
+    </p>
+  )
+}
+
+function Whole({ ua }: { ua: string }) {
+  return (
+    <div className="bg-muted flex items-start gap-2 rounded-md py-1 pr-1 pl-3">
+      <code className="min-w-0 flex-1 py-1.5 font-mono text-xs leading-relaxed break-words">
+        {ua}
+      </code>
+      <CopyButton value={ua} label="user agent" />
+    </div>
+  )
+}
+
+const BROWSER = /(?:Chrome|Version|Firefox)\/\d/
+
+// the browser a crawler renders pages with, when it carries one
+function disguise(ua: string) {
+  const match = /\b(Chrome|Version|Firefox)\/([\d.]+)/.exec(ua)
+  return match
+    ? { name: match[1] === "Version" ? "Safari" : match[1], version: match[2] }
+    : { name: "Unknown", version: "" }
+}
+
+function Check({ claim }: { claim: BotClaim }) {
+  const { check, name, operator } = claim
+  if (!operator)
+    return (
+      <p className="max-w-3xl text-sm">
+        Anyone can run it, or copy its name. The address in your log says more about who was there.
+      </p>
+    )
+  return (
+    <Section title={`Is it really ${name}?`}>
+      <div className="max-w-3xl space-y-3 text-sm">
+        <p>Any program can send this name. Check the address it came from.</p>
+        {!check && <p>{operator} publishes no list of addresses that this tool knows of.</p>}
+        {check && "domains" in check && (
+          <>
+            <p>
+              Look up the name of the address. It has to end in{" "}
+              <strong className="font-medium">{check.domains.join(" or ")}</strong>, and that name
+              has to lead back to the same address.
+            </p>
+            <CommandBlock
+              text={"nslookup ADDRESS\nnslookup NAME-FROM-THE-FIRST-ANSWER"}
+              label="commands to check the address"
+            />
+          </>
+        )}
+        {check && "list" in check && (
+          <>
+            <p>{operator} publishes its addresses. The one in your log has to be in this list.</p>
+            <CommandBlock text={check.list} label="address list" />
+          </>
+        )}
+        {check && "asn" in check && (
+          <p>
+            Look the address up. It has to be announced by {operator}, which is{" "}
+            <Entity value={check.asn} />.
+          </p>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+function Hints({ hints }: { hints: UaClientHints }) {
+  return (
+    <Section
+      title="Client hints"
+      description="Separate headers that Chromium browsers send over HTTPS. They carry what the user agent no longer does."
+    >
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Header</TableHead>
+            <TableHead scope="col">Value</TableHead>
+            <TableHead scope="col">Meaning</TableHead>
+            <TableHead scope="col">Sent</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {hintRows(hints).map((row) => (
+            <TableRow key={row.header}>
+              <TableCell className="align-top font-mono text-xs">{row.header}</TableCell>
+              <TableCell className="min-w-44 align-top font-mono text-xs break-words whitespace-normal">
+                {row.value}
+              </TableCell>
+              <TableCell className="min-w-56 align-top whitespace-normal">{row.says}</TableCell>
+              <TableCell className="text-muted-foreground align-top">
+                {row.always ? "Always" : "If asked for"}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Section>
+  )
+}
+
+function Many({ rows, skipped }: { rows: UaRow[]; skipped: number }) {
+  const [all, setAll] = useState(false)
+  const [picked, setPicked] = useState<string | null>(null)
+  const total = rows.reduce((sum, row) => sum + row.count, 0)
+  const bots = rows.reduce((sum, row) => sum + (row.bot ? row.count : 0), 0)
+  const lead = `${rows.length.toLocaleString("en-US")} user agents in ${total.toLocaleString("en-US")} lines`
+  const rest = `, and ${automatedShare(bots, total)} of the lines name an automated client`
+  const shown = rows.find((row) => row.ua === picked)
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-1">
+        <Answer spoken={lead + rest}>
+          <strong>{lead}</strong>
+          {rest}
+        </Answer>
+        <Skipped count={skipped} />
+      </div>
+      <Section title="User agents" description="Choose a name to see all it says.">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col" className="text-right">
+                Lines
+              </TableHead>
+              <TableHead scope="col">Claims to be</TableHead>
+              <TableHead scope="col">System</TableHead>
+              <TableHead scope="col">Device</TableHead>
+              <TableHead scope="col">User agent</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.slice(0, all ? undefined : ROWS).map((row) => (
+              <TableRow key={row.ua}>
+                <TableCell className="tabular text-right">
+                  {row.count.toLocaleString("en-US")}
+                </TableCell>
+                <TableCell>
+                  <button
+                    type="button"
+                    className="text-link focus-visible:ring-ring min-h-6 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                    onClick={() => setPicked(row.ua)}
+                  >
+                    {`${row.name} ${shortVersion(row.version)}`.trim()}
+                  </button>
+                </TableCell>
+                <TableCell>{row.system}</TableCell>
+                <TableCell>{row.device}</TableCell>
+                <TableCell className="text-muted-foreground max-w-96 truncate font-mono text-xs">
+                  {row.ua}
+                </TableCell>
+              </TableRow>
             ))}
-          </div>
-        </CardContent>
-      </Card>
+          </TableBody>
+        </Table>
+        {rows.length > ROWS && (
+          <Button type="button" variant="outline" size="sm" onClick={() => setAll(!all)}>
+            {all ? `Show the first ${ROWS}` : `Show all ${rows.length}`}
+          </Button>
+        )}
+      </Section>
+      {shown && (
+        <div className="space-y-4 border-t pt-6">
+          <Whole ua={shown.ua} />
+          <Report ua={shown.ua} hints={null} live={false} />
+        </div>
+      )}
     </div>
   )
 }

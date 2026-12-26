@@ -1,210 +1,172 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useId, useMemo, useState } from "react"
 import { parseAsBoolean, parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FileText, RefreshCw } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
+import { Answer } from "@/components/ui/answer"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { CopyButton } from "@/components/ui/copy-button"
+import { ExportMenu } from "@/components/ui/export-menu"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
-  LOREM_MAX,
-  countParagraphs,
-  countSentences,
-  countWords,
-  generateLorem,
-  type LoremMode,
-} from "@/lib/lorem"
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { ToolHeader } from "@/components/ui/tool-header"
+import { TEXT_KINDS, describeText, isProse, makeText, type TextKind } from "@/lib/sample-data"
+import { cn } from "@/lib/utils"
 
-const MODES = ["paragraphs", "sentences", "words"] as const
-
-const MODE_LABELS: Record<LoremMode, string> = {
-  paragraphs: "Paragraphs",
-  sentences: "Sentences",
-  words: "Words",
-}
-
-const PRESETS: { label: string; mode: LoremMode; count: number }[] = [
-  { label: "1 paragraph", mode: "paragraphs", count: 1 },
-  { label: "3 paragraphs", mode: "paragraphs", count: 3 },
-  { label: "5 paragraphs", mode: "paragraphs", count: 5 },
-  { label: "10 sentences", mode: "sentences", count: 10 },
-  { label: "50 words", mode: "words", count: 50 },
-  { label: "100 words", mode: "words", count: 100 },
-  { label: "200 words", mode: "words", count: 200 },
-  { label: "500 words", mode: "words", count: 500 },
+const KINDS = Object.keys(TEXT_KINDS) as TextKind[]
+const GROUPS = [
+  { label: "Placeholder text", kinds: KINDS.filter((kind) => isProse(kind)) },
+  { label: "Network sample data", kinds: KINDS.filter((kind) => !isProse(kind)) },
 ]
 
-function CountSlider({
-  mode,
-  count,
-  onCount,
-}: {
-  mode: LoremMode
-  count: number
-  onCount: (value: number) => void
-}) {
-  const max = LOREM_MAX[mode]
-  const clamped = Math.min(Math.max(count, 1), max)
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        {/* the thumb, not the root, carries role="slider", so the accessible
-            name goes through aria-label rather than htmlFor */}
-        <Label>{MODE_LABELS[mode]} to generate</Label>
-        <Badge variant="outline">{clamped}</Badge>
-      </div>
-      <Slider
-        value={[clamped]}
-        onValueChange={([value]) => onCount(value)}
-        min={1}
-        max={max}
-        step={1}
-        aria-label={`Number of ${mode} to generate`}
-      />
-      <p className="text-muted-foreground text-xs">1 to {max}</p>
-    </div>
-  )
-}
-
 export function LoremGenerator() {
-  // options go in the url; the text does not, since a random draw cannot be reproduced from a link
+  const id = useId()
+  // the seed is in the address, so a link opens the same text
   const [query, setQuery] = useQueryStates(
     {
-      mode: parseAsStringLiteral(MODES).withDefault("paragraphs"),
-      count: parseAsInteger.withDefault(3),
+      mode: parseAsStringLiteral(KINDS).withDefault("paragraphs"),
+      count: parseAsInteger.withDefault(TEXT_KINDS.paragraphs.start),
       classic: parseAsBoolean.withDefault(true),
+      seed: parseAsInteger.withDefault(1),
     },
-    // dragging the count slider should not fill the back button
     { history: "replace" }
   )
-
-  const { mode, classic } = query
-  const count = Math.min(Math.max(query.count, 1), LOREM_MAX[mode])
-  const [text, setText] = useState("")
-
-  const generate = useCallback(() => {
-    setText(generateLorem({ mode, count, startWithLorem: classic }))
-  }, [mode, count, classic])
-
-  const stats = text
-    ? `${countParagraphs(text)} paragraphs, ${countSentences(text)} sentences, ${countWords(text)} words, ${text.length} characters`
-    : "Click generate to create text"
+  // what is in the box while it is not a usable number
+  const [draft, setDraft] = useState<string | null>(null)
+  const { mode, classic, seed } = query
+  const { max, start, many, note } = TEXT_KINDS[mode]
+  const count = Math.min(Math.max(query.count, 1), max)
+  const text = useMemo(() => makeText(mode, count, seed, classic), [mode, count, seed, classic])
+  const said = describeText(mode, count, text)
+  const [lead, ...rest] = said.split(", ")
+  const outside = draft !== null || count !== query.count
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={FileText}
         title="Lorem Ipsum Generator"
-        description="Generate placeholder text for designs and mockups"
+        description="Make placeholder text, or sample host names, addresses and log lines that belong to no one"
+        actions={
+          <ExportMenu
+            name={isProse(mode) ? "lorem-ipsum" : `sample-${mode}`}
+            formats={[
+              { label: "Text", extension: "txt", mime: "text/plain", build: () => `${text}\n` },
+            ]}
+          />
+        }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Options</CardTitle>
-            <CardDescription>Shared by link; the text itself is drawn fresh</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <Tabs
+      <div className="flex flex-wrap items-start gap-4">
+        <Field label="What to make" className="w-full sm:w-60">
+          {(control) => (
+            <Select
               value={mode}
-              onValueChange={(v) => setQuery({ mode: v as LoremMode })}
-              className="gap-6"
+              onValueChange={(next) => {
+                const kind = next as TextKind
+                setDraft(null)
+                void setQuery({ mode: kind, count: TEXT_KINDS[kind].start })
+              }}
             >
-              <div className="space-y-2">
-                <Label id="generate-mode-label">Generate</Label>
-                <TabsList aria-labelledby="generate-mode-label" className="grid w-full grid-cols-3">
-                  {MODES.map((value) => (
-                    <TabsTrigger key={value} value={value}>
-                      {MODE_LABELS[value]}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </div>
-
-              {/* one panel per trigger: a single TabsContent whose value tracked the
-                  active tab left the other two triggers pointing at nothing */}
-              {MODES.map((value) => (
-                <TabsContent key={value} value={value}>
-                  <CountSlider
-                    mode={value}
-                    count={count}
-                    onCount={(next) => setQuery({ count: next })}
-                  />
-                </TabsContent>
-              ))}
-            </Tabs>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="classic-opening"
-                checked={classic}
-                onCheckedChange={(checked) => setQuery({ classic: !!checked })}
-              />
-              <Label htmlFor="classic-opening" className="cursor-pointer">
-                Start with the classic &quot;Lorem ipsum dolor sit amet&quot;
-              </Label>
-            </div>
-            <p className="text-muted-foreground text-xs">
-              The opening words count toward the total, so 50 words means 50 words.
-            </p>
-
-            <Button onClick={generate} className="w-full">
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Generate
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <CardTitle>Generated Text</CardTitle>
-                <CardDescription>{stats}</CardDescription>
-              </div>
-              {text && <CopyButton value={text} variant="outline" />}
-            </div>
-          </CardHeader>
-          <CardContent>
-            {text ? (
-              <div className="bg-muted/50 max-h-[500px] overflow-y-auto rounded-lg border p-4">
-                <p className="text-sm leading-relaxed whitespace-pre-wrap">{text}</p>
-              </div>
-            ) : (
-              <div className="flex h-48 items-center justify-center rounded-lg border">
-                <p className="text-muted-foreground">Click generate to create placeholder text</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              <SelectTrigger {...control}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {GROUPS.map((group) => (
+                  <SelectGroup key={group.label}>
+                    <SelectLabel>{group.label}</SelectLabel>
+                    {group.kinds.map((kind) => (
+                      <SelectItem key={kind} value={kind}>
+                        {TEXT_KINDS[kind].label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
+        <Field
+          label="How many"
+          error={outside ? `Use a whole number from 1 to ${max}, such as ${start}.` : null}
+          className="w-full sm:w-40"
+        >
+          {(control) => (
+            <Input
+              {...control}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={max}
+              value={draft ?? String(query.count)}
+              onChange={(event) => {
+                const typed = event.target.value
+                const next = Number(typed)
+                const good = typed !== "" && Number.isInteger(next) && next >= 1 && next <= max
+                setDraft(good ? null : typed)
+                if (good) void setQuery({ count: next })
+              }}
+            />
+          )}
+        </Field>
+        <Button
+          type="button"
+          className="sm:mt-5"
+          onClick={() => void setQuery({ seed: Math.floor(Math.random() * 1_000_000) })}
+        >
+          <RefreshCw aria-hidden="true" />
+          Generate again
+        </Button>
+        {isProse(mode) && (
+          <Label
+            htmlFor={`${id}-classic`}
+            className="min-h-9 w-full gap-2 font-normal sm:mt-5 sm:w-auto"
+          >
+            <Checkbox
+              id={`${id}-classic`}
+              checked={classic}
+              onCheckedChange={(on) => void setQuery({ classic: on === true })}
+            />
+            Start with &quot;Lorem ipsum&quot;
+          </Label>
+        )}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Presets</CardTitle>
-          <CardDescription>Each one sets the options; press Generate for the text</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {PRESETS.map((preset) => (
-              <Button
-                key={preset.label}
-                variant="outline"
-                onClick={() => setQuery({ mode: preset.mode, count: preset.count })}
-                className="h-auto py-3"
-              >
-                {preset.label}
-              </Button>
-            ))}
+      <div className="space-y-3">
+        <Answer spoken={said}>
+          <strong>{lead}</strong>, {rest.join(", ")}
+        </Answer>
+        {note && <p className="text-muted-foreground max-w-3xl text-sm text-pretty">{note}</p>}
+        <div
+          className={cn("bg-muted flex items-start gap-2 rounded-md", isProse(mode) && "max-w-3xl")}
+        >
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={`Generated ${many}`}
+            className={cn(
+              "focus-visible:ring-ring scrollbar-slim max-h-[28rem] min-w-0 flex-1 overflow-auto rounded-md px-4 py-3 outline-none focus-visible:ring-2",
+              isProse(mode)
+                ? "text-sm leading-relaxed whitespace-pre-line"
+                : "font-mono text-xs leading-relaxed whitespace-pre"
+            )}
+          >
+            {text}
           </div>
-        </CardContent>
-      </Card>
+          <CopyButton value={text} label={many} className="m-1 ml-auto" />
+        </div>
+      </div>
     </div>
   )
 }

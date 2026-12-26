@@ -2,551 +2,457 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Slider } from "@/components/ui/slider"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Palette, Contrast, AlertCircle } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
-import { CopyButton } from "@/components/ui/copy-button"
 import type { Color } from "culori/fn"
+import { Palette } from "lucide-react"
+import { EmptyResult } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { Answer } from "@/components/ui/answer"
+import { Badge } from "@/components/ui/badge"
+import { CopyButton } from "@/components/ui/copy-button"
+import { Examples } from "@/components/ui/examples"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Slider } from "@/components/ui/slider"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { ToolHeader } from "@/components/ui/tool-header"
 import {
   alphaOf,
-  cmykToRgb,
   contrastCheck,
   cssPreview,
-  hslDisplay,
+  formatCss,
   isInSrgbGamut,
   nearestNamedColor,
+  nearestPassing,
   oklchDisplay,
+  paletteOf,
   parseColor,
-  rgb255,
-  rgbToCmyk,
   toStrings,
-  type Cmyk,
-  type ContrastCheck,
+  type ColorStrings,
 } from "@/lib/color-convert"
-
-const PRESETS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#6b7280",
-  "#000000",
-]
+import { cn } from "@/lib/utils"
 
 const EXAMPLES = [
-  "#fff",
   "#3b82f680",
   "rebeccapurple",
-  "rgb(59 130 246 / 0.5)",
-  "hsl(217 91% 60%)",
-  "hwb(217 23% 4%)",
-  "lab(54.6% 8.76 -65.79)",
-  "lch(54.6% 66.4 277.6)",
-  "oklab(0.623 -0.033 -0.185)",
-  "oklch(0.62 0.19 260)",
-  "color(display-p3 0.3 0.5 0.93)",
+  "rgb(20 184 166)",
+  "cmyk(0%, 72%, 100%, 0%)",
+  "color(display-p3 1 0.2 0)",
+]
+const FORMATS: Array<[keyof ColorStrings, string]> = [
+  ["hex", "HEX"],
+  ["rgb", "RGB"],
+  ["hsl", "HSL"],
+  ["oklch", "OKLCH"],
+  ["hwb", "HWB"],
+  ["cmyk", "CMYK"],
+  ["lab", "LAB"],
+  ["lch", "LCH"],
+  ["oklab", "OKLAB"],
+  ["p3", "Display P3"],
 ]
 
-const INVALID_COLOR_MESSAGE =
-  "Not a colour this parser recognises. Try #fff, #rrggbbaa, a CSS name, or rgb()/hsl()/hwb()/lab()/lch()/oklab()/oklch()."
-
-function PassFail({ label, pass, threshold }: { label: string; pass: boolean; threshold: string }) {
-  return (
-    <div className="flex items-center justify-between rounded-md border px-2 py-1.5 text-xs">
-      <span className="text-muted-foreground">
-        {label} <span className="font-mono">{threshold}</span>
-      </span>
-      <Badge variant={pass ? "success" : "destructive"} className="ml-2">
-        {pass ? "Pass" : "Fail"}
-      </Badge>
-    </div>
-  )
-}
-
-function ContrastPanel({
-  title,
-  swatch,
-  check,
-}: {
-  title: string
-  swatch: string
-  check: ContrastCheck
-}) {
-  return (
-    <div className="space-y-2 rounded-lg border p-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span
-            className="h-5 w-5 rounded-md border"
-            style={{ backgroundColor: swatch }}
-            aria-hidden="true"
-          />
-          <span className="text-sm font-medium">{title}</span>
-        </div>
-        <Badge variant="outline" className="font-mono">
-          {check.ratio.toFixed(2)}:1
-        </Badge>
-      </div>
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-        <PassFail label="AA normal" threshold="4.5:1" pass={check.aaNormal} />
-        <PassFail label="AAA normal" threshold="7:1" pass={check.aaaNormal} />
-        <PassFail label="AA large" threshold="3:1" pass={check.aaLarge} />
-        <PassFail label="AAA large" threshold="4.5:1" pass={check.aaaLarge} />
-      </div>
-    </div>
-  )
-}
-
-const FALLBACK: Color = { mode: "rgb", r: 0, g: 0, b: 0 }
-
 export function ColorConverter() {
-  // colour and background are short and never sensitive, so both live in the url
-  const [{ c: text, bg: bgText }, setQuery] = useQueryStates(
+  const [query, setQuery] = useQueryStates(
     {
       c: parseAsString.withDefault("#3b82f6"),
       bg: parseAsString.withDefault("#0f172a"),
     },
     { history: "replace" }
   )
-
-  const parsedText = useMemo(() => parseColor(text), [text])
-  // the last colour that parsed, so a half-typed "rgb(" does not blank the swatch
-  const [lastValid, setLastValid] = useState<Color>(() => parseColor("#3b82f6") ?? FALLBACK)
+  const parsed = useMemo(() => parseColor(query.c), [query.c])
+  // held so a half-typed "rgb(" does not clear the page
+  const [last, setLast] = useState<Color | null>(null)
   useEffect(() => {
-    if (parsedText) setLastValid(parsedText)
-  }, [parsedText])
-
-  // keeps the last-edited space, so hue survives s=0 and l=0/100 instead of round-tripping via rgb
-  const source = parsedText ?? lastValid
-  const textError = text.trim() && !parsedText ? INVALID_COLOR_MESSAGE : null
-
-  const alpha = alphaOf(source)
-  const strings = useMemo(() => toStrings(source), [source])
-  const rgb = useMemo(() => rgb255(source), [source])
-  const hsl = useMemo(() => hslDisplay(source), [source])
-  const oklch = useMemo(() => oklchDisplay(source), [source])
-  const cmyk = useMemo(() => rgbToCmyk(source), [source])
-  const named = useMemo(() => nearestNamedColor(source), [source])
-  const inGamut = useMemo(() => isInSrgbGamut(source), [source])
-  const preview = useMemo(() => cssPreview(source), [source])
-
-  const customBg = useMemo(() => parseColor(bgText), [bgText])
-  // the colour, not strings.hex: hex drops alpha, so a 50% swatch measured as opaque and read 21:1
-  const contrast = useMemo(
-    () => ({
-      white: contrastCheck(source, "#ffffff"),
-      black: contrastCheck(source, "#000000"),
-      custom: customBg ? contrastCheck(source, customBg) : null,
-    }),
-    [source, customBg]
-  )
-
-  // each space writes back in its own notation, which keeps hue 210 from collapsing when s hits 0
-  const commit = (next: Color, notation: keyof typeof strings = "hex") => {
-    void setQuery({ c: toStrings(next)[notation] })
-  }
-
-  const handleText = (value: string) => void setQuery({ c: value })
-
-  const withAlpha = (color: Color): Color => (alpha < 1 ? { ...color, alpha } : color)
-
-  const setRgb = (channel: "r" | "g" | "b", value: number) => {
-    const next = { ...rgb, [channel]: value }
-    commit(
-      withAlpha({ mode: "rgb", r: next.r / 255, g: next.g / 255, b: next.b / 255 }),
-      alpha < 1 ? "rgb" : "hex"
-    )
-  }
-
-  const setHsl = (channel: "h" | "s" | "l", value: number) => {
-    const next = { ...hsl, [channel]: value }
-    commit(withAlpha({ mode: "hsl", h: next.h, s: next.s / 100, l: next.l / 100 }), "hsl")
-  }
-
-  const setOklch = (channel: "l" | "c" | "h", value: number) => {
-    const next = { ...oklch, [channel]: value }
-    commit(withAlpha({ mode: "oklch", l: next.l, c: next.c, h: next.h }), "oklch")
-  }
-
-  const setCmyk = (channel: keyof Cmyk, value: number) => {
-    const next: Cmyk = { ...cmyk, [channel]: Math.min(100, Math.max(0, value)) }
-    commit(cmykToRgb(next, alpha), alpha < 1 ? "rgb" : "hex")
-  }
-
-  const setAlpha = (value: number) => {
-    commit({ ...source, alpha: value / 100 }, value >= 100 ? "hex" : "rgb")
-  }
+    if (parsed) setLast(parsed)
+  }, [parsed])
+  const color = parsed ?? last
+  const setColor = (c: string) => void setQuery({ c })
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Palette}
         title="Color Converter"
-        description="Convert between HEX, RGB, HSL, HWB, CMYK, LAB, LCH, OKLab, OKLCH and Display P3, with alpha and WCAG contrast"
+        description="Turn any CSS color into HEX, RGB, HSL, OKLCH and CMYK, check its contrast and build a palette from it"
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Color Preview</CardTitle>
-            <CardDescription>
-              {named.exact ? `CSS named color: ${named.name}` : `Closest CSS name: ${named.name}`}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div
-              className="h-40 rounded-lg border shadow-inner"
-              style={{
-                backgroundColor: preview,
-                backgroundImage:
-                  alpha < 1
-                    ? "linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%)"
-                    : undefined,
-                backgroundSize: alpha < 1 ? "16px 16px" : undefined,
-                backgroundPosition: alpha < 1 ? "0 0, 8px 8px" : undefined,
-              }}
-            />
-
-            {!inGamut && (
-              <Alert>
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription className="text-xs">
-                  Outside the sRGB gamut. The swatch shows a chroma-clamped stand-in; the OKLCH and
-                  Display P3 values below are the real ones.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="color-input">Color (any CSS syntax)</Label>
+      <div className="space-y-2">
+        <Field
+          label="Color"
+          error={
+            query.c.trim() && !parsed
+              ? "This is not a color CSS knows. Try #3b82f6, rgb(59 130 246) or tomato."
+              : null
+          }
+          className="max-w-xl"
+        >
+          {(control) => (
+            <div className="flex gap-2">
               <Input
-                id="color-input"
-                value={text}
-                onChange={(e) => handleText(e.target.value)}
-                placeholder="#3b82f6, rebeccapurple, oklch(0.62 0.19 260)"
-                className="font-mono"
-                aria-invalid={textError !== null}
-                aria-describedby={textError ? "color-input-error" : undefined}
+                {...control}
+                value={query.c}
+                onChange={(event) => setColor(event.target.value)}
+                placeholder="#3b82f6, rgb(59 130 246) or tomato"
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className="h-10 font-mono md:text-base"
               />
-              {/* status, not alert: this re-validates on every keystroke, so an
-                  assertive region would interrupt mid-value */}
-              {textError && (
-                <p id="color-input-error" role="status" className="text-destructive text-xs">
-                  {textError}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label>Quick Select</Label>
-              <div className="flex flex-wrap gap-2">
-                {PRESETS.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => handleText(c)}
-                    className="h-8 w-8 rounded-md border shadow-sm transition-transform hover:scale-110"
-                    style={{ backgroundColor: c }}
-                    // sc 1.4.13: title tooltips are not dismissible, hoverable, or focus-visible
-                    aria-label={`Use ${c}`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="color-picker">Color Picker</Label>
-              <Input
-                id="color-picker"
+              <input
                 type="color"
-                value={strings.hex}
-                onChange={(e) => handleText(e.target.value)}
-                className="h-12 w-full cursor-pointer"
+                aria-label="Pick a color"
+                value={color ? toStrings(color).hex : "#000000"}
+                onChange={(event) => setColor(event.target.value)}
+                className="border-input focus-visible:ring-ring h-10 w-14 shrink-0 cursor-pointer rounded-md border bg-transparent p-1 outline-none focus-visible:ring-2"
               />
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Alpha</Label>
-                <Badge variant="outline" className="font-mono">
-                  {Math.round(alpha * 100)}%
-                </Badge>
-              </div>
-              <Slider
-                value={[Math.round(alpha * 100)]}
-                onValueChange={([v]) => setAlpha(v)}
-                max={100}
-                step={1}
-                aria-label="Alpha"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs">Try</Label>
-              <div className="flex flex-wrap gap-1">
-                {EXAMPLES.map((e) => (
-                  <button
-                    key={e}
-                    onClick={() => handleText(e)}
-                    className="hover:bg-muted/50 rounded-md border px-1.5 py-0.5 font-mono text-[0.625rem]"
-                  >
-                    {e}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Color Values</CardTitle>
-            <CardDescription>Every slider edits the color in its own space</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>RGB</Label>
-                <CopyButton value={strings.rgb} label="rgb value" />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(["r", "g", "b"] as const).map((channel) => (
-                  <div key={channel} className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-xs uppercase">{channel}</span>
-                      <Badge variant="outline" className="font-mono">
-                        {rgb[channel]}
-                      </Badge>
-                    </div>
-                    <Slider
-                      value={[rgb[channel]]}
-                      onValueChange={([v]) => setRgb(channel, v)}
-                      max={255}
-                      step={1}
-                      aria-label={`RGB ${channel}`}
-                    />
-                  </div>
-                ))}
-              </div>
-              <p className="text-muted-foreground font-mono text-sm">{strings.rgb}</p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>HSL</Label>
-                <CopyButton value={strings.hsl} label="hsl value" />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(["h", "s", "l"] as const).map((channel) => (
-                  <div key={channel} className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-xs uppercase">
-                        {channel === "h" ? "Hue" : channel === "s" ? "Sat" : "Light"}
-                      </span>
-                      <Badge variant="outline" className="font-mono">
-                        {hsl[channel]}
-                        {channel === "h" ? "°" : "%"}
-                      </Badge>
-                    </div>
-                    <Slider
-                      value={[hsl[channel]]}
-                      onValueChange={([v]) => setHsl(channel, v)}
-                      max={channel === "h" ? 360 : 100}
-                      step={1}
-                      aria-label={`HSL ${channel}`}
-                    />
-                  </div>
-                ))}
-              </div>
-              <p className="text-muted-foreground font-mono text-sm">{strings.hsl}</p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>OKLCH</Label>
-                <CopyButton value={strings.oklch} label="oklch value" />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { key: "l" as const, label: "Light", max: 1, step: 0.001 },
-                    { key: "c" as const, label: "Chroma", max: 0.4, step: 0.001 },
-                    { key: "h" as const, label: "Hue", max: 360, step: 1 },
-                  ] satisfies { key: "l" | "c" | "h"; label: string; max: number; step: number }[]
-                ).map(({ key, label, max, step }) => (
-                  <div key={key} className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground text-xs uppercase">{label}</span>
-                      <Badge variant="outline" className="font-mono">
-                        {oklch[key]}
-                      </Badge>
-                    </div>
-                    <Slider
-                      value={[oklch[key]]}
-                      onValueChange={([v]) => setOklch(key, v)}
-                      max={max}
-                      step={step}
-                      aria-label={`OKLCH ${label}`}
-                    />
-                  </div>
-                ))}
-              </div>
-              <p className="text-muted-foreground font-mono text-sm">{strings.oklch}</p>
-              <p className="text-muted-foreground text-xs">
-                Perceptually uniform - equal lightness steps look equal, unlike HSL.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>CMYK</Label>
-                <CopyButton value={strings.cmyk} label="cmyk value" />
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {(["c", "m", "y", "k"] as const).map((channel) => (
-                  <div key={channel} className="space-y-1">
-                    <Label
-                      htmlFor={`cmyk-${channel}`}
-                      className="text-muted-foreground text-xs uppercase"
-                    >
-                      {channel}
-                    </Label>
-                    <Input
-                      id={`cmyk-${channel}`}
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={cmyk[channel]}
-                      onChange={(e) => setCmyk(channel, Number(e.target.value))}
-                      className="font-mono"
-                    />
-                  </div>
-                ))}
-              </div>
-              <p className="text-muted-foreground font-mono text-sm">{strings.cmyk}</p>
-              <p className="text-muted-foreground text-xs">
-                Naive device-independent conversion, not an ICC profile - treat printer output as
-                indicative.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+          )}
+        </Field>
+        <Examples values={EXAMPLES} onPick={setColor} />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Contrast className="h-5 w-5" />
-            WCAG Contrast
-          </CardTitle>
-          <CardDescription>
-            This color as text on a background. Large text means 18.66px bold or 24px regular.
-          </CardDescription>
-          {contrast.white.composited && (
-            <p className="text-muted-foreground text-xs">
-              Alpha is {Math.round(alpha * 100)}%, so each ratio is measured on the composite that
-              actually gets painted. WCAG 2.2 1.4.3 rates the rendered text, not the source color.
+      {color && query.c.trim() ? (
+        <Result
+          color={color}
+          background={query.bg}
+          onColor={setColor}
+          onBackground={(bg) => void setQuery({ bg })}
+        />
+      ) : (
+        <EmptyResult>Type or pick a color.</EmptyResult>
+      )}
+    </div>
+  )
+}
+
+function Swatch({ fill, className }: { fill: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("inline-block shrink-0 rounded-md border", className)}
+      style={{ backgroundColor: fill }}
+    />
+  )
+}
+
+function Result({
+  color,
+  background,
+  onColor,
+  onBackground,
+}: {
+  color: Color
+  background: string
+  onColor: (value: string) => void
+  onBackground: (value: string) => void
+}) {
+  const strings = useMemo(() => toStrings(color), [color])
+  const alpha = alphaOf(color)
+  const inside = isInSrgbGamut(color)
+  const named = nearestNamedColor(color)
+  const main = alpha < 1 ? strings.hex8 : strings.hex
+  const rest = inside
+    ? named.exact
+      ? `is the CSS color ${named.name}`
+      : `is closest to the CSS color ${named.name}`
+    : "is the nearest color sRGB can show"
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center gap-4">
+        <Swatch fill={cssPreview(color)} className="size-14" />
+        <div className="min-w-0 space-y-1">
+          <Answer spoken={`${main} ${rest}`}>
+            <strong className="tabular font-mono break-all">{main}</strong> {rest}
+          </Answer>
+          {!inside && (
+            <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+              <Swatch fill={formatCss(color)} className="size-5" />
+              Yours is outside sRGB. This is how your own screen shows it.
             </p>
           )}
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <ContrastPanel title="On white" swatch="#ffffff" check={contrast.white} />
-            <ContrastPanel title="On black" swatch="#000000" check={contrast.black} />
-            <div className="space-y-2 rounded-lg border p-3">
-              <Label htmlFor="bg-input" className="text-sm font-medium">
-                Custom background
-              </Label>
-              <Input
-                id="bg-input"
-                value={bgText}
-                onChange={(e) => setQuery({ bg: e.target.value })}
-                placeholder="#0f172a"
-                className="font-mono"
-                aria-invalid={customBg === null}
-                aria-describedby={customBg === null ? "bg-input-error" : undefined}
-              />
-              {contrast.custom ? (
-                <>
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="h-5 w-16 rounded-md border"
-                      style={{ backgroundColor: bgText }}
-                      aria-hidden="true"
-                    />
-                    <Badge variant="outline" className="font-mono">
-                      {contrast.custom.ratio.toFixed(2)}:1
-                    </Badge>
-                  </div>
-                  <div className="grid grid-cols-1 gap-1.5">
-                    <PassFail label="AA normal" threshold="4.5:1" pass={contrast.custom.aaNormal} />
-                    <PassFail label="AAA normal" threshold="7:1" pass={contrast.custom.aaaNormal} />
-                    <PassFail label="AA large" threshold="3:1" pass={contrast.custom.aaLarge} />
-                    <PassFail
-                      label="UI component"
-                      threshold="3:1"
-                      pass={contrast.custom.uiComponent}
-                    />
-                  </div>
-                </>
-              ) : (
-                <p id="bg-input-error" role="status" className="text-destructive text-xs">
-                  Unrecognised background color. Expected a CSS colour such as #0f172a,
-                  rebeccapurple or oklch(0.62 0.19 260).
-                </p>
-              )}
-            </div>
-          </div>
-          <div
-            className="rounded-lg border p-4"
-            style={{ backgroundColor: customBg ? bgText : "#ffffff", color: preview }}
-          >
-            <p className="text-sm">Normal text sample - 14px regular on the custom background.</p>
-            <p className="text-2xl font-bold">Large text sample</p>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>All Formats</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {(
-              [
-                ["HEX", strings.hex],
-                ["HEX + alpha", strings.hex8],
-                ["RGB", strings.rgb],
-                ["HSL", strings.hsl],
-                ["HWB", strings.hwb],
-                ["CMYK", strings.cmyk],
-                ["LAB", strings.lab],
-                ["LCH", strings.lch],
-                ["OKLab", strings.oklab],
-                ["OKLCH", strings.oklch],
-                ["Display P3", strings.p3],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="rounded-lg border p-3">
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="text-sm font-medium">{label}</span>
-                  <CopyButton value={value} label={`${label.toLowerCase()} value`} />
-                </div>
-                <code className="text-muted-foreground text-xs break-all">{value}</code>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid gap-x-10 gap-y-8 xl:grid-cols-[3fr_2fr]">
+        <Section
+          title="Formats"
+          description={
+            inside
+              ? undefined
+              : "HEX, RGB, HSL, HWB and CMYK are of the nearest sRGB color. The others keep the original."
+          }
+        >
+          <ul className="grid gap-x-6 sm:grid-cols-2">
+            {FORMATS.map(([key, label]) => {
+              const value = key === "hex" ? main : strings[key]
+              return (
+                <li key={key} className="flex min-w-0 items-center gap-2 border-b py-1">
+                  <span className="text-muted-foreground w-16 shrink-0 text-xs">{label}</span>
+                  <code className="tabular min-w-0 flex-1 font-mono text-xs break-words">
+                    {value}
+                  </code>
+                  <CopyButton value={value} label={`${label} value`} />
+                </li>
+              )
+            })}
+          </ul>
+          <p className="text-muted-foreground text-sm">
+            CMYK is worked out from RGB without a print profile, so a printer may show it
+            differently.
+          </p>
+        </Section>
+        <Adjust color={color} onColor={onColor} />
+      </div>
+
+      <Contrast
+        color={color}
+        background={background}
+        onColor={onColor}
+        onBackground={onBackground}
+      />
+      <Steps color={color} onColor={onColor} />
     </div>
+  )
+}
+
+function Adjust({ color, onColor }: { color: Color; onColor: (value: string) => void }) {
+  const { l, c, h } = oklchDisplay(color)
+  const alpha = Math.round(alphaOf(color) * 100)
+  const set = (next: { l?: number; c?: number; h?: number; alpha?: number }) => {
+    const to = { l, c, h, alpha, ...next }
+    onColor(`oklch(${to.l} ${to.c} ${to.h}${to.alpha < 100 ? ` / ${to.alpha / 100}` : ""})`)
+  }
+  const rows = [
+    {
+      label: "Lightness",
+      shown: `${Math.round(l * 100)}%`,
+      value: Math.round(l * 100),
+      max: 100,
+      step: 1,
+      set: (value: number) => set({ l: value / 100 }),
+    },
+    {
+      label: "Chroma",
+      shown: String(Math.round(c * 1000) / 1000),
+      value: c,
+      max: 0.37,
+      step: 0.005,
+      set: (value: number) => set({ c: value }),
+    },
+    {
+      label: "Hue",
+      shown: `${Math.round(h)}°`,
+      value: Math.round(h),
+      max: 360,
+      step: 1,
+      set: (value: number) => set({ h: value }),
+    },
+    {
+      label: "Opacity",
+      shown: `${alpha}%`,
+      value: alpha,
+      max: 100,
+      step: 1,
+      set: (value: number) => set({ alpha: value }),
+    },
+  ]
+  return (
+    <Section title="Adjust">
+      <div className="space-y-3">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <div className="flex justify-between text-sm">
+              <span className="font-medium">{row.label}</span>
+              <span className="tabular text-muted-foreground">{row.shown}</span>
+            </div>
+            <Slider
+              aria-label={row.label}
+              min={0}
+              max={row.max}
+              step={row.step}
+              value={[row.value]}
+              onValueChange={([value]) => row.set(value)}
+            />
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+function Verdict({ ratio, aa, aaa }: { ratio: number; aa: number; aaa?: number }) {
+  if (ratio < aa) return <Badge variant="destructive">Fail</Badge>
+  if (!aaa) return <Badge variant="success">Pass</Badge>
+  return <Badge variant="success">{ratio >= aaa ? "Pass AAA" : "Pass AA"}</Badge>
+}
+
+function Contrast({
+  color,
+  background,
+  onColor,
+  onBackground,
+}: {
+  color: Color
+  background: string
+  onColor: (value: string) => void
+  onBackground: (value: string) => void
+}) {
+  const chosen = useMemo(() => parseColor(background), [background])
+  const alpha = alphaOf(color)
+  const rows = useMemo(() => {
+    const on = [
+      { name: "White", fill: "#ffffff" },
+      { name: "Black", fill: "#000000" },
+      ...(chosen ? [{ name: background.trim(), fill: cssPreview(chosen) }] : []),
+    ]
+    return on.map(({ name, fill }) => {
+      const under = parseColor(fill)!
+      const { ratio } = contrastCheck(color, under)
+      return { name, fill, ratio, better: ratio < 4.5 ? nearestPassing(color, under) : null }
+    })
+  }, [color, chosen, background])
+
+  return (
+    <Section
+      title="Contrast"
+      description="Your color as text on each background. Body text needs 4.5 to 1 for AA and 7 for AAA. Large text, from 24 px or 19 px bold, needs 3 and 4.5. Icons and borders need 3."
+    >
+      <Field
+        label="Background"
+        error={
+          background.trim() && !chosen
+            ? "This background is not a color CSS knows. Try #0f172a, rgb(15 23 42) or navy."
+            : null
+        }
+        className="max-w-xs"
+      >
+        {(control) => (
+          <Input
+            {...control}
+            value={background}
+            onChange={(event) => onBackground(event.target.value)}
+            placeholder="#0f172a"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="font-mono"
+          />
+        )}
+      </Field>
+      {alpha < 1 && (
+        <p className="text-sm">
+          Your color is {Math.round(alpha * 100)}% opaque, so each ratio is of the blend you would
+          see.
+        </p>
+      )}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">On</TableHead>
+            <TableHead scope="col">Ratio</TableHead>
+            <TableHead scope="col">Body text</TableHead>
+            <TableHead scope="col">Large text</TableHead>
+            <TableHead scope="col">Icons and borders</TableHead>
+            <TableHead scope="col">Nearest shade for body text</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row, i) => (
+            <TableRow key={i}>
+              <TableCell>
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="rounded-md border px-2 py-1 text-sm font-medium"
+                    style={{ backgroundColor: row.fill, color: cssPreview(color) }}
+                  >
+                    Text
+                  </span>
+                  {row.name}
+                </span>
+              </TableCell>
+              <TableCell className="tabular font-mono">
+                {/* rounded down, or 4.499 would read as a pass */}
+                {(Math.floor(row.ratio * 100) / 100).toFixed(2)}:1
+              </TableCell>
+              <TableCell>
+                <Verdict ratio={row.ratio} aa={4.5} aaa={7} />
+              </TableCell>
+              <TableCell>
+                <Verdict ratio={row.ratio} aa={3} aaa={4.5} />
+              </TableCell>
+              <TableCell>
+                <Verdict ratio={row.ratio} aa={3} />
+              </TableCell>
+              <TableCell>
+                {row.better ? (
+                  <button
+                    type="button"
+                    className="text-link focus-visible:ring-ring inline-flex min-h-6 items-center gap-2 rounded-sm font-mono text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                    onClick={() => onColor(row.better!)}
+                  >
+                    <Swatch fill={row.better} className="size-4" />
+                    {row.better}
+                  </button>
+                ) : (
+                  <span className="text-muted-foreground">
+                    {row.ratio < 4.5 ? "None" : "Not needed"}
+                  </span>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Section>
+  )
+}
+
+function Steps({ color, onColor }: { color: Color; onColor: (value: string) => void }) {
+  const steps = useMemo(() => paletteOf(color), [color])
+  const own = steps.find((step) => step.own)
+  return (
+    <Section
+      title="Palette"
+      description={`Light to dark in OKLCH, with your color as step ${own?.step}. Choose a step to use it.`}
+      aside={
+        <CopyButton
+          value={steps.map(({ step, hex }) => `--color-${step}: ${hex};`).join("\n")}
+          label="palette as CSS variables"
+          className="-my-2"
+        >
+          Copy as CSS
+        </CopyButton>
+      }
+    >
+      <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-11">
+        {steps.map(({ step, hex, own }) => (
+          <li key={step} className="min-w-0">
+            <button
+              type="button"
+              className="focus-visible:ring-ring w-full rounded-md text-left outline-none focus-visible:ring-2"
+              onClick={() => onColor(hex)}
+            >
+              <Swatch fill={hex} className="block h-12 w-full" />
+              <span className="mt-1 block text-xs font-medium">
+                {step}
+                {own && " (yours)"}
+              </span>
+              <span className="text-muted-foreground block truncate font-mono text-xs">{hex}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }

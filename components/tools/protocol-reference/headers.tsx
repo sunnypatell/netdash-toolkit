@@ -2,12 +2,12 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { ChoiceRow } from "@/components/tools/shared/choice-row"
-import { SourceLink } from "@/components/tools/shared/reference-links"
+import { SourceLink, ToolLink } from "@/components/tools/shared/reference-links"
 import { ReferenceTable, type ReferenceColumn } from "@/components/tools/shared/reference-table"
 import { Section } from "@/components/net/section"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
-import { cite } from "@/lib/reference/entry"
+import { cite, toolLink } from "@/lib/reference/entry"
 import {
   HEADERS,
   headerById,
@@ -102,7 +102,12 @@ export function HeadersPanel({ header: id, field, onHeader, onField }: HeadersPa
         columns={COLUMNS}
         rowKey={({ field: { id: key } }) => key}
         isSelected={(item) => item === placed[at]}
-        aside={source ? <SourceLink link={source} /> : <span>{header.source}</span>}
+        aside={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {source ? <SourceLink link={source} /> : <span>{header.source}</span>}
+            <ToolLink link={toolLink("packet-decoder", "Decode a real packet")} />
+          </span>
+        }
       />
     </div>
   )
