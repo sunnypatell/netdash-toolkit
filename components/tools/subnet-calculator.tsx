@@ -80,7 +80,8 @@ export function SubnetCalculator() {
               size="sm"
               onLoad={(data) => {
                 const input = data.input as { address?: string; prefix?: string } | undefined
-                if (input?.address) setText(`${input.address}/${input.prefix ?? ""}`)
+                if (!input?.address) return false
+                setText(`${input.address}/${input.prefix ?? ""}`)
               }}
             />
             <ExportMenu
@@ -218,7 +219,8 @@ function describe(address: string, block: Block) {
       badges: ipv4Badges(raw),
       network: [
         { label: "Network", value: raw.network },
-        { label: "Broadcast", value: raw.broadcast },
+        // rfc 3021: a /31 or /32 has no broadcast address
+        ...(block.prefix < 31 ? [{ label: "Broadcast", value: raw.broadcast }] : []),
         { label: "Netmask", value: raw.netmask },
         { label: "Wildcard mask", value: raw.wildcardMask },
       ],
