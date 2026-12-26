@@ -69,12 +69,11 @@ describe("enter submits once and never while busy", () => {
     answer("certspotter", [])
     await waitFor(() => expect(urls().some((url) => url.includes("networkcalc.com"))).toBe(true))
     answer("networkcalc.com", { status: "HOST_NOT_RESOLVED" })
-    await waitFor(() =>
-      pending
-        .filter(({ url }) => url.includes("dns.google"))
-        .forEach(({ resolve }) => resolve(json({ Status: 0 })))
-    )
-    expect(await screen.findByText("The live certificate could not be checked.")).toBeTruthy()
+    // asked at some point after that, so answered for as long as the page waits
+    await waitFor(() => {
+      answer("dns.google", { Status: 0 })
+      expect(screen.getByText("The live certificate could not be checked.")).toBeTruthy()
+    })
     expect(await screen.findByRole("button", { name: "Check" })).toBeTruthy()
 
     await user.type(field, "{Enter}")
