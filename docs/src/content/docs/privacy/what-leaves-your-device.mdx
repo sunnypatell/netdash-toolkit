@@ -36,7 +36,7 @@ NetDash sets no cookies. All of this is kept on the device until you clear the s
 | Where           | What                                                                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Local storage   | your projects, copies of projects shared with you, the last six tools with their input, pinned tools, speed test results, test locations |
-| Local storage   | the theme, the menu layout, and your own Globalping token if you add one                                                                 |
+| Local storage   | the project you last saved to, the theme, the menu layout, whether the `/` shortcut is on, and your own Globalping token if you add one  |
 | Local storage   | whether you are signed in, with your account id and email address; signing out removes the id and the address                            |
 | Session storage | some recent answers, so a service with a small quota is not asked twice; gone when the tab closes                                        |
 | Cache storage   | the pages you opened and the files they need, so they work offline; never your input or results                                          |
@@ -51,6 +51,7 @@ Tests that run from your computer connect to the host you name directly.
 - **DNS Tools** can also ask your computer's own resolver, Quad9, OpenDNS, AdGuard or a server you name. Its trace asks the root servers and each name server after them.
 - **IP and Domain Blocklist Check** can ask your computer's own resolver.
 - **What Is My IP** traces the first steps to Cloudflare's `1.1.1.1`.
+- **WHOIS Lookup** can ask IANA's WHOIS server, then the registry and registrar it leads to.
 - **A traceroute** asks Team Cymru, through your DNS server, which network each public router belongs to.
 
 The app sends no usage or crash reports.

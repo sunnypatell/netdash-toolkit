@@ -78,64 +78,64 @@ These are all the fixed outside services, and what each one learns besides your 
 
 <!-- egress:app:start -->
 
-| host                              | who runs it                     | what it receives                                                       |
-| --------------------------------- | ------------------------------- | ---------------------------------------------------------------------- |
-| `cloudflare-dns.com`              | Cloudflare DNS                  | the names and addresses you look up                                    |
-| `dns.google`                      | Google Public DNS               | the names and addresses you look up                                    |
-| `doh.dns.sb`                      | DNS.SB                          | the name and record type you look up                                   |
-| `freedns.controld.com`            | Control D                       | the name and record type you look up                                   |
-| `unfiltered.joindns4.eu`          | DNS4EU                          | the name and record type you look up                                   |
-| `public.dns.iij.jp`               | IIJ Public DNS                  | the name and record type you look up                                   |
-| `1.1.1.1`                         | Cloudflare DNS by address       | a lookup of example.com                                                |
-| `8.8.8.8`                         | Google Public DNS by address    | a lookup of example.com                                                |
-| `api.globalping.io`               | Globalping                      | the host you test; results are public, and Globalping may publish them |
-| `stat.ripe.net`                   | RIPEstat                        | the address, prefix or AS number you look up                           |
-| `rpki-validator.ripe.net`         | RIPE NCC Routinator             | an AS number and a prefix                                              |
-| `api.bgpkit.com`                  | BGPKIT                          | the AS number you look up                                              |
-| `www.peeringdb.com`               | PeeringDB                       | the AS number you look up                                              |
-| `get.geojs.io`                    | GeoJS                           | the address you look up, or your own on What Is My IP                  |
-| `api.country.is`                  | country.is                      | the address you look up                                                |
-| `internetdb.shodan.io`            | Shodan InternetDB               | the public address you look up                                         |
-| `isc.sans.edu`                    | SANS ISC DShield                | the IPv4 address you look up                                           |
-| `api.stopforumspam.org`           | StopForumSpam                   | the address you look up                                                |
-| `onionoo.torproject.org`          | Tor Onionoo                     | the address you look up                                                |
-| `rdap.arin.net`                   | ARIN                            | the address, prefix or AS number you look up                           |
-| `rdap.db.ripe.net`                | RIPE NCC                        | the address, prefix or AS number you look up                           |
-| `rdap.apnic.net`                  | APNIC                           | the address, prefix or AS number you look up                           |
-| `rdap.lacnic.net`                 | LACNIC                          | the address, prefix or AS number you look up                           |
-| `rdap.afrinic.net`                | AFRINIC                         | the address, prefix or AS number you look up                           |
-| `data.iana.org`                   | IANA                            | nothing you type                                                       |
-| `who-dat.as93.net`                | who-dat                         | the domain you look up                                                 |
-| `da.gd`                           | da.gd                           | the domain or address you look up                                      |
-| `api.certspotter.com`             | Cert Spotter                    | the domain you look up                                                 |
-| `crt.sh`                          | crt.sh                          | the domain you look up                                                 |
-| `ip.thc.org`                      | THC IP lookup                   | the domain you look up                                                 |
-| `anubisdb.com`                    | AnubisDB                        | the domain you look up                                                 |
-| `api.hackertarget.com`            | HackerTarget                    | the domain or address you look up                                      |
-| `networkcalc.com`                 | NetworkCalc                     | the host and port you check                                            |
-| `observatory-api.mdn.mozilla.net` | MDN HTTP Observatory            | the host name you check; Mozilla keeps the result public               |
-| `archive.org`                     | Internet Archive                | the host name you look up                                              |
-| `tranco-list.eu`                  | Tranco                          | the domain you look up                                                 |
-| `services.nvd.nist.gov`           | National Vulnerability Database | the CVE id or product you look up                                      |
-| `cveawg.mitre.org`                | CVE Program                     | the CVE id you look up                                                 |
-| `cve.circl.lu`                    | CIRCL                           | the CVE id you look up                                                 |
-| `api.first.org`                   | FIRST EPSS                      | CVE ids, never the address they were found on                          |
-| `raw.githubusercontent.com`       | GitHub                          | nothing you type                                                       |
-| `speed.cloudflare.com`            | Cloudflare speed endpoints      | test traffic from your connection                                      |
-| `stun.cloudflare.com`             | Cloudflare STUN                 | nothing you type                                                       |
-| `api.ipify.org`                   | ipify                           | nothing you type                                                       |
-| `api6.ipify.org`                  | ipify                           | nothing you type                                                       |
-| `ipv4.icanhazip.com`              | icanhazip                       | nothing you type                                                       |
-| `ipv6.icanhazip.com`              | icanhazip                       | nothing you type                                                       |
-| `www.gstatic.com`                 | Google static files             | nothing you type                                                       |
-| `www.fastly.com`                  | Fastly                          | nothing you type                                                       |
-| `www.wikipedia.org`               | Wikipedia                       | nothing you type                                                       |
+| host                              | who runs it                     | what it receives                                                                                                              |
+| --------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `cloudflare-dns.com`              | Cloudflare DNS                  | the names and addresses you look up                                                                                           |
+| `dns.google`                      | Google Public DNS               | the names and addresses you look up                                                                                           |
+| `doh.dns.sb`                      | DNS.SB                          | the name and record type you look up                                                                                          |
+| `freedns.controld.com`            | Control D                       | the name and record type you look up                                                                                          |
+| `unfiltered.joindns4.eu`          | DNS4EU                          | the name and record type you look up                                                                                          |
+| `public.dns.iij.jp`               | IIJ Public DNS                  | the name and record type you look up                                                                                          |
+| `1.1.1.1`                         | Cloudflare DNS by address       | a lookup of example.com                                                                                                       |
+| `8.8.8.8`                         | Google Public DNS by address    | a lookup of example.com                                                                                                       |
+| `api.globalping.io`               | Globalping                      | the host you test, or the full web address in a header or redirect check; results are public, and Globalping may publish them |
+| `stat.ripe.net`                   | RIPEstat                        | the address, prefix or AS number you look up                                                                                  |
+| `rpki-validator.ripe.net`         | RIPE NCC Routinator             | an AS number and a prefix                                                                                                     |
+| `api.bgpkit.com`                  | BGPKIT                          | the AS number you look up                                                                                                     |
+| `www.peeringdb.com`               | PeeringDB                       | the AS number you look up                                                                                                     |
+| `get.geojs.io`                    | GeoJS                           | the address you look up, or your own on What Is My IP                                                                         |
+| `api.country.is`                  | country.is                      | the address you look up                                                                                                       |
+| `internetdb.shodan.io`            | Shodan InternetDB               | the public address you look up                                                                                                |
+| `isc.sans.edu`                    | SANS ISC DShield                | the IPv4 address you look up                                                                                                  |
+| `api.stopforumspam.org`           | StopForumSpam                   | the address you look up                                                                                                       |
+| `onionoo.torproject.org`          | Tor Onionoo                     | the address you look up                                                                                                       |
+| `rdap.arin.net`                   | ARIN                            | the address, prefix or AS number you look up                                                                                  |
+| `rdap.db.ripe.net`                | RIPE NCC                        | the address, prefix or AS number you look up                                                                                  |
+| `rdap.apnic.net`                  | APNIC                           | the address, prefix or AS number you look up                                                                                  |
+| `rdap.lacnic.net`                 | LACNIC                          | the address, prefix or AS number you look up                                                                                  |
+| `rdap.afrinic.net`                | AFRINIC                         | the address, prefix or AS number you look up                                                                                  |
+| `data.iana.org`                   | IANA                            | nothing you type                                                                                                              |
+| `who-dat.as93.net`                | who-dat                         | the domain you look up                                                                                                        |
+| `da.gd`                           | da.gd                           | the domain or address you look up, or the full web address in a header or redirect check                                      |
+| `api.certspotter.com`             | Cert Spotter                    | the domain you look up                                                                                                        |
+| `crt.sh`                          | crt.sh                          | the domain you look up                                                                                                        |
+| `ip.thc.org`                      | THC IP lookup                   | the domain you look up                                                                                                        |
+| `anubisdb.com`                    | AnubisDB                        | the domain you look up                                                                                                        |
+| `api.hackertarget.com`            | HackerTarget                    | the domain or address you look up, or the full web address in a header or redirect check                                      |
+| `networkcalc.com`                 | NetworkCalc                     | the host and port you check                                                                                                   |
+| `observatory-api.mdn.mozilla.net` | MDN HTTP Observatory            | the host name you check; Mozilla keeps the result public                                                                      |
+| `archive.org`                     | Internet Archive                | the host name you look up                                                                                                     |
+| `tranco-list.eu`                  | Tranco                          | the domain you look up                                                                                                        |
+| `services.nvd.nist.gov`           | National Vulnerability Database | the CVE id or product you look up                                                                                             |
+| `cveawg.mitre.org`                | CVE Program                     | the CVE id you look up                                                                                                        |
+| `cve.circl.lu`                    | CIRCL                           | the CVE id you look up                                                                                                        |
+| `api.first.org`                   | FIRST EPSS                      | CVE ids, never the address they were found on                                                                                 |
+| `raw.githubusercontent.com`       | GitHub                          | nothing you type                                                                                                              |
+| `speed.cloudflare.com`            | Cloudflare speed endpoints      | test traffic from your connection                                                                                             |
+| `stun.cloudflare.com`             | Cloudflare STUN                 | nothing you type                                                                                                              |
+| `api.ipify.org`                   | ipify                           | nothing you type                                                                                                              |
+| `api6.ipify.org`                  | ipify                           | nothing you type                                                                                                              |
+| `ipv4.icanhazip.com`              | icanhazip                       | nothing you type                                                                                                              |
+| `ipv6.icanhazip.com`              | icanhazip                       | nothing you type                                                                                                              |
+| `www.gstatic.com`                 | Google static files             | nothing you type                                                                                                              |
+| `www.fastly.com`                  | Fastly                          | nothing you type                                                                                                              |
+| `www.wikipedia.org`               | Wikipedia                       | nothing you type                                                                                                              |
 
 <!-- egress:app:end -->
 
 Some hosts depend on what you look up: the registry and registrar of a domain, a site you enter in Is It Me or the Network?, and the host of a domain's BIMI logo if you choose to show it.
 
-The desktop app also reaches the hosts you name directly, the root and registry name servers when you trace a delegation, and Team Cymru, through your DNS server, for the network of each router on a traceroute.
+The desktop app also reaches the hosts you name directly, the root and registry name servers when you trace a delegation, IANA's WHOIS server and the registry and registrar it leads to for WHOIS, and Team Cymru, through your DNS server, for the network of each router on a traceroute.
 
 Signing in adds Google's sign-in and the Firebase hosts:
 

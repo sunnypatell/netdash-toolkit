@@ -10,7 +10,7 @@ Ping, traceroute, DNS propagation, port checks, HTTP and security headers, redir
 ## What to know about a result
 
 - **It is measured from the probe, not from you.** A site can be fast from Frankfurt and slow from your home. To test your own connection, use the [speed test](/tools/speed-test/), [Is It Me or the Network?](/tools/network-tester/) or the desktop app.
-- **It is public.** Globalping gives each test a page that anyone with the link can open. Do not test host names that should stay private.
+- **It is public.** Globalping gives each test a page that anyone with the link can open. A header, security or redirect check sends the full web address, not only the host. Do not test private links, or host names that should stay private.
 - **Low numbers everywhere usually mean a CDN.** Large sites answer from a server near each probe, so 5 ms from every continent is normal.
 - **Silence is not proof.** Some hosts ignore ping and still work. In a traceroute, a router that does not answer is only a problem if every hop after it is silent too.
 - **The probe's own network can filter.** Many home providers block port 25, for example, so a mail server can look closed from there.

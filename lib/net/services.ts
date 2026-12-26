@@ -74,7 +74,8 @@ export const SERVICES: readonly Service[] = [
     host: "api.globalping.io",
     name: "Globalping",
     purpose: "ping, traceroute, DNS, port, HTTP and certificate tests from volunteer probes",
-    receives: "the host you test; results are public, and Globalping may publish them",
+    receives:
+      "the host you test, or the full web address in a header or redirect check; results are public, and Globalping may publish them",
     home: "https://globalping.io",
     credit: "Globalping",
   },
@@ -212,7 +213,8 @@ export const SERVICES: readonly Service[] = [
     host: "da.gd",
     name: "da.gd",
     purpose: "WHOIS and redirects when no other source replies",
-    receives: "the domain or address you look up",
+    receives:
+      "the domain or address you look up, or the full web address in a header or redirect check",
     home: "https://da.gd",
   },
   {
@@ -247,7 +249,8 @@ export const SERVICES: readonly Service[] = [
     host: "api.hackertarget.com",
     name: "HackerTarget",
     purpose: "known subdomains and response headers when no other source replies",
-    receives: "the domain or address you look up",
+    receives:
+      "the domain or address you look up, or the full web address in a header or redirect check",
     home: "https://hackertarget.com",
   },
   {

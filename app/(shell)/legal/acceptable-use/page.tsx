@@ -75,9 +75,10 @@ export default function AcceptableUsePage() {
           volunteers. They also do not allow getting around their limits.
         </p>
         <p>
-          Globalping treats the host you test and the results as public, and may publish them. Do
-          not send passwords, tokens or names that should stay secret. For a scan you have
-          permission to run, use the desktop app on a network where you may do that.
+          Globalping treats what you test and the results as public, and may publish them. For a
+          header, security or redirect check that is the full web address. Do not send passwords,
+          tokens, private links or names that should stay secret. For a scan you have permission to
+          run, use the desktop app on a network where you may do that.
         </p>
       </Clause>
 
