@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import {
   formatTokenLifetime,
   inspectJwt,
+  jwtFindings,
+  normalizeTokenInput,
   readTimeClaims,
   timeClaimLabel,
   base64UrlToUtf8,
@@ -31,7 +33,7 @@ describe("time claims never imply validity", () => {
     const jwt = decoded(token({ alg: "HS256" }, { sub: "a" }))
     expect(jwt.time.state).toBe("no-time-claims")
     expect(jwt.time.expiresAt).toBeNull()
-    expect(timeClaimLabel(jwt.time)).toMatch(/no exp or nbf/i)
+    expect(timeClaimLabel(jwt.time)).toBe("Never expires")
   })
 
   it("separates expired, not-yet-valid and active", () => {
@@ -60,6 +62,7 @@ describe("time claims never imply validity", () => {
     const jwt = decoded(token({ alg: "HS256" }, { exp: "1700000000" }))
     expect(jwt.time.malformed).toEqual(["exp"])
     expect(jwt.time.state).toBe("no-time-claims")
+    expect(timeClaimLabel(jwt.time)).toBe("Its expiry is not a number")
   })
 })
 
@@ -104,6 +107,8 @@ describe("errors are specific", () => {
     const error = failure("a.b.c.d.e")
     expect(error.code).toBe("jwe")
     expect(error.message).toMatch(/JWE/)
+    const header = b64({ alg: "RSA-OAEP", enc: "A256GCM", kid: "k1" })
+    expect(failure(`${header}.a.b.c.d`).message).toMatch(/RSA-OAEP with A256GCM for key k1/)
   })
 
   it("reports the real segment count", () => {
@@ -138,21 +143,148 @@ describe("decoding fidelity", () => {
   })
 })
 
-describe("formatTokenLifetime keeps seconds", () => {
-  it("never rounds sub-minute values away", () => {
-    expect(formatTokenLifetime(40_000)).toBe("40s")
-    expect(formatTokenLifetime(1_000)).toBe("1s")
-    expect(formatTokenLifetime(0)).toBe("0s")
+describe("formatTokenLifetime", () => {
+  it("keeps the seconds while they matter", () => {
+    expect(formatTokenLifetime(0)).toBe("0 s")
+    expect(formatTokenLifetime(40_000)).toBe("40 s")
+    expect(formatTokenLifetime(90_000)).toBe("1 min 30 s")
   })
 
-  it("builds up progressively", () => {
-    expect(formatTokenLifetime(90_000)).toBe("1m 30s")
-    expect(formatTokenLifetime(3_661_000)).toBe("1h 1m 1s")
-    expect(formatTokenLifetime(90_061_000)).toBe("1d 1h 1m 1s")
+  it("moves to larger units after that", () => {
+    expect(formatTokenLifetime(3_661_000)).toBe("1 h 1 min")
+    expect(formatTokenLifetime(90_061_000)).toBe("1 day 1 h")
+    expect(formatTokenLifetime(5 * 86_400_000)).toBe("5 days")
+    expect(formatTokenLifetime(1200 * 86_400_000)).toBe("3 years")
   })
 
-  it("labels a token with 40s left as 40s, not 0m", () => {
+  it("labels a token with 40s left as 40 s, not 0 min", () => {
     const time = readTimeClaims({ exp: secs(NOW) + 40 }, NOW)
-    expect(timeClaimLabel(time)).toBe("Within time window - expires in 40s")
+    expect(timeClaimLabel(time)).toBe("Expires in 40 s")
+  })
+})
+
+describe("claims are shown as the token spells them", () => {
+  const raw = (header: string, payload: string) =>
+    `${Buffer.from(header).toString("base64url")}.${Buffer.from(payload).toString("base64url")}.sig`
+
+  it("does not round a 20 digit id", () => {
+    const jwt = decoded(raw('{"alg":"HS256"}', '{"uid":12345678901234567890,"a":{"b":1.10}}'))
+    expect(jwt.payloadText).toContain("12345678901234567890")
+    expect(jwt.claims[0]).toMatchObject({ name: "uid", text: "12345678901234567890" })
+    expect(jwt.claims[1].text).toBe('{"b":1.10}')
+  })
+
+  it("explains the registered claims and dates the time ones", () => {
+    const jwt = decoded(
+      token({ alg: "HS256" }, { exp: secs(NOW), scope: "a b", aud: ["x", "y"], z: 1 })
+    )
+    expect(jwt.claims.map((claim) => claim.meaning)).toEqual([
+      "Expires",
+      "What it allows",
+      "Audience: who it is meant for",
+      null,
+    ])
+    expect(jwt.claims[0].date?.getTime()).toBe(NOW)
+    expect(jwt.claims[2].text).toBe("x, y")
+  })
+})
+
+describe("finding the token in what was pasted", () => {
+  const jwt = token({ alg: "HS256" }, { sub: "a" })
+
+  it("joins a token wrapped over several lines", () => {
+    expect(normalizeTokenInput(`${jwt.slice(0, 20)}\n  ${jwt.slice(20)}\n`).token).toBe(jwt)
+  })
+
+  it.each([
+    ["a json response", `{"access_token":"${jwt}","expires_in":3600}`],
+    ["a curl command", `curl -H "Authorization: Bearer ${jwt}" https://example.com`],
+    ["a cookie", `session=${jwt}; Path=/`],
+    ["a url", `https://example.com/cb#id_token=${jwt}&state=1`],
+  ])("pulls it out of %s", (_label, text) => {
+    expect(normalizeTokenInput(text)).toMatchObject({ token: jwt, extracted: true })
+  })
+})
+
+it("says how many other tokens the paste had", () => {
+  const [first, second] = ["a", "b"].map((sub) => token({ alg: "HS256" }, { sub }))
+  const reply = `{"access_token":"${first}","id_token":"${second}"}`
+  expect(normalizeTokenInput(reply)).toMatchObject({ token: first, extracted: true, others: 1 })
+  expect(normalizeTokenInput(`${reply}${reply}`).others).toBe(1)
+  expect(normalizeTokenInput(`${first}\n${second}`)).toMatchObject({ token: first, others: 1 })
+})
+
+it("finds a token whose header was written with line breaks", () => {
+  const spaced = `${Buffer.from('{\n "alg":"HS256"}').toString("base64url")}.${b64({ sub: "a" })}.sig`
+  expect(normalizeTokenInput(`token=${spaced}; Path=/`).token).toBe(spaced)
+})
+
+describe("findings about the token itself", () => {
+  const found = (header: unknown, payload: unknown, sig = "sig", guessed: string | null = null) =>
+    jwtFindings(decoded(token(header, payload, sig)), NOW, guessed)
+  const ids = (...args: Parameters<typeof found>) => found(...args).map((finding) => finding.id)
+  const hour = { iat: secs(NOW) - 60, exp: secs(NOW) + 3540 }
+
+  it("says nothing about an ordinary token", () => {
+    expect(ids({ alg: "RS256", kid: "2024-key_1" }, hour)).toEqual([])
+  })
+
+  it("catches an expiry in milliseconds and still shows the date that was meant", () => {
+    const jwt = decoded(token({ alg: "RS256" }, { exp: NOW + 60_000 }))
+    expect(jwt.time.milliseconds).toEqual(["exp"])
+    expect(jwt.claims[0].date?.getTime()).toBe(NOW + 60_000)
+    expect(ids({ alg: "RS256" }, { exp: NOW + 60_000 })).toEqual(["milliseconds"])
+    expect(timeClaimLabel(jwt.time)).toMatch(/milliseconds/)
+  })
+
+  it("flags unsigned, never expiring and long lived tokens", () => {
+    expect(ids({ alg: "none" }, hour, "")).toEqual(["alg-none"])
+    expect(ids({ alg: "RS256" }, { sub: "a" })).toEqual(["no-expiry"])
+    expect(ids({ alg: "RS256" }, { iat: secs(NOW), exp: secs(NOW) + 90 * 86400 })).toEqual([
+      "long-life",
+    ])
+    expect(ids({ alg: "RS256" }, hour, "")).toEqual(["no-signature"])
+  })
+
+  it("names a known secret, and otherwise says what a shared one means", () => {
+    expect(found({ alg: "HS256" }, hour, "sig", "secret")[0]).toMatchObject({
+      id: "weak-secret",
+      severity: "broken",
+      title: expect.stringContaining('"secret"'),
+    })
+    expect(found({ alg: "HS256" }, hour)[0]).toMatchObject({
+      id: "shared-secret",
+      severity: "info",
+    })
+  })
+
+  it("flags a header that brings its own key and a key id with a path in it", () => {
+    expect(ids({ alg: "RS256", jku: "https://evil.example/jwks" }, hour)).toEqual(["header-key"])
+    expect(ids({ alg: "HS256", kid: "../../dev/null" }, hour)).toContain("kid-injection")
+    expect(ids({ alg: "HS256", kid: "/etc/passwd" }, hour)).toContain("kid-injection")
+    // one base64 key id in 64 starts with a slash, and every dpop proof carries its key
+    expect(ids({ alg: "RS256", kid: "/a+b/9w==" }, hour)).toEqual([])
+    expect(ids({ alg: "ES256", typ: "dpop+jwt", jwk: {} }, hour)).toEqual([])
+  })
+
+  it("only says secrets were tried once they were", () => {
+    const jwt = decoded(token({ alg: "HS256" }, hour))
+    expect(jwtFindings(jwt, NOW, null)[0].why).toMatch(/were tried here/)
+    expect(jwtFindings(jwt, NOW, undefined)[0].why).not.toMatch(/tried/)
+  })
+
+  it("flags a claim that is in the token twice", () => {
+    const payload = Buffer.from(`{"sub":"a","sub":"b","exp":${hour.exp}}`).toString("base64url")
+    const jwt = decoded(`${b64({ alg: "RS256" })}.${payload}.sig`)
+    expect(jwtFindings(jwt, NOW, null).map(({ id }) => id)).toEqual(["repeated"])
+  })
+
+  it("separates a minute of clock difference from a real problem", () => {
+    const ahead = (seconds: number) =>
+      found({ alg: "RS256" }, { iat: secs(NOW) + seconds, exp: secs(NOW) + 3600 })[0]
+    expect(ahead(30)).toMatchObject({ id: "iat-ahead", severity: "info" })
+    expect(ahead(600)).toMatchObject({ id: "iat-ahead", severity: "risk" })
+    const later = found({ alg: "RS256" }, { nbf: secs(NOW) + 600, exp: secs(NOW) + 900 })[0]
+    expect(later).toMatchObject({ id: "nbf-ahead", severity: "risk" })
   })
 })

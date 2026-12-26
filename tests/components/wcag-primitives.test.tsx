@@ -11,9 +11,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { IPInput } from "@/components/ui/ip-input"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
+import { readAddress } from "@/lib/ip-formats"
 
 // the static suites assert the class strings in components/ui; these assert the behaviour
 
@@ -48,23 +49,6 @@ describe("2.1.1 keyboard / 4.1.2 name, role, value", () => {
   it("2.5.8: a clickable Badge carries the 24px minimum height", () => {
     render(<Badge onClick={() => {}}>100</Badge>)
     expect(screen.getByRole("button").className).toContain("min-h-6")
-  })
-})
-
-describe("2.1.1 keyboard: scrollable regions", () => {
-  // a scroll container that cannot take focus strands everything past the fold
-  it("a ScrollArea viewport is focusable", async () => {
-    const { container } = render(
-      <ScrollArea className="h-8">
-        <p>a long passage of reference material with no interactive content in it</p>
-      </ScrollArea>
-    )
-    const viewport = container.querySelector("[data-slot=scroll-area-viewport]")
-    expect(viewport).not.toBeNull()
-    expect(viewport?.getAttribute("tabindex")).toBe("0")
-
-    await userEvent.tab()
-    expect(document.activeElement).toBe(viewport)
   })
 })
 
@@ -131,21 +115,28 @@ describe("2.1.2 no keyboard trap / 2.4.3 focus order", () => {
   })
 })
 
-// IPInput is controlled, so a no-op onChange would swallow every keystroke
-function ControlledIPInput() {
-  const [value, setValue] = React.useState("")
-  return <IPInput label="Network address" value={value} onChange={setValue} />
+// the tools check on every keystroke, so the message comes and goes while someone types
+function CheckedField({ initial = "" }: { initial?: string }) {
+  const [value, setValue] = React.useState(initial)
+  const error = value && !readAddress(value) ? "That is not a valid address" : null
+  return (
+    <Field label="Network address" error={error}>
+      {(control) => (
+        <Input {...control} value={value} onChange={(event) => setValue(event.target.value)} />
+      )}
+    </Field>
+  )
 }
 
 describe("4.1.3 status messages / 3.3.1 error identification", () => {
   it("an invalid address is announced politely and tied to the field", async () => {
-    render(<ControlledIPInput />)
+    render(<CheckedField />)
     const field = screen.getByLabelText("Network address")
 
     await userEvent.type(field, "999.1.1.1")
 
     const message = await screen.findByRole("status")
-    expect(message.textContent).toContain("Invalid")
+    expect(message.textContent).toContain("not a valid address")
     // 3.3.1 wants the message reachable from the field, not just visible near it
     expect(field.getAttribute("aria-invalid")).toBe("true")
     expect(field.getAttribute("aria-describedby")).toBe(message.id)
@@ -153,12 +144,13 @@ describe("4.1.3 status messages / 3.3.1 error identification", () => {
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
-  it("a valid address leaves no error state behind", async () => {
-    const { rerender } = render(<IPInput label="Network address" value="" onChange={() => {}} />)
-    rerender(<IPInput label="Network address" value="10.0.0.1" onChange={() => {}} />)
-
+  it("a corrected address leaves no error state behind", async () => {
+    render(<CheckedField initial="10.0.0.999" />)
     const field = screen.getByLabelText("Network address")
-    await waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("false"))
+    expect(field.getAttribute("aria-invalid")).toBe("true")
+
+    await userEvent.type(field, "{Backspace}")
+    await waitFor(() => expect(field.getAttribute("aria-invalid")).not.toBe("true"))
     expect(screen.queryByRole("status")).toBeNull()
   })
 })

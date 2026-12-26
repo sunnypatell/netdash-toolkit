@@ -4,8 +4,11 @@ import {
   buildWifiUri,
   encodeWifiValue,
   escapeWifiValue,
+  isReady,
   looksLikeHex,
   qrFileStem,
+  qrPath,
+  qrSvg,
   utf8Length,
   validateWifiConfig,
   type WifiConfig,
@@ -73,8 +76,12 @@ describe("the URI a scanner receives", () => {
   })
 
   it("maps each security type to its token", () => {
-    expect(SECURITY_TOKENS).toEqual({ wpa2: "WPA", wpa3: "SAE", wep: "WEP", open: "nopass" })
-    expect(buildWifiUri(config({ security: "wpa3" }))).toContain("T:SAE;")
+    expect(SECURITY_TOKENS).toEqual({ wpa2: "WPA", wpa3: "WPA", wep: "WEP", open: "nopass" })
+    // wi-fi alliance wpa3 specification, section 8.1: the type stays WPA and R:1 marks wpa3-only
+    expect(buildWifiUri(config({ security: "wpa3", password: "hunter2000" }))).toBe(
+      "WIFI:T:WPA;R:1;S:Lab-Net;P:hunter2000;;"
+    )
+    expect(buildWifiUri(config())).not.toContain("R:")
     expect(buildWifiUri(config({ security: "wep" }))).toContain("T:WEP;")
   })
 
@@ -106,13 +113,13 @@ describe("the URI a scanner receives", () => {
   // zxing barcode contents: a quoted P: is an ascii value, a bare all-hex one is read as hex
   it("leaves a 64 hex digit WPA PSK bare, since quoting makes it a 64 character passphrase", () => {
     const psk = "a1".repeat(32)
-    expect(validateWifiConfig(config({ password: psk })).errors).toEqual([])
+    expect(validateWifiConfig(config({ password: psk })).errors).toEqual({})
     expect(buildWifiUri(config({ password: psk }))).toBe(`WIFI:T:WPA;S:Lab-Net;P:${psk};;`)
   })
 
   it("leaves 10 and 26 hex digit WEP keys bare", () => {
     for (const key of ["0123456789", "0123456789abcdef0123456789"]) {
-      expect(validateWifiConfig(config({ security: "wep", password: key })).errors, key).toEqual([])
+      expect(validateWifiConfig(config({ security: "wep", password: key })).errors, key).toEqual({})
       expect(buildWifiUri(config({ security: "wep", password: key })), key).toBe(
         `WIFI:T:WEP;S:Lab-Net;P:${key};;`
       )
@@ -136,63 +143,86 @@ describe("validation follows IEEE 802.11", () => {
     const wide = "é".repeat(20) // 40 octets, 20 characters
     expect(utf8Length(wide)).toBe(40)
     const result = validateWifiConfig(config({ ssid: wide }))
-    expect(result.errors.join(" ")).toMatch(/32/)
+    expect(result.errors.ssid).toMatch(/40 bytes.*32/)
   })
 
   it("accepts a 32 octet ascii ssid and rejects 33", () => {
-    expect(validateWifiConfig(config({ ssid: "a".repeat(32) })).errors).toEqual([])
-    expect(validateWifiConfig(config({ ssid: "a".repeat(33) })).errors.length).toBe(1)
+    expect(validateWifiConfig(config({ ssid: "a".repeat(32) })).errors).toEqual({})
+    expect(validateWifiConfig(config({ ssid: "a".repeat(33) })).errors.ssid).toMatch(/33/)
   })
 
   it("requires an ssid", () => {
-    expect(validateWifiConfig(config({ ssid: "   " })).errors.join(" ")).toMatch(/required/i)
+    expect(validateWifiConfig(config({ ssid: "   " })).errors.ssid).toMatch(
+      /Enter the network name/
+    )
   })
 
   it("enforces the 8-63 character WPA passphrase range", () => {
     // ieee std 802.11-2020 annex j.4.1
-    expect(validateWifiConfig(config({ password: "short12" })).errors.length).toBe(1)
-    expect(validateWifiConfig(config({ password: "a".repeat(8) })).errors).toEqual([])
-    expect(validateWifiConfig(config({ password: "a".repeat(63) })).errors).toEqual([])
+    expect(validateWifiConfig(config({ password: "short12" })).errors.password).toMatch(
+      /This one is 7/
+    )
+    expect(validateWifiConfig(config({ password: "a".repeat(8) })).errors).toEqual({})
+    expect(validateWifiConfig(config({ password: "a".repeat(63) })).errors).toEqual({})
     // "a" is a hex digit, so 64 of them are a valid PSK; 64 non-hex are not
-    expect(validateWifiConfig(config({ password: "z".repeat(64) })).errors.length).toBe(1)
+    expect(validateWifiConfig(config({ password: "z".repeat(64) })).errors.password).toMatch(/64/)
   })
 
   it("accepts a 64 hex digit PSK, which is not a passphrase", () => {
-    expect(validateWifiConfig(config({ password: "a1".repeat(32) })).errors).toEqual([])
+    expect(validateWifiConfig(config({ password: "a1".repeat(32) })).errors).toEqual({})
   })
 
   it("warns about a non-ascii passphrase instead of silently mis-deriving a key", () => {
     const result = validateWifiConfig(config({ password: "pässwörd123" }))
-    expect(result.errors).toEqual([])
-    expect(result.warnings.join(" ")).toMatch(/non-ASCII/i)
+    expect(result.errors).toEqual({})
+    expect(result.warnings.join(" ")).toMatch(/outside plain ASCII/)
   })
 
   it("accepts both WEP key lengths in ascii and hex", () => {
     for (const key of ["abcde", "abcdefghijklm", "0123456789", "0".repeat(26)]) {
-      expect(validateWifiConfig(config({ security: "wep", password: key })).errors, key).toEqual([])
+      expect(validateWifiConfig(config({ security: "wep", password: key })).errors, key).toEqual({})
     }
     for (const key of ["abcd", "abcdefg", "0".repeat(11)]) {
       expect(
-        validateWifiConfig(config({ security: "wep", password: key })).errors.length,
+        validateWifiConfig(config({ security: "wep", password: key })).errors.password,
         key
-      ).toBe(1)
+      ).toMatch(/WEP key/)
     }
   })
 
   it("always says WEP is broken", () => {
     const result = validateWifiConfig(config({ security: "wep", password: "abcde" }))
-    expect(result.warnings.join(" ")).toMatch(/deprecated/i)
+    expect(result.warnings.join(" ")).toMatch(/broken/)
   })
 
-  it("needs no passphrase for an open network but says the field is ignored", () => {
-    expect(validateWifiConfig(config({ security: "open", password: "" })).errors).toEqual([])
-    expect(
-      validateWifiConfig(config({ security: "open", password: "x" })).warnings.join(" ")
-    ).toMatch(/ignored/i)
+  it("needs no password for an open network", () => {
+    expect(validateWifiConfig(config({ security: "open", password: "" })).errors).toEqual({})
   })
 
-  it("requires a passphrase for a secured network", () => {
-    expect(validateWifiConfig(config({ password: "" })).errors.join(" ")).toMatch(/required/i)
+  it("requires a password for a secured network", () => {
+    const result = validateWifiConfig(config({ password: "" }))
+    expect(result.errors.password).toMatch(/Enter the password/)
+    expect(isReady(result)).toBe(false)
+  })
+
+  it("does not take a raw 64 digit key for wpa3, which has no such form", () => {
+    const result = validateWifiConfig(config({ security: "wpa3", password: "a1".repeat(32) }))
+    expect(result.errors.password).toMatch(/64/)
+  })
+})
+
+describe("drawing the code", () => {
+  // two rows by hand: dark, light, dark / dark, dark, light, and a blank third
+  const modules = { size: 3, data: [1, 0, 1, 1, 1, 0, 0, 0, 0] }
+
+  it("draws each run once, inside a four module margin", () => {
+    expect(qrPath(modules)).toBe("M4 4h1v1h-1zM6 4h1v1h-1zM4 5h2v1h-2z")
+  })
+
+  it("writes an svg with its own white background", () => {
+    const svg = qrSvg(modules)
+    expect(svg).toContain('viewBox="0 0 11 11"')
+    expect(svg).toContain('fill="white" d="M0 0h11v11H0z"')
   })
 })
 

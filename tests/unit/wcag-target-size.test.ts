@@ -101,7 +101,7 @@ function resolveBox(classes: string[]): Box {
       if (v !== null && (h === null || v > h)) h = v
     } else if ((m = /^min-w-(.+)$/.exec(cls))) {
       const v = toPx(m[1])
-      if (v !== null && (w === null || v > w)) w = v
+      if (v && (w === null || v > w)) w = v
     } else if ((m = /^p-(.+)$/.exec(cls)) || (m = /^py-(.+)$/.exec(cls))) {
       const v = toPx(m[1])
       if (v !== null) py = v

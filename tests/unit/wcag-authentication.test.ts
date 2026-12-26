@@ -36,10 +36,16 @@ const CREDENTIAL_TOKENS = ["username", "email", "current-password", "new-passwor
 
 describe("3.3.8 accessible authentication (minimum)", () => {
   // onPaste is what blocks a password manager; a bare `onCopy=` is the tools' own copy callback
+  // a handler that reads the clipboard is keeping the text; one beside a password is never fine
+  const keepsThePaste = (source: string) =>
+    source.includes("clipboardData.") &&
+    !/type="password"|autoComplete="[a-z-]*password/.test(source)
+
   it("no clipboard event is intercepted on a dom element", () => {
     const blockers: string[] = []
     for (const [file, source] of SOURCES) {
       for (const m of source.matchAll(/onPaste\s*=/g)) {
+        if (keepsThePaste(source)) continue
         blockers.push(`${file}:${source.slice(0, m.index).split("\n").length}: onPaste`)
       }
       // a clipboard handler that cancels the event, however it is spelled

@@ -1,12 +1,13 @@
+import { generateKeyPairSync } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { exportJWK, exportSPKI, generateKeyPair, SignJWT } from "jose"
+import { exportJWK, exportSPKI, generateKeyPair, importPKCS8, SignJWT } from "jose"
 import {
   classifyKey,
-  clockFindings,
+  guessSecret,
   inspectJwt,
   normalizeTokenInput,
-  parseLeeway,
+  readKeyFile,
   verifyJwtSignature,
   type VerifyOutcome,
 } from "@/lib/jwt-decode"
@@ -14,7 +15,6 @@ import {
 // real keys and real signatures through jose and node's web crypto; nothing here is mocked
 
 const NOW = Date.UTC(2026, 0, 1, 12, 0, 0)
-const secs = (ms: number) => Math.floor(ms / 1000)
 const SECRET = "a-shared-secret-that-is-32-bytes!"
 
 async function signed(
@@ -33,8 +33,9 @@ function jwtOf(token: string) {
   return result.jwt
 }
 
-const verify = (token: string, key: string, base64 = false) =>
-  verifyJwtSignature(jwtOf(token), key, { secretEncoding: base64 ? "base64" : "utf8" })
+const verify = (token: string, key: string) => verifyJwtSignature(jwtOf(token), key)
+const notes = (outcome: VerifyOutcome) =>
+  outcome.status === "valid" ? outcome.warnings.join(" ") : "did not verify"
 
 function reason(outcome: VerifyOutcome): string {
   if (outcome.status !== "invalid") throw new Error("expected an invalid outcome")
@@ -70,15 +71,33 @@ describe("hmac", () => {
     expect(reason(await verify(tamper(token), SECRET))).toMatch(/does not match/)
   })
 
-  it("decodes a base64 or base64url secret when asked to", async () => {
+  it("works out a base64, base64url or hex secret and says which it was", async () => {
     const bytes = new Uint8Array(32).map((_, i) => i * 7)
     const token = await signed("HS256", bytes)
-    const b64 = Buffer.from(bytes).toString("base64")
-    const b64url = Buffer.from(bytes).toString("base64url")
-    expect((await verify(token, b64, true)).status).toBe("valid")
-    expect((await verify(token, b64url, true)).status).toBe("valid")
-    expect((await verify(token, b64)).status).toBe("invalid")
-    expect(reason(await verify(token, "not base64 at all!", true))).toMatch(/not valid base64/)
+    const written = Buffer.from(bytes)
+    expect(notes(await verify(token, written.toString("base64")))).toMatch(/decoded from Base64/)
+    expect(notes(await verify(token, written.toString("base64url")))).toMatch(/decoded from Base64/)
+    expect(notes(await verify(token, written.toString("hex")))).toMatch(/decoded from hex/)
+  })
+
+  it("reads a secret as text before anything else", async () => {
+    const text = "c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0"
+    expect(notes(await verify(await signed("HS256", new TextEncoder().encode(text)), text))).toBe(
+      ""
+    )
+  })
+
+  it("forgives the line break a copied secret ends with, and says so", async () => {
+    const outcome = await verify(await signed("HS256", secret), `${SECRET}\n`)
+    expect(notes(outcome)).toMatch(/without the space or line break/)
+  })
+
+  it("names a secret everyone knows, and none for a real one", async () => {
+    const weak = await signed("HS256", new TextEncoder().encode("your-256-bit-secret"))
+    expect(await guessSecret(jwtOf(weak))).toBe("your-256-bit-secret")
+    expect(await guessSecret(jwtOf(await signed("HS256", secret)))).toBeNull()
+    const { privateKey } = await generateKeyPair("RS256")
+    expect(await guessSecret(jwtOf(await signed("RS256", privateKey)))).toBeUndefined()
   })
 
   it("verifies a short secret but warns it is under rfc 7518's minimum", async () => {
@@ -118,6 +137,24 @@ describe("public keys", () => {
     )
   })
 
+  it("reads a bare list of keys, and points from a discovery document to the keys", async () => {
+    const pair = await generateKeyPair("ES256", { extractable: true })
+    const token = await signed("ES256", pair.privateKey)
+    const list = JSON.stringify([await exportJWK(pair.publicKey)])
+    expect((await verify(token, list)).status).toBe("valid")
+    const discovery = '{"issuer":"https://id.example","jwks_uri":"https://id.example/keys"}'
+    expect(reason(await verify(token, discovery))).toMatch(/discovery document/)
+  })
+
+  it("tells a check that failed from one that could not run", async () => {
+    const pair = await generateKeyPair("ES256", { extractable: true })
+    const token = await signed("ES256", pair.privateKey)
+    const jwk = JSON.stringify(await exportJWK(pair.publicKey))
+    expect(await verify(tamper(token), jwk)).toMatchObject({ mismatch: true })
+    expect(await verify(token, "https://id.example/keys")).toMatchObject({ mismatch: false })
+    expect(await verify(token, '{"keys":[]}')).toMatchObject({ mismatch: false })
+  })
+
   it("explains a key of the wrong family", async () => {
     const rsa = await generateKeyPair("RS256", { extractable: true })
     const ec = await generateKeyPair("ES256")
@@ -140,10 +177,17 @@ describe("public keys", () => {
     expect(reason(await verify(token, `{"keys":[${privateJwk}]}`))).toMatch(/private key material/)
   })
 
-  it("points a pkcs#1 pem at the openssl conversion", async () => {
-    const { privateKey } = await generateKeyPair("RS256")
-    const pem = "-----BEGIN RSA PUBLIC KEY-----\nMIIB\n-----END RSA PUBLIC KEY-----"
-    expect(reason(await verify(await signed("RS256", privateKey), pem))).toMatch(/-RSAPublicKey_in/)
+  it("takes the bare rsa pem openssl also writes", async () => {
+    const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
+    const pem = publicKey.export({ type: "pkcs1", format: "pem" }) as string
+    expect(pem).toContain("BEGIN RSA PUBLIC KEY")
+    const key = await importPKCS8(
+      privateKey.export({ type: "pkcs8", format: "pem" }) as string,
+      "RS256"
+    )
+    expect((await verify(await signed("RS256", key), pem)).status).toBe("valid")
+    const broken = "-----BEGIN RSA PUBLIC KEY-----\nMIIB\n-----END RSA PUBLIC KEY-----"
+    expect(reason(await verify(await signed("RS256", key), broken))).toMatch(/could not be used/)
   })
 })
 
@@ -207,6 +251,37 @@ describe("tokens that cannot be verified", () => {
   })
 })
 
+describe("key files", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
+  const pkcs8 = privateKey.export({ type: "pkcs8", format: "pem" }).toString()
+
+  it("reads bare der as the pem it stands for, and it verifies", async () => {
+    const token = await signed("RS256", await importPKCS8(pkcs8, "RS256"))
+    for (const [type, kind] of [
+      ["spki", "spki"],
+      ["pkcs1", "pkcs1"],
+    ] as const) {
+      const text = readKeyFile(publicKey.export({ type, format: "der" }))
+      expect(classifyKey(text)).toBe(kind)
+      expect((await verify(token, text)).status).toBe("valid")
+    }
+  })
+
+  it("knows a certificate and a private key by their shape", () => {
+    const pem = readFileSync("tests/fixtures/x509/leaf.pem", "utf8")
+    const der = Buffer.from(pem.replace(/-----[^-]+-----|\s/g, ""), "base64")
+    expect(readKeyFile(der)).toBe(pem.trim().replace(/\r/g, ""))
+    for (const type of ["pkcs8", "pkcs1"] as const) {
+      expect(classifyKey(readKeyFile(privateKey.export({ type, format: "der" })))).toBe("private")
+    }
+  })
+
+  it("leaves a text file as it is, even one that starts with the same byte", () => {
+    expect(readKeyFile(Buffer.from("0123456789abcdef\n"))).toBe("0123456789abcdef")
+    expect(readKeyFile(Buffer.from('{"keys":[]}'))).toBe('{"keys":[]}')
+  })
+})
+
 describe("pasted input", () => {
   it("strips a Bearer scheme, any case, with or without the header name", () => {
     for (const prefix of [
@@ -240,38 +315,5 @@ describe("pasted input", () => {
     expect(classifyKey('{"keys":[]}')).toBe("jwks")
     expect(classifyKey('{"nope":1}')).toBe("bad-json")
     expect(classifyKey("https://example.com/jwks.json")).toBe("url")
-  })
-})
-
-describe("clock skew", () => {
-  it("warns when iat is in the future past the leeway, and only notes it inside", () => {
-    const [beyond] = clockFindings({ iat: secs(NOW) + 300 }, NOW, 60)
-    expect(beyond).toMatchObject({ claim: "iat", beyondLeeway: true })
-    expect(beyond.message).toMatch(/5m 0s from now, past the 60s leeway/)
-    const [inside] = clockFindings({ iat: secs(NOW) + 30 }, NOW, 60)
-    expect(inside).toMatchObject({ claim: "iat", beyondLeeway: false })
-  })
-
-  it("warns when nbf is not reached, measured against the leeway", () => {
-    expect(clockFindings({ nbf: secs(NOW) + 120 }, NOW, 60)[0]).toMatchObject({
-      claim: "nbf",
-      beyondLeeway: true,
-    })
-    expect(clockFindings({ nbf: secs(NOW) + 120 }, NOW, 300)[0].beyondLeeway).toBe(false)
-    // a zero leeway makes any future nbf a rejection
-    expect(clockFindings({ nbf: secs(NOW) + 1 }, NOW, 0)[0].beyondLeeway).toBe(true)
-  })
-
-  it("says nothing about claims already in the past or not numbers", () => {
-    expect(clockFindings({ iat: secs(NOW) - 10, nbf: secs(NOW) - 10 }, NOW, 60)).toEqual([])
-    expect(clockFindings({ iat: "soon" }, NOW, 60)).toEqual([])
-  })
-
-  it("accepts whole seconds from 0 to a day and rejects the rest", () => {
-    expect(parseLeeway("60")).toEqual({ seconds: 60 })
-    expect(parseLeeway("0")).toEqual({ seconds: 0 })
-    for (const bad of ["", "-1", "1.5", "abc", "86401"]) {
-      expect({ bad, result: "error" in parseLeeway(bad) }).toEqual({ bad, result: true })
-    }
   })
 })

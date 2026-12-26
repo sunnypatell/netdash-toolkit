@@ -10,7 +10,7 @@ import {
   OUI_VENDORS,
   OUI_VENDOR_COUNT,
   type FetchLike,
-} from "@/lib/oui-vendors"
+} from "@/lib/oui-remote"
 
 // typed as FetchLike so vi.fn records (url, init); a zero-arg impl makes mock.calls unindexable
 const notFound: FetchLike = () =>

@@ -1,179 +1,499 @@
 import { describe, expect, it } from "vitest"
-import {
-  checkSubnetOverlaps,
-  exportVLANsToCSV,
-  generateArubaAccessConfig,
-  generateArubaTrunkConfig,
-  generateCiscoTrunkConfig,
-  generateSwitchConfig,
-  validateTrunkConfig,
-  validateVLAN,
-} from "@/lib/vlan-utils"
-import type { SwitchPort, VLAN } from "@/lib/vlan-utils"
+import { parsePorts, parseVlans, readPortRuns, readSavedPlan } from "@/lib/vlan/parse"
+import { VLAN_PLATFORMS, vlanPlatform } from "@/lib/vlan/platforms"
+import { nameRun, portNames } from "@/lib/vlan/ports"
+import { reviewPlan } from "@/lib/vlan/review"
+import { formatBlock } from "@/lib/net/cidr"
 
-const vlan = (id: number, name: string, extra: Partial<VLAN> = {}): VLAN => ({
-  id,
-  name,
-  subnets: [],
-  ...extra,
+const VLANS = `10 Management 10.0.10.0/24
+20 Users 10.0.20.254/24
+999 Native`
+const PORTS = `Gi1/0/1-4 access 20 # desks
+Gi1/0/48 trunk 10,20 native 999 # core`
+
+const plan = (vlans = VLANS, ports = PORTS, dns: string[] = []) => ({
+  vlans: parseVlans(vlans).vlans,
+  ports: parsePorts(ports).ports,
+  dns,
 })
+const build = (id: string, vlans?: string, ports?: string, dns?: string[]) =>
+  vlanPlatform(id).build(plan(vlans, ports, dns))
+const review = (vlans: string, ports = "", platform = "cisco-ios") => {
+  const read = plan(vlans, ports)
+  return reviewPlan(read.vlans, read.ports, vlanPlatform(platform)).map(
+    (finding) => `${finding.severity} ${finding.id}`
+  )
+}
 
-describe("cisco ios vlan block", () => {
-  it("emits name and turns description into an ios comment", () => {
-    const config = generateSwitchConfig([], "cisco-ios", true, [
-      vlan(10, "Mgmt", { description: "management network" }),
+describe("reading vlans", () => {
+  const read = (text: string) =>
+    parseVlans(text).vlans.map((vlan) =>
+      [
+        vlan.id,
+        vlan.name,
+        ...vlan.subnets.map(
+          (subnet) => `${formatBlock(subnet.block)} ${subnet.gateway}${subnet.stated ? "" : "?"}`
+        ),
+      ].join("|")
+    )
+
+  it.each([
+    ["10 Users 10.0.10.0/24", "10|Users|10.0.10.0/24 10.0.10.1?"],
+    ["10 Users 10.0.10.254/24", "10|Users|10.0.10.0/24 10.0.10.254"],
+    ["VLAN10, Server farm, 10.0.10.0/24, 10.0.10.9", "10|Server farm|10.0.10.0/24 10.0.10.9"],
+    ["Users\t10\t10.0.10.0\t255.255.254.0", "10|Users|10.0.10.0/23 10.0.10.1?"],
+    ["10 Users 10.0.10.0/24 gw 10.0.10.2", "10|Users|10.0.10.0/24 10.0.10.2"],
+    ["10 Links 10.0.0.0/31", "10|Links|10.0.0.0/31 10.0.0.0?"],
+    ["10: Users 10.0.10.0/24", "10|Users|10.0.10.0/24 10.0.10.1?"],
+    ["VLAN 10 - Users - 10.0.10.0/24", "10|Users|10.0.10.0/24 10.0.10.1?"],
+    ["10 | Guest WiFi | 10.0.10.0/24", "10|Guest WiFi|10.0.10.0/24 10.0.10.1?"],
+    ["10 Two 10.0.10.0/24, 10.1.10.0/24", "10|Two|10.0.10.0/24 10.0.10.1?|10.1.10.0/24 10.1.10.1?"],
+    [
+      "10 Dual 10.0.10.0/24 2001:db8:10::/64",
+      "10|Dual|10.0.10.0/24 10.0.10.1?|2001:db8:10::/64 2001:db8:10::1?",
+    ],
+  ])("%s", (line, expected) => {
+    expect(read(line)).toEqual([expected])
+  })
+
+  it("reads show vlan brief and running config", () => {
+    expect(
+      read(`VLAN Name                             Status    Ports
+---- -------------------------------- --------- -----------
+1    default                          active    Gi1/0/5, Gi1/0/6
+20   USERS                            active    Gi1/0/1`)
+    ).toEqual(["1|default", "20|USERS"])
+    expect(
+      read(`vlan 20
+ name USERS
+!
+interface Vlan20
+ description desks
+ ip address 10.0.20.1 255.255.255.0
+ no shutdown`)
+    ).toEqual(["20|USERS|10.0.20.0/24 10.0.20.1"])
+  })
+
+  it("passes over what a whole paste holds besides its vlans", () => {
+    const table = parseVlans(`SW1#show vlan
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/1, Gi0/2
+                                                Gi0/5, Gi0/6
+20   Guest WiFi                       act/lshut
+1002 fddi-default                     act/unsup
+
+VLAN Type  SAID       MTU   Parent RingNo
+---- ----- ---------- ----- ------ ------
+1    enet  100001     1500  -      -
+20   enet  100020     1500  -      -`)
+    expect(table.problems).toEqual([])
+    expect(table.vlans.map(({ id, name }) => [id, name])).toEqual([
+      [1, "default"],
+      [20, "Guest WiFi"],
     ])
+    const config = parseVlans(`hostname SW1
+vlan 20
+ name USERS
+!
+interface GigabitEthernet0/1
+ switchport access vlan 20
+ ip address 192.0.2.1 255.255.255.0
+!
+interface Vlan20
+ ip address 10.0.20.1 255.255.255.0
+!
+ip access-list extended A
+ 10 permit ip any any
+end`)
+    expect(config.problems).toEqual([])
+    expect(config.vlans).toMatchObject([{ id: 20, name: "USERS", subnets: [{}] }])
+  })
 
-    expect(config).toContain("vlan 10")
-    expect(config).toContain(" name Mgmt")
-    expect(config).toContain("! management network")
-    // "description" is not a valid ios vlan sub-command
-    expect(config).not.toContain("description")
+  it("reads the junos lines it writes", () => {
+    const junos = build("juniper-junos", "10 Users 10.0.10.1/24", "")
+    expect(read(junos.ports + junos.gateways)).toEqual(["10|Users|10.0.10.0/24 10.0.10.1"])
+  })
+
+  it.each([
+    ["20.7 Users", /no VLAN ID/],
+    ["4095 Users", /reserved by 802\.1Q/],
+    ["5000 Users", /1 to 4094/],
+    ["10 Users 10.0.300.0/24", /not an address/],
+    ["10 Users 10.0.10.0", /needs a prefix length/],
+    ["10 A\n10 B", /already on line 1/],
+  ])("explains %s", (line, reason) => {
+    expect(parseVlans(line).problems.at(-1)?.reason).toMatch(reason)
   })
 })
 
-describe("cisco ios trunk config", () => {
-  const port: SwitchPort = {
-    name: "GigabitEthernet1/0/1",
-    mode: "trunk",
-    nativeVlan: 99,
-    allowedVlans: "10,20,30-35",
+describe("reading ports", () => {
+  it("reads short lines", () => {
+    const { ports, problems } = parsePorts(`Gi1/0/1-24 access 20 voice 40 # desks
+Gi1/0/48 trunk 10, 20,30-32 native 99
+1/1/1-1/1/4,1/1/9 trunk all`)
+    expect(problems).toEqual([])
+    expect(ports).toMatchObject([
+      { mode: "access", access: 20, voice: 40, note: "desks" },
+      { mode: "trunk", allowed: [10, 20, 30, 31, 32], native: 99 },
+      {
+        mode: "trunk",
+        allowed: "all",
+        runs: [
+          { from: 1, to: 4 },
+          { from: 9, to: 9 },
+        ],
+      },
+    ])
+  })
+
+  it("takes the word vlan, and a colon after the port", () => {
+    const { ports, problems } = parsePorts(`Gi1/0/1: access vlan 30 voice vlan 40
+Gi1/0/2 trunk vlan 10,20 native vlan 99`)
+    expect(problems).toEqual([])
+    expect(ports).toMatchObject([
+      { text: "Gi1/0/1", access: 30, voice: 40, runs: [{ from: 1 }] },
+      { mode: "trunk", allowed: [10, 20], native: 99 },
+    ])
+  })
+
+  it.each(["none", "except 10"])("leaves out a trunk that allows %s, never opening it", (list) => {
+    const { ports, problems } = parsePorts(`interface GigabitEthernet1/0/1
+ switchport mode trunk
+ switchport trunk allowed vlan ${list}`)
+    expect(ports).toEqual([])
+    expect(problems[0].reason).toMatch(/this trunk is left out/)
+  })
+
+  it("reads interface blocks and skips the rest of a running config", () => {
+    const { ports, problems } = parsePorts(`hostname sw1
+interface GigabitEthernet1/0/1
+ description desk
+ switchport access vlan 20
+ switchport mode access
+!
+interface Vlan20
+ ip address 10.0.20.1 255.255.255.0
+!
+interface range GigabitEthernet1/0/47 - 48
+ switchport trunk allowed vlan 10,20
+ switchport trunk allowed vlan add 30
+ switchport mode trunk`)
+    expect(problems).toEqual([])
+    expect(ports).toMatchObject([
+      { mode: "access", access: 20, note: "desk" },
+      { mode: "trunk", allowed: [10, 20, 30], runs: [{ from: 47, to: 48 }] },
+    ])
+  })
+
+  it.each([
+    ["Gi1/0/1 trunk 10,abc,5000", /"abc" is not a VLAN ID/],
+    ["Gi1/0/1 trunk 20x", /"20x"/],
+    ["Gi1/0/1 access", /Add the VLAN ID/],
+    ["Gi1/0/1 access 5000", /1 to 4094/],
+    ["Gi1/0/1", /Say access or trunk/],
+    ["port one !! two access 20", /not a port name/],
+    ["Gi1/0/9-3 access 20", /backwards/],
+    ["Gi1/0/1 trunk 10 voice 20", /voice VLAN goes on an access port/],
+  ])("explains %s", (line, reason) => {
+    const { ports, problems } = parsePorts(line)
+    expect(ports).toEqual([])
+    expect(problems[0].reason).toMatch(reason)
+  })
+})
+
+describe("port names", () => {
+  const name = (text: string, style: Parameters<typeof portNames>[1]) => {
+    const runs = readPortRuns(text)
+    if (typeof runs === "string") throw new Error(runs)
+    return portNames(runs, style)
   }
 
-  it("does not emit the encapsulation line", () => {
-    expect(generateCiscoTrunkConfig(port)).not.toContain("encapsulation")
+  it.each([
+    ["Gi1/0/5", "ios", "GigabitEthernet1/0/5"],
+    ["Gi1/0/5", "nxos", "Ethernet1/5"],
+    ["Gi1/0/5", "eos", "Ethernet5"],
+    ["Gi1/0/5", "junos", "ge-0/0/4"],
+    ["Gi1/0/5", "cx", "1/1/5"],
+    ["Gi2/0/5", "cx", "2/1/5"],
+    ["Gi1/0/5", "aos-s", "5"],
+    ["Gi1/0/5", "routeros", "ether5"],
+    ["Te1/1/1", "routeros", "sfp-sfpplus1"],
+    ["Te1/1/1", "junos", "xe-0/1/0"],
+    ["ge-0/0/4", "ios", "GigabitEthernet1/0/5"],
+    ["1/1/5", "ios", "GigabitEthernet1/0/5"],
+    ["ether5", "cx", "1/1/5"],
+    ["Po1", "junos", "ae1"],
+    ["Po1", "cx", "lag 1"],
+    ["enp3s0", "linux", "enp3s0"],
+  ] as const)("%s in %s is %s", (text, style, expected) => {
+    expect(name(text, style)).toEqual([expected])
   })
 
-  it("emits a validated allowed vlan list", () => {
-    expect(generateCiscoTrunkConfig(port)).toContain(" switchport trunk allowed vlan 10,20,30-35")
-  })
-
-  it("sanitizes or rejects raw allowed vlan input", () => {
-    // trailing junk is stripped down to the parseable vlan ids
-    const config = generateCiscoTrunkConfig({ ...port, allowedVlans: "10; reload" })
-    expect(config).toContain(" switchport trunk allowed vlan 10\n")
-    expect(config).not.toContain("reload")
-    // fully unparseable input never reaches the config
-    expect(() => generateCiscoTrunkConfig({ ...port, allowedVlans: "garbage" })).toThrow()
-  })
-})
-
-describe("aruba aos-cx configs", () => {
-  it("access stanza includes no routing before vlan access", () => {
-    const config = generateArubaAccessConfig({ name: "1/1/1", mode: "access", accessVlan: 10 })
-    expect(config).toContain(" no routing\n")
-    expect(config.indexOf("no routing")).toBeLessThan(config.indexOf("vlan access 10"))
-  })
-
-  it("trunk stanza includes no routing", () => {
-    const config = generateArubaTrunkConfig({
-      name: "1/1/2",
-      mode: "trunk",
-      nativeVlan: 99,
-      allowedVlans: "10,20,99",
+  it("leaves a name alone when it already fits, and says when it did not", () => {
+    expect(nameRun({ stem: "ge-0/0/", from: 0, to: 3 }, "junos").changed).toBe(false)
+    expect(nameRun({ stem: "Gi1/0/", from: 1, to: 4 }, "junos")).toMatchObject({
+      stem: "ge-0/0/",
+      from: 0,
+      to: 3,
+      changed: true,
     })
-    expect(config).toContain(" no routing\n")
-    expect(config).toContain(" vlan trunk allowed 10,20,99")
   })
 })
 
-describe("validateVLAN", () => {
-  it("rejects names containing spaces", () => {
-    const result = validateVLAN(vlan(20, "Guest WiFi"))
-    expect(result.isValid).toBe(false)
-    expect(result.errors.some((e) => e.includes("spaces"))).toBe(true)
+describe("switch config", () => {
+  it("writes cisco ios", () => {
+    const { ports, gateways, dhcp } = build("cisco-ios", VLANS, PORTS, ["10.0.10.53"])
+    expect(ports).toBe(`vlan 10
+ name Management
+!
+vlan 20
+ name Users
+!
+vlan 999
+ name Native
+!
+interface range GigabitEthernet1/0/1 - 4
+ description desks
+ switchport mode access
+ switchport access vlan 20
+!
+interface GigabitEthernet1/0/48
+ description core
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk
+!
+`)
+    expect(gateways).toContain("interface Vlan20\n ip address 10.0.20.254 255.255.255.0\n")
+    expect(dhcp).toContain(`ip dhcp excluded-address 10.0.20.254
+ip dhcp pool VLAN20
+ network 10.0.20.0 255.255.255.0
+ default-router 10.0.20.254
+ dns-server 10.0.10.53
+`)
   })
 
-  it("accepts a single-token name", () => {
-    expect(validateVLAN(vlan(20, "Guest-WiFi")).isValid).toBe(true)
-  })
-})
-
-describe("validateTrunkConfig", () => {
-  const vlans = [vlan(1, "default"), vlan(10, "users"), vlan(99, "native")]
-
-  it("errors when native vlan is not in the allowed list", () => {
-    const result = validateTrunkConfig(
-      { name: "Gi1/0/1", mode: "trunk", nativeVlan: 99, allowedVlans: "10,20" },
-      vlans
-    )
-    expect(result.isValid).toBe(false)
-    expect(result.errors.some((e) => e.includes("not in the allowed"))).toBe(true)
+  it("splits a long allowed list the way ios wants it", () => {
+    const ids = Array.from({ length: 60 }, (_, i) => 100 + i * 2).join(",")
+    const { ports } = build("cisco-ios", "", `Gi1/0/1 trunk ${ids}`)
+    expect(ports.match(/switchport trunk allowed vlan \d/g)).toHaveLength(1)
+    expect(ports.match(/switchport trunk allowed vlan add \d/g)).toHaveLength(1)
   })
 
-  it("warns on native vlan 1", () => {
-    const result = validateTrunkConfig(
-      { name: "Gi1/0/1", mode: "trunk", nativeVlan: 1, allowedVlans: "1,10" },
-      vlans
-    )
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.some((w) => w.includes("VLAN-hopping"))).toBe(true)
+  it("never writes a vlan the platform refuses", () => {
+    const text = "1 default\n1002 old\n4000 high"
+    expect(build("cisco-ios", text, "").ports).toBe("vlan 4000\n name high\n!\n")
+    expect(build("cisco-nxos", text, "").ports).toBe("")
   })
 
-  it("passes when native vlan is allowed and not 1", () => {
-    const result = validateTrunkConfig(
-      { name: "Gi1/0/1", mode: "trunk", nativeVlan: 99, allowedVlans: "10,99" },
-      vlans
-    )
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.some((w) => w.includes("VLAN-hopping"))).toBe(false)
+  it("writes nx-os and eos", () => {
+    expect(build("cisco-nxos").ports).toContain(`interface Ethernet1/1-4
+  description desks
+  switchport
+  switchport mode access
+  switchport access vlan 20
+`)
+    const eos = build("arista-eos")
+    expect(eos.ports).toContain("interface Ethernet48\n")
+    expect(eos.dhcp).toContain(`   subnet 10.0.20.0/24
+      range 10.0.20.1 10.0.20.253
+      default-gateway 10.0.20.254
+`)
   })
 
-  it("treats vlan 1 as present even when the database does not list it", () => {
-    // the vlan manager defaults ship 10, 20 and 30 only
-    const defaults = [vlan(10, "Management"), vlan(20, "Users"), vlan(30, "Servers")]
-    const result = validateTrunkConfig(
-      { name: "Gi1/0/24", mode: "trunk", nativeVlan: 1, allowedVlans: "1,10,20,30" },
-      defaults
-    )
-    expect(result.errors).toEqual([])
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.some((w) => w.includes("Allowed VLAN 1 "))).toBe(false)
-    expect(result.warnings.some((w) => w.includes("VLAN-hopping"))).toBe(true)
-  })
-
-  it("still errors on a missing native vlan other than 1", () => {
-    const result = validateTrunkConfig(
-      { name: "Gi1/0/24", mode: "trunk", nativeVlan: 2, allowedVlans: "2,10" },
-      [vlan(10, "Management")]
-    )
-    expect(result.errors).toContain("Native VLAN 2 does not exist")
-  })
-})
-
-describe("exportVLANsToCSV", () => {
-  it("escapes commas and quotes and neutralises a leading formula character", () => {
-    const csv = exportVLANsToCSV([
-      vlan(10, "Mgmt", {
-        purpose: "+voice",
-        subnets: ["192.0.2.0/24", "2001:db8::/64"],
-        description: 'Floor 2, "east" wing',
-      }),
-      vlan(20, "Users"),
+  it("writes junos els", () => {
+    const { ports, gateways } = build("juniper-junos")
+    expect(ports.trimEnd().split("\n")).toEqual([
+      "set vlans Management vlan-id 10",
+      "set vlans Users vlan-id 20",
+      "set vlans Native vlan-id 999",
+      "set interfaces interface-range ports-1 member-range ge-0/0/0 to ge-0/0/3",
+      'set interfaces interface-range ports-1 description "desks"',
+      "set interfaces interface-range ports-1 unit 0 family ethernet-switching interface-mode access",
+      "set interfaces interface-range ports-1 unit 0 family ethernet-switching vlan members Users",
+      'set interfaces ge-0/0/47 description "core"',
+      "set interfaces ge-0/0/47 unit 0 family ethernet-switching interface-mode trunk",
+      "set interfaces ge-0/0/47 native-vlan-id 999",
+      "set interfaces ge-0/0/47 unit 0 family ethernet-switching vlan members 10",
+      "set interfaces ge-0/0/47 unit 0 family ethernet-switching vlan members 20",
     ])
+    expect(gateways).toContain("set vlans Users l3-interface irb.20\n")
+  })
 
-    expect(csv).toBe(
-      "VLAN ID,Name,Purpose,Subnets,Description\r\n" +
-        '10,Mgmt,\'+voice,192.0.2.0/24; 2001:db8::/64,"Floor 2, ""east"" wing"\r\n' +
-        "20,Users,,,\r\n"
+  it("writes aos-cx with its own port names and no routing first", () => {
+    const { ports } = build("aruba-cx")
+    expect(ports).toContain(`interface 1/1/1-1/1/4
+    no shutdown
+    description desks
+    no routing
+    vlan access 20
+`)
+    expect(ports).toContain("    vlan trunk native 999\n    vlan trunk allowed 10,20\n")
+    expect(ports).not.toMatch(/GigabitEthernet|switchport/)
+  })
+
+  it("puts ports into vlans on aos-s", () => {
+    const { ports } = build("aruba-aos-s")
+    expect(ports).toContain('vlan 20\n   name "Users"\n   untagged 1-4\n   tagged 48\n   exit\n')
+    expect(ports).toContain('vlan 999\n   name "Native"\n   untagged 48\n   exit\n')
+    expect(build("aruba-aos-s", VLANS, "Gi1/0/1-2,Gi2/0/1-2 access 20").ports).toContain(
+      "untagged 1-2,2/1-2/2"
     )
+  })
+
+  it("writes a routeros bridge with filtering turned on last", () => {
+    const { ports } = build("mikrotik-routeros")
+    expect(ports).toContain(
+      'add bridge=bridge1 interface=ether1 pvid=20 frame-types=admit-only-untagged-and-priority-tagged comment="desks"'
+    )
+    expect(ports).toContain(
+      "add bridge=bridge1 vlan-ids=20 tagged=bridge1,ether48 untagged=ether1,ether2,ether3,ether4"
+    )
+    expect(ports.trimEnd().split("\n").at(-1)).toBe("set bridge1 vlan-filtering=yes")
+  })
+
+  it("writes a linux bridge, netplan and unifi steps", () => {
+    const bridge = build("linux-bridge").ports
+    expect(bridge).toContain("bridge vlan add dev eth1 vid 20 pvid untagged\n")
+    expect(bridge).toContain("bridge vlan add dev eth48 vid 10\n")
+    expect(build("netplan").gateways).toBe(`network:
+  version: 2
+  ethernets:
+    eth48: {}
+  vlans:
+    vlan10:
+      id: 10
+      link: eth48
+      addresses:
+        - "10.0.10.1/24"
+    vlan20:
+      id: 20
+      link: eth48
+      addresses:
+        - "10.0.20.254/24"
+`)
+    expect(build("unifi").ports).toContain(
+      "- Port 1-4 (desks)\n  Native VLAN / Network: Users (20)"
+    )
+  })
+
+  it("gives a second subnet a pool of its own instead of overwriting the first", () => {
+    const vlans = "10 Users 10.0.10.0/24 10.1.10.0/24 10.2.10.0/24"
+    const dhcp = (id: string) => build(id, vlans, "").dhcp
+    expect(dhcp("cisco-ios").match(/ip dhcp pool/g)).toHaveLength(1)
+    expect(dhcp("cisco-ios")).toContain(
+      " network 10.1.10.0 255.255.255.0 secondary\n  override default-router 10.1.10.1\n"
+    )
+    for (const id of ["juniper-junos", "aruba-cx", "aruba-aos-s"]) {
+      expect(dhcp(id)).toMatch(/VLAN10-2\b[^]*VLAN10-3\b/)
+    }
+    expect(dhcp("mikrotik-routeros").match(/add name=dhcp10/g)).toHaveLength(1)
+    expect(dhcp("mikrotik-routeros")).toContain(
+      "ranges=10.0.10.2-10.0.10.254,10.1.10.2-10.1.10.254,10.2.10.2-10.2.10.254"
+    )
+    expect(dhcp("linux-bridge")).toContain("dhcp-option=tag:vlan10-2,option:router,10.1.10.1")
+  })
+
+  it("carries a phone vlan tagged where there is no voice command", () => {
+    const text = "20 Users\n40 Voice"
+    expect(build("cisco-ios", text, "Gi1/0/1 access 20 voice 40").ports).toContain(
+      " switchport voice vlan 40\n"
+    )
+    expect(build("aruba-cx", text, "Gi1/0/1 access 20 voice 40").ports).toContain(
+      "    vlan trunk native 20\n    vlan trunk allowed 20,40\n"
+    )
+    expect(build("juniper-junos", text, "Gi1/0/1 access 20 voice 40").ports).toContain(
+      "set switch-options voip interface ge-0/0/0.0 vlan Voice"
+    )
+  })
+
+  it.each(VLAN_PLATFORMS.map((platform) => [platform.id, platform] as const))(
+    "%s keeps a hostile name or note from starting a line",
+    (_id, platform) => {
+      const vlans = [{ line: 1, id: 10, name: 'a"\nreload; $(id)', subnets: [] }]
+      const [port] = parsePorts("Gi1/0/1 access 10").ports
+      const output = platform.build({
+        vlans,
+        ports: [{ ...port, note: 'x"\nreload `id` $(id) ?' }],
+        dns: [],
+      })
+      expect(output.ports).not.toMatch(/^\s*reload/m)
+      expect(output.ports).not.toMatch(/[`$?]/)
+    }
+  )
+})
+
+describe("review", () => {
+  it("accepts a plan that fits together", () => {
+    expect(review(VLANS, PORTS)).toEqual([])
+  })
+
+  it("reports what the generator could not make right", () => {
+    expect(review("20 Users", "Gi1/0/1 access 30")).toEqual(["broken undefined-1"])
+    expect(review("20 Users", "Gi1/0/1 access 20\nGigabitEthernet1/0/1 access 20")).toEqual([
+      "broken ports",
+    ])
+    expect(review("10 A 10.0.0.0/23\n20 B 10.0.1.0/24")).toEqual(["broken overlap-0-1"])
+    expect(review("10 A 10.0.0.0/24 gw 10.0.1.1")).toEqual(["broken gateway-10-10.0.0.0/24"])
+    expect(review("10 A 10.0.0.255/24")).toEqual(["broken gateway-10-10.0.0.0/24"])
+    expect(review("10 same\n20 Same")).toEqual(["broken name-10"])
+  })
+
+  it("knows which ids each platform keeps", () => {
+    expect(review("1003 x")).toEqual(["broken legacy"])
+    expect(review("1003 x", "", "aruba-cx")).toEqual(["improve legacy"])
+    expect(review("4000 x")).toEqual([])
+    expect(review("4000 x", "", "cisco-nxos")).toEqual(["broken reserved"])
+  })
+
+  it("covers the native vlan mistakes", () => {
+    const list = "10 A 10.0.10.0/24\n20 B 10.0.20.0/24\n99 Native"
+    expect(review(list, "Gi1/0/48 trunk 10,20")).toEqual(["improve native-1"])
+    expect(review(list, "Gi1/0/48 trunk 10 native 20")).toEqual(["risk native-1"])
+    expect(review(list, "Gi1/0/48 trunk 10 native 77")).toEqual(["broken native-missing-1"])
+    expect(review(list, "Gi1/0/47 trunk 10 native 99\nGi1/0/48 trunk 10")).toEqual([
+      "risk native-differs",
+    ])
+  })
+
+  it("notices a vlan no trunk carries, and one a trunk should not", () => {
+    expect(review("10 A\n20 B\n99 N", "Gi1/0/1 access 20\nGi1/0/48 trunk 10 native 99")).toEqual([
+      "risk stranded",
+    ])
+    expect(review("10 A\n99 N", "Gi1/0/48 trunk 10,50-52 native 99")).toEqual(["improve allowed-1"])
+  })
+
+  it("says when two ports translate to one name", () => {
+    const read = plan("20 A", "Gi1/0/1 access 20\nTe1/1/1 access 20")
+    const [finding] = reviewPlan(read.vlans, read.ports, vlanPlatform("cisco-nxos"))
+    expect(finding).toMatchObject({ id: "ports", severity: "broken" })
+    expect(finding.why).toMatch(/same Cisco NX-OS name/)
+    expect(reviewPlan(read.vlans, read.ports, vlanPlatform("cisco-ios"))).toEqual([])
+  })
+
+  it("names a port set twice the way it was typed, with every line", () => {
+    const read = plan("20 A", "Gi1/0/1-2 access 20\nGi1/0/1 access 20\ngi1/0/2 access 20")
+    const [finding] = reviewPlan(read.vlans, read.ports, vlanPlatform("juniper-junos"))
+    expect(finding.title).toBe("Gi1/0/1, Gi1/0/2 are set twice, on lines 1, 2, 3.")
   })
 })
 
-describe("checkSubnetOverlaps", () => {
-  it("detects nested ipv4 subnets", () => {
-    const overlaps = checkSubnetOverlaps([
-      vlan(10, "a", { subnets: ["10.0.0.0/24"] }),
-      vlan(20, "b", { subnets: ["10.0.0.128/25"] }),
-    ])
-    expect(overlaps).toHaveLength(1)
-  })
-
-  it("ignores disjoint ipv4 subnets", () => {
-    const overlaps = checkSubnetOverlaps([
-      vlan(10, "a", { subnets: ["10.0.0.0/24"] }),
-      vlan(20, "b", { subnets: ["10.0.1.0/24"] }),
-    ])
-    expect(overlaps).toHaveLength(0)
+describe("saved plans", () => {
+  it("turns the rows of an older project into lines", () => {
+    expect(
+      readSavedPlan({
+        vlans: [{ id: 20, name: "Users", subnets: ["192.168.20.0/24"], description: "User desks" }],
+        ports: [
+          { name: "GigabitEthernet1/0/1", mode: "access", accessVlan: 20, description: "PC" },
+          { name: "GigabitEthernet1/0/24", mode: "trunk", allowedVlans: "10, 20", nativeVlan: 10 },
+        ],
+        vendor: "aruba-cx",
+      })
+    ).toEqual({
+      vlans: "20 Users 192.168.20.0/24 # User desks",
+      ports: "GigabitEthernet1/0/1 access 20 # PC\nGigabitEthernet1/0/24 trunk 10,20 native 10",
+    })
+    expect(readSavedPlan({})).toBeNull()
   })
 })

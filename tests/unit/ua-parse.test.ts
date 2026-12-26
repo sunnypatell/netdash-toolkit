@@ -183,7 +183,7 @@ describe("bot detection", () => {
     expect(report.isBot).toBe(true)
     expect(report.device.type).toBe("bot")
     expect(report.isDesktop).toBe(false)
-    expect(deviceLabel(report)).toBe("Bot / Crawler")
+    expect(deviceLabel(report)).toBe("Automated")
   })
 
   it("names the crawler rather than calling it Unknown", () => {
@@ -281,7 +281,7 @@ describe("bot detection against real strings", () => {
     const report = parseUa(ua)
     expect(report.isBot).toBe(false)
     expect(report.device.type).not.toBe("bot")
-    expect(deviceLabel(report)).not.toMatch(/bot/i)
+    expect(deviceLabel(report)).not.toBe("Automated")
   })
 
   const FETCHERS = {

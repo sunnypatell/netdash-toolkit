@@ -53,14 +53,22 @@ describe("criteria claimed Not Applicable", () => {
   it("2.5.1 and 2.5.4: no multipoint, path-based, or device-motion input", () => {
     const gestures = hits(
       /devicemotion|deviceorientation|DeviceMotionEvent|DeviceOrientationEvent|onTouchMove|touchmove|onPointerMove|pointermove/gi
-    )
+      // the speed chart reads out the point under the pointer, which is hover and not a path
+    ).filter((hit) => !hit.startsWith(join("components", "tools", "speed-test", "charts.tsx")))
     expect(gestures, gestures.join("\n")).toEqual([])
   })
 
   // the radix slider is operable by click and keyboard, so 2.5.7 is met rather than inapplicable
   it("2.5.7: no hand-rolled drag-and-drop interaction", () => {
-    const drag = hits(/\bdraggable=|onDragStart|onDragEnd|onDragOver|onDrop\b|dnd-kit|useSortable/g)
+    const drag = hits(/\bdraggable=|onDragStart|onDragEnd|dnd-kit|useSortable/g)
     expect(drag, drag.join("\n")).toEqual([])
+  })
+
+  it("2.5.7: every file drop target also has a file picker", () => {
+    const dropOnly = SOURCES.filter(
+      ([, source]) => /onDragOver|onDrop\b/.test(source) && !/type="file"/.test(source)
+    ).map(([file]) => file)
+    expect(dropOnly, dropOnly.join("\n")).toEqual([])
   })
 
   it("2.3.1: nothing blinks or flashes", () => {
@@ -87,7 +95,11 @@ describe("criteria claimed Not Applicable", () => {
   })
 
   // naming the receiver `e.key` hid the shortcut the day the parameter was renamed to `event`
-  it("2.1.4: every single-character shortcut is modifier-guarded", () => {
+  // "/" is the one exception, because it can be turned off; tests/components/omnibox.test.tsx does so
+  it("2.1.4: every single-character shortcut is modifier-guarded or can be turned off", () => {
+    const TURNS_OFF: Record<string, RegExp> = {
+      [join("components", "use-slash-key.ts")]: /if \(!isOn\(\)[^\n]*return false/,
+    }
     const WITH_RECEIVER = /\b[A-Za-z_$][\w$]*\.key\s*===\s*"(\S)"/g
     const DESTRUCTURED = /(?<![.\w$])key\s*===\s*"(\S)"/g
     // a destructured `key` needs this, or a bare `key === "u"` matches the regex tester's flag toggle
@@ -97,7 +109,8 @@ describe("criteria claimed Not Applicable", () => {
     for (const [file, source] of SOURCES) {
       const seen = new Set<number>()
       for (const [pattern, needsContext] of [
-        [WITH_RECEIVER, false],
+        // a url or json entry can have a `.key` too, so a file with no key handler is out of scope
+        [WITH_RECEIVER, !KEYBOARD_CONTEXT.test(source)],
         [DESTRUCTURED, true],
       ] as const) {
         for (const m of source.matchAll(pattern)) {
@@ -112,7 +125,8 @@ describe("criteria claimed Not Applicable", () => {
           const line = source.slice(0, m.index).split("\n").length
           // the guard sits in the same condition, so look at the enclosing line
           const statement = source.slice(m.index, source.indexOf("\n", m.index + m[0].length))
-          if (/metaKey|ctrlKey|altKey/.test(statement)) continue
+          if (/(?<!!\s*[\w$.]*)\b(?:metaKey|ctrlKey|altKey)/.test(statement)) continue
+          if (TURNS_OFF[file]?.test(source)) continue
           unguarded.push(`${file}:${line}: ${m[0]}`)
         }
       }

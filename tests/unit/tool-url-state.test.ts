@@ -7,8 +7,12 @@ import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/test
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { DataUnitConverter } from "@/components/tools/data-unit-converter"
+import { UptimeCalculator } from "@/components/tools/uptime-calculator"
+import { CronParser } from "@/components/tools/cron-parser"
 import { TimestampConverter } from "@/components/tools/timestamp-converter"
+import { LoremGenerator } from "@/components/tools/lorem-generator"
 import { PasswordGenerator } from "@/components/tools/password-generator"
+import { WifiQRGenerator } from "@/components/tools/wifi-qr"
 import { RandomGenerator } from "@/components/tools/random-generator"
 import { OUILookup } from "@/components/tools/oui-lookup"
 
@@ -95,6 +99,20 @@ describe("results arrive from the link, with no Convert button", () => {
     expect(screen.queryByRole("button", { name: /^convert$/i })).toBeNull()
   })
 
+  it("uptime calculator computes four nines per year on arrival", () => {
+    mount(UptimeCalculator, "?uptime=99.99&period=year")
+    expect(screen.getByText("52m 34s", { selector: "strong" })).toBeTruthy()
+    expect(screen.getByText("Four nines, yours")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /^calculate$/i })).toBeNull()
+  })
+
+  it("cron parser describes and projects from the link", async () => {
+    mount(CronParser, "?cron=0+0+1+*+*&tz=UTC")
+    expect(screen.getByText(/day 1 of the month/i)).toBeTruthy()
+    await waitFor(() => expect(screen.getAllByText(/^\w+ 1 \w+ \d{4}, 00:00:00$/)).toHaveLength(10))
+    expect(screen.queryByRole("button", { name: /^parse$/i })).toBeNull()
+  })
+
   it("timestamp converter resolves the unix epoch from the link", () => {
     mount(TimestampConverter, "?ts=0&tz=UTC")
     expect(screen.getByText("1970-01-01T00:00:00.000Z")).toBeTruthy()
@@ -118,6 +136,16 @@ describe("results arrive from the link, with no Convert button", () => {
     }
   })
 
+  it("writes an edit back to the query string", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(DataUnitConverter, "?value=1&unit=GB", onUrlUpdate)
+    fireEvent.change(screen.getByLabelText("Size or speed"), { target: { value: "2 GB" } })
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    const params = onUrlUpdate.mock.calls.at(-1)?.[0].searchParams
+    expect(params.get("q")).toBe("2 GB")
+    expect(params.has("value")).toBe(false)
+  })
+
   it("does not leave a stale figure next to invalid input", () => {
     mount(DataUnitConverter, "?value=-5&unit=GB")
     expect(screen.queryByText("1,000")).toBeNull()
@@ -132,6 +160,14 @@ describe("the active tab is in the url", () => {
     const lines = (values.textContent ?? "").trim().split("\n")
     expect(lines).toHaveLength(3)
     for (const line of lines) expect(line).toMatch(/^[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}$/i)
+  })
+
+  it("opens lorem generator on words and honours the count", () => {
+    mount(LoremGenerator, "?mode=words&count=5")
+    expect(screen.getByText("5 words")).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Generated words" }).textContent).toBe(
+      "lorem ipsum dolor sit amet"
+    )
   })
 })
 
@@ -184,6 +220,32 @@ describe("generated values never reach the url", () => {
     }
     // the same link never makes the same secret twice
     expect(drawn[0]).not.toBe(drawn[1])
+  })
+
+  it("keeps a wifi passphrase out of every url update", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(WifiQRGenerator, "?ssid=Lab-Net", onUrlUpdate)
+
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "not-a-real-passphrase" },
+    })
+    fireEvent.change(screen.getByLabelText("Network name (SSID)"), { target: { value: "Lab-2" } })
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    const values = allUrlValues(onUrlUpdate)
+    expect(values.some((v) => v.includes("Lab-2"))).toBe(true)
+    for (const value of values) expect(value).not.toContain("not-a-real-passphrase")
+  })
+
+  it("keeps generated lorem text out of the url and honours the exact count", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(LoremGenerator, "?mode=words&count=7&classic=true", onUrlUpdate)
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate again" }))
+    const words = screen.getByRole("region", { name: "Generated words" })
+    await waitFor(() => expect(allUrlValues(onUrlUpdate).length).toBeGreaterThan(0))
+    expect(words.textContent?.split(/\s+/)).toHaveLength(7)
+    for (const value of allUrlValues(onUrlUpdate)) expect(value.split(/\s+/).length).toBeLessThan(7)
   })
 
   it("keeps generated addresses out of the url", async () => {

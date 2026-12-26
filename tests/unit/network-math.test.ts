@@ -1,162 +1,185 @@
 import { describe, expect, it } from "vitest"
 import {
-  bandwidthDelay,
-  ipv4Math,
   KM_PER_MILE,
-  MAX_SCALED_WINDOW_BYTES,
-  propagationLatency,
+  MAX_WINDOW_BYTES,
   SPEED_OF_LIGHT_KM_S,
   VELOCITY_FACTORS,
+  bandwidthDelayBytes,
+  compareMeasured,
+  parseLoss,
+  parsePath,
+  roundTripFloor,
+  tcpLimits,
+  tolerableLoss,
+  type TcpPath,
 } from "@/lib/network-math"
+import { fieldsFrom } from "@/components/tools/network-calculator"
 
-describe("propagation delay", () => {
+const PATH: TcpPath = {
+  bitsPerSecond: 1e9,
+  rttMs: 50,
+  windowBytes: 65535,
+  loss: 0,
+  connections: 1,
+  mtu: 1500,
+}
+
+describe("latency by distance", () => {
   it("uses the defined value of c and a velocity factor per medium", () => {
     expect(SPEED_OF_LIGHT_KM_S).toBe(299792.458)
     // radio through air is within 0.03% of c, not 95% of it
     expect(VELOCITY_FACTORS.wireless).toBeGreaterThan(0.99)
     expect(VELOCITY_FACTORS.fiber).toBeCloseTo(0.67, 2)
+    // twisted pair is 0.64 to 0.70, the range the cable calculator uses
+    expect(VELOCITY_FACTORS.copper).toBeGreaterThanOrEqual(0.64)
+    expect(VELOCITY_FACTORS.copper).toBeLessThanOrEqual(0.7)
   })
 
-  it("gives the ~5 ms per 1000 km of fibre that operators use as a rule of thumb", () => {
-    const result = propagationLatency(1000, "km", "fiber")!
-    expect(result.oneWayMs).toBeCloseTo(4.979, 2)
-    expect(result.roundTripMs).toBeCloseTo(result.oneWayMs * 2, 10)
+  it("gives the 10 ms per 1000 km of fibre and back that operators use", () => {
+    expect(roundTripFloor(1000, "fiber")).toBeCloseTo(9.957, 3)
   })
 
-  it("converts miles with the exact statute mile", () => {
-    expect(KM_PER_MILE).toBe(1.609344)
-    const miles = propagationLatency(100, "mi", "fiber")!
-    const km = propagationLatency(160.9344, "km", "fiber")!
-    expect(miles.distanceKm).toBeCloseTo(160.9344, 6)
-    expect(miles.oneWayMs).toBeCloseTo(km.oneWayMs, 9)
+  it("reads a time or a distance from one field", () => {
+    expect(parsePath("70 ms", "fiber")).toEqual({ ok: true, rttMs: 70, km: null })
+    expect(parsePath("70", "fiber")).toMatchObject({ rttMs: 70 })
+    expect(parsePath("0.2 s", "fiber")).toMatchObject({ rttMs: 200 })
+    expect(parsePath("1,000 km", "fiber")).toMatchObject({ km: 1000 })
+    expect(parsePath("100 m", "copper")).toMatchObject({ km: 0.1 })
+    const miles = parsePath("100 mi", "fiber")
+    expect(miles).toMatchObject({ ok: true, km: 100 * KM_PER_MILE })
   })
 
-  it("gets faster as the velocity factor rises", () => {
-    const fiber = propagationLatency(1000, "km", "fiber")!.oneWayMs
-    const copper = propagationLatency(1000, "km", "copper")!.oneWayMs
-    const wireless = propagationLatency(1000, "km", "wireless")!.oneWayMs
-    expect(copper).toBeLessThan(fiber)
-    expect(wireless).toBeLessThan(copper)
-  })
-
-  it("returns null rather than Infinity or a negative delay", () => {
-    for (const distance of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(propagationLatency(distance, "km", "fiber"), `${distance}`).toBeNull()
+  it("refuses zero and nonsense rather than returning Infinity", () => {
+    for (const text of ["0 ms", "0 km", "far", "-5 km"]) {
+      expect(parsePath(text, "fiber").ok, text).toBe(false)
     }
   })
 })
 
-describe("bandwidth delay product", () => {
+describe("what limits a tcp transfer", () => {
   it("computes the in-flight bytes for a 1 Gbps 50 ms path", () => {
     // 1e9 bit/s * 0.05 s / 8 = 6.25 MB
-    const result = bandwidthDelay(1000, 50, 65535)!
-    expect(result.bdpBytes).toBeCloseTo(6_250_000, 6)
+    expect(bandwidthDelayBytes(1e9, 50)).toBeCloseTo(6_250_000, 6)
+    expect(tcpLimits(PATH)!.bdpBytes).toBeCloseTo(6_250_000, 6)
   })
 
-  it("makes the window needed to fill the pipe equal the BDP by definition", () => {
-    const result = bandwidthDelay(250, 30, 65535)!
-    expect(result.optimalWindowBytes).toBeCloseTo(result.bdpBytes, 9)
-  })
-
-  it("derives throughput from the window and the RTT", () => {
+  it("derives the window limit from the window and the round trip", () => {
     // 65535 bytes per 50 ms = 10.4856 Mbps
-    expect(bandwidthDelay(1000, 50, 65535)!.maxThroughputMbps).toBeCloseTo(10.4856, 3)
+    const limits = tcpLimits(PATH)!
+    expect(limits.window / 1e6).toBeCloseTo(10.4856, 3)
+    expect(limits).toMatchObject({ limitedBy: "window", bitsPerSecond: limits.window })
   })
 
-  it("reaches 100% utilisation once the window equals the BDP", () => {
-    const bdp = bandwidthDelay(100, 20, 1)!.bdpBytes
-    expect(bandwidthDelay(100, 20, bdp)!.efficiencyPercent).toBeCloseTo(100, 6)
+  it("lets a window the size of the bandwidth-delay product fill the line", () => {
+    const limits = tcpLimits({ ...PATH, windowBytes: 6_250_000 })!
+    expect(limits.window).toBeCloseTo(1e9, 0)
+    expect(limits.limitedBy).toBe("link")
+    // 1460 data bytes of 1538 on the wire
+    expect(limits.link).toBeCloseTo((1e9 * 1460) / 1538, 3)
   })
 
-  it("caps utilisation at 100 rather than reporting an impossible figure", () => {
-    expect(bandwidthDelay(1, 50, 10_000_000)!.efficiencyPercent).toBe(100)
+  it("applies the mathis formula", () => {
+    // mss/rtt x sqrt(3/2)/sqrt(p) = 11680 / 0.05 x 122.47
+    const limits = tcpLimits({ ...PATH, windowBytes: 1e9, loss: 1e-4 })!
+    expect(limits.mathis! / 1e6).toBeCloseTo((11680 / 0.05) * 122.4745 * 1e-6, 2)
+    expect(limits.limitedBy).toBe("loss")
   })
 
-  it("flags a window beyond the RFC 7323 window scale ceiling", () => {
-    expect(MAX_SCALED_WINDOW_BYTES).toBe(65535 * 2 ** 14)
-    expect(bandwidthDelay(1000, 50, MAX_SCALED_WINDOW_BYTES)!.exceedsMaxWindow).toBe(false)
-    expect(bandwidthDelay(1000, 50, MAX_SCALED_WINDOW_BYTES + 1)!.exceedsMaxWindow).toBe(true)
+  it("matches the cubic response function in rfc 9438 table 1", () => {
+    // loss 1e-4 at 100 ms is a window of 187 segments
+    const limits = tcpLimits({ ...PATH, rttMs: 100, windowBytes: 1e9, loss: 1e-4 })!
+    expect((limits.cubic! * 0.1) / 11680).toBeCloseTo(187, 0)
+    expect(limits.loss).toBe(Math.max(limits.cubic!, limits.mathis!))
   })
 
-  it("returns null for any non-positive input", () => {
-    expect(bandwidthDelay(0, 50, 65535)).toBeNull()
-    expect(bandwidthDelay(100, 0, 65535)).toBeNull()
-    expect(bandwidthDelay(100, 50, 0)).toBeNull()
-    expect(bandwidthDelay(Number.NaN, 50, 65535)).toBeNull()
-  })
-})
-
-describe("IPv4 address math", () => {
-  it("does the bitwise operations across a /24", () => {
-    const result = ipv4Math("192.168.1.0", "192.168.1.255")!
-    expect(result.and).toBe("192.168.1.0")
-    expect(result.or).toBe("192.168.1.255")
-    expect(result.xor).toBe("0.0.0.255")
-    expect(result.addressCount).toBe(256)
-    expect(result.distance).toBe(255)
-    expect(result.commonPrefix).toBe(24)
-    expect(result.supernet).toBe("192.168.1.0/24")
+  it("falls back to reno where cubic would do worse", () => {
+    const limits = tcpLimits({
+      ...PATH,
+      rttMs: 1,
+      bitsPerSecond: 1e11,
+      windowBytes: 1e9,
+      loss: 1e-3,
+    })!
+    expect(limits.mathis!).toBeGreaterThan(limits.cubic!)
+    expect(limits.loss).toBe(limits.mathis)
   })
 
-  it("stays unsigned above 127.0.0.0, where a signed shift would go negative", () => {
-    const result = ipv4Math("224.0.0.1", "239.255.255.255")!
-    expect(result.and).toBe("224.0.0.1")
-    expect(result.or).toBe("239.255.255.255")
-    expect(result.lower).toBe("224.0.0.1")
-    expect(result.upper).toBe("239.255.255.255")
-    expect(result.commonPrefix).toBe(4)
-    expect(result.supernet).toBe("224.0.0.0/4")
+  it("scales the window and loss limits with connections, not the line", () => {
+    const one = tcpLimits({ ...PATH, loss: 1e-4 })!
+    const four = tcpLimits({ ...PATH, loss: 1e-4, connections: 4 })!
+    expect(four.window).toBeCloseTo(one.window * 4, 3)
+    expect(four.loss!).toBeCloseTo(one.loss! * 4, 3)
+    expect(four.link).toBe(one.link)
   })
 
-  it("orders the pair regardless of which argument is larger", () => {
-    const forward = ipv4Math("10.0.0.1", "10.0.0.9")!
-    const reverse = ipv4Math("10.0.0.9", "10.0.0.1")!
-    expect(forward.lower).toBe(reverse.lower)
-    expect(forward.upper).toBe(reverse.upper)
-    expect(forward.addressCount).toBe(reverse.addressCount)
+  it("finds the loss rate at which the line takes over again", () => {
+    const path = { ...PATH, windowBytes: 1e9 }
+    const { link } = tcpLimits(path)!
+    const loss = tolerableLoss(path, link)
+    expect(tcpLimits({ ...path, loss: loss * 1.01 })!.limitedBy).toBe("loss")
+    expect(tcpLimits({ ...path, loss: loss * 0.99 })!.limitedBy).toBe("link")
   })
 
-  it("treats an identical pair as a /32", () => {
-    const result = ipv4Math("10.0.0.1", "10.0.0.1")!
-    expect(result.addressCount).toBe(1)
-    expect(result.distance).toBe(0)
-    expect(result.commonPrefix).toBe(32)
-    expect(result.supernet).toBe("10.0.0.1/32")
-    expect(result.xor).toBe("0.0.0.0")
+  it("knows the largest window tcp can announce", () => {
+    expect(MAX_WINDOW_BYTES).toBe(65535 * 2 ** 14)
   })
 
-  it("spans the whole space as a /0", () => {
-    const result = ipv4Math("0.0.0.0", "255.255.255.255")!
-    expect(result.addressCount).toBe(4294967296)
-    expect(result.commonPrefix).toBe(0)
-    expect(result.supernet).toBe("0.0.0.0/0")
-  })
-
-  it("returns a supernet that actually contains both addresses", () => {
-    const pairs: Array<[string, string]> = [
-      ["10.0.0.5", "10.0.3.200"],
-      ["172.16.0.1", "172.31.255.254"],
-      ["192.0.2.1", "203.0.113.9"],
-      ["1.2.3.4", "1.2.3.5"],
-    ]
-    for (const [first, second] of pairs) {
-      const result = ipv4Math(first, second)!
-      const [network, prefixText] = result.supernet.split("/")
-      const prefix = Number(prefixText)
-      const size = 2 ** (32 - prefix)
-      const toInt = (ip: string) =>
-        ip.split(".").reduce((accumulator, octet) => accumulator * 256 + Number(octet), 0)
-      const start = toInt(network)
-      expect(start % size, `${result.supernet} is not aligned`).toBe(0)
-      expect(toInt(first)).toBeGreaterThanOrEqual(start)
-      expect(toInt(second)).toBeLessThanOrEqual(start + size - 1)
+  it("returns null for any unusable input", () => {
+    for (const bad of [
+      { bitsPerSecond: 0 },
+      { rttMs: 0 },
+      { windowBytes: 0 },
+      { loss: 1 },
+      { mtu: 40 },
+    ]) {
+      expect(tcpLimits({ ...PATH, ...bad }), JSON.stringify(bad)).toBeNull()
     }
   })
 
-  it("returns null for an invalid address instead of NaN output", () => {
-    expect(ipv4Math("nope", "10.0.0.1")).toBeNull()
-    expect(ipv4Math("10.0.0.1", "10.0.0.256")).toBeNull()
-    expect(ipv4Math("", "")).toBeNull()
-    expect(ipv4Math("10.0.0", "10.0.0.1")).toBeNull()
+  it("reads loss as a percentage, odds or a fraction", () => {
+    expect(parseLoss("")).toBe(0)
+    expect(parseLoss("0.01%")).toBeCloseTo(1e-4, 12)
+    expect(parseLoss("0.01")).toBeCloseTo(1e-4, 12)
+    expect(parseLoss("1 in 10,000")).toBeCloseTo(1e-4, 12)
+    expect(parseLoss("1e-6")).toBe(1e-6)
+    for (const text of ["100%", "lots", "5 in 2"]) expect(parseLoss(text), text).toBeNull()
+  })
+
+  it("compares a measured speed with the model", () => {
+    const limits = tcpLimits(PATH)!
+    expect(compareMeasured(10e6, limits, PATH).fit).toBe("matches")
+    expect(compareMeasured(2e6, limits, PATH).fit).toBe("slower")
+    // 100 Mbps at 50 ms needs 625,000 bytes in flight, so the window cannot be 64 KiB
+    expect(compareMeasured(100e6, limits, PATH)).toEqual({ fit: "faster", inFlightBytes: 625_000 })
+  })
+})
+
+describe("links from the three-tab version", () => {
+  const query = {
+    bandwidth: null,
+    rtt: null,
+    window: null,
+    loss: null,
+    connections: null,
+    mtu: null,
+    measured: null,
+    tab: null,
+    distance: null,
+    unit: null,
+    ip1: null,
+    ip2: null,
+  }
+
+  it("keeps the units and defaults of the throughput tab", () => {
+    expect(fieldsFrom({ ...query, tab: "throughput", rtt: "80" })).toMatchObject({
+      bandwidth: "1000 Mbps",
+      rtt: "80 ms",
+      window: "65535 B",
+    })
+  })
+
+  it("turns the latency tab into a distance", () => {
+    expect(fieldsFrom({ ...query, distance: "500", unit: "mi" }).rtt).toBe("500 mi")
+    expect(fieldsFrom({ ...query, tab: "latency", distance: "500" }).rtt).toBe("500 km")
   })
 })

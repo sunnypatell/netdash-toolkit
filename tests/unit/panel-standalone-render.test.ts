@@ -134,6 +134,17 @@ describe("results arrive from the query string", () => {
     expect(screen.getByText(/10GBASE-SR is specified only to 300 m/)).toBeTruthy()
   })
 
+  it("copper limits follow the category", () => {
+    mount(createElement(CopperPanel), "?category=cat5e&permanentLink=90&patchCord=10")
+    // 2.5GBASE-T reaches 100 m on cat5e per ieee 802.3 clause 126
+    expect(screen.getByText("2.5GBASE-T")).toBeTruthy()
+    expect(screen.getByText(/does not support 10GBASE-T at any length/)).toBeTruthy()
+    cleanup()
+
+    mount(createElement(CopperPanel), "?category=cat6&permanentLink=90&patchCord=10")
+    expect(screen.getByText(/10GBASE-T is specified only to 55 m/)).toBeTruthy()
+  })
+
   it("ipv6 derivations follow the address", () => {
     mount(
       createElement(IPv6Tools),
@@ -211,6 +222,18 @@ describe("results arrive from the query string", () => {
 })
 
 describe("edits are written back to the query string", () => {
+  it("fiber writes the cable length", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(createElement(FiberPanel), "?length=500&lengthUnit=m", onUrlUpdate)
+
+    const length = screen.getByLabelText("Cable length", { selector: "input" })
+    await userEvent.clear(length)
+    await userEvent.type(length, "800")
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("length")).toBe("800")
+  })
+
   it("the ipv6 calculator writes the address", async () => {
     const onUrlUpdate = vi.fn()
     mount(createElement(IPv6Tools), "?ip6=2001%3Adb8%3A%3A1", onUrlUpdate)
