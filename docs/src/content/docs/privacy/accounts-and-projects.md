@@ -354,7 +354,7 @@ The fourth row is the one that matters most. Without the immutability check on `
 
 The last row is why the tombstone is a client-side concern rather than something the server could arbitrate: only the owner can delete, so a delete that fails is a delete that did not happen, and the client is the only party that knows the user asked.
 
-The rules deploy through [`.github/workflows/firebase-deploy.yml`](https://github.com/sunnypatell/netdash-toolkit/blob/main/.github/workflows/firebase-deploy.yml), which is path-filtered to `firestore.rules` and its siblings, and which skips with a notice rather than failing when no service-account secret is present.
+The rules are deployed with the Firebase CLI. Every pull request runs `tests/rules` against the Firestore emulator (`pnpm test:rules`), which checks what each kind of user can and cannot read or write.
 
 ## One implementation note worth knowing
 

@@ -54,6 +54,7 @@
     "test:unit": "vitest run --project unit",
     "test:components": "vitest run --project components",
     "test:watch": "vitest",
+    "test:rules": "node scripts/release/test-rules.mjs",
     "build": "pnpm build:docs && next build",
     "build:app": "next build",
     "build:docs": "cd docs && pnpm install --frozen-lockfile && pnpm build && cd .. && rm -rf public/docs && cp -r docs/dist public/docs",
@@ -106,6 +107,7 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
