@@ -1,0 +1,99 @@
+ADATA Technology Co., Ltd	TW	7018
+ANOV FRANCE	FR	30B2
+ASDA ICT Co., Ltd.	TW	D4446
+ASUSTek COMPUTER INC.	TW	1061 3C3F
+ATI	US	C48D0
+Airbus DS - SLC	FR	C48D9
+Amazon Technologies Inc.	US	0839 B49C
+Anhui GuangXing Linked-Video Communication Technology Co, Ltd.	CN	C48DD
+Apple, Inc.	US	2CF2 3425 4C5F 4CD9 8C92 A8F8
+Avaya Inc	US	7069
+Awiselink Co., Ltd.	TW	C48D7
+Beijing Maystar Information Technology Co., Ltd.	CN	D4448
+Brocade Communications Systems LLC	US	8CFF
+Brother Industries, LTD.	JP	B08E
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	9C1E
+ChargeStorm AB	SE	A414
+China Mobile Group Device Co.,Ltd.	CN	18AA DCF7
+Cisco Systems, Inc	US	5469 84EE
+Cobham plc	US	A41F
+Coriant GmbH	DE	1CC7
+EID	PT	1C11
+Exafore Oy	FI	D4440
+Extreme Networks, Inc.	US	B8F2
+FCI USA LLC	US	FCE7
+FLEXTRONICS TECHNOLOGIES MEXICO S DE RL DE CV	MX	2446
+GC AUTOMATION CO,LTD	CN	C48DB
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	849B
+GETEMED Medizin- und Informationstechnik AG	DE	C48D8
+HHCC Plant Technology Co.,Ltd.	CN	C48D6
+HUAWEI TECHNOLOGIES CO.,LTD	CN	70E3 A0E4 A4C9 A845 EC2C
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	8062
+Hefei Toycloud Technology Co.,ltd	CN	28DB
+Herman Miller	HK	244C
+Hewlett Packard Enterprise	US	ECBA
+Hon Hai Precision Ind. Co.,Ltd.	CN	8CB5
+Huami (Shenzhen) Information Technology Co., Ltd	CN	5090
+Huaqin Telecom Technology Co.,Ltd.	CN	D444D
+Huawei Device Co., Ltd.	CN	0843 304A B8D0
+IEEE Registration Authority	US	C48D D444
+INOTEC Sicherheitstechnik GmbH	DE	C48DC
+Infrawaves	CN	C8E2
+Innolight Technology Corporation	US	447F
+Innoviz Technologies LTD	IL	D4441
+Intel Corporate	MY	506F
+Invictus-AV	US	44AC
+Jiangsu Hengxin Technology Co.,Ltd.	CN	B459
+Juniper Networks	US	305E EC5C F0C7
+Justone Technologies Co., Ltd.	CN	EC74
+LS Communication Co.,Ltd.	KR	D4445
+LYNX INNOVATION LITIMED	NZ	C48D1
+Labor Strauss Sicherungsanlagenbau GmbH	AT	C48DE
+Leie IOT technology Co., Ltd	CN	D02D
+Measurement Systems S. de R.L.	US	68C8
+Micro-Star INTL CO., LTD.	TW	0416
+NEC Platforms, Ltd.	JP	1C98
+NXP (China) Management Ltd.	CN	B86F
+Nokia	CA	407D
+Nokia Solutions and Networks GmbH & Co. KG	DE	0C28
+OMRON SENTECH CO., LTD.	JP	D4443
+OPTiM Corporation	JP	D444B
+PASCAL Co., Ltd.	JP	C48D5
+PEGATRON CORPORATION	TW	C0D1
+Palo Alto Networks	US	64E8
+Phicomm (Shanghai) Co., Ltd.	CN	FC02
+Polewall Norge AS	NO	943E
+Pongee Industries Co., Ltd.	TW	D4447
+Qotom	CN	2014
+Quanta Microsystems,Inc.	TW	208F
+Quintic Corp.	US	08BE
+RIM	CA	3030
+ROBOSTAR	KR	C48D4
+Ruckus Wireless	US	180B B051
+SANIX INCORPORATED	JP	D8DD
+SHENZHEN ANYSEC TECHNOLOGY CO. LTD	CN	D444E
+STRIVE ORTHOPEDICS INC	US	D444C
+Sammi Onformation Systems	KR	D4444
+Samsung Electronics Co.,Ltd	KR	002D A801 E4F9 ECB6
+Shenzhen Guzidi Technology Co.,Ltd	CN	B429
+Shenzhen YOUHUA Technology Co., Ltd	CN	C090
+Sigmastar Technology Ltd.	CN	D0B2
+Silvus technologies inc	US	C48DA
+Star2Star Communications, LLC	US	C48D2
+Sunstar Communication Technology Co., Ltd	CN	E465
+Suzhou Wan Dian Zhang Network Technology Co., Ltd	CN	D4449
+Tendzone International Pte Ltd	CN	D444A
+Ubee Interactive Co., Limited	HK	6434
+Universal Global Scientific Industrial., Ltd	TW	3876
+Valeo Vision Systems	IE	1881
+Valink Co., Ltd.	KR	C8BC
+Vitek Industrial Video Products, Inc.	US	1C45
+Watec Co., Ltd.	JP	C48D3
+Whistle Labs, Inc.	US	E062
+Wuhan Tianyu Information Industry Co., Ltd.	CN	2CE4
+Y Soft Corporation, a.s.	CZ	68D5
+YunDing Network Technology (Beijing) Co., Ltd	CN	D4442
+Zebronics India Pvt Ltd	IN	88C1
+eero inc.	US	6CFD
+mercury corperation	KR	E41A
+zte corporation	CN	800A B4A6 E013

@@ -10,14 +10,18 @@ interface ExamplesProps {
 export function Examples({ values, onPick, className }: ExamplesProps) {
   return (
     <p
-      className={cn("text-muted-foreground flex flex-wrap items-center gap-x-1 text-sm", className)}
+      // the shift cancels each button's padding, so a wrapped row lines up with the first
+      className={cn(
+        "text-muted-foreground -ml-1 flex flex-wrap items-center gap-x-1 text-sm",
+        className
+      )}
     >
-      Try
+      <span className="pl-1">Try</span>
       {values.map((value) => (
         <button
           key={value}
           type="button"
-          className="text-link focus-visible:ring-ring min-h-6 rounded-sm px-1 font-mono underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+          className="text-link focus-visible:ring-ring min-h-6 rounded-sm px-1 text-left font-mono underline-offset-4 outline-none hover:underline focus-visible:ring-2"
           onClick={() => onPick(value)}
         >
           {value}

@@ -1,0 +1,121 @@
+AED Distribution	BE	5055C
+ALPSALPINE CO,.LTD	JP	FCB9
+ALSTOM HYDRO FRANCE	FR	04D7
+ASUSTek COMPUTER INC.	TW	0866
+AVTECH Software, Inc.	US	50557
+Adatis GmbH & Co. KG	DE	10C9
+Annapurna labs	IL	5045 64661
+Apple, Inc.	US	0802 3833 54E2 70CB 903F F814
+Arlo Technology	US	4864
+BITNETWORKS CO.,LTD	KR	885D
+BITSTREAM sp. z o.o.	PL	7899
+Beijing Cotytech Co.,LTD	CN	C0F2
+Beijing MDC Telecom	CN	FC6E
+Beijing Xiaomi Electronics Co.,Ltd	CN	946D
+Broadcom Limited	US	000B
+Bühler AG	CH	64665
+CANON INC.	JP	5C5A
+CCTV Manufacturer	CN	5055A
+CHENGDU COVE TECHNOLOGY CO.,LTD	CN	5055B
+COTT Electronics	GB	5055D
+Cellient Co., Ltd.	KR	6423
+Chicony Electronics Co., Ltd.	TW	40EE
+China Essence Technology (Zhumadian) Co., Ltd.	CN	D0A0
+China Mobile Group Device Co.,Ltd.	CN	40EA
+Chunghwa System Integration Co., Ltd.	TW	64669
+Cisco Systems, Inc	US	00EC 0473 3488 7CE7 B81F C06B D8CA E4C4
+Comat AG	CH	4446
+Commscope	US	9469
+D-Link International	SG	10EB 70B8
+DIFI Consortium	US	6A1E
+DS Global. Co., LTD	KR	A4DF
+Elysia Germany GmbH	DE	B4AD
+Eno Inc.	JP	D8DB
+Espressif Inc.	VG	24AB EC60
+EuroCB (Phils), Inc.	PH	84A6
+Exablox	US	B438
+FaceHeart Inc.	TW	64663
+Finest Security Systems Co., Ltd	US	2C5A
+Fortx	GB	FC6F
+GIFA	CN	4031
+Genexis International B.V.	NL	BCD2
+Global411 Internet Services, LLC	US	EC64
+Guangzhou Lango Electronics Technology Co.,Ltd.	CN	DC94
+HAO CHENG GROUP LIMITED	HK	E451
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	A0FB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C7E 4876 7856 BC0E D4EA DC1F
+HUMAX NETWORKS	KR	E49B
+Hagiwara Solutions Co., Ltd	JP	50551
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	4CDF
+Hewlett Packard	US	10E5
+Hewlett Packard Enterprise	US	24CE
+Honor Device Co., Ltd.	CN	CC00
+Huawei Device Co., Ltd.	CN	24C6 F4DC
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	0CA6
+Hypertech Advance Co., LTD	TW	50553
+IEEE Registration Authority	US	5055 6466
+Intel Corporate	MY	E8BE
+JIWUMEDIA CO., LTD.	KR	A8A2
+Jabil Circuit(Wuxi) Co.,Ltd	CN	AC0D
+Jiangsu Aisida Electronic Co.,Ltd	CN	6466C
+Jinan Jovision Science & Technology Co., Ltd.	CN	E090
+Juniper Networks	US	609A 6CFE
+Kobol Innovations Pte. Ltd.	SG	6466D
+Leontech Limited	HK	64668
+Micro-Star INT'L CO., LTD	TW	6C6D
+Microsoft Corporation	FI	2074
+MiiVii Dynamics Technology CO.,LTD	CN	64660
+Motorola Mobility LLC, a Lenovo Company	US	0001
+Netis Technology Co., Ltd.	CN	BCCE
+Nokia	CA	4CCD 6C86
+Not for Radio, LLC	US	F4D0
+Pass & Seymour, Inc d/b/a Legrand	US	64666
+Private		A060
+ProCurve Networking by HP	SG	F081
+Protectli	US	64662
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	F05A
+Redstone Systems, Inc.	US	64664
+Regenersis (Glenrothes) Ltd	GB	2C89
+Renesas Electronics (Penang) Sdn. Bhd.	MY	34B4
+Roda industrial development Co.,Ltd.	CN	50558
+SANMINA-SCI SYSTEM DE MEXICO S.A. DE C.V.	MX	4C55
+SHENZHEN JETNET TECHNOLOGY CO.,LTD.	CN	3C78
+SHINSOFT CO., LTD.	TW	5055E
+Sagemcom Broadband SAS	FR	182C
+Samsung Electronics Co.,Ltd	KR	1CB8 3022 3C00 B493 C4EA
+Sensoro Co., Ltd.	CN	6466A
+Sercomm Corporation.	TW	3CF0
+Shanghai Kanghai Information System CO.,LTD.	CN	64667
+ShenZhen ChuangMo Electronics Technology Co., Ltd	CN	50552
+Shenzhen Coship Electronics Co., Ltd.	CN	8423
+Shenzhen Egreat Tech Corp.,Ltd	CN	F00D
+Shenzhen Jie Shi Lian Industrial Co., LTD	CN	6466E
+Shenzhen Malio Technology Co.,Ltd	CN	2096
+Shenzhen Sinway South Technology Co., Ltd	CN	50556
+Shenzhen Techwinsemi Technology Co., Ltd.	CN	9897
+Signal Hound	US	6466B
+SmartCow AI Technologies Taiwan Ltd.	TW	4C7B
+Southern Ground Audio LLC	US	50559
+Sumavision Technologies Co.,Ltd	CN	9CAB
+Suzhou Ruixinjie Information Technology Co.,Ltd	CN	50555
+TP-Link Systems Inc	HK	5C8B
+TP-Link Systems Inc	US	DC79
+Tele system communication	TW	40B6
+Telenet Systems P. Ltd.	IN	BC9F
+Telink Semiconductor (Shanghai) Co., Ltd.	CN	4034
+Texas Instruments	US	18E4 E034
+UNION MAN TECHNOLOGY CO.,LTD	CN	CCFE
+Ufanet SC	RU	50550
+Vantiva USA LLC	US	10D0 ACFF
+XSLAB Inc.	KR	50554
+Xi'an Yipu Telecom Technology Co.,Ltd.	CN	D02C
+Xiaomi Communications Co Ltd	CN	E067
+ZPT Vigantice	CZ	C46B
+Zhong Ge Smart Technology Co., Ltd.	CN	B42E
+eero inc.	US	F82A
+evon GmbH	AT	648A
+sunweit industrial limited	CN	C437
+sysmocom - s.f.m.c. GmbH	DE	2478
+vivo Mobile Communication Co., Ltd.	CN	688A
+xn systems	KR	F8AA
+zte corporation	CN	BC9C

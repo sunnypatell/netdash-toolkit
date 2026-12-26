@@ -1,0 +1,101 @@
+ACCTON TECHNOLOGY CORPORATION	TW	D017
+AISWORLD PRIVATE LIMITED	HK	C8D10
+AP Sensing GmbH	DE	C8D1A
+ATOP CORPORATION	CN	887F
+AUTOIT	KR	387A
+Advanced Micro Controls Inc.	US	C8D1B
+Amcrest Technologies	US	9CCD
+Apple, Inc.	US	08DC 1C2A 28EC 840C 8CF2 A824 D483
+Arcadyan Corporation	TW	0C29
+Arista Networks	US	94D3
+Aventics GmbH	DE	C8D1E
+Aztech Electronics Pte Ltd	SG	E03C
+Baylan Olcu Aletleri San. ve Tic.A.S.	TR	8C4E
+Bestek Corp.	TW	7408
+Brocade Communications Systems LLC	US	74F8
+CHINA DRAGON TECHNOLOGY LIMITED	CN	AC63
+CIG SHANGHAI CO LTD	CN	E410
+China Mobile Group Device Co.,Ltd.	CN	44EC
+China Mobile Iot Limited company	CN	FC5B
+Cisco Systems, Inc	US	0073 CC71
+Comlab AG	CH	C8D14
+Commscope	US	FC7E
+Comtrend Corporation	TW	F885
+DB Communication & Systems Co., ltd.	KR	1C8E
+DIGALOG GmbH	DE	4842
+DLX	KR	ECAD
+DT Research, Inc.	US	4412
+DeLaval International AB	SE	A40A
+Dell Inc.	US	D079 F438
+Delta Solutions LLC	RU	0A62
+Edgecore Networks Corporation	TW	F8A1
+Electronic Controls Design, Inc.	US	C8D18
+Embertec Pty Ltd	AU	8496
+Fanhattan LLC	US	38E7
+Fibergate.Inc	JP	C8D15
+Focalcrest, Ltd.	CN	C8D19
+G2C Co. Ltd.	KR	18F9
+German Pipe GmbH	DE	C8D11
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C5C 30CF 48EF E4C5 F492
+Hangzhou BroadLink Technology Co., Ltd	CN	3489
+Hewlett Packard	US	9C99 ECB5
+Hon Hai Precision Ind. Co.,Ltd.	CN	C48F
+Huawei Device Co., Ltd.	CN	40DF 8868 9C9C B882 DC6D
+IEEE Registration Authority	US	C8D1
+INDUSTRIAS UNIDAS SA DE CV	MX	9489
+ITEL MOBILE LIMITED	HK	98D4
+Infinite Technologies JLT	AE	B83A
+Infinix mobility limited	HK	40F6
+Intel Corporate	MY	0890 EC77
+Jiangsu SEUIC Technology Co.,Ltd	CN	7833
+Jizaie inc.	JP	7845
+Linx Technologies	US	C8D13
+Microsoft Corporation	US	402C ACBD
+Milwaukee Tool	US	0016
+Molekule	US	10BA
+NETGEAR	US	00F2
+NOXUS(BEIJING) TECHNOLOGY CO.,LTD	CN	984A
+NSD Corporation	JP	E860
+Nagravision SA	CH	ECAE
+Netis Technology Co., Ltd.	CN	DC8D
+Nintendo Co.,Ltd	JP	946D
+Nokia	CA	EC12
+Nokia Corporation	FI	F409
+PHOENIX ENGINEERING CORP.	JP	C8D1D
+Private		C8D1F
+Qudelix, Inc.	KR	9879
+ROTRONIC AG	CH	C8D12
+Rockwell Automation	US	E4BB
+SF Software Solutions	US	084F
+SILKAN SA	FR	4CCC
+Sagemcom Broadband SAS	FR	A078
+Samsung Electronics Co.,Ltd	KR	10E0 6008
+Shanghai Bwave Technology Co.,Ltd	CN	C8D1C
+Shenyang Machine Tool(Group) Research & Design Institute Co., Ltd, Shanghai Branch	CN	C8D16
+Shenzhen Linghai Electronics Co.,Ltd	CN	5C8B
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	B8B0
+Shenzhen Yingchen Technology Co., Ltd.	CN	749C
+Shenzhen iComm Semiconductor CO.,LTD	CN	307A
+Silicon Laboratories	US	5881 DC95
+Sony Corporation	JP	84DF
+Stateless Networks	US	B8C6
+StreamCCTV, LLC	US	FC6E
+TE Connectivity Limerick	IE	98DD
+TP Vision Belgium N.V. - innovation site Brugge	BE	18D5
+Teracom Limited	IN	9CDC
+Texas Instruments	US	7CE4
+TimeWatch Infocom Pvt. Ltd.	IN	5C10
+URadio Systems Co., Ltd	CN	B01A
+Ube, Inc. (dba Plum)	US	C8D17
+VIG	KR	4481
+VTECH TELECOMMUNICATIONS LIMITED	CN	1CE6
+VeloCloud Networks	US	F0DB
+Wacom Co.,Ltd.	JP	28B9
+Waoo	DK	6AAF
+Xiaomi Communications Co Ltd	CN	4C19 5049
+ZHEJIANG BOXSAM ELECTRONIC CO.,LTD	CN	9834
+Zebra Technologies Inc.	US	48B7
+Zencheer Communication Technology Co., Ltd.	CN	B8DF
+eero inc.	US	A024 D8D4
+taskit GmbH	DE	8C76
+zte corporation	CN	8C0D

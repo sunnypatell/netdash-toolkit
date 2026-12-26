@@ -1,0 +1,115 @@
+ABB Australia	AU	7860
+ASKEY COMPUTER CORP	TW	4CF8
+Annapurna labs	IL	B4F3C
+Apple, Inc.	US	1CA7 2037 2481 3437 3C8E 4C4F 681E 6C31 7C60 841A A8B5
+AthenTek Inc.	TW	ACBF
+Atlas Tech Inc	CA	B4F3D
+Beijing LasNubes Technology Co., Ltd.	CN	AC2E
+Beijing Xiaomi Mobile Software Co., Ltd	CN	68BC
+Blink by Amazon	US	7493
+Bose Corporation	US	60D2
+Chubb France	FR	5C227
+Chun-il Co.,Ltd.	KR	046A
+Ciena Corporation	US	147E
+Cisco Meraki	US	B861
+Cisco SPVTG	US	2CA4
+Cisco Systems, Inc	US	2CEB 6C05 BCF5 C44D DC39
+Comet Technologies Denmark A/S	DK	5C224
+Commscope	US	14F0 D482
+Cyngrox Private Limited	IN	5C225
+D-Link International	SG	A01B
+Digicare Biomedical Technology, Inc.	US	5C22B
+Digital Payment Technologies	CA	6C4D
+ELECOM CO.,LTD.	JP	0418
+EM Microelectronic	CH	2CEE
+ESSYS	KR	EC3E
+Espressif Inc.	CN	3495
+FEEL Group LLC	US	5C228
+Fiberhome Telecommunication Technologies Co.,LTD	CN	F0F3
+FrontGrade Technologies	US	B4F37
+Fujian Youyike Technology Co.,Ltd	CN	9815
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1402 2048 2C00 E8F3 FC90
+HUMAX Co., Ltd.	KR	CC2C
+Hewlett Packard Enterprise	US	14EC
+Hitron Technologies. Inc	TW	1CC0
+Hoseo Telecom	KR	50BF
+Huawei Device Co., Ltd.	CN	58FB C02B
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	B862 D4CD
+IEEE Registration Authority	US	5C22 B4F3
+InfraShield Inc.	US	5C220
+Innovolt	US	1C01
+Intel Corporate	MY	14C5 D0D5 D461
+KIWEE BROADBAND	US	5C229
+KST technology	KR	4C33
+LG Innotek	KR	6014
+Link-Card Tech Co.Ltd.	CN	5C22C
+Lyngso Marine A/S	DK	AC8D
+MDA SatConn UK	GB	5C221
+MESMO TECHNOLOGY INC.	TW	7C25
+MITSUMI ELECTRIC CO.,LTD.	JP	F054
+Mellanox Technologies, Inc.	US	C019 E0C3
+Midwest Microwave Solutions Inc.	US	0A8C
+MitraStar Technology Corp.	TW	E489
+Motorola Mobility LLC, a Lenovo Company	US	2053
+MtM Technology Corporation	TW	B42C
+NPO RTT LLC	RU	3816
+NTR-RRL LLC	RU	B4F31
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	3C72
+New H3C Technologies Co., Ltd	CN	1C34
+Nokia	CA	6809 94FE
+Nokia Solutions and Networks GmbH & Co. KG	DE	804D
+NubiCubi	DE	B4F33
+OMX Technology - FZE	AE	94DE
+Orange	FR	7A77
+Orb Networks, Inc.	US	E0FE
+Private		5C22E
+ProMik GmbH	DE	D0DD
+Qibixx AG	CH	503E
+Quanta Computer Inc.	TW	543A
+Quectel Wireless Solutions Co.,Ltd.	CN	F45C
+RANG DONG LIGHT SOURCE & VACUUM FLASK J.S.C	VN	B4F3E
+RF IDeas	US	688A
+Ruckus Wireless	US	2C46
+Rugged Video LLC	US	B4F39
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	306A
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	2C25
+SNSYS	KR	B4F36
+Sagemcom Broadband SAS	FR	68A9 F805
+Samsung Electronics Co.,Ltd	KR	10C9 181D 78BB
+Santiam Labs	US	5C222
+Shanghai Feixun Communication Co.,Ltd.	CN	8C8E
+Shanghai Jiweijiu Intelligent Technology Co., Ltd.	CN	5C226
+Shenyang Tianwei Technology Co., Ltd	CN	B4F34
+Shenzhen Quanzhixin Information Technology Co.,Ltd	CN	B4F35
+Shenzhen Rayin Technology Co.,Ltd	CN	F0FA
+Shenzhen Reecam Tech.Ltd.	CN	E8FA
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	0408
+Shenzhen Taichi Technology Limited	CN	A439
+Shenzhen Unicair Communication Technology Co., Ltd.	CN	B4F32
+Shenzhen zhuomi SmartHome Technology Co., Ltd.	CN	B4F3A
+Silicon Laboratories	US	9096
+Stadium Grow Lighting B.V	NL	5C22D
+Stravik Technologies LLC	US	B4F38
+TECNO MOBILE LIMITED	HK	1C48
+TRnP KOREA Co Ltd	KR	BC7C
+Telink Micro LLC	US	D04A
+Texas Instruments	US	2C33 3841
+Tiinlab Corporation	CN	8426
+Trackunit ApS	DK	5029
+Tuya Smart Inc.	US	A818
+UAB Selteka	LT	E446
+Ultra Electronics Electrics	GB	18F5
+Universal Electronics, Inc.	US	4CF3
+VOOMAX TECHNOLOGY LIMITED	HK	B4F30
+Vissonic Electronics Limited	CN	B4F3B
+Vizio, Inc	US	D49F
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	A051
+WUXI FUNIDE DIGITAL CO.,LTD	CN	1456
+Wuxi Bravechip Technologies Co.,Ltd	CN	5C22A
+Xiamen Joint Tech. CO.,Ltd.	CN	5C223
+Xiaomi Communications Co Ltd	CN	6067 F882
+cellXica ltd	GB	9418
+eero inc.	US	0048
+shenzhen worldelite electronics co., LTD	CN	F8E5
+vivo Mobile Communication Co., Ltd.	CN	C4B2 FCD0
+zte corporation	CN	4CFC F01F FCF5

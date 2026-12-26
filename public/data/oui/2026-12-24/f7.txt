@@ -1,0 +1,118 @@
+75F Engineering Services India Private Ltd	IN	CC228
+AMPAK Technology, Inc.	TW	8C10
+AMPAK Technology,Inc.	TW	7054
+APT MOBILE SATCOM LIMITED	CN	38CDE
+ARUNAS PTY LTD	AU	38CD7
+ASML US, LP	US	CC22E
+Amazon Technologies Inc.	US	383D B0C4 CC35 E028
+Apple, Inc.	US	006F 04E4 30C5 5CE6 C4C1
+Arista Networks	US	8815
+Aryaka Networks Inc	US	B832
+Avang - neterbit	IR	F40C
+Beijing Xiaomi Mobile Software Co., Ltd	CN	4470 6023
+BlastWave Inc.	US	38CD8
+Building Block Video	GB	C804
+CIG SHANGHAI CO LTD	CN	9417
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	449F
+China Mobile Group Device Co.,Ltd.	CN	AC0D
+Cisco Systems, Inc	US	300D 5022 C4D5 DC19 F055
+Commscope	US	9881 98D7 E45B
+Datafox GmbH	DE	E4A1
+Dell Inc.	US	C850
+Distech Controls	CA	38CDA
+ELECOM CO.,LTD	JP	483C
+EM Microelectronic	CH	D860
+Electronic Security Wholesalers Pty Ltd	AU	CC227
+Equal Optics, LLC	US	F8D2
+Ericsson AB	SE	18F6
+Espressif Inc.	VG	8403
+Everfox Ltd	GB	CC222
+Fast Cotton(Beijing) Limited	CN	38CD6
+Fibergate Inc.	JP	38CDB
+Fiberhome Telecommunication Technologies Co.,LTD	CN	28D6 B874 D486
+Ficosa Automotive SLU	ES	A0C3
+Foritec GmbH	DE	CC225
+GLOBO Multimedia Sp. z o.o. Sp.k.	PL	0828
+HD DIGITAL TECH CO., LTD.	US	EC2B
+HRCP Research and Development Partnership	JP	08E9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	00AD 48BC E82F F0E7 F0FC F8B9 FC38
+HangZhou Gubei Electronics Technology Co.,Ltd	CN	C842
+Helmut Mauell GmbH Werk Weida	DE	D03B
+Hewlett Packard Enterprise	US	E824
+Hon Hai Precision Ind. Co.,Ltd.	CN	3072
+Huawei Device Co., Ltd.	CN	38F1 50ED 6405 FC7B
+Huizhou BYD Electronic Co., Ltd.	CN	8458
+IEEE Registration Authority	US	38CD CC22
+ITE Tech Inc	TW	A866
+IndiNatus (IndiNatus India Private Limited)	IN	9021
+InfiMaker(Shenzhen)Limited	CN	CC223
+Intel Corporate	MY	B875 C833
+International Communications Corporation	US	F8D3
+Juniper Networks	US	94AD
+KCE	KR	7437
+KONEC SOLUTIONS PTY LTD	AU	CC22D
+KunGao Micro (JiangSu) Co., LTd	CN	FC63
+LAN Accessories Co., Ltd.	US	A4D0
+LCFC(Hefei) Electronics Technology co., ltd	CN	6828
+LG Electronics (Mobile Communications)	KR	B4A1
+LX Semicon co.,Ltd.	KR	289A
+Libre Wireless Technologies Inc.	US	D810
+Lucky Tone Technology Co., Ltd.	CN	CC221
+Lushare Precision Industry Co.,LTD	CN	7414
+Macherey-Nagel GmbH & Co. KG	DE	38CDD
+Menuit inc.	KR	CC224
+Microsoft Corporation	US	68D8
+Mist Systems, Inc.	US	A8D9
+NORDI TELEKOMMUNIKATSIOONI OÜ	EE	38CD4
+NZIA Connect Inc	KR	38CD1
+National Resource Management, Inc.	US	3808
+Neuron Robotics	US	7426
+New H3C Technologies Co., Ltd	CN	5C96 90B2
+Nintendo Co.,Ltd	JP	088C
+Nokia	CA	48F1 8C73
+Nokia Corporation	FI	3C2A
+Nokia Solutions and Networks GmbH & Co. KG	DE	6C12
+OMRON Corporation	JP	3CD1
+OP CORE	FR	CC220
+Opentext	US	78A3
+PLANET Technology Corporation	TW	A8E0
+Phillips Machine & Welding Co., Inc.	US	902F
+Phorm	GB	F0B3
+Polska Fabryka Wodomierzy i Ciep?omierzy FILA	PL	38CD0
+Powercode	US	C09D
+RCNTEC	RU	B84A
+RFbeam Microwave GmbH	CH	38CD9
+RIPower Co.,Ltd	KR	38CD2
+RIVERSIDE SOLUTIONS PRIVATE LIMITED	IN	CC226
+Robert Bosch JuP1	MX	704F
+S Mobile Devices Limited	IN	307F
+SEOJUN ELECTRIC	KR	38B2
+SEP	KR	CC22B
+SERCOMM PHILIPPINES INC	PH	94BE
+SITRONIK	GB	DC55
+SYN-TECH SYSTEMS INC	US	F8FF
+SYNTECH (HK) TECHNOLOGY LIMITED	HK	5CC3
+SamJi Electronics Co., Ltd	KR	4C37
+Samsung Electronics Co.,Ltd	KR	3CA4 78BE BC30 DC56
+Seeed Technology Inc.	CN	2CF1
+Shanghai Sunmi Technology Co.,Ltd.	CN	74F6
+Shanghai qinzhuo Electronic Co., Ltd.	CN	38CD5
+Shenzhen C-Data Technology Co., Ltd.	CN	80A6
+Shenzhen Linsn Technology Development Co.,Ltd	CN	3C48
+Shenzhen MADIGI Electronic Technology Co., Ltd	CN	38CDC
+Shenzhen YOUHUA Technology Co., Ltd	CN	D06E
+Silverbrook Research	AU	78D0
+Sony Interactive Entertainment Inc.	JP	0478 D4D5
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3416
+Thread Technology Co., Ltd	CN	30D7
+Tianjin Deviser Electronics Instrument Co., Ltd	CN	9420
+VANGUARD	GB	38CD3
+Vantiva USA LLC	US	48C0 88C7
+WIWORLD CO.,LTD	KR	CC22A
+Walnut Medical Private Limited	IN	CC22C
+Xiaomi Communications Co Ltd	CN	6C84 ACF3 E891
+Zhejiang Winsight Technology CO.,LTD	CN	186B
+Zyxel Communications Corporation	TW	3C5D
+deutherm cooling GmbH	DE	CC229
+vivo Mobile Communication Co., Ltd.	CN	207C 88BF
+zte corporation	CN	D456

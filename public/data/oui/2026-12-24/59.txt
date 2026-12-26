@@ -1,0 +1,119 @@
+70mai Co.,Ltd.	CN	B8C8
+ADB Italia	IT	8CC3
+AM Telecom co., Ltd.	KR	70F3
+ASR Microelectronics (Shanghai) Co., Ltd.	CN	8CDC
+AZ-TECHNOLOGY SDN BHD	MY	903C
+Alcatel Lucent	IT	687F
+Alif Semiconductor, Inc.	US	7894
+Amazon Technologies Inc.	US	9415
+Apple, Inc.	US	5C48 7CB1 B476
+Arcadyan Corporation	TW	2C17
+Arista Networks	US	FCC0
+Beida Jade Bird Universal Fire Alarm Device CO.,LTD.	CN	8C3C2
+Beijing Flintec Electronic Technology Co.,Ltd.	CN	1C74B
+Bettear - Accessibility Technologies Development Ltd	IL	A4D35
+C Technologies AB	SE	8C8B
+CeraMicro Technology Corporation	TW	D0C3
+Chongqing Taishan Cable Co., Ltd	CN	1C742
+Chongqing beimoting technology co.ltd	CN	8C3C3
+Cisco Meraki	US	A011
+Cisco SPVTG	US	1833
+Cisco Systems, Inc	US	006C 00DC 18F5
+Creative Chips GmbH	DE	14C3
+Criticare Systems, Inc	US	449F
+DONG GUAN FU QIANG ELECTRONIC CO.,LTD	CN	A4D37
+Danal Entertainment	KR	7433
+Dantherm Cooling Inc.	US	8C3CC
+EKE Building Technology Systems Ltd	US	942D
+Earda Technologies co Ltd	CN	B8CE
+Extreme Networks, Inc.	US	58C2
+Fiberhome Telecommunication Technologies Co.,LTD	CN	D095
+FrontAct Co., Ltd.	JP	A4D36
+Fugoo Coorporation	US	C476
+Fujian Chaozhi Group Co., Ltd.	CN	8C3C0
+Future Robot Technology Co., Limited	CN	8C3C1
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	24E5
+GENIS	KR	8C3C9
+GOT CO.,LTD	KR	A4D38
+GRE SYSTEM INC.	KR	A4D34
+Globe Tracker ApS	DK	1C74E
+Guglielmo S.r.l.	IT	BA2C
+Guralp Systems Limited	GB	8C3C4
+HANSHIN YUSOKI Co,Ltd	JP	A4D3B
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C9B 3CC0 44E3 5425 7409 D882
+Hewlett Packard	US	2CE5
+Hon Hai Precision Ind. Co.,Ltd.	CN	38F9 7868
+IDRO-ELETTRICA S.P.A.	IT	8C3CD
+IEEE Registration Authority	US	1C74 8C3C A4D3
+Intel Corporate	MY	987A A050 A85F F871
+Intent Solutions Inc	US	5067
+Jiangsu Welm Technology Co.,Ltd	CN	1C743
+Juniper Networks	US	0C9C
+KPN. B.V.	NL	00AC
+Kaon Broadband CO., LTD.	KR	4025
+King-On Technology Ltd.	TW	1C74C
+LG Electronics (Mobile Communications)	KR	2C8A 4829
+LUXOTTICA GROUP S.P.A.	IT	9849
+LenovoEMC Products USA, LLC	US	0007
+Logical Infrastructure PTY LTD	AU	1C741
+Lynxi Technologies Co.,Ltd.	CN	1C747
+MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	6C40
+MIWA LOCK CO.,LTD.	JP	4A09
+Medallion Instrumentation Systems	US	7057
+Mellanox Technologies, Inc.	US	20D1 B89F
+Microsoft	US	30B7
+Microsoft Corporation	FI	ECE7
+MindMade Sp. z o.o.	PL	38F8
+NETGEAR	US	14C0
+Nanjing Simon Info Tech Co.,Ltd.	CN	5824
+Nanonord A/S	DK	8C3C8
+Networked Energy Services	US	0079
+Ngen d.o.o.	SI	A4D3E
+Noviga	RU	80FD
+OBO Pro.2 Inc.	US	8C3C7
+OOO TTV	RU	7086
+OREX SAI Inc.	JP	A4D3A
+Paragon Technologies Inc.	CN	20A0
+Qbic Technology Co., Ltd	TW	8C3C6
+RAFI GmbH & Co.KG	DE	783E
+Rheinmetall Electronics UK Ltd	GB	A4D31
+Roku, Inc	US	1032
+Ruijie Networks Co.,LTD	CN	FC9F
+SEAVAN TECHNOLOGY LIMITED	HK	A4D3D
+Safebase AS	NO	A4D3C
+Samsung Electronics Co.,Ltd	KR	785E D0E4
+Scharfe-Sicht GmbH	DE	8C3CB
+Sensium Healthcare Limited	GB	CC3E
+Shanghai HITE-BELDEN Network Technology Co., Ltd.	CN	9407
+Shanghai Laisi Information Technology Co.,Ltd	CN	1C749
+Shanghai Tricheer Technology Co.,Ltd.	CN	6C76
+Shenzhen Geshem Technology Co Ltd	CN	1C74D
+Shenzhen Hanshine Technology Co.Ltd.	CN	1C740
+Shenzhen Qihu Intelligent Technology Company Limited	CN	B047
+Shenzhen Shi Fang Communication Technology Co., Ltd	CN	1C745
+Shenzhen Tian-Power Technology Co.,Ltd.	CN	8C3CE
+Shenzhen Welltech Cable Co., Ltd	CN	A4D32
+Silicon Laboratories	US	A4BF
+SoftEnergy Controls Inc.	JP	A4D33
+Spectranetix	US	8C3C5
+Square Inc.	US	1C746 4425
+Sunitec Enterprise Co.,Ltd	CN	6832
+Syntax technology(tianjin)Co.,LTD	CN	1C744
+TCL King Electrical Appliances (Huizhou) Co., Ltd	CN	3C1E
+Texas Instruments	US	90AF 9845
+Tonal	US	1017
+Topway Global Technology Limited	HK	1C748
+V.D.S. Video Display Systems srl	IT	A03A
+VTECH Technology Corportion	TW	A4D30
+Viridi Parente, Inc.	US	1C74A
+Vivi International Pty Ltd	AU	A4D39
+Vodafone Omnitel B.V.		64F8
+WUHAN JINGCHEN INTELLIGENT IDENTIFICATION TECHNOLOGY CO.,LTD	CN	54A8
+White Sky Inc. Limited	CN	240B
+Xiaomi Communications Co Ltd	CN	1836 2823
+Zebra Technologies Inc.	US	FC7A
+Zyxel Communications Corporation	TW	8C73
+ecom instruments GmbH	DE	8C3CA
+streamnow AG	CH	305B
+tonies GmbH	DE	D444
+zte corporation	CN	4443 48A4 D019

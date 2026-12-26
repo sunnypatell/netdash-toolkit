@@ -1,0 +1,85 @@
+AX Technologies	US	DCDD
+Amazon Technologies Inc.	US	0047 2CFF 88E5
+Apparatebau Gauting GmbH	DE	044B4
+Apple, Inc.	US	1C25 38DE 748B DCD0 F8A6
+Arista Networks	US	8870
+Armstrong Fluid Technology	CA	044B6
+AzureWave Technology Inc.	TW	6CD9
+Beijing Xiaomi Electronics Co.,Ltd	CN	4447
+Brain Corporation	US	70B3
+Bureau Electronique Appliquee	BE	044B5
+China Mobile Group Device Co.,Ltd.	CN	AC0C
+Cisco Meraki	US	081C
+Cisco Systems, Inc	US	2421 4C0C 4C0D 5064 5C0D 6861 6C0D C4FE
+Cloud Telecomputers, LLC	US	10F9
+Commscope	US	789C 88B1
+DIGIBEST TECHNOLOGY CO., LTD.	TW	044BB
+Dell Inc.	US	2452
+EZELINK TELECOM	AE	6CBD
+Earda Technologies co Ltd	CN	A816
+Elsys Equipamentos Eletronicos Ltda	BR	E88D
+Energport Inc	US	044B8
+Espressif Inc.	VG	3CBF
+Fiberhome Telecommunication Technologies Co.,LTD	CN	F86A
+Fon Technology S.L.	ES	C430
+Fortinet, Inc.	US	AC2E
+Freefly Systems Inc	US	EC5E
+FuelCloud	US	6AE6
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	10FA
+Gimso Mobile Ltd	IL	044BE
+Griesser Electronic AG	CH	044B3
+HANSHOW TECHNOLOGY CO.,LTD.	CN	0858
+HUAWEI TECHNOLOGIES CO.,LTD	CN	6CD2 807A 9C3A A474
+HUMAX NETWORKS	KR	3C4B
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	B47E
+Hangzhou Prevail Optoelectronic Equipment Co.,LTD.	CN	30B2
+Hazens Automotive Electronics(SZ)Co.,Ltd.	CN	18D5
+Hewlett Packard Enterprise	US	0479
+HiveMotion	KR	2C55
+Hon Hai Precision Ind. Co.,Ltd.	CN	00CC
+Huawei Device Co., Ltd.	CN	1000 3446 54DD 846A
+IEEE Registration Authority	US	044B
+Intel Corporate	MY	0890 DC96
+Johnson Outdoors Marine Electronics d/b/a Minnkota	US	C825
+Juniper Networks	US	4083 801F
+KittyHawk Corporation	US	044BC
+Lenovo Mobile Communication Technology Ltd.	CN	D857
+Lighthouse AI, Inc	US	044B9
+Logitech Far East	TW	44B3
+Microchip Technologies Inc	US	8C12
+Motorola Mobility LLC, a Lenovo Company	US	0C65
+Neurio Technology Inc.	CA	044B0
+Nokia Corporation	FI	A0A9
+Observables, Inc.	US	044BA
+Omylis Pte Ltd	SG	044B7
+PEGATRON CORPORATION	TW	00C2 70BC
+PoLabs d.o.o.	SI	4C67
+Qisda Corporation	TW	00EA
+Reolink Innovation Limited	CN	ECDB
+SAMSUNG ELECTRO MECHANICS CO., LTD.	US	DC44
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	0453
+SF Technology Co.,Ltd	CN	209E
+SGB GROUP LTD.	TW	4819
+SUZHOU TESIEN TECHNOLOGY CO., LTD.	CN	C81F
+Samsung Electronics Co.,Ltd	KR	0C5D 8CF8 D854 F490
+Securifi Ltd	TW	E485
+ShenZhen OnMicro Electronics Co.,Ltd.	CN	C0AA
+Shenzhen BoClouds Technology Co.,Ltd.	CN	044BD
+Shenzhen WayOS Technology Crop., Ltd.	CN	044B2
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	7804
+Silicon Laboratories	US	78BA 8427
+Spire Payments	GB	2884
+TCT mobile ltd	CN	0C8C 94AC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	C454
+Texas Instruments	US	2489 D84D
+The Goldman Sachs Group, Inc.	GB	F8FE
+Trane Technologies	US	FCFA
+VIETNAM POST AND TELECOMMUNICATION INDUSTRY TECHNOLOGY JOINT STOCK COMPANY	VN	CC90
+Wuxi iData Technology Company Ltd.	CN	7C76
+XTrillion, Inc.	JP	BCC1
+Xiaomi Communications Co Ltd	CN	C40F F80C
+Zyxel Communications Corporation	TW	10B3
+eta plus electronic gmbh	DE	1817
+snom technology GmbH	DE	1C26
+uAvionix Corporation	US	044B1
+zte corporation	CN	D0C4 DC37

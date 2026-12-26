@@ -1,0 +1,95 @@
+2CRSI	FR	3C51
+ASUSTek COMPUTER INC.	TW	E049
+Alge-Timing GmbH	AT	2C3E
+Apple, Inc.	US	1870 748E 784D 80D4 94D6 B064 CC36 D0AA
+Arista Network, Inc.	US	A468
+BAE Systems, Inc	US	CCEA
+BEGLEC	BE	A8A16
+Biscotti, Inc.	US	C02A
+CMITECH	KR	5098
+COX CO., LTD	KR	60C5
+China SSJ (Suzhou) Network Technology Inc.	CN	989F
+Cisco Meraki	US	2C0B
+Cisco Systems, Inc	US	2C38
+Commscope	US	C8B4 D4CB
+DBL Technology Ltd.		3810
+EFFECT Photonics B.V.	NL	681E
+EasySYNC Ltd.	GB	7815
+Elitegroup Computer Systems Co.,Ltd.	TW	C0D5
+Espressif Inc.	VG	48DA B0D3
+Exablaze	AU	645F
+Exel s.r.l. unipersonale	IT	A8A1B
+Extreme Networks, Inc.	US	4043
+Funshion Online Technologies Co.,Ltd	CN	9866
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	8C44
+GTDevice LLC	US	A8A11
+Genexis B.V.	NL	940C
+Great Talent Technology Limited	CN	BC4E
+Guangzhou Navigateworx Technologies Co., Limited	CN	A8A1E
+Guangzhou Tupu Internet Technology Co., Ltd.	CN	A8A13
+HMS Industrial Networks SLU	ES	CC1D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	38E8 48E9 88D3 90EA 9860 BC8F C0DD D438 F095 FC7C
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	74C2
+Henan Lanxin Technology Co., Ltd	CN	FCAB
+Hewlett Packard	US	FCDB
+Hewlett Packard Enterprise	US	30BB 94C2 A4A7
+Huawei Device Co., Ltd.	CN	24AA 5050 8827 90C3 E867
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	2475
+IEEE Registration Authority	US	A8A1
+INGRAM MICRO SERVICES	FR	687D
+Imecon Engineering SrL	IT	A8A10
+Institute 706, The Second Academy China Aerospace Science & Industry Corp	CN	EC05
+Intellian Technologies, Inc.	KR	0876
+JSC RPC Istok named after Shokin	RU	94BB
+KOMATSU LTD.	JP	CC8A
+LG Electronics (Mobile Communications)	KR	5854
+Laonz Co.,Ltd	KR	A8A1C
+MEDCAPTAIN MEDICAL TECHNOLOGY CO., LTD.	CN	A8A12
+Mellanox Technologies, Inc.	US	0472 B8D2
+Microsoft Corporation	US	C826
+Motorola Mobility LLC, a Lenovo Company	US	0821
+NETGEAR	US	C00E
+Nanjing RISC-V Institute Co., Ltd.	CN	9468
+Neos Ventures Limited	GB	A8A18
+New H3C Technologies Co., Ltd	CN	108C 9086
+Noccela Oy	FI	1427
+Oxygen Broadband s.a.	GR	2430
+PT HAN SUNG ELECTORONICS INDONESIA	ID	305D
+Plejd AB	SE	A8A17
+Private		2C87 F003
+R L Drake	US	F0F8
+Samsung Electronics Co.,Ltd	KR	1847 4872 98E8 F851
+Seagate Technology Thailand Ltd.	TH	7A8C
+Sercomm Corporation.	TW	A8A15
+Shanghai East China Computer Co., Ltd	CN	A8A1A
+Shenzhen BIO I/E Co.,Ltd	CN	A8A1D
+Shenzhen Benew Technology Co.,Ltd.	CN	A451
+Shenzhen GainStrong Technology Co., Ltd.	CN	0010
+Shenzhen ITLONG Intelligent Technology Co.,Ltd	CN	A8A19
+Shenzhen YOUHUA Technology Co., Ltd	CN	307B
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	B070
+Siemens AG	DE	8899
+SnapAV	US	14C3
+Sony Corporation	JP	2869
+Sony Home Entertainment&Sound Products Inc	JP	14A6
+Syncmold Enterprise Corp	US	5056
+TAIYO YUDEN CO.,LTD	JP	ACA4
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	408C
+Telink Micro LLC	US	60FB
+Texas Instruments	US	4CD3 884A
+Tozed Kangwei Tech Co.,Ltd	CN	FCFC
+Tri-Tech Manufacturing, Inc.	US	844E
+UHTEK CO., LTD.	KR	8837
+Vantiva USA LLC	US	38B3
+WSH GmbH	DE	083E
+Winstars Technology Ltd	CN	805D
+Wuxi DSP Technologies Inc.	US	E4A2
+Wyze Labs Inc	US	D027
+Xiaomi Communications Co Ltd	CN	1044
+Zhejiang Wellsun Intelligent Technology Co.,Ltd.	CN	A8A14
+Zhongshan Zhiniu Electronics Co.,Ltd.	CN	C0BB
+bytes at work AG	CH	80D6
+eero inc.	US	2011 D432 FCA6
+system a.v. co., ltd.	JP	880C
+uGrid Network Inc.	CA	4CA7
+zte corporation	CN	08BC 98A4

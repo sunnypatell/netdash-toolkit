@@ -1,0 +1,112 @@
+ALTAM SYSTEMS SL	ES	C459C
+Actiontec Electronics Inc.	US	189C2
+Annapurna labs	IL	189CD C4596
+Apple, Inc.	US	20CB 64C3 6893 98F9 BCA9 C03E FCC8
+Arcadyan Corporation	TW	18FF
+Archermind Japan Co.,Ltd.	JP	C4590
+Aviron Interactive Inc.	CA	C4597
+Axe Group Holdings Limited	VG	B88D
+AzureWave Technology Inc.	TW	8089
+BMC Messsysteme GmbH	DE	189CE
+Baikal Electronics JSC	RU	4C15
+Beijing QS Medical Technology Co., Ltd.	CN	189C3
+Benano Inc.	TW	80790
+Bitmain Technologies Inc	CN	E009
+BluArmor	IN	8079C
+BlueEyes Technology	TW	189CC
+Bobi	FR	CA27
+CAL-COMP INDUSTRIA E COMERCIO DE ELETRONICOS E INFORMATICA LTDA	BR	189CB
+COMECER Netherlands	NL	383C
+Cisco Systems, Inc	US	00BF A484 D0A6 DCF4 F8C5
+Commscope	US	50DC
+Cuman	KZ	189C1
+DI3 INFOTECH LLP	IN	80798
+Erba Lachema s.r.o.	CZ	189CA
+Fairbanks Scales	US	24FF
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B4AC FCD0
+Ground Control Technologies UK Ltd.	GB	8079B
+Guangdong Province Ivsuan technology co., ltd	CN	8079D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	141A 242C 541B 7428 74E3 8CCF 90AF
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	2C9C
+Hardened Networks	US	80794
+Hawa Technologies Inc	US	F42A
+Hebei Far-East Communication System Engineerning Co.,Ltd.	CN	C459A
+Hengji Jiaye (Hangzhou) Technology Co., Ltd	CN	D4B4
+Hewlett Packard Enterprise	US	B0B3
+Huawei Device Co., Ltd.	CN	4816 907D F49D
+IEEE Registration Authority	US	189C 8079 C459
+INTEGRAL PLUS	RU	189C6
+IT-1	KR	189C4
+Intel Corporate	MY	0054 101D 60E2 C0E8
+Iton Technology Corp.	CN	1062
+Jiangsu wonder-working electric co., LTD	CN	80792
+Juniper Networks	US	E85A
+KYOCERA Corporation	JP	74C2
+METICS	NL	C4598
+MINOLTA SECURITY	US	C459D
+MODI GmbH	DE	B4A9
+MSF-Vathauer Antriebstechnik GmbH & Co KG	DE	A8E2
+Magicyo Technology CO.,Ltd	CN	F8E6
+MeLE Technologies(Shenzhen)Co.,Ltd.	CN	5805
+Miller Electric Mfg. Co.	US	2874
+Motive Technologies, Inc.	US	C4591
+Motorola Mobility LLC, a Lenovo Company	US	7C3E
+Moultrie Mobile	US	C4595
+Murata Manufacturing Co., Ltd.	JP	10D0
+NAVTECH PTE LTD	SG	34B4
+NETGEAR	US	446E BC11
+NSC Communications Siberia Ltd	RU	544B
+National Company of Telecommunication and Information Security	SA	C4594
+Nintendo Co.,Ltd	JP	48E7
+Nokia	CA	0426 403B
+ONYX WIFI Inc	US	ECDE
+Omwave	FR	189C0
+Oregano Systems - Design & Consulting GmbH	AT	8CA1
+Osorno Enterprises Inc.	CA	9C77
+Panasonic Ecology Systems	JP	747E
+Parallel Wireless, Inc	US	2C39
+Potron Technology Co.,Ltd.,	CN	80795
+QPCOM INC.	US	88BD
+Qorvo International Pte. Ltd.	SG	444E
+Ranovus USA	US	8AC1
+Residence Control Ltd	BG	189C8
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	C459E
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	1C32
+SHENZHEN MEGMEET ELECTRICAL CO.,LTD	CN	38B6
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	C0DD
+SHENZHEN ORFA TECH CO., LTD	CN	C4592
+SMH Technologies SRL	IT	C459B
+Samsung Electronics Co.,Ltd	KR	08DF 4C6D 9C13 BC8B
+Sensorist ApS	DK	34E1
+Sercomm Corporation.	TW	B4EF
+Shandong USR IOT Technology Limited	CN	9C25
+Shenzhen C-Data Technology Co., Ltd.	CN	706A
+Shenzhen Four Seas Global Link Network Technology Co., Ltd.	CN	40EF
+Shenzhen Meishifu Technology Co.,Ltd.	CN	C4599
+Shenzhen SDGI CATV Co., Ltd	CN	28EE
+Shenzhen Smarteye Digital Electronics Co., Ltd	CN	78DD
+Shenzhen WeSing Interactive Entertainment Technology Co., Ltd	CN	5452
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	A428
+Siemens Energy Global GmbH & Co. KG	DE	80797
+Spectronix Corporation	JP	D834
+Sunnovo International Limited	CN	08C8
+SynTrust Tech International Ltd.	TW	2434
+TECHNOSOFT INTERNATIONAL SRL	RO	345D
+TRON LINK ELECTRONICS CO., LTD.	HK	E4EF
+Texas Instruments	US	748C 7804
+Thermia AB	SE	189C5
+Tool-Temp AG	CH	80793
+Tuya Smart Inc.	US	38C9
+Unplugged Technologies Ltd.	IL	8079E
+Vantiva USA LLC	US	B835
+ViewSonic Corp	US	8079A
+WigWag Inc.	US	0009
+X-speed lnformation Technology Co.,Ltd	CN	C4593
+Xiamen Pinnacle Electrical Co., Ltd	CN	80796
+Yovil Ltd.	BG	80799
+Zhe Jiang EV-Tech Co.,Ltd	CN	80791
+ePower Network Solution Co., Ltd.	TW	189C7
+eero inc.	US	5CBC 9C70
+estun automation co.,ltd	CN	189C9
+shenzhen Qikai Electronic Co., Ltd.	CN	7C8F
+vivo Mobile Communication Co., Ltd.	CN	283F 3C81 9CC0

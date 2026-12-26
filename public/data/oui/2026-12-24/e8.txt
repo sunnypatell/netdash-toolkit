@@ -1,0 +1,103 @@
+ATW TECHNOLOGY, INC.	TW	A81E
+AUTONICS CORPORATION	KR	5808
+Actiontec Electronics, Inc	US	8492
+Alert Metalguard ApS	DK	2C71
+AltoBeam Inc.	CN	8069
+Annapurna labs	IL	5876B
+Apple, Inc.	US	2074 34CB 4453 6C5C 887F 9859 B856 C062 F4C7
+Arcelik A.S	TR	6415
+Axiim	US	9848
+AzureWave Technology Inc.	TW	9068
+BUFFALO.INC	JP	84CB
+Baoruh Electronic Co., Ltd.	TW	5876E
+Beijing C&W Optical Communication Technology Co.,Ltd.	CN	7043
+Beijing Perabytes IS Technology Co., Ltd	CN	58761
+Bonfiglioli Vectron GmbH	DE	0C2F
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	8C07
+Broad Air Technology Co., LTD.	CN	58765
+Bytemark Computer Consulting Ltd	GB	AC7E
+CK Telecom (Shenzhen) Limited	CN	DC38
+Chengdu Vision-Zenith Technology Co.,Ltd	CN	58768
+Chronos Technology Ltd.	GB	58767
+Cisco Systems, Inc	US	1C5D 806F D480
+Citadel Wallet LLC	US	183B
+Coala Life AB	SE	58762
+Commscope	US	94C5
+DivioTec Inc.	TW	58766
+Earda Technologies co Ltd	CN	6CC6
+Edifier International	CN	FC06
+Espressif Inc.	CN	7CB1
+Espressif Inc.	VG	6433 FCC0
+Espressif Systems (Singapore) Pte. Ltd	SG	30B9
+FIBERX DISTRIBUIDORA DE PRODUTOS DE TELECOMUNICACAO LTDA	BR	103A
+FN-LINK TECHNOLOGY Ltd.	CN	A48D
+FYLDE MICRO LTD	GB	9448
+Fiberhome Telecommunication Technologies Co.,LTD	CN	C0EA
+Fujian Newland Auto-ID Tech Co.,Ltd.	CN	A4A3
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	BCFA
+HANGZHOU DANGBEI NETWORK TECH.Co.,Ltd	CN	5873
+HUAWEI TECHNOLOGIES CO.,LTD	CN	084F 3C24 5C83 6C74 AC7B F811
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	D453
+Hangzhou Lancable Technology Co.,Ltd	CN	FC92
+Harman/Becker Automotive Systems GmbH	DE	F877
+Hewlett Packard	US	802C
+Hewlett Packard Enterprise	US	3C6E 6481
+Hong Kong Bouffalo Lab Limited	HK	B442
+IEEE Registration Authority	US	5876
+INIM ELECTRONICS S.R.L.	IT	A824
+Intel Corporate	MY	04B9
+KUSTOM SIGNALS INC	US	5876C
+LG Innotek	KR	2453
+Lingban Technology (Hangzhou) Co., Ltd	CN	2888
+Linktel Technologies Co.,Ltd	CN	68EB
+MODULETEK	CN	18DD
+McWong International Inc	US	58763
+Meggitt Training Systems, Inc.	US	00AB
+Morio Denki Co., Ltd.	JP	6492
+Murata Manufacturing Co., Ltd.	JP	E8B7
+Myreka Technologies Sdn. Bhd.	MY	44A5
+Nanjing Youkuo Electric Technology Co., Ltd	CN	38EE
+New H3C Technologies Co., Ltd	CN	9C95
+Nintendo Co.,Ltd	JP	98FA
+Nokia	CA	1078
+Nucode Co., Ltd.	KR	1064
+Olive Telecommunication Pvt. Ltd	IN	E0E8
+Oraimo Technology Limited	HK	5CB7
+PROBIT SRL	RO	58764
+PhaseSpace	US	10EE
+Qingdao Haier Technology Co.,Ltd	CN	24CE
+Qorvo International Pte. Ltd.	SG	30E4
+Radiant Industries Incorporated	US	D028
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	E005
+SHENNAN CIRCUITS CO.,LTD	CN	0492
+SHENZHEN DIGISSIN TECHNOLOGY	CN	5876A
+SJIT	KR	1C9E
+SOYEA Technology Co.,Ltd.	CN	CCAC
+STMicrolectronics International NV	CH	18EC
+Sagemcom Broadband SAS	FR	7C7F
+Samsung Electronics Co.,Ltd	KR	5CEB D4B2
+Seiko Epson Corporation	JP	B092
+Serialway Communication Technology Co. Ltd	CN	644F
+Shenzhen C-Data Technology Co., Ltd.	CN	E0E6
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	24E5
+Signalinks Communication Technology Co., Ltd	CN	5CD3
+Silicon Laboratories	US	B0E8
+TEM Mobile Limited	CN	58769
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3494 6C73
+Texas Instruments	US	605B
+Ubiquiti Inc	US	1829
+Unicom Vsens Telecommunications Co., Ltd.	CN	E0BB
+Viking Electronics Inc.	US	180F
+WNC Corporation	TW	10A7
+XADA Technologies	TW	B4C9
+Xiamen Cacamle Technology Co.,Ltd.	CN	5876D
+YONG TAI ELECTRONIC (DONGGUAN) LTD.	CN	88F8
+ZOWEE TECHNOLOGY(HEYUAN) CO., LTD.	CN	1040
+Zhuhai Raysharp Technology Co.,Ltd	CN	58760
+b gmbh medien + datenbanken	DE	38DF
+eero inc.	US	2C47 C8AF
+fünfeinhalb Funksysteme GmbH	DE	B45C
+global moisture management system	US	64E6
+iS5 Communications Inc.	CA	E875
+vivo Mobile Communication Co., Ltd.	CN	9C2B
+zte corporation	CN	2082 78B6 80A4 D844 F44F

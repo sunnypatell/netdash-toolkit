@@ -1,0 +1,130 @@
+1Verge Internet Technology (Beijing) Co., Ltd.	CN	549B
+AMPAK Technology Inc.	TW	2472
+APPEAK Technology System Co.Ltd.	TW	2838D
+ASUSTek COMPUTER INC.	TW	A0BC
+AVYCON	US	2813D
+Abilis Systems SARL	CH	F4E1
+Apple, Inc.	US	1CBB 343B 5853 E817
+BUFFALO.INC	JP	C4C0
+Beijing L&S Lancom Platform Tech. Co., Ltd.	CN	DC43E
+Bluekey Pty Ltd	AU	2838A
+Boston Dynamics	US	104A
+CHARGELIB	FR	28385
+Capisco Limited	NZ	2CA0
+Cermate Technologies Inc.	TW	7807
+Cisco Systems, Inc	US	24DA 2CF8 CCCF
+Commscope	US	0076 3CE4
+Comprehensive Power	US	A0F0
+Conti Temic microelectronic GmbH	DE	00F8
+Dongguan Pengchen Earth Instrument CO. LT	CN	DC431
+DriveScale, Inc.	US	68B5
+Dspread Technology (Beijing) Inc.	CN	28384
+E&B TELECOM	KR	4068
+EFM Networks	KR	886C
+EGMedical, s.r.o.	CZ	2813E
+ESI Ventures, LLC	US	28136
+Elecsys International Corporation	US	18FC
+Elytone Electronic Co., Ltd.	TW	28134
+Ettus Research LLC	US	A0FA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	C056
+Fibocom Wireless Inc.	CN	B4A9
+Focusai Corp	US	70B2
+Fresenius Medical Care R&D (Shanghai) Co.,Ltd.	CN	DC434
+Fuzhou Lesi Intelligent Technology Co., Ltd	CN	28138
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	948B
+GERTEC BRASIL LTDA	BR	C8A3
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	78CC
+Georg Neumann GmbH	DE	28386
+Gyeyoung I&T	KR	0404
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2CF2 3438 3C6A 7C26 A079 A4FE BCF7 E076
+HZC Skyverse(Chongqing)Microelectronics Co., Ltd	CN	58DE
+Hangzhou Chingan Tech Co., Ltd.	CN	DC435
+Hangzhou Huanyu Vision Technology Co., Ltd	CN	DC43D
+Havells India Limited	IN	28388
+Hefei EA Excelsior Information Security Co., Ltd.	CN	DC439
+Hi-p (Suzhou) Electronics Co,Ltd	CN	28131
+Hitron Technologies. Inc	TW	DC0C
+Hon Hai Precision Industry Co.,LTD	CN	AC1B
+Huawei Device Co., Ltd.	CN	28F0 88CF
+Hyundai Kefico	KR	9CF8
+I&C Technology	KR	04B8
+IEEE Registration Authority	US	2813 2838 DC43
+Innovative Technology Ltd	GB	28387
+Intel Corporate	MY	5431 60DD A09F
+Intelbras	BR	D85F
+Jiangsu Hengtong Terahertz Technology Co., Ltd.	CN	AC51
+Jiangsu Toppower Automotive Electronics Co., Ltd	CN	D4DB
+Juniper Networks	US	40B7 7475
+KBVISION GROUP	US	B4E3
+KUANTECH (CAMBODIA) CORPORATION LIMITED	KH	DC43A
+Keltron IOT Corp.	US	00D7
+Knowles Electronics LLC	US	28380
+LG Electronics (Mobile Communications)	KR	885F
+LG Innotek	KR	A4C7 C46C
+Lenovo Mobile Communication Technology Ltd.		14C6
+Linear Computing Inc.	CA	28133
+MAKEEN Energy	DK	2813A
+Markov Corporation	US	EC3F
+Megafone Limited	HK	205B
+Meier Tobler AG	CH	DC430
+Motorola Mobility LLC, a Lenovo Company	US	20D0
+NETGEAR	US	08C9
+Nokia Corporation	FI	1405 3C3D
+Nokia Shanghai Bell Co., Ltd.	CN	0C23
+Northwest Towers	US	00BE
+OAK INFORMATION SYSTEM CO.	JP	DC438
+Orlaco Products B.V.	NL	DC43C
+PINEWAVE PTE. LTD.	SG	3407
+Palo Alto Networks	US	8C7A
+Panasonic Connect Co., Ltd.	JP	4C4E
+Panasonic System Solutions Europe	DE	28381
+Qingdao Airpoint Electronics Co.,Ltd.	CN	28139
+Qorvo, Inc.	US	2813B
+Renesas Electronics (Penang) Sdn. Bhd.	MY	B4D1
+Robert Bosch GmbH	DE	4459
+Rusteletech Ltd.	RU	C4DA
+SCA Hygiene Products AB	SE	2838E
+SHENZHEN GOSPELL SMARTHOME ELECTRONIC CO., LTD.	CN	28382
+SHENZHEN OFEIXIN TECHNOLOGY LIMITED	CN	28137
+SRC Computers, LLC	US	8812
+Sabinetek	CN	28383
+Samsung Electronics Co.,Ltd	KR	AC13
+Sense Labs, Inc.	US	E81D
+Shandong SIASUN Industrial Software Research Institute Co., Ltd	CN	28130
+ShangHai Canall Information Technology Co.,Ltd	CN	2838B
+Shanghai Panelmate Electronics Co.,Ltd	CN	1890
+Shanghai Reacheng Communication Technology Co.,Ltd	CN	20D7
+Shaoxing ShunChuang Technology CO.,LTD	CN	1872
+Shenzhen Fenglian Technology Co., Ltd.	CN	C455
+Shenzhen HQVT TECHNOLOGY Co.,LTD	CN	28132
+Shenzhen HippStor Technology Co., Ltd	CN	445D
+Shenzhen Zhi Hua Creative Technology Co., Ltd.	CN	28389
+Shenzhen smart-core technology co.,ltd.	CN	DC436
+Sichuan Bihong Broadcast &amp; Television New Technologies Co.,Ltd	CN	94E0
+Silicon Laboratories	US	CCBB
+Smardii	US	0A1C
+Stage One International Co., Ltd.	TW	E0E3
+SuperVision	US	00FE
+Swisson AG	CH	2838C
+TCL King Electrical Appliances (Huizhou) Co., Ltd	CN	5CB8
+TP-Link Systems Inc	HK	2026
+TRATON AB	SE	90B2
+Terasys Co., Ltd.	KR	2802
+Texas Instruments	US	D439 F89B
+The Sapling Company	US	6096
+Turing Video	US	28135
+UKG	US	DC437
+Vantiva - Connected Home	US	10AA
+Videoswitch	AR	B8D8
+Vodafone Italia S.p.A.	IT	746D
+WIS Networks	CN	DC433
+Wintecronics Ltd.	TW	485F
+Wuhan Linptech Co. ,Ltd.	CN	DC432
+Yulong Computer Telecommunication Scientific (Shenzhen) Co.,Ltd	CN	7890
+Zyxel Communications Corporation	TW	140E
+eero inc.	US	C053
+frogblue TECHNOLOGY GmbH	DE	A87A
+hyungseul publishing networks	KR	8411
+midBit Technologies, LLC	US	2813C
+nami.ai	SG	DC43B
+zte corporation	CN	3454 DC42

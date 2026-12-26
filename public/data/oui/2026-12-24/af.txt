@@ -1,0 +1,82 @@
+AO	RU	D881
+Alcatel-Lucent IPD	US	244A
+Amazon Technologies Inc.	US	34B3 CCE3
+Apple, Inc.	US	1861 188F 8019 F4E7
+Arcadyan Corporation	TW	BC6E
+Arista Networks	US	D4F7
+BUFFALO.INC	JP	84EC
+CDVI Wireless SpA	IT	C8F0
+Chiun Mai Communication System, Inc	TW	24CC
+Cisco Systems, Inc	US	001F 0C31 28FD 9CCA
+Comau S.p.A	IT	78E4
+Commscope	US	F085
+D-Link International	SG	1CF7
+DIGITRONIC Automationsanlagen GmbH	DE	189F
+DataLight Optics	US	9059
+Deutsche Telekom AG	DE	E04F
+Dyson Limited	GB	C0F2
+Espressif Inc.	CN	7009
+Espressif Inc.	VG	48F3
+FUJITSU LIMITED	JP	38D7
+Fiberhome Telecommunication Technologies Co.,LTD	CN	F8DB
+Futura Mobility	US	6813
+GENUS POWER INFRASTRUCTURES LIMITED	IN	0C5A
+GIMASI SA	CH	7858
+GIT	KR	EC97
+GopherTec Inc.	JP	841F
+HES-SO	CH	E4A1
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4C8E A012
+Hailo Technologies Ltd.	IL	ECF9
+Hangzhou Bigbright Integrated communications system Co.,Ltd	CN	D83B
+Hefei Radio Communication Technology Co., Ltd	CN	C8E3
+Hewlett Packard	US	B867
+Hon Hai Precision Ind. Co.,Ltd.	CN	CC78
+Huawei Device Co., Ltd.	CN	F805
+ITEL MOBILE LIMITED	HK	9C6F
+Intel Corporate	MY	4428 7808 9865 A0BD
+JSC Megapolis-telecom region	RU	1A53
+LG Electronics (Mobile Communications)	KR	5C06
+Linktop Technology Co., LTD	CN	D0B6
+NEXGEN Mediatech Inc.	TW	2454
+Nanjing Powercore Tech Co.,Ltd	CN	887B
+Nevro	US	38D0
+Nintendo Co., Ltd.	JP	342C
+Nishiyama Industry Co.,LTD.	JP	7025
+Nokia	CA	7C77
+Panasonic Appliances Company	JP	D8F1
+Phantom Intelligence	CA	F050
+Pluribus Networks, Inc.	US	E04B
+Private		2CC4
+Qulsar Inc	SE	FC6A
+Recogni Inc	US	34A3
+SHENZHEN FENGLIAN TECHNOLOGY CO., LTD.	CN	706A
+Samsung Electronics Co.,Ltd	KR	1C05 1C4A 2842 606D ACB9
+Shanghai Cambricon Information Technology Co., Ltd.	CN	68FF
+Shenzhen ATUE Technology Co., Ltd	CN	1078
+Shenzhen Bitland Information Technology Co., Ltd.	CN	5073
+Shenzhen C-Data Technology Co., Ltd.	CN	28E5
+Shenzhen Cudy Technology Co., Ltd.	CN	80CA
+Shenzhen SDMC Technology CP,.LTD	CN	78B8
+Shenzhen Yifang Network Technology Co., Ltd.	CN	18A1
+Shenzhen Yipingfang Network Technology Co., Ltd.	CN	B0F7
+Sirius XM Radio Inc	US	280A
+Socionext Inc.	JP	FCAC
+SteelSeries ApS	US	201B
+StorMagic Ltd	GB	64ED
+TE Connectivity Sensor Solutions	FR	BC91
+TP Vision Belgium NV	BE	7024
+TP-Link Systems Inc	HK	5497
+Texas Instruments	US	307E
+TireCheck GmbH	DE	FCBE
+Totus Solutions, Inc.	US	0878
+UAB Teltonika Telematics	LT	6CAB
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	DC68
+Webasto SE	DE	6C15
+Xiaomi Communications Co Ltd	CN	3CB7
+Zhejiang Dahua Technology Co., Ltd.	CN	3829
+eero inc.	US	809F
+marco Systemanalyse und Entwicklung GmbH	DE	C840
+netKTI Co., Ltd	KR	90D1
+smartAC.com, Inc.	US	BC87
+vivo Mobile Communication Co., Ltd.	CN	30CE
+zte corporation	CN	2821 504D

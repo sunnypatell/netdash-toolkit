@@ -1,0 +1,88 @@
+5VT Technologies,Taiwan LTd.	TW	D41E
+AE REFUsol	DE	7C06
+Adva Network Security GmbH	DE	70D2
+Amplified Engineering Pty Ltd	AU	1C0E
+Apple, Inc.	US	103A 1461 646D E0A0
+Arcadyan Corporation	TW	3CC5
+Arista Networks	US	FC67
+BHTC GmbH	DE	44DE
+Beijing Xiaomi Electronics Co., Ltd.	CN	3C3E
+Chengdu Hurray Data Technology co., Ltd.	CN	E496
+Chengdu jinshi communication Co., LTD	CN	F47C
+Cisco Meraki	US	ACF7
+Cisco SPVTG	US	34FA
+Cisco Systems, Inc	US	0497 1018 34C8 68AB 7096 EC1D F49E
+D-Link International	SG	1CB9
+DERA Co., Ltd	CN	9C6E
+DS International	KR	D001
+Diebold Nixdorf	DE	3C14
+Dongguan Liesheng Electronic Co., Ltd.	CN	B01B
+Echostreams Innovative Solutions	US	B06D
+Espressif Inc.	VG	10A3 448D
+Exar Corp.	US	0027
+FUSION Electronics Ltd	NZ	EC09
+Flaircomm Microelectronics,Inc.	CN	8878
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	0C75
+Google, Inc.	US	2889
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	DC7A
+H+S Polatis Ltd	GB	F02E
+HMD Global Oy	FI	A47E
+HONGKONG MIRACLE EAGLE TECHNOLOGY(GROUP) LIMITED	HK	5C9E
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0470 484A 6083 A4C4 E8D1
+Hangzhou Hikrobot Technology Co., Ltd.	CN	3420
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	4C8F
+Hewlett Packard Enterprise	US	0488 387A A827
+Honey Bee (Hong Kong) Limited		A81A
+Honor Device Co., Ltd.	CN	48A7
+Huawei Device Co., Ltd.	CN	5C9A AC70 F0EE
+ITEL MOBILE LIMITED	HK	BC9E
+Intel Corporate	MY	201D 9880 C4E5
+L-TECH CORPORATION	KR	18AD
+LG ELECTRONICS INC	KR	3CD8
+Leimac Ltd.	JP	AC0B
+Move Innovation	DK	6091
+NETGEAR	US	0843
+Netis Technology Co., Ltd.	CN	8809
+New H3C Technologies Co., Ltd	CN	483D
+Nintendo Co., Ltd.	JP	58A3
+Nokia Corporation	FI	003A
+Nokia Shanghai Bell Co., Ltd.	CN	3C69
+Physio-Control, Inc	US	409E
+Q-Lab Corporation	US	1055
+QUALCOMM Incorporated	US	A071
+Quanta Storage Inc.	TW	480E
+Quectel Wireless Solutions Co.,Ltd.	CN	90E6 DCCC
+Robert Bosch Elektronikai Kft.	HU	1043
+Ruckus Wireless	US	D44F
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	C0D1
+SHANGHAI XIANGCHENG COMMUNICATION TECHNOLOGY CO., LTD	CN	5835
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	C48D
+SKF GmbH	DE	C46A
+SKY UK LIMITED	GB	A0CD
+Samsung Electronics Co.,Ltd	KR	04BF 5479 78BC 8845 C0C8 C84D C869
+Shanghai WDK Industrial Co.,Ltd.	CN	34F9
+Shenzhen Phaten Tech. LTD	CN	8C37
+Shenzhen V-Link Technology CO., LTD.	CN	F4AE
+Shenzhen YOUHUA Technology Co., Ltd	CN	0082
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	30FE
+Sigrand	HK	58F9
+Sipod Inc.	US	F0F1
+SkyDisk, Inc.	JP	9C9D
+Steinel GmbH	DE	CC35
+TCT mobile ltd	CN	0C51
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	505F
+TPV Display Technology (Xiamen) Co.,Ltd.	CN	94BE
+Taicang T&W Electronics	CN	602C
+Texas Instruments	US	4032
+TrendPoint Systems	US	B879
+UNION MAN TECHNOLOGY CO.,LTD	CN	A83A
+Ubiqcom India Pvt Ltd	IN	F4B9
+Ultimaker B.V.	NL	CCD3
+Vantiva USA LLC	US	48CE
+Vizio, Inc	US	003E
+Xiaomi Communications Co Ltd	CN	44C8
+ZAKLAD ELEKTRONICZNY SIMS	PL	B0A1
+ZPA Smart Energy a.s.	CZ	C042
+Zhejiang Dahua Technology Co., Ltd.	CN	A01D
+Zyxel Communications Corporation	TW	3013
+zte corporation	CN	BC84 E44B

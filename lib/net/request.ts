@@ -1,3 +1,5 @@
+import { serviceFor } from "@/lib/net/services"
+
 // every third-party call goes through here, so timeouts, cancellation and failure wording are one thing
 
 export type NetErrorKind =
@@ -193,6 +195,7 @@ export function describeNetError(error: unknown): ErrorText {
       detail: error instanceof Error ? error.message : String(error),
     }
   }
+  const service = serviceFor(error.host)?.name ?? error.host
   switch (error.kind) {
     case "offline":
       return {
@@ -200,17 +203,17 @@ export function describeNetError(error: unknown): ErrorText {
         detail: "This tool needs a connection. It will work again once you are back online.",
       }
     case "timeout":
-      return { title: `${error.host} took too long`, detail: "Try again in a moment." }
+      return { title: `${service} took too long`, detail: "Try again in a moment." }
     case "rate-limited":
       return {
-        title: `${error.host} limit reached`,
+        title: `${service} limit reached`,
         detail: error.retryAfter
           ? `The free limit is counted per network. Try again in ${describeWait(error.retryAfter)}.`
           : "The free limit is counted per network. Try again later.",
       }
     case "unreachable":
       return {
-        title: error.status ? error.message : `Could not reach ${error.host}`,
+        title: error.status ? error.message : `Could not reach ${service}`,
         detail: error.status
           ? "The service is having trouble. Try again shortly."
           : "The service may be down, or a content blocker or firewall may be stopping the request.",

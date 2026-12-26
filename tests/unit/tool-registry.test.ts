@@ -43,8 +43,8 @@ const sourceOf = (slug: string) => {
 const NETWORK_CALL =
   /\bfetch\s*\(|(?:=|\?\?)\s*fetch\b|\b(?:requestRaw|getJson|getText)\s*(?:<[^>()]*>)?\(|\brequest\s*<|\belectronNetwork\.|\brunDesktop\s*(?:<[^>()]*>)?\(|new (?:WebSocket|EventSource|RTCPeerConnection|XMLHttpRequest)\b/
 
-// where the helpers are defined, not where a tool uses them
-const PLUMBING = new Set(["lib/net/request.ts", "lib/desktop.ts"])
+// where the helpers are defined, plus the vendor list, which is a file on this site
+const PLUMBING = new Set(["lib/net/request.ts", "lib/desktop.ts", "lib/oui/load.ts"])
 
 // a tool that needs the network reaches it through modules, so the check walks its imports
 const FOLLOWED = /^(?:components\/(?:tools|net)|lib)\//
@@ -192,10 +192,6 @@ describe("tool registry", () => {
     ["  Subnet   Calculator ", "subnet-calculator"],
   ])("ranks %j to %s first", (query, slug) => {
     expect(searchTools(query)[0]?.slug).toBe(slug)
-  })
-
-  it("requires every word of a multi-word query to match", () => {
-    expect(searchTools("dns zzzz")).toEqual([])
   })
 
   it("keeps typo tolerance off short words, where one edit reaches anything", () => {

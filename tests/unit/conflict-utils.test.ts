@@ -1,163 +1,268 @@
 import { describe, expect, it } from "vitest"
-import { analyzeConflicts, exportConflictsToCSV, sameSubnet } from "@/lib/conflict-utils"
-import type { Conflict } from "@/lib/conflict-utils"
-import type { ParsedARPEntry, ParsedDHCPLease } from "@/lib/parsers"
+import {
+  conflictFindings,
+  conflictVerdict,
+  findConflicts,
+  type Conflict,
+} from "@/lib/conflict-utils"
+import { readListing } from "@/lib/oui/listing"
 
-function arp(ip: string, mac: string): ParsedARPEntry {
-  return { ip, mac, source: "arp" }
-}
+const check = (text: string) => findConflicts(readListing(text))
+const kinds = (text: string) => check(text).conflicts.map(({ kind }) => kind)
+const pairs = (text: string) => readListing(text).entries.map(({ ip, hex }) => [ip, hex])
 
-function dhcp(ip: string, mac: string, hostname?: string): ParsedDHCPLease {
-  return { ip, mac, hostname, source: "dhcp" }
-}
+const A = "001A2B3C4D5E"
+const B = "3CD92B112233"
 
-describe("analyzeConflicts", () => {
-  it("detects an ip conflict when two macs claim the same ip", () => {
-    const result = analyzeConflicts(
-      [arp("192.168.1.10", "aa:bb:cc:dd:ee:01"), arp("192.168.1.10", "aa:bb:cc:dd:ee:02")],
-      ["arp snapshot"]
-    )
-
-    const ipConflicts = result.conflicts.filter((c) => c.type === "ip-duplicate")
-    expect(ipConflicts).toHaveLength(1)
-    expect(ipConflicts[0]).toMatchObject({ ip: "192.168.1.10", severity: "medium" })
+describe("reading tables", () => {
+  it.each([
+    [
+      "windows arp -a",
+      `Interface: 192.168.1.9 --- 0xb
+  Internet Address      Physical Address      Type
+  192.168.1.1           00-1a-2b-3c-4d-5e     dynamic`,
+    ],
+    ["linux ip neigh", "192.168.1.1 dev eth0 lladdr 00:1a:2b:3c:4d:5e REACHABLE"],
+    ["linux arp -n", "192.168.1.1   ether   00:1a:2b:3c:4d:5e   C   eth0"],
+    ["macos arp -a", "? (192.168.1.1) at 0:1a:2b:3c:4d:5e on en0 ifscope [ethernet]"],
+    ["cisco ios", "Internet  192.168.1.1    12   001a.2b3c.4d5e  ARPA   Vlan10"],
+    ["cisco asa", "\tinside 192.168.1.1 001a.2b3c.4d5e 312"],
+    ["fortigate", "192.168.1.1   3   00:1a:2b:3c:4d:5e internal"],
+    ["juniper", "00:1a:2b:3c:4d:5e 192.168.1.1  router.lan  ge-0/0/1.0  none"],
+    ["procurve", "  192.168.1.1     001a2b-3c4d5e dynamic   A1"],
+    ["huawei", "192.168.1.1   001a-2b3c-4d5e  20   D-0   GE0/0/1"],
+    ["mikrotik", " 0 DC 192.168.1.1   00:1A:2B:3C:4D:5E bridge"],
+    ["arp-scan", "192.168.1.1\t00:1a:2b:3c:4d:5e\tCIMSYS Inc"],
+    ["dnsmasq", "1766570000 00:1a:2b:3c:4d:5e 192.168.1.1 laptop 01:00:1a:2b:3c:4d:5e"],
+    ["cisco dhcp binding", "192.168.1.1   0100.1a2b.3c4d.5e   Dec 25 2026 10:00 AM  Automatic"],
+    ["csv, mac first", "MAC Address,Hostname,IP Address\n00:1A:2B:3C:4D:5E,printer,192.168.1.1"],
+    ["snmp walk", "IP-MIB::ipNetToMediaPhysAddress.2.192.168.1.1 = Hex-STRING: 00 1A 2B 3C 4D 5E "],
+    [
+      "nmap -sn",
+      "Nmap scan report for router.lan (192.168.1.1)\nHost is up.\nMAC Address: 00:1A:2B:3C:4D:5E (Unknown)",
+    ],
+    [
+      "isc reservation",
+      "host router { hardware ethernet 00:1a:2b:3c:4d:5e; fixed-address 192.168.1.1; }",
+    ],
+  ])("%s", (_name, text) => {
+    expect(pairs(text)).toEqual([["192.168.1.1", A]])
   })
 
-  it("does not flag the same host appearing in two sources", () => {
-    // identical ip+mac from arp and a dhcp lease is one host, not a conflict
-    const result = analyzeConflicts(
-      [arp("192.168.1.10", "aa:bb:cc:dd:ee:01"), dhcp("192.168.1.10", "aa:bb:cc:dd:ee:01")],
-      ["arp snapshot", "dhcp leases"]
-    )
-
-    expect(result.conflicts).toHaveLength(0)
+  it("reads ipv6 neighbours", () => {
+    expect(pairs("fe80::1 dev eth0 lladdr 00:1a:2b:3c:4d:5e router STALE")).toEqual([
+      ["fe80::1", A],
+    ])
+    expect(pairs("2001:db8:1:2:3:4:5:6   00-1a-2b-3c-4d-5e  Reachable (Router)")).toEqual([
+      ["2001:db8:1:2:3:4:5:6", A],
+    ])
   })
 
-  it("detects one mac holding two different ips in the same /24", () => {
-    const result = analyzeConflicts(
-      [arp("192.168.1.10", "aa:bb:cc:dd:ee:01"), arp("192.168.1.20", "aa:bb:cc:dd:ee:01")],
-      ["arp snapshot"]
-    )
-
-    const macConflicts = result.conflicts.filter((c) => c.type === "mac-duplicate")
-    expect(macConflicts).toHaveLength(1)
-    expect(macConflicts[0].description).toContain("assuming /24")
+  it("takes the address column of a dhcp export, not its scope", () => {
+    const [entry] = readListing(
+      `"ScopeId","IPAddress","ClientId","HostName","AddressState"\n"192.168.1.0","192.168.1.30","00-1a-2b-3c-4d-5e","pc-1","Active"`
+    ).entries
+    expect(entry).toMatchObject({ ip: "192.168.1.30", host: "pc-1", source: "lease" })
   })
 
-  it("threads a non-/24 prefix through mac conflict detection", () => {
-    const entries = [arp("10.0.1.5", "aa:bb:cc:dd:ee:01"), arp("10.0.2.5", "aa:bb:cc:dd:ee:01")]
-
-    // different /24s, so the default prefix sees no conflict
-    const at24 = analyzeConflicts(entries, ["arp snapshot"])
-    expect(at24.conflicts.filter((c) => c.type === "mac-duplicate")).toHaveLength(0)
-
-    // same /16, so a wider prefix does
-    const at16 = analyzeConflicts(entries, ["arp snapshot"], 16)
-    const macConflicts = at16.conflicts.filter((c) => c.type === "mac-duplicate")
-    expect(macConflicts).toHaveLength(1)
-    expect(macConflicts[0].description).toContain("assuming /16")
+  it("keeps the switch port and vlan of a mac table", () => {
+    const [cisco] = readListing("  10    001a.2b3c.4d5e    DYNAMIC     Gi1/0/4").entries
+    expect(cisco).toMatchObject({ source: "port", vlan: "10", where: "Gi1/0/4" })
+    const [aruba] = readListing("00:1a:2b:3c:4d:5e   20   dynamic   1/1/7").entries
+    expect(aruba).toMatchObject({ source: "port", vlan: "20", where: "1/1/7" })
   })
 
-  it("flags a dhcp lease that disagrees with the live arp entry as medium severity", () => {
-    const result = analyzeConflicts(
-      [
-        arp("192.168.1.10", "aa:bb:cc:dd:ee:01"),
-        dhcp("192.168.1.10", "aa:bb:cc:dd:ee:02", "old-host"),
-      ],
-      ["combined"]
+  it("names the device a table came from, by prompt or comment", () => {
+    const { entries } = readListing(
+      `core-sw1#show ip arp\nInternet 10.0.0.1 1 001a.2b3c.4d5e ARPA Vlan1\n\nroot@gw:~# ip neigh\n10.0.0.1 dev eth0 lladdr 00:1a:2b:3c:4d:5e REACHABLE\n\n# branch\n10.0.0.1 00:1a:2b:3c:4d:5e`
     )
-
-    const stale = result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
-    expect(stale).toHaveLength(1)
-    expect(stale[0].severity).toBe("medium")
-    expect(stale[0].description).toContain("stale lease")
+    expect(entries.map(({ from }) => from)).toEqual(["core-sw1", "gw", "branch"])
   })
 
-  it("dedupes stale-lease conflicts to one per ip", () => {
-    // same live host seen in two snapshots must not double-report the lease mismatch
-    const result = analyzeConflicts(
-      [
-        arp("192.168.1.10", "aa:bb:cc:dd:ee:01"),
-        arp("192.168.1.10", "aa:bb:cc:dd:ee:01"),
-        dhcp("192.168.1.10", "aa:bb:cc:dd:ee:02"),
-      ],
-      ["snapshot 1", "snapshot 2", "dhcp leases"]
+  it("counts addresses nobody answered for instead of dropping them", () => {
+    const { silent, entries } = readListing(
+      `? (192.168.1.7) at (incomplete) on en0
+192.168.1.8 dev eth0 FAILED
+Internet  192.168.1.9   0   Incomplete      ARPA
+192.168.1.10   00-00-00-00-00-00   Unreachable`
     )
-
-    const stale = result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
-    expect(stale).toHaveLength(1)
+    expect(entries).toEqual([])
+    expect(silent.map(({ ip }) => ip)).toEqual([
+      "192.168.1.7",
+      "192.168.1.8",
+      "192.168.1.9",
+      "192.168.1.10",
+    ])
   })
 
-  const macA = "02:00:5e:00:53:0a"
-  const macB = "02:00:5e:00:53:0b"
-  const staleOf = (result: ReturnType<typeof analyzeConflicts>) =>
-    result.conflicts.filter((c) => c.type === "stale-lease-or-spoof")
-
-  it("compares arp only against the newest lease for an ip", () => {
-    // lease files keep history; the later lease is the one that owns the ip now
-    const result = analyzeConflicts(
-      [dhcp("192.0.2.5", macA), dhcp("192.0.2.5", macB), arp("192.0.2.5", macB)],
-      ["combined"]
-    )
-    expect(staleOf(result)).toHaveLength(0)
-  })
-
-  it("picks the newest lease by start time when the export is not chronological", () => {
-    const result = analyzeConflicts(
-      [
-        { ...dhcp("192.0.2.5", macB), leaseStart: "2026-07-02 09:00" },
-        { ...dhcp("192.0.2.5", macA), leaseStart: "2026-07-01 09:00" },
-        arp("192.0.2.5", macB),
-      ],
-      ["combined"]
-    )
-    expect(staleOf(result)).toHaveLength(0)
-  })
-
-  it("still flags arp that disagrees with the newest lease", () => {
-    const result = analyzeConflicts(
-      [dhcp("192.0.2.5", macB), dhcp("192.0.2.5", macA), arp("192.0.2.5", macB)],
-      ["combined"]
-    )
-    const stale = staleOf(result)
-    expect(stale).toHaveLength(1)
-    expect(stale[0]).toMatchObject({ dhcpEntry: { mac: macA }, staticEntry: { mac: macB } })
+  it("keeps every bsd entry whose octets lost a zero", () => {
+    expect(
+      pairs(`? (10.0.0.1) at 8:0:27:1a:2b:3c on en0
+? (10.0.0.2) at 0:1a:2b:3c:4d:5e on en0`)
+    ).toEqual([
+      ["10.0.0.1", "0800271A2B3C"],
+      ["10.0.0.2", A],
+    ])
   })
 })
 
-describe("exportConflictsToCSV", () => {
-  it("quotes commas and doubles embedded quotes, keeping the column order", () => {
-    const conflict: Conflict = {
-      type: "ip-duplicate",
-      ip: "192.0.2.5",
-      severity: "high",
-      description: 'IP address 192.0.2.5 is claimed by "printer-a"',
-      entries: [
-        { ip: "192.0.2.5", mac: "02:00:5e:00:53:0a", source: "arp", sourceData: "" },
-        { ip: "192.0.2.5", mac: "02:00:5e:00:53:0b", source: "dhcp", sourceData: "" },
-      ],
-      remediation: ["Release the lease, then renew it", "Flush ARP caches"],
-    }
+describe("one address, several devices", () => {
+  it("is a conflict when two macs claim it", () => {
+    const report = check("192.168.1.10 00:1a:2b:3c:4d:5e\n192.168.1.10 3c:d9:2b:11:22:33")
+    expect(report.conflicts).toHaveLength(1)
+    expect(report.conflicts[0]).toMatchObject({ kind: "address", ip: "192.168.1.10" })
+    expect(conflictVerdict(report).sentence).toContain("192.168.1.10 is used by more than one")
+  })
 
-    expect(exportConflictsToCSV([conflict])).toBe(
-      "Type,Severity,Description,IP,MAC,Sources,Remediation\r\n" +
-        'ip-duplicate,high,"IP address 192.0.2.5 is claimed by ""printer-a""",192.0.2.5,,' +
-        'arp; dhcp,"Release the lease, then renew it; Flush ARP caches"\r\n'
+  it("is not a conflict when the same device appears in two sources", () => {
+    const text = `ip,mac,lease end\n192.168.1.10,00:1a:2b:3c:4d:5e,2026-01-01\n\n192.168.1.10 dev eth0 lladdr 00:1a:2b:3c:4d:5e`
+    expect(kinds(text)).toEqual([])
+    expect(check(text).compared).toBe(1)
+  })
+
+  it("ignores broadcast and multicast rows", () => {
+    const report = check(`Interface: 10.0.0.5 --- 0x3
+  10.0.0.255   ff-ff-ff-ff-ff-ff   static
+  224.0.0.22   01-00-5e-00-00-16   static
+Interface: 10.0.1.5 --- 0x4
+  10.0.1.255   ff-ff-ff-ff-ff-ff   static`)
+    expect(report.conflicts).toEqual([])
+    expect(report.skipped).toBe(3)
+  })
+
+  it("allows one link-local address on two links", () => {
+    expect(
+      kinds("fe80::1 dev eth0 lladdr 00:1a:2b:3c:4d:5e\nfe80::1 dev wlan0 lladdr 3c:d9:2b:11:22:33")
+    ).toEqual([])
+    expect(
+      kinds("fe80::1 dev eth0 lladdr 00:1a:2b:3c:4d:5e\nfe80::1 dev eth0 lladdr 3c:d9:2b:11:22:33")
+    ).toEqual(["address"])
+  })
+
+  it("points at the switch port, and asks for it only when it is unknown", () => {
+    const report = check(`192.168.1.10 00:1a:2b:3c:4d:5e
+192.168.1.10 3c:d9:2b:11:22:33
+sw1#show mac address-table
+  10  001a.2b3c.4d5e  DYNAMIC  Gi1/0/4`)
+    const [finding] = conflictFindings(report, { vendorOf: () => undefined })
+    expect(finding.evidence).toContain("port Gi1/0/4 on sw1, VLAN 10")
+    expect(finding.fix).toBe("show mac address-table address 3cd9.2b11.2233")
+  })
+
+  it("mentions arp spoofing when a claimant also holds another address", () => {
+    const report = check(`192.168.1.1 00:1a:2b:3c:4d:5e
+192.168.1.1 3c:d9:2b:11:22:33
+192.168.1.50 3c:d9:2b:11:22:33`)
+    const finding = conflictFindings(report, { vendorOf: () => undefined }).find(
+      ({ severity }) => severity === "broken"
+    )
+    expect(finding?.why).toContain("3c:d9:2b:11:22:33 also answers for 192.168.1.50")
+    expect(finding?.why).toContain("ARP spoofing")
+  })
+})
+
+describe("what a clean result can claim", () => {
+  it("says one table cannot show a duplicate", () => {
+    const verdict = conflictVerdict(check("10.0.0.1 00:1a:2b:3c:4d:5e\n10.0.0.2 3c:d9:2b:11:22:33"))
+    expect(verdict.sentence).toContain("cannot rule them out")
+    expect(verdict.caution).toContain("second reading")
+  })
+  it("drops the caution once something was compared", () => {
+    const verdict = conflictVerdict(check("10.0.0.1 00:1a:2b:3c:4d:5e\n10.0.0.1 00:1a:2b:3c:4d:5e"))
+    expect(verdict.caution).toBeUndefined()
+  })
+  it("does not judge ip addresses it never saw", () => {
+    expect(conflictVerdict(check("10 001a.2b3c.4d5e DYNAMIC Gi0/1")).sentence).toContain(
+      "no IP addresses"
     )
   })
 })
 
-describe("sameSubnet", () => {
-  it("compares under the given prefix length", () => {
-    expect(sameSubnet("10.0.1.5", "10.0.2.5")).toBe(false)
-    expect(sameSubnet("10.0.1.5", "10.0.2.5", 16)).toBe(true)
-    // /25 splits the .1.0/24 network at .128
-    expect(sameSubnet("192.168.1.100", "192.168.1.200", 25)).toBe(false)
-    expect(sameSubnet("192.168.1.100", "192.168.1.120", 25)).toBe(true)
+const isc = (ip: string, state: string, mac: string) =>
+  `lease ${ip} {\n  starts 4 2026/12/24 10:00:00;\n  binding state ${state};\n  next binding state free;\n  hardware ethernet ${mac};\n}`
+
+describe("leases", () => {
+  it("does not read isc lease history as a conflict", () => {
+    const text = [
+      isc("192.0.2.5", "free", "00:1a:2b:3c:4d:5e"),
+      isc("192.0.2.5", "active", "3c:d9:2b:11:22:33"),
+      "192.0.2.5 dev eth0 lladdr 3c:d9:2b:11:22:33",
+    ].join("\n")
+    expect(kinds(text)).toEqual([])
+    expect(readListing(text).expired).toBe(1)
   })
 
-  it("rejects invalid input", () => {
-    expect(sameSubnet("not-an-ip", "10.0.0.1")).toBe(false)
-    expect(sameSubnet("10.0.0.1", "10.0.0.2", 33)).toBe(false)
+  it("lets the last active isc lease win", () => {
+    const text = [
+      isc("192.0.2.5", "active", "00:1a:2b:3c:4d:5e"),
+      isc("192.0.2.5", "active", "3c:d9:2b:11:22:33"),
+    ].join("\n")
+    expect(pairs(text)).toEqual([["192.0.2.5", B]])
+  })
+
+  it("keeps the newest dated lease, whatever the order of the export", () => {
+    const text = `ip,mac,lease start
+192.0.2.5,3c:d9:2b:11:22:33,2026-07-02 09:00
+192.0.2.5,00:1a:2b:3c:4d:5e,2026-07-01 09:00
+
+192.0.2.5 dev eth0 lladdr 3c:d9:2b:11:22:33`
+    expect(kinds(text)).toEqual([])
+  })
+
+  it("reports a device that uses someone else's lease once", () => {
+    const text = `ip,mac,lease start
+192.0.2.5,00:1a:2b:3c:4d:5e,2026-07-01 09:00
+
+192.0.2.5 dev eth0 lladdr 3c:d9:2b:11:22:33
+192.0.2.5 dev eth0 lladdr 3c:d9:2b:11:22:33`
+    const { conflicts } = check(text)
+    expect(conflicts).toHaveLength(1)
+    const [conflict] = conflicts as Extract<Conflict, { kind: "lease" }>[]
+    expect(conflict).toMatchObject({ kind: "lease", users: [{ hex: B }], leased: { hex: A } })
+  })
+
+  it("reports an address leased twice when nothing dates the leases", () => {
+    expect(
+      kinds("ip,mac,scope\n10.0.0.5,00:1a:2b:3c:4d:5e,lan\n10.0.0.5,3c:d9:2b:11:22:33,lan")
+    ).toEqual(["leases"])
+  })
+
+  it("believes a dhcp server that set an address aside", () => {
+    expect(kinds("lease 10.0.0.9 {\n  binding state abandoned;\n}")).toEqual(["refused"])
+    expect(kinds("IPAddress,ClientId,HostName\n10.0.0.9,0a-00-00-09-00-00,BAD_ADDRESS")).toEqual([
+      "refused",
+    ])
+  })
+})
+
+describe("one device, several addresses", () => {
+  const finding = (text: string) => conflictFindings(check(text), { vendorOf: () => undefined })[0]
+
+  it("is a note, with the normal reasons", () => {
+    const note = finding("10.0.0.20 00:1a:2b:3c:4d:5e\n10.0.9.21 00:1a:2b:3c:4d:5e")
+    expect(note.severity).toBe("info")
+    expect(note.why).toContain("proxy ARP")
+  })
+  it("is a risk when one of them looks like the gateway of the others", () => {
+    expect(finding("10.0.0.1 00:1a:2b:3c:4d:5e\n10.0.0.21 00:1a:2b:3c:4d:5e").severity).toBe("risk")
+  })
+  it("is expected of a vrrp router", () => {
+    const vrrp = finding("10.0.0.1 00:00:5e:00:01:0a\n10.0.0.21 00:00:5e:00:01:0a")
+    expect(vrrp.severity).toBe("info")
+    expect(vrrp.why).toContain("VRRP virtual router, ID 10")
+  })
+  it("says nothing about a host with ipv4 and ipv6", () => {
+    expect(
+      kinds("10.0.0.5 00:1a:2b:3c:4d:5e\nfe80::5 00:1a:2b:3c:4d:5e\n2001:db8::5 00:1a:2b:3c:4d:5e")
+    ).toEqual([])
+  })
+})
+
+describe("one device, several switch ports", () => {
+  it("matters on one switch, and is normal across two", () => {
+    const port = (name: string, where: string) =>
+      `${name}#show mac address-table\n  10  001a.2b3c.4d5e  DYNAMIC  ${where}`
+    expect(kinds(`${port("sw1", "Gi1/0/4")}\n${port("sw2", "Gi1/0/48")}`)).toEqual([])
+    expect(kinds(`${port("sw1", "Gi1/0/4")}\n${port("sw1", "Gi1/0/9")}`)).toEqual(["ports"])
   })
 })

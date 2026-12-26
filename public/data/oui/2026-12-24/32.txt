@@ -1,0 +1,77 @@
+ANHUI WANZTEN P&T CO., LTD	CN	84EA
+ASKEY COMPUTER CORP	TW	9451
+ASUSTek COMPUTER INC.	TW	F8E4
+Apple, Inc.	US	18DE 20C6 2C6A 4C75 5037 54C7
+Athena Wireless Communications Inc	US	70D5
+Avaya Inc	US	442A
+Broadcom Limited	US	0401
+CANON INC.	JP	9CCE
+CELOT Wireless Co., Ltd	KR	FC88
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	E869
+COMTTI Intelligent Technology(Shenzhen) Co., Ltd.	CN	1C83
+Cisco Systems, Inc	US	0017
+D-Link Corporation	TW	D0C3
+D-Link International	SG	781B
+Digicom Futuristic Technologies Ltd.	HK	A89A
+EM Microelectronic	CH	1819
+Espressif Inc.	CN	5404
+Farlink Technology Limited	HK	C4D1
+Fike Corporation	US	D466
+GOAL Co., Ltd.	JP	44C2
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	3CB9
+GUANGZHOU AVA ELECTRONICS TECHNOLOGY CO.,LTD	CN	846F
+GoPro	US	D460
+HUAWEI TECHNOLOGIES CO.,LTD	CN	101D 1CAC 441D
+HUMAX Co., Ltd.	KR	28C5
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	24AE
+Hanilstm Co., Ltd.	KR	30D4
+Hon Hai Precision Ind. Co.,Ltd.	CN	904B
+Honor Device Co., Ltd.	CN	94C1
+Huawei Device Co., Ltd.	CN	107E CC96
+Hunting Innova	US	C832
+Indieon Technologies Pvt. Ltd.	IN	6CDE
+Intel Corporate	MY	64A8 7017 8053
+JWIPC Technology Co.,Ltd.	CN	8C23
+KYOLIS	FR	74C2
+Keheng Information Industry Co., Ltd.	CN	B026
+LAON TECHNOLOGY CO., LTD.	KR	18A2
+Lenovo (Beijing) Co., Ltd.	CN	A099
+M Rutty Holdings Pty. Ltd.	AU	4CD9
+Millennium Group, Inc.	US	784F
+Mita-Teknik A/S	DK	F01A
+Mplus technology	KR	60F0
+Murata Manufacturing Co., Ltd.	JP	102C
+NT-ware Systemprg GmbH	DE	7456
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	DC62
+Panasonic Industrial Devices Europe GmbH	DE	34E6
+Partron	KR	04F4
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	3035
+Quectel Wireless Solutions Co.,Ltd.	CN	603B
+RINCOM TECH INDIA PRIVATE LIMITED	IN	48BF
+Reliance Communications LLC	US	5877
+Routerboard.com	LV	387A
+Ruckus Wireless	US	700C
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	US	889B
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	2033
+Samsung Electronics Co.,Ltd	KR	0C3A 14D1 206C 5075 BCB2 E4CB
+Shenzhen YOUHUA Technology Co., Ltd	CN	D85A
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	9CA9
+Sichuan tianyi kanghe communications co., LTD	CN	F43D
+Silicon Laboratories	US	505F 9868
+Suzhou Comay Information Technology Co., LTD	CN	B850
+TELEDATA NETWORKS	IL	4C2D
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	60B1 CCE5
+Tenda Technology Co.,Ltd.Dongguan branch	CN	D814
+Teracom Ltd.	BG	5CC5
+Tuya Smart Inc.	US	D0E7
+Union Image Co.,Ltd	CN	409D
+Vantiva USA LLC	US	44C8
+VusionGroup	AT	F8BA
+W-IE-NE-R Plein & Baus GmbH	US	3094
+Weidu Technology (Beijing) Co., Ltd.	CN	6416
+Wuhan Tianyu Information Industry Co., Ltd.	CN	B841
+Xiaomi Communications Co Ltd	CN	D8E3 DC97
+Zhejiang Dahua Technology Co., Ltd.	CN	BC5F
+eero inc.	US	B88F
+so-logic	AT	003A
+zte corporation	CN	4462

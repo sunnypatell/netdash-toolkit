@@ -1,0 +1,99 @@
+ADVANCED MICROWAVE ENGINEERING SRL	IT	30504
+ASSMANN Electronic GmbH	DE	3C37
+ATLI WORLD LIMITED	HK	30501
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	5C79
+Amazon Technologies Inc.	US	FC2D
+Anacove LLC	US	3050C
+Apple, Inc.	US	28E9 8071 ACDB B86D C41B
+Audeze LLC	US	E0ED
+Avaya Inc	US	60C1
+Boeing Defence Australia	AU	98E1
+CANON INC.	JP	D82F
+CARLO GAVAZZI LTD	MT	68B2
+CASCO SIGNAL LTD	CN	DCC9
+Calix Inc.	US	E034
+Cambridge Mobile Telematics, Inc.	US	7846
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	D8BF
+Chitai Electronic Corp.	TW	58BA
+Cisco Meraki	US	6892
+Cisco Systems, Inc	US	5021
+Curb, Inc.	US	30506
+DASAN Newtork Solutions	KR	DC65
+Demant Enterprise A/S	DK	84EE
+Digital Control Incorporated	US	1478
+Domo Tactical Communications	GB	989F
+Dongguan Liesheng Electronic Co., Ltd.	CN	9C52
+DrayTek Corp.	TW	14BC
+E3 Enterprise	JP	5825
+EM Microelectronic	CH	C0BD
+EMSTONE	KR	F4EF
+Eliyan Corp.	US	3451
+Espressif Inc.	CN	C0EF
+Extreme Networks, Inc.	US	18F8 8C7A
+Gemtek Technology Co., Ltd.	TW	1C7B
+Guangzhou Lian-med Technology Co.,Ltd.	CN	30500
+HANGZHOU EV-TECH CO.,LTD	CN	3050B
+HARTING K.K.	JP	1063
+HUAWEI TECHNOLOGIES CO.,LTD	CN	100E 1420 309E 6883 9C29 A84D D80B
+Hon Hai Precision Ind. Co.,Ltd.	CN	400F
+Huawei Device Co., Ltd.	CN	045D 14C5 4882 4896 94F6
+IEEE Registration Authority	US	3050
+IK Elektronik GmbH	DE	30505
+Illucere Srl	IT	3050A
+Innovative Converged Devices Inc	US	247B
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	9C7F
+Intel Corporate	MY	4488 4C6C 647D 90FA
+IoTmaxx GmbH	DE	3050E
+Juniper Networks	US	9825
+Lisantech Co., Ltd.	KR	A8A5
+Luminator Technology Group Global LLC	US	2892
+MAITRISE TECHNOLOGIQUE	FR	C03D
+MIMO TECH Co., Ltd.	TW	F455
+MITSUMI ELECTRIC CO.,LTD.	JP	C4BB
+Merlyn Mind, Inc.	US	3050D
+Morgan Schaffer	CA	30503
+Motorola Mobility LLC, a Lenovo Company	US	C43E
+NVIDIA Corporation	US	44C0
+Nanjing Z-Com Wireless Co.,Ltd	CN	303B
+New H3C Technologies Co., Ltd	CN	74D2
+OMRON HEALTHCARE Co., Ltd.	JP	B05F
+OnePlus Technology (Shenzhen) Co., Ltd	CN	D07C
+Palo Alto Networks	US	583B
+Peloton Interactive, Inc	US	54DF
+Plexus Manufacturing Sdn Bhd	MY	7CB9
+Private		8CCF
+Qihan Technology Co., Ltd	CN	EC93
+Roku, Inc	US	8C62
+Ruijie Networks Co.,LTD	CN	4C68
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	US	14E0
+SHENZHEN ALONG COMMUNICATION TECH CO., LTD	CN	BCB2
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	882D
+SHENZHEN LDROBOT CO., LTD.	CN	30508
+Sagemcom Broadband SAS	FR	345B
+Samsung Electronics Co.,Ltd	KR	48C7 50B0 5C7D 78D7
+Sercomm Corporation.	TW	30502
+Shanghai gatang technology CO.,LTD	CN	30509
+Shenzhen Dingsheng Technology Co., Ltd.	CN	6066
+Shenzhen Guowei Shidai Communication Equipement Co., Ltd	CN	5CFA
+Shenzhen iTG robot Co.,Ltd.	CN	30507
+Sichuan Jiuzhou Electronic Technology Co., Ltd.	CN	0C33
+Synapticon GmbH	DE	408A
+TCL King Electrical Appliances(Huizhou)Co.,Ltd	CN	4C29
+Taicang T&W Electronics	CN	80BF
+The Will-Burt Company	US	781D
+UNIONMAN TECHNOLOGY CO.,LTD	CN	3CFF
+Ubee Interactive Co., Limited	HK	54FC
+WNC Corporation	TW	9814
+WiSilica Inc	US	9496
+Woven By Toyota U.S., Inc.	US	4463
+XIAOMI Electronics,CO.,LTD	CN	7CEB
+Xiaomi Communications Co Ltd	CN	14D4 4CE3
+YSTen Technology Co.,Ltd	CN	9092
+YUGE Information technology Co. Ltd	CN	E843
+ZOOM SERVER	CN	D08B
+Zyxel Communications Corporation	TW	70A2
+eero inc.	US	407C 7CCF
+o2ones Co., Ltd.	KR	6CC1
+vArmour Networks, Inc.	US	8415
+vivo Mobile Communication Co., Ltd.	CN	8CB6
+zte corporation	CN	4C4F C043

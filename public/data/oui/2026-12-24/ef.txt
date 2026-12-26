@@ -1,0 +1,124 @@
+2Wire Inc	US	3444
+360 AI Technology Co.Ltd	CN	B41C
+ABC OPTIC SOLUTION SRL	RO	AC927
+Alstom Strongwish (Shenzhen) Co., Ltd.	CN	30D1
+AltoBeam Inc.	CN	A415
+Amazon Technologies Inc.	US	2801 4CC0
+AnaCom Inc	US	0C7C
+Apple, Inc.	US	6843 68DC 7000
+AutomationDirect.com	US	68A8
+BDR Thermea Group B.V	NL	9449
+BSX Athletics	US	0CAF8
+Beijing Gefei Tech. Co., Ltd	CN	C82E
+Beijing Xiaomi Mobile Software Co., Ltd	CN	3C59
+Belkin International Inc.	US	5868
+CEER NATIONAL AUTOMOTIVE COMPANY	SA	AC920
+CJSC «Svyaz Engineering»		0CAFD
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	3CA5
+Chengdu Quanjing Intelligent Technology Co.,Ltd	CN	E002
+China Dragon Technology Limited	CN	44BF
+Cisco Meraki	US	6CBD
+Cisco Systems, Inc	US	1863 68BD CC48
+Commscope	US	8816
+Creative Product Design Pty. Ltd.	AU	7C18
+DAIHAN Scientific Co., Ltd.	KR	B404
+DKK North America	US	AC929
+Dell Inc.	US	0461
+Dongguan Liesheng Electronic Co., Ltd.	CN	904A
+Dongguan Sunhans Technology Co., Ltd.	CN	AC921
+Dynacon Sp. z o.o.	PL	4CE1
+EVA Precision Industrial Holdings Limited	CN	AC922
+Edgecore Americas Networking Corporation	US	9497
+Edgecore Networks Corporation	TW	34B6
+Engineering Center ENERGOSERVICE	RU	0CAF3
+Espressif Inc.	VG	D076
+Fihonest communication co.,Ltd	CN	404C
+Firmware Design AS	NO	0CAF6
+Fullpower Technologies, Inc.	US	54FE
+GANZHOU DEHUIDA TECHNOLOGY CO., LTD	CN	AC92C
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	744B
+GainStrong Industry Co.,Ltd	CN	0CAFC
+Goerlitz AG	DE	0CAF1
+Google, Inc.	US	F086
+Guangzhou V-SOLUTION Electronic Technology Co., Ltd.	CN	1C03
+HUAWEI TECHNOLOGIES CO.,LTD	CN	34D7 3C11 5443 D0C1 DC80 FCD7
+Hangzhou Lifesmart Technology Co., Ltd.	CN	AC928
+Hangzhou Zhongxinghui Intelligent Technology Co., Ltd.	CN	F8B1
+Home Skinovations	IL	C470
+Honeywell	US	C4DA
+Huawei Device Co., Ltd.	CN	4861 D842
+Hubei Century Network Technology Co., Ltd	CN	0CAFB
+Hunan Keyshare Communication Technology Co., Ltd.	CN	CC03
+Hunan ciwei intelligent Technology Co., LTD	CN	AC92B
+IEEE Registration Authority	US	0CAF AC92
+INGENICO TERMINALS SAS	FR	38E3
+Infinisource Inc.	US	0CAFE
+Inhon International Ltd.	TW	7C8A
+Inspur Communication Technology Co.,Ltd.	CN	C8BC
+Intel Corporate	MY	8418
+JET OPTOELECTRONICS CO., LTD.	TW	AC92E
+JiZhiKang (Beijing) Technology Co., Ltd	CN	AC923
+Kenmore	US	0CAF0
+LCFC(Hefei) Electronics Technology co., ltd	CN	C4BB
+LIFT CONTROLS PRIVATE LIMITED	IN	AC924
+LUMEL S.A.	PL	0CAF2
+Lemobile Information Technology (Beijing) Co., Ltd.	CN	B4FA
+Lintes Technology Co., Ltd.	TW	E025
+Lumi United Technology Co., Ltd	CN	5444
+MCS Logic Inc.	KR	083B
+MIND TECH INTERNATIONAL LIMITED	HK	E805
+Mellanox Technologies, Inc.	US	A40C
+Motorola Mobility LLC, a Lenovo Company	US	F85D
+Murata Manufacturing Co., Ltd.	JP	DCCA
+NETGEAR	US	DC09
+NTT DOCOMO BUSINESS, Inc.	JP	348B
+Nextorage Corporation	JP	7C40
+Nintendo Co.,Ltd	JP	E0BF
+Nokia Solutions and Networks GmbH & Co. KG	DE	D8CD
+OHSUNG	KR	989B
+OPMEX Tech.	CN	E889
+PREMIUM SA	ES	0CAF5
+PROGNOST Systems GmbH	DE	AC925
+Panda Wireless, Inc.	US	9CD5
+Private		0CAFF
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	4426
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	A85F
+Robotic Assistance Devices Residential Inc	US	AC92D
+Roku, Inc	US	20BD
+Rotel	HK	0CAF9
+SAYME WIRELESS SENSOR NETWORK	ES	08AB
+SCHREDER	BE	14CF
+SGSG SCIENCE & TECHNOLOGY CO. LTD	CN	F49E
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	5433
+SHENZHEN CANNICE TECHNOLOGY CO.,LTD	CN	B88B
+SHENZHEN TWOWING TECHNOLOGIES CO.,LTD.	CN	6CC6
+STR Elektronik Josef Schlechtinger GmbH	DE	7C61
+Samsung Electronics Co.,Ltd	KR	481C B439 C43D
+Science Corporation	US	545B
+Seine Image Int'l Co., Ltd	CN	A084
+Sentry360	US	0CAF4
+Sercomm Japan Corporation	TW	18C0
+Shanghai Neardi Technologies Co. Ltd.	CN	24B4
+Shanghai SYH Technology CO.,LTD	CN	B430
+Shenzhen Chima Technologies Co Limited	CN	60C6
+Shenzhen Elink Technology Co., LTD	CN	5492
+Shenzhen Sundray Technologies company Limited	CN	4C56
+Sichuan AI-Link Technology Co., Ltd.	CN	183A
+Siemens Numerical Control Ltd., Nanjing	CN	E822
+Silicon Laboratories	US	0CF6 60AB
+Sunplus Technology Co., Ltd.	TW	EC17
+Syntrans AB	SE	0CAF7
+TCT mobile ltd	CN	3C42
+TF PAYMENT SERVICE CO., LTD	JP	F0D2
+TP-Link Systems Inc.	US	0C15 9450
+Techyauld Co.,Ltd	CN	AC92A
+Telewave Co., Ltd.	KR	A452
+Tritonwave	CA	A826
+UGENE SOLUTION inc.	KR	44CF
+Unetconvergence Co., Ltd.	KR	784C
+Vention	CA	68AB
+Zhejiang Dahua Technology Co., Ltd.	CN	3C8C
+Zyxel Communications Corporation	TW	9068
+bebro electronic GmbH	DE	1CCE
+chengdu joyotime Technology Co., Ltd.	CN	0CAFA
+shenzhen Microlumin Electronic Technology Co., Ltd.	CN	AC926

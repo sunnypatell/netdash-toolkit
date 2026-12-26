@@ -1,0 +1,133 @@
+ALPSALPINE CO,.LTD	JP	E05E
+ASUSTek COMPUTER INC.	TW	BCC5
+AZ-TECHNOLOGY SDN BHD	MY	14855
+Alcatel Lucent	IT	9461
+Alpha Networks Inc.	TW	D0EC
+Amazon Technologies Inc.	US	1060
+Annapurna labs	IL	1C3E6
+Apple, Inc.	US	5427 6820 702A 70D5 8807 B4C1
+Arista Networks	US	E8C5
+BERTIN TECHNOLOGIES	FR	8C493
+Beijing Boyan-rd Technology Development CO.,LTD	CN	1C3EB
+Beijing SuperCloud Technology Co., Ltd.	CN	1C3EA
+Beijing Xiaomi Mobile Software Co., Ltd	CN	0447
+Belden Hirschmann industries (Suzhou) Limited	CN	94E3
+Bender GmbH &amp; Co.KG	DE	E0B2
+Broachlink Technology Co.,Limited	CN	1C3EE
+CELOXICA Ltd	GB	DC04
+CENTERVUE SPA	IT	14854
+CHINA DRAGON TECHNOLOGY LIMITED	CN	54BC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	2C46
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	881D
+CSL Dualcom Ltd	GB	54D2
+Chengdu BillDTE Technology Co., Ltd	CN	8C496
+China Convert Technology Co., Ltd.	CN	1C3E9
+Circle Reliance, Inc DBA Cranberry Networks	US	B46F
+Cisco Systems, Inc	US	4425 640C 94F0
+Commscope	US	FC34
+Cosonic Intelligent Technologies Co., Ltd.	CN	F066
+DAO QIN TECHNOLOGY CO.LTD.	TW	1C3E0
+DASAN Networks, Inc.	KR	54D0
+Dell Inc.	US	D452
+Deqing Dusun Electron CO., LTD	CN	307B
+Dreame Technology (Suzhou) Limited	CN	00F7
+Duskrise inc.	US	10A5
+ESA Elektroschaltanlagen Grimma GmbH	DE	3C69
+ETHERNEXION NETWORKS PTE. LTD.	SG	14E0
+Edifier International	CN	0CBD
+EliteGroup Computer Systems Co., LTD	TW	88DD
+Elitegroup Computer Systems Co.,Ltd.	TW	B8ED
+Espressif Inc.	VG	30A4
+FORME	US	1C3ED
+Far South Networks	ZA	780C
+Fiberhome Telecommunication Technologies Co.,LTD	CN	58F1
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	44AB
+Gati Information Technolog(Kunshan)Co.,Ltd.	CN	8C495
+Gigawave	IE	8C49A
+Guangzhou Xingyi Electronic Technology Co.,Ltd	CN	B81D
+Guangzhou limee technology co.,LTD	CN	4CEC
+H3 Platform	TW	8C491
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1CCB 4C13 58A8 E0A2
+HagerEnergy GmbH	DE	1C3E3
+Henfred Technology Co., Ltd.	TW	14851
+Hewlett Packard Enterprise	US	4CA3
+Hon Hai Precision Industry Co., Ltd.	CN	A411 A412
+Honor Device Co., Ltd.	CN	24CC
+Huawei Device Co., Ltd.	CN	20B6 4444 582B
+IBM Corporation	US	6C8B
+IEEE Registration Authority	US	1485 1C3E 8C49
+IFLYTEK CO.,LTD.	CN	14853
+IO Industries Inc.	CA	1485C
+IPROAD,Inc	KR	1C3E1
+Intel Corporate	MY	0C39
+Itibia Technologies	US	D890
+Jiangsu Sixingda Information Technology Co., Ltd.	CN	8C494
+JingQi(tianjin) technology Co., Ltd	CN	1C3E8
+John Deere Electronic Solutions	US	F827
+KLG Smartec	DE	1468
+Kayamatics Limited	HK	14850
+LINKWISE TECHNOLOGIES CO., LIMITED	CN	1C3E2
+LLC Taipit - Measuring Equipment	RU	8C498
+LOENK	KR	E0ED
+Larch Networks	IL	8C49D
+Linkintec Co., Ltd	CN	5086
+MTA Systems	AT	1485A
+Maestro Wireless Solutions ltd.	HK	A49A
+Marquardt	US	04C7
+Microsoft	US	B42B
+Murata Manufacturing Co., Ltd.	JP	00FA
+NAGTECH LLC	RU	8CDB
+NTC SOFT	KR	1485B
+Netvio Ltd	GB	1C3E5
+NextDrive Co.	TW	1C3E7
+Nintendo Co., Ltd.	JP	B86E
+Nokia	CA	6CE3
+Ouman Oy	FI	8C490
+P.H.U. Metering Anna Moder	PL	1C3E4
+Parametric GmbH	CH	8C49C
+Pensando Systems	US	00CD
+Plugable Technologies	US	8C4C
+Polytec GmbH	DE	6488
+Precitec Optronik GmbH	DE	8C497
+Qingdao Hisense Electronics Co.,Ltd.	CN	64F1
+Qingdao iTechene Technologies Co., Ltd.	CN	14852
+QuEST Rail LLC	US	1C3EC
+Radio Mobile Access	US	30F6
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	8835
+Roku, Inc	US	AC19
+Ruckus Wireless	US	DCEB
+SEVERIN Elektrogeräte GmbH	DE	8C492
+SHENZHEN HONOR ELECTRONIC CO.,LTD	CN	14857
+SaiNXT Technologies LLP	IN	4C1C
+Samsung Electronics Co.,Ltd	KR	08D6 2C2B C412 D405
+Seiko Epson Corporation	JP	9CD3
+Sercomm Corporation.	TW	1485E
+Shanghai Engineering Science & Technology Co.,LTD CGNPC	CN	D8D0
+Shanghai Kanghai Information System CO.,LTD.	CN	8C49E
+Shanghai TYD Elecronic Technology Co. Ltd	CN	C89C
+ShengHai Electronics (Shenzhen) Ltd	CN	4C31
+Shenzhen HC-WLAN Technology Co.,Ltd	CN	C0FD
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	6804
+Siemens Convergence Creators GmbH&Co.KG	DE	18BB
+Silicon Laboratories	US	0C5F
+Smart Cube., Ltd	TW	B81C
+Suzhou Guowang Electronics Technology Co., Ltd.	CN	8C49B
+TMG TE GmbH	DE	14856
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	8054 901B
+TP-Link Systems Inc	US	4030
+TTR Corporation	JP	8C499
+Taicang T&W Electronics	CN	803C
+Texas Instruments	US	0C7D
+Titan Products Ltd.	GB	FC2B
+Trimble LEM	US	14858
+Tuya Smart Inc.	US	E4E4
+VTech Telecommunications Ltd.	HK	14DB
+VVDN Technologies Pvt Ltd	IN	9871
+Varikorea	KR	B025
+Veo Technologies	DK	14859
+Xi3 Corp	US	F051
+Xiaomi Communications Co Ltd	CN	84DE D005
+Y-cam Solutions Ltd	GB	8C89
+eero inc.	US	6CF6
+iNovo Broadband, Inc.	US	7476
+iSolution Technologies Co.,Ltd.	CN	1485D

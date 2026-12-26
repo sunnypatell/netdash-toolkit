@@ -1,0 +1,123 @@
+AVnu Alliance	US	2AEB
+Accutron Instruments Inc.	CA	9043
+Actiontec Electronics, Inc	US	10A9
+Amazon Technologies Inc.	US	68D4
+Apple, Inc.	US	1041 4CF1 5413 7870 B0BA BC58 BCEF C042
+Ardomus Networks Corporation	TW	30FB
+Aseko, spol. s r.o.	CZ	DC1F
+AzureWave Technology Inc.	TW	4038
+BAEKCHUN I&C Co., Ltd.	KR	40C7
+Bei jing Lian Shan times Techonology Co.Ltd	CN	EC0D7
+Beijing Sinead Technology Co., Ltd.	CN	3CC3
+Belkin International Inc.	US	E880
+C-Kur TV Inc.	KR	385A
+CANON INC.	JP	347B
+CHENGDU KT ELECTRONIC HI-TECH CO.,LTD	CN	E8EC
+CIG SHANGHAI CO LTD	CN	7C07
+CONWIN.Tech. Ltd	CN	FCE1
+COOSEA GROUP (HK) COMPANY LIMITED	HK	1C4E
+CRRC QINGDAO SIFANG ROLLING STOCK RESEARCH INSTITUTE CO.,LTD	CN	EC0DB
+CU Velocity	US	70EC
+Cablewireless Laboratory Co., Ltd	CN	D0D9B
+Carbon Mobile GmbH	DE	D0D95
+ChengDu JiaFaAnTai Technology Co.,Ltd	CN	94B4
+Chiun Mai Communication System, Inc	TW	CC7A
+Cisco Meraki	US	1443
+Cisco Systems, Inc	US	54C6
+CloudSwitch	US	609D
+Commscope	US	A8EC E41E
+D-Link Middle East FZCO	AE	A07A
+DRB Systems	US	EC0D2
+DataCore Software Corporation	US	447F
+Dell Inc.	US	5435
+Dolphin Electronics (DongGuan) Co., Ltd.	CN	0C71
+EFM Networks	KR	9033
+ENTTEC Pty Ltd.	AU	D0D99
+Earda Technologies co Ltd	CN	D4F9
+Elevoc Technology Co., Ltd.	CN	D0D96
+Espressif Inc.	VG	E86D
+Eurolan Ltd	BG	D0D9A
+FCI	KR	EC0D9
+Fiberhome Telecommunication Technologies Co.,LTD	CN	80AB B44D D429
+Fidus Systems Inc	CA	FCAE
+Fujian Newland Auto-ID Tech. Co,.Ltd.	CN	D0D9C
+GS Yuasa International Ltd.	JP	D0D93
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	14B6
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	C005
+HOERBIGER Elektronik GmbH	DE	784C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	04CA 5027 785B 84B5 981E B8CC C44C C81A F4F3
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	FCFD
+Hella Gutmann Solutions GmbH	DE	88AA
+Hesai Photonics Technology Co., Ltd	CN	EC0D0
+Hewlett Packard Enterprise	US	BCE4
+Hon Hai Precision Ind. Co.,Ltd.	CN	88FA
+Huawei Device Co., Ltd.	CN	4446 78AA D4DD
+Humane	US	0415
+IEEE Registration Authority	US	D0D9 EC0D
+Iton Technology Corp.	CN	E02A
+Jide Technology (Hong Kong) Limited	CN	4087
+Kone OYj	FI	64F7
+LEROY AUTOMATION	FR	0897
+Lemei Intelligent IOT (Shenzhen) Co., Ltd	CN	D0D90
+Lenovo Mobile Communication Technology Ltd.	CN	14E8
+Lyve Minds, Inc	US	A485
+MAX Technologies	CA	EC0DE
+Mciao Technologies, Inc.	CN	C4F3
+Minibems Ltd	GB	D0D9E
+Motorola Mobility LLC, a Lenovo Company	US	C80C
+NETSCOUT SYSTEMS INC	US	0481
+New H3C Intelligence Terminal Co., Ltd.	CN	104F
+Nokia	CA	E839
+Nokia Corporation	FI	DCA4
+Nokia Shanghai Bell Co., Ltd.	CN	5406
+OI ELECTRIC CO.,LTD	JP	503B
+OTN Systems N.V.	BE	3883
+Optek Digital Technology company limited	CN	943F
+Paw-Taw-John Services, Inc.	US	EC0D5
+Philips International B.V.	NL	EAB1
+Poten (Shanghai) Technology Co.,Ltd.	CN	D0D94
+Private		981A
+Qingdao Hisense Communications Co.,Ltd.	CN	8C3B
+Queclink Wireless Solutions Co., Ltd.	CN	D0D98
+Raymax Technology Ltd.	CN	D0D97
+Ring LLC	US	ACC3
+Ruckus Wireless	US	786A
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	C051
+SHARP Corporation	JP	F0FC
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	80E4
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	A010
+SHENZHEN COMMUNICATION TECHNOLOGIES CO.,LTD	CN	C81D
+SKS Control Oy	FI	EC0DD
+Samsung Electronics Co.,Ltd	KR	143C 2804 80F5 886F A4E7 A8BA E47D F454
+Sarcos Corp	US	EC0DC
+Shanghai Rui Rui Communication Technology Co.Ltd.	CN	A489
+Shenzhen CATIC Bit Communications Technology Co.,Ltd	CN	3C81
+Shenzhen Compare Electronics Co., Ltd	CN	EC0D6
+Shenzhen Feasycom Co., Ltd	CN	7838
+Shenzhen Neoway Technology Co.,Ltd.	CN	3CCD
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	1047 50B9
+Shenzhen eloT Technology Co.,Ltd	CN	D0D9D
+Sichuan AI-Link Technology Co., Ltd.	CN	809B
+Siemens AG I IA PP PRM	DE	7887
+Silicon Laboratories	US	44DA
+Simula Technology Inc.	TW	EC0D1
+Smobile Co., Ltd.	KR	0406
+Sonos, Inc.	US	943E
+Suzhou Retronic Interconnect Technologies Co.,Ltd	CN	3877
+TECNO MOBILE LIMITED	HK	70A9
+Texas Instruments	US	2489
+Transbit Sp. z o.o.	PL	CC35
+Ubiquiti Inc	US	DCDB F0C2
+VDII Innovation AB	SE	C842
+WNC Corporation	TW	2CFB B809
+Waverly Labs Inc.	US	EC0D3
+Westar Display Technologies	US	D0D92
+WisIOE	CN	EC0D4
+YAZAKI Energy System Corporation	JP	F8B8
+Zhejiang HEJU Communication Technology Co., Ltd	CN	EC0D8
+Zyxel Communications Corporation	TW	9022 FC2A
+elecgator bvba	BE	D0D91
+flexlog GmbH	DE	EC0DA
+iBASE Gaming Inc	TW	54AE
+onsemi	US	4479
+zte corporation	CN	68F0 702D 948B C0E1

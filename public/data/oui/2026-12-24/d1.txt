@@ -1,0 +1,113 @@
+ACETEL	KR	001C
+ADB Broadband Italia	IT	D484
+AGAiT Technology Corporation	TW	C8D1
+ALL Winner (Hong Kong) Limited	CN	50D7
+AOptix Technologies, Inc	US	2C413
+ASKEY COMPUTER CORP	TW	E81B
+AXPRO Technology Inc.	TW	A02A
+Aliph dba Jawbone	US	E0E6
+Apple, Inc.	US	149E 4060 7862 7CAD 7CC3 80CE A0B3 A48C A4D2 D8CB F0A9
+BEGHELLI S.P.A	IT	8871
+Beijing Hexing Chuangxiang Technology Co., Ltd.	CN	2C419
+Beijing Huaxia Qixin Technology Co., Ltd.	CN	046E3
+Beijing Xiaomi Mobile Software Co., Ltd	CN	2827
+Bowei Technology Company Limited	CN	2C416
+CG Mobile	CN	8C7B
+CHENGDU INTERLINK SCIENCE AND TECHNOLOGY CO.,LTD	CN	046E8
+CITA SMART SOLUTIONS LTD	GB	2C41E
+Cisco SPVTG	US	BC65
+Cisco Systems, Inc	US	1CE0 6078 E073
+Cloudistics	US	B435
+Comtrend Corporation	TW	C82A
+Crexendo Business Solutions, Inc.	US	AC80
+Dspread Technology (Beijing) Inc.	CN	046E5
+ECOtality North America	US	A4D1
+ETL Elektrotechnik Lauter GmbH	DE	046E6
+EasyIO Corporation Sdn. Bhd.	MY	3835
+Elotec Fischer Elektronik GmbH	DE	046ED
+Envision Energy	CN	046E7
+Espressif Inc.	CN	08F9
+Evolute Systems Private Limited	IN	046EE
+Ezee Systems Limited	HK	2C411
+FRAMOS GmbH	DE	6C46
+FUZHOU ZHUOYI ELECTRONIC CO.,LTD	CN	046E9
+Fantasia Trading LLC	US	5C9C
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1CBA
+Fiberroad Technology Co., Ltd.	CN	2C41A
+Fortinet, Inc.	US	1C1A
+Futurepath Technology(Shenzhen)Co.,Ltd.	CN	605F
+Groupe SEB	FR	3CC9
+Guang zhou Xradio Technology Co., Ltd	CN	008C
+Guangzhou Ronsuo Electronic Technology Co.,Ltd	CN	9CD0
+HUAWEI TECHNOLOGIES CO.,LTD	CN	141F 1469 307E 4CA1 6CE5 B4F6 C85E C8A9
+Hangzhou BroadLink Technology Co., Ltd	CN	1CD7
+Hangzhou I'converge Technology Co.,Ltd	CN	808B
+Hon Hai Precision Ind. Co.,Ltd.	CN	ACB8
+Huawei Device Co., Ltd.	CN	14D4 C093
+IEEE Registration Authority	US	046E 2C41
+INSTAR Deutschland GmbH	DE	10DC
+INTRIPLE, a.s.	CZ	046E0
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	8060
+Intel Corporate	MY	4033 84C1 F408
+IntelliLUM	US	2C412
+Juniper Networks	US	8C21
+Kaon Group Co., Ltd.	KR	0490
+Katoudenkikougyousyo co ltd	JP	E00A
+Keysight Technologies, Inc.	US	2CDA
+LEDVANCE	US	F0B8
+LINEAR LLC	US	F04F
+Launch Tech Co., Ltd.	CN	046E1
+Liteon Technology Corporation	TW	306B
+MAX-TECH,INC	KR	5463
+MEXUS CO.,LTD	KR	243F
+Metis Communication Co.,Ltd	KR	488E
+Metra Electronics	US	046EA
+Minno LLC	US	2C418
+Mojo Networks, Inc.	US	E424
+Murata Manufacturing Co., Ltd.	JP	2CC6
+National Radio & Telecommunication Corporation - NRTC	PK	046EB
+Nokia Corporation	FI	28AF C80B
+Nokia Shanghai Bell Co., Ltd.	CN	B0D6
+PIN SHANG LED Co., LTD.	CN	2C41C
+PacPort Corporation	JP	046EC
+Palomar Medical Technologies	US	901B
+Private		2060 2C41F
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	1C07
+Resus Industries	BE	2C41B
+Routerboard.com	LV	6454
+Samsung Electronics Co.,Ltd	KR	547D A862 BC1F
+Shanghai Kingto Information Technology Ltd	CN	445E
+Shanghai RW ELE&TEC CO.,LTD	CN	2C414
+ShenZhen Huafu Information technology Co.?Ltd	CN	046E4
+Shenzhen Cultraview Digital Technology Co., Ltd	CN	24A1
+Shenzhen Skyee Optical Fiber Communication Technology Ltd.	CN	A48F
+Shenzhen TINNO Mobile Technology Corp.	CN	BCD3
+Shenzhen Trimax Technology Co.,Ltd	CN	68FD
+Shenzhen YOUHUA Technology Co., Ltd	CN	28B7 68BA
+Shenzhen Yunlink Technology Co., Ltd	CN	44FA
+Sichuan AI-Link Technology Co., Ltd.	CN	800A
+Silicon Laboratories	US	60D8
+Sitecom Europe BV	NL	64A3
+Square Inc.	US	2C41D
+Sunplus Technology Co., Ltd.	TW	0468
+TCT mobile ltd	CN	845A
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	BC77 F811
+Telepower Communication Co., Ltd	CN	3C6E
+Texas Instruments	US	585A
+Tianjin Changdatong Technology Co.,LTD	CN	DC60
+Universal Laser Systems, Inc	US	54B0
+Vencer Co., Ltd.	TW	8899
+Ventia Utility Services	AU	C497
+Vicos	AT	7829
+Vishal Telecommunications Pvt Ltd	IN	60AA
+WING SING ELECTRONICS HONG KONG LIMITED	CN	6CB0
+XiaMen 35.com Technology Co,.Ltd.	CN	2C417
+Xiaomi Communications Co Ltd	CN	043A
+Xtreme Power Systems	US	5C35
+ZENIC INC.	JP	2C415
+Zhuhai Liming Industries Co., Ltd	CN	EC9A
+eero inc.	US	8CA6
+iCIRROUND Inc	TW	2C410
+iPanel.TV Inc.	CN	8075
+s.d.i. s.p.a.	IT	046E2
+vivo Mobile Communication Co., Ltd.	CN	6C99

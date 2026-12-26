@@ -1,0 +1,102 @@
+ACCTON TECHNOLOGY CORPORATION	TW	9029
+APPOTRONICS CO., LTD	CN	44F24
+ASUSTek COMPUTER INC.	TW	3847
+AddOn Computer	US	44A5
+All Inspire Health Inc.	US	1437
+Amazon Technologies Inc.	US	44CC 7C66
+Apple, Inc.	US	145C 28B1 303E 74E8 8846 B076 EC08
+Auctus Technologies Co.,Ltd.	CN	44F29
+Avaya LLC	US	A430
+BOPEL MOBILE TECHNOLOGY CO.,LIMITED	CN	0098
+Beam Communications Pty Ltd	AU	44F26
+Beijing Cheering Networks Technology Co.,Ltd.	CN	802C
+Beijing Chushang Science and Technology Co.,Ltd	CN	A879
+CETC Avionics.L td	CN	44F28
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	4C77 AC64
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	387A
+Cisco Systems, Inc	US	0CD3 24E4 9C7D CC39
+D-Link International	SG	586E
+EM Microelectronic	CH	44C1
+Earda Technologies co Ltd	CN	E8A1
+Espressif Inc.	VG	7C44
+Espressif Systems (Singapore) Pte. Ltd	SG	20C2
+FLIGHT DATA SYSTEMS	AU	C890
+Fiberhome Telecommunication Technologies Co.,LTD	CN	701E 9405
+Fortinet, Inc.	US	0490
+Fujitsu Limited	JP	601B
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	F854
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	E05E
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	7458 880C
+Genexis B.V.	NL	3409
+GooWi Wireless Technology Co., Limited	CN	3818
+Google, Inc.	US	B0FB E82B
+HANA Electronics	BR	4063
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4839 944D D41B
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	A4C2 E48B
+Hewlett Packard Enterprise	US	4C46 4C87
+Hon Hai Precision Ind. Co.,Ltd.	CN	E43D
+Huaqin Technology Co.,Ltd	CN	5833
+Huawei Device Co., Ltd.	CN	6462
+IEEE Registration Authority	US	44F2
+ITEL MOBILE LIMITED	HK	88A8
+Infraeo Inc	US	74B8
+Intel Corporate	MY	B4BD E05D F0BF
+Jeda Networks	US	484C
+Joint-Stock Company Research and Development Center ELVEES	RU	44F2E
+Korea Infocom Co.,Ltd.	KR	20AB
+LG Innotek	KR	4021
+MCOT INC.	JP	84A0
+MICRO S.E.R.I.	FR	4059
+Microchip Technologies Inc	US	74C6
+Mirka Ltd.	FI	B86B
+Motorola Mobility LLC, a Lenovo Company	US	243B
+Murata Manufacturing Co., Ltd.	JP	580A
+NAVIELEKTRO KY	FI	78B5
+Nokia	CA	B8AD
+Palo Alto Networks	US	F48A
+Premier Wireless, Inc.	US	2876
+Prolights	IT	301F
+Rainforest Automation, Inc.	CA	D8B9
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	6C52
+SIMPLERED TECHNOLOGY LTD.	TW	44F21
+SMG Holdings LLC	US	18B6
+SYS TEC electronic GmbH	DE	44F2A
+Sagemcom Broadband SAS	FR	089D BCED
+Samsung Electronics Co.,Ltd	KR	1042 20BF 3087 B4E5 C0E2
+Scalar Corporation	JP	707E
+Seers Technology Co., Ltd	KR	08C0
+Shenzhen Cultraview Digital Technology Co., Ltd	CN	B068
+Shenzhen Glazero Technology Co., Ltd.	CN	6061
+Shenzhen Hebang Electronic Co., Ltd	CN	44F22
+Shenzhen Nation RFID Technology Co.,Ltd.	CN	44F2D
+Shenzhen Qiutian Technology Co.,Ltd	CN	44F27
+Shenzhen SDMC Technology CO.,Ltd.	CN	FCD9
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	FC86
+Shenzhen WiSiYiLink Technology Co.,Ltd	CN	5CB5
+Shenzhen YOUHUA Technology Co., Ltd	CN	1CE2
+Shenzhen Zowee Technology Co., Ltd	CN	B09D C8FE
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	4406
+Southwest Microwave, Inc	US	D40D
+Sunitec Enterprise Co.,Ltd	CN	B80B
+Sunny Heart Limited	HK	DC2A
+TAIYO YUDEN CO.,LTD	JP	8C4A
+TIBA Research & Development (1986) LTD	IL	44F20
+Texas Instruments	US	0893 A478 B0CC
+Thai Habel Industrial Co., Ltd.	TH	509C
+Tuya Smart Inc.	US	1061
+Ubee Interactive Co., Limited	HK	F006
+VURO LLC	US	44F23
+Valeo Interior Controls (Shenzhen) Co.,Ltd	CN	44F2B
+Wellcore Corporation	US	70E7
+Westell Technologies Inc.	US	0C02
+YAMAHA CORPORATION	JP	F480
+Yucca Technology Company Limited.	CN	A401
+Zhongtian broadband technology co., LTD	CN	241C
+Zyxel Communications Corporation	TW	B826
+d2d technologies	US	BCB6
+fluidiQ by Magnalytix	US	749C
+neocontrol soluções em automação	BR	44F2C
+silex technology, Inc.	JP	B087
+slash dev slash agents, inc	US	14C6
+tiga.eleven GmbH	AT	44F25
+vivo Mobile Communication Co., Ltd.	CN	2855

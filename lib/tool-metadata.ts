@@ -1,23 +1,17 @@
 import type { Metadata } from "next"
-import { SITE_NAME, canonical } from "@/lib/site"
-import { getToolBySlug, isOffline } from "@/lib/tool-registry"
+import { pageMetadata } from "@/lib/site"
+import { getToolBySlug, type ToolDefinition } from "@/lib/tool-registry"
+import { TOOL_SEARCH_COPY } from "@/lib/tool-search-copy"
+
+export function searchCopyFor(tool: ToolDefinition): { title: string; description: string } {
+  return TOOL_SEARCH_COPY[tool.slug] ?? { title: tool.title, description: `${tool.description}.` }
+}
 
 export function toolMetadata(slug: string): Metadata {
   const tool = getToolBySlug(slug)
   if (!tool) throw new Error(`no registry entry for ${slug}`)
-
-  const url = canonical(`/tools/${slug}`)
-  const privacy = isOffline(tool)
-    ? "Runs in your browser; nothing you type leaves it."
-    : "Free, no account, and it says which service answers."
-  const description = `${tool.description}. ${privacy}`
-
   return {
-    title: tool.title,
-    description,
+    ...pageMetadata({ ...searchCopyFor(tool), path: `/tools/${slug}`, image: slug }),
     keywords: tool.keywords,
-    alternates: { canonical: url },
-    openGraph: { type: "website", siteName: SITE_NAME, title: tool.title, description, url },
-    twitter: { card: "summary_large_image", title: tool.title, description },
   }
 }

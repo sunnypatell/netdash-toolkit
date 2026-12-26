@@ -1,0 +1,102 @@
+AMPAK Technology, Inc.	TW	B0EC
+Actiontec Electronics, Inc	US	7096
+Allwinner Technology Co., Ltd	CN	A8B2
+AltoBeam Inc.	CN	783B
+Apple, Inc.	US	043E 18D8 A4E8 B0D8 B82A F45A
+BEIJING SOGOU TECHNOLOGY DEVELOPMENT CO., LTD.	CN	C4D1
+BLU Products Inc	CN	5802
+BWELL TECHNOLOGY INTERNATIONAL LIMITED	HK	C80A8
+Beijing HCHCOM Technology Co., Ltd	CN	7402
+Beijing Ubinexus Technology Development Co.,Ltd.	CN	C80A1
+Changzhou Siri Electric Technology Co.,Ltd.	CN	C80AC
+ChipER Technology co. ltd	US	188E
+CiDi Inc.	CN	C80A3
+Cisco Meraki	US	08B3
+Cisco Systems, Inc	US	2020 78C6 8447 BCF2
+Clever Logger Technologies Pty Ltd	AU	C80A0
+Commscope	US	209E
+D-Link International	SG	ACDF
+Data Controls Inc.	JP	6825
+Data Modul AG	DE	7076
+Dell Inc.	US	280E
+Dhemax Ingenieros Ltda	CL	B0BC
+E2 Invest	FR	C80A2
+EHOOME IOT PRIVATE LIMITED	IN	84D0
+EMTAKE Inc	KR	F497
+Espressif Inc.	CN	80B2 8855
+Espressif Inc.	VG	D85B
+FSG Fernsteuergeräte Mess- und Regeltechnik GmbH	DE	C80AA
+Fengfan (BeiJing) Technology Co., Ltd.	CN	B0A3
+Garmin International	US	9057
+Groupe Atlantic	GB	4C9E
+Guangzhou Qi'an Technology Co., Ltd.	CN	2450
+Guangzhou V-Solution Telecommunication Technology Co.,Ltd.	CN	80A8
+HMD Global Oy	FI	0428
+HUAWEI TECHNOLOGIES CO.,LTD	CN	207C 3895 608A 80A4
+HUIZHOU MAORONG INTELLIGENT TECHNOLOGY CO.,LTD	CN	949E
+Hangzhou Anheng Info&Tech CO.,LTD	CN	90B0
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	9812
+Hewlett Packard Enterprise	US	08EA 9428
+Huawei Device Co., Ltd.	CN	0469 B48C
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	3450
+I2V Systems Pvt. Ltd.	IN	C80AD
+IEEE Registration Authority	US	C80A
+IPROAD.,Inc	KR	D443
+ISE Europe SPRL	BE	404C
+Intel Corporate	MY	487F BC05 BC71
+JABLOCOM s.r.o.	CZ	603D
+Jiangxi Xunte Intelligent Terminal Co., Ltd	CN	8475
+LG Electronics (Mobile Communications)	KR	10F2 B4DA
+LG Innotek	KR	AC08
+Liteon Technology Corporation	TW	70A1
+Metrascale Inc.	US	8429
+Moon Investment (Hong Kong) Limited	HK	C80A7
+Motorola Mobility LLC, a Lenovo Company	US	8C12 F4E1 F8B6
+Murata Manufacturing Co., Ltd.	JP	6089 9870
+NEC Platforms, Ltd.	JP	9899
+NXP Semiconductor (Tianjin) LTD.	CN	84F7
+Nanjing Brome Communications Technology CO.,LTD	CN	C80A6
+NetComm Wireless Limited	AU	1845
+New H3C Technologies Co., Ltd	CN	9881
+Newseason	CN	8417
+Nexar Ltd.	IL	C422
+Nintendo Co.,Ltd	JP	48EB
+Nokia	CA	9C55
+Nokia Corporation	FI	DC10
+OI ELECTRIC CO.,LTD	JP	D8D8
+OPTEX-FA CO.,LTD.	JP	FCCD
+Ocean Solution Technology	JP	DC44
+Pacidal Corporation Ltd.	TW	C0C4
+Pepxim International Limited	HK	D8F0
+Private		E44C
+Roku, Inc	US	9CD4
+SHENZHEN EMEET INTELLIGENT TECHNOLOGY CO., LTD.	CN	C80AE
+Sagemcom Broadband SAS	FR	E8B0
+Samsung Electronics Co.,Ltd	KR	90AA F8E6 FC36
+Senaisc	CN	98AE
+SensorTec-Canada	CA	3835
+Shenzhen DO Intelligent Technology Co., Ltd	CN	C80A5
+Shenzhen Ogemray Technology Co.,Ltd	CN	701C
+Sichuan AI-Link Technology Co., Ltd.	CN	545F
+Sony Corporation	JP	FC52
+TNK CO.,LTD	JP	1063
+TP-Link Systems Inc	SG	7C7E
+TP-Link Systems Inc.	US	D82E
+Tachyon Networks Inc	US	10C7
+Tarana Wireless	US	047D
+Tech4home, Lda	PT	80F1
+Technicolor (China) Technology Co., Ltd.	CN	388F
+Telstra	AU	2428
+Texas Instruments	US	504A
+Towerstream Corpration	US	08B7
+Tuya Smart Inc.	US	20B2
+Vebo Genossenschaft	CH	C80AB
+Wislink Vision (Hongkong) Technologies Co., Limited	HK	C80A4
+Wistron InforComm (Zhongshan) Corporation	CN	F49E
+Xetawave LLC	US	70E5
+Xi'an LINKSCI Technology Co., Ltd	CN	D021
+Zhejiang Uniview Technologies Co.,Ltd.	CN	6C7E
+dss Co,. Ltd	JP	C80A9
+eero inc.	US	B0AE C474
+vivo Mobile Communication Co., Ltd.	CN	E4D4
+zte corporation	CN	2CBB

@@ -1,0 +1,106 @@
+25G Ethernet Consortium	US	6A7D
+ANDA TELECOM PVT LTD	IN	BCA4
+Amazon Technologies Inc.	US	28F6 B09C
+Annapurna labs	IL	38EAD
+Apple, Inc.	US	58D8 70CB 74B4 EC79 F8DF
+Arbiter Systems, Inc.	US	64E2
+August Internet Limited	TW	10C6
+Avaya Inc	US	F8A2
+Beijing L&S Lancom Platform Tech. Co., Ltd.	CN	0CEB9
+Beijing Miiiw Technology Co., Ltd	CN	0CEB8
+Cashmaster International Limited	GB	A032
+Cisco Systems, Inc	US	2CA0 342D 605C
+Cocoon Alarm Ltd	GB	7C8B
+Commscope	US	2055
+Connected Home	GB	1C28
+Conversion Sound Inc.	US	F4CA
+D-Link （Shanghai）Limited Corp.	CN	0CEBD
+DBG Commnunications Technology Co., Ltd.	CN	D450
+DONG OH PRECISION CO., LTD.	KR	D08E
+Dana	US	0CEBA
+Dell Inc.	US	345A
+Deltapath, Inc.	US	0CEB2
+Dinkle Enterprise Co., Ltd.	TW	0CEB7
+Dongguan Haimai Electronie Technology Co.,Ltd	CN	0CBE
+EM Microelectronic	CH	086F
+EVERSEC TECHNOLOGY CORPORATION	CN	0CEB1
+Earda Technologies co Ltd	CN	2C60
+Espressif Inc.	VG	7C98
+Extreme Networks, Inc.	US	A4AB
+Eyesight(Shanghai)Communication Technology Co.,Ltd.	CN	38EA2
+FUJITSU LIMITED	JP	8C6E
+Fiberhome Telecommunication Technologies Co.,LTD	CN	8CA0
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	AC52
+Gemini Data Loggers (UK) Limited	GB	0CEB0
+Genius Bytes Software Solutions GmbH	DE	4C67
+Gogo Business Aviation	US	5ACF
+Green Fox Electro AS	NO	0CEB6
+HONG KONG WHEATEK TECHNOLOGY LIMITED	CN	CC14
+HP Inc.	US	E0E7
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1CE2 58D1 7062 9C70 D427 FCFB
+Hangzhou Treebear Networking Co., Ltd.	CN	B456
+Hillstone Networks Corp.	US	74E2
+Huawei Device Co., Ltd.	CN	386E 545A 7CEB B05D D080 DC85 E419
+Husty M.Styczen J.Hupert Sp.J.	PL	0CEB5
+IEEE Registration Authority	US	0CEB 38EA
+ISTCONTROL	KR	38EA5
+Infiniti Electro-Optics	CA	10EB
+Inpeco SA	CH	3050
+Jiangxi Remote lntelligence Technology Co.,Ltd	CN	703A
+Juniper Networks	US	4810 4C4F
+K2E Tekpoint	KR	8898
+KOVE	US	4CA5
+KYOCERA CORPORATION	JP	809F
+KingWay Information Co.,Ltd.	CN	38EA1
+L-3 Communications Mobile-Vision, Inc.	US	38EA0
+LG Electronics	KR	38EAC
+LIFI LABS MANAGEMENT PTY LTD	AU	D0D5
+Letv Mobile and Intelligent Information Technology (Beijing) Corporation Ltd.	CN	8403
+Light Blue Optics Ltd.	GB	38EA4
+Lightform, Inc.	US	38EA9
+Live Sentinel	CA	38EA6
+Logitech	US	44D6
+Logitech Far East	TW	F435
+MICRODIGTAL Inc	KR	7436
+Mega Multimedia AI Inc	US	681E
+Mellanox Technologies, Inc.	US	DCFC
+Mini-Circuits	US	D07F
+Motorola Mobility LLC, a Lenovo Company	US	905A
+NETGEAR	US	F894
+NUCOM	ES	E05F
+NXP Semiconductors Taiwan Ltd.	TW	786B
+Neotech	KR	1C70
+New H3C Technologies Co., Ltd	CN	404D 4897
+PEAK-System Technik	DE	F0AE
+PingGPS Inc	US	38EA7
+Proch plastic Co., Ltd.	TW	38EA3
+Rancore Technologies Private Limited	IN	A0FC
+Rock Electronic Co., Ltd.	CN	38EA8
+SHENZHEN CSE TECHNOLOGY CO., LTD	CN	38EAA
+Sage Electronic Engineering LLC	US	98C4
+Samsung Electronics Co.,Ltd	KR	00E0 9CB1 C41E
+Sercomm Corporation.	TW	0C29
+Shanghai ZoomSmart Technology Co., Ltd.	CN	38EAB
+Shenzhen Cloudsky Technologies Co., Ltd.	CN	EC59
+Shenzhen INVT Electric CO.,Ltd	CN	E405
+Shenzhen Jixian Technology Co., Ltd.	CN	38EAE
+Shenzhen Samchung Video Technology Co., Ltd.	CN	0CEBC
+Shenzhen Siera Technology Ltd	CN	6466
+Shenzhen TINNO Mobile Technology Corp.	CN	008D
+Sichuan AI-Link Technology Co., Ltd.	CN	ECF6
+Silicon Laboratories	US	8CDA
+Sow Cheng Technology Co. Ltd.	TW	C824
+Synaccess Networks	US	0CEBB
+TUBITAK UEKAE	TR	1473
+Taiwan Pulse Motion Co., Ltd.	TW	0CEBE
+The LEGO Group	DK	5470
+Tiinlab Acoustic Technology (Shenzhen) Co., Ltd.	CN	0CEB3
+Tiinlab Corporation	CN	48CB
+Toshiba	JP	8884
+Toyo Electronics Corporation	JP	5498
+U-PASS.CO.,LTD	KR	0CEB4
+Vantiva Connected Home - Home Networks	US	DC06
+Voyetra Turtle Beach, Inc.	US	60C8
+ifm electronic gmbh	DE	741D
+xFusion Digital Technologies Co., Limited	CN	3479
+zte corporation	CN	60BC F81A

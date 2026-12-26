@@ -1,0 +1,76 @@
+1AN Inc.	KR	20EC
+7signal Solutions, Inc	US	B819
+AG Elektronik AB	SE	64A0
+Alcatel-Lucent	US	D0D5
+Amazon Technologies Inc.	US	505A 6C9D
+Apple, Inc.	US	04B9 04BB 14E2 5463 5C77 A09B F0B6 F0BF
+Arcadyan Corporation	TW	C8B2
+Arista Networks	US	283A
+Armatura LLC	US	DCFE
+AzureWave Technology Inc.	TW	4022
+Chaoyue Technology Co., Ltd.	CN	A8AD
+Cisco Systems, Inc	US	68CD 6C89 FC47
+Cohere Technologies	US	B8B0
+Commscope	US	2C24
+Dell Inc.	US	A869
+ELVEES NeoTek OJSC	RU	9016
+Elentec	KR	6468
+FRITZ! Technology GmbH	DE	2400
+FUJITSU LIMITED	JP	B028
+Flyingvoice (HongKong) Technologies Limited	HK	7812
+FonSee Technology Inc.	TW	BCBC
+Fortress Technology Inc	CA	F855
+FuJian Elite Power Tech CO.,LTD.	CN	A481
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	A021
+GX India Pvt Ltd	IN	445B
+Garmin International	US	F019
+Guangzhou Mudi Information Technology Co., Ltd	CN	40E3
+HTC Corporation	TW	E8C4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	001D 1CDB A447 AC29 B05A BC30 DC14 E45F
+Hewlett Packard	US	B4BA
+Houwa System Design Corp.	JP	3C8C
+IBM Corporation	US	7475
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	CC16 F810
+Intel Corporate	MY	1C57
+Juniper Networks	US	D46C
+KEMAS GmbH	DE	08E8
+LGE	KR	645D
+LINDSAY BROADBAND INC	CA	28C7
+Lansentechnology AB	SE	3CF7
+MEDILINE ITALIA SRL	IT	788F
+Marelli Europe s.p.a.	IT	3C6D
+Meta Platforms, Inc.	US	5003
+Murata Manufacturing Co., Ltd.	JP	1C4C 809B
+Musilab Electronics (DongGuan)Co.,Ltd.	CN	7866
+Nationz Technologies Inc	CN	785C
+PiiGAB, Processinformation i Goteborg AB	SE	E85A
+Quanta Storage Inc.	TW	3471
+Sagemcom Broadband SAS	FR	6C61
+Samsung Electronics Co.,Ltd	KR	2C75 5C60 B0D7 E071
+Sector Alarm Tech S.L.	ES	7C46
+Shanghai Notion lnformatio Technology Co.,Ltd.	CN	7C2E
+Shenzhen Honesty Electronics Co.,Ltd	CN	701C
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	B8AE
+Shenzhen YITOA Digital Appliance CO.,LTD	CN	9401
+Shenzhen Yoostar Technology Co., Ltd	CN	04E6
+Sichuan Changhong Electric Ltd.	CN	18F5
+Sony Corporation	JP	80E7
+TCT mobile ltd	CN	8CE6
+TECNO MOBILE LIMITED	HK	D899
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	8886
+Telink Semiconductor(Shanghai) Co.,Ltd	CN	40F6
+Texas Instruments	US	80CF B44C
+Universal Flow Monitors, Inc.	US	34D7
+VPI Engineering	US	346F
+VTC Telecommunications	VN	9490
+Voippartners	IT	9CCD
+Vuzix / Lenovo	US	60D1
+WEBER Schraubautomaten GmbH	DE	F4AC
+Xiaomi Communications Co Ltd	CN	143E 2052 7887 9CA0
+ZHEJIANG DAHUA TECHNOLOGYCO.,LTD	CN	4CE8
+Zyxel Communications Corporation	TW	BC11
+aizo ag	CH	A85C
+eero inc.	US	A4A8
+i-TOP DESING TECHNOLOGY CO.,LTD	CN	A8DC
+vivo Mobile Communication Co., Ltd.	CN	4C92
+zte corporation	CN	3035

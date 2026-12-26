@@ -1,0 +1,94 @@
+AEG Identifikationssysteme GmbH	DE	50199
+ASKEY COMPUTER CORP	TW	887C
+Akyllor	BN	DCCA
+Apple, Inc.	US	5006 6018 70E2 B028 D83A
+BRAINWARE TERAHERTA INFORMATION TECHNOLOGY CO.,LTD.	CN	5019B
+Beijing Wide Technology Co.,Ltd	CN	A868
+Beijing Xiaomi Mobile Software Co., Ltd	CN	8CF9
+Bliq B.V.	NL	50195
+Cedac Software S.r.l.	IT	3086
+ChongQing GuanFang Technology Co.,LTD	CN	E800
+Cisco Meraki	US	6CA9
+Cisco Systems, Inc	US	00FB 1CA7 B431
+Clear Flow by Antiference	GB	50191
+Comlab Inc.	CA	8C99
+Coriant	US	C8C9
+Crystal Vision Ltd	GB	843D
+DTEN Inc.	US	5019E
+Domus NTW CORP.	US	2859
+ESPOD Ltd.	GE	F40C
+Espressif Inc.	CN	C4E2
+FAI WAH INTERNATIONAL (HONG KONG) LIMITED	HK	70F9
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1C57 68CE
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	9480
+GITSN, Inc.	KR	6035
+GUANGZHOU YUANDIANHE COMMUNICATION TECHNOLOGY CO.,LTD	CN	3835
+Gionee Communication Equipment Co Ltd	CN	DC4F
+Guangxi Konaixin Precision Technology Co., Ltd	CN	2CDF
+HUAWEI TECHNOLOGIES CO.,LTD	CN	18D7 24EB 28E5 6044 6094 60F3 F4AF F873
+HYBE Co.,LTD	KR	80CC
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	8839
+Hewlett Packard Enterprise	US	24C6 2865 E440
+Huawei Device Co., Ltd.	CN	1439 4C48 A00F C47B
+IC Realtime LLC	US	2088
+IEEE Registration Authority	US	5019
+ISSC Technologies Corp.	TW	8C52
+ISUNG CO.,LTD	KR	D8CE
+IVATIV, INC	US	50198
+IntegraOptics	US	C851
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	E88E
+Intel Corporate	MY	341A 38AD 646D
+Intrising Networks, Inc.	TW	E8D6
+JSC Irbis-T	RU	A005
+Jiangxi Risound Electronics Co.,LTD	CN	9CF0
+Juniper Networks	US	40AD
+Kingnetic Pte Ltd	SG	641C
+LONGCHEER TELECOMMUNICATION LIMITED	CN	B85E
+Lamprey Networks, Inc.	US	EC3D
+Langogo Technology Co., Ltd.	CN	50194
+Liteon Technology Corporation	TW	742B
+MESOTIC SAS	FR	E8FB
+ML vision Co.,LTD	KR	9C4D
+Mohlenhoff GmbH	DE	3860
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	F44D
+New H3C Technologies Co., Ltd	CN	7C78
+Nokia	CA	201E CCDE
+Nokia Solutions and Networks GmbH & Co. KG	DE	248A
+OCEANCCTV LTD	TW	50196
+Penny & Giles Aerospace Ltd	GB	5019D
+Private		AC48
+QLove Mobile Intelligence Information Technology (W.H.) Co. Ltd.	CN	A4C9
+Rockport Networks Inc	CA	04DB
+Roku, Inc.	US	88A9
+Ruckus Wireless	US	AC01
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	5C34
+SHENZHEN TRANSCHAN TECHNOLOGY LIMITED	CN	DC4B
+SKY UK LIMITED	GB	C841
+SPII SPA	IT	50192
+Samsung Electronics Co.,Ltd	KR	281C 3052 4024 8CE6 B031 FC90
+Sevio Srl	IT	54D0
+ShangHai Y&Y Electronics Co., Ltd	CN	F0B9
+Shanghai EDO Technologies Co.,Ltd.	CN	F071
+Shenzhen Century Xinyang Technology Co., Ltd	CN	9080
+Shenzhen ECOM Technology Co. Ltd	CN	04F2
+Shenzhen Lanfeng Times Industrial Co.,Ltd.	CN	4017
+Shenzhen Vipstech Co., Ltd	CN	5019C
+Shenzhen iComm Semiconductor CO.,LTD	CN	60F4
+Silicon Laboratories	US	94B8
+SmartOptics AS	NO	940E
+Sumitomo Electric Industries, Ltd	JP	A426
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	98D0 E827
+TP-Link Systems Inc	HK	304B
+TRAXENS	FR	50193
+TVS REGZA Corporation	JP	2CF5
+Tannak International AB	SE	5019A
+Telic AG	DE	50190
+Texas Instruments	US	78E4 DCE3 E0F2 FCC5
+Tianjin Natianal Health Technology Co.,Ltd	CN	50197
+Total Walther GmbH	DE	A450
+Tuya Smart Inc.	US	1850
+Wistron Infocomm (Zhongshan) Corporation	CN	F0F1
+automationNEXT GmbH	AT	10E4
+bioMerieux Inc.	US	28F6
+shenzhen worldelite electronics co., LTD	CN	5092
+zte corporation	CN	28A8 3434 54D3 B4DF

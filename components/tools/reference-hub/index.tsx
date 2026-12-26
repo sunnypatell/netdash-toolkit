@@ -1,132 +1,145 @@
 "use client"
 
-import { Suspense, lazy, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent } from "react"
+import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { BookOpen } from "lucide-react"
+import { Section } from "@/components/net/section"
+import { Examples } from "@/components/ui/examples"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BookOpen, Search, Network, Globe, Server, Layers, Binary } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
+import {
+  REFERENCE_TABLES,
+  TABLE_IDS,
+  type ReferenceEntry,
+  type TableId,
+} from "@/lib/reference/entry"
+import { toRecord, toRows } from "@/lib/reference/export"
 
-// one chunk per tab: opening the hub no longer downloads all six tables
-const PortsPanel = lazy(() => import("./ports-panel").then((m) => ({ default: m.PortsPanel })))
-const IPv4RangesPanel = lazy(() =>
-  import("./ipv4-ranges-panel").then((m) => ({ default: m.IPv4RangesPanel }))
-)
-const IPv6RangesPanel = lazy(() =>
-  import("./ipv6-ranges-panel").then((m) => ({ default: m.IPv6RangesPanel }))
-)
-const CIDRPanel = lazy(() => import("./cidr-panel").then((m) => ({ default: m.CIDRPanel })))
-const ProtocolsPanel = lazy(() =>
-  import("./protocols-panel").then((m) => ({ default: m.ProtocolsPanel }))
-)
-const SubnetsPanel = lazy(() =>
-  import("./subnets-panel").then((m) => ({ default: m.SubnetsPanel }))
-)
+const loadResults = () => import("./results")
+const Results = lazy(() => loadResults().then((m) => ({ default: m.Results })))
 
-function PanelFallback() {
-  return (
-    <p
-      data-panel-fallback
-      className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm"
-    >
-      Loading table...
-    </p>
-  )
-}
+const EXAMPLES = ["443", "169.254.10.4", "nxdomain", "gre", "418", "option 66", "vlan 1002"]
 
 export function ReferenceHub() {
-  const [searchTerm, setSearchTerm] = useState("")
+  const [{ q, table }, setQuery] = useQueryStates(
+    { q: parseAsString.withDefault(""), table: parseAsStringLiteral(TABLE_IDS) },
+    { history: "replace" }
+  )
+  const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState<readonly ReferenceEntry[]>([])
+  const searching = q.trim() !== "" || table !== null
+
+  // the tables arrive behind the first paint, so the first keystroke already has them
+  useEffect(() => void loadResults(), [])
+
+  const results = () => [
+    ...(list.current?.querySelectorAll<HTMLElement>("[data-result] > a:first-child") ?? []),
+  ]
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const links = results()
+    const at = links.indexOf(document.activeElement as HTMLElement)
+    const inInput = document.activeElement === input.current
+    let target: HTMLElement | null | undefined
+    if (event.key === "ArrowDown" && (inInput || at >= 0)) target = links[at + 1]
+    else if (event.key === "Enter" && inInput) target = links[0]
+    else if (event.key === "ArrowUp" && at >= 0) target = links[at - 1] ?? input.current
+    else if (event.key === "Escape" && at >= 0) target = input.current
+    if (!target) return
+    event.preventDefault()
+    target.focus()
+  }
+
+  const pickTable = (next: TableId | null) => void setQuery({ table: next })
 
   return (
-    <div className="tool-container">
+    // overflow-visible: table headers stick to the page, and a scroll container here would stop them
+    <div className="tool-container overflow-visible" onKeyDown={onKeyDown}>
       <ToolHeader
         icon={BookOpen}
-        title="Networking Reference"
-        description="Quick reference for common ports, IP ranges, CIDR notation, and more"
+        title="Reference Hub"
+        description="Ports, protocols, codes, ranges and options in one search, each with a plain explanation"
+        actions={
+          <ExportMenu
+            name="reference"
+            disabled={!searching || shown.length === 0}
+            formats={[csvFormat(() => toRows(shown)), jsonFormat(() => shown.map(toRecord))]}
+          />
+        }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Search className="h-5 w-5" aria-hidden="true" />
-            Search
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Input
-            aria-label="Search across all references"
-            placeholder="Search across all references..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-md"
-          />
-        </CardContent>
-      </Card>
+      <div className="space-y-2">
+        <Field
+          label="Number, name, code or address"
+          hint={
+            <span className="max-md:hidden">
+              Arrow keys move through the results, Esc comes back here.
+            </span>
+          }
+        >
+          {(control) => (
+            <Input
+              {...control}
+              ref={input}
+              type="search"
+              value={q}
+              onChange={(event) => void setQuery({ q: event.target.value })}
+              placeholder="443, gre, 169.254.10.4 or nxdomain"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="h-10 max-w-xl font-mono md:text-sm"
+            />
+          )}
+        </Field>
+        <Examples values={EXAMPLES} onPick={(value) => void setQuery({ q: value, table: null })} />
+      </div>
 
-      <Tabs defaultValue="ports" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="ports">
-            <Server className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
-            Ports
-          </TabsTrigger>
-          <TabsTrigger value="private">
-            <Network className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
-            IPv4 Ranges
-          </TabsTrigger>
-          <TabsTrigger value="ipv6">
-            <Globe className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
-            IPv6 Ranges
-          </TabsTrigger>
-          <TabsTrigger value="cidr">
-            <Binary className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
-            CIDR
-          </TabsTrigger>
-          <TabsTrigger value="protocols">
-            <Layers className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
-            Protocols
-          </TabsTrigger>
-          <TabsTrigger value="subnets">
-            <Network className="mr-1 h-3 w-3 sm:hidden" aria-hidden="true" />
-            Subnets
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="ports" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <PortsPanel searchTerm={searchTerm} />
+      <div ref={list}>
+        {searching ? (
+          <Suspense
+            fallback={
+              <p data-panel-fallback className="text-muted-foreground py-8 text-sm">
+                Loading tables
+              </p>
+            }
+          >
+            <Results
+              q={q}
+              table={table}
+              onTable={pickTable}
+              onBrowse={(next) => void setQuery({ q: "", table: next })}
+              onShown={setShown}
+            />
           </Suspense>
-        </TabsContent>
-
-        <TabsContent value="private" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <IPv4RangesPanel searchTerm={searchTerm} />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="ipv6" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <IPv6RangesPanel searchTerm={searchTerm} />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="cidr" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <CIDRPanel searchTerm={searchTerm} />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="protocols" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <ProtocolsPanel searchTerm={searchTerm} />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="subnets" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <SubnetsPanel searchTerm={searchTerm} />
-          </Suspense>
-        </TabsContent>
-      </Tabs>
+        ) : (
+          <Section title="Tables" aside={REFERENCE_TABLES.length}>
+            <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              {REFERENCE_TABLES.map(({ id, label, about }) => (
+                <li key={id} className="border-b">
+                  <button
+                    type="button"
+                    onClick={() => pickTable(id)}
+                    className="focus-visible:ring-ring group flex h-full w-full flex-col rounded-sm py-3 text-left outline-none focus-visible:ring-2"
+                  >
+                    <span className="text-link font-medium underline-offset-4 group-hover:underline">
+                      {label}
+                    </span>
+                    <span className="text-muted-foreground mt-0.5 block text-sm text-pretty">
+                      {about}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+      </div>
     </div>
   )
 }

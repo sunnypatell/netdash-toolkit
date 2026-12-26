@@ -4,9 +4,38 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+const TAKES_FOCUS = "a[href], button, input, select, textarea, [tabindex]"
+
+// safari gives no way to scroll a wide table by keyboard unless the box itself takes focus
+function useScrollName(container: React.RefObject<HTMLDivElement | null>): string | null {
+  const [name, setName] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    const box = container.current
+    const table = box?.querySelector("table")
+    if (!box || !table) return
+    const measure = () => {
+      const stuck = box.scrollWidth > box.clientWidth + 1 && !table.querySelector(TAKES_FOCUS)
+      const label = table.getAttribute("aria-label") ?? table.caption?.textContent ?? "Table"
+      setName(stuck ? `${label}, scrolls sideways` : null)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [container])
+  return name
+}
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const container = React.useRef<HTMLDivElement>(null)
+  const scrollName = useScrollName(container)
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      ref={container}
+      data-slot="table-container"
+      className="focus-visible:ring-ring relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      {...(scrollName && { role: "region", tabIndex: 0, "aria-label": scrollName })}
+    >
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}

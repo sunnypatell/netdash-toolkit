@@ -1,3 +1,4 @@
+import { NetError } from "@/lib/net/request"
 import type { DesktopBridge, DesktopFailure, DesktopOp, DesktopOps } from "@/types/desktop"
 
 // the desktop app's own sockets. on the web `desktopBridge()` is null and tools use public probes
@@ -5,11 +6,12 @@ export function desktopBridge(): DesktopBridge | null {
   return typeof window === "undefined" ? null : (window.netdash ?? null)
 }
 
-export class DesktopError extends Error {
+// a net error, so what the app reports reads the same as any other failure on the page
+export class DesktopError extends NetError {
   readonly code: DesktopFailure["code"]
 
   constructor(failure: DesktopFailure) {
-    super(failure.message)
+    super("refused", "this device", failure.message)
     this.name = "DesktopError"
     this.code = failure.code
   }

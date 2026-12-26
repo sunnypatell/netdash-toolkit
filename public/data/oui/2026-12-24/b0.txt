@@ -1,0 +1,117 @@
+AITelecom	KR	0C88
+ALL Winner (Hong Kong) Limited	CN	6C77
+ASKEY COMPUTER CORP	TW	0855 1C44
+ASUSTek COMPUTER INC.	TW	4076
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	F014
+Airtech I&C Co., Ltd	KR	8C94
+Ajile Systems, Inc.	US	00EE
+Alaris, Inc.	US	0094
+Apple, Inc.	US	5835 64A6 803D 90ED 941F F0E7
+Arounds Intelligent Equipment Co., Ltd.	CN	3C7E
+Atheros Communications	US	0052
+Avaya Inc	US	B417
+Beijing IQIYI Science & Technology Co., Ltd.	CN	E405
+Beijing RongZhi xinghua technology co., LTD	CN	4CE8
+BizLink Special Cables Germany GmbH	DE	A8AE
+British Federal Ltd.	GB	00E7
+Bürkert Werke GmbH	DE	DC58
+CALY NETWORKS	US	00F0
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	FCDE
+Ciena Corporation	US	ECE1
+Cisco Systems, Inc	US	004A 0064 008E 00C2 00E1
+Commscope	US	5C66
+CubePilot Pty Ltd	AU	A828
+Dell Inc.	US	00D0
+EACEM	BE	00EC
+EFUN Display Technology (Shenzhen) Co., Ltd.	CN	A8D1
+EM Microelectronic	CH	ECD2
+Enclustra GmbH	CH	20F7
+Espressif Inc.	VG	E463
+Fiberhome Telecommunication Technologies Co.,LTD	CN	CC71
+Grass Valley, A Belden Brand	CA	0009
+Guangzhou Zonerich Business Machine Co., LTD.	CN	D82E
+HTC Corporation	TW	1C94
+HUAWEI TECHNOLOGIES CO.,LTD	CN	04E7 4C87 5C0A B455 BCE7
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	F040
+Halong Mining	HK	A045
+Hewlett Packard	US	4034
+HiQ Networks	US	003B
+Hirschmann Automation and Control GmbH	DE	A086
+Hon Hai Precision Industry Co.,LTD	CN	B0A1
+Honewell Oy		0069
+Huawei Device Co., Ltd.	CN	60E8 64E8 CCA8
+INESA ELECTRON CO.,LTD	CN	6894
+InfoGear Technology Corp.	US	0017
+Intel Corporate	MY	4C4A 7CC2 9021 E8C5
+Inventronics GmbH	DE	7C3E
+Jinan USR IOT Technology Co., Ltd.	CN	D84C
+Jones Futurex Inc.	US	006D
+LG Electronics (Mobile Communications)	KR	40FA
+Liteon Technology Corporation	TW	CCDA
+LocSoft Limited	GB	0086
+Mannesmann Ipulsys B.V.	NL	0080
+Marconi Communications Inc.	US	0048
+Microsoft Corporation	US	CCB3
+Miele & Cie. KG	DE	402F
+Mimosa Networks	US	D0DF
+Moen	US	D0CD
+Morrow Technologies Corp.	US	009A
+Motorola Mobility LLC, a Lenovo Company	US	7459
+NETGEAR	US	2C5D 6CCE
+NVIDIA Corporation	US	482D
+NetWorth Technologies, Inc.	US	00F5
+Network Video Technologies, Inc	US	740C
+New H3C Technologies Co., Ltd	CN	3037
+Nextcell, Inc.	US	00DB
+Nintendo Co.,Ltd	JP	583E
+Nokia	CA	9839 DC82
+Nothing Technology Limited	GB	3CED
+OAO Izhevskiy radiozavod	RU	0033
+ORSYS GmbH	DE	002A
+Point Grey Research Inc.	CA	009D
+Private		0466
+Qingdao Haier Technology Co.,Ltd	CN	602B
+Rantic Labs, Inc.	US	001E
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	7C73
+Ruckus Wireless	US	F052
+SHENZHEN WENXUN TECHNOLOGY CO.,LTD	CN	D861
+SIAE-Microelettronica S.p.A.	IT	00AC
+Samsung Electronics Co.,Ltd	KR	988B A0BD E421
+Samsung Electronics.,LTD	KR	8CE9
+Shanghai Baud Data Communication Co.,Ltd.	CN	F4FF
+Shanghai DareGlobal Technologies Co.,Ltd	CN	FCC4
+Shanghai Mobiletek Communication Ltd.	CN	24A9
+Shenou Communication Equipment Co.,Ltd	CN	708C
+Shenzhen Chuangxin Internet Communication Technology Co., Ltd	CN	30EA
+Shenzhen Gwelltimes Technology Co.,Ltd	CN	4C08
+Shenzhen Jielong Storage Technology Co., Ltd	CN	981F
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	2CFD
+Shenzhen Phaten Tech. LTD	CN	106E
+Shenzhen Xinghai Iot Technology Co.,Ltd	CN	6CFD
+Shenzhen Zowee Technology Co., Ltd	CN	7035
+Shenzhen iComm Semiconductor CO.,LTD	CN	A439
+Soliton Technologies Pvt Ltd	IN	2CDF
+Sony Interactive Entertainment Inc.	JP	503B
+Starboard Storage Systems	US	00DF
+Symmetricom	US	00AE
+TOHO Electronics INC.	JP	F022
+TP-Link Systems Inc	US	B424
+Taicang T&W Electronics	CN	D820
+Team EPS GmbH	DE	58FE
+Tellabs Operations, Inc.	US	00C7
+Texas Instruments	US	A4F5
+Transmeta Corp.	US	0091
+Truebeyond Co., Ltd	KR	08A7
+UTC CCS	US	0019
+Ubiquitous Computing Technology Corporation	JP	9C08
+VALCOM CO.,LTD.	JP	40A1
+Vantiva Technologies Belgium	BE	2001
+ViaGate Technologies, Inc.	US	002D
+Viveris Technologies	FR	00CE
+Westport Technologies	CA	001C
+XSTREAMIS PLC	GB	00B3
+Xenya d.o.o.	SI	28CC
+Xiaomi Communications Co Ltd	CN	D853
+ZuniData Systems Inc.	TW	58D4
+eero inc.	US	A888
+zte corporation	CN	18A4 807B C8B2

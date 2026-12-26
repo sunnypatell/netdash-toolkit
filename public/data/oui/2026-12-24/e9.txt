@@ -1,0 +1,96 @@
+AB Sciex	US	C42F
+ACL Co.,Ltd.	KR	78963
+AMPAK Technology,Inc.	TW	08F6
+ATLS ALTEC	FR	0C9A
+ATM SOLUTIONS	IN	78969
+Advanced Micro Peripherals	GB	B07E
+Amazon Technologies Inc.	US	FCD8
+Apple, Inc.	US	48F1 5C1E 7487 88FE 946A A475 ECD2 F84E FC98
+Ayla Networks, Inc	US	6056
+AzureWave Technology Inc.	TW	003A
+Beisit Electric Tech(Hangzhou)Co.,Ltd.	CN	78967
+Bita-International Co.,Ltd	TW	7896E
+Brocade Communications Systems LLC	US	BCE2
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	60AA DC94
+COGITO TECH COMPANY LIMITED	CN	78961
+CVT CO.,LTD	KR	D40B
+CelAudio (Beijing) Technology Inc	CN	7896B
+Chuangming Futre Technology Co., Ltd.	CN	78965
+Cisco Systems, Inc	US	24B3 6450 905E B4B0 F84F
+D-Link International	SG	C40A F803
+Dell Inc.	US	8CFF B4B8
+ELIMOS srl	IT	0C36
+EM Microelectronic	CH	2871
+Egker Kft.	HU	F868
+Espressif Inc.	CN	3C0E
+Espressif Inc.	VG	A472 D4F4
+Fantasia Trading LLC	US	7C13
+Fiberhome Telecommunication Technologies Co.,LTD	CN	14B2 6805
+GARANTIR TECHNOLOGIES PRIVATE LIMITED	IN	7896C
+Gastron Co., LTD.	KR	6C83
+Guang Zhou TRI-SUN Electronics Technology Co., Ltd	CN	ECF8
+HP Inc.	US	BC2F
+HUAWEI TECHNOLOGIES CO.,LTD	CN	181D 308E 4468 7097 74BF ECF5
+Hay Systems Ltd	GB	ACAA
+Hewlett Packard Enterprise	US	88A4
+Hon Hai Precision Ind. Co.,Ltd.	CN	7CD3
+Honest Technology Co., Ltd	KR	A4A3
+Huawei Device Co., Ltd.	CN	1053 24CA 8486 94EE A878
+IEEE Registration Authority	US	7896
+INGRAM MICRO SERVICES	FR	1092
+ITEL MOBILE LIMITED	HK	7C7C
+Intel Corporate	MY	3CF7 8CEE D48A
+IoT Tech Limited	GB	AC7F
+Jibo, Inc.	US	5071
+KEOPSYS	FR	D852
+Kilews	TW	78966
+LEAPS s.r.o.	CZ	804A
+Liteon Technology Corporation	TW	9479
+Lorch Schweisstechnik GmbH	DE	7896D
+Mellanox Technologies, Inc.	US	B824
+Metis Co., Ltd.	KR	34FE
+Mitsubishi Electric Corporation	JP	288E
+New H3C Technologies Co., Ltd	CN	4CE4 F475
+Ningbo FreeWings Technologies Co.,Ltd	CN	A0DB
+Nokia	CA	948C
+Nokia Corporation	FI	6C07
+Optiemus Electronics Limited	IN	A022
+PADL Software Pty Ltd	AU	0A1B
+PJRC.COM, LLC	US	04E5
+QLogic Corporation	US	F4D4
+Quectel Wireless Solutions Co.,Ltd.	CN	50DF
+RailComm, LLC	US	4C33
+RainUs Co.,Ltd	KR	7880
+RealNetworks	US	C011
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	84C1
+Reco S.p.A.	IT	388C
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	409B
+SHENZHEN EEGUARD TECHNOLOGY CO.,LIMITED	CN	78960
+SISTEMA SOLUCOES ELETRONICAS LTDA - EASYTECH	BR	EC0B
+SISTEMAS AUDIOVISUALES ITELSIS S.L.	ES	A491
+SOLAR controls s.r.o.	CZ	E88E
+STI Ltd	GB	EC15
+STIEBEL ELTRON GMBH & CO. KG	DE	78962
+Sagemcom Broadband SAS	FR	44DD
+Samsung Electronics Co.,Ltd	KR	CCFA
+Shanghai High-Flying Electronics Technology Co.,Ltd	CN	74D8
+Shenzhen Farben lnformation Technology CO.,Ltd.	CN	7896A
+Shenzhen Jin Hao Mi Technology Co., LTD	CN	78964
+Shenzhen Sang Fei Consumer Communications Ltd., Co.	CN	9C51
+Shenzhen Zhiting Technology Co.,Ltd	CN	78968
+Sonos, Inc.	US	B837
+TEJAS NETWORKS LTD	IN	9C1E
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	78CF
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	C484
+TP-Link Systems Inc	US	5C31
+Tamaggo	CA	8817
+Texas Instruments	US	D45E
+Tianjin Zanpu Technology Inc.	CN	F426
+TomTom International BV	NL	2427
+Woan Technology (Shenzhen) Co., Ltd.	CN	B0FE
+Zhejiang Dahua Technology Co., Ltd.	CN	8CB4
+creoline GmbH	DE	48CA
+innomdlelab	KR	880F
+port industrial automation GmbH	DE	B4A3
+vivo Mobile Communication Co., Ltd.	CN	3411
+zte corporation	CN	9C1C

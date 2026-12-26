@@ -1,0 +1,108 @@
+ACS-Solutions GmbH	DE	E4C71
+AUMOVIO France S.A.S.	FR	18AE
+Airgain Inc.	US	B8879
+Alert Alarm AB	SE	E4C70
+Altronix , Corp	US	B887A
+Amazon Technologies Inc.	US	24E3 E84A
+Annapurna labs	IL	B026 B8870
+Apple, Inc.	US	440C 70A2 90C5 BCC4 D890
+Arista Networks	US	44A8
+Beijing Jiyuan Automation Technology CO.,LTD	CN	B8877
+Beijing Yunji Technology Co., Ltd.	CN	B887B
+Beijing Zhongchuangwei Nanjing Quantum Communication Technology Co., Ltd.	CN	E4C74
+Blum Novotest GmbH	DE	B8874
+CE LABS, LLC	US	E4C75
+CERAGON NETWORKS	IL	3CD0
+CONPROVE	BR	6469
+Channel Enterprises (HK) Ltd.	HK	E4C77
+Chongqing Guohong Technology Development Company Limited	CN	5819
+Cisco Systems, Inc	US	209E A411 B490 C875
+Commscope	US	3890 4077
+DFUN (ZHUHAI) CO,. LTD.	CN	B887D
+Dell Inc.	US	A4C8 FCEA
+Digital One Technologies, Limited	CN	58EE
+Doowon Electronics & Telecom Co.,Ltd	KR	E4C72
+EPS Bio	TW	E4C7C
+Echodyne Corp	US	34C8
+Espressif Inc.	CN	24AB
+Espressif Inc.	VG	40CA
+EverCharge	US	E005
+Evoluzn Inc.	US	8CAD
+FLK information security technology Co,. Ltd	CN	E4C7E
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1043
+Fortinet, Inc.	US	70A5
+Fresenius Medical Care Deutschland GmbH	DE	B005
+Fujian Morefun Electronic Technology Co., Ltd.	CN	B8878
+Fujian Sanao Technology Co.,Ltd	CN	04EF
+Grandstream Networks, Inc.	US	14FF
+HANGZHOU OLE-SYSTEMS CO., LTD	CN	E4C76
+HORIBA Precision Instruments (Beijing) Co.,Ltd	CN	B8876
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2407 384F 4829 5CA9 BC78 BCA0 F47F F8DA
+Hangzhou Microimage Software Co., Ltd	CN	A462
+Helixtech Corp.	KR	A0C1
+Hewlett Packard Enterprise	US	2003 9081
+Hon Hai Precision Ind. Co.,Ltd.	CN	90E5
+Huawei Device Co., Ltd.	CN	4886 6825 FCEF
+Hugo Brennenstuhl Gmbh & Co. KG.	DE	206D
+IAG GROUP LTD	CN	E4C78
+IEEE Registration Authority	US	B887 E4C7
+INTERCEPT SERVICES LIMITED	GB	E856
+ITEL MOBILE LIMITED	HK	1C48
+Infinity System S.L.	US	3C69
+Informtekhnika & Communication, LLC	RU	D4A7
+Intel Corporate	MY	6436 6CE2 EC8C
+Intune Networks	IE	2853
+JSC Svyaz Inginiring M	RU	E4C73
+Juniper Networks	US	2C15
+Liteon Technology Corporation	TW	74A1
+Mantis Deposition	GB	98D3
+Max Communication GmbH	DE	141A
+Maxlinear, Inc	US	F0D5
+Mesa Labs	US	9CAE
+Microsoft Corporation	US	548A
+MitraStar Technology Corp.	TW	0C39
+Murata Manufacturing Co., Ltd.	JP	2CC6
+Muzik Inc	US	E4C7A
+NR ELECTRIC CO., LTD	CN	B4C2
+NXP Semiconductor (Tianjin) LTD.	CN	805D
+New H3C Technologies Co., Ltd	CN	2C7D
+OCCITALINE	FR	FA77
+Ottomate International Pvt. Ltd.	IN	E4C79
+PLANEX COMMUNICATIONS INC.	JP	8CDC
+Panasonic Electric Works Automation Controls Techno Co.,Ltd.	JP	307E
+Private		B887E
+Psync Labs, Inc.	US	B8875
+Pulzze Systems, Inc	US	88CF
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	E012
+Rockwell Automation	US	1808
+SINTRONES Technology Corp.	TW	D0C1
+SKY UK LIMITED	GB	7CA5
+SOND	US	B887C
+Scale Computing, Inc.	US	7C58
+Shenzhen Guo Wei Electronic Co,. Ltd.	CN	E46C
+Shenzhen Herotel Tech. Co., Ltd.	CN	68A8
+Shenzhen Huixiangfeng Electronic Technology Co., Ltd.	CN	B8872
+Shenzhen Link-all Technology Co., Ltd	CN	B8873
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	A00C
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	70B6
+Shenzhen TINNO Mobile Technology Corp.	CN	A05B
+Shenzhen YOOBAO Technology Co.Ltd	CN	D49C
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	00E5
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	F470
+SmallHD	US	E4C7B
+THE 41ST INSTITUTE OF CETC	CN	507E
+TMRG, Inc.	US	70ED
+TP-Link Systems Inc.	US	6CBC
+Telo Systems Limitd	CN	E4C7D
+Tokyo Electron Miyagi Limited	JP	70C1
+Unseen Reality Inc.	US	8AF8
+Vantiva USA LLC	US	ACA5
+Vuppalamritha Magnetic Components LTD	IN	D424
+World WLAN Application Alliance	CN	1C27
+ZAO NPK RoTeK	RU	EC4D
+Zhangzhou Keneng Electrical Equipment Co Ltd	CN	9804
+Zhejiang Dahua Technology Co., Ltd.	CN	B43B
+amazipoint technology Ltd.	TW	34A4
+em-trak	GB	B8871
+vivo Mobile Communication Co., Ltd.	CN	9002
+zte corporation	CN	4CD8 C878

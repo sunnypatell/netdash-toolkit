@@ -1,0 +1,136 @@
+2Wire Inc	US	C00A
+ACCELECOM LTD.	CN	C4728
+AI-RIDER CORPORATION	TW	C4722
+AMPAK Technology, Inc.	TW	ACF3
+Acenew technology(shenzhen) limited company	CN	C472C
+Advance Vision Electronics Co. Ltd.	TW	3CB5
+Advanced Digital Broadcast SA	SZ	20F8
+Alpha Networks Inc.	TW	0CCC
+Annapurna labs	IL	C472D
+Apple, Inc.	US	28C9 401D 6073 68CB 80F6 A4E7
+Arcadyan Corporation	TW	18BF 8C94
+Arista Networks	US	74EF
+Avaya Inc	US	8471 FC99
+Axioma Metering UAB	LT	8CFC
+BEIJING YUNYI TIMES TECHNOLOGY CO,.LTD	CN	904B
+Balter GmbH	DE	7C34E
+Beijing Changkun Technology Co., Ltd.	CN	7C343
+Beijing Cloud Fly Technology Development Co.Ltd	CN	C0596
+Beijing Xiaomi Mobile Software Co., Ltd	CN	F806
+Beijing Zile Technology Co., Ltd	CN	ACE9
+Biwave Technologies, Inc.	TW	C4729
+Broadcom Limited	US	6C75
+CHONGQING JIUYU SMART TECHNOLOGY CO.LTD.	CN	C0590
+CKD Corporation	JP	3C1E
+Canopy Works, Inc.	US	0CF4
+ChengDU Yi Gong Intelligence Technology Co., Ltd.	CN	7C347
+Ciena Corporation	US	C46F
+Cisco SPVTG	US	4CDE
+Cisco Systems, Inc	US	5C8F
+Cobalt Digital Inc.	US	ACF0
+Commscope	US	B0D6 E499
+Compumedics Germany GmbH	DE	C4720
+Dell Inc.	US	B0FE
+EM Microelectronic	CH	486F
+EMALDO TECHNOLOGY(HK)LIMITED	HK	2828
+ENGINETECH (TIANJIN) COMPUTER CO.,LTD.	CN	7C34A
+Espressif Inc.	VG	0408 3098
+FN-LINK TECHNOLOGY LIMITED	CN	885D
+Fiberhome Telecommunication Technologies Co.,LTD	CN	907E
+Fusus	US	7C344
+Fuzhou Fdlinker Technology Co.,LTD	CN	C0597
+GIRD Systems Inc	US	ECD5
+GL Technologies (Hong Kong) Limited	HK	94C4
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	48B4
+Gardner Denver Thomas GmbH	DE	C059D
+Gemvax Technology ,. Co.Ltd	KR	C0591
+General Electric Water & Process Technologies	US	907A
+GkWare e.K.	DE	60B2
+Glen Dimplex Nordic as	NO	7C06
+GooWi Wireless Technology Co., Limited	CN	EC06
+HUAWEI TECHNOLOGIES CO.,LTD	CN	34D5 5836 6034 7871 8CE8 E426
+Hangzhou Zero Zero Technology Co., Ltd.	CN	8419
+Hefei Bitland Information Technology Co.Ltd	CN	1C41
+Hewlett Packard Enterprise	US	B803
+Honda Motor Co., Ltd	JP	54BB
+Huawei Device Co., Ltd.	CN	0020 0C06 0C9A 6006 C0C9
+Huaxin SM Optics Co. LTD.	CN	C0592
+Hunan Datang Xianyi Technology Co.,Ltd	CN	7C34C
+IEEE Registration Authority	US	7C34 C059 C472
+Intel Corporate	MY	B451
+Ista SE	DE	C0598
+Linear Logic LLC	US	7C341
+Linked IP GmbH	AT	1CB0
+MSV elektronika s.r.o.	CZ	7C34D
+Microseven Systems, LLC	US	10D2
+Microsoft Corporation	FI	3C75
+Microsoft Corporation	US	BC85 EC50
+Motorola Mobility LLC, a Lenovo Company	US	30D2
+N-Radio Technologies Co., Ltd.	CN	FCC6
+NOTTA PTE. LTD.	SG	E00D
+Nanjing SAC Power Grid Automation Co., Ltd.	CN	6C66
+Netplus Co., Ltd.	JP	C4726
+New platforms	RU	5CCD
+Newrun	KR	8436
+NextSilicon	IL	C4723
+Nokia	CA	5C82 8CDF
+OHSUNG	KR	F42C
+PCH Engineering A/S	DK	C0593
+PEMtronics LLC	US	7C342
+PRO BRAND TECHNOLOGY (TW)	TW	7C345
+PRO-VISION, Inc.	US	9CBF
+PUWELL CLOUD TECH LIMITED	HK	ECB7
+Pandora Mobility Corporation	TW	681A
+Private		C059C
+RM Tech Co., Ltd.	KR	EC6C
+Ruckus Wireless	US	5C6C
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	7C349
+SHANGHAI CHARMHOPE INFORMATION TECHNOLOGY CO.,LTD.	CN	C059A
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	BCA7
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	D404
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	4CFE
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	389A
+SHENZHEN XINYUPENG ELECTRONIC TECHNOLOGY CO., LTD	CN	8C9D
+SICHUAN HUAKUN ZHENYU INTELLIGENT TECHNOLOGY CO.,LTD	CN	60F8
+Sagemcom Broadband SAS	FR	48C7
+Samsung Electronics Co.,Ltd	KR	1831 2835 6C36 8822 8CE1 9889 9C06
+Seiko Epson Corporation	JP	DCBF
+Shanghai Clouder Semiconductor Co.,Ltd	CN	F4E1
+Shanghai Notion Information Technology Co., Ltd	CN	60E2
+Shenzhen AZW Technology Co., Ltd.	CN	7C34B
+Shenzhen Furtunetel Communication Co., Ltd	CN	AC17
+Shenzhen King Will Technology Co., LTD	CN	C4721
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	74A0
+Shenzhen Pay Device Technology Co., Ltd.	CN	C0599
+Sidora Srl	IT	10B4
+Silicon Laboratories	US	60DA
+Silicon Xpandas Electronics Co., Ltd.	TW	7C348
+Star-Net	IL	4412
+SteeRetail Co.,Ltd.	JP	306B
+Suzhou LZY technology Co.,Ltd	CN	C472E
+Suzhou Siheng Science and Technology Ltd.	CN	C059B
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3845 F4CD
+TP-Link Systems Inc	US	60E7
+TaiXin Semiconductor Co., Ltd	CN	D832
+Tempo Communications	US	C814
+Texas Instruments	US	4446
+Thermalimage	IE	7C340
+Transact Technologies Inc	US	C4724
+Trei technics	US	FC29
+Trystar, LLC	US	C059E
+UNA Digital Inc.	KR	C0594
+Ubee Interactive co, Limited.	HK	1CEC
+Ubihere	US	6C38
+Ubiquiti Inc	US	74C2
+VIE STYLE,INC,	JP	C472A
+Velorum B.V	NL	A0B4
+Viper Design, LLC	US	C0595
+Wojinxin Beijing Technology Co., LTD	CN	7C346
+Wuhan Da Ta Technologies Co.,Ltd.	CN	C4725
+Xtel Wireless ApS	DK	D0D4
+Yichip Microelectronics (Hangzhou) Co.,Ltd	CN	1021
+Zebra Technologies Inc	US	40DE
+Zyxel Communications Corporation	TW	543A
+care.ai	US	C472B
+clk2.inc	KR	C4727
+iFORCOM Co., Ltd	JP	3402

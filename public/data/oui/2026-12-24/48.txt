@@ -1,0 +1,158 @@
+AISWEI Technology Co.	CN	C02F2
+Advanced Automotive Antennas	ES	E81F
+Advanced Electronics Company Ltd	SA	2C351
+Altice Labs India	IN	C02F4
+AltoBeam Inc.	CN	68B4
+Amazon Technologies Inc.	US	18BE 8480
+Amscreen Group Ltd	GB	F448
+Annapurna labs	IL	502C1
+Apple, Inc.	US	049A 384C 6442 700F B01A
+Avadesign Technology Co. Ltd.	TW	5849E
+BBPOS Limited	HK	502C2
+BEIJING C&W ELECTRONICS(GROUP)CO.,LTD	CN	40FD0
+BEIJING HAIHEJINSHENG NETWORK TECHNOLOGY CO. LTD.	CN	50EB
+Baraja Pty. Ltd.	AU	DCB2
+Beijing Autelan Technology Co.,Ltd	CN	4CDA
+Beijing D&S Fieldbus Technology co.,Ltd	CN	C02F8
+Beijing Duokan Technology Limited	CN	10B1
+Beijing Xiaomi Mobile Software Co., Ltd	CN	54E6
+Beijing Zhongyuanyishang Technology Co Ltd	CN	58490
+Bluefin International Inc	US	502C5
+CDOUBLES ELECTRONICS CO. LTD.	TW	549C
+COFLEC	FR	58C0
+CTS System Co., LTD.	KR	70B5
+Castlenet Technology Inc.	TW	1859
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	0CC6
+Chengdu Dingfeng Huizhi Technology Co., Ltd	CN	C02F6
+China Mobile Group Device Co.,Ltd.	CN	F8FD
+Cisco SPVTG	US	E4C7
+Cloud4Wi	US	40FD7
+Collatz+Trojan GmbH	DE	2C35A
+DATTUS Inc	US	D0F3
+DPS Electronics	US	2C358
+Daatrics LTD	GB	5849B
+Dell Inc.	US	34ED 5410 CC3A
+Dongguan Amdolla Electric & Light Material Manufacture Co., Ltd	CN	502C8
+Dorel Juvenile	US	40FD8
+Dynamic Engineering	US	40FD4
+EM Microelectronic	CH	B8AA
+Ecotap B.V.	NL	40FDC
+Electralsys Networks	IN	8063
+Espressif Inc.	VG	A8FA
+Exertus Oy	FI	2C356
+FAST	US	2C357
+Fast Programming	SA	40FD1
+Fastback Networks	US	18D8
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6CA6
+GEARTECH LTD	CN	2C354
+GN Netcom A/S	DK	1CF9
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	1CCE
+Garmin International	US	E024
+GridCentric Inc.	CA	2846
+Guangzhi Wulian Technology(Guangzhou) Co., Ltd	CN	E0D8
+HDMI Licensing, LLC	US	4491
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4CD4 5C79 9874 A039 FCEF
+HY-LINE Technology GmbH	DE	502C4
+Haag-Streit AG	CH	5849C
+Hangzhou Anysoft Information Technology Co. , Ltd	CN	5C42
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	2445 809F
+Hangzhou Xueji Technology Co., Ltd.	CN	D8EE
+Harbin Nosean Tese And Control Technology Co.,Ltd	CN	502CE
+Hewlett Packard	US	7859 A01C
+Hewlett Packard Enterprise	US	44C1
+Hitachi, Ltd.	JP	F897
+Hon Hai Precision Ind. Co.,Ltd.	CN	909A
+Honor Device Co., Ltd.	CN	5077
+Huawei Device Co., Ltd.	CN	2485 28E7
+Hubei Shudi Communication Technology Co., Ltd	CN	58495
+Hutchison International	GB	D88E
+Hystrone Technology (HongKong) Co., Limited	HK	C02F9
+IEEE Registration Authority	US	2C35 40FD 502C 5849 C02F
+IMS Messsysteme GmbH	DE	1C40
+IROOTECH TECHNOLOGY CO.,LTD	CN	2C35E
+Immunity Networks and Technologies Pvt Ltd	IN	502C3
+JUNG HO	KR	502CA
+Juniper Networks	US	D0A1
+KIDO SPORTS CO., LTD.	KR	502CD
+LG Electronics (Mobile Communications)	KR	0C85
+Landatel Comunicaciones SL	ES	502C0
+Lunar USA Inc.	US	C02FC
+MEDISON Xray Co., Ltd	KR	C8F5
+MITHRAS Technology Co., LTD	TW	40FD2
+MOBIWIRE MOBILES (NINGBO) CO.,LTD	CN	E0D3
+Magenta Labs, Inc.	US	40FDB
+Megawin Switchgear Pvt. Ltd.	IN	C02F7
+MitraStar Technology Corp.	TW	44B9
+Murata Manufacturing Co., Ltd.	JP	18CA
+NOX Systems AG	LI	40FDD
+Newbridge Technologies Int. Ltd.	CN	6026
+Newtrax Technologies Inc	CA	2C353
+Nintendo Co.,Ltd	JP	70F7 C805
+Nokia Solutions and Networks GmbH & Co. KG	DE	406E D04F
+Oliver IQ, Inc.	US	502C7
+PROTECT A/S	DK	C02F0
+Phasor Solutions Ltd	GB	2C35D
+Plus One Global Ltd.	JP	40FD9
+Premietech Limited	HK	E0AF
+Private		B8EC
+Progress Rail Services, Inspection and Information Systems	US	2C350
+Qingdao Haier Technology Co.,Ltd	CN	44FF
+Qingdao Xijiao Ruihang Rail Equipment Co., Ltd.	CN	C02F3
+RL Controls LLC.	US	40FD3
+Ralinwi Nanjing Electronic Technology Co., Ltd.	CN	AC2D
+Raycore Taiwan Co., LTD.	TW	082C
+Rheonik Messtechnik GmbH	DE	2C352
+Ring LLC	US	906C
+SECURICO ELECTRONICS INDIA LTD	IN	C02FD
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	58494
+SKAARHOJ ApS	DK	58491
+SL Process	FR	502CB
+SMART SENSOR DEVICES AB	SE	40FDE
+STACKFORCE GmbH	DE	58498
+START USA, INC.	US	782C
+Samsung Electronics Co.,Ltd	KR	6898 C0E6
+Santec Corporation	JP	2C35C
+Satcom Direct, Inc.	US	C438
+Scout Security, Inc.	US	2C355
+Shandong Aotai Electric Co., LTD.	CN	58497
+Shanghai Kanghai Information System CO.,LTD.	CN	C02FB
+Shanghai Visteon Automotive Electronics System CO. Ltd.	CN	2C35B
+Shenzhen Deejoy Lighting Technology Co.,Ltd.	CN	D42D
+Shenzhen Doov Technology Co.,Ltd	CN	148B
+Shenzhen Guan Chen Electronic Co.,LTD	CN	C02FE
+Shenzhen JingHanDa Electronics Co.Ltd	CN	C0FB
+Shenzhen Thinkercu Electronic Technology Co., Ltd	CN	C02F5
+Shenzhen Tongye Technology Co.,Ltd	CN	58499
+Shenzhen Yifang Digital Technology Co., LTD.	CN	40FDA
+Shenzhen hongqifu Technology Co., Ltd	CN	58496
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	80A5
+Sichuan Xutai communication equipment Co., LTD	CN	C02F1
+Sigma Bilisim Sist. Tekn. Elk. Enj. ve San. D??. Tic. Ltd. ?ti.	TR	C084
+Silicon Laboratories	US	D467
+Sony Corporation	JP	5822
+Soter Technologies	US	502C9
+SureFlap Ltd	GB	2C359
+Suteng Innovation Technology Co., Ltd.	CN	0857
+Swarco Technology ApS	DK	40FD6
+System Loco Ltd	GB	78FC
+THE YEOLRIM Co.,Ltd.	KR	1402
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	9827 B07A
+TP-Link Systems Inc	US	E8B8
+Taicang T&W Electronics	CN	C4FA
+Telecam Technology Co.,Ltd	CN	502CC
+Telegaertner Elektronik GmbH	DE	5849D
+Texas Instruments	US	9046
+The 52nd Research Institute of China Electronic Technology Group Corporation	CN	40FD5
+Tuya Smart Inc.	US	307D
+Vida Resources Lte Ltd	SG	7CB2
+Viper Design LLC	US	58493
+WIKA Mobile Control GmbH & Co.KG	DE	502C6
+WOXTER TECHNOLOGY Co. Ltd	CN	8423
+Waoo	DK	5849A
+Willstrong Solutions Private Limited	IN	C02FA
+Wyze Labs Inc	US	802C
+X-speed lnformation Technology Co.,Ltd	CN	58492
+Xiaomi Communications Co Ltd	CN	6C3F
+YIPPEE ELECTRONICS CO.,LIMITED	CN	609C
+Yobiiq Intelligence B.V.	NL	FCC9
+vivo Mobile Communication Co., Ltd.	CN	2C81

@@ -1,0 +1,102 @@
+AMG Systems Ltd.	GB	5446
+Adtran Inc	GB	ACEE
+Amzetta Technologies, LLC	US	8C091
+Apple, Inc.	US	0C01 0C7E 34C9 58A3 88F2 A8AB
+Arcadyan Corporation	TW	E063
+Avaya Inc	US	A0C6
+Avxav Electronic Trading LLC	AE	8C096
+BYK-Gardner GmbH	DE	30F8
+Beijing Superhexa Century Technology Co., Ltd.	CN	8C09B
+CHAUVIN ARNOUX	FR	0CF7
+CIG SHANGHAI CO LTD	CN	C0F3
+China Dragon Technology Limited	CN	E0D8
+Cisco Systems, Inc	US	3C0E 54DE
+Commscope	US	FCA4
+Denwa Technology Corp.	US	F86D
+ENPLUG Co., Ltd.	KR	8C097
+Earda Technologies co Ltd	CN	20F5
+Elettronica Santerno SpA	IT	903F
+Espressif Inc.	CN	94DC
+Espressif Inc.	VG	10DB
+Extreme Networks, Inc.	US	C8FB
+Fitbit, Inc.	US	F0EA
+Frontmatec	DK	8C099
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	4C49
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	ECBC
+Grandex International Corporation	TW	406C
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	E89E
+HMD Global Oy	FI	887A
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1072 541B ACAB C895 FCB5
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	C07E
+Heliox Automotive B.V.	NL	8C095
+Hewlett Packard	US	6406 88FB
+Hewlett Packard Enterprise	US	6834 90F8
+Holl technology CO.Ltd.	CN	B08E
+Huawei Device Co., Ltd.	CN	0804 1420 3484 64F4 6CBF 6CE4 98FC
+Hyundai ESG	KR	94BF
+IEEE Registration Authority	US	8C09
+IROOTELLUCKY Corp.	KR	8C09E
+Infinix mobility limited	HK	AC2C
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	CCB4
+Intel Corporate	MY	1007 48B7 48C5 5C4F A00B
+Intelbras	BR	48CF
+JID GLOBAL	KR	34AA
+Jiangsu Hetai Intelligent Control Technology Co., Ltd	CN	748F
+Jiangsu Xinsheng Intelligent Technology Co., Ltd.	CN	48D0
+Juniper Networks	US	A45E
+LEAX Arkivator Telecom	CN	D057
+LG Innotek	KR	00ED
+LONG BEN (DONGGUAN) ELECTRONIC TECHNOLOGY CO.,LTD.	CN	647E
+LiveU Ltd.	IL	780C
+MPI TECH	DK	AC35
+Microsoft Mobile Oy	FI	A46F
+Motorola Mobility LLC, a Lenovo Company	US	5C88
+NB Software	DE	B4F9
+NXP Semiconductors	US	E024
+NXP Semiconductors Taiwan Ltd.	TW	0C41
+Nanjing Xinlian Electronics Co., Ltd	CN	E4A9
+NetApp, Inc.	US	20A5
+Netbeam Technology Limited	VG	504F
+New H3C Technologies Co., Ltd	CN	147E
+Nokia	CA	B8A9
+Nokia Solutions and Networks India Private Limited	IN	BC5F
+Orion Diagnostica Oy	FI	082E
+PROCET Technology Co., Ltd(HK)	HK	8C092
+PowerCloud Systems, Inc.	US	68B7
+QINGDAO TOPSCOMM COMMUNICATION CO., LTD	CN	0814
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	E877
+Raytheon BBN Technologies	US	44DB
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	8C09A
+SG Wireless Limited	HK	7C89
+SHENZHEN LDROBOT CO., LTD.	CN	8C093
+SUNITEC TECHNOLOGY CO.,LIMITED	CN	9C87
+Sagemcom Broadband SAS	FR	08F2
+Samsung Electronics Co.,Ltd	KR	4869 5C36 5C81 8481 9403 A85B C842
+Shenzhen Prayfly Technology Co.,Ltd	CN	2832
+Shenzhen WOWOTO Technology Co., Ltd.	CN	8C094
+Shenzhen YOUHUA Technology Co., Ltd	CN	C48D
+Shenzhen ireadygo Information Technology CO.,LTD.	CN	8C05
+SimpliSafe	US	F828
+Skychers Creations ShenZhen Limited	CN	346F
+Sony Corporation	JP	D062
+SpotterRF LLC	US	8C09C
+Surpedia Technologies Co., Ltd.	TW	8C09D
+Swann communications Pty Ltd	AU	BCFE
+TCL King Electrical Appliances (Huizhou) Co., Ltd	CN	3480
+TCT mobile ltd	CN	602C F036
+TELECHIPS, INC	KR	B81D
+TSMART Inc.	KR	E86E
+Techaya LTD	IL	1CB5
+Texas Instruments	US	50A9
+TianJin JointOptic Technology Co., LTD.	CN	8C090
+Tiandy Technologies Co.,LTD	CN	BC6C
+Unis Flash Memory Technology(Chengdu)Co.,Ltd.	CN	7C84
+Universal Electronics, Inc.	US	1811
+XAG	CN	A429
+Xiaomi Communications Co Ltd	CN	74BA
+Yeonhab Precision Co.,LTD	KR	E89D
+Zhongshan K-mate General Electronics Co.,Ltd	CN	0470
+eero inc.	US	5CDF
+iSmart Alarm, Inc.	US	943D
+nerospec	ZA	8C098
+zte corporation	CN	C05C DC93

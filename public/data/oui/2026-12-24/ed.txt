@@ -1,0 +1,130 @@
+2Wire Inc	US	14BB
+A-IOX INC.	TW	40982
+AMPAK Technology, Inc.	TW	28E0
+ASKEY COMPUTER CORP	TW	4CDE
+ASUSTek COMPUTER INC.	TW	4CFB
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	1C6F
+Ability enterprise co.,Ltd.	TW	2074
+Alpheus Digital Company Limited	HK	2CEB
+Amazon Technologies Inc.	US	7CC6
+Analogue Enterprises Limited	HK	A871
+Apple, Inc.	US	286A 40CF 503C 802C A0CD
+Arrayent	US	FCB9
+Astera Labs Inc	US	4A1D
+BBMC Co.,Ltd	KR	8433
+BORDA TECHNOLOGY	TR	4098E
+Beijing ICPC CO.,Ltd.	CN	A4435
+Beijing Xiaomi Mobile Software Co., Ltd	CN	DC83
+Bilkon Bilgisayar Kontrollu Cih. Im.Ltd.	TR	F01E
+BlackBerry RTS	CA	6843
+BloomSky,Inc.	US	4098C
+Brand New Brand Nordic AB	SE	A443D
+Cape	US	40985
+Changzhou Yongse Infotech Co.,Ltd	CN	5078
+Cisco Systems, Inc	US	341B 3818 CC4D E8F3
+Commscope	US	6457 A44E E805 F8A5
+Cudo Communication Co., Ltd.	KR	881C
+D2SLink Systems	FR	08020
+Daikin Europe NV	BE	0462
+Dongguan Mingji Electronics technology Group Co., Ltd.	CN	A4433
+EGATEL SL	ES	5094
+EVUlution AG	CH	9CFA
+Eleven Engineering Incorporated	CA	08027
+Espressif Inc.	VG	30A0 C88B E8BD
+Extreme Networks, Inc.	US	0C71 AC32
+Fiberhome Telecommunication Technologies Co.,LTD	CN	98CA
+Fio Corporation	CA	08024
+Fortinet, Inc.	US	E8D6
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	C0E5
+GUANGZHOU AURIC INTELLIGENT TECHNOLOGY CO.,LTD.	CN	40988
+GoldiLink Technology Corp.	TW	5A67
+GuangZhou FiiO Electronics Technology Co.,Ltd	CN	40981
+Guangzhou Maxfaith Communication Technology Co.,LTD.	CN	A443A
+Guard RFID Solutions	CA	0802C
+HANTAS CO., LTD.	KR	08028
+HP Inc.	US	F8FC
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2C89 2CB0
+Hangzhou GANX Technology Co.,Ltd.	CN	4098D
+Haverford Systems Inc	US	DC84
+Hewlett Packard Enterprise	US	5C8C
+Heyuan intelligence technology CO.,Ltd	CN	A4439
+Hon Hai Precision Ind. Co.,Ltd.	CN	08B9
+Honor Device Co., Ltd.	CN	A869
+IEEE Registration Authority	US	0802 4098 A443
+INGELABS S.L.	ES	A4431
+Imperx, Inc	US	08021
+Integrated Design Ltd	GB	4098A
+Intel Corporate	MY	0433 AC5C EC04
+JAG Jakob AG	CH	2858
+Jiangsu Logread Network Technology Co., LTD.	CN	08023
+Juniper Networks	US	2047 6857
+KYOCERA Corporation	JP	00B8
+Kaiam Corporation	US	14E4
+Kendrion Kuhnke Automation GmbH	DE	40984
+Knox Company	US	40983
+LS Mecapion	KR	3096
+Linseis Messgeraete GmbH	DE	A4438
+Longicorn, inc.	KR	4457
+MOBIWIRE MOBILES(NINGBO) CO.,LTD	CN	F8AE
+Magna Technology SL	ES	D81C
+Microsoft	US	7C8D
+MitraStar Technology Corp.	TW	CCDC
+Motorola Mobility LLC, a Lenovo Company	US	EC73
+NETAS TELEKOMUNIKASYON A.S.	TR	A4434
+NEXCONTROL Co.,Ltd	KR	6C51
+NXP Semiconductors Taiwan Ltd.	TW	10C8
+Navdy, Inc.	US	54A3
+New H3C Technologies Co., Ltd	CN	7825
+Nokia Shanghai Bell Co., Ltd.	CN	CC21
+OnePlus Technology (Shenzhen) Co., Ltd	CN	78BC
+Origami Energy Ltd	GB	0802D
+Paragon Business Solutions Ltd.	US	A443B
+Pie Digital, Inc.	US	B419
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	F051
+Qingdao Yuze lntelligent Technology Co.,Ltd	CN	F437
+Quectel Wireless Solutions Co.,Ltd.	CN	A0FB B4D5
+SANGO ELECTRONICS CO	CN	08026
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	F0B8
+SHENZHEN KTC TECHNOLOGY GROUP	CN	F45F
+Samsung Electronics Co.,Ltd	KR	5CF4
+Savox Communications	FI	08029
+Shanghai Broadwan Communications Co.,Ltd	CN	40986
+Shanghai Facom Electronics Technology Co, ltd.	CN	A4436
+Shanghai Mission Information Technologies (Group) Co.,Ltd	CN	A4432
+Shanghai XZ-COM.CO.,Ltd.	CN	340B
+Shenzhen Friendcom Technology Development Co., Ltd	CN	E0C7
+Shenzhen Ideaform Industrial Product Design Co., Ltd	CN	C8FC
+Shenzhen Seavo Technology Co.,Ltd	CN	68A4
+Siebert Industrieelektronik GmbH	DE	4098B
+Siemens Canada Limited	CA	24FD
+Sweam AB	SE	A4430
+Szok Energy and Communication Co., Ltd.	TW	0802B
+TECNO MOBILE LIMITED	HK	089D
+TES Touch Embedded Solutions Inc.	TW	08022
+TOEC TECHNOLOGY CO.，LTD.	CN	A443E
+TP-Link Systems Inc	HK	4000
+Telstra Corporation Limited	AU	0802E
+TeraTron GmbH	DE	40989
+Tesla,Inc.	US	985C
+Texas Instruments	US	C4BA
+Tsinghua Tongfang Co., LTD	CN	40980
+Ubee Interactive Co., Limited	HK	A06D
+Ubiquiti Inc	US	8CE1
+Vaisala Oyj	FI	40987
+Victiana SRL	MD	0802A
+Vigitron Inc.	US	08025
+WOORI SYSTEMS Co., Ltd	KR	6462
+Wächter GmbH Sicherheitssysteme	DE	14A5
+Wohler Technologies	US	B454
+Wuxi Junction Infomation Technology Incorporated Company	CN	A4437
+Xiaomi Communications Co Ltd	CN	0CC8 D8A8
+ZF CVCS	DE	D0FF
+Zhejiang Dahua Technology Co., Ltd.	CN	08ED
+Zscaler	US	407B
+Zyxel Communications Corporation	TW	48E6
+daesung eltec	KR	4880
+eero inc.	US	987E
+imperix Ltd	CH	70FA
+leakSMART	US	A443C
+vastriver Technology Co., Ltd	CN	E01A
+zte corporation	CN	5899 F019

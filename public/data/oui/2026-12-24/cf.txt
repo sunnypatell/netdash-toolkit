@@ -1,0 +1,85 @@
+ASUSTek COMPUTER INC.	TW	2030 6084
+Amazon Technologies Inc.	US	B0CB
+Apple, Inc.	US	100F 28DA 28E9 987D A499 AC5C D89C
+BBK EDUCATIONAL ELECTRONICS CORP.,LTD.	CN	9853
+BEFEGA GmbH	DE	8C5C
+BRIGHT TECHNOLOGIES INDIA PRIVATE LIMITED	IN	D8B1
+Beijing DoSee Science and Technology Co., Ltd.	CN	D889
+Beijing Rongcheng Hutong Technology Co., Ltd.	CN	DC94
+Beijing Xiaomi Mobile Software Co., Ltd	CN	2424
+BitRecords GmbH	DE	F04D
+CIG SHANGHAI CO LTD	CN	CC83
+China Mobile Group Device Co.,Ltd.	CN	00C0 5056
+Cisco Systems, Inc	US	20AE A05B F4E2
+Commscope	US	14E2
+Communication Machinery Corporation	US	001C 021C
+Creative Electronics & Software, Inc.	US	C0A3
+Dell EMC	US	8C09
+Dell Inc.	US	E883
+Dlogixs Co Ltd	KR	906F
+EM Microelectronic	CH	FC9F
+ESSYS	KR	2808
+Energy Micro AS	NO	D05E
+Espressif Inc.	CN	A412
+Espressif Inc.	VG	5879 5C7F D013 F4A2
+FINE TRIUMPH TECHNOLOGY CORP.,LTD.	CN	7C4E
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	EC70
+Fairphone	NL	84BF
+GDN Enterprises Private Limited	IN	A8E0
+Gemintek Corporation	TW	E02D
+HP Inc.	US	4C7C
+HTC Corporation	TW	BCCC
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1824 2C58 48A9 548D 782F 8898 9C61 AC85
+HUIZHOU CITY HUIYANG DISTRICT MEISIQI INDUSTRY DEVELOPMENT CO,.LTD	CN	FC43
+Hangzhou Taili wireless communication equipment Co.,Ltd	CN	346C
+Hangzhou Zenith Electron Co.,Ltd	CN	C064
+Henan Lingyunda Information Technology Co., Ltd	CN	CCFE
+Hi-flying electronics technology Co.,Ltd	CN	AC23
+Huawei Device Co., Ltd.	CN	78F9 80A2 94B0
+Huizhou Boshijie Technology Co.,Ltd	CN	D0D8
+IBM Corp	US	FC62
+ICOMM HK LIMITED	HK	3C5B
+INGRAM MICRO SERVICES	FR	AC7B
+ITC Systems	US	8C8F
+Intel Corporate	MY	044B 34F6 7049 F852
+LCFC(Hefei) Electronics Technology co., ltd	CN	7C0F
+Lenovo Mobile Communication Technology Ltd.	US	8041
+Liteon Technology Corporation	TW	185E
+Lufkin Industries	US	584B
+MANYCOLORS, INC.	JP	0425
+MI-Zone Technology Ireland	IE	B04D
+Mellanox Technologies, Inc.	US	B00E
+Motorola Mobility LLC, a Lenovo Company	US	D8BF F8C5
+Nintendo Co.,Ltd	JP	2851
+Nokia Corporation	FI	9015
+OHSUNG	KR	148D
+Palo Alto Networks	US	1C82
+Qingdao Hisense Communications Co.,Ltd.	CN	907D
+Quectel Wireless Solutions Co.,Ltd.	CN	5014
+Quickline AG	CH	3AC5
+Raspberry Pi (Trading) Ltd	GB	2C67
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	A403
+Robotic d.o.o.	HR	34B5
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	0C89
+SPRINGWAVE Co., Ltd	KR	0CD1
+Sagemcom Broadband SAS	FR	D00E D861
+Samsung Electronics Co.,Ltd	KR	DC96
+Shanghai SEARI Intelligent System Co., Ltd	CN	7CCF
+Shanghai StarFive Semiconductor Co., Ltd.	CN	6C39
+Shenzhen Jiuzhou Electric Co.,LTD	CN	B4DB
+Shenzhen SEI Robotics Co.,Ltd	CN	D4F9
+Shenzhen State Micro Technology Co., Ltd	CN	2421
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	7400
+Sichuan tianyi kanghe communications co., LTD	CN	B4E0
+Symbolic IO	US	D437
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1492
+Telink Semiconductor (Shanghai) Co., Ltd.	CN	3CB4
+Texas Instruments	US	64D9 88CD
+Ubee Interactive Co., Limited	HK	A4D2
+VISIONOX TECHNOLOGY,INC.	CN	6C36
+WNC Corporation	TW	B449
+Weigao Nikkiso(Weihai)Dialysis Equipment Co.,Ltd	CN	6413
+XIAOMI Electronics,CO.,LTD	CN	048C
+Zyxel Communications Corporation	TW	BC4F
+meerecompany	KR	6069
+zte corporation	CN	A0F5

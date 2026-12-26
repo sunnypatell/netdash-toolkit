@@ -60,7 +60,7 @@ The third one needs a filter, because happy-dom logs unimplemented-CSS noise on 
 
 A second block asserts every tool exposes at least one heading, because a tool page with no heading is unnavigable by screen reader.
 
-The comment at the top states the intent plainly: this is the cheap rigorous substitute for clicking through 48 tools by hand. Adding a registry entry without a working component fails here in seconds.
+The comment at the top states the intent plainly: this is the cheap rigorous substitute for clicking through 50 tools by hand. Adding a registry entry without a working component fails here in seconds.
 
 ## The prerequisite every rendering gate depends on: `settle()`
 
@@ -105,7 +105,7 @@ Every tool gets its own test case with a 20 second timeout, and the failure mess
 
 Two scope limits are stated in the file rather than left implicit, and both are worth repeating because they decide what this gate is evidence of:
 
-- **axe cannot prove conformance.** The comment puts it at roughly a third of the success criteria needing human judgement. What the gate proves is the absence of _mechanically detectable_ failures across all 48 tools in one run.
+- **axe cannot prove conformance.** The comment puts it at roughly a third of the success criteria needing human judgement. What the gate proves is the absence of _mechanically detectable_ failures across all 50 tools in one run.
 - **`color-contrast` is switched off on purpose.** happy-dom has no layout engine, so axe would compute contrast against a page that never painted. Leaving the rule on would produce confident nonsense in both directions. Contrast is asserted separately, from the tokens.
 
 The criteria axe cannot see are covered by the dedicated suites in `tests/unit/wcag-*.test.ts`: target size, focus indicators, keyboard operability, reflow and text spacing, authentication, state contrast, and an explicit not-applicable record. The full criterion-by-criterion conformance record lives in [the accessibility conformance record](/docs/accessibility-conformance/), which is maintained separately from this page.
@@ -190,10 +190,10 @@ This one lives in the docs build rather than in vitest, and it exists because th
 
 | Shape in the prose                                   | Must equal                                                                                                     |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `48 tools`, `48-tool dashboard`                      | the total                                                                                                      |
+| `50 tools`, `50-tool dashboard`                      | the total                                                                                                      |
 | `36 of the 48`                                       | one of total, offline, networked, saveable, or a per-category count, **and** the denominator must be the total |
-| `36 offline`, `36 of them never`, `36 fully working` | the offline count                                                                                              |
-| `12 networked tools`                                 | the networked count                                                                                            |
+| `39 offline`, `39 of them never`, `39 fully working` | the offline count                                                                                              |
+| `11 networked tools`                                 | the networked count                                                                                            |
 | `6 categories`                                       | the category count                                                                                             |
 
 Two design choices are worth naming. The denominator guard on the second row is what stops it matching `0 of 100`, which is a security-header score rather than a tool fraction. And the generated `tools/` directory is skipped entirely, because a check on a file that is rewritten from the same source on every build proves nothing.
@@ -202,7 +202,7 @@ The failure output names the file, the line, the exact text it matched, the numb
 
 ```text
 docs/src/content/docs/index.mdx:6
-  matched   "36 of them never" as an offline tool count
+  matched   "39 of them never" as an offline tool count
   found     36
   registry  37
 ```

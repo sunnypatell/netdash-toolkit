@@ -1,0 +1,73 @@
+ABC(XiSheng) Electronics Co.,Ltd	CN	5CD2
+Accelink Technologies Co.,Ltd.	CN	6C33
+AltoBeam Inc.	CN	C0DF
+Apple, Inc.	US	04C1 3CF9 3CFF 4CB4 60D5
+Asahi Electronics Co.,Ltd	JP	50CE
+AzureWave Technology Inc.	TW	5091 EC98
+B&B EXPORTING LIMITED	CN	6C72
+Blackmagic Design	AU	7C0D
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	5066
+Casa Systems	AU	F051
+China Mobile Group Device Co.,Ltd.	CN	7856 FC19
+Cisco Systems, Inc	US	4872
+Commscope	US	BC48
+DIEHL Connectivity Solutions	DE	7080
+DirectPacket Research, Inc,	US	74FC
+Dixon Electro Appliances Pvt Ltd	IN	74C1
+Earda Technologies co Ltd	CN	B0BA
+Eline Technology co.Ltd	CN	B4F8
+Espressif Inc.	CN	C818
+Finsécur	FR	9463
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	B499
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	7803
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	C025
+Google, Inc.	US	7CBD
+Guangzhou Shiyuan Electronics Co., Ltd.	CN	70D9
+HCT. Co., Ltd.	KR	DC6A
+HITACHI-LG DATA STORAGE INC	JP	EC4E
+HTC Corporation	TW	505C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	00C7 0C57 2402 34B6 6020 6441 80C3 F83F
+Halfa Enterprise Co., Ltd.	TW	C894
+Hewlett Packard	US	085F
+Hewlett Packard Enterprise	US	F47F
+Hisense broadband multimedia technology Co.,Ltd	CN	1443
+Huawei Device Co., Ltd.	CN	0836 80DE B0E0 BCF6 E03F
+Intel Corporate	MY	1000 34B7 901C E00B
+LCFC(Hefei) Electronics Technology co., ltd	CN	9016
+LabJack	US	9087
+Lighting Science Group	US	58FE
+Lorom Industrial Co.LTD.	TW	FC2D
+MECHATRONICS INNOVATION TECHNOLOGIES, S.L.U.	ES	2830
+MiXTelematics	ZA	4028
+Motorola Mobility LLC, a Lenovo Company	US	F07A
+NETINT Technologies Inc.	CA	E80C
+Nanjing Kechen Electric Co., Ltd.	CN	F88E
+Nokia Corporation	FI	78EF
+Nokia Solutions and Networks GmbH & Co. KG	DE	C01D
+OCA Alliance, Inc.	US	FAE9
+Out of the Fog Research LLC	US	E824
+PALIT MICROSYSTEMS, LTD	TW	2490
+Perinet GmbH	DE	74DB
+Quectel Wireless Solutions Co.,Ltd.	CN	DC97
+RTW GmbH & Co. KG	DE	F8DB
+Sagemcom Broadband SAS	FR	6C85
+Samsung Electronics Co.,Ltd	KR	4C5E 5C59 7CDD 8427 8C72 9C7A
+Schneider Electric Canada Inc	CA	9417
+Sercomm Corporation.	TW	145E
+Shenzhen Comnect Technology Co.,LTD	CN	4CFE
+Shenzhen Tianruixiang Communication Equipment Co.,Ltd	CN	BCC3
+Silicon Laboratories	US	3CF5 8414
+Stienen Group	NL	744F
+Suzhou SmartChip Semiconductor Co., LTD	CN	C847
+Suzhou Tremenet Communication Technology Co., Ltd.	CN	1C1B
+Texas Instruments	US	10AF 4071 D0AB F80C
+Ubiquiti Inc	US	683C
+United Integrated Services Co., Led.	TW	A0F3
+WNC Corporation	TW	2889
+Xiaomi Communications Co Ltd	CN	9CA1
+Zhejiang Dahua Technology Co., Ltd.	CN	E0FE
+Zyxel Communications Corporation	TW	C05F
+azeti Networks AG	DE	8014
+iRhythm Technologies, Inc.	US	C026
+storONE	IL	885A
+zte corporation	CN	7022 F448

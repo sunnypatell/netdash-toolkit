@@ -8,6 +8,7 @@ import {
   intToIpv4,
   ipv6NetworkPrefix,
 } from "@/lib/network-utils"
+import { asciiHost } from "@/lib/punycode"
 
 // one reading of whatever someone pastes: a url, a defanged indicator, host:port, an asn, a prefix
 
@@ -44,13 +45,8 @@ function parsePort(text: string | undefined): number | undefined {
 function cleanHost(host: string): string | null {
   const bare = host.replace(/\.$/, "")
   if (!bare || /[\s/@?#\\:%]/.test(bare)) return null
-  let ascii: string
-  try {
-    ascii = new URL(`http://${bare}/`).hostname
-  } catch {
-    return null
-  }
-  if (ascii.length > 253) return null
+  const ascii = asciiHost(bare)
+  if (!ascii || ascii.length > 253) return null
   const labels = ascii.split(".")
   if (labels.length < 2) return null
   // underscores are not host names but are real dns names: _dmarc.example.com
@@ -138,6 +134,7 @@ const NON_PUBLIC_V4: [string, number, string][] = [
   ["172.16.0.0", 12, "private"],
   ["192.0.0.0", 24, "protocol assignments"],
   ["192.0.2.0", 24, "documentation"],
+  ["192.88.99.0", 24, "a retired 6to4 relay"],
   ["192.168.0.0", 16, "private"],
   ["198.18.0.0", 15, "benchmarking"],
   ["198.51.100.0", 24, "documentation"],

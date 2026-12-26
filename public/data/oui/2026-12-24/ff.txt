@@ -1,0 +1,171 @@
+ALDES DomNexX	FR	C8BFD
+AOSAISHI (HONG KONG) CO.,LIMITED	CN	C484D
+AVI Systems GmbH	AT	9CC2
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	7C4D
+Accuphy Technologies Beijing Ltd	CN	C8BF6
+Advanced Navigation	AU	C4BCA
+AltoBeam Inc.	CN	947D
+Annapurna labs	IL	E81E8
+Apple, Inc.	US	0844 283C B861 D41A E8F4 EC3A F8C2
+Atlas Copco	BE	C4849
+AzureWave Technology Inc.	TW	609E
+BL Innovare	CA	B0727
+Beijing Jingyibeifang Instrument Co.,Ltd.	CN	C8BF4
+Beijing KDF information technology co. LTD.	CN	C4BCD
+C.E. ELECTRONICS, INC	US	60DD
+CARVE VIET NAM TECHNOLOGY COMPANY LIMITED	VN	E81E5
+COYOTE SYSTEM	FR	50991
+Cheerzing Communication(Xiamen)Technology Co.,Ltd	CN	705C
+China Mobile Group Device Co.,Ltd.	CN	9461
+Chongqing Zhizhu Huaxin Technology Co.,Ltd	CN	C8BF5
+Cisco Meraki	US	6406
+Cisco Systems, Inc	US	84C2
+Cloudhop Inc	US	C4843
+Cognizant Mobility GmbH	DE	C8BF2
+Critical Link	US	C4BC7
+Cust2mate	IL	1C3F
+Danego BV	NL	C4BC0
+Davit Solution co.	KR	5482
+Dell Inc.	US	3859
+Density.IO	US	C8BFC
+Dolphin Concepts Limited	HK	50998
+Dyson Limited	GB	C877
+ELECTRON INDIA	IN	E4DD
+ERA RF Technologies	TR	B0728
+Eastern Acoustic Works	US	C4845
+Elaraby Company For Engineering Industries	EG	C484B
+Elbit system EW and SIGINT Elisra ltd	IL	C484E
+Electronic Technology Inc.	US	F80B
+Espressif Inc.	VG	BC4D
+Fortinet, Inc.	US	943C
+Fracarro Radioindustrie Srl	IT	E81EC
+Fuze Entertainment Co., ltd	KY	4C12
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	10E0
+GSM Innovations Pty Ltd	AU	C4BC9
+Garrison Technology	GB	50995
+Geotab Inc.	CA	E81EA
+GloquadTech	KR	4040
+Goetting KG	DE	5099C
+Guangzhou Senguang Communication Technology Co., Ltd	CN	B0721
+HANNING & KAHL GmbH & Co. KG	DE	B072E
+HANSHOW TECHNOLOGY CO.,LTD.	CN	9434
+HG Genuine Intelligent Terminal (Xiaogan) Co.,Ltd.	CN	285F
+HMD Global Oy	FI	A0FD
+HMN Technologies Co., Ltd	CN	E81E4
+HT ITALIA SRL	IT	C8BFE
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1CAD 200C 30FD 34F3 3CD8 8060 A8BA AC6B B498 C0A8 C41F D098
+Hammerhead Navigation Inc.	US	B0723
+HangZhou KuoHeng Technology Co.,ltd	CN	30F6
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	A00C B00D
+Hewlett Packard Enterprise	US	9406
+Holiday Robotics	KR	E469
+Honeywell International	US	50997
+Honor Device Co., Ltd.	CN	90D6
+Hopewheel info.Co.,Ltd.	CN	B072C
+Huawei Device Co., Ltd.	CN	0408 C422 CC90 E898
+Huizhou Super Electron Technology Co.,Ltd.	CN	7C62
+HyperNet CO., LTD	TW	C4BC4
+IBM	CA	C4848
+IEEE Registration Authority	US	5099 B072 C484 C4BC C8BF E81E FCAA
+IFLYTEK CO.,LTD.	CN	2036
+IPC Global	AU	50994
+Indra Renewable Technologies	GB	C8BF7
+Informa LLC	US	5099E
+Intel Corporate	MY	180F 7857 C499
+JIUYEE?shenzhen) Medical Technology Co.,Ltd	CN	B0729
+Jiangxi Xingchi Electronic Technology Co.,Ltd.	CN	B0724
+Joint Stock Company Research Instinite Masshtab	RU	3813
+KAGA ELECTRONICS CO.,LTD.	JP	C4BCB
+KSB SE & Co. KGaA	DE	C484C
+Keenetic Limited	HK	5020
+KyongBo Electric Co., Ltd.	KR	C4BCC
+LEGEND WINNER LIMITED	HK	50996
+LLC RZA ENERGY	UA	70A2
+LLP NIC FORS	KZ	E81E3
+Launch Tech Co., Ltd.	CN	B072B
+Lenovo Mobile Communication Technology Ltd.	CN	98D0
+Lens Technology (Xiangtan) Co.,Ltd	CN	C4846
+Liteon Technology Corporation	TW	C828
+MALHOTRA ELECTRONICS PRIVATE LIMITED	IN	C4844
+MPB Communications Inc.	CA	6CBE
+MVT Elektrik Sanayi ve Ticaret Limited Sirketi	TR	B0722
+Maestro Food Co.	US	C8BFA
+Melisono AB	SE	E81EB
+Metro Ethernet Forum	US	9079
+Minami Medical Technology (Guangdong) Co.,Ltd	CN	E81E2
+MitraStar Technology Corp.	TW	B8B3
+Mobiletron Electronics Co., Ltd	TW	C4BC2
+Mopria Alliance	US	54CF
+Motorola Mobility LLC, a Lenovo Company	US	BCEB
+NEKMA M.Mesek P.Mesek B.Mesek	PL	C4847
+NETGEAR	US	C0D4
+NOVAMEDIA INNOVISION SP. Z O.O.	PL	0451
+NRT Technology Taiwan Co., Ltd.	TW	E81E7
+Nokia	CA	A495
+OHSUNG	KR	D426
+OTEC(Shanghai)Technology Co.,Ltd.	CN	986A
+OTSL Inc.	JP	9CBE
+Oki Electric Industry Co., Ltd.	JP	2C65
+Openeye	US	C484A
+Partizan Security s.r.o.	CZ	E81E6
+Private		E81E0
+PubliBike SA	CH	C8BFB
+Ruckus Wireless	US	3836
+SHENZHEN APICAL TECHNOLOGY CO., LTD	CN	A022
+SHENZHEN KALIF ELECTRONICS CO.,LTD	CN	C4BC3
+SHENZHEN KINGVT ELECTRONICS CO.,LTD	CN	50992
+Sagemcom Broadband SAS	FR	6CCE
+Samsung Electronics Co.,Ltd	KR	6012
+Sea Eagle Optoelectronic Information Technology(Tianjin)co,Ltd	CN	50999
+Shandong Wanshuo Optoelectronic Equipment Co.,Ltd	CN	C8BF9
+Shanghai Kanghai Information System CO.,LTD.	CN	C4BC6
+Shanghai Typrotech Technology Co.Ltd	CN	B86F
+ShenYang LeShun Technology Co.,Ltd	CN	B0720
+ShenZhen BoQiao Technologies CO.,LTD.	CN	C4842
+ShenZhen ZYT Technology co., Ltd	CN	C4BC8
+Shenzhen 3SNIC information technology company Limited	CN	D8C3
+Shenzhen AZW Technology Co., Ltd.	CN	E81ED
+Shenzhen Communication Technology Co.,Ltd	CN	F85F
+Shenzhen Fengrunda Technology Co.,Ltd	CN	C8BF8
+Shenzhen HC Electronic Technology Co.,LTD	CN	C8BF0
+Shenzhen Haipengxin Electronic Co., Ltd.	CN	5099D
+Shenzhen Justinfo Technology Co.,Ltd	CN	E81E9
+Shenzhen Kezhonglong Optoelectronic Technology Co., Ltd	US	5CFF
+Shenzhen Rui Ying Da Technology Co., Ltd	CN	182E
+Shenzhen Ruilian Electronic Technology Co.,Ltd	CN	B0725
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	0824
+Shenzhen kstar Science & Technology Co., Ltd	CN	E81EE
+Sichuan Dowlab Electronics Technology Co. Ltd	CN	5099B
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	1C59
+Siemens AG	DE	3CE4
+Simicon	RU	50990
+Simple Things	US	B072A
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	744C
+Smart Code(shenzhen)Technology Co.,Ltd	CN	BC21
+Softiron Inc.	US	E0F7
+TBB Renewable (Xiamen) Co Ltd	CN	B072D
+TECNO MOBILE LIMITED	HK	78CA
+TECTOY S.A	BR	C8BF3
+TOPCON CORPORATION	JP	BCAC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	687B
+Tachyon Energy	UA	B0726
+Team Precision Public Company Limited	TH	DA6B
+Texas Instruments	US	7076 B8FE D050 E0F1
+Toshiba Corp.	JP	28B2
+Turing Machines Inc.	US	C4841
+UNIDIS	KR	80A8
+VISATECH C0., LTD.	KR	C4BC1
+Vantiva USA LLC	US	A070
+WNC Corporation	TW	640A
+Wistron Corporation	TW	5C35
+Wren Sound Systems, LLC	US	747D
+Xiaomi Communications Co Ltd	CN	A49F
+Yongjing Shanghai Electronic Science and Technology	CN	50993
+ZHUHAI NINESTAR INFORMATION TECHNOLOGY CO., LTD.	CN	C4840
+comtime GmbH	US	C4BC5
+hard & softWERK GmbH	DE	E81E1
+metraTec GmbH	DE	5099A
+robert juliat	FR	C8BF1
+viRaTec GmbH	AT	C4BCE
+vivo Mobile Communication Co., Ltd.	CN	2CEE 3CDD
+zte corporation	CN	283E 44BA 58A1 5CA9 BC54

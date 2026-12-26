@@ -1,0 +1,95 @@
+ASUSTek COMPUTER INC.	TW	AC17
+Allwinner Technology Co., Ltd	CN	182D
+AltoBeam Inc.	CN	889A
+Amazon Technologies Inc.	US	CCA2
+Anhui Taoyun Technology Co., Ltd	CN	EC68
+Apple, Inc.	US	106B 18FC 1C46 448B 74AF 9863 D83F DC8F
+Artesyn Embedded Technologies	US	ECCD
+AutoCrib, Inc.	US	A4DB
+BROADEX TECHNOLOGIES CO.LTD	CN	4C6C
+Beijing Nari Smartchip Microelectronics Company Limited	CN	1CCB
+Beijing Roborock Technology Co., Ltd.	CN	247D
+Beijing Xiaomi Mobile Software Co., Ltd	CN	6431
+Butlr Technologies, Inc.	US	B01B
+CANON INC.	JP	2CFC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	8456
+CRESYN	KR	E813
+Cavli Inc.	US	2CE0
+China Mobile Group Device Co.,Ltd.	CN	BC2C
+Chongqing Yipingfang Technology Co., Ltd.	CN	DCAB
+Cisco Meraki	US	F828
+Cisco Systems, Inc	US	001E 64F3 680B F063
+Commscope	US	2C5F
+Danfoss Turbocor Compressors, Inc	US	28DF
+Dell Inc.	US	14CF D8F3
+Distance Technologies Ltd	FI	0A66
+EM Microelectronic	CH	0428
+Elentec	KR	CCEB
+Epiq Solutions	US	F4A4
+Espressif Inc.	VG	7CBD 9C6E C47E F09E
+Evervictory Electronic Co.Ltd	CN	3434
+Extreme Networks, Inc.	US	20F7
+FREEBOX SAS	FR	E412
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6C7C D8D4
+G24 Power Limited	GB	C441
+Gigaset Technologies GmbH	DE	58C6
+Google, Inc.	US	0808
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	D43B
+HMD Global Oy	FI	CCCA
+HP Inc.	US	48BD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0884 24AB 2897 3062
+Hanyang Navicom Co.,Ltd.	KR	4CE4
+Hewlett Packard Enterprise	US	384C 48CB 7475
+Hon Hai Precision Ind. Co.,Ltd.	CN	E8B4
+Honor Device Co., Ltd.	CN	9885
+Huawei Device Co., Ltd.	CN	182C 686A 9C71 D861
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	489D
+Imagik Int'l Corp	US	B4AC
+Intel Corporate	MY	F04A F894 FC53
+JSC IB Reform	RU	145D
+Jabil Circuit Penang	MY	2CEC
+Juniper Networks	US	40A4
+KYOKKO ELECTRIC Co., Ltd.	JP	4C80
+Lyngsoe Systems LTd	CA	C861
+MAX8USA DISTRIBUTORS INC.	US	E80C
+MM Devices Pty. Ltd.	AU	6458
+Mellanox Technologies, Inc.	US	E849
+NETGEAR	US	C843
+Nintendo Co., Ltd.	JP	CC00
+Nintendo Co.,Ltd	JP	BCBB
+Nokia	CA	E02D
+OHSUNG	KR	301D 74A5
+Polar Electro Oy	FI	A01A
+Positivo Tecnologia S.A.	BR	00EE
+Quanta Computer Inc.	TW	0801
+SHENZHEN FOCUSCOM TECHNOLOGIES CO., LTD	CN	6867
+SHENZHEN TECHNOLOGY CO LTD	CN	B4E6
+SKY UK LIMITED	GB	3CC7 D881
+SPBEC-MINING CO.LTD	RU	B8A6
+Sagemcom Broadband SAS	FR	28FC
+Samsung Electronics Co.,Ltd	KR	50A7 74F5 78D0
+Sankosha Corporation	JP	0C91
+Sena Technologies Co., Ltd.	KR	F4CE
+Shenzhen Chengqian Information Technology Co., Ltd	CN	18AD
+Sichuan Changhong Electric Ltd.	CN	B480
+Silicon Innovation Microelectronics Co.,Ltd.	CN	E0C1
+Silicon Laboratories	US	A469
+Sony Interactive Entertainment Inc.	JP	2C00 7029
+TCT mobile ltd	CN	8833
+TOPSUN (VIETNAM) COMPANY LIMITED	VN	D4EC
+Taicang T&W Electronics	CN	F4EF
+Texas Instruments	US	281E 64F1 6819
+Universal Electronics, Inc.	US	2079
+Vantiva USA LLC	US	1CCC 8868
+Vivonic GmbH	DE	6064
+Wuhan Zhongyuan Huadian Science & Technology Co.,	CN	D46D
+X6D Limited	CY	7086
+Xiaomi Communications Co Ltd	CN	00C8 9CD5
+Xtra Technology LLC	US	ECEA
+Zhejiang Tmall Technology Co., Ltd.	CN	103A
+Zyxel Communications Corporation	TW	4CFF
+awayfrom	KR	9C03
+ekey biometric systems gmbh	AT	9024
+tonies GmbH	DE	9880
+vivo Mobile Communication Co., Ltd.	CN	44F9
+zte corporation	CN	3880 6829 8896 D405

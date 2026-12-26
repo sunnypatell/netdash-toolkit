@@ -1,0 +1,105 @@
+ADB Broadband Italia	IT	D012
+ALPSALPINE CO,.LTD	JP	64BD
+ASUSTek COMPUTER INC.	TW	04C4
+Amazon Technologies Inc.	US	2076 505C 7423
+Apple, Inc.	US	D09F F488
+Arcadyan Corporation	TW	CC2E
+Arista Networks	US	5869
+Atom Power, Inc.	US	34E3
+Autosales Incorporated	US	306A
+Avira Operations GmbH & Co. KG	DE	A898
+AzureWave Technology Inc.	TW	1424
+BONENG TRANSMISSION(SUZHOU)CO.,LTD	CN	78F1A
+BYD Auto lndustry Co.,Ltd	CN	78F14
+Barrot Technology Co.,Ltd.	CN	281E
+Beijing BenyWave Technology Co., Ltd.	CN	E8E0
+Biodata Ltd	GB	400E
+Blue Sparq, Inc.	US	78F1E
+Burisch Elektronik Bauteile GmbH	AT	78F10
+Cisco SPVTG	US	546F
+Cisco Systems, Inc	US	9469 AC00 E091
+Commscope	US	14FE
+Dell Inc.	US	F0E2
+Ekoenergetyka - Polska S.A.	PL	78F13
+Espressif Inc.	VG	D4DA
+FUJITSU LIMITED	JP	2C44
+Famar Fueguina S.A.	AR	78F17
+Flextronics Tech.(Ind) Pvt Ltd	IN	F878
+G.Tech Technology Ltd.	CN	A02D
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	7435
+GPI KOREA INC.	KR	9417
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	0442
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	60E9
+Guangzhou Kingray information technology Co.,Ltd.	CN	78F16
+HUAWEI TECHNOLOGIES CO.,LTD	CN	30E2 80A5 A8E0 B8C3 C438
+Hailo Technologies Ltd.	IL	688B
+Hewlett Packard Enterprise	US	847E B8E7
+Home Control Singapore Pte Ltd	SG	D0FB
+Honor Device Co., Ltd.	CN	40F6 60AF
+Huaqin Telecom Technology Co.,Ltd.	CN	78F15
+Huawei Device Co., Ltd.	CN	C06B DC44 E062
+Hytec Inter Co., Ltd.	JP	D8E6
+IEEE Registration Authority	US	78F1
+INGENICO TERMINALS SAS	FR	447F
+ITEL MOBILE LIMITED	HK	8C8E
+Innolux Technology Europe BV	NL	9C8B
+Intel Corporate	MY	009E 080C 64DA E064 E0E8 F015
+Inteno Broadband Technology AB	SE	4437
+JiangSu Joyque Information Industry Co.,Ltd	CN	C489
+Jiangsu byzoro intelligent technology Co.,Ltd	CN	78F1B
+Jiangsu dewosi electric co., LTD	CN	2836
+Kriwan Industrie-Elektronik GmbH	DE	1C0C
+LG Electronics (Mobile Communications)	KR	086A
+Lampuga GmbH	DE	4875
+Lars Thrane A/S	DK	F0F6
+Lyngsoe Systems	CA	78F12
+LzLabs GmbH	CH	8033
+M Seven System Ltd.	KR	B89D
+MOBITITECABSOLUT S.A.	PT	B01F
+MVTECH co., Ltd	KR	D071
+Messana Air.Ray Conditioning s.r.l.	IT	FCF6
+MitraStar Technology Corp.	TW	CCA1
+Motorola Mobility LLC, a Lenovo Company	US	FC36
+Muehlbauer AG	DE	C829
+NETVUE，INC.	US	64F0
+NXP Semiconductor (Tianjin) LTD.	CN	4CB1
+NXP Semiconductors Taiwan Ltd.	TW	4465
+New H3C Technologies Co., Ltd	CN	B8F7
+Nokia Solutions and Networks India Private Limited	IN	E436
+Orbic North America	US	D85D
+Palo Alto Networks	US	8412
+Private		5048
+Pumatronix Equipamentos Eletronicos Ltda.	BR	F862
+Quanta Computer Inc.	TW	74DD
+Quidel Corporation	US	78F1D
+RIM	CA	70F2
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	9CA6
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	6882
+SHENZHEN TECNO TECHNOLOGY	CN	C4D0
+SK Networks Service CO., LTD.	KR	40BD
+Sagemcom Broadband SAS	FR	4453 4454 7CA8
+Samsung Electronics Co.,Ltd	KR	082B 380B
+Shanghai Moorewatt Energy Technology Co.,Ltd	CN	7C4D
+Shenzhen Excelsecu Data Technology Co.,Ltd	CN	C496
+Shenzhen MeiG Smart Technology Co.,Ltd	CN	A4B2
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	F454
+Silla Industries	IT	78F11
+Sony Corporation	JP	44E0 D83C
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	680C
+TNB	RU	78F1C
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	50F7
+TP-Link Systems Inc.	US	B0E6
+Tech4home, Lda	PT	6C41
+The Coca Cola Company	US	FCF2
+UCZOON Technology Co., LTD	CN	5C1B
+ULTIMATE Europe Transportation Equipment GmbH	AT	E883
+USA 111 Inc	US	A809
+Widex A/S	DK	84C8
+WirelessWERX, Inc	US	3CD6
+Xiamen Cheerzing IOT Technology Co.,Ltd.	CN	78F18
+ZNV	US	0437
+Zektor	US	5CAB
+shanghai baudcom communication device co.,ltd	CN	78F19
+varram system	KR	F0F7
+vivo Mobile Communication Co., Ltd.	CN	9073 B83E
+zte corporation	CN	9032 B8BC

@@ -1,0 +1,108 @@
+2Wire Inc	US	6020
+ADVANTECH CO., LTD.	TW	7448
+AMICCOM Electronics Corporation	TW	C4E2
+ASKEY COMPUTER CORP	TW	88B6
+AVAT Automation GmbH	DE	A091
+Altronic, LLC	US	BC8C
+Amazon Technologies Inc.	US	1C2B 2000 B896
+Antailiye Technology Co.,Ltd	CN	0C5D6
+Apple, Inc.	US	306C 3477 60C5 68F7 8C57 9894 98E1 A89D BCD9 E8BE F43E
+Arcadyan Corporation	TW	443B
+AzureWave Technology Inc.	TW	500C
+Beijing WayClouds Technology Co., Ltd.	CN	0C5D3
+Beijing Xiaomi Mobile Software Co., Ltd	CN	5039 E443
+Bejing DAYO Mobile Communication Technology Ltd.	CN	C830
+Bepal Technology Co.,Ltd.	CN	0C5DC
+BlueRadios, Inc.	US	EC7E
+Borqs Beijing Ltd.	CN	84DC
+CHOUNG HWA TECH CO.,LTD	KR	341C
+COMESTA, Inc.	KR	28DE
+CTK Contact Electronics co., Ltd.	TW	0C5D8
+Celerway Communication AS	NO	0C5D9
+Centro Sicurezza Italia SpA	IT	B48C
+Chengdu Ledong Information & Technology Co., Ltd.	CN	0C5D0
+China Palms Telecom.Ltd	US	601E
+Ciena Corporation	US	E4E4
+Cisco Systems, Inc	US	00C8 047F 30FA 3CAC B890
+CyberTAN Technology Inc.	TW	249A
+D-Link International	SG	D8E3
+DENSO CORPORATION	JP	BA3A
+Dell Inc.	US	14B5
+DongGuan Siyoto Electronics Co., Ltd	CN	2865 4C2E
+Dspread International Co.,Limited	HK	0C5D2
+EDMI Europe Ltd	GB	E4D9
+Ellips B.V.	NL	38C5
+Ericsson - North America	US	9803
+Espressif Inc.	CN	6871
+Espressif Inc.	VG	1834
+Espressif Systems (Singapore) Pte. Ltd	SG	B4B5
+Fender Musical Instrument	US	0C5D1
+Fiberhome Telecommunication Technologies Co.,LTD	CN	68DA 9CA1 A8CE
+Fihonest communication co.,Ltd	CN	04A1
+Flaircomm Microelectronics,Inc.	CN	6415
+Fujian Jieyu Computer Technology Co., Ltd.	CN	0C5DA
+Fujitsu Limited	JP	349E
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	44EF C45B
+Guangzhou Haoyang Electronic Co., Ltd.	CN	B440
+HOMA B.V.	NL	48EA
+HUAWEI TECHNOLOGIES CO.,LTD	CN	048D 8440 9422
+Hitachi Reftechno, Inc.	JP	FC77
+Huawei Device Co., Ltd.	CN	B0E5 F0E7
+IDFone Co., Ltd.	KR	D88F
+IDentytech Solutins Ltd.	IL	1CA7
+IEEE Registration Authority	US	0C5D
+ISIF	EE	90E2
+ITEL MOBILE LIMITED	HK	AC05
+Intel Corporate	MY	6C54 983E F85E
+Invensys Controls UK Limited	GB	FCC2
+Juniper Networks	US	783D C86A
+Lemobile Information Technology (Beijing) Co., Ltd.	CN	28CD
+M2M Solution S.A.S.	FR	20DB
+MAXIO	KR	400D
+Maksat Technologies P Ltd	IN	0C5DD
+Mellanox Technologies, Inc.	US	7C90
+Microchip Technologies Inc	US	2C8B
+Microsoft Corporation	US	E4D4
+Murata Manufacturing Co., Ltd.	JP	DC23
+NEWGREEN TECH CO., LTD.	TW	0C5DE
+New H3C Technologies Co., Ltd	CN	4095
+Nokia	CA	3031
+PEGATRON CORPORATION	TW	DC07
+Private		B0BD
+Qingdao Hisense Communications Co.,Ltd.	CN	2CE2
+RTC Industries, Inc.	US	849E
+Raspberry Pi (Trading) Ltd	GB	9854
+Reciprocal Labs Corp	US	F85C
+Ruckus Wireless	US	8C74
+SAGITTAR LIMITED	CN	14AF
+SELECTRIC Nachrichten-Systeme GmbH	DE	0C5D5
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	C80F
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	949D
+Sagemcom Broadband SAS	FR	94F4
+Salutron Inc.	US	7C28
+Samsung Electronics Co.,Ltd	KR	0431 CC3C F4FB
+ShangHai WangYong Software Co., Ltd.	CN	88D6
+Shanghai Diveo Technology Co., Ltd	CN	78E2
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	F06B
+ShenZhen XinZhongXin Technology Co.， Ltd	CN	7C62
+Shenzhen Safe vision Technology Co.,LTD	CN	7C4E
+Shenzhen Sunwoda intelligent hardware Co.,Ltd	CN	34C5
+Sify Technologies Ltd	IN	50F2
+Silicon Laboratories	US	D428
+Socus networks	TW	7841
+Sony Interactive Entertainment Inc.	JP	0C45
+System In Frontier Inc.	JP	20CD
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	10ED DC18
+TP-Link Systems Inc	US	74CE
+Technico Japan Corporation	JP	F8A8
+Texas Instruments	US	0CE5 54EB
+Thomas & Betts	US	60F9
+VSOONTECH ELECTRONICS CO., LIMITED	HK	8CB4
+Vantiva USA LLC	US	0C7B
+Vermes Microdispensing GmbH	DE	0C5D7
+Vivint Wireless Inc.	US	A061
+Wiwynn Corporation Tainan Branch	TW	5C9E
+Xiaomi Communications Co Ltd	CN	2C4F
+YINUO-LINK LIMITED	CN	0C5DB
+Yantai Dongfang Wisdom Electic Co.,Ltd.	CN	0C5D4
+zte corporation	CN	587E

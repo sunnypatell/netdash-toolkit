@@ -20,13 +20,9 @@ function Providers({ children }: { children: React.ReactNode }) {
 }
 
 // each entry names a control that deletes the row it lives in
-const SELF_REMOVING = [
-  { slug: "vlsm-planner", label: /^Remove subnet requirement/ },
-  { slug: "vlan-manager", label: /^Delete VLAN/ },
-  { slug: "acl-generator", label: /^Delete rule/ },
-] as const
+const SELF_REMOVING = [{ slug: "acl-generator", label: /^Delete rule/ }] as const
 
-// url-encoder and vlan-manager/ports match too, but sit behind a tab the adapter cannot switch
+// url-encoder matches too, once a url is in it: tests/unit/devtools-panels.test.ts drives that
 
 afterEach(cleanup)
 

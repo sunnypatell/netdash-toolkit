@@ -1,0 +1,93 @@
+ASUSTek COMPUTER INC.	TW	08B8 1048 BC2E
+Acula Technology Corp	TW	0CB40
+Amazon Technologies Inc.	US	1067
+Apple, Inc.	US	04D5 3C60 3CD7 486B 942D E0B2
+Arista Networks	US	686C
+AzureWave Technology Inc.	TW	C0BE
+Baicells Technologies Co.,LTD	CN	4874
+Beijing Xiaomi Mobile Software Co., Ltd	CN	C84C
+Bose Corporation	US	AC71
+CANON INC.	JP	74C0
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	1CC0
+CORESYS	KR	A0A5
+Changzhou Asia Networks Information Technology Co., Ltd	CN	0CB48
+Charles River Laboratories	US	703E
+China Mobile Group Device Co.,Ltd.	CN	F4BB
+Cisco Systems, Inc	US	0077 58EA
+Commscope	US	7CB1
+DVL	MD	20DB
+Dell Inc.	US	041B 5464
+Digistar Telecom. SA	BR	4017
+EMOCO	SE	5C03
+Espec Corp.	JP	382F
+Espressif Inc.	CN	B4E9 D8C0
+Espressif Inc.	VG	5825 8CEA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	2889 3490
+Framework Computer Inc.	US	9C0D
+GN Audio A/S	DK	7092
+Genetec Inc.	CA	0015 0C15
+HDV Phoelectron Technology Limited	CN	A83C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	646B 88E4 9CCD C0C0 F480 F809
+HUIZHOU QIAOXING TELECOMMUNICATION INDUSTRY CO.,LTD.	CN	DC90
+HYUNTECK	KR	74A1
+Hamamatsu Photonics K.K.	JP	2474
+HavocAI, Inc.	US	149A
+Hewlett Packard	US	D09C
+Huawei Device Co., Ltd.	CN	C0AC C8FE
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	00AF
+ICWiser	CN	0CB45
+IEEE Registration Authority	US	0CB4
+IRTEYA LLC	RU	0CB4A
+ISB Corporation	JP	04A8
+Innomotics GmbH	DE	0CB41
+Inodesign Group	FR	E8DB
+Intel Corporate	MY	A401 B883 D842 E8B8 E8E1
+Jiangsu Huitong Group Co.,Ltd.	CN	181C
+Juniper Networks	US	5455 9494 C0A7 F4A8
+Linkplay Technology Inc	US	2A3F
+MARKIN co., Ltd.	KR	98F4
+Macnica Technology	US	0CB42
+Mobilicom LTD	IL	7C88
+Morse Micro	AU	0C74
+Motorola Mobility LLC, a Lenovo Company	US	DCE9
+NEC CASIO Mobile Communications	JP	3833
+Nanchang si colordisplay Technology Co.,Ltd	CN	0CB4D
+Noon Technology Co., Ltd	CN	6CB5
+Nusoft Corporation	TW	74B7
+Odyssey Robot LLC	US	0CB47
+Prolight Concepts (UK) Ltd	GB	0CB46
+Renesas Electronics (Penang) Sdn. Bhd.	MY	7CAE
+Ruckus Wireless	US	94C4
+S.C. ADD-PRODUCTION S.R.L.	MD	A050
+SE Controls Asia Pacific Ltd	HK	D42D
+SHENZHEN FENDA TECHNOLOGY CO., LTD	CN	CC0C
+SPEEDTECH CORP.	TW	7C77
+Samsung Electronics Co., Ltd., Memory Division	KR	18B3
+Samsung Electronics Co.,Ltd	KR	0061 08A0 68C4 8CA6 B4F6
+Shanghai Xinyou Information Technology Ltd. Co.	CN	8C9D
+ShenZhen XunDun Technology CO.LTD	CN	0CB43
+ShenZhen Zeal-All Technology Co.,Ltd	CN	0CB4C
+Shenzhen Century Xinyang Technology Co., Ltd	CN	1CCE
+Shenzhen Coship Electronics Co., Ltd	CN	9495
+Shenzhen EN Plus Tech Co.,Ltd.	CN	0CB44
+Shenzhen Lencotion Technology Co.,Ltd	CN	0C3F
+Shenzhen Longtech Electronics Co.,Ltd	CN	44E3
+Shenzhen PengBrain Technology Co.,Ltd	CN	0CB4E
+Silicon Laboratories	US	E00B
+Simple Audio Ltd	GB	88D5
+Smart Innovation LLC	CN	90D9
+Sony Corporation	JP	F097
+TECNO MOBILE LIMITED	HK	C460
+Texas Instruments	US	ECD0
+UPVEL	US	D47F
+Vantiva USA LLC	US	E4FA
+Verifone, Inc.	US	8835
+Victory Concept Electronics Limited	HK	D84C
+VirtualV Trading Limited	GB	0CB49
+WIZITDONGDO	KR	B099
+Zyxel Communications Corporation	TW	046D
+eero inc.	US	6C2F
+eflow Inc. / Smart Device Planning and Development Division	JP	941E
+vivo Mobile Communication Co., Ltd.	CN	8021
+zte corporation	CN	9480
+대한전력전자	KR	0CB4B

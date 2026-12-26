@@ -1,0 +1,93 @@
+A+V Link Technologies, Corp.	TW	943F
+ACCTON TECHNOLOGY CORPORATION	TW	CC28
+ASUSTek COMPUTER INC.	TW	14A9
+ATOM tech Inc.	JP	7CE9
+AUMOVIO Hungary Kft.	HU	B4D0
+Apple, Inc.	US	10B1 3C57 6070 905D 9860
+Arcadyan Corporation	TW	7812
+Arista Networks	US	2CE9
+Automation Components, Inc	US	504F
+BALMUDA Inc.	JP	D85F
+Beautiful Card Corporation	TW	40D1
+Brother Industries, LTD.	JP	94F8
+China Leadshine Technology Co.,Ltd	CN	74CB
+Chongqing MAS SCI&TECH.Co.,Ltd	CN	7C11
+Cilag GmbH International	CH	84B7
+Cisco Systems, Inc	US	6C30 8484 EC24
+ControlThings Oy Ab	FI	B415
+Discovergy GmbH	DE	2C0C
+EPCOMM Inc.	US	6CEF
+En-Vision America, Inc.	US	E479
+Energica Motor Company SpA	IT	DC24
+Espressif Inc.	CN	C457
+Espressif Inc.	VG	A06C BCC2
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	0803 1CEA 70A8
+GoPro	US	F49E
+Google, Inc.	US	34CC
+Guangzhou Shiyuan Electronics Co., Ltd.	CN	78D9
+HMD Global Oy	FI	68D9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0882 7833 A458
+Hangzhou BroadLink Technology Co., Ltd	CN	A8EC
+Hangzhou H3C Technologies Co., Limited	CN	5C70
+Heimgard Technologies AS	NO	B074
+Hon Hai Precision Ind. Co.,Ltd.	CN	7808
+Huawei Device Co., Ltd.	CN	5421 70EF 88B8
+IEEE PES-PSRC Working Group H3, PC37.237	US	EA88
+IOXOS Technologies S.A.	CH	7C20
+ITEL MOBILE LIMITED	HK	489D
+Infinix mobility limited	HK	98EA
+Intel Corporate	MY	0C24 608E
+Intelligent Steward Co.,Ltd	CN	9C1F
+Juniper Networks	US	D049
+LHP Telematics LLC	US	4C7D
+Lenovo Mobile Communication Technology Ltd.	US	C8C9
+Liangang Optoelectronic Technology CO., Ltd.	CN	1402
+MPMKVVCL	IN	14E5
+Maxway Electronics CO.,LTD	CN	10F4
+Meta Platforms, Inc.	US	C08A
+Microsoft Corporation	US	E04B
+Minut AB	SE	3404
+New H3C Technologies Co., Ltd	CN	00B6
+Nokia Corporation	FI	0CEF
+OHSUNG	KR	C86A
+Point Grey Research Inc.	CA	2CA3
+PolarLink Technologies, Ltd	TW	A097
+Qingdao Hi-image Technologies Co., Ltd	CN	241B
+Quectel Wireless Solutions Co.,Ltd.	CN	A89F
+Robert Bosch GmbH	DE	CC58
+Ruijie Networks Co.,LTD	CN	8C30
+SHARP Corporation	JP	A0E5
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	74F0
+SOMO HOLDINGS & TECH. CO.,LTD.	KR	3C89
+Samsung Electronics Co.,Ltd	KR	4C31 50AB 544F 6CBC F406
+Shanghai Amphenol Airwave Communication Electronics Co.,Ltd.	CN	B4E0
+Shanghai Focus Vision Security Technology Co.,Ltd	CN	6826
+Shenzhen Angxun Technology Co.,Ltd	CN	6010
+Shenzhen Ogemray Technology Co., Ltd.	CN	7C90
+Shenzhen WeWins wireless Co.,Ltd	CN	FC55
+Shenzhen hechengdong Technology Co., Ltd	CN	0025
+Shenzhen iComm Semiconductor CO.,LTD	CN	2C5F
+Shield AI	US	1448
+Sichuan AI-Link Technology Co., Ltd.	CN	6C07
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	B8E8
+Silicon Laboratories	US	08EB 5CCB
+Suzhou Hanming Technologies Co., Ltd.	CN	7C76
+TAKUMI JAPAN LTD	JP	985B
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	68B7
+Taicang T&W Electronics	CN	2C95
+Tellabs	US	70A1
+Texas Instruments	US	8420 D8FD
+Tuya Smart Inc.	US	A8BC
+UNGERMANN-BASS INC.	US	0000 0001 0002 0003 0004 0005 0006 0007 0008 0009 000A 000B 000C 000D 000E 000F
+Umeox Innovations Co.,Ltd	CN	347E
+Velocytech	DK	044C
+Voltaire	IL	8879
+WAVETEL TECHNOLOGY LIMITED	HK	D40B
+Wifly-City System Inc.	TW	8C8D
+Xiaomi Communications Co Ltd	CN	64E9
+ZHEJIANG DAHUA TECHNOLOGYCO.,LTD	CN	30AA
+Zyxel Communications Corporation	TW	6468
+c-scape	NL	78D6
+eero inc.	US	480C 8C0B
+vivo Mobile Communication Co., Ltd.	CN	149C E0C0
+zte corporation	CN	B871 D07C

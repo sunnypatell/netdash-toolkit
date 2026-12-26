@@ -1,0 +1,111 @@
+AO	RU	1C41
+APC	SA	78832
+ASKEY COMPUTER CORP	TW	E094
+AltoBeam Inc.	CN	A04A
+Amazon Technologies Inc.	US	A877
+Apple, Inc.	US	2C16 38DA 4868 603A 68C4 7839 9833 98B5 B068
+Arcadyan Corporation	TW	F4E7
+Arista Networks	US	C42B
+Beijing CarePulse Electronic Technology	CN	78837
+Bird Home Automation GmbH	DE	1CE37
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	E850
+CHIPSEA TECHNOLOGIES (SHENZHEN) CORP.	CN	5CD3
+Calxeda, Inc.	US	7425
+Chongqing ZQZER Technology Co., LTD	CN	C467
+Ciena Corporation	US	C879
+Cisco Systems, Inc	US	00E5 68E4 709B B4DD
+Commscope	US	6C08 BCB5
+Contour Design LLC	US	3897
+DAINCUBE	KR	78830
+Dabi Atlante S/A Industrias Medico Odontológicas	BR	1CE3E
+Dell Inc.	US	B83A F8B8
+Dream Visions Co., LTD	KR	1CE3B
+ELNO	US	785E
+ESSYS	KR	C0A2
+Eksagate Elektronik Mühendislik ve Bilgisayar San. Tic. A.Ş.	TR	7883A
+Elanview Technology Co.,Ltd	CN	7883C
+Enfabrica	US	048D
+Espressif Inc.	VG	4843
+Excelocity Inc.	CA	78831
+FREEBOX SAS	FR	F4E5
+Fiberhome Telecommunication Technologies Co.,LTD	CN	24CB
+FreeBit Co., Ltd.	JP	F424
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	00E0
+Gahdeung Elecom	KR	1CE3C
+Google, Inc.	US	90FA
+HP Inc.	US	3884
+HUAWEI TECHNOLOGIES CO.,LTD	CN	04ED A4A0 A87B
+Hangzhou H3C Technologies Co., Limited	CN	C4D9
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	E03C
+Holtek Semiconductor Inc.	TW	B804
+Honeywell Analytics	CA	940F
+Hu&Co	FR	14A0
+Huatune Technology (Shanghai) Co., Ltd.	CN	78835
+Huawei Device Co., Ltd.	CN	4C95 B0E7 C863
+Hubei Boyuan Zhijia Network Media Co. Ltd.	CN	7883D
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	E8C8
+IEEE Registration Authority	US	1CE3 7883
+IHM	DK	78838
+INDISR COMMUNICATION SERVICES AND TECHNOLOGIES INDIA	IN	AC0F
+INTELLIGENCE TECHNOLOGY OF CEC CO., LTD	CN	A0A5
+Iders Incorporated	CA	3C87
+Insigma Inc	US	1CE32
+Konecranes	FI	7883E
+LifeHealth, LLC	US	FCC4
+Louroe Electronics	US	78839
+MERCUSYS TECHNOLOGIES CO., LTD.	CN	FC10
+Microsoft Mobile Oy	FI	5C1A
+Midokura Co., Ltd.	JP	ACBA
+Murata Manufacturing Co., Ltd.	JP	E45F
+NEC Corporation	JP	F885
+Neofon GmbH	DE	78833
+NetComm Wireless	AU	F859
+New H3C Intelligence Terminal Co., Ltd.	CN	3481
+Nokia Corporation	FI	7804 9CD9
+Nomiku	US	78836
+ODA Technologies	KR	AC8E
+Octopus Systems Limited		6800
+OxySec S.r.l.	IT	1CE38
+PGA ELECTRONIC	FR	1CE31
+PRECIA	FR	1081
+Paul Vahle GmbH & Co. KG	DE	949A
+Pinhole (Beijing) Technology Co., Ltd.	CN	78834
+Private		1CE30 1CE3F
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	6480
+Robert Bosch GmbH AnP	DE	2C75
+Routerboard.com	LV	D46D
+Ruckus Wireless	US	7097
+SAMSUNG ELECTRO MECHANICS CO., LTD.	KR	A8B9
+SHENZHEN GONGJIN ELECTRONICS CO.,LTD	CN	804B
+SHIN-YOSHA CORPORATION	JP	1CE39
+SIREA	FR	1CE3A
+Seongji Industry Company	KR	4063
+Shanghai SIMCOM Ltd.	CN	9820
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	3873
+Shenzhen Smart Device Technology Co.,LTD	CN	1CE33
+Shenzhen Unistar Communication Co.,LTD	CN	E04D
+Shenzhen lnovance Technology Co.,Ltd.	CN	704D
+Skyera, Inc.	US	4C53
+Sonos, Inc.	US	7460
+Sony Interactive Entertainment Inc.	JP	FC40
+Sunray Medical Apparatus Co.,Ltd.	CN	1CE34
+TECNO MOBILE LIMITED	HK	3C61
+TOKAI RIKA CO., LTD.	JP	1CE36
+TPVision Europe B.V	NL	0CFB
+Telldus Technologies AB	SE	AC54
+TengFeng	CN	1CE35
+Texas Instruments	US	10BF
+Theben AG	DE	5C32
+ThyssenKrupp Elevators (Shanghai) Co.,Ltd	CN	2809
+Titan DataCenters France	FR	D806
+Toyou Feiji Electronics Co., Ltd.	CN	0845
+UNION MAN TECHNOLOGY CO.,LTD	CN	48C6
+Virtual Electric Inc	US	ACAB
+WITHUS PLANET	KR	2C0C
+Wistron InfoComm(Chongqing)Co.,Ltd.	CN	8052
+ZEUS	KR	4A3E
+ZHEJIANG DAHUA ZHILIAN CO.,LTD	CN	A887
+Zhejiang Science Electronic Tech Co., Ltd	CN	7883B
+eSight Corporation	CA	1CE3D
+u-blox AG	CH	D46E
+zte corporation	CN	1456 18A7 E412

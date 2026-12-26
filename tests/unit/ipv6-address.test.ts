@@ -1,37 +1,164 @@
 import { describe, expect, it } from "vitest"
 import {
   classifyIPv6,
+  describeIPv6,
   eui64Address,
   eui64InterfaceId,
+  groupMac,
   linkLocalFromMac,
+  multicastGroupName,
+  planLengths,
+  readInterfaceId,
   solicitedNode,
+  subnetAt,
 } from "@/lib/ipv6-address"
 import { compressIPv6, expandIPv6, ipv6NetworkPrefix } from "@/lib/network-utils"
 
-describe("rfc 4291 address types", () => {
+describe("address types follow the iana registry", () => {
   it.each([
     ["::", "Unspecified"],
     ["::1", "Loopback"],
-    ["::ffff:192.0.2.1", "IPv4-Mapped"],
-    ["::192.0.2.1", "IPv4-Compatible (deprecated)"],
-    ["64:ff9b::192.0.2.33", "NAT64 Well-Known Prefix"],
+    ["::ffff:192.0.2.1", "IPv4-mapped"],
+    ["::192.0.2.1", "IPv4-compatible (deprecated)"],
+    ["64:ff9b::192.0.2.33", "NAT64 well-known prefix"],
+    ["64:ff9b:1::1", "NAT64 local-use prefix"],
+    ["100::1", "Discard-only"],
+    ["100:0:0:1::1", "Dummy prefix"],
     ["ff02::1", "Multicast"],
-    ["ff02::1:ff00:1", "Multicast"],
-    ["fe80::1", "Link-Local Unicast"],
+    ["fe80::1", "Link-local unicast"],
     // fe80::/10 runs to febf, so febf::1 is still link-local
-    ["febf::1", "Link-Local Unicast"],
-    ["fec0::1", "Reserved by IETF"],
-    ["fc00::1", "Unique Local"],
-    ["fd12:3456::1", "Unique Local"],
+    ["febf::1", "Link-local unicast"],
+    ["fec0::1", "Site-local (deprecated)"],
+    ["fc00::1", "Unique local (ULA)"],
+    ["fd12:3456::1", "Unique local, self-assigned"],
+    ["2001::1", "Teredo"],
+    ["2001:2::1", "Benchmarking"],
+    ["2001:5::1", "IETF protocol assignments"],
+    ["2001:20::1", "ORCHIDv2"],
     ["2001:db8::1", "Documentation"],
+    ["3fff::1", "Documentation"],
+    ["3fff:1000::1", "Global unicast"],
+    ["5f00::1", "SRv6 segment identifiers"],
     ["2002:c000:204::1", "6to4 (deprecated)"],
-    ["2001:4860:4860::8888", "Global Unicast"],
-    ["3fff::1", "Global Unicast"],
+    ["2001:4860:4860::8888", "Global unicast"],
     // outside 2000::/3 and unnamed: rfc 4291 leaves it reserved
     ["4000::1", "Reserved by IETF"],
-    ["100::1", "Reserved by IETF"],
+    ["200::1", "Reserved by IETF"],
   ])("%s is %s", (address, type) => {
     expect(classifyIPv6(address).type).toBe(type)
+  })
+})
+
+const partsOf = (address: string) =>
+  Object.fromEntries(describeIPv6(address).parts.map((part) => [part.label, part.meaning]))
+
+describe("data carried inside an address", () => {
+  it("unpacks a teredo address, whose client is stored inverted", () => {
+    const address = "2001:0:4136:e378:8000:63bf:3fff:fdd2"
+    expect(describeIPv6(address).embedded).toEqual([
+      { label: "Client IPv4 address", address: "192.0.2.45" },
+      { label: "Teredo server", address: "65.54.227.120" },
+    ])
+    expect(partsOf(address)["Client port"]).toContain("UDP 40000")
+    expect(partsOf(address).Flags).toBe("Behind a cone NAT")
+    expect(describeIPv6(address).interfaceId).toBeNull()
+  })
+
+  it.each([
+    ["2002:c000:204::1", "192.0.2.4"],
+    ["64:ff9b::c000:221", "192.0.2.33"],
+    ["::ffff:192.0.2.1", "192.0.2.1"],
+  ])("finds the ipv4 address in %s", (address, expected) => {
+    expect(describeIPv6(address).embedded[0].address).toBe(expected)
+  })
+
+  it("covers all 128 bits once in every breakdown", () => {
+    for (const address of [
+      "2001:db8::1",
+      "fd12:3456:789a:1::1",
+      "fe80::1",
+      "fec0::1",
+      "2002:c000:204::1",
+      "2001:0:4136:e378:8000:63bf:3fff:fdd2",
+      "64:ff9b::1",
+      "64:ff9b:1::1",
+      "2001:20::1",
+      "ff02::1",
+      "ff02::1:ff00:1",
+      "ff3e:40:2001:db8:1:1:0:1234",
+      "ff7e:140:2001:db8:beef:feed::1234",
+    ]) {
+      const { parts } = describeIPv6(address)
+      expect(parts[0].from, address).toBe(0)
+      expect(parts.at(-1)?.to, address).toBe(128)
+      parts.slice(1).forEach((part, index) => expect(part.from, address).toBe(parts[index].to))
+    }
+  })
+})
+
+describe("where an interface id came from", () => {
+  it.each([
+    ["fe80::211:22ff:fe33:4455", "eui-64"],
+    ["2001:db8::", "anycast"],
+    ["2001:db8::fdff:ffff:ffff:fffe", "anycast"],
+    ["fe80::200:5efe:c000:22d", "isatap"],
+    ["2001:db8::192:168:1:1", "written-ipv4"],
+    ["2001:db8::53", "low"],
+    ["2a03:2880:f12f:83:face:b00c:0:25de", "by-hand"],
+    ["2001:db8::a1b2:c3d4:e5f6:1789", "random"],
+  ])("%s is %s", (address, kind) => {
+    expect(readInterfaceId(address).kind).toBe(kind)
+  })
+
+  it("gives back the mac an eui-64 address was made from", () => {
+    for (const mac of ["00:11:22:33:44:55", "02:42:ac:11:00:02", "34:ab:cd:ef:01:23"]) {
+      expect(readInterfaceId(linkLocalFromMac(mac)).mac).toBe(mac)
+    }
+  })
+
+  it("does not judge the base address of a network", () => {
+    expect(describeIPv6("2001:db8::", true).interfaceId).toBeNull()
+    expect(describeIPv6("2001:db8::", true).solicitedNode).toBeNull()
+  })
+})
+
+describe("multicast", () => {
+  it("names a group at the scope it was sent with", () => {
+    expect(multicastGroupName("ff02::1")?.name).toBe("All nodes")
+    expect(multicastGroupName("ff05::fb")?.name).toBe("mDNS")
+    expect(multicastGroupName("ff02::1:ff12:3456")?.name).toBe("Solicited-node")
+    // ff08::1 is not registered, and a temporary group never is
+    expect(multicastGroupName("ff08::1")).toBeNull()
+    expect(multicastGroupName("ff12::fb")).toBeNull()
+  })
+
+  it("reads flags, scope and the embedded prefix", () => {
+    expect(partsOf("ff02::1").Scope).toContain("Link-local")
+    expect(partsOf("ff02::1").Flags).toContain("Permanent")
+    // rfc 3306 s4 layout: prefix length 64, then the prefix
+    expect(partsOf("ff3e:40:2001:db8:1:1:0:1234")["Network prefix"]).toContain("2001:db8:1:1::/64")
+    expect(partsOf("ff3e::8000:1")["Network prefix"]).toContain("RFC 4607")
+    expect(describeIPv6("ff0e::1").routable).toBe("Varies")
+    expect(describeIPv6("ff02::1").routable).toBe("No")
+  })
+
+  it("maps a group onto its ethernet address, and gives it no solicited-node group", () => {
+    // rfc 2464 s7
+    expect(groupMac("ff02::1:ff33:4455")).toBe("33:33:ff:33:44:55")
+    expect(describeIPv6("ff02::1").groupMac).toBe("33:33:00:00:00:01")
+    expect(describeIPv6("ff02::1").solicitedNode).toBeNull()
+  })
+})
+
+describe("subnet plan", () => {
+  it("counts up from the base of the block", () => {
+    const block = { version: 6 as const, base: 0x20010db8000000000000000000000000n, prefix: 48 }
+    expect(subnetAt(block, 64, 0n)).toMatchObject({ cidr: "2001:db8::/64", first: "2001:db8::1" })
+    expect(subnetAt(block, 64, 255n).cidr).toBe("2001:db8:0:ff::/64")
+    expect(subnetAt(block, 56, 1n).cidr).toBe("2001:db8:0:100::/56")
+    expect(planLengths(48)).toEqual([52, 56, 60, 64])
+    expect(planLengths(56)).toEqual([60, 64])
+    expect(planLengths(64)).toEqual([])
   })
 })
 

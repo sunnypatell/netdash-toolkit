@@ -1,0 +1,105 @@
+AED Engineering GmbH	DE	F0C86
+ALTEC LANSING LLC	US	3074
+AM Telecom co., Ltd.	KR	C82E
+AMPAK Technology,Inc.	TW	501C
+ANAPASS INC.	KR	BA59
+ANY Electronics Co., Ltd	KR	20BC
+ASP AG	DE	B85F
+ATN Media Group FZ LLC	AE	F0C8D
+AirTies Wireless Networks	TR	88FC
+Amazon Technologies Inc.	US	AC6A
+Amazon.com, LLC	US	5C5A
+Apple, Inc.	US	04A5 107F 64E6 8467 B8A4 DC5F
+Arrikto Inc.	US	F456
+AzureWave Technology Inc.	TW	A8F4
+BBK EDUCATIONAL ELECTRONICS CORP.,LTD.	CN	804E
+Belkin International Inc.	US	C41E
+Bose Corporation	US	2CA1
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	000E
+CODACO ELECTRONIC s.r.o.	CZ	BC00
+Candelic Limited	HK	F0C84
+China Mobile (Hangzhou) Information Technology Co.,Ltd.	CN	A822
+China Mobile Group Device Co.,Ltd.	CN	1C76
+Cisco Systems, Inc	US	00D2 3C0E 6C0E 6C6A
+DongGuan Siyoto Electronics Co., Ltd	CN	F0C81
+ER-Telecom	RU	34A8
+ESYSE GmbH Embedded Systems Engineering	DE	2081
+Eclipse Electronic Systems Inc.	US	AC22
+Edwards Lifesciences LLC	US	70B7
+Espressif Inc.	VG	B416
+Fiberhome Telecommunication Technologies Co.,LTD	CN	D0C9
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	18C3
+GX India Pvt Ltd	IN	B46B
+Gemalto M2M GmbH	DE	1C58
+Gen IV Technology LLC	US	D43F
+GoPro	US	0469
+Google, Inc.	US	605A FC16
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	5846 B8D9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0CE9 28C6 28EC 400D 5072 6CDE 8026
+Hame Technology Co., Limited	CN	9C7C
+Heat Tech Company, Ltd.	RU	F0C6
+Hewlett Packard	US	2C38
+Honeywell (China) Co., LTD	CN	1446
+Huawei Device Co., Ltd.	CN	A047 E023 F49E
+I-O DATA, INC.	JP	50B9
+IEEE Registration Authority	US	F0C8
+IPmotion GmbH	DE	8CF4
+ITTIM Technologies	CN	B01D
+Intel Corporate	MY	248C 345D DCA9
+Jabil Circuit (Guangzhou) Ltd.	CN	B430
+KATIM L.L.C	FI	18FE
+LG ELECTRONICS INC	KR	C0F6
+LINPA ACOUSTIC TECHNOLOGY CO.,LTD	CN	F0C80
+Lansen Systems AB	SE	A02D
+MSA Innovation	US	CC8E
+Microsoft Corporation	FI	0C3E
+Mini-Cam Limited	GB	94C1
+MitraStar Technology Corp.	TW	885F E036
+Monaco Enterprises, Inc.	US	14E2
+NL Ministry of Defense	NL	A0A7
+Nanchang BlackShark Co.,Ltd.	CN	F0C87
+New H3C Technologies Co., Ltd	CN	843C
+Nintendo Co.,Ltd	JP	985C
+Nokia	CA	7CA2 E464
+Nokia Solutions and Networks GmbH & Co. KG	DE	487B C021
+ORBISAT DA AMAZONIA IND E AEROL SA	BR	88C1
+OnePlus Technology (Shenzhen) Co., Ltd	CN	E422
+Opsens Solution Inc.	CA	A05E
+OptiSense Network, LLC	US	2821
+Ottec Technology GmbH	DE	E4E6
+POSTIUM KOREA CO., LTD.	KR	F0C88
+Powervault Ltd	GB	F0C8B
+Quectel Wireless Solutions Co.,Ltd.	CN	C437
+RDA Technologies Ltd.	HK	8CF2
+Rockwell Automation	US	4001
+Ruichi Auto Technology (Guangzhou) Co., Ltd.	CN	0C01
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	B47A
+SHENZHEN WISEWING INTERNET TECHNOLOGY CO.,LTD	CN	F0C83
+Samsung Electronics.,LTD	KR	C88A
+Shanghai Think-Force Electronic Technology Co. Ltd	CN	F0C8C
+Shenzhen Atsmart Technology Co.,Ltd.	CN	8857
+Shenzhen Maxtang Computer Co.,Ltd	CN	B06F
+Shenzhen Medica Technology Development Co., Ltd.	CN	F0C82
+Shenzhen Nufilo Electronic Technology Co., Ltd.	CN	F0C89
+Shenzhen TINNO Mobile Technology Corp.	CN	BC01
+Shenzhen TecAnswer Technology co.,ltd	CN	ECCA
+Shenzhen Umind Technology Co., Ltd.	CN	F0C8E
+Shenzhen Wolf Technology Co., Ltd.	CN	64FF
+Shenzhen Zhixin Data Service Co., Ltd.	CN	DCE5
+Shenzhen iComm Semiconductor CO.,LTD	CN	ECF9
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	D465
+Smarteh d.o.o.	SI	205A
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	1021
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	5820
+Telechips, Inc.	KR	688F
+Telstra	AU	F0C8A
+Ubiquiti Inc	US	90B2
+Universal Electronics, Inc.	US	1C90
+WNC Corporation	TW	24FE
+Wiatec International Ltd.	CN	5CE7
+Wuxi Zhongxing Optoelectronics Technology Co.,Ltd.	CN	00B4
+XI'AN MEI SHANG MEI WIRELESS TECHNOLOGY.Co., Ltd.	CN	F0C85
+XIAOMI Electronics,CO.,LTD	CN	EC18
+Xperi Corporation	US	DA62
+vivo Mobile Communication Co., Ltd.	CN	30DB E4D4
+zte corporation	CN	44F0 BCA0 E002

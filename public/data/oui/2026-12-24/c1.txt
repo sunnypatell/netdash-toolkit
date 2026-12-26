@@ -1,0 +1,81 @@
+2Wire Inc	US	9450
+AES Corporation	US	3C2C
+Adler ELREHA GmbH	DE	B028
+Apple, Inc.	US	28A0 7C80 90C6 A0C5 B811 C47D F0F1
+Applied Technical Systems	US	CC04
+BEIJING IACTIVE NETWORK CO.,LTD	CN	247A
+CRRC DALIAN R&D CO.,LTD.	CN	24BD
+Cambium Networks Limited	GB	587A
+Cisco Systems, Inc	US	0064 00B1
+Cisco-Linksys, LLC	US	C0C0
+Clover Network, Inc.	US	0403
+Commscope	US	6CD2
+DDL Co,.ltd.	JP	004F
+Dell Inc.	US	D0B5
+DinBox Sverige AB	SE	BC68
+Dongguan Huayin Electronic Technology Co., Ltd.	CN	A439
+Dragon Path Technologies Co., Limited	HK	B8A2
+Ericsson AB	SE	7C78
+Espressif Inc.	CN	149F
+Fiberhome Telecommunication Technologies Co.,LTD	CN	04B9
+Fujian Great Power PLC Equipment Co.,Ltd	CN	60CB
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	9C2D
+GoodWe Technologies CO., Ltd	CN	F0CE
+Google, Inc.	US	144E
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	ECAB
+Guangzhou TR Intelligent Manufacturing Technology Co., Ltd	CN	54D3
+HANSHOW TECHNOLOGY CO.,LTD.	CN	B8B5
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1072 5CF2 744F 9C72 E4D8
+Hangzhou Ezviz Software Co.,Ltd.	CN	78AE
+Hangzhou Huamu Technology Co.,Ltd.	CN	3403
+Hewlett Packard	US	1CDE 806E
+Hon Hai Precision Industry Co., Ltd.	CN	283C
+Honor Device Co., Ltd.	CN	48EE
+Huawei Device Co., Ltd.	CN	04D8
+INGRAM MICRO SERVICES	FR	7C77
+Infinix mobility limited	HK	747D
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	189D
+Intel Corporate	MY	1C0C 209B
+Juniper Networks	US	84C1 F816
+KYKXCOM Co., Ltd.	CN	D4A8
+LG Electronics	KR	747E
+Melange Systems Pvt. Ltd.	IN	3CF6
+NXP Semiconductor (Tianjin) LTD.	CN	50F0
+Nanjing Bangzhong Electronic Commerce Limited	CN	E8B8
+National Oilwell Varco Instrumentation, Monitoring, and Optimization (NOV IMO)	US	C49F
+Nintendo Co.,Ltd	JP	A4E8
+Nokia	CA	9019
+Nokia Corporation	FI	1426 D4FC
+Nokia Solutions and Networks India Private Limited	IN	2CF4
+OWLink Technology Inc	US	C438
+Objetivos y Servicios de Valor A	ES	E446
+PLANTRONICS, INC.	US	48AC
+Panasonic Corporation AVC Networks Company	JP	8C21
+Philips	NL	E8D7
+Qolsys Inc.	US	18E2
+Ruckus Wireless	US	D49E
+RuggedTek Hangzhou Co., Ltd	CN	C83C
+SHENZHEN SPOTMAU INFORMATION TECHNOLIGY CO., Ltd	CN	E4F1
+SKYBELL, INC	US	D093
+SOLiD Technologies, Inc.	KR	DC01
+Samsung Electronics Co.,Ltd	KR	5CD7 781D D0B1
+ShenZhen QianHai Comlan communication Co.,LTD	CN	14FF
+Shenzhen Jingxun Technology Co., Ltd.	CN	40F6
+Shenzhen Phaten Tech. LTD	CN	0C19
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	C070
+Shenzhen Xiao Bi En Culture Education Technology Co.,Ltd.	CN	E8E8
+Sony Corporation	JP	9015
+Telink Semiconductor (Taipei) Co. Ltd.	TW	A438
+Texas Instruments	US	445C
+Ulak Communications Inc.	TR	34E9
+Vantiva USA LLC	US	F414
+Wavetronix	US	1C1A
+Xi'an Link-Science Technology Co.,Ltd	CN	F820
+Xiamen Hanin Electronic Technology Co., Ltd	CN	6C47
+Xiaomi Communications Co Ltd	CN	1097 38ED ACEE D0BF FC7D
+Yi chip Microelectronics (Hangzhou) Co., Ltd	CN	B470
+Yichip Microelectronics (Hangzhou) Co.,Ltd	CN	1CBC
+ZPM Industria e Comercio Ltda	BR	C826
+cheilelectric	KR	647E
+i Wit Digital Co., Limited	US	20AF
+zte corporation	CN	78A7 8874 B09E D4C8

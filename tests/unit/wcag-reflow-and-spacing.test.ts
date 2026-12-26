@@ -97,8 +97,9 @@ describe("1.4.10 reflow", () => {
       const lines = source.split("\n")
       lines.forEach((line, index) => {
         if (!/<table\b/.test(line)) return
-        const context = lines.slice(Math.max(0, index - 3), index + 1).join(" ")
-        if (!/overflow-x-auto|overflow-auto|overflow-x-scroll|ScrollArea/.test(context)) {
+        const context = lines.slice(Math.max(0, index - 3), index + 5).join(" ")
+        // or it stops being a table on a phone and stacks each row
+        if (!/overflow-x-auto|overflow-auto|overflow-x-scroll|max-md:block/.test(context)) {
           unwrapped.push(`${file}:${index + 1}: ${line.trim().slice(0, 90)}`)
         }
       })

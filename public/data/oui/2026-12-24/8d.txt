@@ -1,0 +1,93 @@
+AETEK INC.	TW	68B6
+ALPSALPINE CO,.LTD	JP	9C7C
+ATW TECHNOLOGY, INC.	TW	DCB7
+Adel System srl	IT	00F4A
+Algodue Elettronica Srl	IT	00F43
+Amazon Technologies Inc.	US	C051
+Annapurna labs	IL	00F46
+Apple, Inc.	US	4C79 5C4E 6CC1 7408 906C B812 E828
+Arcadyan Corporation	TW	4836 6026
+Atil Technology Co., LTD	TW	D8C8
+Beamex Oy Ab	FI	9450
+Beijing Infinitesensing Technology Co.,Ltd	CN	00F41
+CHAHOO Limited	KR	506F
+CJSC NII STT	RU	004E
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	889B
+Ciena Corporation	US	84CE
+Cisco Meraki	US	0CDB
+Cisco SPVTG	US	84C7
+Cisco Systems, Inc	US	44D5 5809 6C77 B057 BC1F
+Clariphotonics CO., Ltd	TW	5CFD
+Creative Security Technology Inc.	US	00F4C
+D-Link International	SG	9078
+Dell Inc.	US	906E
+Delta Electronics, Inc.	TW	5CE5
+ERA TOYS LIMITED	HK	00F48
+Edgecore Americas Networking Corporation	US	7C9C
+Elentec	KR	D85C
+Energy Team S.p.A.	IT	00F44
+Espressif Inc.	VG	CCA2
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	FC13
+Fiberhome Telecommunication Technologies Co.,LTD	CN	BC2D
+GH Technologies	CN	901D
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	405C
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	682B
+Google, Inc.	US	3C20
+Guangzhou Legendview Electronic Technology Co.,Ltd	CN	00F4B
+HIMSA	DK	00F47
+HUAWEI TECHNOLOGIES CO.,LTD	CN	30D4 4C53 5062 509E 74AA A016 AC34 C883
+Hewlett Packard	US	3099
+Hewlett Packard Enterprise	US	80B7
+Hitron Technologies. Inc	TW	78F7
+ID TECH SOLUTIONS PVT LTD	IN	00F4D
+IEEE Registration Authority	US	00F4
+INTEG process group inc	US	9C1A
+IVT Electronic Co.,Ltd	CN	649E
+Infinix mobility limited	HK	DC91
+Intel Corporate	MY	2CB1 545A 8C28 9846
+LG Innotek	KR	D426
+Leapfive Tech. Ltd.	CN	FC3D
+Leonton Technologies	TW	9CD3
+Link One Co., Ltd.	KR	00DA
+MITSUBISHI ELECTRIC AUTOMATION (CHINA) LTD.	CN	5839
+Markone technology Co., Ltd.	KR	C8D4
+Meld Technology, Inc	US	D4D9
+Motorola Mobility LLC, a Lenovo Company	US	6028
+Nanjing BigFish Semiconductor Co., Ltd.	CN	B8F1
+Netis Technology Co., Ltd.	CN	0438
+Nokia	CA	BC0E
+Nokia Corporation	FI	7009
+Nokia Solutions and Networks GmbH & Co. KG	DE	DC8A
+Oetiker Schweiz AG	CH	94EF
+Quectel Wireless Solutions Co.,Ltd.	CN	E8A6
+RADiflow	IL	0C7A
+Rajant Corporation	US	8484
+Relay, Inc.	US	00F49 00F4E
+Rhino Mobility LLC	US	44BF
+Routerboard.com	LV	E48C
+Runione Tech Co., Ltd	CN	FA93
+Ryowa Electronics Co.,Ltd	JP	08C8
+Sagemcom Broadband SAS	FR	78AF
+Samsung Electronics Co.,Ltd	KR	0CCA
+Schneider Electric	DE	00F45
+Sensata Technologies	GB	00F40
+Sentrus Government Systems Division, Inc	US	6017
+Shanghai Hongzhuo Information Technology co.,LTD	CN	7C91
+Shanghai Wellpay Information Technology Co., Ltd	CN	5C2D
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	CCB5
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	3452
+Silicon Laboratories	US	3413 BC7E
+Smart Innovation LLC	CN	2C48
+Smartrove Inc	US	AC14
+SunDroid Global limited.	CN	A87B
+Symetrics Industries d.b.a. Extant Aerospace	US	00F42
+TOP EIGHT IND CORP	TW	0C98
+TePS'EG	KR	7AD1
+Tenebraex	US	F8EF
+UNIONMAN TECHNOLOGY CO.,LTD	CN	2004
+Virtium	US	2C37
+Vizio, Inc	US	A43B
+WNC Corporation	TW	383D
+Wireless Glue Networks, Inc.	US	6C65
+Xi'an Clevbee Technology Co.,Ltd	CN	5864
+ZNYX Networks, Inc.	US	E8F5

@@ -1,224 +1,361 @@
 "use client"
 
-import { useMemo } from "react"
-import { parseAsString, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Cpu, AlertTriangle, CheckCircle2 } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
+import { useId, useMemo } from "react"
+import { parseAsBoolean, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { Cpu } from "lucide-react"
+import { AppLink } from "@/components/app-link"
+import { EmptyResult } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { Answer } from "@/components/ui/answer"
+import { Checkbox } from "@/components/ui/checkbox"
 import { CopyButton } from "@/components/ui/copy-button"
-import { parseMac } from "@/lib/mac-format"
+import { Examples } from "@/components/ui/examples"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { Field } from "@/components/ui/field"
+import { Label } from "@/components/ui/label"
+import { ResultCard } from "@/components/ui/result-card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { ToolHeader } from "@/components/ui/tool-header"
+import { toCsv } from "@/lib/csv"
+import {
+  NOTATIONS,
+  eui64,
+  findMacs,
+  linkLocalOf,
+  macFromEui64,
+  macInfo,
+  rewriteMacs,
+  writeMac,
+  type MacFormat,
+} from "@/lib/mac-format"
+import { solicitedNodeMulticast } from "@/lib/network-utils"
+import { useAddressText } from "@/lib/oui/use-address-text"
 
-const EXAMPLES = [
-  { label: "IEEE colon", value: "00:1A:2B:3C:4D:5E", note: "Colons, used across Unix and Linux" },
-  { label: "Windows hyphen", value: "00-1A-2B-3C-4D-5E", note: "Hyphens, Windows and ProCurve" },
-  { label: "Cisco dotted", value: "001a.2b3c.4d5e", note: "Three dotted quads, Cisco IOS" },
-  { label: "Bare", value: "001A2B3C4D5E", note: "No separators" },
-]
-
-function FormatRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between rounded-lg border p-3">
-      <div className="min-w-0">
-        <p className="text-muted-foreground text-xs">{label}</p>
-        <p className="font-mono text-sm break-all">{value}</p>
-      </div>
-      <CopyButton value={value} label={`${label.toLowerCase()} format`} size="sm" />
-    </div>
-  )
-}
+const EXAMPLES = ["00-1A-2B-3C-4D-5E", "001a.2b3c.4d5e", "fe80::21a:2bff:fe3c:4d5e"]
+const FORMATS = NOTATIONS.map(({ id }) => id) as [MacFormat, ...MacFormat[]]
+const CASES = ["usual", "lower", "upper"] as const
 
 export function MACFormatter() {
-  const [query, setQuery] = useQueryStates(
-    { mac: parseAsString.withDefault("00:1A:2B:3C:4D:5E") },
-    // typing should not fill the back button with one entry per keystroke
-    { history: "replace" }
-  )
-
-  const { mac } = query
-
-  // derived, so a half-typed address cannot leave the previous answer on screen
-  const result = useMemo(() => parseMac(mac), [mac])
-  const showError = !result && mac.trim().length > 0
+  const [text, setText] = useAddressText()
+  const input = useMemo(() => read(text), [text])
+  const [first] = input.hexes
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Cpu}
         title="MAC Address Formatter"
-        description="Convert MAC addresses between formats and read the IEEE 802 address bits"
+        description="One address in every notation, or a whole list rewritten in the one you need"
+        actions={
+          <ExportMenu
+            name="mac-formats"
+            disabled={input.hexes.length === 0}
+            formats={[
+              csvFormat(() =>
+                toCsv(
+                  NOTATIONS.map(({ label }) => label),
+                  input.hexes.map((hex) => NOTATIONS.map(({ id }) => writeMac(hex, id)))
+                )
+              ),
+              jsonFormat(() =>
+                input.hexes.map((hex) =>
+                  Object.fromEntries(NOTATIONS.map(({ id }) => [id, writeMac(hex, id)]))
+                )
+              ),
+            ]}
+          />
+        }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Input</CardTitle>
-            <CardDescription>Enter a MAC address in any of the four formats</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="mac">MAC Address</Label>
-              <Input
-                id="mac"
-                value={mac}
-                onChange={(e) => setQuery({ mac: e.target.value })}
-                placeholder="00:1A:2B:3C:4D:5E"
-                className="font-mono"
-                aria-invalid={showError}
-                aria-describedby={showError ? "mac-error" : undefined}
-              />
-              <p className="text-muted-foreground mt-1 text-xs">
-                Accepts colon, hyphen, Cisco dotted, ProCurve 6-6 and bare
-              </p>
-            </div>
-
-            {showError && (
-              <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription id="mac-error">
-                  Not a MAC address. Expected 12 hex digits as 00:1A:2B:3C:4D:5E, 00-1A-2B-3C-4D-5E,
-                  001a.2b3c.4d5e or 001A2B3C4D5E.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {result && (
-              <div className="space-y-3 border-t pt-4">
-                <h4 className="text-sm font-medium">Address Bits</h4>
-
-                <div className="space-y-2">
-                  <div className="flex items-start gap-2">
-                    {result.isMulticast ? (
-                      <AlertTriangle className="text-warning mt-0.5 h-4 w-4" />
-                    ) : (
-                      <CheckCircle2 className="text-success mt-0.5 h-4 w-4" />
-                    )}
-                    <span className="text-sm">
-                      {result.isMulticast ? "Group (multicast)" : "Individual (unicast)"}
-                      <span className="text-muted-foreground block text-xs">
-                        I/G bit, bit 0 of the first octet
-                      </span>
-                    </span>
-                  </div>
-
-                  <div className="flex items-start gap-2">
-                    {result.isLocallyAdministered ? (
-                      <AlertTriangle className="text-warning mt-0.5 h-4 w-4" />
-                    ) : (
-                      <CheckCircle2 className="text-success mt-0.5 h-4 w-4" />
-                    )}
-                    <span className="text-sm">
-                      {result.isLocallyAdministered
-                        ? "Locally administered (LAA)"
-                        : "Universally administered (UAA)"}
-                      <span className="text-muted-foreground block text-xs">
-                        U/L bit, bit 1 of the first octet
-                      </span>
-                    </span>
-                  </div>
-
-                  {result.isBroadcast && <Badge variant="destructive">Broadcast address</Badge>}
-                </div>
-
-                <div className="space-y-2 border-t pt-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Detected input format</span>
-                    <span className="font-mono">{result.detectedFormat}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">OUI (first 24 bits)</span>
-                    <span className="font-mono">{result.oui}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">NIC specific</span>
-                    <span className="font-mono">{result.nic}</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Formatted Output</CardTitle>
-            <CardDescription>
-              {result ? "Every common notation, upper and lower case" : "Enter a MAC address"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {result ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <FormatRow label="Colon (uppercase)" value={result.colon} />
-                <FormatRow label="Colon (lowercase)" value={result.colon.toLowerCase()} />
-                <FormatRow label="Hyphen (uppercase)" value={result.hyphen} />
-                <FormatRow label="Hyphen (lowercase)" value={result.hyphen.toLowerCase()} />
-                <FormatRow label="Cisco dotted (lowercase)" value={result.cisco} />
-                <FormatRow label="Cisco dotted (uppercase)" value={result.cisco.toUpperCase()} />
-                <FormatRow label="Bare (uppercase)" value={result.bare} />
-                <FormatRow label="Bare (lowercase)" value={result.bare.toLowerCase()} />
-              </div>
-            ) : (
-              <div className="flex h-48 items-center justify-center">
-                <p className="text-muted-foreground">Enter a valid MAC address to see formats</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      <div className="space-y-2">
+        <Field
+          label="MAC addresses"
+          hint={
+            input.partial
+              ? `${input.partial} of 12 hex digits so far.`
+              : "One address, or any text that contains some: a table, a config, a list."
+          }
+          error={
+            input.invalid
+              ? "No MAC address here. One has 12 hex digits, such as 00:1a:2b:3c:4d:5e or 001a.2b3c.4d5e."
+              : null
+          }
+          className="max-w-3xl"
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              rows={2}
+              wrap="off"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="00:1a:2b:3c:4d:5e"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="max-h-80 font-mono md:text-sm"
+            />
+          )}
+        </Field>
+        <Examples values={EXAMPLES} onPick={setText} />
       </div>
 
-      {result && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Derived Values</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-lg border p-4">
-                <p className="text-muted-foreground text-sm">Binary</p>
-                <p className="mt-1 font-mono text-sm break-all">{result.binary}</p>
-              </div>
-              <div className="rounded-lg border p-4">
-                <p className="text-muted-foreground text-sm">
-                  Modified EUI-64 interface identifier
-                </p>
-                <div className="mt-1 flex items-center gap-2">
-                  <p className="font-mono text-sm break-all">{result.modifiedEui64}</p>
-                  <CopyButton
-                    value={result.modifiedEui64}
-                    label="modified eui-64 identifier"
-                    size="sm"
-                  />
-                </div>
-                <p className="text-muted-foreground mt-2 text-xs">
-                  FFFE inserted and the U/L bit inverted per RFC 4291 appendix A. RFC 8064 now
-                  prefers stable opaque identifiers for SLAAC instead.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {input.hexes.length === 0 && !input.invalid && (
+        <EmptyResult>
+          Paste one address for every notation, its bits and its IPv6 form. Paste a table or a
+          config to have each address in it rewritten.
+        </EmptyResult>
       )}
+      {input.hexes.length === 1 && <One hex={first} from={input.eui64 ? text.trim() : undefined} />}
+      {input.hexes.length > 1 && <Many text={text} hexes={input.hexes} />}
+    </div>
+  )
+}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Accepted Formats</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {EXAMPLES.map((example) => (
-              <div key={example.label} className="space-y-1">
-                <Badge variant="secondary">{example.label}</Badge>
-                <p className="font-mono text-sm break-all">{example.value}</p>
-                <p className="text-muted-foreground text-xs">{example.note}</p>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+interface Input {
+  // every address in the text, once each
+  hexes: string[]
+  // the text was an ipv6 address or interface id, and the mac was read out of it
+  eui64: boolean
+  partial: number | null
+  invalid: boolean
+}
+
+function read(text: string): Input {
+  const trimmed = text.trim()
+  const hexes = [...new Set(findMacs(text).map(({ hex }) => hex))]
+  if (hexes.length > 0) return { hexes, eui64: false, partial: null, invalid: false }
+  const recovered = macFromEui64(trimmed)
+  if (recovered) return { hexes: [recovered], eui64: true, partial: null, invalid: false }
+  const digits = /^[0-9a-f:.\-\s]+$/i.test(trimmed) ? trimmed.replace(/[^0-9a-f]/gi, "").length : 0
+  const partial = digits > 0 && digits < 12 ? digits : null
+  return { hexes: [], eui64: false, partial, invalid: trimmed !== "" && partial === null }
+}
+
+function One({ hex, from }: { hex: string; from?: string }) {
+  const info = macInfo(hex)
+  const colon = writeMac(hex, "colon")
+  const linkLocal = linkLocalOf(info)
+  const kind = info.isBroadcast
+    ? "the broadcast address"
+    : info.isMulticast
+      ? "a multicast address"
+      : info.isLocallyAdministered
+        ? "a device address set by software"
+        : "a device address assigned by its manufacturer"
+  const origin = from ? `, the address inside ${from}` : ""
+  const firstOctet = info.binary.slice(0, 8)
+
+  return (
+    <div className="space-y-8">
+      <Answer spoken={`${colon} is ${kind}${origin}.`}>
+        <strong className="font-mono">{colon}</strong> is {kind}
+        {from && (
+          <>
+            , the address inside <span className="font-mono break-all">{from}</span>
+          </>
+        )}
+        .
+      </Answer>
+
+      <Section title="Every notation">
+        <dl className="divide-y">
+          {NOTATIONS.map((notation) => (
+            <div
+              key={notation.id}
+              className="grid gap-x-4 py-1.5 sm:grid-cols-[minmax(12rem,18rem)_1fr] sm:items-center"
+            >
+              <dt className="text-sm">
+                {notation.label}
+                <span className="text-muted-foreground block text-xs">{notation.seenIn}</span>
+              </dt>
+              <dd className="flex flex-wrap gap-x-6">
+                {[
+                  ...new Set([writeMac(hex, notation.id, false), writeMac(hex, notation.id, true)]),
+                ].map((value) => (
+                  <span key={value} className="inline-flex items-center gap-1 font-mono text-sm">
+                    {value}
+                    <CopyButton value={value} label={value} />
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <div className="grid gap-x-10 gap-y-8 xl:grid-cols-2">
+        <ResultCard
+          title="What the bits say"
+          data={[
+            {
+              label: "Assigned by",
+              value: info.isLocallyAdministered ? "Software (local)" : "Manufacturer (universal)",
+              description: `U/L, the second lowest bit of the first octet, is ${firstOctet[6]}`,
+            },
+            {
+              label: "Sent to",
+              value: info.isBroadcast
+                ? "Every device (broadcast)"
+                : info.isMulticast
+                  ? "A group (multicast)"
+                  : "One device (unicast)",
+              description: `I/G, the lowest bit of the first octet, is ${firstOctet[7]}`,
+            },
+            { label: "Vendor prefix", value: info.oui.toLowerCase() },
+            { label: "Device part", value: info.nic.toLowerCase() },
+            { label: "Binary", value: info.binary },
+          ]}
+        />
+        {!info.isMulticast && (
+          <ResultCard
+            title="Made from this address"
+            data={[
+              {
+                label: "IPv6 interface ID",
+                value: info.modifiedEui64.toLowerCase(),
+                description: "Modified EUI-64: ff:fe in the middle, U/L bit flipped",
+              },
+              {
+                label: "IPv6 link-local",
+                value: linkLocal,
+                description: "Most phones and computers use a random one instead",
+              },
+              { label: "Solicited-node group", value: solicitedNodeMulticast(linkLocal) },
+              {
+                label: "EUI-64",
+                value: writeMac(eui64(hex), "colon"),
+                description: "Not flipped, the form LoRaWAN gateways use",
+              },
+              {
+                label: "DHCP client ID",
+                value:
+                  `01${hex}`
+                    .toLowerCase()
+                    .match(/.{1,4}/g)
+                    ?.join(".") ?? "",
+                description: "As Cisco reservations want it: 01 for Ethernet, then the address",
+              },
+            ]}
+          />
+        )}
+      </div>
+
+      <p className="text-sm">
+        <AppLink
+          href={`/tools/oui-lookup/?q=${encodeURIComponent(colon)}`}
+          className="text-link focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+        >
+          Find who made it
+        </AppLink>
+      </p>
+    </div>
+  )
+}
+
+function Many({ text, hexes }: { text: string; hexes: readonly string[] }) {
+  const [{ format, letters, only }, setQuery] = useQueryStates(
+    {
+      format: parseAsStringLiteral(FORMATS).withDefault("colon"),
+      letters: parseAsStringLiteral(CASES).withDefault("usual"),
+      only: parseAsBoolean.withDefault(false),
+    },
+    { history: "replace" }
+  )
+  const onlyId = useId()
+  const upper = letters === "usual" ? undefined : letters === "upper"
+  const write = (hex: string) => writeMac(hex, format, upper)
+  const output = only ? hexes.map(write).join("\n") : rewriteMacs(text, write)
+  const notation = NOTATIONS.find(({ id }) => id === format) ?? NOTATIONS[0]
+  const total = findMacs(text).length
+  const repeats = total - hexes.length
+  const sentence = `${hexes.length.toLocaleString("en-US")} addresses, written as ${write(hexes[0])}.`
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <Answer spoken={sentence}>
+          {hexes.length.toLocaleString("en-US")} addresses, written as{" "}
+          <span className="font-mono">{write(hexes[0])}</span>.
+        </Answer>
+        {repeats > 0 && (
+          <p className="text-muted-foreground text-sm">
+            {repeats === 1
+              ? "One is a repeat."
+              : `${repeats.toLocaleString("en-US")} more are repeats.`}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <Field label="Notation" className="w-full sm:w-72">
+          {(control) => (
+            <Select
+              value={format}
+              onValueChange={(value) => void setQuery({ format: value as MacFormat })}
+            >
+              <SelectTrigger {...control} className="h-10">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {NOTATIONS.map(({ id, label, seenIn }) => (
+                  <SelectItem key={id} value={id}>
+                    {label} ({seenIn.split(",")[0]})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
+        <Field label="Letters" className="w-full sm:w-52">
+          {(control) => (
+            <Select
+              value={letters}
+              onValueChange={(value) => void setQuery({ letters: value as (typeof CASES)[number] })}
+            >
+              <SelectTrigger {...control} className="h-10">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="usual">
+                  As usual ({notation.upper ? "upper" : "lower"})
+                </SelectItem>
+                <SelectItem value="lower">Lower case</SelectItem>
+                <SelectItem value="upper">Upper case</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
+        <div className="flex h-10 items-center gap-2">
+          <Checkbox
+            id={onlyId}
+            checked={only}
+            onCheckedChange={(value) => void setQuery({ only: value === true })}
+          />
+          <Label htmlFor={onlyId}>Only the addresses, no repeats</Label>
+        </div>
+      </div>
+
+      <Section
+        title={only ? "Addresses" : "Rewritten text"}
+        aside={<CopyButton value={output} label="the result" />}
+      >
+        <pre
+          tabIndex={0}
+          aria-label="Result"
+          className="focus-visible:ring-ring scrollbar-slim bg-muted max-h-[32rem] overflow-auto rounded-md p-3 font-mono text-xs leading-relaxed outline-none focus-visible:ring-2"
+        >
+          {output}
+        </pre>
+      </Section>
     </div>
   )
 }

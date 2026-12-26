@@ -1,0 +1,121 @@
+2Wire Inc	US	B825
+ACCTON TECHNOLOGY CORPORATION	TW	E85D
+AL HAMI INFORMATION TECHNOLOGY - L.L.C	AE	48C6A
+AMPAK Technology, Inc.	TW	0476
+ARIMA Communications Corp.	TW	0066
+ASUSTek COMPUTER INC.	TW	90BA
+AURCORE TECHNOLOGY INC.	US	0007
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	5036
+AceZone Aps	DK	48639
+Acroname Inc.	US	0462
+Amazon Technologies Inc.	US	A821
+Annapurna labs	IL	48C65
+Apple, Inc.	US	084B 0889 1871 1C2B 404B 446E 4C50 4CC0 541B 58BA 6482 8050 9C5E ACFB B80C EC0E
+Avotek corporation	KR	8803
+BEIJING CUNYIN CHENGQI TECHNOLOGY CO., LTD.	CN	4863C
+BEUPSYS	KR	48C6E
+BUFFALO.INC	JP	4C76
+Beijing Jingdong Qianshi Technology Co.,Ltd.	CN	48632
+Bluwan SA	FR	8429
+Business-intelligence of Oriental Nations Corporation Ltd.	CN	08C9
+Cambium Networks Limited	GB	BC7C
+China Mobile Group Device Co.,Ltd.	CN	FCC6
+China Mobile IOT Company Limited	CN	44B0
+Chongqing Zhouhai intelligent technology CO., Ltd	CN	E809
+Cisco Systems, Inc	US	1076 1CC7
+DEICO MUH. A.S.	TR	48C61
+Dell Inc.	US	34D7 74E2
+Digital Matter Pty Ltd	AU	48C6D
+Dynabook Technology (Hangzhou) Inc.	CN	7465
+EARWEISS TECHNOLOGY (SHENZHEN) CO,. LTD	CN	48637
+EVRsafe Technologies	AU	5836
+Espressif Inc.	CN	9486 B42D
+Espressif Inc.	VG	58C5
+Extreme Networks, Inc.	US	000E DC50
+FURUNO SYSTEMS CO.,LTD.	JP	68D4
+Fiberhome Telecommunication Technologies Co.,LTD	CN	ECA2
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	2C4D
+Google, Inc.	US	ACBB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C39 4C5E C800
+Honor Device Co., Ltd.	CN	781C AC06
+Hoypower Energy Co.,Ltd	CN	48635
+Huaqian Beijing Technology Co., Ltd	CN	48630
+Huawei Device Co., Ltd.	CN	0C23 1CAD EC1D
+IEEE Registration Authority	US	4863 48C6
+Industrial Software Co	BG	FC6A
+Insigma Inc	US	4895
+Intel Corporate	MY	34AD 94F7
+JEBSEE ELECTRONICS CO.,LTD.	TW	0872
+JSC Zavod im. Kozitsky	RU	24BA
+Juniper Networks	US	884B
+KWANGSUNG ELECTRONICS KOREA CO.,LTD.	KR	108F
+Kaon Broadband CO., LTD.	KR	106B
+Kiwibit Inc.	US	E408
+LG Display	KR	3C24
+LG Electronics	KR	74B8
+LG Innotek	KR	34E6 B42A
+LUXSHARE-ICT Co., Ltd.	TW	74C7
+MAKERFABS	CN	48633
+MATIS	JP	A017
+Macriot	KR	48C67
+Matribox Intelligent Technology co.Ltd.	CN	4863E
+Moff Inc.	JP	48C66
+NIXDORF COMPUTER CORP.	US	00D3 02D3
+NVM Express, Inc.	US	DAD7
+NXP Semiconductors Taiwan Ltd.	TW	5C74
+Nakamura-Tome Precision Industry Co.,Ltd.	JP	4863B
+Nanning Nislight Communication Technology Co.,Ltd.,	CN	48631
+Nethesis srl	IT	E056
+Netzin Technology Corporation,.Ltd.	TW	00E8
+Neureality ltd	IL	4863D
+Nintendo Co., Ltd.	JP	9C35
+Odin Solutions, S.L. - B73845893	ES	48C6C
+Q-PAC	US	48C6B
+Qingdao Hisense Communications Co.,Ltd.	CN	EC60
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	0C7C
+Ruckus Wireless	US	003A 2CCC
+S&O Electronics (Malaysia) Sdn. Bhd.	MY	6A4A
+SANWA ELECTRONIC INSTRUMENT CO.,LTD	JP	48C68
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	A415
+SIMCom Wireless Solutions Co.,Ltd.	CN	48C0
+SIS Sat Internet Services GmbH	DE	28E9
+SNB TECHNOLOGIES LIMITED	CN	E031
+Samsung Electronics Co.,Ltd	KR	1C1D 28A9 94BA 9CE7 BC3F CC86 D4B7 F81A
+Satlab	DK	48C62
+Shanghai Joindata Technology Co.,Ltd.	CN	A4B1
+ShenZhen LingKeWeiEr Technology Co., Ltd.	CN	543F
+Shenzhen Baojia Battery Technology Co., Ltd.	CN	AC4B
+Shenzhen EMTEK Storage Technology Co.,Ltd	CN	1402
+Shenzhen Huabao New Energy Co.,Ltd	CN	48636
+Shenzhen Jointelli Technologies Co.,Ltd	CN	4863A
+Shenzhen Kezhonglong Optoelectronic Technology Co.,Ltd	CN	8828
+Shenzhen Oumeihua Technology Co.,Ltd	CN	48C60
+Shenzhen Peicheng Technology Co., LTD.	CN	48638
+Shenzhen Techtion Electronics Co., Ltd.	CN	5066
+Shenzhen ZK Technology CO.,LTD.	CN	48C64
+Shenzhen iComm Semiconductor CO.,LTD	CN	444A
+Sino-Telecom Technology Co.,Ltd.	CN	60BC
+Smile Security and Survillence Private Limited	IN	48634
+Solar Power Technologies, Inc.	US	F4D7
+Sony Interactive Entertainment Inc.	JP	54FD 8457
+Source Technologies, LLC	US	10AE
+TCT mobile ltd	CN	E02E
+TECNO MOBILE LIMITED	HK	740F
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	14E4 54FC
+Takiguchi Corporation	JP	48C69
+TeamF1 Networks Pvt Limited	IN	E0E3
+Tesla,Inc.	US	9043
+Texas Instruments	US	A0F8
+Tiandy Technologies Co.,LTD	CN	E46C
+Tiinlab Corporation	CN	84B3
+Tokheim	NL	2808
+Tonly Technology Co. Ltd	CN	A8E8
+VECOS Europe B.V.	NL	5C88
+Varjo Technologies Oy	FI	48C63
+WNC Corporation	TW	60F0
+Woxu Wireless Co., Ltd	US	6425
+Xiaomi Communications Co Ltd	CN	380A 803C
+ZHONGGUANCUN XINHAIZEYOU TECHNOLOGY CO.,LTD	CN	049E
+eero inc.	US	20DF D8AB
+nyantec GmbH	DE	5A60
+zte corporation	CN	083B

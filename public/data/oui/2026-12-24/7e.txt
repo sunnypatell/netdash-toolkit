@@ -1,0 +1,70 @@
+3bumen.com	HK	1C51
+Alpha and Omega, Inc	US	4495
+Apple, Inc.	US	18B9 60C9 6C67 7861 889B
+Arcadyan Corporation	TW	505D
+Beijing Thomson CITIC Digital Technology Co. LTD.	CN	742D
+Britania Eletrônicos S.A.	BR	14A1
+CASCINATION AG	CH	D86F
+Calix Inc.	US	1059
+China Dragon Technology Limited	CN	0056
+China Mobile IOT Company Limited	CN	0423 D4E4
+Chipsea Technologies (Shenzhen) Corp.	CN	486A
+Cisco Systems, Inc	US	0095 2412 AC8A C4E0
+Commscope	US	2C81 7043
+D-Fend Solutions A.D Ltd	IL	247F
+D-Link International	SG	1CE5
+EM Microelectronic	CH	A016 A436
+Earda Technologies co Ltd	CN	4848
+Emizon Networks Limited	GB	9846
+Espressif Inc.	VG	CC1F
+Extreme Networks, Inc.	US	8825
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	1820
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	70DA
+Garmin International	US	0C24
+HUAWEI TECHNOLOGIES CO.,LTD	CN	60CD DC1D DCF5 E466 E81C
+Hangzhou HikAuto Technology Co., Ltd.	CN	B0F4
+Hewlett Packard	US	D028
+Hewlett Packard Enterprise	US	1419
+Huawei Device Co., Ltd.	CN	3400 98B5 AC01 B840 D001
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	2880
+ITEL MOBILE LIMITED	HK	D876 EC91
+Intel Corporate	MY	A8EA D035
+Intelbras	BR	B8E5
+Inventus Power Eletronica do Brasil LTDA	BR	98CA
+Kaon Group Co., Ltd.	KR	541A
+LARS	PL	9030
+Lytro, Inc.	US	8CB3
+Mellanox Technologies, Inc.	US	8C7A
+Microsoft Mobile Oy	FI	60DD
+Motorola Mobility LLC, a Lenovo Company	US	B839
+NASTEC LTD.	RU	70DE
+NEXTWILL	KR	34CA
+National Narrowband Network Communications Pty Ltd	AU	94B9
+Nokia Danmark A/S	DK	3439 A833
+Onzo Ltd	GB	2CCF
+Panasonic Corporation AVC Networks Company	JP	CCE7
+Qingdao Hisense Communications Co.,Ltd.	CN	5861
+Red Embedded Design Limited	GB	741A
+Renesas Electronics (Penang) Sdn. Bhd.	MY	E05F
+SFR	FR	30CB
+SHENZHEN XDK COMMUNICATION EQUIPMENT CO.,LTD	CN	C040
+Samsung Electronics Co.,Ltd	KR	BC8B C875
+Shanghai Imilab Technology Co.Ltd	CN	60A4
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	80B4
+Sonos, Inc.	US	345C
+TCL MOKA International Limited	HK	C8A1
+Texas Instruments	US	8440 B011
+Theben AG	DE	CC0F
+Trek Technology (S) Pte Ltd	SG	4476
+UTEK TECHNOLOGY (SHENZHEN) CO.,LTD	CN	90BA
+Vantiva USA LLC	US	0864
+Withings	FR	A4FA
+Xiaomi Communications Co Ltd	CN	B49F E8EF
+Zadara Storage Ltd.	US	B070
+Zyxel Communications Corporation	TW	BCC3
+eero inc.	US	7CF9
+moobox CO., Ltd.	CN	044A
+shenzhen kaism technology Co. Ltd	CN	18D5
+vivo Mobile Communication Co., Ltd.	CN	98E3
+x.o.ware, inc.	US	D8B1
+zte corporation	CN	2451 7842 9043 A439 E49A

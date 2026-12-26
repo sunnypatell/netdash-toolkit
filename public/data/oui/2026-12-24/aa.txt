@@ -1,0 +1,109 @@
+ACCEL LAB ltd.	JP	D05F2
+Altice Labs	PT	68C4
+AltoBeam Inc.	CN	7CDE
+Ansjer Electronics Co., Ltd.	CN	0CEE
+Apple, Inc.	US	FC81
+Arra Networks/ Spectramesh	US	F00B
+Axview Technology (Shenzhen) Co.,Ltd	CN	F88A
+AzureWave Technologies (Shanghai) Inc.	CN	4C16
+BEAM Authentic	US	98FC9
+BEIJING MICROVISION TECHNOLOGY CO.,LTD	CN	04E1
+BLUE WAVE NETWORKING CO LTD	TW	98D7
+Beijing Tiandi-Marco Electro-Hydraulic Control System Company Ltd.	CN	98FC8
+BlackBerry RTS	CA	70B2
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	5CA2
+China Dragon Technology Limited	CN	4056
+Cisco Systems, Inc	US	006E 1C07 3809 B077 C443 E45D
+Cisco-Linksys, LLC	US	204B
+Comarch S.A.	PL	98FCE
+Commscope	US	44F5 C821
+DATECS LTD.,	BG	68D2
+DESSMANN (China) Machinery & Electronic Co., Ltd	CN	F8B3
+DWnet Technologies(Suzhou) Corporation	CN	F83F
+Dalian Eastern Display Co., Ltd.	CN	98FC0
+Ensequence, Inc.	US	B44D
+EraThink Technologies Corp.	CN	A0FD
+Espressif Inc.	VG	8CB5
+Fiberhome Telecommunication Technologies Co.,LTD	CN	940A BC82
+Fon Technology		1845
+GD Midea Heating & Ventilating Equipment Co., Ltd	CN	D05F7
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	FC14
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	9C5D B036
+Growatt Technology Co.,Limited.	CN	04B1
+HONGCI MONITOR INTERNATIONAL CO., LTD.	TW	D05F9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	C499 EC8F
+Hangzhou Jingtang Communication Technology Co.,Ltd.	CN	D05F0
+Hitron Technologies. Inc	TW	90C3
+Huawei Device Co., Ltd.	CN	180F 30E4 60EF A4FE A87C
+Hunan Comtom Electronic Incorporated Co.,Ltd	CN	C855
+IEEE Registration Authority	US	98FC D05F
+IP-NET LLC	US	2025
+Indra Air Traffic Inc	US	D05FA
+Intel Corporation	US	0000 0001 0002
+Inveya Limited	NZ	947E
+Joview(Beijing) Technology Co. Ltd.	CN	94B8
+Juniper Networks	US	4450
+KOMER	TW	D05F4
+LG Electronics (Mobile Communications)	KR	0070
+Level Up Holding Co., Inc.	US	D05FD
+Liteon Technology Corporation	TW	E4EA
+Luxottica Tristar (Dongguan) Optical Co.,Ltd	CN	801C
+MBX International Ltd.	HK	D05FE
+MCS Micronic Computer Systeme GmbH	DE	98FCD
+MICRO WORLD	US	D4FF
+Mekotronics Co., Ltd	HK	98FC6
+Microsoft Corporation	US	9C1B CC00
+Mikrovisatos Servisas UAB	LT	34EE
+MitraStar Technology Corp.	TW	849C
+Motorola Mobility LLC, a Lenovo Company	US	0855
+Nanjing PANENG Technology Development Co.,Ltd	CN	E0DB
+Nanotec Electronic GmbH & Co. KG	DE	44E8
+New H3C Technologies Co., Ltd	CN	7882
+Nexus Electrical(Jiaxing) Limited	CN	98FC3
+Nokia	CA	3499 9407
+OHSUNG	KR	F4D0
+OLIVETTI TELECOM SPA (OLTECO)	US	003C
+OLIVETTI TELECOMM SPA (OLTECO)	US	023C
+OSASI Technos Inc.	JP	C068
+PEGATRON CORPORATION	TW	ECA0
+Pacific Electronics	IN	D05FC
+Private		C8CC
+RPE RADICO	RU	98FC4
+Resonant Systems Inc.	JP	98FCB
+Ruckus Wireless	US	6CB3
+SAMSUNG ELECTRO MECHANICS CO., LTD.	US	383C
+SENKO Co.,Ltd.	KR	98FCA
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	C8B2
+SONoC Corp.	TW	84A4
+SORDIN AB	SE	D05F6
+SPM Instrument AB	SE	98FC5
+SUMMIT DEVELOPMENT, spol.s r.o.	CZ	C4A1
+SUNTAILI ENTERPRISE CO. LTD,	TW	E0B0
+SURTEC	FR	98FC1
+Sagemcom Broadband SAS	FR	48BB
+Samsung Electronics Co.,Ltd	KR	348B E096 E8CB EC25 FCB6
+Shanghai Reallytek Information Technology Co.,Ltd	CN	30BD
+Shenzhen Hubsan Technology Co.，LTD.	CN	98FC7
+Shenzhen Liandian Communication Technology Co.LTD	CN	D05F3
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	181E 3431
+Shenzhen Terca Information Technology Co., Ltd.	CN	DC43
+Shenzhen UniStrong Science & Technology Co., Ltd	CN	98FC2
+Sichuan tianyi kanghe communications co., LTD	CN	18CA B0D2
+Sonos, Inc.	US	5CFD
+Store Electronic Systems	FR	485D
+Texas Instruments	US	00FD
+Tianjin Hualai Technology Co., Ltd	CN	E4EC
+Tonly Technology Co. Ltd	CN	D859
+USAG	US	80A4
+WARNER ELECTRONICS (I) PVT. LTD.	IN	D05FB
+WeBank Co., Ltd.	CN	D05F8
+Will i-tech Co., Ltd.	KR	983C
+Wyze Labs Inc	US	2C8E
+Xiaomi Communications Co Ltd	CN	8CCE E4E4
+Xiaomi EV Technology Co., Ltd.	CN	D05F1
+Zhejiang Dahua Technology Co., Ltd.	CN	C4C4
+dots Inc.	JP	98FCC
+iKey, Ltd.	US	3C3F
+udworks Co., Ltd.	KR	4427
+zte corporation	CN	0889 3820
+深圳麦源实业有限公司	CN	D05F5

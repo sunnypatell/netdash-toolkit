@@ -1,0 +1,128 @@
+ASHIDA Electronics Pvt. Ltd	IN	ECCDD
+ASKEY COMPUTER CORP	TW	F83B
+ASUSTek COMPUTER INC.	TW	4839
+ATER Technologies Co Ltd	CN	A836C
+Adam Hall GmbH	DE	A836D
+Advanced & Wise Technology Corp.	TW	EC73
+Ample Systems Inc.	TW	E8B7
+Annapurna labs	IL	ECCD7
+Apple, Inc.	US	0094 24A7 6835 A878 A8B7 C4AC
+Audivo GmbH	DE	A8F3
+Autel Robotics USA LLC	US	ECCDE
+Avista Edge	US	A8369
+AzureWave Technology Inc.	TW	60B4
+Beijing Inspiry Technology Co., Ltd.	CN	74C51
+Beijing Xiaomi Mobile Software Co., Ltd	CN	C044
+Bluesoo Tech (HongKong) Co.,Limited	HK	A8360
+Broadcom Limited	US	407F
+C&D Technologies	US	ECCD9
+CELYSS SAS	FR	74C5D
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	40D8
+CareSix Inc.	KR	ECCDA
+Centripetal Networks, Inc	US	2CE1
+Cisco Systems, Inc	US	F4B4 FC39
+CliniCare LTD	IL	08DA
+ComNot	FR	74C5C
+Commscope	US	14D1 8CF0 BCD5
+ConMet	US	14B9
+Control Accessories LLC	US	B86C
+DONG GUAN YUNG FU ELECTRONICS LTD.	CN	ECCD0
+Dell Inc.	US	6030
+Doosan Bobcat North America	US	ECCD8
+EDOMO Systems GmbH	DE	74C58
+EM Microelectronic	CH	3498
+ENVINET GmbH	DE	A021
+EVI HEAT AB	SE	3411
+Espressif Inc.	VG	C4BE F81B
+Extreme Networks, Inc.	US	88DD
+Fortinet, Inc.	US	080E
+Fournie Grospaud Energie SASU	FR	74C5A
+Funshion Online Technologies Co.,Ltd	CN	B486
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	34BB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	2CB8
+Green Solutions (Chengdu) Co., Ltd	CN	ECCD4
+HP GLOBALES MEXICO	MX	1CA2
+HUAWEI TECHNOLOGIES CO.,LTD	CN	8412 B067 C0BD F429
+Haikou Frun Flash&Mcu Microcontrol Technology Development Co.,Ltd	CN	74C59
+Hefei BOE Vision-electronic Technology Co.,Ltd.	CN	ECCD3
+Hewlett Packard Enterprise	US	44ED A8F7
+Huawei Device Co., Ltd.	CN	7864
+IEEE Registration Authority	US	74C5 A836 ECCD
+INVENTEC CORPORATION	TW	A8D1
+IRS Systementwicklung GmbH	DE	74C50
+Imaging Diagnostics	IL	E8F0
+Ingersoll Rand	US	ECCD1
+Innovid, Co., Ltd.	KR	E070
+Intel Corporate	MY	08D6
+Inventec(Chongqing) Corporation	CN	EC71
+JUGANU LTD	IL	A8365
+Jiangsu Fushi Electronic Technology Co., Ltd	CN	ECCD6
+KMDATA INC.	KR	98B0
+LCFC(Hefei) Electronics Technology co., ltd	CN	C876
+LG ELECTRONICS INC	KR	E85B
+LG Innotek	KR	8065
+Lampyris Plant LLC	RU	A836B
+Liteon Technology Corporation	TW	50C2
+Liteon, Inc.	US	24F0
+Loomanet Inc.	US	A8362
+Louis Vuitton Malletier	FR	A8367
+Luoxian (Guandong) Technology Co., Ltd	CN	A8364
+M-Cube Spa	IT	F8C9
+M2Communication Inc.	TW	702E
+Mega Well Limited	CN	10AD
+MikroBits	ID	FC26
+Mist Systems, Inc.	US	5C35
+Motorola Mobility LLC, a Lenovo Company	US	D451
+NMR Corporation	JP	9C96
+Nintendo Co.,Ltd	JP	CC31
+Nokia	CA	1800
+ORBITVU Sp. z o. o.	PL	A836E
+OXON AG	CH	74C53
+PARMA LLC	RU	A8361
+POWERTECH INDUSTRIAL CO., LTD.	TW	6836
+Panasonic Automotive Systems Co.,Ltd	JP	5486
+Private		202A
+Qingdao Wintec System Co., Ltd	CN	74C5E
+Quicklert Inc	US	ECCDC
+Renesas Electronics (Penang) Sdn. Bhd.	MY	2483
+Robert Bosch Gmbh, CM-CI2	DE	A86C
+SB SYSTEMS Co.,Ltd	KR	F89C
+SHENZHEN ATX TECHNOLOGY CO.,LTD	CN	74C57
+SIGLENT TECHNOLOGIES CO., LTD.	CN	74C52
+Sagemcom Broadband SAS	FR	B099
+Samsung Electronics Co.,Ltd	KR	18B3 D82A F07B F86E
+Sfera Labs S.r.l.	IT	ECCD2
+ShangHai SnowLake Technology Co.,LTD.	CN	A8368
+Shenzhen C-Data Technology Co., Ltd.	CN	501D
+Shenzhen Dandelion Intelligent Cloud Technology Development Co., LTD	CN	A8363
+Shenzhen Dehoo Technology Co.,Ltd	CN	A8B0
+Shenzhen Hohunet Technology Co., Ltd	CN	D822
+Shenzhen Qihu Intelligent Technology Company Limited	CN	C8A0
+Shenzhen Qunfang Technology Co., LTD.	CN	ECCD5
+Shenzhen Wonhe Technology Co., Ltd	CN	205E
+Sichuan Jiuzhou Electronic Technology Co., Ltd.	CN	280C
+Silicon Laboratories	US	3844 4CB3
+Smartiply Inc.	US	74C5B
+SpringCard	FR	74C55
+StepOver GmbH	DE	ECCDB
+TAIDEN INDUSTRIAL CO.,LTD	CN	A836A
+THERMO FISHER SCIENTIFIC S.P.A.	IT	B01F
+TP-Link Systems Inc.	US	B4D1
+TRILOBIT LTDA.	BR	947E
+TVT CO., LTD	CN	5869
+Tianyi Telecom Terminals Company Limited	CN	D0CB
+Vantiva Connected Home - Orange Belgium	US	9876
+Versuni	NL	A8366
+WNC Corporation	TW	D827
+Wanjiaan Interconnected Technology Co., Ltd	CN	F473
+Weibel Scientific A/S	DK	FC24
+Xiaomi Communications Co Ltd	CN	FC8C
+YIK Corporation	KR	5CC2
+Yekani Manufacturing PTY Ltd	ZA	74C56
+ants	KR	C4F7
+eFAB P.S.A.	PL	840C
+iMercury	JP	F89B
+nyantec GmbH	DE	14E1
+shanghai huayuan chuangxin software CO., LTD.	CN	00A1
+uGrid Network Inc.	CA	74C54
+zte corporation	CN	D0A8 E4B3

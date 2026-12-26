@@ -1,0 +1,69 @@
+AO	RU	DC05
+Alcatel-Lucent	US	54F6
+Apple, Inc.	US	2414 78DE 9C3F A090
+CAT SYSTEM CO.,LTD.	JP	B09D
+CHINA DRAGON TECHNOLOGY LIMITED	CN	C050
+CIRTEC MEDICAL SYSTEMS	US	D8AE
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	FC3D
+Cear, Inc.	JP	0842
+China Mobile Group Device Co.,Ltd.	CN	3CE7
+China Telecom Fufu Information Technology Co., Ltd.	CN	24DE
+Cisco Meraki	US	9C30
+Cisco Systems, Inc	US	0487 1076 2C8E
+Commscope	US	5C0E
+Compass Technologies Inc.	KR	5826
+DENY FONTAINE	FR	A491
+EnGenius Technologies, Inc.	TW	C4CE
+Espressif Inc.	CN	786D
+Espressif Inc.	VG	EC34
+Extreme Networks, Inc.	US	4017
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	04C8 7436
+Fiberhome Telecommunication Technologies Co.,LTD	CN	24A4 5CB6
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	C49F
+Genexis B.V.	NL	3480
+Green Wave Telecommunication SDN BHD	MY	8423
+HUAWEI TECHNOLOGIES CO.,LTD	CN	284E 88AB 9400 9C74 AC42 B8B1 C0FB C81D F4FB FC3C
+Hewlett Packard	US	78B5
+Hewlett Packard Enterprise	US	40D6
+Hoval Aktiengesellschaft	LI	34DA
+Huawei Device Co., Ltd.	CN	3096 E07C
+Intel Corporate	MY	307A 30A4 602B
+Interroll Software & Electronics GmbH	AT	5859
+JENOPTIK Advanced Systems GmbH	DE	48C3
+JVL Industri Elektronik	DK	54B0
+Kioxia Corporation	JP	8C8E
+LG Electronics	VN	B4D0
+LG Electronics (Mobile Communications)	KR	60AC
+LG Innotek	KR	D85E
+Liteon Technology Corporation	TW	2847
+MadgeTech, Inc	US	AC48
+Mellanox Technologies, Inc.	US	9017
+Motorola Mobility LLC, a Lenovo Company	US	389F
+Nera Telecommunications Ltd.	SG	6CB6
+Nokia	CA	A41B D43F
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	E43D
+Renesas Electronics (Penang) Sdn. Bhd.	MY	C0A0
+S. Siedle & Sohne	DE	D42C
+Sagemcom Broadband SAS	FR	041A
+Samsung Electronics Co.,Ltd	KR	00B2 34FB
+Seohwa Telecom	KR	10C7
+Shenzhen Sundray Technologies company Limited	CN	9801
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	F85F
+Silicon & Software Systems Ltd.	IE	A42E
+Silicon Laboratories	US	04E5 B4F9
+Sony Interactive Entertainment Inc.	JP	A8EE
+Spotify USA Inc.	US	30D6
+Stratacache	US	2C10
+TAILYN TECHNOLOGIES INC	TW	8427
+TCT mobile ltd	CN	18BC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	6027
+Taicang T&W Electronics	CN	38C5
+Tecon MT, LLC	RU	F0DC
+Texas Instruments	US	946D
+Tuya Smart Inc.	CN	8442
+Universal Electronics, Inc.	US	B8EE
+Xiaomi Communications Co Ltd	CN	281F D874
+Yoga	EE	D047
+Zhejiang Dahua Technology Co., Ltd.	CN	3C6B
+eero inc.	US	C806
+zte corporation	CN	94EE B8BF D4C5

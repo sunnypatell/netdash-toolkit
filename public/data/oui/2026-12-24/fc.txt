@@ -1,0 +1,125 @@
+A. Eberle GmbH & Co. KG	DE	EC55
+ALCEA	FR	346F
+ASUSTek COMPUTER INC.	TW	BCE7
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	B47D
+Aetheris Technology (Shanghai) Co., Ltd.	CN	9CD1
+Airoha Technology Corp.,	TW	0C83
+Altice Labs	PT	5820
+Amazon Technologies Inc.	US	008B B00D F8E1
+Apple, Inc.	US	7C16 84AC 84FE 9C01 9C28 A414 FC48
+Applied Device Technologies	US	58DBE
+Arria Live Media, Inc.	US	5873
+Beseye Cloud Security Co. Ltd.	TW	58DB2
+Broadtech Technologies Co., Ltd.	CN	98847
+CTEK Sweden AB	SE	2CE4
+Certis Technology International		58DB1
+Changhe Electronics Co., Ltd.	CN	189F
+Cisco Systems, Inc	US	00BA 1C17 5C66 885D
+Cisco-Linksys, LLC	US	9811
+Commscope	US	4089 F0C8
+Consolidated Resource Imaging	US	A8B7
+Custom Biogenic Systems	US	58DB3
+CyberTAN Technology Inc.	TW	B036
+DishTV NZ Ltd	NZ	C4E4
+Dongguan Amsamotion Automation Technology Co.,Ltd.	CN	9404
+Dongguan Kingtron Electronics Tech Co., Ltd	CN	9884E
+EFORT Intelligent Robot Co., Ltd. Copyright	CN	1C4E
+ELCOM Innovations Private Limited	US	E860
+EM Microelectronic	CH	ACE3
+Espressif Inc.	VG	84E6
+Excenon Mobile Technology Co., Ltd.	CN	58DBC
+FREEBOX SAS	FR	708F
+Family Zone Cyber Safety Ltd	AU	7814
+Fath Mechatronics	DE	98849
+Fiberhome Telecommunication Technologies Co.,LTD	CN	7CFD D413
+Funshion Online Technologies Co.,Ltd	CN	58E3
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	2C8B 68B6
+Giantec Semiconductor Inc	CN	D838
+Google, Inc.	US	949A
+Guangdong DE at science and technology co., LTD	CN	98848
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0C18 1C2A 7477
+HUMAX Co., Ltd.	KR	D0D0
+Hewlett Packard Enterprise	US	34B9 ECC6
+Hi-Target Surveying Instrument Co., Ltd.	CN	58DB9
+Hirschmann Automation and Control GmbH	DE	9487
+Hitron Technologies. Inc	TW	008D
+Honeywell	US	58C8
+Huawei Device Co., Ltd.	CN	1033 3834 4807 A4E7
+Hyve Solutions	US	9055
+IEEE Registration Authority	US	58DB 9884
+Inforce Computing Inc.	US	58DB4
+Intel Corporate	MY	3898 9CE8 D893
+Intrepid Control Systems, Inc.	US	0070
+JJ Corp	KR	F4B1
+Jazwares LLC	US	9884D
+Juketek Co., Ltd.	TW	98842
+Juniper Networks	US	244E E482
+LAVA INTERNATIONAL(H.K) LIMITED	CN	48B6
+LG Electronics (Mobile Communications)	KR	30EB 34EF
+Le Shi Zhi Xin Electronic Technology (Tianjin) Limited	CN	B89A
+Leia, Inc	US	98840
+Mega Well Limited	CN	A477
+Micronet union Technology(Chengdu)Co., Ltd.	CN	34A1
+NETGEAR	US	E8AF
+Next Level Security Systems, Inc.	US	68B3
+Nokia Solutions and Networks GmbH & Co. KG	DE	A4A1
+OneAccess SA	FR	708C
+OpenXS BV	NL	0852
+Private		58DBF 60F1
+Prometheus Security Group Global, Inc.	US	58DB7
+Qorvo International Pte. Ltd.	SG	1826
+RIZ TRANSMITTERS	HR	CC6D
+Realfiction ApS	DK	1CBB
+Resideo	US	5CE1
+Ruckus Wireless	US	E85F
+SEMA Electronics(HK) CO.,LTD	CN	B475
+SHANGHAI HI-TECH CONTROL SYSTEM CO.,LTD.	CN	4C22
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	8414
+SIEMENS AG	DE	7445
+SJIT Co., Ltd.	KR	3499
+SWARCO TRAFFIC SYSTEMS GMBH	DE	58DBB
+Sagemcom Broadband SAS	FR	B088 EC2F
+SambaNova Systems, Inc.	US	C4EF
+Samsung Electronics Co.,Ltd	KR	0888 24E5 509F 54F0 68CA D0CC
+Security Expert Ltd.	RU	A4CE
+Sferrum GmbH	RU	98844
+Shanghai Qianjin Electronic Equipment Co. Ltd		58DB8
+Shany Electronic Co., Ltd.	TW	1054
+Shenzhen Huidu Technology Co., Ltd.	CN	487C
+Shenzhen Incar Technology Co., Ltd.	CN	9884C
+Shenzhen Phaten Tech. LTD	CN	B04B
+Shenzhen Siecom Communication Technology Development Co.,Ltd.	CN	58DB5
+Shenzhen Smart Device Technology Co., LTD.	CN	8CA0
+Shenzhen Sundray Technologies company Limited	CN	AC82
+Shenzhen Xin KingBrand enterprises Co.,Ltd	CN	28F6
+Shield Inc.	TW	9884A
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	5C6E
+Spang Power Electronics	US	58DB0
+SynaXG Technologies Pte. Ltd.	SG	F065
+TOZO INC	US	58C6
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3068
+Telegrafia a.s.		A06E
+Tesla,Inc.	US	4CAA
+Texas Instruments	US	F432
+The Electric Controller and Manufacturing Co., LLC	US	2851
+Timex Group USA Inc	US	58DB6
+Treehouse Labs	US	5030
+Tuya Smart Inc.	US	D892
+Valeo Vision Systems	IE	B828
+Vantiva - Connected Home	US	308C
+Visteon Corporation	US	7C3C
+WebSilicon Ltd.	IL	0058
+Wireless Technology, Inc.	US	CCB1
+Woodstream Corporation	US	48B8
+XIAMEN LEELEN TECHNOLOGY CO.,LTD	CN	58DBD
+Xmodus Systems GmbH	DE	58DBA
+YEALINK(XIAMEN) NETWORK TECHNOLOGY CO.,LTD.	CN	C422
+ZERONE CO., LTD.	KR	98846
+ZeXin (Shanghai) Information Technologies Co.,Ltd	CN	98843
+Zonar Systems	US	648C
+Zymbit	US	98845
+chiconypower	TW	9884B
+devolo AG	DE	88A6
+go-e GmbH	AT	98841
+mirusystems CO.,LTD	KR	10B6
+zte corporation	CN	F449

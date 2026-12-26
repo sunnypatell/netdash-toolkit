@@ -1,0 +1,126 @@
+AMPERE COMPUTING LLC	US	F849
+ASKEY COMPUTER CORP	TW	94EF
+ASUSTek COMPUTER INC.	TW	FC33
+ATW TECHNOLOGY, INC.	TW	144D
+Ability Enterprise Co., Ltd	TW	CC617
+Aisai Communication Technology Co., Ltd.	HK	E086
+Allied Telesis K.K.	JP	008F
+Allwinner Technology Co., Ltd	CN	602A
+Amazon Technologies Inc.	US	0824 7446
+Apple, Inc.	US	1413 2C53 6C6B 8C46
+Atmel Corporation	US	FC3D
+Aura Home, Inc.	US	049B
+AzureWave Technology Inc.	TW	28DD
+BIONIME	TW	B005
+BUFFALO.INC	JP	18BF 882D
+BYTERG LLC	RU	CC619
+Beijing Coilabs technology co.,ltd	CN	78C08
+Beijing Xiaomi Mobile Software Co., Ltd	CN	7C94
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	B4E0
+CANON INC.	JP	DCC9
+CCTV NEOTECH	KR	38BA
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	50E8
+CLT INT'L IND. CORP.	TW	ACEC
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	40BA
+Calix Inc.	US	3429
+Chengdu Ashining Technology Co.,Ltd.	CN	0420
+China Entropy Co., Ltd.	CN	102F
+Cisco Systems, Inc	US	440C D082 F888
+Costar Video Systems	US	A0DE
+Decawave Ltd	IE	D016
+Dspread Technology (Beijing) Inc.	CN	CC61D
+EDAG Engineering GmbH	DE	CC614
+Ebiologic Technology Co., Ltd.	TW	CC610
+Ezurio, LLC	TW	1893
+FLEXTRONICS MANUFACTURING(ZHUHAI)CO.,LTD.	CN	C8F5
+Fiberhome Telecommunication Technologies Co.,LTD	CN	AC5D
+Fortinet, Inc.	US	1C12
+Fr. Sauter AG	CH	5C13
+GN Audio A/S	DK	5075 50ED
+Garmin International	US	B46A
+Gemtek Technology Co., Ltd.	TW	A846
+Guangzhou Comet Technology Development Co.Ltd	CN	4433
+Guangzhou Hongcai Stage Equipment co.,ltd	CN	78C07
+Guardiar USA	US	CC616
+H-Displays (MSC) Bhd	MY	E829
+HOLOWITS TECHNOLOGIES CO.,LTD	SG	FCE5
+HTC Corporation	TW	043E
+HUAWEI TECHNOLOGIES CO.,LTD	CN	20B0 8827 C8FA E4D1
+HUMAX Co., Ltd.	KR	A866
+Hangzhou LEAD-IT Information & Technology Co.,Ltd	CN	A4AB
+Hewlett Packard	US	6C17
+Huawei Device Co., Ltd.	CN	A00D A852 B4F7
+Huizhou Speed Wireless Technology Co.,Ltd	CN	A43E
+Huwomobility	US	78C0E
+IEEE Registration Authority	US	78C0 CC61
+IEIT SYSTEMS Co., Ltd.	CN	9CC4
+Infinix mobility limited	HK	E8DD
+Intel Corporate	MY	00C6 7088 E064
+Iskratel d.o.o.	SI	5450
+Jiangsu Qinheng Co., Ltd.	CN	84E4
+Juniper Networks	US	B853
+KORF Inc.	KR	78C0D
+LG Electronics (Mobile Communications)	KR	64DE
+Lumi United Technology Co., Ltd	CN	183C
+Masimo Corporation	US	E0B7
+Mellanox Technologies, Inc.	US	382D
+Mianyang Netop Telecom Equipment Co.,Ltd.	CN	F07C
+Motorola Mobility LLC, a Lenovo Company	US	B0C7
+Murata Manufacturing Co., Ltd.	JP	FCDE
+NEC Corporation	JP	5832
+NETGEAR	US	E050
+NETRADYNE, INC.	US	CC613
+NWL Inc.	US	CC611
+Ningbo Sanxing Electric Co., Ltd.	CN	78C03
+Nokia	CA	0441
+Nokia Corporation	FI	3C43
+Nortek Security & Control	US	CC61C
+Ombitron, Inc.	US	78C0A
+Oracle Corporation	IL	2C60
+Ory Laboratory Co., Ltd.	JP	78C04
+PSTec	KR	B827
+Poynt Co.	US	8842
+Private		78C0F BCD9
+RONIX incorporated	KR	78C02
+Raisecom Technology CO., LTD	CN	CCE0
+RoomMate AS	NO	CC618
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	281F
+SECURETECH INC	KR	5071
+SES	FR	78C09
+Saab Seaeye Ltd	GB	CA76
+Sabtech Industries	US	141D
+Sagemcom Broadband SAS	FR	7813
+Samsung Electronics Co.,Ltd	KR	3432 7C25 D04E F448
+Shanghai Airm2m Communication Technology Co., Ltd	CN	C8C6
+Shanghai Hanyi Technologies Co,.Ltd.	CN	78C0C
+ShenZhen TuLing Robot CO.,LTD	CN	78C05
+Shenzhen ELI Technology co.,ltd	CN	78C00
+Shenzhen Hexicom Technology Co., Ltd.	CN	4045
+Shenzhen Kingspec Electronics Technology Co., Ltd.	CN	4477
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	547D 6C42
+Shenzhen Uyesee Technology Co.,Ltd	CN	CC61A
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	78C06
+Silicon Laboratories	US	E418
+Somfy	FR	4C06
+SonicWall	US	1841
+Super Micro Computer, Inc.	US	7C55
+Suzhou Pairlink Network Technology	CN	1083
+TECNOBIT	ES	94BD
+TM-Research Inc.	JP	A822
+TP-Link Systems Inc	US	7CC6
+Tecnoideal Srl	IT	CC612
+Texas Instruments	US	8855
+Thomson Video Networks	FR	BC3A
+Toong In Electronic Corp.	TW	CC61E
+UTT Co., Ltd.		10BA
+Ubiquiti Inc	US	D862
+Vantiva USA LLC	US	105A B087
+Viper Design, LLC	US	CC615
+Wan Chao An (Beijing) Technology Co., Ltd.	CN	78C0B
+Winterthur Gas & Diesel Ltd.	CH	CC61B
+XINHUA CONTROL ENGINEERING CO.,LTD	CN	3CE1
+XRONOS-INC	JP	78C01
+Xiamen Yeastar Digital Technology Co.,Ltd	CN	80F0
+Zhejiang FeiYue Digital Technology Co., Ltd	CN	F04C
+eero inc.	US	6469
+zte corporation	CN	CC53 E09E

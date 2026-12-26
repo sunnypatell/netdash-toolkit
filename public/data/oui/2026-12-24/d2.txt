@@ -1,0 +1,99 @@
+Amazon Technologies Inc.	US	3470 A0B1 F0F1
+Anvia TV Oy	FI	44CA
+Apple, Inc.	US	64C4 7CDA A43E CC81 D03C D0B0
+AzureWave Technology Inc.	TW	801D
+BKAV Corporation	VN	D4E5
+Beckman Coulter K.K.	JP	D086
+Bee Smart(Changzhou) Information Technology Co., Ltd	CN	FCB6D
+Beijing Xiaomi Mobile Software Co., Ltd	CN	50F5
+Binatone Telecommunication Pvt. Ltd	IN	0CB5
+CG POWER AND INDUSTRIAL SOLUTIONS LTD	IN	FCB60
+Chengdu SingCore Technology Co.,Ltd.	CN	AC0C
+Cirque Audio Technology Co.,Ltd	CN	FCB66
+Cisco Systems, Inc	US	BC95
+Coet Costruzioni Elettrotecniche	IT	FCB63
+Commscope	US	6048
+CviLux Corporation	TW	5013
+Eko Devices, Inc.	US	8811
+FN-LINK TECHNOLOGY LIMITED	CN	2C6B D4D6
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1825
+FirmTek, LLC	US	9A63
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	D861
+German Autolabs	DE	88BF
+Google, Inc.	US	9893
+Grandway Technology (Shenzhen) Limited	CN	FCB65
+Guangzhou Aoshi Electronic Co.,Ltd	CN	2CE3
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1876 741D 94BC BC06 DCFC DCFD
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	DC6A
+Hon Hai Precision Ind. Co.,Ltd.	CN	9C1E
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	C0F3
+IEEE Registration Authority	US	FCB6
+ITEL MOBILE LIMITED	HK	2076 405F
+Infinix mobility limited	HK	285A
+Intel Corporate	MY	083E 0C92 5CE4 BC2C D452
+JEMA ENERGY, SA	ES	D87C
+Jetlun (Shenzhen) Corporation	CN	C8C1
+Juniper Networks	US	1C1E
+K2NET Co.,Ltd.	KR	D012
+Keith & Koep GmbH	DE	6441
+Kinpo Electronics, Inc.	TW	DC55
+LCFC(Hefei) Electronics Technology co., ltd	CN	2844
+LINK (FAR-EAST) CORPORATION	TW	FCB61
+Lightware Visual Engineering	HU	A836
+Liteon Technology Corporation	TW	4824
+NETGEAR	US	7894
+NREAL TECHNOLOGY LIMITED	HK	FCB6A
+New H3C Technologies Co., Ltd	CN	3CE5
+Nintendo Co., Ltd.	JP	408A
+Nintendo Co.,Ltd	JP	80E5
+Nokia Corporation	FI	2CE7
+Nokia Shanghai Bell Co., Ltd.	CN	900B
+Nuki Home Solutions GmbH	AT	5472
+Oviss Labs Inc.	US	FCB68
+Portalis LC	US	6847
+Power Ethernet	GB	D449
+Pro Optix AB	SE	8A0F
+Proformatique	FR	089A
+REALAND BIO CO., LTD.	CN	60B9
+RENA GmbH Print Systeme	DE	34C4
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	FC02
+Rittal North America, LLC	US	2C6A
+SEMOCON Co., Ltd	KR	F461
+SHEN ZHEN XIN HAO YUAN PRECISION TECHNOLOGY CO.,L TD	CN	FCB64
+SKY UK LIMITED	GB	FC90
+SZ DJI TECHNOLOGY CO.,LTD	CN	3462
+Sagemcom Broadband SAS	FR	484F E8FF
+Samsung Electronics Co.,Ltd	KR	C0DD
+ScaleFlux	US	8066
+Seiko Epson Corporation	JP	4444
+Sensata Technologies Inc.	US	2408
+Shenzhen Baitong Putian Technology Co.,Ltd.	CN	60DD
+Shenzhen Bopengfa Elec&Technology CO.,Ltd	CN	CC9B
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	5837
+Silicon (Shenzhen) Electronic Technology Co.,Ltd.	CN	FCB6C
+SmartCap Technologies	AU	205F
+SmartDrive Systems Inc.	US	24CC
+Snorble	US	4467
+Soma GmbH	DE	FCB62
+Steffes Corporation	US	5074
+Sunnovo International Limited	CN	601C
+T CHIP DIGITAL TECHNOLOGY CO.LTD	CN	FCB6B
+TECHNOLID, LLC	RU	E039
+TP-Link Systems Inc.	US	5499
+TPV Display Technology (Xiamen) Co.,Ltd.	CN	00B1
+Teamly Digital	FR	FCB67
+Techmation Co.,Ltd.	TW	9499
+Telechips, Inc.	KR	B486
+Texas Instruments	US	3869 7485 B078
+Tzukuri Pty Ltd	AU	6062
+UNIONMAN TECHNOLOGY CO.,LTD	CN	4CFB
+Univer S.p.A.	IT	FCB6E
+VINGROUP JOINT STOCK COMPANY	VN	0079
+Vantiva USA LLC	US	F8AC
+Vello Systems, Inc.	US	B0F5
+Wincal Technology Corp.	US	201F
+Winglet Systems Inc.	JP	FCB69
+YOKOTE SEIKO CO., LTD.	JP	8CE9
+Yytek Co., Ltd.	CN	5C0B
+Zhejiang Tmall Technology Co., Ltd.	CN	38CA
+zte corporation	CN	6CBA 8874 9C4B

@@ -1,0 +1,106 @@
+ARGUS-SPECTRUM	RU	BC414
+Adtran Inc	US	CC18
+Advanced Design Technology Pty Ltd	AU	14B7
+Akteena Inc	US	18964
+Annapurna labs	IL	18960
+Apacer Technology Inc.	TW	DC3A
+Aperion Technologies LLC	US	C84B
+Apple, Inc.	US	00DC 0898 3491 38F0 586D 885A 88A5 A87F CC0A E078 F85A FCCF
+AzureWave Technology Inc.	TW	28E3 7055
+B&W Group LTD	GB	ECD1
+BIPAI ELECTRONIC TECHNOLOGY(DONGGUAN)CO.,LTD	CN	1896A
+BOXIN COMMUNICATION CO.,LTD.	CN	D8EE
+BUFFALO.INC	JP	ACB3
+Beijing Haitai Fangyuan High Technology Co,.Ltd.	CN	C82C
+CONSTELL8 NV	BE	20FD
+Cheersu(Shenzhen) Technology Co., Ltd	CN	18963
+Chipsea Technologies (Shenzhen) Crop.	CN	78A5
+Cisco Systems, Inc	US	9C97 D424 F8F2
+ConMet	US	54F9
+Coocaa Network Technology Co.,Ltd.	CN	18969
+Dell Inc.	US	18DA
+Diamanti	US	E8C4
+E-FLOPS LLC	RU	3876
+EBlink	FR	BC41A
+Extreme Networks, Inc.	US	C85D
+FREEBOX SAS	FR	20CF
+FUJITSU LIMITED	JP	A010
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	F439
+GENSTORAIGE TECHNOLOGY CO.LTD.	CN	78D7
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	44FC 5C6C
+Global China Technology Limited	CN	BC411
+Glodio Technolies Co.,Ltd Tianjin Branch	CN	9C50
+HUAWEI TECHNOLOGIES CO.,LTD	CN	004B 3479 7C9A 8839
+HUNAN SONGBEN INFORMATION CO., LTD	CN	1896B
+Hangzhou H3C Technologies Co., Limited	CN	58BA
+Hon Hai Precision IND.CO.,LTD	CN	7CEF
+Hon Hai Precision Ind. Co.,Ltd.	CN	1C6D F8D1
+Huawei Device Co., Ltd.	CN	0019 30D0 50E5 70B9
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	789D
+IEEE Registration Authority	US	1896 BC41
+IP-LINE	KR	446E
+InSync Technology Ltd	GB	BC410
+Indusenz AS	NO	1896E
+Industrial Control Communications, Inc.	US	98EA
+Info Fiber Solutions Pvt Ltd	IN	EC52
+Intracom SA Telecom Solutions	GR	A036
+Intuitive Surgical, Inc	US	BC416
+Jupiter Systems	US	18F0
+Kee Tat Innovative Technology Holdings Limited	CN	1896C
+Lucent Trans Electronics Co., Ltd	TW	BC41E
+NEC Platforms, Ltd.	JP	1082
+NELLS ELECTRONIC SYSTEMS (NES)	IN	FA73
+Nanjin KW technology Co.,Ltd.	CN	18962
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	E4E5
+NimbleTech Digital Inc.	TW	2CAD
+Nokia	CA	CCB2
+OOSIC Technology CO.,Ltd	CN	3845
+Palo Alto Networks	US	081F
+Prescope Technologies CO.,LTD.	TW	8029
+Private		BC41F
+Process-Electronic Sp. z o.o.	PL	BC412
+Riedo Networks Ltd	CH	D4A8
+Robert Bosch JuP1	MX	1050
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	4C41
+SHENZHEN ATEKO PHOTOELECTRICITY CO.,LTD	CN	6082
+SHENZHEN ELECTRICAL APPLIANCES CO.	CN	2CF5
+Sagemcom Broadband SAS	FR	6424 B885 FC37
+Samsung Electronics Co.,Ltd	KR	1CAA 4CA6 64D8 D07B DC72
+Scientific Games	US	BC415
+Shadow Creator Information Technology Co.,Ltd.	CN	BCDE
+Shandong Hummingbird Internet of Things Technology Co., Ltd	CN	18967
+Shenzhen Bus-Lan Technology Co., Ltd.	CN	D06D
+Shenzhen Crave Communication Co.,ltd	CN	BC41C
+Shenzhen Daystar Technology Co.,ltd	CN	D8C6
+Shenzhen Detran Technology Co.,Ltd.	CN	D463
+Shenzhen General Measure Technology Co., Ltd	CN	BC419
+Shenzhen Libre Technology Co., Ltd	CN	18C7
+Shenzhen Safecuit Photonic Technology Co., Ltd	CN	18966
+Shenzhen YOUHUA Technology Co., Ltd	CN	546C
+Shenzhen Yaguang communication CO.,LTD	CN	BC418
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	F891
+Sidus Novum Sp. z o. o.	PL	BC41B
+Solectria Renewables, LLC	US	BC413
+Sonova AG	CH	701B
+Sony Interactive Entertainment Inc.	JP	702A
+Suzhou Chi-tek information technology Co., Ltd	CN	F801
+T:mi Ytti	FI	7430
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	4490 64B3
+Texas Instruments	US	7C9D
+Turtle AV	AU	18961
+UtilLighting Co.,Ltd.	KR	BC41D
+VERTU INTERNATIONAL CORPORATION LIMITED	GB	34EA
+VIVA CO.,LTD.	KR	1896D
+VSN Mobil	US	BC417
+Veros Systems, Inc.	US	18E3
+WOM Engineering	TW	94E7
+Wuhan Precise Electronics Co.,Ltd.	CN	18965
+Xunmu Information Technology(Shanghai) Co.,Ltd.	CN	18968
+ZTEC Instruments, Inc.	US	78AE
+Zabbly	CA	106A
+Zealabs srl	IT	B498
+dnt Innovation GmbH	DE	70E1
+mediola - connected living AG	DE	407A
+shenzhen worldelite electronics co., LTD	CN	78F3
+vivo Mobile Communication Co., Ltd.	CN	C499
+zte corporation	CN	9810 E4AB

@@ -1,0 +1,131 @@
+AAON	US	6CFB6
+ALPSALPINE CO,.LTD	JP	3017
+ATEME	FR	64E9
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	E870
+Aetheros	US	18C1
+Alpinion Medical Systems	KR	D457
+Annapurna labs	IL	BCE19
+Apple, Inc.	US	2C68 ACA1
+Arcadyan Corporation	TW	AC9F
+BOSUNG POWERTEC CO.,LTD.	KR	18B4
+Beijing Ainemo Co Ltd	CN	6CFB3
+Beijing Fimi Technology Co., Ltd.	CN	6CFBE
+Beijing Xiaomi Mobile Software Co., Ltd	CN	4465
+Bose Corporation	US	081F
+Building Automation Products Inc.	US	BCE1A
+CELL System Co.,Ltd.	JP	6CFBB
+Car Connectivity Consortium	US	0469
+Chongqing Baoli Yota Technologies Limited	CN	6CFB1
+Chromlech	FR	B43B
+Chuango Security Technology Corporation	CN	8419
+Ciena Corporation	US	9006
+Cisco Meraki	US	B491
+Cisco Systems, Inc	US	001D 1C0F 3C1E 5859 702F 74B9
+Clairvoyant Technology Inc.	US	BCE1E
+Commscope	US	3CA9 70F7
+Concept2, Inc.	US	6CD9
+Conrad Electronic SE	DE	C077
+Cortex Systems	US	BCE18
+D3 Technical Partners, LLC	US	BCE16
+Databridge Dynamic	IN	BCE17
+Enli Inc.	TW	BCE15
+Epilady 2000	IL	B4439
+Espressif Inc.	VG	7CA1
+FLUX::	US	B409
+Fiberhome Telecommunication Technologies Co.,LTD	CN	5424 B8D4
+Fujikon Industrial Co.,Limited	HK	342A
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	FC00
+Genie Networks Limited	TW	D0B2
+Google, Inc.	US	20B9 BC58
+Greenbird Vertriebs GmbH	AT	6CFB5
+Guangdong Enok Communication CO.,Ltd.	CN	B4435
+Guilin Zhishen Information TechonlogyCO.,Ltd	CN	6CFBA
+HI-TARGET SURVEYING INSTRUMENT CO.,LTD	CN	BCE1B
+HOMERIDER SYSTEMS	FR	90FB
+HUATEN INTERNATIONAL TECHNOLOGY LIMITED	CN	B443B
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2073 246A 3CBD 9434 9C8A A015
+Hangzhou BroadLink Technology Co.,Ltd	CN	24A7
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	9882 E013
+Hangzhou Huasu Technology CO., LTD.	CN	B4433
+Hangzhou Microimage Software Co., Ltd	CN	ECC9
+Hardmeier	EE	6CFB8
+Harman/Becker Automotive Systems GmbH	DE	9C03
+Hashtrend AG	CH	6CFB7
+Hewlett Packard Enterprise	US	4837
+Huaqin Technology Co.,Ltd	CN	B443A
+IEEE Registration Authority	US	6CFB B443 BCE1
+IJ Electron CO.,Ltd.	KR	9458
+INGRAM MICRO SERVICES	FR	1826
+Intel Corporate	MY	28EB
+Intrakey technologies GmbH	DE	5463
+JingLue Semiconductor(SH) Ltd.	CN	6410
+Juniper Networks	US	C0ED
+LINE BIZ Plus	KR	4002
+Leica Biosystems Shanghai	CN	B443D
+Lineable Inc	KR	6CFB4
+Litemax Electronics Inc.	TW	B4FA
+Liteon Technology Corporation	TW	74BF D09A
+Lytx	US	5095
+Metatronix srl	IT	B4430
+MyLight Systems	FR	F8E1
+NEC Corporation	JP	8C9D
+NET2GRID BV	NL	840C
+NXP Semiconductor (Tianjin) LTD.	CN	9CB3
+Nanjing Buruike Electronics Technology Co., Ltd.	CN	6CFBD
+Nanjing SAC Power Grid Automation Co., Ltd.	CN	203F
+New H3C Technologies Co., Ltd	CN	889E
+Nokia Corporation	FI	C87C
+OHSUNG	KR	E824
+Ochno AB	SE	BCE14
+PRF Co., Ltd.	KR	E8F2
+Private		5870
+Qizhi Innovation (shenzhen) Conmmunication Technology Co., Ltd	CN	B4438
+Quest Software, Inc.	US	D87A
+RDP Innovation	RU	B4437
+RUIYI(HK)TELECOMMUNICATION TECHNOLOGIES LIMITED	HK	58A5
+Raisecom Technology CO., LTD	CN	2CE6
+Raven Resonance Inc.	US	B443C
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	907D C439
+Ruckus Wireless	US	5C89
+Ruijie Networks Co.,LTD	CN	CC02
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	308D
+Samsung Electronics Co.,Ltd	KR	0CA4 68E4 B03A D0C7
+Sercomm Corporation.	TW	6CFB2
+Shanghai Imilab Technology Co.Ltd	CN	7872
+Shanghai Tosun Technology Ltd	CN	9046
+Shanghai Wellsun New Energy Co.,Ltd.	CN	B443E
+Shanghai Zhuoyu Communication Technology Co., Ltd	CN	BCE12
+Shenzhen CareDear Communication Technology Co.,Ltd	CN	108B
+Shenzhen Comstar .Technology Co.,Ltd	CN	3420
+Shenzhen Crave Communication Co., LTD	CN	9CB1
+Shenzhen Galaxy Century Information Technology Co.,Ltd	CN	BCE10
+Shenzhen HDCVT Technology	CN	6CFB0
+Shenzhen Huizhen Fishery Co., Ltd.	CN	B4434
+Shenzhen Sande Dacom Electronics Co., Ltd	CN	2417
+Shenzhen Unionmemory Information System Limited	CN	5CB8
+Shenzhen Valley Ventures Co.,Ltd.	CN	BCE11
+Siemens AG	DE	10FC
+SpotCam Co., Ltd.	TW	B86B
+Sunitec Enterprise Co.,Ltd	CN	F815
+System Industrie Electronic GmbH	AT	BCE13
+Systrome Networks	IN	08CB
+TEAM ENGINEERS ADVANCE TECHNOLOGIES INDIA PVT LTD	IN	4C3D
+Tenda Technology Co.,Ltd.Dongguan branch	CN	B0C1
+Texas Instruments	US	1C52 C884
+Toucan Systems Ltd	GB	6CFBC
+UGPA LLC	RU	BCE1D
+UTA WIRELESS S.R.L.	IT	B4431
+Ulterius Technologies, LLC	US	5400
+Vestel Elektronik San ve Tic. A.S.	TR	541B
+Vi Lab	RU	B4436
+Wenzel Associates	US	B4432
+Wistron InfoComm(Kunshan)Co.,Ltd.	CN	944E
+Wuhan NEC Fibre Optic Communications industry Co. Ltd	CN	481C
+XY Sense, Inc.	US	BCE1C
+Xiaomi Communications Co Ltd	CN	68DD
+YongTechs Electric Co. Ltd	TW	6CFB9
+Zeica Labs Pte Ltd	SG	E0B7
+beroNet GmbH	DE	D80D
+s.m.s smart microwave sensors GmbH	DE	90B7
+vivo Mobile Communication Co., Ltd.	CN	8C2C EC3A
+zte corporation	CN	DCD6 F8A8

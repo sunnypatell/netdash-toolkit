@@ -1,0 +1,149 @@
+ADTEK	TW	24256
+Advanced Rugged System Co., LTD	CN	ACD10
+Adveco Technology Co., Ltd	CN	ACD16
+Ag Express Electronics	US	0C294
+Akribis Systems	SG	0C29B
+AltoBeam Inc.	CN	A846
+Amazon Technologies Inc.	US	0021
+Annapurna labs	IL	0C293 ACD19
+Apple, Inc.	US	1C82 8C1E A8DD ACA3 DCD8
+Arcadyan Corporation	TW	D460 F020
+Arista Network, Inc.	US	302D
+Auvidea GmbH	DE	D80B3
+Avery Weigh-Tronix, LLC	US	6045
+AzureWave Technology Inc.	TW	4CCB
+BADA SYSTEM co., Ltd	KR	0C292
+BEIJING BEIBIANZHIDA TECHNOLOGY CO.,LTD	CN	0C29D
+Beijing BitIntelligence Information Technology Co. Ltd.	CN	C44F
+Beijing Fantasy Mofang Technology Co.,Ltd	CN	ACD11
+Beijing Global Safety Technology Co., LTD.	CN	6424
+Beijing Qinmu Data Technology Co., Ltd.	CN	0C291
+Beijing Zhoenet Technology Co., Ltd	CN	5C13
+Belkin International Inc.	US	083B
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	2402
+C&A Marketing, INC.	US	0C296
+CAMTRACE	FR	D80B5
+Cambridge Mobile Telematics, Inc.	US	BCA5
+Chengdu Fuhuaxin Technology co.,Ltd	CN	A01D
+Chengdu HOLDTECS Co.,Ltd	CN	2425D
+Chloride S.r.L	IT	B09E
+Cisco Systems, Inc	US	2CD2 54BC 68A7 740B
+Codepoint Technologies, Inc.	US	24254
+ComNav Technology Ltd.	CN	D80BD
+Commscope	US	108C
+Create New Technology (HK) Limited Company	CN	AC7E
+Ctek, Inc.	US	24F4
+D-Link Corporation	TW	40CB
+DIGITAL ART SYSTEM	FR	183A
+DIGITAL CONCEPTS	US	D80B9
+DONGGUAN SOLUM ELECTRONICS CO.,LTD	CN	5CC1
+Dell Inc.	US	747A 74E2
+EFM Networks	KR	5894
+EM Microelectronic	CH	F06F
+EMIT GmbH	DE	ACD1A
+Emerson Automation FCP Kft.	HU	24252
+Espressif Inc.	VG	345D
+FN-LINK TECHNOLOGY Ltd.	CN	6025
+FX TECHNOLOGY LIMITED	GB	0C29E
+Fiberhome Telecommunication Technologies Co.,LTD	CN	30F1
+Flexoptix GmbH	DE	3802
+Flyaudio corporation (China)	CN	98B1
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	70CE
+GLO Science	US	D80BA
+GTWAVE	KR	7C57
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	7469
+GX India Pvt Ltd	IN	B418
+Get SAT	IL	D80B2
+Google, Inc.	US	38F7
+Greenvity Communications	US	84F3
+Grünbeck Wasseraufbereitung GmbH	DE	D80B7
+Guangdong Juan Intelligent Technology Joint Stock Co., Ltd.	CN	A4DB
+Guangdong Taiying Technology Co.,Ltd	CN	1C0B
+HONGKONG SAINT TECH INDUSTRIAL LIMITED	CN	0C299
+HUAWEI TECHNOLOGIES CO.,LTD	CN	3C9A 8803 8C2A B455 C4E9 DC8D
+HagerEnergy GmbH	DE	0C297
+Hamsa India	IN	ACD12
+Hangzhou Lingban Technology Co., Ltd	CN	ACD15
+Hangzhou UPAI Technology Co., Ltd	CN	2425E
+Heinz Lackmann GmbH & Co KG	DE	342A
+Honor Device Co., Ltd.	CN	34DA
+Huawei Device Co., Ltd.	CN	10F4 FC2A
+IEEE Registration Authority	US	0C29 2425 ACD1 D80B
+INGRAM MICRO SERVICES	FR	1837
+Inovaxe Corporation	US	ACD13
+Inseego Wireless, Inc	US	E014
+Inspur Group Co., Ltd.	CN	D80B0
+Intel Corporate	MY	80F2
+JDM MOBILE INTERNET SOLUTION CO., LTD.		402E
+Jabil Circuit (Guangzhou) Limited	CN	0CC7
+Juniper Networks	US	0C10 5870 988B
+Krixe Pte. Ltd.	SG	ACD1D
+Krspace	CN	D80B1
+L-LIGHT Co., Ltd.	KR	2425C
+LG Innotek	KR	0067
+Library Ideas	US	D80BB
+Liteon Technology Corporation	TW	B887
+MCT CO., LTD.	KR	1CAD
+METRO ELECTRONICS	IN	24255
+MOTOROLA SOLUTIONS MALAYSIA SDN. BHD.	MY	9C2B
+MOTUSTECHS(Wuhan)Co.,Ltd.	CN	ACD1C
+Mellanox Technologies, Inc.	US	ECC4
+Microsoft Corporation	FI	48E8
+Microsoft Corporation	US	782E
+MyGregor Ltd	BG	0C298
+NXP Semiconductors Taiwan Ltd.	TW	68E0
+Netronics Technologies Inc.	CA	8098
+Ningbo Sigmatek Automation Co., Ltd.	CN	24258
+Nipron Co.,Ltd	JP	0C29A
+Nokia	CA	18C3 E8CF
+Nokia Danmark A/S	DK	18AC
+Nokia Shanghai Bell Co., Ltd.	CN	985D
+Open Mesh, Inc.	US	AC74
+Orbotix, Inc.	US	68E7
+PK Sound	CA	ACD18
+Palo Alto Networks	US	009C
+Phoenix Geophysics Ltd.	CA	9CDA
+Private		00A0
+Quantum-Systems GmbH	DE	ACD17
+Quectel Wireless Solutions Co.,Ltd.	CN	0480 A4AE
+RayThink Technology Co.,Ltd	CN	ACD14
+Retina Development B.V.	NL	ACD1E
+SAEHAN HITEC Co., Ltd	KR	A0EC
+SCANMATIK	RU	D80B6
+SEOUL ELECTRONICS&TELECOM	KR	94CD
+SHENZHEN YINGMU TECHNOLOGY.,LTD	CN	0C29C
+STABILO International GmbH	DE	88C2
+Samsung Electronics Co.,Ltd	KR	1C9A 5C5C 80D9
+Sangshin elecom .co,, LTD	KR	3CA8
+Secret Labs LLC	US	5C4A
+Shanghai Prophet Electronic Technology Co.,Ltd	CN	0C290
+Shanghai Xizhi Technology Co., Ltd.	CN	24250
+Shenzhen Duubee Intelligent Technologies Co.,LTD.	CN	C829
+Shenzhen LianwangRuijie Communication Technology Co, Ltd.	CN	24251
+Shenzhen Voxtech Co., Ltd.	CN	C0B3
+Shenzhen YOUHUA Technology Co., Ltd	CN	78B6
+Shenzhen Yidong Technology Co.,Ltd	CN	D80BE
+Shenzhen protostellar technology Co., Ltd	CN	0C295
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	9074
+Siemens Low Voltage & Products	US	44C1
+Silicon Laboratories	US	CCEC
+Simton Technologies, Ltd.	CN	88A0
+Surveillance Pro Corporation	US	94D4
+TAS INDIA PVT LTD	IN	2425A
+TECNO MOBILE LIMITED	HK	0820
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1492
+TP-Link Systems Inc.	US	8CDD
+Technonia	KR	6C86
+Teplovodokhran Ltd.	RU	D80B4
+Texas Instruments	US	70C1
+Tianjin Optical Electrical Juneng Communication Co.,Ltd.	CN	24257
+VRINDA NANO TECHNOLOGIES PVT LTD	IN	D80B8
+ViewSec Co., Ltd.	TW	24253
+Vtron Pty Ltd	AU	24259
+Wynd Labs	BS	2425B
+Xiaomi Communications Co Ltd	CN	A0C6
+YUSAN INDUSTRIES LIMITED	HK	D80BC
+shenzhen ceita communications technology co.,ltd	CN	ACD1B
+vivo Mobile Communication Co., Ltd.	CN	3CD1
+weiyuantechnology	CN	8487
+zte corporation	CN	746F 7CF3 909B

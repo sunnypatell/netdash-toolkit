@@ -1,0 +1,124 @@
+1Finity Inc	JP	38E0
+3D Systems Massachusetts	US	C064
+ASIX Electronics Corporation	TW	C862
+Actiontec Electronics, Inc	US	A0E2
+Amatis Controls	US	88CC
+Amobile Intelligent Corp.	TW	406BB
+Annapurna labs	IL	5456
+Apple, Inc.	US	0CB2 3495 607D 64CB 78E4 A009 D43D F05A F410
+Arcadyan Corporation	TW	8429
+Avlinkpro	US	6C67
+BEIJING CUNYIN CHENGQI TECHNOLOGY CO., LTD.	CN	24F0C
+BQT Solutions (Australia)Pty Ltd	AU	54FA
+Barrot Technology Co.,Ltd.	CN	844B
+Beijing Guming Communication Technology Co., Ltd.	CN	70A4
+BenRui Technology Co.,Ltd	CN	B8E0
+Bless Information & Communications Co., Ltd	KR	3C15
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	C8E8
+COBAN SRL	IT	24F07
+Cisco Systems, Inc	US	008E 00D1 B877
+Control Solutions LLC	US	E487
+D-Link International	SG	A0F0 B886
+ELE(GROUP)CO.,LTD	CN	D48B
+EONCA Corporation	CA	24F09
+EarthCam, Inc.	US	C09E
+Embrionix Design Inc.	CA	406BA
+Emicon	RU	04F3
+Espressif Inc.	CN	A0B3
+Espressif Inc.	VG	9816
+Extreme Networks, Inc.	US	B4BD
+FAOD Co.,Ltd.	KR	406BD
+FREEBOX SAS	FR	6878
+Feng mi(Beijing)technology co., LTD	CN	DCA2
+Fiberhome Telecommunication Technologies Co.,LTD	CN	18E8
+Fin Robotics Inc	US	406B0
+Garmin International	US	6437
+Gionee Communication Equipment Co.,Ltd.	CN	4880
+Guangdong Guanglian Electronic Technology Co.Ltd	CN	CC74
+Guangzhou Juan Optical and Electronical Tech Joint Stock Co., Ltd	CN	9CA9
+HMD Global Oy	FI	9065
+HUAWEI TECHNOLOGIES CO.,LTD	CN	100F 300F 3C7E A03B C06D E0AC E84E
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	B482
+Hewlett Packard Enterprise	US	AC1E
+Honor Device Co., Ltd.	CN	0007
+Huaqin Technology Co. LTD	CN	B0F2
+Huawei Device Co., Ltd.	CN	142F 14B4 9875
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	F0B2
+Hunan Newman Internet of vehicles Co,Ltd	CN	24F01
+IEEE 802.1 Working Group	US	3AF8
+IEEE Registration Authority	US	24F0
+ITEL MOBILE LIMITED	HK	6C1E CCBD
+Intel Corporate	MY	40CC 44BB
+Iskratel d.o.o.	SI	10B8
+Jiangsu Best Tone Information Service Co., Ltd	CN	30B5
+KonnectONE, LLC	US	94CA
+LeoLabs	PL	64CC
+Liteon Technology Corporation	TW	68C4
+Magna Hong Co., Ltd.	TW	24F02
+Micro Electroninc Products	NL	24F0D
+Microchip Technology Inc.	US	50D5
+Misaka Network, Inc.	US	24F04
+Motorola Mobility LLC, a Lenovo Company	US	E066
+National Research Council of Canada	CA	406B5
+Neuberger Gebäudeautomation GmbH	DE	D011
+NevadaNano	US	344E
+Nokia	CA	684F 9C89
+Oilfind International LLC	US	3C1A
+Omnitracs, LLC	US	406B3
+Onion Corporation	CA	406BC
+Oraimo Technology Limited	HK	2C27
+P4S	FR	24F0E
+PH Technical Labs	US	406B9
+POWER DRAGON DEVELOPMENT LIMITED	CN	2C0E
+Pella Corporation	US	406B7
+Peplink International Ltd.	HK	6CD3
+Pevco	US	E00F
+Phoenix Season LLC	US	24F05
+Propulsion systems	BE	84B5
+QING DAO HAIER TELECOM CO.,LTD.	CN	B07E
+RBcloudtech	CN	DCAC
+Rail-Mil Sp. z o.o. Sp. K.	PL	BC7F
+SAKURA Internet Inc.	JP	9CBA
+SAMSUNG ELECTRO MECHANICS CO., LTD.	US	5C9D
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	8C99
+SFT Co., Ltd.	JP	406B8
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	FC86
+SHENZHEN ZHIBOTONG ELECTRONICS CO.,LTD	CN	7851
+SKODA DIGITAL s.r.o.	CZ	5CEB
+SKS-Kinkel Elektronik GmbH	DE	406B4
+SKY UK LIMITED	GB	0088 C06E
+Samsung Electronics Co.,Ltd	KR	1464 8803 8CEC D85C
+Securiton AG	CH	406B6
+Shanghai AYAN Industry System Co.L,td	CN	24F00
+Shanghai Artimen Technology Co., Ltd.	CN	E42F
+Shanghai Weirui Electronic Technology Co., Ltd.	CN	24F03
+Shenzhen Changjin Communication Technology Co.,Ltd	CN	DC13
+Shenzhen Cultraview Digital Technology Co., Ltd	CN	983C
+Shenzhen Linkworld Technology Co,.LTD	CN	541B
+Shenzhen Woody International Trade Co., Ltd	CN	24F0B
+Shenzhen YOUHUA Technology Co., Ltd	CN	DC33
+Shenzhen iComm Semiconductor CO.,LTD	CN	D4EB F4C2
+Sierra Wireless, ULC	CA	2831
+Signal Path International / Peachtree Audio	US	E864
+Silicon Laboratories	US	CC0C
+Solidigm Technology	US	AC2F
+TECNO MOBILE LIMITED	HK	4CA7
+TOPROOTTechnology Corp. Ltd.	TW	406B2
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	60E3
+TW-TeamWare	IT	406B1
+Taicang T&W Electronics	CN	D812
+Telink Micro LLC	US	C0C7
+TeraNXT Global India Pvt Ltd.	IN	24F0A
+Terewave. Inc.	KR	34BF
+Texas Instruments	US	0416 3C08 48BD
+UEI Electronics Private Ltd.	IN	C4EF
+WISCLOUD	CN	A0B8
+Weihai Hualing Opto-electronics Co., Ltd.	CN	24F08
+Wonderlan (Beijing) Technology Co., Ltd.	CN	6441
+XIAMEN YAXON NETWORK CO., LTD.	CN	B405
+Xiaomi Communications Co Ltd	CN	D465
+ZIMI CORPORATION	CN	744A
+dissecto GmbH	DE	24F06
+shenzhen trolink Technology Co.,Ltd	CN	4C8F
+vivo Mobile Communication Co., Ltd.	CN	2066 3C48 D815
+zte corporation	CN	44C7 C466 F84F

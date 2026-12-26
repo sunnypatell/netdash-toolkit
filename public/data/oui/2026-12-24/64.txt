@@ -1,0 +1,102 @@
+8Cups	KR	ACDD4
+ADFweb.com s.r.l.	IT	10E2
+AOD Co.,Ltd.	CN	6053
+ASKEY COMPUTER CORP	TW	A08F
+Anova Applied Electronics, Inc.	US	F865
+Apple, Inc.	US	58C4 684B 78C0 8840 9C8B
+BBSakura Networks, Inc.	JP	B868
+Beijing Hamigua Technology Co., Ltd.	CN	ACDDC
+Beijing Soynetic Co., Ltd	CN	78F0
+Beijing Wiseasy Technology Co.,Ltd.	CN	0C22
+Beijing Xiaomi Mobile Software Co., Ltd	CN	2477 644A
+Beyond Devices d.o.o.	SI	8C0B
+Black Sesame Technologies Co., Ltd	CN	0880
+Bluewave Global Manufacturing Limited	HK	ACDDA
+C.R.S. iiMotion GmbH	DE	DC7C
+CHENGDU USEE DIGITAL TECHNOLOGY CO., LTD	CN	D4F7
+CK Telecom Ltd	CN	B891
+CYG SUNRI CO.,LTD.	CN	24EF
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	9442
+Cisco Systems, Inc	US	0040 443C 5CF1 78A0 C0E4 C413
+Commscope	US	BC4B E449
+Comtrend Corporation	TW	1C99
+DIGIBIRD TECHNOLOGY CO., LTD.	CN	ACDDE
+Dell Inc.	US	04FA
+DigiView S.r.l.	IT	E0BB
+Dish Technologies Corp	US	00AF
+EM Microelectronic	CH	E447
+Espressif Inc.	VG	1C65 806F 909B ECC9
+Extreme Networks, Inc.	US	F026
+FN-LINK TECHNOLOGY LIMITED	CN	ACCF
+Fiberhome Telecommunication Technologies Co.,LTD	CN	C4B7
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	2404
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	20CB 54BC BCD9
+Green Motive Technology Limited	CN	78E6
+Greenlee	US	5041
+Groupe Citypassenger Inc	CA	ACDDB
+Guangdong Leawin Group Co., Ltd	CN	4CD9
+Guangzhou V-Solution Telecommunication Technology Co.,Ltd.	CN	B415
+HMicro Inc	US	ACDDD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	5C7A 84DD 90AD AC90 CCA6
+Harman Consumer Group	US	9C5E
+Hewlett Packard	US	34A9
+Hewlett Packard Enterprise	US	1872 9424
+Honor Device Co., Ltd.	CN	EC88
+Huawei Device Co., Ltd.	CN	249F 28B0 4CC9
+Hyeco Smart Tech Co.,Ltd	CN	8CD4
+IEEE Registration Authority	US	ACDD
+ITEL MOBILE LIMITED	HK	4C60
+Infinix mobility limited	HK	C4F2
+Intel Corporate	MY	A8F1
+JSC InfoTeCS	RU	ACDD1
+Jia-Teng	TW	ACDD0
+Juniper Networks	US	649B
+Kpnetworks Ltd.	JP	ACDD6
+LG Electronics	KR	7C6C
+MOCACARE Corporation	US	ECE7
+Maquet CardioVascular	US	00A6
+Micro Connect Pty Ltd	AU	ACDD9
+Motorola Mobility LLC, a Lenovo Company	US	1CF0
+Nimbus Inc.	KR	8059
+Nokia Corporation	FI	C0C6
+Nokia Solutions and Networks India Private Limited	IN	AC60
+ORBIS TECNOLOGIA ELECTRICA S.A.	US	7017
+Ola Sense Inc	US	807A
+OnePlus Technology (Shenzhen) Co., Ltd	CN	8CA2
+PFDC ELANCYL	FR	ACDD8
+Penguin Computing	US	6C1A
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	3807
+RADiflow Ltd.	IL	60A1
+SAMSUNG ELECTRO MECHANICS CO., LTD.	KR	2032
+SHANGHAI ZTE TECHNOLOGIES CO.,LTD	CN	ACDD5
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	CC1A
+Sage Technologies Inc.	CN	5C0F
+Sagemcom Broadband SAS	FR	54D9
+Samsung Electronics Co.,Ltd	KR	7C56 B0E0 FC3A
+Sercomm Corporation.	TW	F4B6
+Shenzhen Fsan Intelligent Technology Co.,Ltd	CN	28EF
+Shenzhen JingHanDa Electronics Co.Ltd	CN	DCB8
+Shenzhen PuHua Technology Co., Ltd	CN	ACDD2
+Siemens AG	DE	AC17
+Silicon Laboratories	US	9CA1
+Sony Corporation	JP	8C22
+Sony Interactive Entertainment Inc.	JP	F412
+Sunitec Enterprise Co.,Ltd	CN	20DE
+THE FURUKAWA ELECTRIC CO., LTD	JP	40A4
+TP-Link Systems Inc	US	3CCF
+TeraNXT Global India Pvt Ltd.	IN	88A8
+Texas Instruments	US	6005 C4E3
+Toshiba	JP	F45D
+Tuya Smart Inc.	US	807C
+Vizio, Inc	US	2C1F
+Wittmann Kunststoffgeräte GmbH	AT	ACDD7
+Wu Qi Technologies,Inc.	CN	2CF6
+X-speed lnformation Technology Co.,Ltd	CN	40DC
+XIAOMI Electronics,CO.,LTD	CN	502B
+Xiaomi Communications Co Ltd	CN	FCBA
+Zyxel Communications Corporation	TW	5C8E
+infypower Co., Ltd	CN	ACDD3
+nimbus 9, Inc	US	A805
+sywinkey HongKong Co,. Limited?	CN	5CF3
+u-blox AG	CH	54DE
+zte corporation	CN	AC62 C8C7 F8B8

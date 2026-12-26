@@ -1,9 +1,9 @@
 ---
 title: What NetDash Toolkit is
-description: A 48-tool network engineering dashboard with no backend, shipped as both a static site and a desktop app, and honest about which tools leave your device.
+description: A 50-tool network engineering dashboard with no backend, shipped as both a static site and a desktop app, and honest about which tools leave your device.
 ---
 
-NetDash Toolkit is a network engineering dashboard: 48 tools covering subnet math, VLSM planning, VLAN and ACL config generation, DNS and TLS inspection, and a set of developer utilities. It ships twice from one codebase, as a static website and as a desktop app.
+NetDash Toolkit is a network engineering dashboard: 50 tools covering subnet math, VLSM planning, VLAN and ACL config generation, DNS and TLS inspection, and a set of developer utilities. It ships twice from one codebase, as a static website and as a desktop app.
 
 ## The shape of the project
 

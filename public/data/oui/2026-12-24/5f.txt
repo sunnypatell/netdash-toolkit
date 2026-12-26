@@ -1,0 +1,113 @@
+ASKEY COMPUTER CORP	TW	50B5
+ASRock Incorporation	TW	BCF4
+AUMOVIO Systems, Inc.	US	8C48
+Actiontec Electronics, Inc	US	1006
+Adtran Inc	GB	203D
+Alcatel-Lucent	US	4CD2
+Amazon Technologies Inc.	US	482D B898
+Apoidea Technology Co., Ltd.	CN	88E81
+Apple, Inc.	US	80C5 907A A861 E045 E802
+Argox Information Co., Ltd.	TW	784C
+Arista Networks	US	786C
+Atoll Solutions Private Limited	IN	D0645
+Beijing Core Shield Group Co., Ltd.	CN	D0647
+Beijing Ereneben Information Technology Co.,Ltd Shenzhen Branch	CN	1CFF
+Beijing Railway Signal Factory	CN	8CDF
+Beijing laiwei Technology Co.,Ltd	CN	88E84
+Changsha Xiangji-Haidun Technology Co., Ltd	CN	88E88
+Ciena Corporation	US	78A4
+Cisco SPVTG	US	1049 3866 F4D4
+Cisco Systems, Inc	US	0086 04B9 E0B9
+Cloud Network Technology (Samoa) Limited	CN	4899
+Cyrus Technology GmbH	DE	D0646
+D-Link International	SG	1C2B
+DQ Technology Inc.	US	F4F7
+Decathlon SA	FR	D0640
+DreamBig Semiconductor, Inc.	US	A4B9
+EM Microelectronic	CH	7828
+Espressif Inc.	VG	3445
+Fiberhome Telecommunication Technologies Co.,LTD	CN	8CAD
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	9C5A
+Getriebebau NORD GmbH and Co. KG	DE	F05A
+HUAQIN TELECOM HONG KONG LTD	HK	D0643
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1494 28DB B8B0 D47A
+Hangzhou ToupTek Photonics Co., Ltd.	CN	D0641
+Hauch & Bach ApS	DK	88E85
+Hitachi Data Systems	US	D0CE
+Huawei Device Co., Ltd.	CN	249F 60AA
+Huizhou BYD Electronic Co., Ltd.	CN	808E
+IEEE Registration Authority	US	88E8 D064
+INTENTSECURE Inc.,	KR	1081
+Inor Process AB	SE	88E8C
+Intel Corporate	MY	10AD 4C70 5C67 9841
+Intercel Group Limited	CN	448C
+Jibaiyou Technology Co.,Ltd.	CN	54A7
+Jungheinrich Norderstedt AG & Co. KG	DE	88E80
+Juniper Networks	US	4885
+KYOCERA CORPORATION	JP	24DF
+LAM Technologies	IT	7490
+Legrand INTELLIGENT ELECTRICAL(HUIZHOU)CO.,LTD.	CN	C087
+Lenovo Mobile Communication Technology Ltd.	US	6C1C
+Lisle Design Ltd	GB	88E8A
+MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	BCF6
+Matsufu Electronics distribution Company	HK	F469
+Microsoft Corporation	US	98D3
+Montblanc-Simplo GmbH	DE	D064E
+Motorola Mobility LLC, a Lenovo Company	US	1827
+Nanjing Huamai Technology Co.,Ltd	CN	D064C
+New H3C Technologies Co., Ltd	CN	3077
+Nexell	KR	A49B
+Niagara Video Corporation	US	0C35
+Nicolet Neuro	US	64FF
+Nokia Corporation	FI	F82A
+North American Blue Tiger Company, LLC	US	D064B
+OnePlus Technology (Shenzhen) Co., Ltd	CN	ACEA
+Opto Engineering	IT	88E82
+PartnerNET LTD	CY	D064A
+Pertronic Industries	NZ	2CF3
+Qinghai Kimascend Electronics Technology Co. Ltd.	CN	EC23
+RIM	CA	40BE
+RNware Co.,Ltd.	KR	282F
+Raspberry Pi Trading Ltd	GB	E401
+Red Technologies, LLC.	US	88E87
+Renesas Electronics (Penang) Sdn. Bhd.	MY	9434
+Ruijie Networks Co.,LTD	CN	1002
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	AC3E
+SHANGHAI ZHONGMI COMMUNICATION TECHNOLOGY CO.,LTD	CN	D0642
+Samsung Electronics Co.,Ltd	KR	8404 9CB0
+Samsung Semiconductor Inc.	US	7400
+Shanghai Luying International Trade Co.,Ltd	CN	D0649
+Shenzhen C-Data Technology Co., Ltd.	CN	D0AF
+Shenzhen Canzone Technology Co.,Ltd.	CN	D064D
+Shenzhen ORVIBO Technology Co., Ltd	CN	88E8B
+Shenzhen SDMC Technology CP,.LTD	CN	04A6
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	7836
+Shenzhen Xin Kingbrand Enterprises Co.,Ltd	CN	88E86
+Shenzhen YOUHUA Technology Co., Ltd	CN	D425
+Shenzhen Yichen Technology Development Co.,LTD	CN	04A7
+Shihlin Electric & Engineering Corp.	TW	447A
+Sonnet Labs Inc.	US	88E83
+Sowee	FR	88E89
+Synerchip Co., Ltd.	US	3C01
+TCT mobile ltd	CN	407D 902E
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	4808
+TP-Link Systems Inc	US	0067
+TSL PPL	GB	74AE
+Telink Semiconductor (Shanghai) Co., Ltd.	CN	D877
+Tendyron Corporation	CN	10D4
+Teracom Limited	IN	54A9
+Texas Instruments	US	40C2 D0B8
+Tongfang Computer Co.,Ltd.	CN	984F
+Topwise 3G Communication Co., Ltd.	CN	CCBF
+Toshiba Corp.	JP	00BF
+TytoCare LTD.	IL	D0648
+Unicom Global, Inc.	TW	88E8E
+WUXI FUNIDE DIGITAL CO.,LTD	CN	7412
+Xiaomi Communications Co Ltd	CN	70A3 E8B4
+Yu Jeong System, Co.Ltd	KR	38C3
+Zhejiang Dahua Technology Co., Ltd.	CN	FC49
+eero inc.	US	608D
+modas GmbH	DE	908D
+wallbe GmbH	DE	D0644
+zhejiang yuanwang communication technolgy co.,ltd	CN	88E8D
+zte corporation	CN	48DF 58F6 B484 D42C

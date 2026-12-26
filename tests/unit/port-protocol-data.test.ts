@@ -3,10 +3,16 @@ import { ICMP_TYPES, ICMP_UNREACHABLE_CODES } from "@/lib/reference/icmp"
 import { IP_PROTOCOL_NUMBERS } from "@/lib/reference/protocol-numbers"
 import {
   CATEGORIZED_PORTS,
+  isByConvention,
   isValidPort,
+  loadRegistry,
+  parsePortQuery,
   PORT_CATEGORY_LABELS,
   PORT_RANGES,
+  portsNamed,
   rangeOf,
+  searchPorts,
+  searchRegistry,
   transportsOf,
 } from "@/lib/reference/service-ports"
 
@@ -45,6 +51,7 @@ describe("service port table", () => {
       (entry) => entry.port
     )
     expect(both).toContain(53) // dns: udp queries, tcp for large answers and axfr
+    expect(both).toContain(443) // http/3 runs over udp
     expect(both).not.toContain(514) // 514/tcp is shell (rsh), not syslog
     expect(both).not.toContain(123) // ntp is udp
   })
@@ -55,7 +62,7 @@ describe("service port table", () => {
     expect(find(69)?.protocol).toBe("UDP") // tftp
     expect(find(67)?.protocol).toBe("UDP") // bootps
     expect(find(68)?.protocol).toBe("UDP") // bootpc
-    expect(find(443)?.protocol).toBe("TCP")
+    expect(find(22)?.protocol).toBe("TCP")
     expect(find(51820)?.protocol).toBe("UDP") // wireguard
   })
 
@@ -111,6 +118,67 @@ describe("service port table", () => {
   it("sorts ascending so the rendered table needs no sort of its own", () => {
     const ports = CATEGORIZED_PORTS.map((entry) => entry.port)
     expect(ports).toEqual([...ports].sort((a, b) => a - b))
+  })
+})
+
+describe("port search", () => {
+  const found = (text: string) => searchPorts(parsePortQuery(text)).map((entry) => entry.port)
+
+  it.each([
+    ["3389", [3389]],
+    [":3389", [3389]],
+    ["port 3389/tcp", [3389]],
+    ["22, 443", [22, 443]],
+    ["90-79", [80, 88]],
+    ["80 to 90", [80, 88]],
+    ["80:90", [80, 88]],
+    // a docker mapping names two ports, not everything between them
+    ["8080:80", [80, 8080]],
+    ["10.0.0.5:3389", [3389]],
+    ["https://nas.example.com:8443/login", [8443]],
+  ])("reads %s as numbers", (text, ports) => {
+    expect(found(text)).toEqual(ports)
+  })
+
+  it("puts the service someone named before the ones that only mention it", () => {
+    expect(found("rdp")[0]).toBe(3389)
+    expect(found("remote desktop")).toContain(3389)
+    expect(found("postgres")).toContain(5432)
+    expect(portsNamed("https")).toContain(443)
+  })
+
+  it("does not answer an iana name with a port that something else took over", () => {
+    expect(portsNamed("ncube-lm")).toEqual([])
+    expect(portsNamed("ms-wbt-server")).toEqual([3389])
+  })
+
+  it("rejects a number no port can have", () => {
+    expect(parsePortQuery("65536")).toEqual({
+      kind: "invalid",
+      error: "Port numbers run from 0 to 65535.",
+    })
+    expect(parsePortQuery("  ")).toEqual({ kind: "all" })
+  })
+})
+
+describe("bundled IANA registry", () => {
+  it("agrees with the short table on every name it calls official", async () => {
+    const registry = await loadRegistry()
+    expect(registry.length).toBeGreaterThan(6000)
+    for (const entry of CATEGORIZED_PORTS.filter(({ port }) => !isByConvention(port))) {
+      const names = registry
+        .filter(({ start, end }) => entry.port >= start && entry.port <= end)
+        .map(({ name }) => name)
+      expect(names, `${entry.port}`).toContain(entry.ianaName)
+    }
+  })
+
+  it("finds a port inside an assigned range, and a service by name", async () => {
+    const registry = await loadRegistry()
+    const at = (text: string) => searchRegistry(registry, parsePortQuery(text))
+    expect(at("6050")[0]).toMatchObject({ start: 6000, end: 6063, name: "x11" })
+    expect(at("49999")).toEqual([])
+    expect(at("doom").map(({ start }) => start)).toContain(666)
   })
 })
 
@@ -193,7 +261,9 @@ describe("ICMP types", () => {
 
   it("marks the deprecated types and cites the RFC that deprecated them", () => {
     const deprecated = ICMP_TYPES.filter((entry) => entry.deprecated)
-    expect(deprecated.map((entry) => entry.type)).toEqual([4, 30])
+    expect(deprecated.map((entry) => entry.type)).toEqual([
+      4, 6, 15, 16, 17, 18, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+    ])
     expect(ICMP_TYPES.find((entry) => entry.type === 4)!.rfc).toBe("RFC 6633")
     expect(ICMP_TYPES.find((entry) => entry.type === 30)!.rfc).toBe("RFC 6918")
     for (const entry of deprecated) {

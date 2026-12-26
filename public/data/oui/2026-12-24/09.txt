@@ -1,0 +1,342 @@
+3J Tech. Co., Ltd.	TW	00B5
+6WIND	FR	00C0
+A&D Co., Ltd.	JP	001F
+ACKSYS Communications & systems	FR	0090
+ACTEON Group	FR	FCD8
+ADC Techonology	JP	00E7
+AGFEO GmbH & Co. KG	DE	0040
+AIJI System Co., Ltd.	KR	0078
+ALPSALPINE CO,.LTD	JP	94C9
+AMiT spol. s. r. o.	CZ	0054
+ART JAPAN CO., LTD.	JP	00F9
+Action Imaging Solutions	GB	00B9
+Active Brains	JP	D84E
+Advanced Television Systems Committee, Inc.	US	0079
+AeroConcierge Inc.	CA	0030
+Akom Technology Corporation	TW	002F
+Alcon Laboratories, Inc.	US	00F4
+Alfred Kaercher GmbH &amp; Co KG	DE	A4CB
+Allied Telesis K.K.	US	0041
+Allot Communications	IL	0038
+Amazon Technologies Inc.	US	10F9 5887
+Angel Iglesias S.A.	ES	00E3
+Apogee Imaging Systems	US	0051
+Apple, Inc.	US	3016 38FB 44DA 4C1B 5410 5C47 6827 A487 B88A BC63
+Arcadyan Corporation	TW	0486 4CD4
+Arista Networks	US	4C97
+Auerswald GmbH & Co. KG	DE	0052
+Auto Telecom Company	TW	0085
+Avaya Inc	US	A0ED
+Avizia	US	B0D3
+Aztek, Inc.	US	0047
+B&Tech System Inc.	KR	002E
+BARTECH SYSTEMS INTERNATIONAL, INC	US	004E
+Bang & Olufsen A/S	DK	00A7
+Beijing Mydreamplus Information Technology Co., Ltd.	CN	30F96
+Beijing Netswift Technology Co.,Ltd.	CN	30F92
+Beijing Superbee Wireless Technology Co.,Ltd	CN	644C
+Beijing Zhongqing Elegant Tech. Corp.,Limited	CN	006F
+Bekey A/S	DK	7C2B
+BlueWINC Co., Ltd.	KR	00C9
+Bonraybio	TW	30F99
+Braintree Communications Pty Ltd	AU	004D
+Brunner Elektronik AG	CH	0077
+C&I Technologies	KR	003E
+CAS Corp.	KR	0015
+COBS AB	SE	2CCB
+COMPUTROLS INC.	US	0014
+CP GEORGES RENAULT	FR	0099
+CacheVision, Inc	US	001C
+Calian Advanced Technologies	CA	00F7
+Capinfo Company Limited	CN	0098
+Castle Technology Ltd	GB	0095
+CenturyLink	US	A04C
+Cercacor Labs	US	D8C3
+Cetacean Networks	US	008F
+Chrysalis Development	US	0007
+CipherOptics	US	00ED
+Cisco Systems, Inc	US	0011 0012 0043 0044 007B 007C 00B6 00B7 00E8 00E9 4099 9C8B D0C8
+Cloverleaf Communications Inc.	US	006A
+Cluster Labs GmbH	DE	0046
+Cohu, Inc., Electronics Division	US	00F2
+Commscope	US	8CF4
+Communication Weaver Co.,Ltd.	KR	004C
+Control Module Inc.	US	00DA
+Cronyx Engineering	RU	0094
+Cyber Switching Inc.	US	00E6
+DC Security Products	US	00D7
+Daisy Technologies, Inc.	US	00FE
+Daktronics, Inc.	US	00EC
+Data Comm for Business, Inc.	US	00AA
+Datasoft ISDN Systems GmbH	AT	0076
+Devlin Electronics Limited	GB	2417
+Dialogue Technology Corp.	TW	005D
+Digiquest Electronics LTD	GB	6CD6
+Digital Generation Inc.	KR	001B
+Dominion Lasercom Inc.	US	0063
+Dongguan Huayin Electronic Technology Co., Ltd.	CN	34C9
+Double-Win Enterpirse CO., LTD	TW	003F
+Dream-Multimedia-Tv GmbH	DE	0034
+Drimsys,Inc	KR	50E5
+ELMO COMPANY, LIMITED	JP	009A
+Eastmode Pte Ltd	SG	00A8
+Emerson Network Power Co.,Ltd	CN	00F5
+Entise Systems	US	00B8
+Entropic Communications, Inc.	US	008B
+EpoX COMPUTER CO.,LTD.	TW	0020
+Epygi Technologies, Ltd.	US	00BD
+EqualLogic Inc	US	008A
+Espressif Inc.	CN	6847
+Esteem Networks	CN	0006
+FN-LINK TECHNOLOGY Ltd.	CN	C025
+FRONTIER SMART TECHNOLOGIES LTD	GB	4CFA
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	C438
+Far-sighted mobile	CN	9017
+FiSens GmbH	DE	BC5C
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6CBF
+FillFactory NV	BE	004B
+Firefly Integrations	US	38A4
+Firstech Technology Corp.	TW	001E
+Fortinet, Inc.	US	000F
+Future Internet, Inc.	KP	0031
+GEMATICA SRL	IT	6C0A
+GIANT ELECTRONICS LTD.	HK	006E
+GUANGDONG TONZE ELECTRIC CO.,LTD	CN	FCF6
+Galaxis Technology AG	DE	00DC
+Gemtek Technology Co., Ltd.	TW	00E1
+GlobalTop Technology, Inc.	TW	0083
+Glyph Technologies Inc.	US	0049
+Guangzhou Trustmo Information System Co.,LTD	CN	4851
+Guoguang Electric Co.,Ltd	CN	E859
+HANSUNG ELETRONIC INDUSTRIES DEVELOPMENT CO., LTD	KR	00A5
+HARTEC Corporation	JP	00A4
+HBrain	KR	00CB
+HFR, Inc.	KR	04A5
+HTC Corporation	TW	002D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	14DC 2495 44C6 5C79 A4B3 B431 DC4C
+HUDSON SOFT CO.,LTD.	JP	00CD
+HUMAX Co., Ltd.	KR	9437
+HYUNDAI NETWORKS INC.	KR	003B
+HYUNDAI SYSCOMM, INC.	KR	00AD
+Haliplex Communications	AU	009D
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	3462
+Harman/Becker Automotive Systems GmbH	DE	34E9
+Heaman System Co., Ltd	US	0023
+Helix Technology Inc.	TW	000E
+Henan Thinker Rail Transportation Research Inc.	CN	F8A4
+Hewlett Packard Enterprise	US	0473
+Hi-Techniques, Inc.	US	0064
+Hitpoint Inc.	TW	002C
+Homenet Communications	IE	004A
+Honeywell	US	30F9C
+Hosiden Corporation	JP	D0F5
+Hottinger Brüel & Kjaer GmbH	DE	00E5
+HuMANDATA LTD.	JP	00EB
+Huawei Device Co., Ltd.	CN	400C 9CCA A8B1
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	BCB9
+Hurray Cloud Technology Co., Ltd.	TW	30F90
+HyunJu Computer Co., Ltd.	KR	0065
+IBM Corp	US	006B
+IEEE Registration Authority	US	30F9
+IMAQLIQ LTD	RU	CCC8
+IMI TECHNOLOGY CO., LTD	KR	007E
+INTELNET S.A.	ES	0058
+IPFLEX Inc.	JP	00FC
+Ignis Optics, Inc.	US	00A6
+Ikanos Communications	US	00A9
+Imedia Semiconductor Corp.	US	006C
+Independent Storage Corporation	US	0050
+Innopia Technologies, Inc.	KR	0074
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	E845
+Intel Corporate	MY	90DF BC1B C8A8
+Intelligent Platforms, LLC.	US	0091
+InterEpoch Technology,INC.	TW	0092
+Interface Co., Ltd.	JP	00A2
+Inventec Appliance Corp	TW	0037
+Inventus Power Eletronica do Brasil LTDA	BR	5429
+Ipetronik GmbH & Co. KG	DE	0036
+JANOME Corporation	JP	100C
+Jacques Technologies P/L	AU	003C
+Juniper Networks	US	C4B7
+K Tech Infosystem Inc.	KR	00E4
+KINGENE Technology Corporation	TW	00C5
+KISAN TELECOM CO., LTD.	KR	00B4
+KNC One GmbH	DE	00D6
+Kanematsu Electronics, Ltd.	JP	00B1
+Keysight Technologies, Inc.	US	8002
+Kivic Inc.	KR	58E5
+L&F Inc.	JP	00B2
+LANVOICE	KR	00AC
+LEADER ELECTRONICS CORP.	JP	000D
+Leadfly Techologies Corp. Ltd.	TW	00A3
+Lenten Technology Co., Ltd.	TW	0073
+Linkage System Integration Co.Ltd.	CN	0053
+Listman Home Technologies, Inc.	US	0016
+Loewe Opta GmbH	DE	0082
+Louis Design Labs.	TW	007A
+MAKU Informationstechik GmbH	DE	00BA
+MCM Systems Ltd	SI	00B3
+MDS Gateways	IE	0019
+MEIKYO ELECTRIC CO.,LTD	JP	00EE
+MKT Systemtechnik GmbH & Co. KG	DE	8807
+MONDIAL electronic	AT	0004
+MTL Instruments PLC	GB	000B
+MTMCommunications	US	8805
+MYTECS Co.,Ltd.	JP	002A
+Macat Optics & Electronics Co., Ltd.	CN	001A
+Mai Logic Inc.	US	00D2
+Mamiya-OP Co.,Ltd.	JP	00BE
+Masimo Corp	US	08B6
+Masimo Corporation	US	88AF
+Masstech Group Inc.	CA	005E
+MathStar, Inc.	US	00BB
+Mavin Technology Inc.	TW	00DD
+Mayekawa Mfg. Co. Ltd.	US	000C
+Maytronics Ltd.	IL	30F97
+Medicore Co., Ltd	KR	00C4
+Meret Optical Communications	US	0069
+Metalink LTD.	IL	0086
+Microtechno Corporation	JP	00A0
+Molex CMS	US	003A
+Moog GmbH	DE	00CC
+Motorola Mobility LLC, a Lenovo Company	US	30C0
+Movistec	KR	00C7
+MyCasa Network Inc.	US	0084
+NETAS	TR	00C3
+NETGEAR	US	005B
+NISHI NIPPON ELECTRIC WIRE & CABLE CO.,LTD.	JP	0087
+Naval Research Laboratory	US	009C
+Neoscale Systems, Inc	US	00D9
+Netcontrol Oy	FI	00AB
+Network Systems Group, Ltd. (NSG)	RU	0056
+New H3C Technologies Co., Ltd	CN	9C71
+Newisys,Inc.	US	003D
+Newport Networks	GB	0081
+Nintendo Co., Ltd.	JP	00BF
+Nortel Networks	CA	0097
+Nudian Electron Co., Ltd.	KR	0088
+OKANO ELECTRIC CO.,LTD	JP	00AE
+OOO Microlink-Svyaz	RU	30F93
+Omnilux	US	0032
+OnePlus Technology (Shenzhen) Co., Ltd	CN	98CF
+Onity, Inc.	US	00C2
+Onkyo Technology K.K.	JP	00B0
+Ophit Co.Ltd.	KR	0033
+Option Wireless Sweden	SE	008C
+PROCES-DATA A/S	DK	00C1
+Palmmicro Communications Inc	US	0045
+Panasas, Inc	US	0003
+Philips Medical Systems - Cardiac and Monitoring Systems (CM	US	005C
+Philips Patient Monitoring	DE	00FB
+Planmeca Oy	FI	0021
+Power Zenith Inc.	JP	0080
+Powerhouse Dynamics	US	3C6D
+Powernet Technologies Corp.	KR	006D
+Private		5843
+Proteam Computer Corporation	US	001D
+Punkt Tronics AG	CH	30F94
+Quext, LLC	US	74AC
+RACEWOOD TECHNOLOGY	TW	005A
+RDI	US	0096
+Raptor Engineering, LLC	US	2C4D
+Redline Communications Inc.	CA	0002
+Ring Solutions	US	B0DA
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	F4D8
+SAMSUNG TECHWIN CO.,LTD	KR	0018
+SERANOA NETWORKS INC	US	00D1
+SHENZHEN TONG BO WEI TECHNOLOGY Co.,LTD	CN	E0BF
+SINAGAWA TSUSHIN KEISOU SERVICE	JP	00C8
+Salcomp (Shenzhen) CO., LTD.	CN	44B8
+Samjin Information & Communications Co., Ltd.	KR	00DE
+Samsung Electronics Co.,Ltd	KR	2435 7071
+Sandvine Incorporated	CA	0035
+Sanyo Industries (UK) Limited	GB	0029
+SecWell Networks Oy	FI	007D
+Securebase,Inc	KR	0072
+Shenzhen Eastern Digital Tech Ltd.	CN	00F6
+Shenzhen Shixuntong Information & Technoligy Co	CN	0001
+Shenzhen Sunvell Electronics Co., Ltd.	CN	30F91
+Shenzhen Tencent Computer System Co., Ltd.	CN	30F9A
+ShibaSoku Co.,Ltd.	JP	0039
+Shimizu Technology Inc.	US	00F0
+Sichuan Nebula Networks Co.,LTD.	CN	30F9B
+Signal Communication, Inc.	US	00D5
+Simple Access Inc.	CA	0010
+Sinbon Electronics Co., Ltd.	TW	00E2
+Sitecsoft	KR	0059
+SnedFar Technology Co., Ltd.	TW	000A
+Solacom Technologies Inc.	CA	00D0
+Sonitor Technologies AS	NO	0062
+SpaceBridge Semiconductor Corp.	CA	00CE
+Supercaller, Inc.	US	0057
+Switchgear and Instrumentation Ltd	GB	0061
+Synology Incorporated	TW	90D0
+SystemK Corporation	JP	0013
+TCT mobile ltd	CN	64AC
+TECHNOVENTURE, INC.	US	0068
+TECNO MOBILE LIMITED	HK	BCEB
+TMT	IL	0000
+TOYOKEIKI CO.,LTD.	JP	0027
+TP-Link Systems Inc	US	F00D
+TRIMBLE EUROPE BV	NL	0066
+TST Biometrics GmbH	DE	0022
+Tachyon, Inc	US	0067
+Talk-A-Phone Co.	US	DC14
+Technology for Humankind	US	30F9D
+Telebau GmbH	DE	0024
+Telebyte, Inc.	US	005F
+Telecore	US	0028
+Telenor Connect A/S	DK	0009
+Telewise Communications, Inc.	US	00A1
+Telia Company AB	SE	00D8
+Testech, Inc.	KR	009E
+Texas Instruments	US	ECC9
+Time Management, Inc.	US	0071
+Transtech Networks	US	00D4
+UNIMO TECHNOLOGY CO., LTD.	KR	00F8
+Ubinetics Limited	GB	00FD
+Utility, Inc	US	00BC
+VELSITEC-CLIBASE	FR	30F95
+VIDEX INC.	US	009F
+VSN Systemen BV	NL	0025
+VTech Technology Corp.	TW	0008
+Vantiva USA LLC	US	5059
+Velocity Semiconductor	GB	008D
+Vestel Elektronik San ve Tic. A.S.	TR	00DF
+Vibration Research Corporation	US	0070
+Visionics Corporation	US	00C6
+Vista Control Systems, Corp.	US	0048
+Visteon Corporation	US	0093
+VividLogic Inc.	US	0089
+Vocera Communications	US	00EF
+Vsecure 2000 LTD.	IL	007F
+WELL Communication Corp.	TW	00F3
+WEM Technology Inc	TW	0017
+Western DataCom Co., Inc.	US	00D3
+Western Telematic Inc.	US	009B
+Wireless Technologies, Inc	JP	0042
+X.net 2000 GmbH	DE	00FF
+XEMICS S.A.	CH	00E0
+Xiaomi Communications Co Ltd	CN	6480
+YEM Inc.	JP	00EA
+YODA COMMUNICATIONS, INC.	TW	0026
+YOZAN Inc.	JP	0060
+Yamaki Electric Corporation	JP	00F1
+Young Generation International Corp.	TW	0055
+ZEXELON CO., LTD.	JP	D8D6
+ZhongLi HengFeng (Shenzhen) Technology co.,Ltd.	CN	30F9E
+Zhuhai Unitech Power Technology Co., Ltd.	CN	08C7
+deister electronic GmbH	DE	548D
+e-generis	FR	00AF
+eSpace	US	00DB
+elmegt GmbH & Co. KG	DE	004F
+essence security	IL	30F98
+fSONA Communications Corporation	CA	0075
+iAd GmbH	DE	00CF
+iMaxNetworks(Shenzhen)Limited.	CN	00CA
+iQstor Networks, Inc.	US	002B
+iTEC Technologies Ltd.	KR	0005
+ipcas GmbH	DE	008E
+shenzhen maxtopic technology co.,ltd	CN	94D3
+u-blox AG	CH	60C3
+zte corporation	CN	14B4 4CB4 5455 A02E D87F

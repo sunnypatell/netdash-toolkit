@@ -1,0 +1,85 @@
+Apple, Inc.	US	8416 906D C4AA E0CB
+BODi rS, LLC	US	D44E
+Beijing Novel Super Digital TV Technology Co., Ltd	CN	84A4
+Benu Video, Inc.	US	08A5
+Bern University of Applied Sciences	CH	B48C
+Bosch Software Innovations GmbH	DE	7CB2
+BrightSign LLC	US	903F
+CHANGHONG (HONGKONG) TRADING LIMITED	HK	ACE2
+CHINA DRAGON TECHNOLOGY LIMITED	CN	B082
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	1460
+CONEXTOP	CN	2C44
+China Mobile Group Device Co.,Ltd.	CN	3411
+China Telecom Corporation Limited	CN	209C
+Cisco Systems, Inc	US	289E 5878 E0F1 F4C1
+Commscope	US	00E0
+Crouzet Automatismes	FR	84FB
+Data Management, Inc.	US	408D
+Dell Inc.	US	7844 B86F
+Deltenna Ltd	GB	F86D
+Everytale Inc	US	DC6F
+FMTech	CN	08C4
+FUJITSU LIMITED	JP	B0FA
+Fiziico Co., Ltd.	TW	F0D7E
+Generiton Co., Ltd.	TW	88C1
+Groupeer Technologies	FR	F0D7A
+Guangxi Hesheng Electronics Co., Ltd.	CN	8460
+Guilin glsun Science and Tech Co.,LTD	CN	F0D70
+HBC-radiomatic	DE	F0A4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1064 50B9 E823
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	40BF
+Hanju Network Technologies Co.	CN	F0D77
+Hewlett Packard	US	78C0
+Holtek Semiconductor Inc.	TW	0444
+Hon Hai Precision Ind. Co.,Ltd.	CN	5C4C
+Huawei Device Co., Ltd.	CN	A40F
+IEEE Registration Authority	US	F0D7
+ITEL MOBILE LIMITED	HK	189E
+Igneous Systems	US	78BF
+InnoXings Co., LTD.	TW	F8C1
+Intel Corporate	MY	F865
+Intenta GmbH	DE	F0D71
+Jiangxi Risound Electronics Co.,LTD	CN	10A5
+Juniper Networks	US	642B 80AC
+KunTeng Inc.	CN	60C8
+LIZN ApS	DK	54FC
+Mach Power, Rappresentanze Internazionali s.r.l.	IT	2867
+Med-Pat/Inn-Phone	US	F0D73
+Mellanox Technologies, Inc.	US	D82D
+Murata Manufacturing Co., Ltd.	JP	C459
+Nephos Inc	US	383D
+PAVO TASARIM URETIM TICARET A.S.	TR	F0D75
+Packet Clearing House	FR	30ED
+Phyplus Microelectronics Limited	CN	80C8
+PiLink Co., Ltd.	JP	C835
+Polar Electro Oy	FI	24AC
+QUANTUM POWER SYSTEMS	IN	F0D72
+Qiku Internet Network Scientific (Shenzhen) Co., Ltd.	CN	745F
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	98EF
+Sagemcom Broadband SAS	FR	0C8A C054
+Samsung Electronics Co.,Ltd	KR	5C3D 64E0 6CC2 A069
+Sercomm Corporation.	TW	F0D74
+Shenzhen YOUHUA Technology Co., Ltd	CN	70D7 889E
+Shenzhen iComm Semiconductor CO.,LTD	CN	A078
+Sichuan AI-Link Technology Co., Ltd.	CN	807C
+Silicon Laboratories	US	7008
+Simprints Technology Ltd	GB	F0D7C
+Smart Power Technology Co., Ltd.	CN	F0D7D
+Suzhou Pairlink Network Technology	CN	F0D76
+TCL King Electrical Appliances(Huizhou)Co.,Ltd	CN	18C2
+TERAHOP PTE.LTD.	SG	E87E
+Telefonix Incorporated	US	F0D78
+Telink Semiconductor (Shanghai) Co., Ltd.	CN	CCFE
+Texas Instruments	US	B49D
+U3storage Technologies Co., Ltd	CN	F0D79
+Ubiquiti Inc	US	74B9
+Unitend Technologies Inc.	CN	0C05
+Universal Electronics, Inc.	US	9C6D
+Valenco GmbH	CH	38DD
+Venetex Corp	JP	6C60
+Wolfspyre Labs	US	2A53
+Zhejiang Makepower Electronics,Inc.	CN	F0D7B
+Zyxel Communications Corporation	TW	88C0
+eero inc.	US	4485
+trivum technologies GmbH	DE	94CA
+zte corporation	CN	342F 4C0A B0D2 E8AD

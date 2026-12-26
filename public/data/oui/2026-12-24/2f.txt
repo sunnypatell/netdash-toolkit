@@ -1,0 +1,95 @@
+ASUSTek COMPUTER INC.	TW	F074
+ATOCS (Shenzhen) LTD	CN	0456
+Aava Mobile Oy	FI	7097
+Akenori PTE Ltd	SG	D423
+AltoBeam Inc.	CN	4C7B
+Amazon Technologies Inc.	US	F09E
+Anywire corporation	JP	346E
+Apple, Inc.	US	10CA 4053 6867 8457 D4CA E437 F04B F0BA
+Automotive Data Solutions	CA	28C2
+AzureWave Technology Inc.	TW	7468
+BCOM Networks Limited	HK	8864
+Bi2-Vision	JP	F0D8
+CANON INC.	JP	ACE5
+CIG SHANGHAI CO LTD	CN	5054
+CMS Electracom	AU	B8CB
+Calxeda, Inc.	US	FC40
+Cisco Systems, Inc	US	005C 50A8 E06D
+Embrava USA, Inc	US	F497
+Espressif Inc.	VG	6CA0
+Euclid Laboratories, Inc.	US	5489
+Everspin Technologies, Inc.	US	FC6B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	00D9 E426
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	38B0
+GE Lighting	US	DCFA
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	C0CD EC90
+Gigaset Communications GmbH	DE	7C80
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	1CA2
+HUAWEI TECHNOLOGIES CO.,LTD	CN	08E9 48D7 542B 641C 7035 F0A7
+HYUNDAI WIA	KR	EC20
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	C490
+Hewlett Packard Enterprise	US	486B
+HomeWizard B.V.	NL	5CAF
+Hon Hai Precision Ind. Co.,Ltd.	CN	F8A8
+Hon Hai Precision Industry Co.,LTD	CN	D44B
+Honor Device Co., Ltd.	CN	7802
+Huawei Device Co., Ltd.	CN	0CD1 4CD7 98F8 F865
+Humannix Co.,Ltd.	KR	ACA8
+IBA Dosimetry GmbH	DE	8C39
+ICM Controls	US	4C9D
+ITEL MOBILE LIMITED	HK	F86A
+Innokas Group	FI	8475
+Intel Corporate	MY	509B 6C80 CC71
+LG Innotek	KR	4086
+LT SECURITY INC	US	14FD
+Liteon Technology Corporation	TW	9C9D
+Lyntera Singapore Pte. Ltd.	SG	C8A4
+Marquardt GmbH	DE	7086
+Maxtek Optoelectronics Ltd	HK	4051
+Microsoft Corporation	FI	106B
+Microsoft Corporation	US	644F
+Molex CMS	US	F808
+Motorola Mobility LLC, a Lenovo Company	US	50BB
+New H3C Technologies Co., Ltd	CN	64C7
+Nexus Raytek Pty Ltd	AU	6C1C
+Nintendo Co.,Ltd	JP	34BD 5840
+Nokia	CA	FCAA
+OptoMET GmbH	DE	E456
+Quectel Wireless Solutions Co.,Ltd.	CN	B403
+SFORZATO Corp.	JP	3C3A
+SIEMENS AG	DE	301E
+Sagemcom Broadband SAS	FR	58F7
+Samsung Electronics Co.,Ltd	KR	0CB0 6C2C 6C8A
+Shanghai Longcheer Technology Co., Ltd.	CN	5404
+Shenzhen SEI Robotics Co.,Ltd	CN	F050
+Shenzhen Sundray Technologies company Limited	CN	106E
+Shenzhen Uvision-tech Technology Co.Ltd	CN	10A3
+Sichuan Changhong Electric Ltd.	CN	983C
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	E8C6
+Solid Optics B.V.	NL	8CA6
+Steelcase Inc.	US	704B
+Step forward Group Co., Ltd.	TH	DC03
+Supracontrol d.o.o.	HR	3AB8
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	548A
+TP-Link Systems Inc	US	24D0
+Toshiba Global Commerce Solutions	US	24FA
+UTT Technologies Co., Ltd.	CN	FCEF
+Unicore communication Inc.	CN	E4F6
+Universal Electric Corporation	US	5842
+Universal Tiancheng Technology (Beijing) Co., Ltd.	CN	9C73
+Uplink	US	2A83
+VIM technology CO., LTD.	TW	B020
+Veritech LLC	US	1858
+Vicoretek (Nanjing) Co.,Ltd.	CN	10F8
+Volta Networks	US	C0F1
+Xiaomi Communications Co Ltd	CN	8892
+Xlab Co.,Ltd	KR	7817
+Zhejiang HuaRay Technology Co.,Ltd	CN	30AC
+Zhejiang Tmall Technology Co., Ltd.	CN	D8E6
+Zurich Instruments AG	CH	80DE
+Zyxel Communications Corporation	TW	9046
+eGauge Systems LLC	US	F85B
+eero inc.	US	2CF4
+onway ag	CH	2AE2
+vivo Mobile Communication Co., Ltd.	CN	9886 BC3D
+zte corporation	CN	9C4E

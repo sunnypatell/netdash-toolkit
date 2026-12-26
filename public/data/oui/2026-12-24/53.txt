@@ -1,0 +1,94 @@
+34ED LLC DBA Centegix	US	3819
+A&D ENGINEERING CO., LTD.	KR	8CF7
+ACL Airshop BV	NL	74A8
+Alfa Instrumentos Eletronicos Ltda.	BR	703F
+Amazon Technologies Inc.	US	2C9D 4CFD
+Apple, Inc.	US	0CB7 389C 8895 B8AC DC92 E441
+Beijing Guang Runtong Technology Development Company co.,Ltd	CN	58C0
+Beijing Lanke Science and Technology Co.,LTd.	CN	A4EE7
+Beijing National Railway Research & Design Institute of Signal & Communication Group Co..Ltd.	CN	C036
+Beijing Xiaomi Electronics Co.,Ltd	CN	7833
+Beijing Xiaomi Mobile Software Co., Ltd	CN	8CC3 D42A
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	6877
+CEDES AG	CH	3CD7
+COMMSEN CO., LIMITED	HK	7427
+CRESYN	KR	30C1
+China Mobile Group Device Co.,Ltd.	CN	84CD 8CD2
+China Mobile IOT Company Limited	CN	B065
+Chipsea Technologies (Shenzhen) Corp.	CN	6870
+Cisco Meraki	US	D8AD
+Cisco Systems, Inc	US	A40E
+Compal Broadband Networks, Inc.	TW	DC7C
+Dell Inc.	US	24ED
+Dongguan HuaFuu industrial co., LTD	CN	A4EE9
+Douyin Vision Co., Ltd	CN	C8E1
+EM Microelectronic	CH	5CB4 689D
+ENGICAM s.r.l.	IT	9CCD
+ETH Zurich	CH	0C31
+Edgecore Americas Networking Corporation	US	5827
+Enernet	KR	24BF
+Espressif Inc.	VG	80E0
+Foshan Yisihang Electrical Technology Co., Ltd.	CN	A4EE5
+Frauscher Sensortechnik	US	645D
+Google, Inc.	US	1CF9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2083 284E 6055 6075 64E0 88D4 985F CCB5 EC6F F4E4 F829
+Hangzhou Ezviz Software Co.,Ltd.	CN	08B1
+Hanyang Digitech Co.Ltd	KR	18E0
+Hon Hai Precision Ind. Co.,Ltd.	CN	9430
+Hon Hai Precision Industry Co., Ltd.	CN	208D
+Honor Device Co., Ltd.	CN	EC82
+Huzhou Luxshare Precision Industry Co.LTD	CN	8C87
+IEEE Registration Authority	US	A4EE
+Intel Corporate	MY	882E 94FF DC60
+Juniper Networks	US	D89A
+LCFC(Hefei) Electronics Technology co., ltd	CN	C809
+LG Electronics	KR	408C
+Larva.io OÜ	EE	A4EE3
+Lenovo Information Products (Shenzhen)Co.,Ltd	CN	D8BC
+Liteon Technology Corporation	TW	D049
+MAHLE ELECTRONICS, SLU	ES	A4EE0
+MEGACOUNT	RU	A4EEE
+Merytronic 2012, S.L.	ES	D447
+Metamako	AU	7C4A
+Micronview Limited Liability Company	US	C479
+Mist Systems, Inc.	US	A87D
+Murata Manufacturing Co., Ltd.	JP	D483
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	5C10
+Nokia	CA	1845
+P&S Technology	KR	6888
+PT. Hartono Istana Teknologi	ID	9C85
+Risk Technology Ltd	GB	20CA
+Roxton Systems Ltd.	RU	78F2
+SHIFT GmbH	DE	7864
+SOS LAB Co., Ltd.	KR	A4EEC
+SPnS Co.,Ltd	KR	686C
+SSK CORPORATION	CN	A4EED
+SUNITEC TECHNOLOGY CO.,LIMITED	CN	40B3
+Sagemcom Broadband SAS	FR	34D2
+Samsung Electronics Co.,Ltd	KR	AC22
+Sandstone Technologies	US	6017
+Shanghai Wind Technologies Co.,Ltd	CN	FC9E
+Shenzhen Comnect Technology Co.,LTD	CN	305B
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	780D
+Shenzhen Winyao Electronic Limited	CN	2C4A
+Shenzhen Xunqi Interconnet Technology Co., Ltd	CN	A4EE6
+Shenzhen zediel co., Ltd.	CN	A094
+Sintela Ltd	GB	28E0
+Sonova AG	CH	2CD7
+Sony Corporation	JP	54ED
+Stellamore	CN	A4EE1
+Sysorex Global Holdings	US	04D5
+T-Touching Co., Ltd.	CN	A4EE8
+TCT mobile ltd	CN	2C2B
+TP-Link Systems Inc	US	9C22
+Tashang Semiconductor(Shanghai) Co., Ltd.	CN	F833
+Ubee Interactive Co., Limited	HK	5CC3
+Ubisafe Smart Devices	BR	A4EE2
+VIGO System S.A.	PL	D4AF
+Viper Design, LLC	US	A4EEB
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	A485
+WNC Corporation	TW	8CE6
+Williamson Corporation	US	A4EE4
+Xiaomi Communications Co Ltd	CN	B884
+YanFeng Visteon(ChongQing) Automotive Electronic Co.,Ltd	CN	4C69
+shanggong technology Ltd	CN	A4EEA

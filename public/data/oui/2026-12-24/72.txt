@@ -1,0 +1,86 @@
+ATHENA	FR	28F0
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	0C74
+AltoBeam Inc.	CN	44AC
+Aplicom Oy	FI	C848
+Apple, Inc.	US	0495 04EF 544F 6CE7 70FE 9040 B019 CC2A
+Asustor Inc.	TW	78644
+BEG Brueck Electronic GmbH	DE	504D
+BLU Products Inc	US	600B
+BZBGEAR	US	78642
+Beijing Xiaomi Electronics Co.,Ltd	CN	20A9
+Bragi GmbH	DE	D408
+CAIRE, Inc.	US	4A06
+CALTTA TECHNOLOGIES CO.,LTD.	CN	78645
+CETORY.TV Company Limited	CN	68DC
+Chipsip Technology Co., Ltd.	TW	74F2
+Cisco Systems, Inc	US	0078 0CFB 785D C495 D0DC F8EA FC88
+Comcast-SRL	DO	7864C
+Comtrend Corporation	TW	38C0
+Conjing Networks Inc.	TW	78647
+D-Link International	SG	6C20
+DJI BAIWANG TECHNOLOGY CO LTD	CN	ECF7
+Daimler Truck AG	DE	546E
+Dell Inc.	US	1C1D
+EdgeCore Networks	US	70CF
+Edison Labs Inc.	US	741E
+Ericsson AB	SE	7C6E
+Espressif Inc.	VG	E0A1
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	ACDD
+GooWi Technology Co.,Limited	HK	64D8
+Google, Inc.	US	F0EA
+Gsou Technology(Shenzhen)Co.,Ltd	CN	78648
+Guangdong Hongqin Telecom Technology Co.,Ltd.	CN	78643
+Guangdong Nanguang Photo&Video Systems Co., Ltd.	CN	940F
+Guangzhou Shiyuan Electronics Co., Ltd.	CN	74B0
+HUAWEI TECHNOLOGIES CO.,LTD	CN	3AC2 703C DC9B E4E2
+HUMAX Co., Ltd.	KR	A02C
+Heltec Automation	CN	7864E
+Huawei Device Co., Ltd.	CN	8064
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	DC23
+I&C Technology	US	8407
+IDT, INC.	US	A885
+IEEE Registration Authority	US	7864
+IOTTECH Corp	TW	2460
+Intel Corporate	MY	00EE A84D AC89 E056
+Jiangxi Remote lntelligence Technology Co.,Ltd	CN	F457
+LCFC(Hefei) Electronics Technology co., ltd	CN	6CB8
+Lenovo Mobile Communication Technology Ltd.	CN	700D
+Lexking Technology Co., Ltd.	TW	AC36
+Murata Manufacturing Co., Ltd.	JP	B0BF
+NJ SYSTEM CO.,LTD	KR	A0E4
+Netis Technology Co., Ltd.	CN	0063
+Nile Global Inc	US	244A
+Nokia	CA	C87E
+Nokia Shanghai Bell Co., Ltd.	CN	E49D
+Nordic Semiconductor ASA	NO	0030
+Onkyo Technology K.K.	JP	6C4A
+PEGATRON CORPORATION	TW	4CB9
+QT systems ab	SE	7864D
+Quectel Wireless Solutions Co.,Ltd.	CN	A458
+SHENZHEN FANGZHICHENG TECHNOLOGY CO., LTD.	CN	78649
+SKY UK LIMITED	GB	8015
+Sagemcom Broadband SAS	FR	9082
+Samsung Electronics Co., Ltd. ARTIK	KR	0004
+Samsung Electronics Co.,Ltd	KR	28C6 68C3 BCB1 F08C
+Shenzhen C-DIGI Technology Co.,Ltd.	CN	78646
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	E00A
+Shenzhenshi Xinzhongxin Technology Co.Ltd	CN	4C74
+Silicon Laboratories	US	E091
+SmartMore Co.,ltd.	CN	78640
+Smartmatic Corp	US	28C5
+Soundmatters	US	2CC3
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	1023
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	0C2C
+Texas Instruments	US	5024 7CE7 8493
+Tonly Technology Co. Ltd	CN	4018
+Typhoon HIL, Inc.	US	7864A
+UNION MAN TECHNOLOGY CO.,LTD	CN	545E
+Ubiquiti Inc	US	6851
+Unikey Technologies	US	7CE4
+Viscount Systems Inc.	CA	CC0F
+WISDRI (wuhan) Automation Company Limited	CN	A87E
+Xi'an Fengyu Information Technology Co., Ltd.	CN	CC86
+Zhengzhou Reform Intelligent Device Co., Ltd	CN	78641
+amitek	KR	6CE2
+digades GmbH	DE	7864B
+zte corporation	CN	0CD9 58C9 B4D4 D426 EC5B

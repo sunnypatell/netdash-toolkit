@@ -1,0 +1,90 @@
+7INOVA TECHNOLOGY LIMITED	CN	048A
+A.O. Smith Water Products	US	0C11
+ADB Broadband Italia	IT	F02F
+AMPAK Technology, Inc.	TW	C07D
+Amazon Technologies Inc.	US	089D
+Apple, Inc.	US	205F 900D 9CBF C07A C466 C4FC
+B&C Transit, Inc.	US	D05D
+BEMER Int. AG	LI	6434
+BITMAIN DEVELOPMENT PTE. LTD.		EC39
+BUFFALO.INC	JP	60BD
+Beautiful Enterprise Co., Ltd		C847
+Beijing Jiaoda Microunion Tech.Co.,Ltd.	CN	2498
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	0C73
+Brightsource Industries Israel LTD	IL	5C86
+Broadcom Limited	US	8C74
+CIG SHANGHAI CO LTD	CN	ECB4
+China Post Communications Equipment Co., Ltd.	CN	7C37
+Cisco Meraki	US	001E 3879
+Cisco Systems, Inc	US	1473 1CA6 8C42 C8A1
+Clavister AB	SE	4093
+CoreTrust Inc.	KR	1810
+Dell Inc.	US	F8D0
+Digital Devices GmbH	DE	547B
+Dongguan Haoyuan Electronics Co.,Ltd	CN	74E1
+Ericsson AB	SE	3446
+Espressif Inc.	CN	3C27
+Espressif Inc.	VG	2885 4C21
+Extreme Networks, Inc.	US	D866
+FORMOSA WIRELESS COMMUNICATION CORP.	TW	1C64
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	908E
+FUJITSU LIMITED	JP	687E
+Fiberhome Telecommunication Technologies Co.,LTD	CN	0C47
+Finis Inc	US	C088
+Flextronics International Kft	HU	C84E
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	C0FF D457
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	3054
+GooWi Wireless Technology Co., Limited	CN	B4D5
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	18C1
+HANGZHOU SOFTEL OPTIC CO., LTD	CN	E42B
+HDR10+ Technologies, LLC	US	908B
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0C08 C0E0 C8CF E8C6
+High Grade Controls Corporation	CA	E0F3
+Hon Hai Precision Ind. Co.,Ltd.	CN	0CDC
+Honor Device Co., Ltd.	CN	08FB FC17
+Huawei Device Co., Ltd.	CN	8026
+INDRA ESPACIO S.A.	ES	78EE
+IP500 Alliance e.V.	DE	58E4
+Intel Corporate	MY	5092 8089 E8A5
+LEGO System A/S	DK	902B
+LEXMARK INTERNATIONAL, INC.	US	00ED
+MITAC COMPUTING TECHNOLOGY CORPORATION	TW	1430
+McDowell Signal Processing, LLC (dba McDSP)	US	7AF0
+Microchip Technology Inc.	US	4032
+Motorola Mobility LLC, a Lenovo Company	US	C4C0
+Murata Manufacturing Co., Ltd.	JP	FCA7
+NEC Platforms, Ltd.	JP	4812
+New H3C Technologies Co., Ltd	CN	1477 98C1 E429
+Nintendo Co.,Ltd	JP	7469
+Novartis Pharma AG	CH	0866
+Paradox Engineering SA	CH	8433
+Private		8C01
+Ruckus Wireless	US	C88C
+SHARP Corporation	JP	28FA
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	D409
+Sagemcom Broadband SAS	FR	ACC9 D0B0
+Samsung Electronics Co.,Ltd	KR	A431 F8F2
+Shanghai Xiaodu Technology Limited	CN	D4D0
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	0097
+Shenzhen Qihoo Intelligent Technology Co.,Ltd	CN	DCE9
+Shenzhen Shokz Co., Ltd.	CN	B811
+Shenzhen iComm Semiconductor CO.,LTD	CN	9CB6
+Soladigm, Inc.	US	603B
+SonicSensory,Inc.	US	A0CB
+Sony Corporation	JP	783C
+Sony Interactive Entertainment Inc.	JP	5C3C
+Sunrise Technologies	US	C839
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3C6A ACC6 F48D
+Texas Instruments	US	34E4 489D 98E3 F44C
+Tiinlab Corporation	CN	5450
+Xiaomi Communications Co Ltd	CN	E4D3
+Yaojin Technology(Shenzhen)Co.,Ltd	CN	F879
+Yufei Innovation Software(Shenzhen) Co., Ltd.	CN	20F5
+Zenovia Electronics Inc.	CA	0C84
+Zhejiang Weilai Jingling Artificial Intelligence Technology Co., Ltd.	CN	ACFA
+eSSys Co.,Ltd	KR	6870
+i5LED, LLC	US	F875
+oshkosh Corporation	US	80A9
+shenzhen trolink Technology Co.,Ltd	CN	DC03
+silicon valley immigration service	US	280E
+zte corporation	CN	54DC F0C9

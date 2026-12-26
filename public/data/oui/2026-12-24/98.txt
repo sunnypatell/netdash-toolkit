@@ -1,0 +1,120 @@
+ALPSALPINE CO,.LTD	JP	04F3 FC16
+Acer Inc.	TW	C079
+Aetina Corporation	TW	C4946
+Aisino Corporation	CN	407B
+Alpine Electronics Marketing, Inc.	JP	C4944
+AltoBeam Inc.	CN	20ED 347C
+Apple, Inc.	US	1477 40AD 8C6B C480 E4D6 E8EE F09D
+Atlona Inc.	US	B8B0
+BTL Industries JSC	BG	C4943
+BUFFALO.INC	JP	74F4
+Beacon Inc	KR	6861
+Beijing Risbo Network Technology Co.,Ltd	CN	ECC1
+Block, Inc.	US	C8DB1
+Brusa HyPower AG	CH	B482
+CHAMPIN	TW	C8DBA
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	1CC1 2C11
+Casacom Solutions AG	CH	404C
+China Mobile IOT Company Limited	CN	C0DA
+Cisco Systems, Inc	US	CC91
+Commscope	US	A413
+ConMet	US	D09C
+D-Link International	SG	78E8
+Dell Inc.	US	1019 1036
+Espressif Inc.	CN	347A
+Espressif Inc.	VG	E006
+Extreme Networks, Inc.	US	1C4B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	BC89
+GScoolink Microelectronics (Beijing) Co.,LTD	CN	D0B1
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	A892 CCEF
+Gionee Communication Equipment Co,Ltd.ShenZhen	CN	B8F7
+Google, Inc.	US	98FB
+Guangzhou Sunrise Electronics Development Co., Ltd	CN	9C11
+HUAWEI TECHNOLOGIES CO.,LTD	CN	F038 F8B9 F8EF
+Hans Sasserath GmbH & Co. KG	DE	C494E
+Hewlett Packard Enterprise	US	1CEC
+Huawei Device Co., Ltd.	CN	38E9 9038 B0BC
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	C45C
+IEEE Registration Authority	US	C494
+Impex-Sat GmbH&amp;Co KG	DE	9064
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	6429
+Inventum Technologies Private Limited	IN	5071
+Inventus Power Eletronica do Brasil LTDA	BR	105F
+J&R Technology Limited	CN	C8DB7
+Jiangsu AIDriving Co.,Ltd.	CN	C494D
+LG CNS	KR	B09F
+Leeman International (HongKong) Limited	CN	F83A
+Lufft Mess- und Regeltechnik GmbH	DE	EC6C
+MERITECH CO.,LTD	KR	38D8
+MINDTEC	KR	C8DB9
+Metasphere Ltd	GB	C4942
+Microsoft Corporation	US	DC40
+Microsoft Mobile Oy	FI	E4D1
+Minieum Networks, Inc	US	C405
+Motorola Mobility LLC, a Lenovo Company	US	B8AD BCDF E061
+Murata Manufacturing Co., Ltd.	JP	10C3
+NETGEAR	US	34B5
+Neron Informatics Pvt Ltd	IN	C494A
+New H3C Technologies Co., Ltd	CN	50B8
+Ningbo Zhixiang Technology Co., Ltd	CN	041C
+Nokia	CA	1026
+Nokia Solutions and Networks India Private Limited	IN	6049
+OpenVox Communication Co Ltd	CN	A005
+Palo Alto Networks	US	E86D
+Phyplus Microelectronics Limited	CN	E4BB
+Pliem (Shanghai) Intelligent Technology Co., Ltd	CN	C4948
+Private		C8DB5
+Q9 Networks Inc.	CA	78FD
+Qorvo International Pte. Ltd.	SG	C486
+Quantum Co., Ltd.	KR	C8DB6
+Quest Controls, Inc.	US	3CBF
+Quilt Systems, Inc	US	C8DBD
+Revolution Display	US	586F
+Rheem Australia Pty Ltd	AU	50F3
+Riverbed Technology, Inc.	US	6CEB
+SEAVIEW TELECOM	CN	C4941
+SHANGHAI MOAAN INTELLIGENT TECHNOLOGY CO.,LTD	CN	C478
+SHENZHEN KAYAN ELECTRONICS., LTD.	CN	7083
+SHENZHEN SEI ROBOTICS CO.,LTD	CN	8C06
+SONY Visual Products Inc.	JP	CC8B
+Sagemcom Broadband SAS	FR	7C24 948F B02B
+Samsung Electronics Co.,Ltd	KR	287B 8466 8C85
+Sercomm Corporation.	TW	3C72
+Shandong Intelligent Optical Communication Development Co., Ltd.	CN	A0ED
+Shanghai Kanghai Information System CO.,LTD.	CN	C4947
+Shanghai LISTEN TECH.LTD	CN	94A2
+Shanghai Visking Digital Technology Co. LTD	CN	6013
+Shanghai YVR Technology Co., Ltd.	CN	C494B
+Shenzhen ELINK Technology Co., Ltd.	CN	A057
+Shenzhen Feasycom Co., Ltd	CN	208E
+Shenzhen Hexin Automation Technology Co.,Ltd.	CN	C4949
+Shenzhen Hooolink Technology Co., LTD	CN	C8DBB
+Shenzhen IBD Intelligence Technology Co,.Ltd.	CN	C8DB4
+Shenzhen Kedakeda Technology Co., Ltd.	CN	C8DB3
+Shenzhen Megmeet Drive Technology Co.,Ltd.	CN	C4940
+Shenzhen Taichi Technology Limited	CN	08EF
+Shenzhen Yingdakang Technology CO., LTD	CN	20D8
+Shinbo Co., Ltd.	KR	A8C6
+Sichuan AI-Link Technology Co., Ltd.	CN	48CA
+Smartrend Manufacturing Group	CA	C8DBC
+TERAON	KR	8821
+TRINNOV AUDIO	FR	649E
+Texas Instruments	US	404E 5093 6066 84A7
+Tonly Technology Co. Ltd	CN	E4E0
+Unicore Communications Inc.	CN	C8DB0
+University of Michigan	US	C0E5
+Vantiva Technologies Belgium	BE	5835
+Vantiva USA LLC	US	147D
+Vestel Elektronik San ve Tic. A.S.	TR	9077
+Voleatech GmbH	DE	C8DB8
+VusionGroup	AT	40E1
+Wistron InfoComm(Chongqing)Co.,Ltd.	CN	48AB
+Xiaomi Communications Co Ltd	CN	0C38 5039 E847
+ZETLAB Company	RU	E8C2
+Zeo	US	4CEF
+Zhejiang Rexense loT Technology Co., Ltd	CN	C494C
+freecle Inc.	JP	C8DB2
+qihangzhitong	CN	C8DBE
+shenzhen lanodo technology Co., Ltd	CN	C4945
+vivo Mobile Communication Co., Ltd.	CN	BC29 D4B9
+zte corporation	CN	9469 9891 B442 C828

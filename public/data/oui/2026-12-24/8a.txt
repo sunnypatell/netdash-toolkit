@@ -1,0 +1,100 @@
+ADS GmbH	DE	1470
+ART SPA	IT	F83C0
+ASKEY COMPUTER CORP	TW	A006
+AVPro Global Hldgs	US	186A
+AgLogica Holdings, Inc	US	0C87
+AltoBeam Inc.	CN	C060
+Amazon Technologies Inc.	US	ECC4
+Apple, Inc.	US	0076
+Arista Networks	US	EC48
+Avateq Corp.	CA	F83CE
+Avaya Inc	US	0415
+Beijing Orient View Technology Co., Ltd.	CN	8CBB
+Beijing Zhong Chuang Communication Technology Ltd.	CN	F83C6
+CHINA DRAGON TECHNOLOGY LIMITED	CN	5CAE C8D8
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	7CE1
+Cadmus Electronic Co.,Ltd.	TW	F83C8
+Carefree of Colorado	US	F83C1
+China Dragon Technology Limited	CN	7886
+Cisco Systems, Inc	US	0096 54BA 848D 9080
+Commscope	US	740D
+Dell Inc.	US	585A
+Dongguan HuaHong Electronics Co.,Ltd	CN	C883
+EDP Servicos	PT	68B5
+EFM Networks	KR	DC43
+ESTUN AUTOMATION TECHNOLOY CO., LTD	CN	8C6E
+EXCETOP TECHNOLOGY (BEIJING) CO., LTD.	CN	F83CC
+Espressif Inc.	CN	3C1F B40A D4FC
+Espressif Inc.	VG	C87B
+Exponent	US	E07E
+FARA AS	NO	F83CB
+FLEXTRONICS MANUFACTURING(ZHUHAI)CO.,LTD.	CN	04E1
+Fiberhome Telecommunication Technologies Co.,LTD	CN	ECC7
+GO-LINK TECHNOLOGY CO., LTD.	TW	F83C4
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	38BE
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	C0CD
+HANSHOW TECHNOLOGY CO.,LTD.	CN	78FB
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	C4CE E493
+HMD Global Oy	FI	7428
+HTC Corporation	TW	2C72
+HUAWEI TECHNOLOGIES CO.,LTD	CN	507F 7009 8CCD ACC7
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	D43B
+Hewlett Packard	US	5C38
+Hewlett Packard Enterprise	US	3412
+Hisilicon Technologies Co., Ltd	CN	8459
+Huawei Device Co., Ltd.	CN	0055 30F7 343B CC84 D8DC
+HuiZhou KaiYue Electronic Co.,Ltd	CN	A087
+ICTK Co., Ltd.	KR	24B3
+IEEE Registration Authority	US	F83C
+ITC Networks	JP	38B7
+Intel Corporate	MY	88F5 B860 C89A
+JFCONTROL	KR	C45A
+JIANGSU HENGSION ELECTRONIC S and T CO.,LTD	CN	F028
+Josh.ai	US	F83C7
+Juniper Networks	US	281C 3CB0 9CCB B45F
+KLATU Networks Inc	US	F83C2
+KOKKIA INC	US	F83C5
+Korea Image Technology Co., Ltd	KR	7469
+LEDVANCE, LLC	US	18F1
+MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	48D2
+MERCUSYS TECHNOLOGIES CO., LTD.	CN	08F1
+Mellanox Technologies, Inc.	US	2407
+Micro-Star INT'L CO., LTD.	TW	445B
+Microchip Technology Inc.	US	6010
+Murata Manufacturing Co., Ltd.	JP	447F
+NHN Entertainment	KR	BCA3
+Nanoleaf	CA	80F7
+Nantong Coship Electronics Co., Ltd.	CN	6CEC
+Nintendo Co.,Ltd	JP	B8EC
+Nokia	CA	107B
+Protos GmbH	AT	F83CA
+QING DAO HAIER TELECOM CO.,LTD.	CN	BCE8
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	7C3C
+RAONIX Inc.	KR	101B
+RF WINDOW CO., LTD.	KR	E4D5
+ROGER D.Wensker, G.Wensker sp.j.	PL	ACCD
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	94C6
+Renesas Electronics (Penang) Sdn. Bhd.	MY	B872
+Ruckus Wireless	US	C0DE
+SHENZHEN FISE TECHNOLOGY HOLDING CO.,LTD.	CN	500F
+SHENZHEN MAXMADE TECHNOLOGY CO., LTD.	CN	50CB
+Sagemcom Broadband SAS	FR	34AE
+Samsung Electronics Co.,Ltd	KR	347B 3806 80BD D439 F076
+Shenzhen Shengyuan Tech Ltd.	CN	F83C3
+Siemens Power Automation Ltd.	CN	008F
+Skullcandy	US	D055
+THK Co.,LTD.	JP	F83CD
+TITENG CO., Ltd.	KR	409A
+Tensun Information Technology(Hangzhou) Co.,LTD	CN	3CE5
+Texas Instruments	US	F85E
+Tuya Smart Inc.	US	5006
+UAB Teltonika Telematics	LT	3821
+UNIT-EM	MT	D83B
+Ubee Interactive Co., Limited	HK	2CC7
+Ubiquiti Inc	US	7820
+Uptmate Technology Co., LTD	TW	5042
+Vantiva USA LLC	US	D091
+Zabidou Pty Ltd	AU	949F
+vivo Mobile Communication Co., Ltd.	CN	48E8 808B
+withus	PT	F83C9
+zte corporation	CN	68F0 EC4C FC3D FCF7

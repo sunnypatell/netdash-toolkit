@@ -1,0 +1,97 @@
++plugg srl	IT	303A
+2C - Trifonov & Co	BG	2858
+ATOL LLC	RU	E427
+Airios	NL	5887
+Alcatel-Lucent IPD	CA	A0E4
+Amazon Technologies Inc.	US	0061
+Apple, Inc.	US	009F 5051 7C4D 9C87 9CAC
+Asperiq	SE	38FB
+BBB Inc.	KR	4085E
+Baidu Online Network Technology (Beijing) Co., Ltd	CN	48F3
+Beijing Zongheng Electro-Mechanical Technology Development Co.	CN	40852
+CC&C Technologies, Inc	TW	5C70
+Chi Mei Communication Systems, Inc	TW	CCA5
+China Mobile Group Device Co.,Ltd.	CN	90B8
+Cisco Systems, Inc	US	08FB 1011 589C 705A
+Clixxo Broadband Private Limited	IN	4085C
+Commscope	US	2075
+Creanord	FI	4085A
+Digital Bros S.p.A.	IT	4085D
+EM Microelectronic	CH	0CEE
+Ebot Digital Technoloy Co., Limited	CN	18C2
+Elkor Technologies Inc.	CA	E025
+Embedded IQ	ZA	40854
+Espressif Inc.	VG	80DA 84EB
+Extreme Networks, Inc.	US	BC10
+Fast Precision Technologies Co. Ltd.	CN	40859
+Forecr OU	EE	EC7A
+Fortinet, Inc.	US	9492
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	EC42
+Great Talent Technology Limited	CN	40858
+Gridco Systems, Inc.	US	10DB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0452 20A3 3035 98F6 E030
+HUMAX Co., Ltd.	KR	9005
+Hewlett Packard Enterprise	US	6C7F
+Hosenso GmbH & Co. KG	DE	3C41
+Huawei Device Co., Ltd.	CN	D0F5
+IBM Corp	US	5CFC
+IEEE Registration Authority	US	4085
+ITEL MOBILE LIMITED	HK	0C70 2406
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	A4E7
+Intel Corporate	MY	349A D42D EC3C
+IntelliDesign Pty Ltd	AU	40853
+JBL GmbH & Co. KG	DE	F4AA
+Java Information	KR	0C61
+Johnson Matthey	GB	40851
+Juniper Networks	US	688E
+KATO ENGINEERING INC.	US	40855
+Kirisun Communications Co., Ltd.	US	90B7
+LCFC(Hefei) Electronics Technology co., ltd	CN	38AB
+LG Electronics (Mobile Communications)	KR	7C1B C819
+Lennox International Incorporated	US	40856
+Liteon Technology Corporation	TW	D8BC
+Logic Way GmbH	DE	60DA
+Meta Platforms, Inc.	US	80EF
+Murata Manufacturing Co., Ltd.	JP	4008
+Nokia	CA	E875
+Nokia Corporation	FI	EC5B
+Open Source Robotics Foundation, Inc.	US	A4C1
+PALAZZETTI LELIO SPA	IT	40857
+PATEO CONNECT (Xiamen) Co., Ltd.	CN	B0E9
+PETATEL INC.	KR	B423
+PT HAN SUNG ELECTORONICS INDONESIA	ID	DC4C
+Post CH AG	CH	D8DB
+Private		4817
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	2866
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	E4F5
+SHENZHEN TIAN XING CHUANG ZHAN ELECTRONIC CO.,LTD	CN	CC05
+Samsung Electronics Co.,Ltd	KR	6C73 E4C4 F409
+Shanghai iComhome Co.,Ltd.	CN	E4E3
+Shenzhen Gotron electronic CO.,LTD	CN	F8D3
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	E4E8
+Shenzhen Xiaoniao Technology Co.,Ltd	CN	C886
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	B0D3 E018
+Siemens Industrial Automation Products Ltd., Chengdu	CN	8C19
+Skullcandy	US	382E
+SubPac	US	40850
+TATSUNO CORPORATION	JP	383F
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	A0C1 F036
+TP-Link Systems Inc.	US	1CA3
+Texas Instruments	US	40B0 C412 DC1C
+Time-O-Matic, Inc.	US	E465
+URMET Home & Building Solutions Pty Ltd	AU	4085B
+Universal Global Scientific Industrial., Ltd	TW	7095
+Vaddio	US	E079
+Vantiva USA LLC	US	CCC8
+Virtualtek. Co. Ltd	KR	3C92
+WOO Sports	US	00DB
+WizLAN Ltd.	IL	349B
+Xiaomi Communications Co Ltd	CN	0C46
+Xunison Ltd.	IE	D437
+Yamato Scale Co.,Ltd.	JP	C86B
+Yantai Dongfang Wisdom Elrctic Co.,Ltd.	CN	9864
+Zyxel Communications Corporation	TW	88D5
+eero inc.	US	24E3
+iSun Smasher Communications Private Limited	IN	B817
+solidotech	CN	8CE7
+zte corporation	CN	2007 301D A43B

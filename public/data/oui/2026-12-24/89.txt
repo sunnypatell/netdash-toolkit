@@ -1,0 +1,98 @@
+2bps	KR	1419
+APCON, Inc.	US	D099
+ARK INFOSOLUTIONS PVT LTD	IN	A45B
+AUGTEK	CN	8C7A
+Aerionics Inc.	US	84EC3
+All Components Incorporated	US	8814
+Amazon Technologies Inc.	US	40C6
+Anadem Information Inc.	TW	98ED
+Apple, Inc.	US	382C 40C2 5CBC 84AD 9478 BCA7 BCC1 C8F3 E07E
+Arts Digital Technology (HK) Ltd.	HK	84EC8
+AzureWave Technology Inc.	TW	AC95
+BYDA Co. Ltd.,	KR	84EC7
+Beijing Banner Electric Co.,Ltd	CN	5CD4
+CIG SHANGHAI CO LTD	CN	A066
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	F8D2
+CMC	BE	7873
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	2084
+CashGuard Sverige AB	SE	2815
+Chengdu InnoThings Technology Co., Ltd.	CN	B881
+China Mobile Group Device Co.,Ltd.	CN	70CC
+Ciena Corporation	US	ACD2
+Cisco Systems, Inc	US	E09D E4CA F474
+Commscope	US	C0AB E82C
+Coster T.E. S.P.A.	IT	B410
+DALIAN LAMBA TECHNOLOGY CO.,LTD	CN	3076
+DEVA Broadcast Ltd.	BG	3044
+Dongguan Lingjie IOT Co., LTD	CN	70F5
+Dr. Ing. h.c. F. Porsche AG	DE	3C4D
+EPSa Elektronik & Präzisionsbau Saalfeld GmbH	DE	84ECB
+Espressif Inc.	VG	6414 7427
+Extreme Networks, Inc.	US	00C9
+Fiberhome Telecommunication Technologies Co.,LTD	CN	206F
+FireBrick Ltd	GB	9C1E
+Funshion Online Technologies Co.,Ltd	CN	18A0
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	BCF8
+GN A/S	DK	CC6C
+GSI Electronics Inc.	CA	8864
+Guangdong East Power Co.,	CN	3099
+Guangzhou Yuhong Technology Co.,Ltd.	CN	A47E
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	1847
+HONGKONG UCLOUDLINK NETWORK TECHNOLOGY LIMITED	CN	30D3
+HUAWEI TECHNOLOGIES CO.,LTD	CN	14CB 30A6 5498 68C1 882F B000 B401 BCB6 CC5E EC14 F418
+Hefei Linkin Technology Co., Ltd.	CN	9038
+Huawei Device Co., Ltd.	CN	50D1 7C31 A840
+IEEE Registration Authority	US	84EC
+IGEN Tech Co., Ltd.	CN	B470
+ILJIN ELECTRIC Co., Ltd.	KR	B8CA
+Intel Corporate	MY	304A 48E7
+Inventec Appliances Corp.	TW	F83C
+KAEL MÜHENDİSLİK ELEKTRONİK TİCARET SANAYİ LİMİTED ŞİRKETİ	TR	60B7
+KAPELSE	FR	3CA6
+Key Digital Systems	US	60B1
+LG Electronics (Mobile Communications)	KR	649A
+LGE	KR	B091
+Lenovo Mobile Communication Technology Ltd.	US	ECF5
+Micro-Star INT'L CO., LTD	TW	8CA5
+Neosfar	US	3C70
+New H3C Technologies Co., Ltd	CN	046D
+Newell Brands	US	84ECA
+Nintendo Co.,Ltd	JP	30EC BCA6
+Nokia Corporation	FI	CCFD
+OMNIVISION	JP	18DF
+Opticon Sensors Europe B.V.	NL	38DC
+POCT biotechnology	TW	84EC6
+Palo Alto Networks	US	7CC1
+Price Industries Limited	CA	84ECD
+Research Electronics International, LLC.	US	84EC1
+Richard Wolf GmbH	DE	5CE6
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	5065
+SHINKAWA LTD.	JP	84ECC
+SKY UK LIMITED	GB	3C94
+Samsung Electronics Co.,Ltd	KR	0C10 10FB 14FD 185B 64F1 7C56 8043 C097 DC83
+Shenzhen Intellifusion Technologies Co., Ltd.	CN	84ECE
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	208A
+Shenzhen Xtooltech Co., Ltd	US	84EC9
+Silicon Laboratories	US	B431
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	A0E4
+SmartGiant Technology	CN	84EC0
+Solid Optics EU N.V.	NL	C4ED
+Starkey Labs Inc.	US	5890
+TECNO MOBILE LIMITED	HK	18CF 2410
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	446D
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	5C9A 8017
+Texas Instruments	US	9824
+Thermo Fisher Scientific P.O.A.	US	603C
+Tuya Smart Inc.	CN	7076
+Ubiquiti Inc	US	D4C1
+VIXTEL TECHNOLOGIES LIMTED	HK	143E
+Vayyar Imaging Ltd.	IL	84EC4
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	905F
+WiredIQ, LLC	US	40A8
+Zelfy Inc	US	5422
+Zephyr Engineering, Inc.	US	84EC5
+Zhejiang Hechuan Technology Co., Ltd.	CN	8CFA
+Zyptonite	US	B0C2
+nuoxc	CN	6875
+thousand star tech LTD.	CN	84EC2
+zte corporation	CN	2086

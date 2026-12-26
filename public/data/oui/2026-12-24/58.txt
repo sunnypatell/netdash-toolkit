@@ -1,0 +1,120 @@
+ABB AB PGHV	SE	A40FB
+AIR LIQUIDE MEDICAL SYSTEMS		A40F8
+Actiontec Electronics Inc.	US	70A4
+Active Control Technology Inc.	CA	D075
+AltoBeam Inc.	CN	C478
+Amazon Technologies Inc.	US	74F3
+Apple, Inc.	US	8C77 9C3C 9C84 D0A5
+Arcadyan Corporation	TW	1880
+Arista Networks	US	B8FF
+Astro, Inc	US	A40F6
+Axon Networks Inc.	US	0028
+BLOKS. GmbH	DE	A40F2
+Beijing Vrv Software Corpoaration Limited.	CN	08A5
+Beijing Winner Microelectronics Co.,Ltd.	CN	C86A
+Bose Corporation	US	E4BC
+Boxx TV Ltd	GB	F442
+Broadcast Microwave Services, Inc	US	B0C4
+CRemote, LLC	US	B461
+CZ.NIC, z.s.p.o.	CZ	D8D7
+Cambridge Industries(Group) Co.,Ltd.	CN	A840
+CareView Communications	US	F049
+Changsha Tai Hui Network Technology Co.,Ltd	CN	A40F7
+Chengdu Juxun Electronic Technology Co.,Ltd	CN	045DB
+China Mobile IOT Company Limited	CN	64AD
+Cisco SPVTG	US	4429
+Cisco Systems, Inc	US	348A C02E FC9A
+CoAsia Microelectronics Corp.	TW	A40F5
+Commscope	US	2C4F
+DME Micro	HK	0C42
+Dron Edge India Private Limited	IN	045D9
+EYE IO, LLC	US	A40FD
+Engineered SA	CH	A40F3
+Espressif Inc.	VG	247C
+Extreme Networks, Inc.	US	58CD
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1087 6811 D400
+Finetree Communications Inc	KR	A40FE
+Foxconn Brasil Industria e Comercio Ltda	BR	045D2
+Frontier Silicon Ltd	GB	3090
+GUANGZHOU OPTICAL BRIDGE COMMUNICATION EQUIPMENT CO.,LTD.	CN	A40FA
+HDS Otomasyon Güvenlik ve Yazılım Teknolojileri Sanayi Ticaret Limited Şirketi	TR	045DD
+HKC Security Ltd.	IE	045D7
+HP Inc.	US	2CB9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2CE8 3440 7860
+Hangzhou Sciener Smart Technology Co., Ltd.	CN	7844
+Hewlett Packard	US	14D0
+Homebeaver	CA	A40FC
+Honor Device Co., Ltd.	CN	68A0
+Huawei Device Co., Ltd.	CN	506F
+Human Assembler, Inc.	JP	AC3B
+Hunan Greatwall Computer System Co., Ltd.	CN	50B0
+IEEE Registration Authority	US	045D A40F
+INNOPRO	CN	A40F0
+InShow Technology	CN	7096
+Integrated Technical Vision Ltd	UA	045D4
+Intel Corporate	MY	3CC2 C8B3 C8C0
+Interphone Service	PL	FCDF
+JCT Healthcare	AU	AC7B
+JRK VISION	KR	045D8
+Jingsheng Technology Co., Ltd.	CN	5C19
+Katch Asset Tracking Pty Limited	AU	D8C6
+Ksenia Security srl	IT	A40F9
+Laerdal Medical	NO	E09E
+Logitech Far East	TW	4099
+MIRAE INFORMATION TECHNOLOGY CO., LTD.	KR	347C
+Mara Tech LLC	US	D0AB
+Motorola Mobility LLC, a Lenovo Company	US	44E4 80F8 C895
+Multilaser Industrial S.A.	BR	7489
+NUMERA, INC.	US	B810
+NXP Semiconductors Taiwan Ltd.	TW	4C03 6892
+Nintendo Co.,Ltd	JP	94CB
+Nokia	CA	CCC7
+NovaTec Kommunikationstechnik GmbH	DE	80C5
+PC Aquarius	RU	003F
+PK VEGA	RU	A84E
+Palo Alto Networks	US	5CE6
+Panaccess Systems GmbH	DE	380C
+Panasonic Corporation AVC Networks Company	JP	7012
+Pico Systems Co., Ltd.	JP	C0A7
+Purple WiFi Limited	GB	0AFB
+Qingdao Haier Multimedia Limited.	CN	D0C0
+Qorvo Utrecht B.V.	NL	A066
+Quectel Wireless Solutions Co.,Ltd.	CN	0C7B
+REXXON GmbH	DE	045D3
+Research Laboratory of Design Automation, Ltd.	RU	045D1
+Rexon Technology	TW	045DC
+Ruckus Wireless	US	2069 ECEA
+SHIN-IL TECH	KR	A402
+SKY UK LIMITED	GB	D0FC
+SYSGRATION Ltd.	TW	988A
+SZ DJI TECHNOLOGY CO.,LTD	CN	8C23
+Sagemcom Broadband SAS	FR	3C36 3C5D CC30
+Sailer Electronic Co., Ltd	CN	1869
+Samsung Electronics Co.,Ltd	KR	E4B8 E4E7
+Sercomm Japan Corporation	TW	045D5
+Shandong ZTop Microelectronics Co., Ltd.	CN	6001
+Shanghai Kanghai Information System CO.,LTD.	CN	045DE
+Shen Zhen Shi Xin Zhong Xin Technology Co.,Ltd.	CN	FCFA
+Shenzhen City billion Leiden science and Technology Co., Ltd.	CN	A40F4
+Shenzhen TATFOOK Technology Co., Ltd.	CN	C4C2
+Shenzhen Xinguodu Technology Co., Ltd	CN	EC65
+Shoogee GmbH & Co. KG	DE	A87C
+Sichuan Whayer information industry Co.,LTD	CN	046F
+Stone Lock Global, Inc.	US	A40F1
+TELEPLATFORMS	RU	045DA
+Taicang T&W Electronics	CN	1408
+Thomas-Krenn.AG	DE	DCBC
+Trig Avionics Limited	GB	7046
+VERTE Elektronik San. Ve Tic. A.Ş.	TR	045D6
+VIZEO	FR	2480
+Vachen Co.,Ltd	KR	78F3
+Vantiva USA LLC	US	9051
+WNC Corporation	TW	2043
+Wetatronics Limited	NZ	045D0
+WyTec International, Inc.	US	5000
+ZF TRW Automotive	US	68C5
+kuosheng.com	CN	88BE
+vivo Mobile Communication Co., Ltd.	CN	4046
+waytotec,Inc.	KR	504F
+xiamenshi c-chip technology co., ltd	CN	FC4A
+zte corporation	CN	246E 30EB D0A8

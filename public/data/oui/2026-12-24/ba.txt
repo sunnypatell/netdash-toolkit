@@ -1,0 +1,144 @@
+360 Fly Inc.	US	E4D9
+AADONA Communication Pvt Ltd	IN	D4BAD
+ACME LIGHTING	CN	28B9
+ALPHA TECHNOLOGIES, LLC	US	7CCCE
+APAT Optoelectronics Components Co., Ltd.	CN	FA85
+AREC Inc.	TW	BCE1
+ARIMA Communications Corp.	TW	4061
+Actiontec Electronics Inc.	US	D4BAA
+Aeon Super Ai Inc.	TW	EC345
+Agatel Ltd	GB	B402
+Annapurna labs	IL	7CCCA D4BA1
+Apple, Inc.	US	E078
+Arrcus, Inc	US	E0B4
+Asiatelco Technologies Co.	CN	349A
+BKS GmbH	DE	14AF
+Baovix Technology Co.,Ltd	CN	C0ED
+Beijing Winicssec Technologies Co., Ltd.	CN	C4A3
+Beijing Xiaomi Mobile Software Co., Ltd	CN	A470 E817
+Beijing Yuanxin Junsheng Technology Co.,ltd	CN	D4BA4
+Biometric Access Company	US	00C0
+Bison Electronics Inc.	TW	4CA3
+Briowireless Inc.	CA	7CCCB
+Broadcom	US	38B0
+CANON INC.	JP	843B
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	5CEF
+CITIZEN T.I.C. CO., LTD.	JP	EC344
+Camozzi Automation SpA	IT	D4BAE
+Ceragon Networks Ltd.	IL	08B7
+Changsha SUNYE Electric Co., Ltd.	CN	7CCC1
+Chengdu Ba SAN SI YI Information Technology Co., LTD	CN	D4BA8
+China Mobile (Hangzhou) Information Technology Co.,Ltd.	CN	B412
+Cirrent	US	3A37
+Cisco Systems, Inc	US	2423 5084 78F9 E870
+Collinear Networks Inc.	US	7CCC8
+Cosonic Electroacoustic Technology Co., Ltd.	CN	2CCA
+Cynove	FR	B872
+D-Link Corporation	TW	04D6
+Dell Inc.	US	4009 A4DB
+Digitus Biometrics, Inc.	US	EC349
+Dongguan Neith Electronic Industry Co., LTD	CN	EC348
+Doro AB	SE	9839
+EVBox BV	NL	7CC0
+Espressif Inc.	VG	CC97
+Everest Networks, Inc	US	3475
+Extreme Networks, Inc.	US	14A2
+FLEXTRONICS TECHNOLOGIES MEXICO	MX	949A
+Flying Loft Inc.	KR	7CCCC
+Fortem Technologies, Inc.	US	7CCC5
+Fossil Power Systems Inc	CA	7CCC6
+GANA I&C CO., LTD	KR	10A5
+GIROPTIC	FR	ECFE
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	D4FA
+Gemtek Technology Co., Ltd.	TW	4C7D
+Green ACS Sp. z o.o.	PL	EC34E
+GuangZhou Ostec Electronic Technology Co.,Limited	CN	D4BA2
+HUAQIN TECHNOLOGY CO., LTD	CN	F898
+HUAWEI TECHNOLOGIES CO.,LTD	CN	54D6 58D4 9009 A476 CC6F
+Hangzhou H3C Technologies Co., Limited	CN	70EF
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	BCC2 E0AD
+Heizomat Gerätebau GmbH	DE	EC341
+Hewlett Packard	US	484E
+Hewlett Packard Enterprise	US	5C2C A825
+Huawei Device Co., Ltd.	CN	041C
+I+ME Actia Informatik und Mikro-Elektronik GmbH	DE	C499
+IEEE Registration Authority	US	7CCC D4BA EC34
+Intel Corporate	MY	38F8
+Intelbras	BR	54D9
+Intertech Services AG	CH	ACC0
+Izkare	CN	7CCC3
+JOYNEXT GmbH	DE	8CFC
+LG Innotek	KR	4CD7
+Li Seng Technology Ltd	HK	0436
+Longconn Electornics(shenzhen)Co.,Ltd	CN	74DB
+MEVA AVİYONİK SİSTEMLER TEKNOLOJİ SANAYİ VE TİCARET A.Ş.	TR	EC347
+Maco Lighting Pty. Ltd.	AU	7CCC2
+Micas Networks Inc.	US	8016
+Microsoft Corporation	US	5C37 B866
+NANJING CASELA TECHNOLOGIES CORPORATION LIMITED	CN	58D3
+Neets	DK	80E6
+New H3C Technologies Co., Ltd	CN	2479
+Newtech Synergy Systems Pvt Ltd	IN	EC34C
+NextNav, LLC	US	2818
+Nokia	CA	F8E6
+PAL MOHAN ELECTRONICS PVT LTD	IN	3438
+Pixon Imaging	US	A0B8
+QDIS	KR	C8E9
+Qasky Technology Co.,Ltd.	CN	EC34B
+Qfiednet Co., Ltd.	KR	887F
+Qingdao Hisense Electronics Co.,Ltd.	CN	085F
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	5002
+Qingdao Vzense Technology Co., Ltd.	CN	D4BAB
+Quectel Wireless Solutions Co.,Ltd.	CN	5C75
+RISO KAGAKU CORPORATION	JP	2413
+ReeR SpA	IT	D4BA5
+Rusatom Automated Control Systems, Joint-Stock Company	RU	D4BAC
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	C894
+SDJ Technologies, Inc.	US	64BD
+SHENZHEN ACTION TECHNOLOGIES CO., LTD.	CN	D4BA0
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	9406
+SHENZHEN IK WORLD Technology Co., Ltd	CN	101A
+SIGMA-ELEKTRO GmbH	DE	7CCCD
+SKY UK LIMITED	GB	B49D
+Safety electronic technology(huizhou) Co.,Ltd	CN	EC342
+Sagemcom Broadband SAS	FR	6CB8
+Samsung Electronics Co.,Ltd	KR	048D 28B5 2CBA A869
+Scenario Automation	BR	EC34D
+Se-Kure Controls, Inc.	US	3451
+Shanghai MXCHIP Information Technology Co., Ltd.	CN	D0E4
+Shenzhen Chuangyou Acoustic Technology Co., Ltd.	CN	D4BA9
+Shenzhen Coship Electronics Co., Ltd.	CN	9456
+Shenzhen Double Better Technology Co., Ltd	CN	D4BA7
+Shenzhen Pu Ying Innovation Technology Corporation Limited	CN	D4BA3
+Shenzhen Yidao Intelligent Technology Co.,Ltd.	CN	EC34A
+Shenzhen Yueer Innovation Technology Co., Ltd	CN	D4BA6
+Shinybow Technology Co. Ltd.	TW	78D0
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	4446
+Silicon Laboratories	US	8420 8874
+Solar Manager AG	CH	7CC6
+Sterlite Technologies Limited	IN	EC343
+Sun Asia Trade Co.	HK	7CCC4
+Swaive Corporation	US	0822
+TECNO MOBILE LIMITED	HK	B46A
+TGT Limited	HK	7CCC0
+TP-Link Systems Inc.	US	68E6 985F CCBD
+Technical Consumer Products, Inc.	US	2430
+TeleAdapt Ltd	GB	80AC
+Telit Communication s.p.a	IT	9CC9
+Texas Instruments	US	1C8C
+UNION MAN TECHNOLOGY CO.,LTD	CN	8C25
+Virgin Orbit	US	7CCC7
+Visiontec da Amazônia Ltda.	BR	9431
+Wistron InfoComm(Chongqing)Co.,Ltd.	CN	8459
+Xi'an Jizhong Digital Communication Co.,Ltd	CN	B868
+Xiamen Milesight IoT Co., Ltd.		C01F
+Xplora Technologies AS	NO	E8E2
+Yongguan Electronic Technology (D.G)LTD	CN	7CCC9
+Zenitel GB Ltd	GB	C0E6
+Zhejiang Uniview Technologies Co.,Ltd.	CN	1488
+Zhejiang Wanyou Intelligent Technology Co.,Ltd.	CN	EC346
+femrice	CN	EC340
+nextLAP GmbH	DE	6018
+u-blox AG	CH	2036
+vivo Mobile Communication Co., Ltd.	CN	1CB8
+zte corporation	CN	64A4

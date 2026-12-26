@@ -1,0 +1,106 @@
+AEV, spol. s r. o.	CZ	944E
+ATANS Technology Inc.	TW	3C036
+AltoBeam Inc.	CN	6081
+Amazon Technologies Inc.	US	0C91 50E7
+Annapurna labs	IL	10B64 3C034
+Apex Supply Chain Technologies	US	10B60
+Apple, Inc.	US	D4CD D840 ECAA F0E2
+Arcadyan Corporation	TW	5C96
+AzureWave Technology Inc.	TW	2CD7
+BBPOS Limited	HK	10B6C
+BEIJING STARBLAZE TECHNOLOGY CO.,LTD	CN	7CCC
+Becker-Antriebe GmbH	DE	A004
+Beijing CCD Digital Technology Co., Ltd	CN	F44D
+CAL-COMP INDUSTRIA E COMERCIO DE ELETRONICOS E INFORMATICA LTDA	BR	10B62
+Cachengo, Inc.	US	AA47
+Cheetah Hi-Tech, Inc.	TW	2093
+Cisco Systems, Inc	US	A4D5 D02C E86C
+Cofractal, Inc.	US	E45F
+Coral Telecom Limited	IN	4C0D
+DAWON DNS	KR	F4A5
+Descartes Systems (USA) LLC	US	2C78
+Digital Watchdog	US	A85A
+Dragonchip Limited	HK	CC55
+ECOCOM	CN	50FC
+EM Microelectronic	CH	2CC1 E416
+Edgecore Americas Networking Corporation	US	D485
+EnGenius Technologies, Inc.	TW	8896
+Espressif Inc.	CN	24C3 3C75
+Espressif Inc.	VG	0C7E
+Espressif Systems (Singapore) Pte. Ltd	SG	FC55
+Exceptional Innovation, Inc.	US	586D
+Extreme Networks, Inc.	US	00B2 9C99 B828 DCC3
+Eyeball Fintech Company	TW	10B6B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	104A
+Fuzhou Rockchip Electronics Co.,Ltd	CN	10B69
+G-Wearables Corp.	CN	FC4A
+Grandprint(Beijing) Technology Co., LTD.	CN	489D
+Guangdong Yada Electronics Co.,Ltd	CN	3C032
+Guangzhou Dawei Communication Co.,Ltd	CN	B409
+HAJEN	KR	409D
+HANACNS	KR	10B63
+HUAWEI TECHNOLOGIES CO.,LTD	CN	28C3 482D 7887 7C73 A4BE ACCA E4CC F4F9
+Hewlett Packard	US	8CD4
+Hewlett Packard Enterprise	US	9C71
+Hitachi Energy Switzerland Ltd	CH	10B61
+Huawei Device Co., Ltd.	CN	20FD 40A5 C0D7 E443
+IAI Corporation	JP	B887
+IEEE Registration Authority	US	10B6 3C03
+ITEL MOBILE LIMITED	HK	444E
+Inala Technologies	ZA	0CCC
+Intel Corporate	MY	B0EF
+JP Morgan Chase Bank, N.A.	US	3C03E
+Kunshan Erlab ductless filtration system Co.,Ltd	CN	D8E9
+LG Innotek	KR	C0AB
+LINX Corporation	JP	3C037
+LeoLabs	PL	10B6D
+Mellanox Technologies, Inc.	US	A80F
+Milesight Taiwan	TW	10B65
+Mist Systems, Inc.	US	D409
+Moya Commumication Technology (Shenzhen) Co.,Ltd.	CN	10B67
+NIPPON SEIKI CO.,LTD.	JP	8A7A
+New H3C Technologies Co., Ltd	CN	3499
+Nintendo Co.,Ltd	JP	D038
+Nokia Corporation	FI	48FB
+OCEASOFT SAS	FR	3C038
+Observint Technologies, Inc.	US	50D0
+PLANEX COMMUNICATIONS INC.	JP	4491
+PacketStorm Communications	US	68E8
+Phytium Technology Co.,Ltd.	CN	240F
+Pickering Interfaces Ltd	GB	10B6A
+Procter & Gamble Company	US	ACE5
+Prolan Zrt.	HU	10B66
+Promethean Limited	GB	6C6A
+Qingdao Eastsoft Communication Technology Co.,LTD	CN	C06A
+RANCOMMUNICATION SOLUTIONS PRIVATE LIMITED	IN	3C030
+SEMINDIA SYSTEMS PVT LTD	IN	44CB
+Samsung Electronics Co.,Ltd	KR	3CBC 5C49 C0DA DCE2
+Sanofi (Beijing) Pharmaceutical Co., Ltd.	CN	10B68
+Shenzhen Longsight Technology Co., Ltd.	CN	3C03C
+Shenzhen Sunwoda intelligent hardware Co.,Ltd	CN	10B6E
+Shenzhen Xinruizhi Industrial Co., Ltd	CN	3C033
+Siemens Industrial Automation Products Ltd., Chengdu	CN	E0A0
+Silicon Laboratories	US	1812 54E9
+Static Systems Group PLC	GB	6401
+TAIWAN SHIN KONG SECURITY CO., LTD	TW	600D
+THALES AVS France	FR	14E2
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	20E6
+TRP Systems BV	NL	DC07
+Telink Micro LLC	US	7413
+UNITEC Co., Ltd.	JP	98D9
+Variscite LTD	IL	F87A
+Vieletech	US	3C03D
+VusionGroup	AT	B87D
+WENET TECHNOLOGY LIMITED	HK	3C03A
+WNC Corporation	TW	2CAD
+Xiamen Cheerzing IOT Technology Co.,Ltd.	CN	1451
+Xiaomi Communications Co Ltd	CN	E0FF
+YOUNGZONE CULTURE (SHANGHAI) CORP	CN	F441
+Yulong Computer Telecommunication Scientific (Shenzhen) Co.,Ltd	CN	1856 541D
+Zaptec	NO	3C031
+ZheJiang FuChunJiang Information Technology Co.,Ltd	CN	64DE
+Zhuhai Jiahe Communication Technology Co., limited	CN	F4DA
+Zhuhai Means Company Limited	CN	3C035
+ible Technology Inc.	TW	3C039
+pakflow	CN	3C03B
+zte corporation	CN	30E7 8C02

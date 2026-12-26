@@ -1,0 +1,104 @@
+ACCTON TECHNOLOGY CORPORATION	TW	FC98
+AQ Corporation	KR	D0C3
+Actility	FR	F029
+AlphaTheta Corporation	JP	C8FC
+Amazon Technologies Inc.	US	4454
+Amber-Link Network Technology Co.,Ltd.	CN	30516
+Annapurna labs	IL	30519
+Arcadyan Corporation	TW	5460 FCA5
+Arista Networks	US	AC94
+Asahi Net, Inc.	JP	94C9
+Ava Security Limited	GB	D052
+AzureWave Technology Inc.	TW	F8C6
+BUFFALO.INC	JP	34C4
+Beijing H-IoT Technology Co., Ltd.	CN	8CB1
+Beijing Shidai Hongyuan Network Communication Co.,Ltd	CN	14F2
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	B8FB
+Broadcom Limited	US	E41A
+Carma Industries Inc.	CA	D467
+China Mobile Group Device Co.,Ltd.	CN	103E
+ChongQing QingJia Electronics CO.,LTD	CN	0498
+Cisco Systems, Inc	US	50E5 84C6 A06E A06F
+Commscope	US	2066
+CyberTAN Technology Inc.	TW	C8D4
+Degreane Horizon	FR	B4B2
+Destiny Automate Limited	GB	30517
+Dialog Semiconductor	KR	D439
+Dspread Technology (Beijing) Inc.	CN	30514
+Espressif Inc.	CN	98AE E8C1
+Espressif Systems (Singapore) Pte. Ltd	SG	6CD8
+FAG Industrial Services GmbH	DE	F480
+Fiberhome Telecommunication Technologies Co.,LTD	CN	385B
+Fink Telecom Services GmbH	CH	30510
+G-Printec, Inc.	JP	9068
+GLINTT TES S.A.	PT	3008
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	A478
+GX International BV	NL	B408
+Google, Inc.	US	8824
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	28E8
+HANGZHOU ZHIWAY TECHNOLOGIES CO.,LTD.	CN	AC75
+HFC Technology (Beijing) Ltd. Co.	CN	10EA
+HUAWEI TECHNOLOGIES CO.,LTD	CN	185E 1C2F 20B2 34A9 6029 BC85 CCD1 F8FF
+HUMAX Co., Ltd.	KR	40EC
+Hangzhou H3C Technologies Co., Limited	CN	7015
+Hangzhou Huacheng Network Technology Co.,Ltd	CN	ACFA
+Harman Connected Services Corporation India Pvt. Ltd.	IN	30512
+Hatteland Computer AS	NO	0041
+Huawei Device Co., Ltd.	CN	00E1 7C2B
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	100A
+IEEE Registration Authority	US	3051
+Instorescreen Aisa	CN	AC05
+Intel Corporate	MY	101C 18A2 ACCB C41A CC82
+JOYNED GmbH	AT	D83F
+JinQianMao Technology Co.,Ltd.	CN	3498
+Klipsch Group, Inc.	US	347F
+LCFC(Hefei) Electronics Technology co., ltd	CN	182D
+LG Electronics (Mobile Communications)	KR	00E8
+LG Innotek	KR	20BD
+LONGCHEER TELECOMMUNICATION LIMITED	CN	FC93
+Labman Automation	GB	3051B
+Media Hub Digital Smart Home Pty Ltd.	AU	30515
+Micro-Star Int'l Co, Ltd	US	D47E
+MitraStar Technology Corp.	TW	C0D9
+NETGEAR	US	9CCF C4C7
+NXP Semiconductor (Tianjin) LTD.	CN	B46B
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	0C5E
+Nokia	CA	046E
+Nokia Corporation	FI	C897
+Nokia Shanghai Bell Co., Ltd.	CN	507F
+Nuvolt	CA	4421
+Percent.com	BD	3051E
+Private		6061
+Ruckus Wireless	US	5437
+S & A Systems	US	30513
+SECURE METERS LIMITED	IN	90BD
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	ECFD
+SHENZHEN WLINK TECHNOLOGY CO., LTD.	CN	30511
+Samsung Electronics Co.,Ltd	KR	0888 28C2 50A1 C003
+Shanghai Sango Network Technology Co.,Ltd	CN	C046
+Shenzhen Cultraview Digital Technology Co.,Ltd Shanghai Branch	CN	B84E
+Shenzhen Four Seas Global Link Network Technology Co.,Ltd	CN	8C16
+Shenzhen Wision Technology Holding Limited	CN	905A
+Sigma Koki Co.,Ltd.	JP	1CE7
+Softlink Automation System Co., Ltd	CN	F84E
+Syscor Controls &amp; Automation	CA	4832
+TECNO MOBILE LIMITED	HK	F003
+TELNET Redes Inteligentes S.A.	ES	785B
+TP-Link Systems Inc.	US	50D1
+Taicang T&W Electronics	CN	E0A6
+TalkGo, Inc.	US	3051C
+TeraNXT Global India Pvt Ltd.	IN	3051A
+Texas Instruments	US	B8F6
+The Heil Co dba AWTI 3rd Eye Cam	US	30518
+Vantiva USA LLC	US	6026 6C7D
+Vision Valley FZ LLC	AE	B096
+WIRELESS-TEK TECHNOLOGY LIMITED	CN	5492
+Wasp artificial intelligence(Shenzhen) Co.,ltd	CN	B0C2
+XOR UK Corporation Limited	GB	3051D
+Xiaomi Communications Co Ltd	CN	50C6 C8DC
+Zhejiang Tmall Technology Co., Ltd.	CN	50EB
+Zicon Technology Corp.	TW	906B
+Zyxel Communications Corporation	TW	D4F3
+eero inc.	US	FC73
+shenzhen UDD Technologies,co.,Ltd	CN	D8CC
+shenzhen ceita communications technology co.,ltd	CN	B0BF

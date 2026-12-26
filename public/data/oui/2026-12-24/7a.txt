@@ -1,0 +1,107 @@
+4neXt S.r.l.s.	IT	2CF49
+ABB Genway Xiamen Electrical Equipment CO., LTD	CN	807F
+ALE International	FR	4855
+ALPSALPINE CO,.LTD	JP	AC4D
+AMICCOM Electronics Corporation	TW	1893
+Accuenergy (CANADA) Inc	CA	3057
+AltoBeam Inc.	CN	84B6
+Annapurna labs	IL	2CF40 2CF41 2CF45 F8396
+Apple, Inc.	US	14E4 30D2 5055 50C5 8CAA
+Arira Platforms, LLC	US	2CF4B
+Arista Networks	US	6C63 A472
+Beijing Morncloud Information And Technology Co. Ltd.	CN	9028
+Beijing Xiaomi Electronics Co., Ltd.	CN	040B
+Beijing Zhongyuan Yishang Technology Co.,LTD	CN	F8398
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	54F4
+CHINA DRAGON TECHNOLOGY LIMITED	CN	90DA
+CMAX Wireless Co., Ltd.	KR	CC30
+CTE International srl	IT	5452
+Chemtronics	KR	3CC4
+China Dragon Technology Limited	CN	3CAA
+Ciena Corporation	US	9C03
+Cisco Systems, Inc	US	4C88 88BC AC56 F841
+Cognosos, Inc.	US	F839E
+Commscope	US	28EE 3460 3C8A A4A4
+Delmatic Limited	GB	2CF42
+ESSYS	KR	48FF
+Ericsson AB	SE	9810
+FELTRIN INDUSTRIA E COMERCIO	BR	F839A
+FRITZ! Technology GmbH	DE	00A4
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	84DF
+Fiberhome Telecommunication Technologies Co.,LTD	CN	383C
+Flextronics Automotive USA, Inc	US	2CF4D
+Flextronics International Kft	HU	F839C
+Funshion Online Technologies Co.,Ltd	CN	D4EC
+FuyanshengElectronicFujian Co.ltd	CN	F839B
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	60D8
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	90BE
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	586A AC94
+Gebr. Bode GmbH & Co KG	DE	900A
+Guangzhou Punp Electronics Manufacturing Co., Ltd.	CN	B0A4
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	8CB3
+HANGZHOU YONGXIE TECHNOLOGY CO., LTD	CN	F8390
+HTC Corporation	TW	80BF 8488
+HUAWEI TECHNOLOGIES CO.,LTD	CN	084C 28B4 3005 94F4 B0DF D0B5
+Hangzhou H3C Technologies Co., Limited	CN	48DA
+Hangzhou Jiemu Electronic Technology Co.,Ltd	CN	F8391
+Hewlett Packard Enterprise	US	183B B4F1
+Huawei Device Co., Ltd.	CN	04AE A4EB
+IEEE Registration Authority	US	2CF4 F839
+ITEL MOBILE LIMITED	HK	3CF0
+Intel Corporate	MY	0C15 380E 6864 7C91
+Intelbras	BR	3406
+Jinan LinkCtrl IoT Co., Ltd	CN	2CF47
+Juice Technology AG	CH	786F
+Kegao Intelligent Garden Technology(Guangdong) Co.,Ltd.	CN	2CF44
+Microsoft Corporation	US	102A 9814
+Murata Manufacturing Co., Ltd.	JP	7490
+NCS ELECTRICAL SDN BHD	MY	48F6
+NYBSYS Inc	US	2CF4E
+New H3C Technologies Co., Ltd	CN	7C3C
+Nippon Seiki (Europe) B.V.	NL	4C48
+Nokia	CA	8C00
+Nokia Corporation	FI	4080
+Overview Limited	GB	F8393
+Panmnesia Inc.	KR	C45D
+Phytrex Technology Corp.	TW	7C53
+ROEHN	BR	B016
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	D497
+Reonel Oy	FI	2CF4C
+Risuntek Inc	CN	2CF4A
+Rosonix Technology, Inc.	TW	F8EF
+Ruckus Wireless	US	8C15
+S5 Tech S.r.l.	IT	E8F3
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	38CC
+SHENZHEN TECNO TECHNOLOGY	CN	CC8B
+SZ DJI TECHNOLOGY CO.,LTD	CN	E42C
+Samsung Electronics Co.,Ltd	KR	BCBF C0D6 D4E2
+ShangYu Auto Technology Co.,Ltd	CN	2CF46
+Shanghai Lixun Information Technology Co., Ltd.	CN	58B1
+Shenzhen Electron Technology Co., LTD.	CN	F8397
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	FC58
+Shenzhen Yitoa Digital Technology Co., Ltd.	CN	2CF43
+Shenzhenshilemaikejiyouxiangongsi	CN	F8399
+Siemens Ltd.	AU	B8C9
+Silicon Laboratories	US	183E D83B
+SolidFire, Inc.	US	F4CC
+Stonesoft Corporation	FI	584D
+Synaptics Incorporated.	US	7C0B
+TCL MOKA International Limited	HK	989B
+Texas Instruments	US	5862
+Total-one TECHNOLOGY CO., LTD.	TW	F8392
+U&U ENGINEERING INC.	TW	1086
+Ultra Ethernet Consortium	US	FACB
+VIBICOM COMMUNICATIONS INC.	US	A4CF
+Velankani Electronics Pvt. Ltd.	IN	8831
+Wally	US	90F1
+Woojeon&Handan	KR	F44E
+Xi'an PESCO Electronic Technology Co., Ltd	CN	2CF48
+Xiamen Tonmind Technology Co.,Ltd	CN	F839D
+Xiaomi Communications Co Ltd	CN	8C3D
+ZHEJIANG DAHUA TECHNOLOGYCO.,LTD	CN	40A4
+Zegna-Daidong Limited	HK	9058
+Zsystem technology co.,	TW	F8394
+iConnectivity	CA	AC42
+tatwah SA	CH	F8395
+vivo Mobile Communication Co., Ltd.	CN	1C43 1CCF
+zte corporation	CN	F055

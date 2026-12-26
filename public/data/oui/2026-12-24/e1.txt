@@ -1,0 +1,127 @@
+3view Ltd	GB	7039
+A3M Co., LTD	KR	FC86
+AK-Systems Ltd	RU	0075
+APG Cash Drawer, LLC	US	34D1B
+APM Technologies (DongGuan) Ltd	CN	744A7
+ASA Innovation & Technology Ltd.	HK	34D14
+AStar Design Service Technologies Co., Ltd.	TW	744AA
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	34A9
+Accutome	US	9865
+Altenburger Electronic GmbH	DE	744A0
+Amazon Technologies Inc.	US	7803
+Annapurna labs	IL	34D1E
+Apple, Inc.	US	284C 383D 485C 48CA 74B6 907B BC43 D040
+Array Networks	US	FCFB
+Art Beijing Science and Technology Development Co., Ltd.	CN	8861
+Autonomic Controls, Inc.	US	AC4F
+BK Technologies.com	US	00F8
+BRK Brands, Inc.	US	FC4F
+BUFFALO.INC	JP	68DC CCD5
+Beijing Sutongwang E-Business Co., Ltd	CN	4C730
+Beijing Unisound Information Technology Co.,Ltd.	CN	EC54
+Biamp	US	34D19
+CREW by True Rowing, Inc.	US	34D1C
+Cerevo Inc.	JP	744A1
+Chengdu ChipIntelli Technology Co., Ltd	CN	18DE
+Chengdu Meross Technology Co., Ltd.	CN	48E9
+Cisco Systems, Inc	US	006D 4C75 4C76 5C76 9C76 ECA9
+Commscope	US	1077 4437
+Computer Performance, Inc. DBA Digital Loggers, Inc.	US	7CFF
+DAIKOKU DENKI CO.,LTD.	JP	4C736
+DEP Corp.	JP	6461
+Dell Inc.	US	B40F
+Delta Elektronika BV	NL	F442
+Diamond Kinetics	US	744AE
+Doki Technologies Limited	HK	34D15
+Emerging Technology (Holdings) Ltd.	CN	744A6
+Energotest	PL	E8E2
+Ersúles Limited	IE	4C737
+FLEXTRONICS	MX	70FD
+Fiberhome Telecommunication Technologies Co.,LTD	CN	749A
+Flaircomm Microelectronics,Inc.	CN	3858
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	7447 C4A1
+Gemtek Technology Co., Ltd.	TW	E8E1
+Genius Pros	CN	34D17
+HI-TECH.ORG	RU	34D1D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	002F 80BF B07E C0BE FCA6
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	94AC
+Hewlett Packard	US	3071
+Hewlett Packard Enterprise	US	F4FC
+Huawei Device Co., Ltd.	CN	545B
+Hubitat Inc.	US	34D18
+Huizhou Dehong Technology Co., Ltd.	CN	4C734
+IEEE Registration Authority	US	34D1 4C73 744A
+IMS Soluções em Energia Ltda.	BR	04C8
+IN WIN DEVELOPMENT INC.	TW	FA90
+INGENICO	FR	5440
+ITEL MOBILE LIMITED	HK	C893
+Intel Corporate	MY	008C 342D 4850
+Intelbras	BR	30F1
+Jiangsu Huitong Group Co.,Ltd.	CN	4071
+Junger Audio-Studiotechnik GmbH	US	9CD6
+Juniper Networks	US	A41A CC7F CC94
+KLIMAT SOLEC Sp. z o.o.	PL	744A2
+KTC(K-TEL)	KR	4C73D
+Kanto Aircraft Instrument Co., Ltd.	JP	744A9
+Knog Pty Ltd	AU	744AD
+LCFC(Hefei) Electronics Technology co., ltd	CN	54AD
+Launch Tech Co., Ltd.	CN	7867
+Lenovo Data Center Group	US	4C732
+Loctek Visual Technology Corp.	CN	744AB
+Marshal Corporation	JP	1C65
+Mellanox Technologies, Inc.	US	D43C
+Microsoft Mobile Oy	FI	B4C4
+Milkyway Group Ltd	HK	C830
+NCTech Ltd	GB	9C0E
+NXP Semiconductors Taiwan Ltd.	TW	34D7
+Nanjing Tongke Technology Development Co., LTD	CN	4C738
+New H3C Technologies Co., Ltd	CN	2C87
+NewVastek	TW	4C735
+Nexoforge Inc.	CA	4C731
+Ningbo Hua Gao Mdt Info Tech Ltd	CN	34D16
+Nokia Solutions and Networks GmbH & Co. KG	DE	40E4
+OrCam Technologies	IL	34D1A
+Pleneo	SG	5CA4
+Plus One Japan Limited	JP	4C73E
+Private		4C36 504A 6866 744AF B4EB
+Qisda Corporation	TW	1C92
+REMONDE NETWORK	CN	4C73C
+Renesas Electronics (Penang) Sdn. Bhd.	MY	54B6
+Rinco Ultrasonics AG	CH	34D13
+SAMA NextGen PTE Limited	SG	34D11
+Sagemcom Broadband SAS	FR	38F4
+Samsung Electronics Co.,Ltd	KR	9429
+Shanghai Ehong Technology Co.,Ltd	CN	4C73B
+Shenzhen Evolution Dynamics Co., Ltd.	CN	4C739
+Shenzhen Four Seas Global Link Network Technology Co., Ltd.	CN	E0A9
+Shenzhen Qihoo Intelligent Technology Co.,Ltd	CN	6472
+Shenzhen Wintop Photoelectric Technology Co., Ltd	CN	DCAD
+Shenzhen iStartek Technology Co., Ltd.	CN	0C59
+SiMa.ai	US	6854
+Sichuan Jinwangtong Electronic Science&Technology Co,.Ltd	CN	FC92
+Silicon Laboratories	US	14C9
+Stable Imaging Solutions LLC	US	FCD9
+TCT mobile ltd	CN	E430
+TECNO MOBILE LIMITED	HK	4C9E
+THE GOODYEAR TIRE & RUBBER COMPANY	US	7C52
+TP-Link Systems Inc.	US	205D
+Teton Camera LLC	US	34D12
+Texas Instruments	US	7482 E412 F41E
+Tianjin Sublue Ocean Science & Technology Co., Ltd	CN	34D10
+U2S co.	KR	C47C
+UTU Oy	FI	744A5
+Universal Global Scientific Industrial., Ltd	TW	108E 3CA1
+Vertu Corporation Limited	GB	C8A7
+Vity	FR	48AF
+Wuhan Shenghong Laser Projection Technology Co.,LTD	CN	744AC
+Xiamen Milesight IoT Co., Ltd.	CN	2424
+Ying Hua Information Technology (Shanghai)Co., LTD	CN	586C
+Zhuhai HiFocus Technology Co., Ltd.	US	4CBB
+aritec gmbh	CH	744A8
+emz-Hanauer GmbH & Co. KGaA	DE	744A3
+jvi	DE	4C73A
+open joint stock company YUG-SISTEMA plus		744A4
+outpaceIO	FR	4C733
+shenzhen Cloud High Communication Technology Co.,Ltd	CN	401C
+wanze	CN	18CA
+zte corporation	CN	38AA 8C17

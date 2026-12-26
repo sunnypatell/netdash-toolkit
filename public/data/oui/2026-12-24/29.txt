@@ -1,0 +1,108 @@
+AO	RU	48E4
+AO PKK Milandr	RU	64ED
+APC by Schneider Electric	US	2886
+ARC Technology Co., Ltd	TW	348FE
+ASKEY COMPUTER CORP	TW	78ED
+Airpo Networks Technology Co.,Ltd.	CN	9457
+Albert Handtmann Maschinenfabrik GmbH&Co.KG	DE	348FC
+AltoBeam Inc.	CN	441E
+AltoBeam(Xiamen)Technology Co., Ltd.	CN	DC19
+Amazon Technologies Inc.	US	88BF
+Apple, Inc.	US	1059 5406 7417 7459 7C6F 8499 8C37 9C3F AC3A CCF5
+Applied Optoelectronics, Inc Taiwan Branch	TW	0026
+Arista Networks	US	6072
+Ascent Communication Technology	HK	D816
+Audyssey Laboratories Inc.	US	C073
+Availink, Inc.	KY	F8C0
+Barun Electronics	KR	C82A
+Beijing Vorx Telecommunications Co., Ltd.	CN	348F3
+Bellman & Symfon	SE	348F6
+Best Wish Technology LTD	CN	D886
+BlackEdge Capital	US	348F0
+Blaster Tech	US	B8F7
+Boeing Defence Australia	AU	A483
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	98A6
+Chengdu Meross Technology Co., Ltd.	CN	348F1
+China Mobile Group Device Co.,Ltd.	CN	507B
+Chipsea Technologies (Shenzhen) Corp.	CN	2847
+Cisco Systems, Inc	US	00C2 6CD2 F029
+Corsa Technology Incorporated	CA	28CC
+D-Link Corporation	TW	6443
+DAVOLINK Inc.	KR	60D5
+Dell Inc.	US	0CEF A019
+Dongguan Kingtron Electronics Tech Co., Ltd	CN	348F7
+Dongguan Ruilian Xiangtong Technology Co., Ltd	CN	F880
+EMPORIA TELECOM Produktions- und VertriebsgesmbH & Co KG	AT	8414
+Espressif Inc.	VG	1C04
+Ficosa Electronics S.L.U.	ES	68DC
+Fujian Start Computer Equipment Co.,Ltd	CN	983F
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	385A 48D6 50F5
+GlobalBeiMing technology (Beijing)Co. Ltd	CN	28D9
+Google, Inc.	US	2434
+HMD Global Oy	FI	E067
+HUAWEI TECHNOLOGIES CO.,LTD	CN	24B0 304B 3412 64FF D818 D8F8 F83A
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	A402
+Highlite International B.V.	NL	348F5
+Hillstone Networks Inc	CN	3052
+Hon Hai Precision Ind. Co.,Ltd.	CN	74AF
+IEEE Registration Authority	US	348F
+ISRA Vision AG	DE	348F4
+Ikotek technology SH Co., Ltd	CN	20B9
+Infinix mobility limited	HK	AC29 D4A7 FCE3
+Intel Corporate	MY	6C95 9C76 A042
+Jaguar de Mexico, SA de CV	MX	981D
+Juniper Networks	US	7472
+KLEMSAN ELEKTRIK ELEKTRONIK SAN.VE TIC.AS.	TR	C41D
+KYOCERA Corporation	JP	24FE
+Keystone Electronic Solutions	ZA	348FD
+Linkpower Microelectronics Co., Ltd.	CN	9062
+MCD ELECTRONICS SP. Z O.O.	PL	34EA
+MCX-PRO Kft.	HU	7420
+McPay Co.,LTD.	KR	FCF3
+Microsoft Corporation	FI	2C97
+NANJING IOT SENSOR TECHNOLOGY CO,LTD	CN	504D
+NEMOA ELECTRONICS (HK) CO. LTD	CN	1471
+NINGBO QIXIANG INFORMATION TECHNOLOGY CO., LTD	CN	78AD
+Nanjing Sandemarine Electric Co.,Ltd	CN	348F8
+Netmoon Technology Co., Ltd	CN	8850
+New H3C Technologies Co., Ltd	CN	942F
+NietZsche enterprise Co.Ltd.	TW	4438
+Nokia	CA	089E
+ONvocal Inc	US	38DD
+Palo Alto Networks	US	C8C8
+Prama Hikvision India Private Limited	IN	BC78
+Precision Optical Transceivers, Inc.	US	A84C
+Qingdao Haier Technology Co.,Ltd	CN	34EF
+Renesas Electronics (Penang) Sdn. Bhd.	MY	8849
+SZ DJI TECHNOLOGY CO.,LTD	CN	8885
+Sagemcom Broadband SAS	FR	4852
+Samsung Electronics Co.,Ltd	KR	042E 10AB 3C83 889C
+Schnick-Schnack-Systems GmbH	DE	348FB
+Shanghai AdaptComm Technology Co., Ltd.	CN	948D
+Shanghai MRDcom Co.,Ltd	CN	30BE
+Shenyang wisdom Foundation Technology Development Co., Ltd.	CN	940C
+Shenzhen Advance River System Technology Co., Ltd	CN	348F2
+Shenzhen ChipTrip Technology Co,Ltd	CN	7000
+Shenzhen Nuoshi Technology Co., LTD.	CN	DC3A
+Shenzhen Rundian Innovation Technology Co., Ltd.	CN	9A95
+Shenzhen Sy-Fiber Optical Communication Technology.Co.,Ltd	CN	E43D
+Shenzhen Urovo Technology Co.,Ltd.	CN	B43D
+Shenzhen YOUHUA Technology Co., Ltd	CN	A440
+Sichuan AI-Link Technology Co., Ltd.	CN	A485
+Signify B.V.	NL	C496
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	602B
+TP-Link Systems Inc.	US	A848 A8DC
+Team Group Inc	TW	A0BD
+Tesla,Inc.	US	0C8F
+Texas Instruments	US	7481
+VIETNAM POST AND TELECOMMUNICATION INDUSTRY TECHNOLOGY JOIN STOCK COMPANY	VN	B803
+Vantiva USA LLC	US	8094
+Virtual Trunk Pte Ltd	SG	348FA
+WiZ Connected Lighting Company Limited	HK	6C90
+Wiesheu GmbH	DE	348F9
+XySystem	KR	C0F3
+Zimory GmbH	DE	D4EA
+bluesky	CN	A4B7
+eero inc.	US	302B
+vivo Mobile Communication Co., Ltd.	CN	F481
+zte corporation	CN	CCBD

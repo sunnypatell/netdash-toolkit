@@ -81,7 +81,8 @@ export function ResultCard({
 
   return (
     <section className={cn("min-w-0 space-y-2", className)} aria-label={title}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b pb-1.5">
+      {/* as tall as with the copy button, so headings side by side share a line */}
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b pb-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h2 className="text-base font-semibold">{title}</h2>
           {badges && badges.length > 0 && (
@@ -140,7 +141,7 @@ export function ResultCard({
                 >
                   {formatValue(item.value)}
                   {item.description && (
-                    <span className="text-muted-foreground mt-0.5 block font-sans text-xs">
+                    <span className="text-muted-foreground mt-0.5 block font-sans text-xs wrap-anywhere [word-break:normal]">
                       {item.description}
                     </span>
                   )}

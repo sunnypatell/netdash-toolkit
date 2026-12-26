@@ -1,0 +1,95 @@
+AMERGINT Technologies	US	8852
+Amazon Technologies Inc.	US	7437 84D0
+Amimon Ltd	IL	0C96
+Apple, Inc.	US	7C2C 8005 98BB F035
+Arab International Optronics	EG	C89D
+Arista Networks	US	C082
+Aristocrat Technologies Australia Pty. Ltd.	AU	786F
+CIG SHANGHAI CO LTD	CN	0488
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	A8D9
+Caldero Limited	GB	B44E
+Chyi Lee industry Co., ltd.	TW	9886
+Cisco Meraki	US	C466
+Cisco Systems, Inc	US	00FE 6CE3
+D-Link International	SG	144D 9C43
+Dairy Cheq Inc	CA	58D3
+Dell Inc.	US	C4D3
+ECHOSENS	FR	F057
+EM Microelectronic	CH	8C7F
+Equitech Industrial(DongGuan)Co.,Ltd	CN	403C
+Espressif Inc.	CN	B81A
+Espressif Inc.	VG	EC1B
+FN-LINK TECHNOLOGY Ltd.	CN	1005
+FUNAI ELECTRIC CO., LTD.	JP	040E
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	04F4
+GE Energy	GB	0032
+GINT	KR	7454
+GSK CNC EQUIPMENT CO.,LTD	CN	D87E
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	5897 F420
+GooWi Wireless Technology Co., Limited	CN	68ED
+Google, Inc.	US	48D5
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0CBD 18DD 28EC 4C29 6C3F B8F6
+Hangzhou Ezviz Software Co.,Ltd.	CN	540D
+Huahao Fangzhou Technology Co.,Ltd	CN	9089
+Huawei Device Co., Ltd.	CN	3493 74E5 A801
+Ikor Metering	ES	8C28
+Inmarsat	GB	186A
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	D8F3
+Intel Corporate	MY	649A
+Kurth Electronic GmbH	DE	18CF
+LEEDARSON LIGHTING CO., LTD.	CN	1CBD
+LG Electronics (Mobile Communications)	KR	6C8A 98F7
+Limidea Concept Pte. Ltd.	SG	3820
+Merging Technologies SA	CH	3059
+Meta Platforms, Inc.	US	D459
+Metrum Technologies	US	70B6
+Microsoft Corporation	US	C0D5
+Mist Systems, Inc.	US	0026
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	78DC
+Nanjing RISC-V Institute Co., Ltd.	CN	0434
+New H3C Technologies Co., Ltd	CN	74CB
+NexFi	CN	94DB
+Nokia Corporation	FI	2007
+OnePlus Technology (Shenzhen) Co., Ltd	CN	AC18
+Qardio, Inc	US	5C1F
+Qsono Electronics Co., Ltd	CN	4C37
+Quectel Wireless Solutions Co.,Ltd.	CN	00CB
+Robert Bosch GmbH	DE	FCBD
+Rootous System Co.,Ltd	KR	6C30
+SAMSUNG ELECTRO MECHANICS CO., LTD.	KR	78F0
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	04AA
+Sagemcom Broadband SAS	FR	8C89
+Samsung Electronics Co.,Ltd	KR	30C9
+Shaanxi GuoLian Digital TV Technology Co.,Ltd.	CN	AC57
+Shanghai Ikotek Technology Co.,Ltd	CN	6467
+Shenzhen Ailyworld Technology Co.,Ltd.	CN	6408
+Shenzhen JMicron Intelligent Technology Developmen	CN	EC8A
+Shenzhen TINNO Mobile Technology Corp.	CN	181C
+Siemens Industrial Automation Products Ltd., Chengdu	CN	1057
+Silicon Laboratories	US	2460
+Snuza International Pty. Ltd.	ZA	44E1
+SolarEdge Technologies	IL	84C5
+Solidigm Technology	US	C8B7
+Super Micro Computer, Inc.	US	B016
+TCPlink	KR	587A
+TOPDON TECHNOLOGY Co.,Ltd.	CN	38E0
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	18C7
+TP-Link Systems Inc.	US	D4DF
+Takahata Precision	JP	50D7
+Talari Networks	US	443D
+Tendyron Corporation	CN	1080
+Tercel technology co.,ltd	CN	C455
+Texas Instruments	US	74EA C00A
+Toshiba	JP	78B2
+Tuya Smart Inc.	US	D868
+Ubiquiti Inc	US	581F
+Uncord Technologies Private Limited	IN	147C
+WBS Technology	AU	A035
+WNC Corporation	TW	1CBE
+WYMA Tecnologia	BR	7475
+Wingtech Mobile Communications Co., Ltd.	CN	8408
+Wintop	CN	D0CC
+Xiaomi Communications Co Ltd	CN	7C61
+eero inc.	US	78D6
+shenzhen yunmao information technologies co., ltd	CN	940E
+zte corporation	CN	4882

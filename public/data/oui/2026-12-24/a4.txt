@@ -1,0 +1,159 @@
+ASSEM TECHNOLOGY CO.,LTD.	TW	5493D
+ASUSTek COMPUTER INC.	TW	604C
+AUSOUNDS INTELLIGENCE, LLC	US	54935
+Advanced Mechanical Technology, Inc. d/b/a AMTI	US	F4547
+Advanced Wireless Dynamics S.L.	ES	701C
+Advice	IL	5493B
+Alcatel-Lucent IPD	CA	0C02
+AltoBeam Inc.	CN	48FD
+Amlogic, Inc.	US	1C10
+Annapurna labs	IL	6034C F454A
+Ant Financial（Hang Zhou）Network Technology Co.,Ltd.	CN	FC7A2
+Apple, Inc.	US	10C9 8879 DCCA
+Arrival Elements BV	NL	3052
+Axel Technology	IT	50D0D
+Axis Communications AB	SE	B84F
+BJ COTYTECH TECHNOLOGY CO.,LTD	CN	5493C
+BSH Hausgeräte GmbH	DE	680E
+Baidu Online Network Technology (Beijing) Co., Ltd	CN	10B9
+Beijing ANTVR Technology Co., LTD	CN	50D01
+Beijing YangLian Networks Technology co., LTD	CN	50D0C
+Bluebank Communication Technology Co.Ltd	CN	A4D3
+Broadcom Inc.	DE	FC7A0
+Bubendorff SAS	FR	A404
+Bweetech Electronics Technology (Shanghai) Co.,Ltd	CN	6034B
+Care Bloom, LLC	US	F454E
+Changsha SinoCare, Inc	CN	50D0A
+Chengdu EVECCA Technology Co.,Ltd.	CN	54938
+China Dragon Technology Limited	CN	D06F
+Chongqing Hengxun Liansheng Industrial Co.,Ltd	CN	F4543
+Cisco Systems, Inc	US	5C8A A07F B4E3 E41C
+Cliptech Industria e Comercio Ltda	BR	FC7A3
+Commscope	US	CC62
+Cooler Master Technology Inc	TW	C80D
+Deep Sea Electronics Ltd	GB	E8C1
+Denshijiki Industry Co.,Ltd	JP	F4545
+Diehl Metering GmbH	DE	940C
+Do Easy International Limited	TW	54939
+Drov Technologies	US	60347
+EEG Enterprises Inc	US	60341
+Earshots	NZ	F4544
+Ericsson AB	SE	9804
+Extreme Networks, Inc.	US	7CF7
+Fiberhome Telecommunication Technologies Co.,LTD	CN	5CA4 6CD1
+GROUPE LDLC	FR	4466
+Google, Inc.	US	404A
+Graco Inc.	US	F454B
+Guangzhou Hysoon Electronic Co., Ltd.	CN	50D03
+HOOC AG	CH	FC7A4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	10DA 686A 94F9 A46B B0F0 C402 F4D6
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	A459
+Hangzhou Lanly Technology Co., Ltd.	CN	60345
+Hangzhou Zhongxinghui Intelligent Technology Co., Ltd.	CN	60342
+Hannto Technology Co., Ltd	CN	54936
+Hefei Feier Smart Science&Technology Co. Ltd	CN	FC7AE
+Hewlett Packard Enterprise	US	5C7D
+Huawei Device Co., Ltd.	CN	005F 2487 384B D891 F0EA
+Human-life Information Platforms Institute	JP	60344
+I-MOON TECHNOLOGY CO., LIMITED	HK	54933
+IEC Technologies S. de R.L de C.V.	MX	984E
+IEEE Registration Authority	US	50D0 5493 6034 F454 FC7A
+InView Technology Corporation	US	D499
+Innovative Advantage	US	FC7A7
+Integrated Dynamics Engineering GmbH	DE	F454C
+Intel Corporate	MY	284A 4872 A0C5 B060 E471 F475
+Intelligent Surveillance Corp	US	54930
+Introl Design	US	F4546
+KARRY COMMUNICATION LIMITED	HK	FC7A8
+KNVISION	KR	6034E
+Kaynes technology India Ltd	IN	6034D
+Kwikset	US	1050
+LCFC(Hefei) Electronics Technology co., ltd	CN	88C2
+Lechpol Electronics Leszek Sp.k.	PL	60346
+Lonton infomation tech Ltd., Co	CN	F4549
+Loongson Technology Corporation Limited	CN	6444
+Marquardt India Pvt Ltd	IN	78BA
+Mist Systems, Inc.	US	1454
+Mitsubishi Electric Corporation	JP	94B5
+NETIO products a.s.	CZ	242C
+NKT Photonics A/S	DK	F4540
+Nabto	DK	BCE1
+Nanjing Decowell Automation Co.,LTD	CN	F8FB
+Nederman Holding AB	SE	5493E
+Nintendo Co.,Ltd	JP	C0CF
+OB Telecom Electronic Technology Co., Ltd	CN	0C2A
+OEM PRODUCTION INC.	US	50D09
+Oberix Group Pty Ltd	AU	FC7A9
+PT Indoreka Jaya Wutama	ID	F875
+PT Telkom Indonesia	ID	F4541
+Peerless AV	US	AC30
+PixArt Imaging Inc.	TW	588E
+PointGrab	IL	50D06
+Powerleader Science and Technology Co. Ltd.	CN	74B5
+Private		8C54
+QRS Music Technologies, Inc.	US	74A7
+RED Hydrogen LLC	US	54937
+Raven Industries Inc.	US	50D04
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	C8CD
+Ruijie Networks Co.,LTD	CN	C076
+SAEL SRL	IT	F454D
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	10BE
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	AC6E
+SHENZHEN KUKU TECHNOLOGY CO.,LTD	CN	FC7AD
+SHENZHEN ORFA TECH CO.,LTD	CN	E098
+SISNET CO., LTD	KR	906A
+SMAX Technology Co., Ltd.	TW	D425
+Sagemcom Broadband SAS	FR	8423
+Sagetech Corporation	US	50D0E
+Samsung Electronics Co.,Ltd	KR	2452 50C8 60D0 8466 A490 E430
+Scancom	ES	6034A
+Seneco A/S	DK	50D02
+Sensear Pty Ltd	AU	94CE
+Shanghai Kanghai Information System CO.,LTD.	CN	54934
+Shanghai Pujiang Smart Card Systems Co., Ltd.	CN	50D07
+Shanghai Zenchant Electornics Co.,LTD	CN	488C
+ShenZhen Smart&Aspiration Co.,LTD	CN	54931
+Shenzhen ALFEYE Technology CO.,Ltd	CN	FC7AC
+Shenzhen Belon Technology CO.,LTD	CN	1417
+Shenzhen Cudy Technology Co., Ltd.	CN	F4548
+Shenzhen Elebao Technology Co., Ltd	CN	FC7AA
+Shenzhen G-world Technology Incorporated Company	CN	5C36
+Shenzhen HantangFengyun Technology Co.,Ltd	CN	60349
+Shenzhen New Chip Intelligence Co.,LTD	CN	8C01
+Shenzhen Nokelock Technology Co, Ltd.	CN	FC7AB
+Shenzhen Sowell Technology Co., LTD	CN	CCAF
+Shenzhen Trolink Technology CO, LTD	CN	9408
+Shenzhen VMAX New Energy Co., Ltd.	CN	FC7A1
+Shenzhen lncar Technology Co.,Ltd	CN	60343
+Sichuan AI-Link Technology Co., Ltd.	CN	C0B9
+Silicon Laboratories	US	6023
+Snap, Inc.	US	980E
+Sonifex Ltd.	GB	D0B1
+Sonova AG	CH	D869
+Sun Cupid Technology (HK) LTD	HK	687D
+Syfer	US	FC7A5
+TAIYO YUDEN CO.,LTD	JP	4893
+TCT mobile ltd	CN	442D
+TECNO MOBILE LIMITED	HK	C451
+TIME ENGINEERING CO., LTD.	JP	60348
+TP-Link Systems Inc	US	60B7
+TRAXENS	FR	50D00
+TREXOM S.r.l.	IT	50D05
+TRI WORKS	JP	F4542
+Thales Canada Inc.	CA	2495
+Tianyi Telecom Terminals Company Limited	CN	640E
+Token	US	FC7A6
+Tonly Technology Co. Ltd	CN	001C
+Tripwire Inc.	US	B054
+UNIQON	KR	60340
+Ubiquiti Inc	US	243C
+Vanu Inc.	US	18A9
+WNC Corporation	TW	90DE
+Wonders Technology Co., Ltd.	CN	5493A
+Xiaomi Communications Co Ltd	CN	38ED 7C49 F85F
+XinLian'AnBao（Beijing）Technology Co.，LTD.	CN	50D08
+ZHENG DIAN ELECTRONICS LIMITED	CN	50D0B
+Zen Eye Co.,Ltd	KR	B4B5
+essensys plc	GB	6C01
+genua GmbH	DE	54932
+zte corporation	CN	5CF4 E047

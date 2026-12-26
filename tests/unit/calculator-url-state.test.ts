@@ -5,16 +5,16 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
-import { MTUCalculator } from "@/components/tools/mtu-calculator"
 import { SubnetMaskConverter } from "@/components/tools/subnet-mask-converter"
 import { MACFormatter } from "@/components/tools/mac-formatter"
 import { PortReference } from "@/components/tools/port-reference"
-import { NetworkCalculator } from "@/components/tools/network-calculator"
 import { ProtocolReference } from "@/components/tools/protocol-reference"
 import { VLSMPlanner } from "@/components/tools/vlsm-planner"
-import { VLANManager } from "@/components/tools/vlan-manager"
 
-// every input in the query string, bar the vlsm and vlan/port tables, which are unbounded lists
+// links prefetch through the router, which only exists inside next
+vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
+
+// every input in the query string, bar long vlsm lists and the vlan/port tables, which are unbounded
 
 for (const name of ["ResizeObserver", "IntersectionObserver"] as const) {
   if (!(name in window)) {
@@ -64,69 +64,36 @@ function mount(
 }
 
 /** every value any url update carried, so a leak cannot hide in one call */
-function allUrlValues(onUrlUpdate: ReturnType<typeof vi.fn>): string[] {
-  return onUrlUpdate.mock.calls.flatMap((call) => [...call[0].searchParams.values()] as string[])
-}
 
 afterEach(cleanup)
 
 describe("results arrive from the link, with no Calculate button", () => {
-  it("mtu calculator derives MSS on arrival", async () => {
-    mount(MTUCalculator, "?mtu=1500&ip=ipv4&transport=tcp")
-    expect(await screen.findByText("Effective IP MTU")).toBeTruthy()
-    // payload and mss are both 1460 on plain ipv4 ethernet
-    expect(screen.getAllByText("1460 bytes")).toHaveLength(2)
-    expect(screen.queryByRole("button", { name: /^calculate$/i })).toBeNull()
-  })
-
-  it("mtu calculator applies encapsulation from the link", async () => {
-    mount(MTUCalculator, "?mtu=1500&ip=ipv4&transport=tcp&encap=gre")
-    // 1500 - 24 = 1476 effective, so payload and mss are both 1436
-    expect(await screen.findByText("1476 bytes")).toBeTruthy()
-    expect(screen.getAllByText("1436 bytes")).toHaveLength(2)
-  })
-
-  it("mtu calculator flags an RFC 8200 violation from the link alone", async () => {
-    mount(MTUCalculator, "?mtu=1300&ip=ipv6&transport=tcp&encap=gre")
-    expect(await screen.findByText(/1280-byte IPv6 minimum link MTU/)).toBeTruthy()
-  })
-
   it("subnet mask converter converts on arrival", async () => {
     mount(SubnetMaskConverter, "?mask=26")
-    // the binary form exists only in the conversions card, not the /0 to /32 table further down
-    expect(await screen.findByText("All notations for /26")).toBeTruthy()
-    expect(screen.getByText("11111111.11111111.11111111.11000000")).toBeTruthy()
-    expect(screen.getAllByText("255.255.255.192").length).toBeGreaterThan(0)
+    expect(await screen.findByText("11111111.11111111.11111111.11000000")).toBeTruthy()
+    expect(screen.getByText("255.255.255.192")).toBeTruthy()
+    expect(screen.getByText("0xffffffc0")).toBeTruthy()
     expect(screen.queryByRole("button", { name: /^convert$/i })).toBeNull()
   })
 
   it("subnet mask converter accepts a wildcard through the link", async () => {
     mount(SubnetMaskConverter, "?mask=0.0.0.255")
-    expect(await screen.findByText("All notations for /24")).toBeTruthy()
+    expect(
+      await screen.findByText(/^Wildcard 0\.0\.0\.255 is a \/24, mask 255\.255\.255\.0/)
+    ).toBeTruthy()
   })
 
   it("mac formatter formats on arrival", async () => {
     mount(MACFormatter, "?mac=001a2b3c4d5e")
-    // the eui-64 and binary render only for a parsed address, unlike the always-on notation card
-    expect(await screen.findByText("021A:2BFF:FE3C:4D5E")).toBeTruthy()
+    expect(await screen.findByText("021a:2bff:fe3c:4d5e")).toBeTruthy()
+    expect(screen.getByText("001a-2b3c-4d5e")).toBeTruthy()
     expect(screen.getByText("00000000 00011010 00101011 00111100 01001101 01011110")).toBeTruthy()
-  })
-
-  it("network calculator opens the ip math tab and computes it", async () => {
-    mount(NetworkCalculator, "?tab=ipmath&ip1=10.0.0.5&ip2=10.0.3.200")
-    expect(await screen.findByText("10.0.0.0/22")).toBeTruthy()
-  })
-
-  it("network calculator opens the throughput tab and computes it", async () => {
-    mount(NetworkCalculator, "?tab=throughput&bandwidth=1000&rtt=50&window=65535")
-    // 1 Gbps over 50 ms holds 6.25 MB, and the window to fill the pipe is the same figure
-    expect(await screen.findByText("10.49 Mbps")).toBeTruthy()
-    expect(screen.getAllByText("6,250,000 bytes (6103.52 KiB)")).toHaveLength(2)
   })
 
   it("port reference filters by category from the link", async () => {
     mount(PortReference, "?category=vpn")
     expect(await screen.findByText("WireGuard")).toBeTruthy()
+    expect(screen.getByText("L2TP")).toBeTruthy()
     expect(screen.queryByText("HTTPS")).toBeNull()
   })
 
@@ -142,16 +109,22 @@ describe("results arrive from the link, with no Calculate button", () => {
 
   it("vlsm planner plans the linked block with no Calculate button", async () => {
     mount(VLSMPlanner, "?tab=results&network=192.168.0.0&prefix=24")
-    // defaults are 120, 50 and 10 hosts, so /25, /26 and /28 in that order
-    expect(await screen.findByText("192.168.0.0/25")).toBeTruthy()
-    expect(screen.getByText("192.168.0.128/26")).toBeTruthy()
-    expect(screen.queryByRole("button", { name: /calculate vlsm/i })).toBeNull()
+    // defaults start with 120, 50 and 10 hosts, so /25, /26 and /28 in that order
+    for (const subnet of ["192.168.0.0/25", "192.168.0.128/26", "192.168.0.192/28"]) {
+      expect(await screen.findByRole("link", { name: subnet })).toBeTruthy()
+    }
+    expect(screen.queryByRole("button", { name: /calculate/i })).toBeNull()
   })
 
   it("vlsm planner reports an unfittable block instead of a stale plan", async () => {
     mount(VLSMPlanner, "?tab=results&network=192.168.0.0&prefix=28")
-    expect(await screen.findByText(/Cannot fit requirement/)).toBeTruthy()
-    expect(screen.queryByText("Subnet Allocations")).toBeNull()
+    expect(
+      await screen.findByText(
+        "Main office needs a /25, which is larger than 192.168.0.0/28 itself."
+      )
+    ).toBeTruthy()
+    expect(screen.queryByRole("table", { name: "Subnets" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Export" })).toHaveProperty("disabled", true)
   })
 
   it.each(["24abc", "2e1"])(
@@ -162,27 +135,19 @@ describe("results arrive from the link, with no Calculate button", () => {
       expect(
         await screen.findByText(/prefix length must be a whole number from 0 to 32/i)
       ).toBeTruthy()
-      const field = await screen.findByLabelText("Prefix Length")
+      const field = await screen.findByLabelText("Parent network")
       expect(field.getAttribute("aria-invalid")).toBe("true")
       expect(
         document.getElementById(field.getAttribute("aria-describedby") ?? "")?.textContent
       ).toMatch(/prefix length/i)
-      expect(screen.queryByRole("button", { name: /^copy/i })).toBeNull()
+      expect(screen.queryByRole("table")).toBeNull()
     }
   )
 
   it("vlsm planner names what its copy button copies", async () => {
     mount(VLSMPlanner, "?tab=results&network=192.168.0.0&prefix=24")
-    await screen.findByText("192.168.0.0/25")
-    expect(screen.getByRole("button", { name: "Copy VLSM plan as text" })).toBeTruthy()
-  })
-
-  it("vlan manager opens the config tab in the linked vendor dialect", async () => {
-    mount(VLANManager, "?tab=config&vendor=aruba-cx")
-    const textarea = (await screen.findByLabelText("Configuration")) as HTMLTextAreaElement
-    expect(textarea.value).toMatch(/no routing/)
-    expect(textarea.value).not.toMatch(/switchport/)
-    expect(screen.queryByRole("button", { name: /generate configuration/i })).toBeNull()
+    expect(await screen.findByRole("button", { name: "Copy plan as Markdown table" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Copy free blocks" })).toBeTruthy()
   })
 })
 
@@ -191,28 +156,17 @@ describe("edits are written back to the query string", () => {
     const onUrlUpdate = vi.fn()
     mount(SubnetMaskConverter, "?mask=24", onUrlUpdate)
 
-    fireEvent.change(screen.getByLabelText("Subnet Mask"), { target: { value: "30" } })
+    fireEvent.change(screen.getByLabelText("Subnet mask"), { target: { value: "30" } })
 
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
     expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("mask")).toBe("30")
-  })
-
-  it("mtu calculator rewrites mtu as you type", async () => {
-    const onUrlUpdate = vi.fn()
-    mount(MTUCalculator, "?mtu=1500", onUrlUpdate)
-
-    // exact, because "Link MTU" is also a result row label
-    fireEvent.change(screen.getByLabelText("Link MTU (bytes)"), { target: { value: "9000" } })
-
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
-    expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("mtu")).toBe("9000")
   })
 
   it("port reference rewrites the search term", async () => {
     const onUrlUpdate = vi.fn()
     mount(PortReference, "", onUrlUpdate)
 
-    fireEvent.change(screen.getByLabelText(/Search by port number or service/), {
+    fireEvent.change(screen.getByLabelText("Port number, service or range"), {
       target: { value: "rsync" },
     })
 
@@ -224,61 +178,47 @@ describe("edits are written back to the query string", () => {
 describe("no stale result beside invalid input", () => {
   it("subnet mask converter clears the conversions when the mask goes bad", async () => {
     mount(SubnetMaskConverter, "?mask=24")
-    expect(await screen.findByText("All notations for /24")).toBeTruthy()
+    expect(await screen.findByText("0xffffff00")).toBeTruthy()
 
-    fireEvent.change(screen.getByLabelText("Subnet Mask"), { target: { value: "255.0.255.0" } })
+    fireEvent.change(screen.getByLabelText("Subnet mask"), { target: { value: "255.0.255.0" } })
 
-    await waitFor(() => expect(screen.queryByText("All notations for /24")).toBeNull())
-    expect(screen.getByText(/Non-contiguous masks are rejected/)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText("0xffffff00")).toBeNull())
+    // never a prefix for it, but a wildcard may have gaps
+    expect(screen.queryByText("Prefix length")).toBeNull()
+    expect(screen.getAllByText(/is not a subnet mask.*valid as an ACL wildcard/)).not.toHaveLength(
+      0
+    )
+
+    fireEvent.change(screen.getByLabelText("Subnet mask"), { target: { value: "255.255.255" } })
+    await waitFor(() => expect(screen.getByText(/A dotted mask has four numbers/)).toBeTruthy())
   })
 
   it("mac formatter clears the formats when the address goes bad", async () => {
     mount(MACFormatter, "?mac=001a2b3c4d5e")
-    expect(await screen.findByText("021A:2BFF:FE3C:4D5E")).toBeTruthy()
+    expect(await screen.findByText("021a:2bff:fe3c:4d5e")).toBeTruthy()
 
-    fireEvent.change(screen.getByLabelText("MAC Address"), { target: { value: "nonsense" } })
+    fireEvent.change(screen.getByLabelText("MAC addresses"), { target: { value: "nonsense" } })
 
-    await waitFor(() => expect(screen.queryByText("021A:2BFF:FE3C:4D5E")).toBeNull())
-    expect(screen.getByText(/Not a MAC address/)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText("021a:2bff:fe3c:4d5e")).toBeNull())
+    expect(screen.getByText(/No MAC address here/)).toBeTruthy()
   })
 })
 
 describe("unbounded lists stay out of the url", () => {
-  it("vlsm requirement names never reach the query string", async () => {
+  it("vlsm subnets travel in the link until the list is too long for one", async () => {
     const onUrlUpdate = vi.fn()
     mount(VLSMPlanner, "?network=10.0.0.0&prefix=20", onUrlUpdate)
+    const list = await screen.findByLabelText("Subnets you need")
+    const need = () => onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("need")
 
-    // the panel is lazy, so wait for it before driving it
-    fireEvent.change(await screen.findByLabelText("New subnet name"), {
-      target: { value: "Warehouse" },
-    })
-    fireEvent.change(screen.getByLabelText("New subnet hosts needed"), { target: { value: "30" } })
-    fireEvent.click(screen.getByRole("button", { name: /^add$/i }))
+    fireEvent.change(list, { target: { value: "Warehouse 30" } })
+    await waitFor(() => expect(need()).toBe("Warehouse 30"))
 
-    // the row is on screen, so it was added
-    expect(await screen.findByDisplayValue("Warehouse")).toBeTruthy()
-    // but no url update ever carried it
-    expect(allUrlValues(onUrlUpdate)).not.toContain("Warehouse")
-  })
-
-  it("vlan names never reach the query string", async () => {
-    const onUrlUpdate = vi.fn()
-    mount(VLANManager, "?tab=vlans", onUrlUpdate)
-
-    fireEvent.change(await screen.findByLabelText("New VLAN ID"), { target: { value: "77" } })
-    fireEvent.change(screen.getByLabelText("New VLAN name"), { target: { value: "Warehouse" } })
-    fireEvent.click(screen.getByRole("button", { name: /add vlan/i }))
-
-    expect(await screen.findByText("VLAN 77")).toBeTruthy()
-    expect(allUrlValues(onUrlUpdate)).not.toContain("Warehouse")
-    expect(allUrlValues(onUrlUpdate)).not.toContain("77")
-  })
-
-  it("still puts the vlan manager's scalar vendor choice in the url", async () => {
-    const onUrlUpdate = vi.fn()
-    mount(VLANManager, "?tab=config&vendor=cisco-ios", onUrlUpdate)
-    // the tab and vendor arrived from the link, which is the half that belongs there
-    const textarea = (await screen.findByLabelText("Configuration")) as HTMLTextAreaElement
-    expect(textarea.value).toMatch(/switchport mode trunk/)
+    const long = Array.from({ length: 200 }, (_, i) => `Warehouse ${i} /31`).join("\n")
+    fireEvent.change(list, { target: { value: long } })
+    // blank, not absent: an absent list would open the example as if it were yours
+    await waitFor(() => expect(need()).toBe(""))
+    expect((list as HTMLTextAreaElement).value).toBe(long)
+    expect(screen.getByText(/too long for the link/)).toBeTruthy()
   })
 })

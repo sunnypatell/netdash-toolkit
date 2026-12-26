@@ -1,0 +1,96 @@
+ACKSYS	FR	58086
+AINOS INC. TAIWAN BRANCH	TW	58081
+ASUSTek COMPUTER INC.	TW	A09F
+AUMOVIO Systems, Inc.	US	2056
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	A83D
+Also, Inc.	US	5808C
+AltoBeam Inc.	CN	BCAE
+Apple, Inc.	US	4C35 5812 5CBA 5CCF 848D 9423 ECB8
+Avaya Inc	US	B0AA BCAB
+AzureWave Technology Inc.	TW	6CF8
+BLUECOM	KR	B83E
+Beijing ShiYan Technology Co., Ltd	CN	58082
+Blink by Amazon	US	7043
+Bosung Electronics Co., Ltd.	KR	1CD1
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	6CAD
+CODAN ARGUS AG	CH	4ACE
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	3461
+China Mobile Group Device Co.,Ltd.	CN	74B7
+China Mobile Iot Limited company	CN	14CA
+Cisco Systems, Inc	US	44D9 7498 7C4F 7C74 D471 D4BD
+Credo	US	9ACA
+Công ty Cổ phần Thiết bị Công nghiệp GEIC	VN	4CDF
+D-Link International	SG	0024 ECE0
+Dedicated Micros Malta LTD	MT	0063
+Dynalec Corporation	US	50D5
+Espressif Inc.	VG	080A
+Fiberhome Telecommunication Technologies Co.,LTD	CN	D42D
+Fujian Ruihe Technology Co., Ltd.	CN	58083
+GOPEACE Inc.	KR	C4F1
+Gateview Technologies	US	5808A
+Globalscale Technologies, Inc.	CN	F04E
+GreenPriz	FR	DC9E
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	B4A3
+HMD Global Oy	FI	F8CB
+HP Inc.	US	D008
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4808 8458 A062 E09B
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	BC28
+Hitron Technologies. Inc	TW	382B
+Hon Hai Precision Ind. Co.,Ltd.	CN	9C97
+Honor Device Co., Ltd.	CN	D849
+Huawei Device Co., Ltd.	CN	00D5 9405 981D
+Hubbell Building Automation, Inc.	US	6C3F
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	2818
+IEEE Registration Authority	US	5808
+Intel Corporate	MY	489A 9CE0
+JMR Electronics, Inc	US	A0A1
+Jiangsu Delianda Intelligent Technology Co., Ltd.	CN	58087
+Jinan USR IOT Technology Limited	CN	D420
+KZ Broadband Technologies, Ltd.	CN	6CEF
+Kasda Networks Inc	CN	8067
+Kymeta Purchasing	US	BC90
+MEDIAEDGE Corporation	JP	C421
+Mallow SAS	FR	28EA
+Malvern Instruments Ltd	GB	7054
+MileOne Technologies Inc	US	5808E
+Mobileye Vision Technologies LTD	IL	58088
+Murata Manufacturing Co., Ltd.	JP	E4CA
+NEOiD	BR	58080
+NEXAIOT	TW	A49E
+NX Technologies	KR	5092
+New H3C Technologies Co., Ltd	CN	388E 38BE 74CB
+Obihai Technology, Inc.	US	9CEF
+PANOPTICS CORP.	KR	4CA8
+PEGATRON CORPORATION	TW	8843
+Polostar Technology Corporation	TW	184D
+QTS NETWORKS	CN	FC0F
+Ragsdale Technology	US	A400
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	F824
+Routerboard.com	LV	C434
+SCL Elements	CA	E47D
+SHENZHEN ZHILU TECHNOLOGY CO.,LTD	CN	2C13
+Sagemcom Broadband SAS	FR	44B1 E8A6
+Samsung Electronics Co.,Ltd	KR	88D2
+Shanghai Chint Power Systems Co., Ltd.	CN	34E4
+Shenzhen Intellirocks Tech. Co. Ltd.	CN	D4FC
+Shenzhen Shengxi Industrial Co.,Ltd	CN	C8E7
+Shenzhen TCL New Technology Co., Ltd	CN	5C76
+Shenzhen TONG BO WEI Technology CO.,LTD	CN	283E
+Shenzhen Yumutek co.,ltd	CN	58084
+Sonavation, Inc.	US	D8DD
+Sonova Consumer Hearing GmbH	DE	78DA
+Suzhou Huichuan United Power System Co.,Ltd	CN	5808D
+TECNO MOBILE LIMITED	HK	C097
+Telechips, Inc.	KR	90FC
+Tessolve Semiconductor Private Limited	IN	5071
+Triton Sensors	US	5808B
+Valeo Auto- Electric Hungary Ltd	HU	7445
+Vanguard Protex Global	US	58085
+Vitec Group, Camera Dynamics Ltd	GB	A4B8
+Wanan Hongsheng Electronic Co.Ltd	CN	ACEF
+Wuxi Qinghexiaobei Technology Co., Ltd.	CN	58089
+XINGFEI （H.K）LIMITED	CN	4419
+Xiaomi Communications Co Ltd	CN	8016
+eero inc.	US	2072
+vivo Mobile Communication Co., Ltd.	CN	90F7
+zte corporation	CN	AC4B

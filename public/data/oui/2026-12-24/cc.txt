@@ -1,0 +1,136 @@
+4MOD Technology	FR	B0CE2
+AO GK NATEKS	RU	14B3
+AXIMUM PRODUITS ELECTRONIQUES	FR	10DB
+Agrisys A/S	DK	B0CE1
+Airenetworks	ES	0C26
+AltoBeam Inc.	CN	2C7A
+Amazon Technologies Inc.	US	98F3 ACFC
+Annapurna labs	IL	0C476
+Apple, Inc.	US	0C5D 7440 C0F8
+Arcadyan Corporation	TW	6422
+Ascon Ltd.	JP	FCE4
+Axis Communications AB	SE	AC8E
+Beijing Viazijing Technology Co., Ltd.	CN	B0CE5
+CHAINTECH Technology Corp.	TW	C437C
+CIX TECHNOLOGY INC.	US	C4372
+Changzhou runningtech industrial technology Co., Ltd.	CN	C4375
+Chengdu Jiarui Hualian Communication Technology Co	CN	E88C
+CircuitWerkes, Inc.	US	94048
+Cisco Systems, Inc	US	00FC 0868 08A7 2027
+Commscope	US	94B9
+Corporacion Empresarial Altra SL	ES	28FF
+Cyrus Audio LTD	GB	0C477
+D-Link International	SG	E818
+DEPO Electronics Ltd	RU	F86E
+DMECOM TELECOM CO.,LTD.	TW	0C475
+DRS Naval Power Systems, Inc.	US	C437B
+Dense Air Networks US LLC	US	68BA
+EBI Patient Care, Inc.	US	B0CE7
+ENTEC Electric & Electronic Co., LTD.	KR	94049
+Espressif Inc.	CN	84A8
+Espressif Inc.	VG	9C01
+Faaftech	BR	B0CEC
+Fiberhome Telecommunication Technologies Co.,LTD	CN	7439
+Fortinet, Inc.	US	68AE
+Foxconn Brasil Industria e Comercio Ltda	BR	0C47E
+GOCOAX, INC	US	94041
+GODOX Photo Equipment Co., Ltd.	CN	0C47D
+Gateview Technologies	US	B0CE3
+General Industrial Controls Pvt Ltd	IN	0C471
+Gowing Business And Contracting Wenzhou Co., LTD	CN	94047
+Gridwiz Inc.	KR	5CA0
+HMD Global Oy	FI	A86F
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0005 04BC 686E CC81 E07A
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	0881
+Hangzhou Yongkong Technology Co., Ltd.	CN	94040
+Hanzhuo Information Technology(Shanghai) Ltd.	CN	9404D
+Hitachi Global Life Solutions, Inc.	JP	1888
+Huawei Device Co., Ltd.	CN	8012 8463 907A B0FE D898
+Hunter Douglas	US	C8B5
+IEEE Registration Authority	US	0C47 9404 B0CE C437
+INPAQ Technology Co., Ltd	TW	C437A
+Inficomm Co., Ltd	CN	A432
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	DC8D E49D
+Intel Corporate	MY	1818 7CB8 90DF
+Joby Aviation, Inc.	US	C437E
+Juniper Networks	US	0034 9C83 F455
+KAIS Co.,Ltd.	KR	C4370
+KUMI ELECTRONIC COMPONENTS	KR	0C47C
+LG Electornics	PL	8411
+Liverock technologies,INC	JP	101B
+MICROTEST	TW	B0CEE
+MULTI-FIELD LOW TEMPERATURE TECHNOLOGY(BEIJING) CO., LTD.	CN	B0CE6
+Micro-Star INTL CO., LTD.	TW	4C6A
+Micronet LTD	IL	E832
+Mine Site Technologies	AU	689C
+Motorola Mobility LLC, a Lenovo Company	US	0827
+Motorola Solutions Inc.	US	4C34
+Murata Manufacturing Co., Ltd.	JP	A02B
+NETGEAR	US	809C
+NINGBO QIXIANG INFORMATION TECHNOLOGY CO., LTD	CN	0C478
+Nanjing Yacer Communication Technology Co. Ltd.	CN	94042
+Netavo Global Data Services Ltd	GB	C437D
+Nexpring Co. LTD.,	KR	3428
+Nokia Corporation	FI	2C15
+OptConnect	US	0C479
+PROSYST	FR	B4E9
+Philio Technology Corporation	TW	1823
+Phoenix Contact GmbH & Co. KG	DE	CCEA
+Pineberry Pi	PL	C4374
+Piranti	KR	B404
+ProConnections, Inc.	US	94044
+Qingdao Geesatcom Technology Co., Ltd	CN	0C474
+Qingdao Goertek Intelligent Sensor Co.,Ltd	CN	C4373
+Quectel Wireless Solutions Co.,Ltd.	CN	7CFC
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	A4B9
+Rich Source Precision IND., Co., LTD.	TW	0C47A
+Rockwell Automation	US	446E
+SAMSUNG ELECTRO MECHANICS CO., LTD.	KR	50F8
+SHENZHEN SANRAY TECHNOLOGY CO.,LTD	CN	94045
+SINEWY TECHNOLOGY CO., LTD	TW	782B
+Saab AB (publ)	SE	A8C5
+Safety System Product GmbH & Co. KG	DE	C4376
+Sam Nazarko Trading Ltd	GB	94046
+Samsung Electronics Co.,Ltd	KR	2073 2801 DCE6
+Shandong free optical technology co., ltd.	CN	9404B
+Shanghai CloudPrime.ai Technology Co, Ltd	CN	B0CE8
+Shanghai Xinjingwei Intelligent Technology Co., Ltd.	CN	B8CC
+Shanxi Baixin Information Technology Co., Ltd.	CN	9404C
+Shenzhen All-Smartlink Technology Co.,Ltd.	CN	F0E0
+Shenzhen Dangs Science and Technology CO.,Ltd.	CN	B0CEA
+Shenzhen Jooan Technology Co., Ltd	CN	0C470
+Shenzhen Link technology Co.,Ltd	CN	94043
+Shenzhen Mindray Animal Medical Technology Co.,LTD	CN	98E4
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	98D9
+Shenzhen Xtooltech Intelligent Co.,Ltd.	CN	B0CE4
+Shenzhen Yinwang Intelligent Technologies Co., Ltd.	CN	B838
+Shenzhen iComm Semiconductor CO.,LTD	CN	B85F
+Shenzhen mantunsci co., LTD	CN	984D
+Shimane Masuda Electronics CO.,LTD.	JP	0C473
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	7C1F C042
+Silicon Laboratories	US	A437 CCCC
+Skychers Creations ShenZhen Limited	CN	C4379
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	2CE6 8845
+SmartLicht systems co., ltd	CN	C4378
+Sony Interactive Entertainment Inc.	JP	2C44
+Spot AI, Inc.	US	0C47B
+Steelco SpA	IT	B0CE0
+Sun Fountainhead USA. Corp	US	CC4E
+Sun Yan International Trading Ltd.	CN	0C472
+Synaptics, Inc	US	9024
+SynchronicIT BV	NL	9404E
+TECNO MOBILE LIMITED	HK	1CCD
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1420
+Taiv Inc	CA	B0CE9
+Taiwan Inpro International Co.Ltd	TW	C4371
+Techroutes Network Pvt Ltd	IN	5CFF
+Universal Electronics, Inc.	US	003F
+Vicinity Technologies Limited	GB	C4377
+Vizio, Inc	US	14E7
+Watermark Systems (India) Private Limited	IN	B0CEB
+Xiaomi Communications Co Ltd	CN	1CD6 642E A4B3 E0F8
+Xiaomi EV Technology Co., Ltd.	CN	B0CED
+Zaram Technology. Inc.	KR	CC77
+eero inc.	US	C821
+hyBee Inc.	KR	9404A
+zte corporation	CN	3021 C4F9

@@ -1,0 +1,118 @@
+3S System Technology Inc.	TW	A86A
+AST International GmbH	DE	8C700
+Amazon Technologies Inc.	US	6CB1
+Antronix Inc.,	US	8C70C
+Apple, Inc.	US	18E3 249A 5895 58CA B475 FC57
+Arashi Vision Inc.	CN	F082
+Arrow Electronics,Inc.	US	00DAD
+Axiros GmbH	DE	0C21
+Bach-Simpson	CA	C4C2
+Baltic Latvian Universal Electronics LLC	US	FCDC
+Beijing Connected Information Technology Co.,Ltd.	CN	00DA2
+Borea	SI	B470
+BriView (Xiamen) Corp.	CN	04CA
+BroadSoft, Inc.	US	00DA8
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	3C76
+Cadac Holdings Ltd	GB	C4A6
+Cerebras Systems Inc	US	70F8
+China Mobile IOT Company Limited	CN	508D
+Cisco Meraki	US	E03D E4A8
+Cisco SPVTG	US	180F
+Cisco Systems, Inc	US	4039 A04F
+Commscope	US	64B1 A0DE
+Datapath Limited	GB	00DA4
+Dedicated Computing	US	E4EA
+Disruptive Cities SAPI DE CV	MX	5AAD
+Donguan WideLink Communication Technology Co.,Ltd.	CN	00DAC
+EPSa Elektronik & Präzisionsbau Saalfeld GmbH	DE	8C70D
+Eagle Wireless Engineering Centre SDN BHD	MY	F84B
+Eideal Company Limited	TW	8C707
+Emergent Vision Technologies Inc.	CA	E097
+Ericsson, EAB/RWI/K	SE	90AE
+Espressif Inc.	VG	4819 60F9 DCB1
+FRITZ! Technology GmbH	DE	C410
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	3494
+Fiber Mountain Inc.	US	D456
+Fiberhome Telecommunication Technologies Co.,LTD	CN	485F 90DE
+Fortune Brands Innovations, Inc.	US	8C70A
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	3406
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	DC83
+Gotech International Technology Limited	CN	2032
+HENGBAO Corporation LTD.	CN	F495
+HUAWEI TECHNOLOGIES CO.,LTD	CN	04B8 2CD3 44B1 6C8D B008 C40D EC1C F49C
+Hamilton Systems	US	4C85
+Hon Hai Precision Ind. Co.,Ltd.	CN	ECF9
+Huaqin Technology Co.,Ltd	CN	04B2
+Huawei Device Co., Ltd.	CN	1494 44C4 54D5 F001
+I.S.E. S.r.l.	IT	9CB4
+IEEE 802.15	US	BAEC
+IEEE Registration Authority	US	00DA 8C70
+Impulse Labs	US	C05C
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	D0B2
+Intel Corporate	MY	8C4A
+Interaxon Inc	CA	00DAB
+Iskratel d.o.o.	SI	4841
+Jiangxi Risound Electronics Co.,LTD	CN	6056
+Johnson Health Tech. (Shanghai) Co.,Ltd.	CN	8C70E
+Joule Group Limites	IE	8C706
+Kastle Systems	US	7CA7
+KoolPOS Inc.	CN	00DA1
+LG Electronics (Mobile Communications)	KR	5027
+LLC Katusha Print	KZ	8C701
+LUCISTECHNOLOGIES（SHANGHAI）CO.,LTD	CN	00DA7
+Lockin Technology(Beijing) Co.,Ltd.	CN	9C8F
+Microvision Inc	US	8C702
+NSFOCUS Information Technology Co., Ltd.	CN	647F
+Nanoleaf	CA	00DA5
+Nayax LTD	IL	8C708
+Neptronic Ltd	CA	8C709
+Next Vision Tech(Ningbo)Co.,LTD	CN	8C704
+Niceway CNC Technology Co.,Ltd.Hunan Province	CN	F4E0
+Nintendo Co.,Ltd	JP	D009
+Nokia	CA	4082
+Nokia Solutions and Networks GmbH & Co. KG	DE	14B9
+Novexx Solutions GmbH	DE	00DA3
+OOO DEKATRON	RU	00DA6
+Palo Alto Networks	US	D033
+Private		00DAF 8C705 EC4D
+Q-Free America, Inc.	US	6463
+QianGua Corp.	CN	1C3A
+Quantum Communication Technology Co., Ltd.,Anhui	CN	00DA9
+Quectel Wireless Solutions Co.,Ltd.	CN	4048
+RIM	CA	CCAD
+Routerboard.com	LV	0831
+SAI Technology Inc.	US	E8B4
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	8C70B
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	D4BE
+SJIT Co., Ltd.	KR	34E5
+Sagemcom Broadband SAS	FR	A01F
+Samsung Electronics Co.,Ltd	KR	2031 442B 6C63 84A5 D875
+SankyuElectronics	JP	7817
+ScandiNova Systems	SE	8C703
+Seiko Epson Corporation	JP	68D4
+Shanghai Baud Data Communication Co.,Ltd.	CN	00B1
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	10E4 3CDB 485E
+Shenzhen YOUHUA Technology Co., Ltd	CN	2C7C
+Shinko Technos co.,ltd.	JP	00DA0
+Songwoo Information & Technology Co., Ltd	KR	8CBB
+Speechlab	NL	00DAA
+SymbolicIO	US	FA6F
+Texas Instruments	US	F848
+Trex Network LLC	CN	30ED
+Turkcell Teknoloji	TR	4CB8
+Vantiva USA LLC	US	6CE8
+Vecima Networks Inc.	CA	2C3C
+Victorsure Limited	HK	00DAE
+Visteon Corporation	US	F8CD
+WUXI FUNIDE DIGITAL CO.,LTD	CN	E840
+Wu Qi Technologies,Inc.	CN	485C
+Xiaomi Communications Co Ltd	CN	4CB2 A490
+YSI, Inc.	US	7CE7
+Yantai Jahport Electronic Technology Co., Ltd.	CN	B8EA
+Zentri Pty Ltd	AU	4CCC
+Zioncom Electronics (Shenzhen) Ltd.	CN	B810
+eero inc.	US	6CF6
+go-e GmbH	AT	D4AD
+iryx corp	US	5C78
+shenzhen AZW Technology(Group) Co.,Ltd	CN	7836
+zte corporation	CN	A02E D8A3

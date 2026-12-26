@@ -1,0 +1,115 @@
+ACTP, Inc.	US	8CA2
+AMPAK Technology,Inc.	TW	8CFE
+Abloomy	CN	60A9
+Allied Telesis, Inc.	US	EC6D
+Amazon Technologies Inc.	US	64C2
+Annapurna labs	IL	FC2F6
+Apple, Inc.	US	00FE 3C36 3C40 4CB6 7060 90E8
+Aqavi.com	US	2C69
+Aroma Retail	US	FC2F9
+Asesorias y Servicios Innovaxxion SPA	CL	FC2F8
+Avaya Inc	US	10AE 5022
+Beijing Boomsense Technology CO.,LTD.	CN	C445
+Beijing E3Control Technology Co, LTD	CN	E0FD
+Beijing FaceCam Technology Co., Ltd.	CN	3807
+Beijing Xiaomi Mobile Software Co., Ltd	CN	3C57
+CHENG UEI PRECISION INDUSTRY CO.,LTD	TW	9C82
+CHINA DRAGON TECHNOLOGY LIMITED	CN	0CD0
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	28C4
+CJ intelligent technology LTD.	TW	DC83
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	58C9
+CUB ELECPARTS INC.	TW	B4F5
+Cisco Systems Norway	NO	0A8F
+CommSky Technologies	US	346D
+Creowave Oy	FI	94AC
+Dongguan Liesheng Electronic Co., Ltd.	CN	9C42
+EASTRIVER TECHNOLOGY CO., LTD.	CN	0CD3
+EDIC Systems Inc.	JP	0CFB
+EM Microelectronic	CH	8C55
+Eltek brojila d.o.o.	HR	FC2FE
+Espotel Oy	FI	281C
+Espressif Inc.	CN	C0D6
+Espressif Inc.	VG	34B0 98AC
+Essential Products, Inc.	US	10B6
+FISYS	KR	106E
+FLEXTRONICS MANUFACTURING(ZHUHAI)CO.,LTD.	CN	440E
+Fujian Shenzhou Electronic Co.,Ltd	CN	54A7
+Genitek Engineering sprl	BE	FC2F4
+Guangzhou Juzing Technology Co., Ltd	US	7C3C
+HEAD-DIRECT (KUNSHAN) Co. Ltd	CN	FC2FB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1054 34BE 3C5D 48D3 B427 E82D
+Hangzhou Lowan Information Technology Co., Ltd.	CN	C482
+Hon Hai Precision Ind. Co.,Ltd.	CN	90B6
+Huawei Device Co., Ltd.	CN	BC7F E0B8
+IEEE Registration Authority	US	FC2F
+ITEL MOBILE LIMITED	HK	5CA8
+Individual Computers GmbH	DE	284C
+Intel Corporate	MY	5C5B 700D BC99
+Japan E.M.Solutions Co., Ltd.	JP	DC74
+Juniper Networks	US	00E5
+KO & AL Co., Ltd	KR	64F1
+LG ELECTRONICS INC	KR	3C93
+LG Electronics	KR	D0BF
+Loupedeck Oy	FI	FC2F2
+MAS Elektronik AG	DE	0090
+MEIZU Technology Co.,Ltd.	CN	5C7C
+MS-Magnet	BG	7C11
+Maxeler Technologies Ltd.	GB	B8A7
+Mist Systems, Inc.	US	04C0
+Murata Manufacturing Co., Ltd.	JP	248D A0F3
+NETGEAR	US	6CD6
+NXP Semiconductor (Tianjin) LTD.	CN	DC66
+NanJing Chaoran Science & Technology Co.,Ltd.	CN	5032
+Nebula Electronic Technology Corporation	CN	3C73
+New H3C Technologies Co., Ltd	CN	EC4C
+Ningbo Bull Digital Technology Co., LTD	CN	FC2F0
+Nintendo Co., Ltd.	JP	8CE8
+Nintendo Co.,Ltd	JP	DC18
+Panasonic Mobile Communications Co.,Ltd.	JP	5410
+Penetek, Inc	TW	B893
+Precor Inc	US	2C27
+QCTEK CO.,LTD.	TW	FC2F5
+Qingdao Hisense Communications Co.,Ltd.	CN	407A
+Quectel Wireless Solutions Co.,Ltd.	CN	901F
+Raspberry Pi Trading Ltd	GB	28C1
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	206E
+Ruijie Networks Co.,LTD	CN	C855
+SM-Electronic GmbH	DE	CC64
+SMC Networks Inc	US	788E
+Sagemcom Broadband SAS	FR	C872
+Samsung Electronics Co.,Ltd	KR	F031
+Samsung Electronics Co.,Ltd	US	30A7
+Scientech Electronics	TW	D0E1
+Scopus International Pvt. Ltd.	IN	FC2FA
+Seiko Epson Corporation	JP	DC2F
+Shanghai Wind Technologies Co.,Ltd	CN	1CE5
+ShenZhen Apexis Electronic Co.,Ltd	CN	54EE
+ShenZhen IDWELL Technology CO.,Ltd	CN	8462
+Shenzhen C-Data Technology Co., Ltd.	CN	C450
+Shenzhen Dynamax Software Development Co.,Ltd.	CN	289C
+Shenzhen Smartbyte Technology Co., Ltd.	CN	FC2FD
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	B858
+Shenzhenshi Xinzhongxin Co., Ltd	CN	A423
+Sichuan AI-Link Technology Co., Ltd.	CN	0CB4
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	F8C8
+Silicon Laboratories	US	0415
+Siren Care(Shanghai) information and technology company	CN	FC2F1
+Smith Myers Communications Ltd.	GB	740C
+Spedos ADS a.s.	CZ	FC2FC
+Summit Technology Group	US	2C43
+Suzhou lehui display co.,ltd	CN	FC2F7
+TERACOM TELEMATICA S.A	BR	7091
+Taiwan Carol Electronics., Ltd	TW	60C5
+Technische Alternative GmbH	AT	3C5A
+Texas Instruments	US	2039 7855
+U Tek Company Limited	CN	680F
+VOISMART	IT	BC45
+Vantiva USA LLC	US	E815
+Virident Systems, Inc.	US	98B4
+Vispiron Rotec GmbH	DE	F490
+WUXI NEIHUA NETWORK TECHNOLOGY CO., LTD	CN	D82C
+Xmitech Technology Co., Limited	CN	FC2F3
+Z3 Technology	US	403A
+eero inc.	US	94FD B82B
+samtec automotive electronics & software GmbH	DE	089B
+zte corporation	CN	E4A7

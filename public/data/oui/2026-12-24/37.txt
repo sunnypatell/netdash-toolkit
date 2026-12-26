@@ -1,0 +1,93 @@
+2 Save Energy Ltd	GB	4419
+ASKEY COMPUTER CORP	TW	CCA9
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	3C12
+AltoBeam Inc.	CN	00CC 4CDE
+Alturna Networks	NL	B4D11
+Amazon Technologies Inc.	US	68E9
+Apple, Inc.	US	20A5 2837 B84A BCD3 DC14 F4B7
+Arcadyan Corporation	TW	20F0
+Axiomatic Technologies Corporation	CA	B4D1A
+BIZLINK TECHNOLOGY, INC.	US	0C96
+CYBO CO.,LTD.	TH	2C96
+Cisco SPVTG	US	244C
+Cisco Systems, Inc	US	2006 30A6 3C0C E49F
+Cloudium Systems Ltd.	IE	1CBF
+Consert, Inc.	US	B441
+D-Link (Shanghai) Limited Corp.	CN	B4D8
+DIMTON CO.,LTD.	TW	B4D13
+EMC Electronic Media Communication SA	CH	24EF
+Edgecore Networks Corporation	TW	CCAB
+Espressif Inc.	VG	282F
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	B031
+Fibersystem AB	SE	B4D12
+GE	CA	DC52
+GE Power Management	ES	B4D17
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B865
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	440B
+HENRI DEPAEPE S.A.S.	FR	E4D7
+HP Inc.	US	0CF7
+HTC Corporation	TW	AC43
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0CDC 30B3 388B 9CF4
+Hamee Corp.	JP	3494
+Hewlett Packard Enterprise	US	9C08 B84B B8B2
+Hon Hai Precision Ind. Co.,Ltd.	CN	44E6
+Hosin Global Electronics Co.,Ltd	CN	8CB7
+Huawei Device Co., Ltd.	CN	94F7 A43E A859 F0CF
+Huike Electronics (SHENZHEN) CO., LTD.	CN	F0A1
+Hunan HKT Electronic Technology Co., Ltd	CN	DCD2
+IEEE Registration Authority	US	B4D1
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	DC57
+IoTronix Technologies Sdn. Bhd.	MY	946C
+KOMSIS ELEKTRONIK SISTEMLERI SAN. TIC. LTD.STI	TR	B4D14
+Kuipers Electronic Engineering BV	NL	20BC
+LG Electronics	KR	B095
+Lezyne INC USA	US	B4D10
+MRV Comunications	IL	4408
+Macro Image Technology, Inc.	KR	40AD
+Murata Manufacturing Co., Ltd.	JP	006D A4E6
+NANJING PUTIAN TELECOMMUNICATIONS TECHNOLOGY CO.,LTD.	CN	B4D1C
+NETGEAR	US	3C86 8073
+NORBIT ITS	NO	1011
+NSI Co., Ltd.	TW	B4D1B
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	2CFB
+Nanjing yuekong Intelligent Technology	CN	B4D19
+PROCOM Systems	KR	143B
+PT Prakarsa Visi Valutama	ID	1419
+PT.Navicom Indonesia	ID	9813
+Private		B4D1F
+Qingdao Haier Intelligent Home Appliance Technology Co.,Ltd	CN	2CC5
+Quectel Wireless Solutions Co.,Ltd.	CN	50CD
+RAID Incorporated	US	ACC9
+SERCOMM PHILIPPINES INC	PH	745F
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	FC6D
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	D8BE
+SHENZHEN YIFANG DIGITAL TECHNOLOGY CO.,LTD.	CN	2C31
+Sagemcom Broadband SAS	FR	00B7
+Samsung Electronics Co.,Ltd	KR	083D 7816 84D5
+Shenzhen 3Nod Digital Technology Co., Ltd.	CN	2813
+Shenzhen E-Life Intelligence Technology Co.,Ltd.	CN	A068
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	D83B
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	FC2B
+Sony Interactive Entertainment Inc.	JP	9CCB
+Storbyte, Inc.	US	CA82
+Stratom, Inc.	US	B4D15
+Symbotic LLC	US	145E
+TOKYOSHUHA CO.,LTD.	JP	64A4
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	D045
+Taicang T&W Electronics	CN	54BB AC28
+Texas Instruments	US	D061
+Tianyi Telecom Terminals Company Limited	CN	708E
+Tongfang Shenzhen Cloudcomputing Technology Co.,Ltd	US	742F
+Topaz Co. LTD.	KR	089C
+UNINET Co.,Ltd.	KR	743B
+Union Tecnologica Noxium S.L.	ES	B4D1E
+Vantiva USA LLC	US	E017
+Virtuozzo International GmbH	CH	C472
+WNC Corporation	TW	E0BF
+Yireh Auto Tech Co.,Ltd.	KR	B4D16
+Young Electric Sign Co	US	446F
+Yulong Computer Telecommunication Scientific (Shenzhen) Co.,Ltd	CN	D042
+ZXY Sport Tracking	NO	B4D1D
+Zyxel Communications Corporation	TW	E87A
+eInfochips Limited	IN	B4D18
+zte corporation	CN	0C47 3459 D4D7

@@ -1,0 +1,128 @@
+2Wire Inc	US	98BE F818
+AMPAK Technology, Inc.	TW	106B 4405
+ASUSTek COMPUTER INC.	TW	384A
+Annapurna labs	IL	40762 40769
+Apple, Inc.	US	08B6 3CCD 8831 9009 A889 C05C C403 EC0D EC73 ECE2
+Arista Networks	US	38DB
+Astronics AES	US	28021
+BIOT Sp. z o.o.	PL	C82B9
+BUFFALO.INC	JP	D446
+Baumer Bourdon-Haenni	FR	40765
+Bear Flag Design, Inc.	US	BC55
+Beijing Kuaiyu Electronic Co., Ltd.	CN	4076B
+Beijing Skyway Technologies Co.,Ltd	CN	4C80
+Beijing Smarot Technology Co., Ltd.	CN	40764
+Beijing Xiaomi Electronics Co.,Ltd	CN	3CA6
+C-MAX Asia Limited	HK	90C7
+CWD INNOVATION LIMITED	IN	EC11
+CanTops Co,.Ltd.	KR	90FB
+Capintec, Inc.	US	2802E
+Chipsea Technologies (Shenzhen) Crop.	CN	F059
+Cisco Systems, Inc	US	00C8 687B BCE6 C017 D039 D444
+Commscope	US	D40F
+Compal Broadband Networks, Inc.	TW	34C4
+Concept Development, Inc.	US	1891
+DALCO AG	CH	C82B5
+DASAN Networks, Inc.	KR	18A9
+DarkMatter L.L.C	AE	CC83
+Dell Inc.	US	3C30
+Dexin Digital Technology Corp. Ltd.	CN	28023
+Direct Payment Solutions Limited	NZ	B4BE
+EFENTO T P SZYDŁOWSKI K ZARĘBA SPÓŁKA JAWNA	PL	28024
+EMU Electronic AG	CH	10EF
+Edgecore Networks Corporation	TW	3C99
+EmbeddedArt AB	SE	40763
+Epoch International Enterprises, Inc.	US	2802C
+Espressif Inc.	CN	7C67
+FN-LINK TECHNOLOGY LIMITED	CN	A036
+Fränkische Rohrwerke Gebr. Kirchner GmbH & Co. KG	DE	C82BE
+Fungible, Inc.	US	C82B0
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	108D
+GREE ELECTRIC APPLIANCES, INC. OF ZHUHAI	CN	50C6
+Galgus	ES	C82B1
+GooWi Wireless Technology Co., Limited	CN	1478
+Grav I.T.	US	C82B6
+Guangzhou LANGO Electronics Technology Co., Ltd.	CN	40766
+Guangzhou Qi'an Technology Co., Ltd.	CN	4076D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0C54 28C4 48D0 64AC
+HUMAX Co., Ltd.	KR	94B3
+IEEE Registration Authority	US	2802 4076 C82B
+Intel Corporate	MY	98BC
+Iton Technology Limited	CN	DC26
+Kong Yue Electronics & Information Industry (Xinhui) Ltd.	CN	20B7
+Kunshan SVL Electric Co.,Ltd	CN	C82BB
+LLC MICROTEH	RU	28025
+LS Energy Solutions	US	4076E
+Lenovo Mobile Communication (Wuhan) Company Limited	CN	E0B2
+Lilee Systems, Ltd.	US	E456
+Lista AG	CH	40760
+Lookman Electroplast Industries Ltd	IN	28026
+MRS Electronic GmbH	DE	E0F3
+Masterwork Automodules	TW	A408
+Mellanox Technologies, Inc.	US	44AE
+Merpa Bilgi Islem Ltd.Sti	TR	C82B7
+Motorola Inc Business Light Radios	US	48EA
+NakaoLab, The University of Tokyo	JP	EC49
+Nectarsoft Co., Ltd.	KR	18B4
+Network Instruments	US	08B0
+New H3C Technologies Co., Ltd	CN	7829
+Nintendo Co.,Ltd	JP	7009
+NowTechnologies Zrt	HU	4076A
+OOO NPP Systemotechnika-NN	RU	6C06
+PROTECTRON	MA	54EA
+Qingdao Hisense Mobile Communication Technology Co,Ltd	CN	C44F
+RF Engineering and Energy Resource	US	C82B3
+Repp Health	US	C82B2
+Resideo	US	B8A0
+Routerboard.com	LV	DC6E
+SAKATA DENKI Co., Ltd.	JP	28020
+SENOR TECH CO LTD	TW	F456
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	98C6
+SHENZHEN DOMENOR TECHNOLOGY LLC	CN	2802D
+SLLINK	TW	B833
+Samsung Electronics Co.,Ltd	KR	D4A6
+Secure Electrans Ltd	GB	7CF3
+Shanghai Dahua Scale Factory	CN	40761
+Shanghai Mountain View Silicon	CN	1CE0
+Shenzhen Cultraview Digital Technology Co., Ltd	CN	A83E
+Shenzhen Horn Audio Co.,Ltd.	CN	C07A
+Shenzhen Neoway Technology Co.,Ltd.	CN	28028
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	0C7C
+Shenzhen emb-star technology co. LTD	CN	28022
+Shiftall Inc.	JP	C82BA
+Sichuan Changhong Electric Ltd.	CN	8480
+Silicon Laboratories	US	C0ED
+Sky Light Digital Limited	CN	D43D
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	6CDC
+Smart Innovation LLC	US	10B1
+Smart Wires Inc	US	C82BC
+SmartRG, Inc.	US	E86D
+Suteng Innovation Technology Co., Ltd.	CN	40768
+Systec Intelligent Building Technology (Tianjin) Co.,Ltd.	CN	28029
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	28B2
+Technity Solutions Inc.	CA	08ED
+Telecom and Microelectonic Industries	RU	28027
+Texas Instruments	US	1865
+ThirdReality, Inc	CN	2802B
+Tokin Limited	HK	2802A
+Tuya Smart Inc.	CN	38E5
+UBITRON Co.,LTD	KR	C82BD
+Ufispace Co., LTD.	TW	348E
+Universal Global Scientific Industrial., Ltd	TW	40F4
+VIETNAM POST AND TELECOMMUNICATION INDUSTRY TECHNOLOGY JOIN STOCK COMPANY	VN	C47B
+Verifone Systems (China),lnc.	CN	C82B8
+Wisol	KR	701F
+XIMEA	SK	1083
+Xiaomi Communications Co Ltd	CN	48A0
+ZHEJIANG DAHUA ZHILIAN CO.,LTD	CN	2005
+Zhejiang Guoli Security Technology Co., Ltd.	CN	40767
+Zhejiang KaNong Network Technology Co.,Ltd.	CN	4C83
+Zhejiang Tmall Technology Co., Ltd.	CN	24FE
+Zhejiang Weirong Electronic Co., Ltd	CN	B492
+dormakaba Canada Inc. - Keyscan	CA	FCFD
+gridX GmbH	DE	4076C
+iWave Systems Tech Pvt Ltd	IN	C82B4
+leerang corporation	KR	684F
+littleBits Electronics, Inc.	US	D045
+vivo Mobile Communication Co., Ltd.	CN	640F
+杭州德澜科技有限公司（HangZhou Delan Technology Co.,Ltd）	CN	3C94

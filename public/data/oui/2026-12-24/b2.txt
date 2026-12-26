@@ -1,0 +1,85 @@
+ASCO Power Technologies	US	5C9E
+Acacia Communications	US	7C5C
+Adaxys Solutions AG	CH	A4A7
+Apple, Inc.	US	8891 901F B8F8 C02F E4FB E8AC FC14
+Avaya Inc	US	2409
+Beijing Tengling Technology CO.Ltd	CN	788D
+CHIPSEA TECHNOLOGIES (SHENZHEN) CORP.	CN	C81E
+CIG SHANGHAI CO LTD	CN	FCD6
+Chengdu Phycom Tech Co., Ltd.	CN	641D
+Cisco SPVTG	US	7C1B
+Cisco Systems, Inc	US	6CAE 8461 A439 C439 F0E5
+Commscope	US	D47A
+Cynny Italia S.r.L.	IT	08A3
+D-Link International	SG	CC55
+DAEHO I&T	KR	B465
+DRIMAES INC.	KR	B8F7
+DWnet Technologies(Suzhou) Corporation	CN	7813
+Dell Inc.	US	E865
+Dongguan Liesheng Electronic Co., Ltd.	CN	2431
+ELEKTRON TECHNOLOGY UK LIMITED	US	8019
+EM Microelectronic	CH	5C60
+EM-Tech	KR	BC2B
+EVIDENT CORPORATION	JP	309F
+Espressif Inc.	CN	0447
+Espressif Inc.	VG	24DE B01C
+European Telecommunications Standards Institute	FR	7A30
+Extreme Networks, Inc.	US	4015
+FN-LINK TECHNOLOGY LIMITED	CN	E0F1
+FUJITSU LIMITED	JP	A8DA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	64B4 88AB
+Fortinet, Inc.	US	B4E9
+Forworld Electronics Ltd.	TW	8089
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	3037
+GUANGZHOU BOSMA TECHNOLOGY CO.,LTD	CN	F8F3
+Googol Technology (HK) Limited	HK	B8EB
+HMS Industrial Networks	SE	9C06
+HUAWEI TECHNOLOGIES CO.,LTD	CN	485D 9471 9CB2 9CE8 A871 E424
+HUMAX Co., Ltd.	KR	E8FE
+Hewlett Packard Enterprise	US	EC93
+Hiltron s.r.l.	IT	7065
+Hitachi Energy Germany AG	DE	3016
+Huawei Device Co., Ltd.	CN	340A 3C33 D849 F44E
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	7C32
+Intel Corporate	MY	28BD 5C6D 7C7D C89B F0B9
+Juniper Networks	US	0858
+LG Electronics	KR	B491
+Liteon Technology Corporation	TW	24B9
+Marketaxess Corporation	US	4853
+Maxphotonics Co.,Ltd	CN	4C1C
+Mellanox Technologies, Inc.	US	4408
+NVIDIA Corporation	US	94EC
+NXP USA, Inc	US	280B
+Nortel Networks	MX	40C8
+PEGATRON CORPORATION	TW	5403
+PIONEER CORPORATION	JP	94CC
+Phicomm (Shanghai) Co., Ltd.	CN	2C1A
+PoeWit Inc	US	D014
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	1032
+Roku, Inc	US	F82C
+Ruckus Wireless	US	7058
+Ruijie Networks Co.,LTD	CN	C45B
+SFF Committee	US	9AF8
+Sagemcom Broadband SAS	FR	547E B08F
+Sailing Northern Technology	CN	287C
+Samsung Electronics Co.,Ltd	KR	BCCC
+Shenzhen Incar Technology Co., Ltd.	CN	A456
+Shenzhen Powerleader Storage Technology Co., Ltd.	CN	5CDF
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	64E4
+Shenzhen YOUHUA Technology Co., Ltd	CN	549D
+Shenzhen iComm Semiconductor CO.,LTD	CN	14E5
+Sichuan AI-Link Technology Co., Ltd.	CN	4495
+Sienda Multimedia Ltd	GB	2821
+Silicon Laboratories	US	9416
+Sony Video & Sound Products Inc.	JP	6C27
+Subtle Computing	US	8069
+TDC A/S	DK	1C43
+TENO NETWORK TECHNOLOGIES COMPANY LIMITED	HK	E060
+TOPSSD	CN	D893
+Texas Instruments	US	0CB7 6CFD
+Torrey Pines Logic, Inc	US	1809
+Vantiva USA LLC	US	8034 D0C4
+Visteon Portuguesa, Ltd	PT	D070
+Zyxel Communications Corporation	TW	B0DC
+base Co.,Ltd.	CN	106B
+zte corporation	CN	D8AA

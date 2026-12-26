@@ -1,0 +1,100 @@
+AHN INC.	KR	D8CE
+AMD	US	244E
+ARCOM	FR	8C26
+AVM GmbH	DE	34C4
+Accton Technology Corporation	TW	ACB5
+Alphatron Marine BV	NL	6425
+Amazon Technologies Inc.	US	F073
+Annapurna labs	IL	4CBE2
+Apple, Inc.	US	002A 180E 2CBF 5014 6010 70EB 7414 902A 9058 A87E B8FA CC7D D07A E852 EC50 F4C4
+Astronics Custom Control Concepts	US	602B
+Azuray Technologies	US	94A4
+BASIC Co.,Ltd.	JP	BC99
+BEIJING CUNYIN CHENGQI TECHNOLOGY CO., LTD.	CN	4CBED
+BMEYE B.V.	NL	A8F1
+Beijing REMANG Technology Co., Ltd.	CN	4CBE3
+Beijing Sankuai Online Technology Co.,Ltd	CN	E8AB
+CANON INC.	JP	F439
+CIG SHANGHAI CO LTD	CN	A47A
+China Mobile Iot Limited company	CN	78CE
+Cisco Systems, Inc	US	00C4 243B 7005
+Clack Corporation	US	04AE
+Dell Inc.	US	D4D7
+E&M SOLUTION CO,.Ltd	KR	484E
+EEP Elektro-Elektronik Pranjic GmbH	DE	0C7D
+EUROSONIC Ultraschall GmbH & Co. KG	DE	4CBE1
+Eagle Research Corporation	US	54AD
+Effigis GeoSolutions	CA	C070
+Espressif Inc.	CN	B084
+Extreme Networks, Inc.	US	2485
+Fiberhome Telecommunication Technologies Co.,LTD	CN	8402
+Gemtek Technology Co., Ltd.	TW	AC12
+GreenBytes, Inc.	US	E077
+Guangdong Lidun New Energy Technology Co., Ltd.	CN	4CBEB
+HP Inc.	US	5040
+HUAWEI TECHNOLOGIES CO.,LTD	CN	68E0 EC52 EC9C
+Helium Systems, Inc	US	60F9
+Hon Hai Precision Ind. Co.,Ltd.	CN	2C58
+HongKong Ipro Technology Co., Limited	HK	08BC
+Honor Device Co., Ltd.	CN	B001
+Huawei Device Co., Ltd.	CN	24C7 88B9 988A
+Hunan Greatwall Galaxy Science and Technology Co.,Ltd.	CN	10B4
+I-sys Corp	US	B0D8
+IEEE Registration Authority	US	4CBE
+IRZ AUTOMATION TECHNOLOGIES LTD	HK	F0AF
+Ingate Systems	SE	BC1F
+Inheco Industrial Heating and Cooling GmbH	DE	3C29
+Intel Corporate	MY	B898
+Intelbras	BR	CC30
+Juniper Networks	US	08F4 0C26 D0C5
+KSH International Co., Ltd.	US	24AA
+Logitech (China) Technology Co., Ltd	CN	08B2
+Logitech, Inc	US	EC93
+Luxul Tech Co., Ltd	CN	A8FE
+Meta-Networks, LLC	RU	B4BF
+Mitsuba Corporation	JP	6CFE
+Network Devices Pty Ltd	AU	5CA7
+New H3C Technologies Co., Ltd	CN	7085
+Nidec corporation	JP	4CBEE
+Ningbo Forfan technology Co., LTD	CN	C035
+Nintendo Co.,Ltd	JP	788C
+Nokia	CA	E484
+Nokia Corporation	FI	A4EE ACF3
+OVERKIZ	FR	F81A
+PAX Computer Technology(Shenzhen) Ltd.	CN	542D
+PT. Hartono Istana Teknologi	ID	749A
+Phicomm (Shanghai) Co., Ltd.	CN	CCDA
+Polaris Elektronik	TR	4CBE0
+Port Of London Authority	GB	4CBE8
+Pratap digital communications pvt ltd	IN	4CBE5
+Private		0C12 6C66
+Renson NV	BE	4CBE7
+Ruijie Networks Co.,LTD	CN	48D4
+SHANGHAI XIANGCHENG COMMUNICATION TECHNOLOGY CO., LTD	CN	DC3D
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	B407
+SKY UK LIMITED	GB	049B
+SST Taiwan Ltd.	TW	34F4
+Sagemcom Broadband SAS	FR	3CD8 F075
+Samsung Electronics Co.,Ltd	KR	9075 A895
+Sercomm Corporation.	TW	7802
+Server Racks Australia Pty Ltd	AU	788F
+Shanghai Baud Data Communication Co.,Ltd.	CN	84EA
+Shenzhen ACT Industrial Co.,Ltd.	CN	E4B3
+Shenzhen Enrigin Technology Co. ,Ltd.	CN	7CAA
+Shenzhen Huiqincai Network Communication Co., Ltd.	CN	4CBEC
+Shenzhen Jooan Technology Co., Ltd	CN	4CBE9
+Shenzhen Sinevolt Technology Co., Ltd	CN	4CBEA
+Shenzhen Ultra Meta Industrial Control Technology Co.,Ltd.	CN	4CBE6
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	8C72
+Suzhou APAQI Robotics Technology Co., Ltd.	CN	4CBE4
+TERACOM TELEMATICA S.A	BR	18ED
+TONGQING COMMUNICATION EQUIPMENT (SHENZHEN) Co.,Ltd	CN	80A5
+TOP WING Corporation	JP	1421
+Taicang T&W Electronics	CN	4C20
+Texas Instruments	US	00F9 38D7
+UNICARD SA	PL	3437
+Umeox Innovations Co.,Ltd	CN	8887
+ZOWEE TECHNOLOGY(HEYUAN)Co.,Ltd	CN	4C25
+iDevices, LLC	US	D4CA
+vivo Mobile Communication Co., Ltd.	CN	CC2A
+zte corporation	CN	E875

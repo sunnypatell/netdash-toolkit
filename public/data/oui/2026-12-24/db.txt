@@ -1,0 +1,92 @@
+API-K	FR	EC86
+ASKEY COMPUTER CORP	TW	7C98
+Albedo Telecom SL	ES	001E
+Amazon Technologies Inc.	US	68F5
+Apple, Inc.	US	0070 0456 0CEA 68CA F0E2 F0F8 F4E3
+Arista Networks	US	9077
+AzureWave Technology Inc.	TW	94C9
+Beijing Xiaomi Electronics Co., Ltd.	CN	E46D
+Calix Inc.	US	5C36 6098
+Casa Systems	AU	D0B7
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	CA	B491
+Cisco Meraki	US	BC09
+Cisco Systems, Inc	US	20EA 34FD 7098 CC93 F4E6
+Commscope	US	AC48
+DataRemote Inc.	US	CC04
+Dell Inc.	US	18F2 E055 F888
+E-LEAD ELECTRONIC CO., LTD	TW	9046
+EM Microelectronic	CH	8808
+ENERVALLEY CO., LTD	KR	FC96
+ESG Solutions	CA	8C25
+Ebay Inc	US	74D1
+Espressif Inc.	CN	E884
+Espressif Inc.	VG	1CD4 CCA7
+Extreme Networks, Inc.	US	E4AE
+Fast Co., Ltd.	JP	588D
+Fibrain	PL	54A2
+Funshion Online Technologies Co.,Ltd	CN	9CCB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	04D9
+Google, Inc.	US	B838
+HNS	KR	602A
+HTC Corporation	TW	F87F
+HUAWEI TECHNOLOGIES CO.,LTD	CN	24AC 44BE 4850 8464 84AC 94DA 9CAF C404 E452
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	648B
+Hewlett Packard Enterprise	US	1888
+Huawei Device Co., Ltd.	CN	84A4 DC27
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	B81C
+Intel Corporate	MY	00DF 2C07
+Juniper Networks	US	2494 8017
+Kingspan Environmental Ltd	GB	A42E
+LANNER ELECTRONICS, INC.	TW	F02A
+Liteon Technology Corporation	TW	A430
+Logitech	US	C826
+Marquardt Schaltsysteme SCS	RO	AC22
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	6443
+Murata Manufacturing Co., Ltd.	JP	FCB3
+Nanjing Baihezhengliu Technology Co., Ltd	CN	4460
+Nantong Coship Electronics Co., Ltd.	US	6867
+New H3C Technologies Co., Ltd	CN	6015
+Nokia	CA	84FC
+Nokia Corporation	FI	D032
+Nokia Shanghai Bell Co., Ltd.	CN	64F7
+OPWILL Technologies CO .,LTD	CN	6896
+Open Standard Digital-IF Interface for SATCOM Systems	US	E088
+OpenPattern	FR	6418
+PNY Technologies, INC.	US	F84C
+Phicomm (Shanghai) Co., Ltd.	CN	6854
+Pink Nectarine Health AB	SE	849E
+Power Quotient International Co., Ltd.	TW	8031
+Quectel Wireless Solutions Co.,Ltd.	CN	5809
+RAI Institute	US	A44C
+Ring LLC	US	C4AD
+S NET MEDIA	KR	1485
+SAMSARA NETWORKS INC	US	FC21
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	A803
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	503F
+SIMCom Wireless Solutions Limited	CN	B83D
+SITCORP	FR	9449
+Sagemcom Broadband SAS	FR	349C
+Samsung Electronics Co., Ltd.	KR	20AB
+Samsung Electronics Co.,Ltd	KR	24ED E010
+Select Comfort	US	64A0
+Shanghai Guao Electronic Technology Co., Ltd	CN	2881
+Shenzhen Geniatech Inc, Ltd	CN	ACDA
+ShopperTrak RCT Corporation	US	24AD
+Sierra Wireless, ULC	CA	842F
+Silicon Laboratories	US	28A7
+Sony Home Entertainment&Sound Products Inc	JP	9456
+Sunbow Telecom Co., Ltd.	TW	38BB
+Suntech International Ltd.	KR	048A
+Syszone Co., Ltd.	KR	6481
+TECNO MOBILE LIMITED	HK	5815
+THAMWAY CO.,LTD.	JP	0045
+Texas Instruments	US	10A2 782F
+Tonfunk Systementwicklung und Service GmbH	DE	DC70
+Unify Software and Solutions GmbH & Co. KG	DE	60EF
+Vantiva USA LLC	US	E0D1
+Verge.io	US	F030
+Vesper Technologies	GB	2AD7
+YEALINK(XIAMEN) NETWORK TECHNOLOGY CO.,LTD.	CN	44D2
+Yellowtec GmbH	DE	9C07
+bluedotlink	KR	CA11
+zte corporation	CN	2802 6438

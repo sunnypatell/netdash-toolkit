@@ -1,0 +1,111 @@
+AOBO Telecom Co.,Ltd	CN	78C1
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	0857
+Acutvista Innovation Co., Ltd.	TW	A062
+Advatek Lighting Pty Ltd	AU	E0F5E
+Agora	FR	E0F54
+Amazon Technologies Inc.	US	6891
+Angel Robotics	KR	C491
+Apple, Inc.	US	1453 C058 FCD8
+Arcadyan Corporation	TW	AC87
+Arista Networks	US	E013
+BeSTAR Corporation	KR	E0F50
+Beijing Xiaomi Electronics Co., Ltd.	CN	E055
+Beijing Xiaomi Mobile Software Co., Ltd	CN	5823
+Blu Tether Limited	US	D8D6
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	6440
+CIG SHANGHAI CO LTD	CN	04BE
+CJ intelligent technology LTD.	TW	14EB
+Cambridge Industries(Group) Co.,Ltd.	CN	FC98
+Cisco Systems, Inc	US	0070 2457 44BE 8C4F CCC8
+Comtrend Corporation	TW	D8B7
+D-Link International	SG	0CD2
+DIVUS GmbH	IT	6CCA
+Dell Inc.	US	24FD
+Dish Technologies Corp	US	88EE
+Dongguan Huayin Electronic Technology Co., Ltd.	CN	F42D
+Eight Sleep	US	7051
+Eli Technology Inc	CA	6AF2
+Espressif Inc.	CN	68B3
+Espressif Inc.	VG	081F
+FRIEM SPA	IT	24B8
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6017
+Fitbit, Inc.	US	C8FE
+Flaircomm Microelectronics, Inc.	CN	88BD
+Folksam AB	SE	E0F5A
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	4007
+Gembird Europe BV	NL	8827
+Guangzhou V-SOLUTION Electronic Technology Co., Ltd.	CN	704F
+HP Inc.	US	1076
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1857 2C8F 8086 C8D3
+Handheld Scientific, Inc.	US	3CE7
+Hewlett Packard	US	9C54 B486
+Hitron Technologies. Inc	TW	68FC
+Huawei Device Co., Ltd.	CN	40E7 A41E
+Huizhou GISUN Industrial CO. LTD	CN	E0F53
+IC Holdings LLC	US	FC62
+IEEE Registration Authority	US	E0F5
+ITEL MOBILE LIMITED	HK	E0F5D
+IVS	KR	8024
+Indra Heera Technology LLP	IN	F4C6
+Intel Corporate	MY	8055 9409 B476 C0F9 F01E
+Juniper Networks	US	304F E8C2
+KEBODA Intelligent TECHNOLOGY CO., LTD.	CN	287C
+LEGIC Identsystems AG	CH	4088
+Latch	US	009F
+Micropoint Biotechnologies,Inc.	CN	5095
+Mimosa Networks	US	8CC5
+Mist Systems, Inc.	US	7C8D
+Mojo Networks, Inc.	US	302D
+Moog Crossbow	US	E0F5B
+Motiveprime Consumer Electronics Pvt Ltd	IN	E0F59
+Murata Manufacturing Co., Ltd.	JP	9086
+NECMagnusCommunications	JP	CC91
+NEW POS TECHNOLOGY LIMITED	CN	18F7
+NXP Semiconductors Taiwan Ltd.	TW	D046
+NetworkAccountant, Inc.	US	D8C1
+New H3C Technologies Co., Ltd	CN	105E
+Nintendo Co.,Ltd	JP	98E9
+Nokia	CA	D4C9
+NovaComm Technologies Inc.	CN	5CCC
+P4Q ELECTRONICS, S.L.	ES	BCFB
+PLANTRONICS, INC.	US	F488
+POMCube Inc.	US	E0F56
+Phorus	US	6006
+Poslab Technology Co., Ltd.	TW	F0EB
+RED Digital Cinema	US	2C9D
+ROLI Ltd.	GB	4820
+Radware	IL	2C93
+Raisecom Technology CO., LTD	CN	2CC8
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	B450
+Rivet Networks	US	9CD0
+Ruckus Wireless	US	5833
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	D06F
+START TODAY CO.,LTD.	JP	E0F51
+SUHDOL E&C Co.Ltd.	KR	5420
+SUNGSAM CO,.Ltd	KR	40B1
+Samsung Electronics Co.,Ltd	KR	78FE 9022
+Schrack Seconet Care Communication GmbH	AT	6423
+Scuf Gaming International LLC	US	78EC
+Shanghai Linkyum Microeletronics Co.,Ltd	CN	D480
+Shanghai- British Information Technology Co., Ltd	CN	E0F52
+Shenzhen Civicom Technology Co.,Limited	CN	E0F55
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	907A
+Shenzhen Xrinda Technology Ltd	CN	E0F57
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	8430
+Silicon Laboratories	US	6047
+TerraSem Co.,Ltd	KR	F4E5
+Texas Instruments	US	60E1 D873
+VOIM Co., Ltd.	KR	0000
+ViVOtech, Inc.	US	644A
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	9085
+We Corporation Inc.	KR	18CC
+Wuxi Stars Microsystem Technology Co., Ltd	CN	E433
+Xingluo Technology Company Limited	CN	D00A
+Yuneec International（China）Co.，Ltd	CN	E0F58
+ZENNER	DE	0448
+Zhejiang Dahua Technology Co., Ltd.	CN	FC9D
+easynetworks	CN	886B
+eero inc.	US	74B6 F061
+funktel GmbH	DE	E0F5C
+vivo Mobile Communication Co., Ltd.	CN	3CB7
+zte corporation	CN	2CC2 E068

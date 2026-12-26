@@ -1,0 +1,89 @@
+AARTESYS AG	CH	E46B
+ADIANCE TECHNOLOGIES PVT LTD	IN	80865
+ASMedia Technology Inc.	TW	A051
+Advanced Digital Broadcast SA	CH	C4AF
+AltoBeam Inc.	CN	0C18 3807
+Apple, Inc.	US	0C1A 1C54 28F1 7486 A4F3
+Applied Energy Technologies Pvt Ltd	IN	8086D
+Arc networks pvt ltd	IN	8086E
+Arcadyan Corporation	TW	8C79
+Audoo Limited (UK)	GB	1858
+Beijing ASU Tech Co.,Ltd	CN	C4AB
+Calix Inc.	US	4846
+Chipsea Technologies (Shenzhen) Corp.	CN	A09E
+Cisco Systems, Inc	US	008D 4C6D 90EE D498 DC4C
+Cochlear Limited	AU	8478
+Commscope	US	B0AC
+Cornerstone Technology (Shenzhen) Limited	CN	8086C
+Daisy Audio Inc.	US	80860
+Demeas	CN	80863
+Earda Technologies co Ltd	CN	5487
+Edgecore Networks Corporation	TW	D0CE
+Embedded Wireless Labs	MY	4C4F
+Fiberhome Telecommunication Technologies Co.,LTD	CN	10B0 CCC9
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	1CF6 48BD
+Glorious, LLC	US	80866
+Google, Inc.	US	A433
+HANSHOW TECHNOLOGY CO.,LTD.	CN	6846
+HUAWEI TECHNOLOGIES CO.,LTD	CN	942B E427
+Haivision Network Video	CA	5C57
+Hewlett Packard Enterprise	US	548A
+Hitron Technologies. Inc	TW	647D FC7B
+Hon Hai Precision Ind. Co.,Ltd.	CN	3CE6 7081
+Honeywell Safety Products (Shanghai) Co.,Ltd	CN	AC13
+Huawei Device Co., Ltd.	CN	1440 2455 3C87 6CF0 DC94 E026
+Huizhou Jiemeisi Technology Co.,Ltd.	CN	8086A
+IEEE Registration Authority	US	8086
+Intel Corporate	MY	2403 4CCB BC37 F0C3 FC74
+Intelbras	BR	D88B
+KOKUSAI ELECTRIC CORPORATION	JP	38CD
+Kaon Group Co., Ltd.	KR	98E7
+LONGCHEER TELECOMMUNICATION LIMITED	CN	8C16
+METER Group	US	B8C3
+Mach	US	8086B
+Maike Industry(Shenzhen)CO.,LTD	CN	30CB
+Mercury Systems – Trusted Mission Solutions, Inc.	US	C88B
+Minrray Industry Co.,Ltd	CN	E4D4
+Motorola Mobility LLC, a Lenovo Company	US	D014
+NADASNV	KR	9CAA
+NXP Semiconductor (Tianjin) LTD.	CN	4806
+Nanjing Yufei Intelligent Control Technology Co.,LTD	CN	ACB9
+Nanjing Ztlink Network Technology Co.,Ltd	CN	D42B
+Netix Global B.V.	NL	D4B2
+New H3C Technologies Co., Ltd	CN	40A9
+Ningbo Freewings Technologies Co.,Ltd	CN	A458
+Nokia Corporation	FI	A460
+Nokia Solutions and Networks GmbH & Co. KG	DE	00E4
+Nurivoice Co., Ltd	KR	D866
+OPTICAL NETWORK VIDEO TECHNOLOGIES (SHENZHEN) CO., LTD.	CN	2059
+Partronics eBoards Pvt Ltd	IN	80867
+Pep Digital Technology (Guangzhou) Co., Ltd	CN	9870
+Raycon	US	80861
+Realtime Biometrics India (P) limited	IN	80864
+Renesas Electronics (Penang) Sdn. Bhd.	MY	4C13
+SBM Co., Ltd.	KR	BC9F
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	1017 A8E5
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	4C66
+SMW-Autoblok Spannsysteme	DE	80869
+Samsung Electronics Co.,Ltd	KR	10B1 5005 60E2 6491 8C12 C464 F8B8
+Shenzhen Geekbuy E-commerce Co., Ltd.	CN	F0B3
+Shenzhen Neoway Technology Co.,Ltd.	CN	B448
+Shenzhen YOUHUA Technology Co., Ltd	CN	80D0
+Sourcefire, Inc	US	F065
+TCT mobile ltd	CN	5C76
+TECNO MOBILE LIMITED	HK	80A4
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	6824
+Terex Corporation	US	30DF
+Texas Instruments	US	6071
+Tiesse SpA	IT	C865
+Tri plus grupa d.o.o.	HR	28B1
+Vialis BV	NL	A071
+Vorteks ED	MK	98CB
+VusionGroup	AT	C8F3
+WiZ	HK	98D5
+Wintec Co., Ltd	TW	80862
+Xcellen	KR	F0D0
+YSTen Technology Co., Ltd.	CN	80868
+Zonoff	US	A86F
+Zyxel Communications Corporation	TW	7C16
+zte corporation	CN	2877 68DA 6C42 E423

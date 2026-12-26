@@ -1,155 +1,151 @@
 "use client"
 
-import { Suspense, lazy, useMemo, useState } from "react"
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { useMemo, useState } from "react"
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { Network } from "lucide-react"
+import { EmptyResult } from "@/components/net/run-status"
+import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle, Download, Network } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
-import { CopyButton } from "@/components/ui/copy-button"
-import { SaveToProject } from "@/components/ui/save-to-project"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { LoadFromProject } from "@/components/ui/load-from-project"
-import { downloadTextFile, dateStamp } from "@/lib/download"
-import type { DownloadMime } from "@/lib/download"
-import { calculateVLSM, exportVLSMPlan } from "@/lib/vlsm-utils"
-import type { VLSMPlan, VLSMRequirement } from "@/lib/vlsm-utils"
-import { parsePrefixText } from "@/lib/network-utils"
-import { nextId } from "@/lib/id"
+import { SaveToProject } from "@/components/ui/save-to-project"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { ToolHeader } from "@/components/ui/tool-header"
+import { counted } from "@/lib/cidr-workbench"
+import { bigIntToAddress, formatBlock, parsePrefix } from "@/lib/net/cidr"
+import { planCsv, planJson, planMarkdown } from "@/lib/vlsm-export"
+import {
+  GATEWAYS,
+  parseRequests,
+  planSentence,
+  planSubnets,
+  requestLine,
+  type GatewayRule,
+  type RequestProblem,
+} from "@/lib/vlsm-utils"
+import { NeedsTable, PlanResults } from "./results"
 
-// the base network goes in the url; the requirement rows are unbounded free text and would not fit
-const PlanningPanel = lazy(() => import("./planning").then((m) => ({ default: m.PlanningPanel })))
-const ResultsPanel = lazy(() => import("./results").then((m) => ({ default: m.ResultsPanel })))
-const VisualizationPanel = lazy(() =>
-  import("./visualization").then((m) => ({ default: m.VisualizationPanel }))
-)
+const DEFAULT_PARENT = "10.0.0.0/20"
+const DEFAULT_LIST = "Main office 120\nBranch office 50\nDMZ 10\nRouter link /30\n"
+const GROWTH = [0, 10, 20, 30, 50, 100]
+const BARE = { 4: 24, 6: 48 }
+// a saved item keeps its link up to 2,000 characters, and the parent needs some of that
+const LINK_MAX = 1500
 
-const SAMPLE: ReadonlyArray<Omit<VLSMRequirement, "id">> = [
-  { name: "Main Office", hostsRequired: 500, description: "Primary office with 500 users" },
-  { name: "Branch A", hostsRequired: 120, description: "Branch office A" },
-  { name: "Branch B", hostsRequired: 50, description: "Branch office B" },
-  { name: "DMZ", hostsRequired: 10, description: "Web servers and public services" },
-  { name: "Management", hostsRequired: 5, description: "Network management devices" },
-]
-
-const DEFAULT_REQUIREMENTS: ReadonlyArray<Omit<VLSMRequirement, "id">> = [
-  { name: "Main Office", hostsRequired: 120, description: "Primary office network" },
-  { name: "Branch Office", hostsRequired: 50, description: "Remote branch office" },
-  { name: "DMZ", hostsRequired: 10, description: "Demilitarized zone" },
-]
-
-// nextId, not Date.now(): two rows in the same millisecond collided on the key and the dom ids
-function withIds(rows: ReadonlyArray<Omit<VLSMRequirement, "id">>): VLSMRequirement[] {
-  return rows.map((row) => ({ ...row, id: nextId("vlsm") }))
-}
-
-function PanelFallback() {
-  return (
-    <p
-      data-panel-fallback
-      className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm"
-    >
-      Loading panel...
-    </p>
-  )
+const GATEWAY_TEXT: Record<GatewayRule, string> = {
+  first: "First usable address",
+  last: "Last usable address",
+  none: "Do not reserve one",
 }
 
 export function VLSMPlanner() {
   const [query, setQuery] = useQueryStates(
     {
-      tab: parseAsStringLiteral(["planning", "results", "visualization"] as const).withDefault(
-        "planning"
-      ),
-      network: parseAsString.withDefault("10.0.0.0"),
-      prefix: parseAsString.withDefault("20"),
+      q: parseAsString,
+      need: parseAsString,
+      growth: parseAsInteger.withDefault(0),
+      gw: parseAsStringLiteral(GATEWAYS),
+      // links saved before the parent became one field
+      tab: parseAsString,
+      network: parseAsString,
+      prefix: parseAsString,
     },
-    // typing should not fill the back button with one entry per keystroke
     { history: "replace" }
   )
+  const [long, setLong] = useState<string | null>(null)
 
-  const [requirements, setRequirements] = useState<VLSMRequirement[]>(() =>
-    withIds(DEFAULT_REQUIREMENTS)
-  )
+  const legacy = query.network !== null || query.prefix !== null
+  const parentText =
+    query.q ?? (legacy ? `${query.network ?? "10.0.0.0"}/${query.prefix ?? "20"}` : DEFAULT_PARENT)
+  // a long list leaves an empty parameter behind, so a new link still replaces it
+  const longList = query.need === "" ? long : null
+  const list = longList ?? query.need ?? DEFAULT_LIST
+  const growth = Math.min(Math.max(query.growth, 0), 1000)
+  // those links were planned without a gateway, and must still give the same subnets
+  const gateway = query.gw ?? (legacy ? "none" : "first")
 
-  // digits only: parseInt read "24abc" as 24 and "2e1" as 2, then planned that block silently
-  const basePrefix = parsePrefixText(query.prefix.trim(), 32)
-
-  // derived, so an unfittable requirement can never sit beside a stale plan
-  const plan = useMemo<VLSMPlan | null>(() => {
-    if (basePrefix === null || requirements.length === 0) return null
-    return calculateVLSM(query.network, basePrefix, requirements)
-  }, [query.network, basePrefix, requirements])
-
-  const exportPlan = (format: "csv" | "json" | "text") => {
-    if (!plan) return
-    const mimeTypes: Record<typeof format, DownloadMime> = {
-      csv: "text/csv",
-      json: "application/json",
-      text: "text/plain",
-    }
-    downloadTextFile(
-      exportVLSMPlan(plan, format),
-      `vlsm-plan-${dateStamp()}.${format}`,
-      mimeTypes[format]
-    )
+  const setParent = (q: string) =>
+    void setQuery({ q, gw: gateway, tab: null, network: null, prefix: null })
+  const setList = (text: string) => {
+    const fits =
+      text.length <= LINK_MAX && new URLSearchParams({ need: text }).toString().length <= LINK_MAX
+    setLong(fits ? null : text)
+    void setQuery({ need: fits ? text : "" })
   }
 
-  const handleLoadFromProject = (data: Record<string, unknown>) => {
-    const savedNetwork = data.baseNetwork as string | undefined
-    const savedPrefix = data.basePrefix as number | undefined
-    const savedRequirements = data.requirements as VLSMRequirement[] | undefined
+  const parsed = parentText.trim() ? parsePrefix(parentText, BARE) : null
+  const parentCidr = parsed?.ok ? formatBlock(parsed.block) : null
+  const { requests, problems } = useMemo(() => parseRequests(list), [list])
 
-    // only inputs are restored; the plan recomputes, so a saved item can never show a stale figure
-    if (!savedNetwork || savedPrefix === undefined || !savedRequirements) return
-    void setQuery({ network: savedNetwork, prefix: String(savedPrefix) })
-    setRequirements(savedRequirements.map((req) => ({ ...req, id: req.id || nextId("vlsm") })))
-  }
+  // derived, so a list that no longer fits can never sit beside a stale plan
+  const result = useMemo(() => {
+    const parent = parentCidr ? parsePrefix(parentCidr, BARE) : null
+    if (!parent?.ok || requests.length === 0) return null
+    return planSubnets(parent.block, requests, { growth, gateway })
+  }, [parentCidr, requests, growth, gateway])
+  const plan = result?.ok ? result.plan : null
+  const v6 = parsed?.ok === true && parsed.block.version === 6
+  const hostCounts = requests.some((request) => request.hosts !== undefined)
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Network}
         title="VLSM Planner"
-        description="Allocate a block to host requirements, largest first, aligned to boundaries"
+        description="Fit named subnets into one block, largest first, and see what is left"
         actions={
           <>
-            <LoadFromProject itemType="vlsm" onLoad={handleLoadFromProject} size="sm" />
-            <Button variant="outline" size="sm" onClick={() => setRequirements(withIds(SAMPLE))}>
-              <span className="hidden sm:inline">Load </span>Sample
-            </Button>
-            {plan?.success && (
-              <CopyButton
-                value={exportVLSMPlan(plan, "text")}
-                variant="outline"
-                label="VLSM plan as text"
-              />
-            )}
-            <Button
-              variant="outline"
+            <LoadFromProject
+              itemType="vlsm"
               size="sm"
-              onClick={() => exportPlan("csv")}
-              disabled={!plan?.success}
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Export CSV
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => exportPlan("text")}
-              disabled={!plan?.success}
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Export Text
-            </Button>
-            {plan?.success && (
+              onLoad={(data) => {
+                const saved = readSaved(data)
+                if (!saved) return false
+                void setQuery({
+                  q: saved.parent,
+                  growth: saved.growth,
+                  gw: saved.gateway,
+                  tab: null,
+                  network: null,
+                  prefix: null,
+                })
+                setList(saved.list)
+              }}
+            />
+            <ExportMenu
+              name="vlsm-plan"
+              disabled={!plan}
+              formats={[
+                csvFormat(() => planCsv(plan!)),
+                {
+                  label: "Markdown",
+                  extension: "md",
+                  mime: "text/plain",
+                  build: () => planMarkdown(plan!),
+                },
+                jsonFormat(() => planJson(plan!)),
+              ]}
+            />
+            {plan && (
               <SaveToProject
                 itemType="vlsm"
-                itemName={`VLSM ${query.network}/${query.prefix}`}
+                itemName={`Plan for ${formatBlock(plan.parent)}`}
                 itemData={{
-                  baseNetwork: query.network,
-                  basePrefix: plan.basePrefix,
-                  requirements,
+                  baseNetwork: bigIntToAddress(plan.parent.base, plan.parent.version),
+                  basePrefix: plan.parent.prefix,
+                  list,
+                  growth,
+                  gateway,
+                  plan: planJson(plan),
                 }}
                 toolSource="VLSM Planner"
                 size="sm"
@@ -159,54 +155,200 @@ export function VLSMPlanner() {
         }
       />
 
-      {/* shares the results panel's id, which only renders when there is a plan */}
-      {basePrefix === null && (
-        <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription id="vlsm-plan-error">
-            Prefix length must be a whole number from 0 to 32
-          </AlertDescription>
-        </Alert>
-      )}
+      <div className="max-w-3xl space-y-4">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem_13rem]">
+          <Field label="Parent network" error={parsed && !parsed.ok ? parsed.error : null}>
+            {(control) => (
+              <Input
+                {...control}
+                value={parentText}
+                onChange={(event) => setParent(event.target.value)}
+                placeholder={DEFAULT_PARENT}
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className="h-10 font-mono md:text-sm"
+              />
+            )}
+          </Field>
+          <Field label="Room to grow">
+            {(control) => (
+              <Select
+                value={String(growth)}
+                onValueChange={(value) => void setQuery({ growth: Number(value) })}
+              >
+                <SelectTrigger {...control} className="h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[...new Set([...GROWTH, growth])]
+                    .sort((a, b) => a - b)
+                    .map((value) => (
+                      <SelectItem key={value} value={String(value)}>
+                        {value === 0 ? "None" : `${value}%`}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+          <Field label="Gateway">
+            {(control) => (
+              <Select
+                value={v6 && gateway === "last" ? "first" : gateway}
+                onValueChange={(value) =>
+                  void setQuery({ gw: GATEWAYS.find((rule) => rule === value) ?? "first" })
+                }
+              >
+                <SelectTrigger {...control} className="h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {GATEWAYS.filter((rule) => !(v6 && rule === "last")).map((rule) => (
+                    <SelectItem key={rule} value={rule}>
+                      {GATEWAY_TEXT[rule]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+        </div>
 
-      <Tabs
-        value={query.tab}
-        onValueChange={(value) => setQuery({ tab: value as typeof query.tab })}
-        className="space-y-6"
-      >
-        <TabsList>
-          <TabsTrigger value="planning">Planning</TabsTrigger>
-          <TabsTrigger value="results">Results</TabsTrigger>
-          <TabsTrigger value="visualization">Visualization</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="planning" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <PlanningPanel
-              baseNetwork={query.network}
-              basePrefix={query.prefix}
-              requirements={requirements}
-              planFailed={plan?.success === false}
-              prefixInvalid={basePrefix === null}
-              onBaseNetworkChange={(network) => void setQuery({ network })}
-              onBasePrefixChange={(prefix) => void setQuery({ prefix })}
-              onRequirementsChange={setRequirements}
+        <Field
+          label="Subnets you need"
+          hint={
+            <>
+              One per line: a name, then hosts or a prefix. Also{" "}
+              <span className="font-mono">Links /31 x4</span> for four of them, and{" "}
+              <span className="font-mono">Old LAN 10.0.4.0/24</span> to keep one where it is.
+              {longList !== null &&
+                " This list is too long for the link, so a shared link opens without it."}
+            </>
+          }
+          error={
+            requests.length === 0 && problems.length > 0
+              ? `No line could be read. ${problems[0].reason}`
+              : null
+          }
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              value={list}
+              onChange={(event) => setList(event.target.value)}
+              placeholder={DEFAULT_LIST}
+              autoComplete="off"
+              spellCheck={false}
+              className="max-h-96 min-h-36 overflow-auto font-mono md:text-sm"
             />
-          </Suspense>
-        </TabsContent>
+          )}
+        </Field>
+        <Problems problems={problems} />
+        {hostCounts && (
+          <p className="text-muted-foreground text-sm">
+            {v6
+              ? "Host counts do not change an IPv6 subnet: each gets a /64, the size address autoconfiguration needs."
+              : gateway === "none"
+                ? "Host counts are used as given, so 2 hosts get a /31."
+                : "The gateway is counted on top of the hosts you ask for."}
+          </p>
+        )}
+      </div>
 
-        <TabsContent value="results" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <ResultsPanel plan={plan} />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="visualization" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <VisualizationPanel plan={plan} />
-          </Suspense>
-        </TabsContent>
-      </Tabs>
+      {!result ? (
+        <EmptyResult>
+          {parsed && !parsed.ok
+            ? "Fix the parent network to see the plan."
+            : !parsed
+              ? "Enter the block to divide, such as 10.0.0.0/20 or 2001:db8::/48."
+              : "List the subnets you need, one per line, and the plan appears here."}
+        </EmptyResult>
+      ) : result.ok ? (
+        <div className="space-y-8">
+          <Answer spoken={planSentence(result.plan)}>{planSentence(result.plan)}</Answer>
+          <PlanResults plan={result.plan} />
+        </div>
+      ) : (
+        <div className="space-y-8">
+          <div className="space-y-3">
+            <Answer
+              spoken={[result.reason, ...result.ways].join(" ")}
+              className="border-destructive border-l-2 pl-3"
+            >
+              <p>{result.reason}</p>
+              {result.ways.map((way) => (
+                <p key={way} className="text-muted-foreground mt-1 text-base">
+                  {way}
+                </p>
+              ))}
+            </Answer>
+            {result.parent && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setParent(formatBlock(result.parent!))}
+              >
+                Plan in {formatBlock(result.parent)} instead
+              </Button>
+            )}
+          </div>
+          {result.needs.length > 0 && <NeedsTable needs={result.needs} />}
+        </div>
+      )}
     </div>
   )
+}
+
+function Problems({ problems }: { problems: readonly RequestProblem[] }) {
+  if (problems.length === 0) return null
+  return (
+    <div className="border-warning border-l-2 pl-3 text-sm">
+      <p className="font-medium">{counted(problems.length, "line")} not used</p>
+      <ul className="scrollbar-slim text-muted-foreground mt-1 max-h-48 space-y-1 overflow-y-auto">
+        {problems.map((problem) => (
+          <li key={problem.line} className="break-words">
+            <span className="text-foreground">Line {problem.line}</span>{" "}
+            <span className="text-foreground font-mono">{problem.text}</span>: {problem.reason}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+interface SavedPlan {
+  parent: string
+  list: string
+  growth: number
+  gateway: GatewayRule
+}
+
+// older items hold rows of name and host count, planned with no gateway
+function readSaved(data: Record<string, unknown>): SavedPlan | null {
+  const { baseNetwork, basePrefix } = data
+  if (typeof baseNetwork !== "string" || basePrefix === undefined || basePrefix === null)
+    return null
+  const rows = Array.isArray(data.requirements)
+    ? (data.requirements as Array<Record<string, unknown> | null>)
+    : []
+  if (typeof data.list !== "string" && rows.length === 0) return null
+  return {
+    parent: `${baseNetwork}/${String(basePrefix)}`,
+    list:
+      typeof data.list === "string"
+        ? data.list
+        : rows
+            .map((row) =>
+              requestLine({
+                name: typeof row?.name === "string" ? row.name : "",
+                hosts: typeof row?.hostsRequired === "number" ? row.hostsRequired : undefined,
+                note: typeof row?.description === "string" ? row.description : undefined,
+              })
+            )
+            .join("\n"),
+    growth: typeof data.growth === "number" ? data.growth : 0,
+    gateway: GATEWAYS.find((rule) => rule === data.gateway) ?? "none",
+  }
 }

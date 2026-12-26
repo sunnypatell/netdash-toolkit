@@ -1,0 +1,138 @@
+(UN)MANNED	BE	60CEA
+1MORE	CN	1852
+ACOINFO TECHNOLOGY CO.,LTD	CN	4005
+AIxLink	CN	C073
+AKKA Germany GmbH	DE	C44D6
+ALPSALPINE CO,.LTD	JP	74EC
+Actiontec Electronics Inc.	US	0836
+AdvanWISE Corporation	TW	60CE5
+Aisino Corporation	CN	4058
+Aker Subsea Ltd	GB	A8B0
+Alunos AG	CH	58D8D
+Amazon Technologies Inc.	US	C0CF C400
+Anhui Saida Technology Limited Liability Company	CN	C45F
+Apple, Inc.	US	0842 14CE 2C20 5CAE 60BD 803A C06D DC66 F8EA
+Arcadyan Corporation	TW	60F8 E059
+BA International Electronics Co. Ltd.	TW	C44D0
+Beijing Sinomedisite Bio-tech Co.,Ltd	CN	60CEB
+Bucher Automation Budapest	HU	E46E5
+CHIPSEA TECHNOLOGIES (SHENZHEN) CORP.	CN	0C41
+Cadmo Soluciones SAC	PE	60CE7
+Canare Electric Co., Ltd.	JP	C44DE
+Carl Zeiss AG	DE	F0F1
+China Mobile IOT Company Limited	CN	A00C
+Cisco Systems, Inc	US	7CF3
+Clover Network, Inc.	US	D424
+Commscope	US	2C69 5051
+DENSO CORPORATION	JP	1878
+EM Microelectronic	CH	B001
+Epiphan Systems Inc	CA	58D87
+Extreme Networks, Inc.	US	7CB1 8062
+GL Solutions Inc.	JP	C44D4
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	4807
+Gmv sistemas SAU	ES	58D8E
+Google, Inc.	US	242F 94A0
+GovComm	US	60CED
+Guang Lian Zhi Tong Technology Limited		E46E4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	048E 5046 9007 F822
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	3087
+Hefei Radio Communication Technology Co., Ltd	CN	F41B
+Huawei Device Co., Ltd.	CN	587E 681B 9C67
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	9C61
+I-LAX ELECTRONICS INC.	CA	1C5D
+IEEE Registration Authority	US	58D8 60CE C44D E46E
+ITEL MOBILE LIMITED	HK	78EB
+Infinix mobility limited	HK	E0FF
+Intel Corporate	MY	2829 C8CE
+Jlztlink Industry(ShenZhen)Co.,Ltd.	CN	60CE9
+Jovision Technology Co., Ltd.	CN	AC72
+KAT Mekatronik Urunleri AS	TR	C44DA
+Keyence Corporation	JP	74A7
+LG Electronics	KR	646C
+LG Electronics (Mobile Communications)	KR	F8C7
+LLC TechnoEnergo	RU	C44D7
+LOCTEK ERGONOMIC TECHNOLOGY CORP.	CN	58D8C
+LSD Science and Technology Co.,Ltd.	CN	0069
+Liteon Technology Corporation	TW	3C09
+Loftie	US	58D89
+Logitec Corporation	JP	34DB
+Luxshare Precision Industry CO., LTD.	CN	E826
+Marble Automation	NL	C44D5
+Megabyte Ltd.	HK	104B
+Microchip Technology Inc.	US	9C6E
+Multicom, Inc	US	C44DB
+NTmore.Co.,Ltd	KR	40BD
+NXP India Private Limited	IN	C0DA
+NationalchipKorea	KR	E46E7
+Newland Era Edu Hi-Tech(BeiJing)Co.,Ltd	CN	C44DD
+Norgren Manufacturing Co., Ltd.	CN	58D86
+OCTAGON SYSTEMS CORP.	US	FC6A
+ORTHOsoft inc, d/b/a Zimmer CAS	CA	E079
+PT.MLWTelecom	ID	E46E8
+Palltronics, Inc.	US	0C15
+Pantech Co., Ltd.	KR	D0C7
+Peak Communications Limited	SC	58D8A
+Ponoor Experiments Inc.	JP	60CE1
+Private		E46EF
+Proton Products Chengdu Ltd	CN	F850
+Q-SENTECH Co.,Ltd.	KR	60CE2
+Qingdao Santong Digital Technology Co.Ltd	CN	44FA
+RLTech India Private Limited	IN	443B
+Red Point Positioning, Corp.	US	E46EA
+Robot S.A.	ES	60CE3
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	A07F
+SFR	FR	2404
+SHANGHAI SIMCOM LIMITED	CN	30E3
+SHENZHEN JOYETECH ELECTRONICS CO., LTD.	CN	E46E6
+SHENZHEN WEIJIU INDUSTRY AND TRADE DEVELOPMENT CO., LTD	CN	C4A2
+SMC Networks, Inc	US	E46E0
+Samsung Electronics Co.,Ltd	KR	6078
+Scalys	NL	6C22
+Sercomm Corporation.	TW	58D82 C44D3
+Shanghai DGE Co., Ltd	CN	E46E3
+Shanghai Hoping Technology Co., Ltd.	CN	E46E2
+Shanghai Kanghai Information System CO.,LTD.	CN	58D88
+Shanghai Tieda Telecommunications Equipment Co.,LTD.		E46ED
+Shen Zhen Euse Technology Co.,Ltd	CN	C44D2
+Shenzhen Arronna Telecom Co.,Ltd	CN	E46EC
+Shenzhen DOOGEE Hengtong Technology CO.,LTD	CN	58D80
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	E805
+Shenzhen Xtooltech Co., Ltd	US	C44D9
+Shenzhen iComm Semiconductor CO.,LTD	CN	1469
+Siema Applications	FR	60CE0
+SmartDoor Systems, LLC	US	9CF8
+SolidGear Corporation	JP	C44DC
+SuZhou Ruishengwei Intelligent Technology Co.,Ltd	CN	58D8B
+Synamedia	BE	60CEC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	B075 B08E
+TP-Link Systems Inc.	US	4095
+Tacom Projetos Bilhetagem Inteligente ltda	BR	E46EE
+Taiwan Digital Streaming Co.	TW	D863
+Tband srl	IT	E46E1
+Teletronik AG	CH	C44D1
+Tenda Technology Co.,Ltd.Dongguan branch	CN	04E6
+Tendyron Corporation	CN	3892
+Texas Instruments	US	D82F E0B3
+The Chamberlain Group, Inc	US	0C05
+Tonnet Telecommunication International Co., Ltd.	TW	58D83
+Trophy SAS	FR	60CE8
+Unified Packet Systems Crop	TW	88B9
+Unity Surveillance, Inc.	US	58D84
+Universal Electronics, Inc.	US	D48E
+Untangle, Inc.	US	60CE4
+VNS Inc.	TW	60CEE
+Vantiva USA LLC	US	082A
+Veethree Electronics And Marine LLC	US	1C9F
+Vizio, Inc	US	CCD7
+Westala Technologies Inc.	US	7433
+Xiamen Sigmastar Technology Ltd.	CN	60CE6
+Xinjiang Golden Calf Energy IOT Technology Co., Ltd	CN	C44D8
+Xuzhou WIKA Electronics Control Technology Co., Ltd.	CN	7452
+Zebra Technologies Inc.	US	6032
+Zhanwang	CN	70A7
+Zhejiang Bodyguard Electronic Co., Ltd	CN	6875
+eZeLink LLC	AE	E46E9
+elgris UG	DE	58D85
+iConservo Inc		E46EB
+shenzhen UDD Technologies,co.,Ltd	CN	58D81
+zte corporation	CN	0473 2C7F D45D

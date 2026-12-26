@@ -1,0 +1,88 @@
+ALPSALPINE CO,.LTD	JP	E0F0
+AMPAK Technology,Inc.	TW	00B3 2806 B828
+AirTies Wireless Networks	TR	A013
+AltoBeam Inc.	CN	E879
+Amphitech	FR	14F5
+Apple, Inc.	US	0C71 144D 20F6 287F 8CAA CCB7 D4CC F87C
+Areus GmbH	DE	04AD
+Baidu Online Network Technology (Beijing) Co., Ltd.	CN	8853
+Beijing Unis HengYue Technology Co., Ltd.	CN	DCCB
+China Mobile Group Device Co.,Ltd.	CN	C02E
+China Mobile IOT Company Limited	CN	E47B
+Cisco Systems, Inc	US	80BF
+Collinear Networks Inc.	US	2023
+Commend International GmbH	AT	2C48
+Commscope	US	F8C0
+Cuff	US	C0EE
+Digital Media Cartridge Ltd.	TW	20F8
+Edgecore Americas Networking Corporation	US	9077
+Espressif Inc.	VG	F4C9
+Extreme Networks, Inc.	US	1C60 4449 6074 B456
+F5 Inc.	US	244B
+Fibergate Inc.	JP	98BA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1479 34A3
+First Property (Beijing) Co., Ltd Modern MOMA Branch	CN	04B4
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	50BB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	CC83
+HUAWEI TECHNOLOGIES CO.,LTD	CN	78AD D0B3
+Hon Hai Precision Ind. Co.,Ltd.	CN	1427
+Huawei Device Co., Ltd.	CN	DC3C
+IGShare Co., Ltd.	KR	50FB
+Illucere Srl	IT	DCDE
+Incipio Technologies, Inc	US	148B
+Infinix mobility limited	HK	7081
+Intel Corporate	MY	50A2
+JDA, LLC (JDA Systems)	US	30E8
+JY COMPANY	KR	18F7
+Janz - Contagem e Gestão de Fluídos S.A.	PT	D840
+Jinwoo Industrial system	KR	1898
+LCFC(Hefei) Electronics Technology co., ltd	CN	9CCD
+LG ELECTRONICS INC	KR	CC8C
+LINKWING(DONGGUAN)INTELLIGENT ELECTRONICS CO.,LTD	CN	BAFC
+Looxcie Inc.	US	1096
+MOHAN ELECTRONICS AND SYSTEMS	IN	C010
+Micro-Star INTL CO., LTD.	TW	5C4A
+Motorola Mobility LLC, a Lenovo Company	US	A4F1
+Nanowell Info Tech Co., Limited	CN	9C49
+Newings Communication CO., LTD.	CN	70D1
+Nokia Corporation	FI	501D
+Norfolk Elektronik AG	CH	740A
+PRIZOR VIZTECH LIMITED	IN	943A
+Phytec Messtechnik GmbH	DE	50F4
+QiiQ Communications Inc.	CA	0C89
+Qingping Electronics (Suzhou) Co., Ltd	CN	5834
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	BCEF
+Resolution Audio	US	9856
+Routerboard.com	LV	CCE0
+Ruckus Wireless	US	CCD2
+SEUNGIL ELECTRONICS	KR	64B7
+SFR	FR	CC1B
+SHENZHEN DINGHE COMMUNICATION COMPANY	CN	6883
+Sagemcom Broadband SAS	FR	A0DB
+Samsung Electronics Co., Ltd	KR	9868
+Samsung Electronics Co.,Ltd	KR	2007 340D 38D1 38E8 94DC
+Shenzhen Americas Trading Company LLC	US	1031
+Shenzhen G.Credit Communication Technology Co., Ltd	CN	D89B
+Shishi Tongyun Technology(Chengdu)Co.,Ltd.	CN	9CCF
+Sichuan AI-Link Technology Co., Ltd.	CN	1041
+Silicon Laboratories	US	1441
+Solarbridge Technologies	US	80E1
+Subeca	US	5C08
+TCT mobile ltd	CN	E402
+TECNO MOBILE LIMITED	HK	ACA9
+TITECH GmbH	DE	0076
+TRENDnet, Inc.	US	787E
+TXTR GmbH	DE	ACA3
+Tenda Technology Co.,Ltd.Dongguan branch	CN	CC21
+Texas Instruments	US	3CB7
+ThinGlobal LLC	US	BC98
+Tricascade Inc.	US	D8E1
+Vantiva - Connected Home	US	3C9E
+Wavarts Technologies Co., Ltd	CN	4863
+Wuhan Changjiang Electro-Communication Equipment CO.,LTD	CN	68DC
+Zhen Shi Information Technology (Shanghai) Co., Ltd.	CN	6C24
+eero inc.	US	246C
+i-PRO Co., Ltd.	JP	D4C5
+i4C Innovations	US	7084
+vivo Mobile Communication Co., Ltd.	CN	DC04
+zte corporation	CN	340F 801A F406 FC5E

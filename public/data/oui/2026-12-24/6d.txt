@@ -1,0 +1,93 @@
+APRESIA Systems, Ltd.	JP	FCD1
+ASUSTek COMPUTER INC.	TW	F404
+AUDIO MOBIL Elektronik GmbH	AT	E865
+Adanis Inc.	KR	1899
+Advanced Diagnostics LTD	GB	98359
+Amazon Technologies Inc.	US	447F 8071
+Apple, Inc.	US	0052 0841 2410 3C89 642F 7C62 7CF8 DCBC E017
+BAYCOM OPTO-ELECTRONICS TECHNOLGY CO., LTD.	TW	9835E
+BME CORPORATION	JP	FCC0
+BXB ELECTRONICS CO., LTD	TW	9005
+Beijing 3CAVI Tech Co.,Ltd	CN	98358
+Beijing Winner Microelectronics Co.,Ltd.	CN	28CD
+Beken Corporation	CN	80DE
+Bryston Ltd.	CA	0442
+Cambium Networks Limited	GB	9062
+Carrier Corporation	US	349C
+Ciena Corporation	US	E47F
+Cisco Systems, Inc	US	7015 D450
+Cisco-Linksys, LLC	US	588F
+Commscope	US	E852
+DH Mechatronic AG	DE	98353
+DLG Automação Industrial Ltda	BR	90C8
+Dalian Seasky Automation Co;Ltd	CN	B435
+DataGravity	US	C4F1
+Digit Mobile Inc	TW	E854
+Dusun Electron Co.,Ltd.	CN	BC05
+EM Microelectronic	CH	F093
+Elmec Elettronica SRL	IT	E816
+FIREWALLA INC	US	2031
+Fiberhome Telecommunication Technologies Co.,LTD	CN	28DA
+GE Lighting	US	78EB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	209A 30F9 DCCD F078
+Guangzhou V-SOLUTION Electronic Technology Co., Ltd.	CN	0061
+HUAWEI TECHNOLOGIES CO.,LTD	CN	644E 646C 8C77 A4A4 C4D1 D0C8 D817 E8E9
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	68BC C0ED
+Hewlett Packard Enterprise	US	580C
+Hon Hai Precision Ind. Co.,Ltd.	CN	5C20 60C7
+Huawei Device Co., Ltd.	CN	882D
+IEEE Registration Authority	US	9835
+INTECH	CN	9835B
+InnoCare Optoelectronics	TW	D8D0
+Intel Corporate	MY	2CC1 5867 A8AA B483 D46D F43F FC77
+Intelcan Technosystems Inc.	CA	A009
+Juniper Networks	US	38ED 4C58
+Kyowa Electronics Co.,Ltd.	JP	6C09
+Liteon Technology Corporation	TW	4457
+Luxshare Precision Industry Company Limited	CN	603C
+Megapixel VR	US	8CC4
+Mellanox Technologies, Inc.	US	94AE E4AB
+Microsoft Corporation	US	7C12
+NVIDIA Corporation	US	3C66
+NoTraffic	IL	4405
+Otto Bock Healthcare Products GmbH	AT	609D
+PDAHL	SE	98355
+PIONEERCORPORATION	JP	E018
+Palo Alto Networks	US	7894
+Phyplus Technology (Shanghai) Co., Ltd	CN	A433
+Praesideo B.V.	NL	9835D
+Private		8097
+Raisecom Technology CO., LTD	CN	A85F
+Roku, Inc.	US	CCA0
+SAMJIN Co., Ltd.	KR	2897
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	B4C2
+SHENZHEN FISE TECHNOLOGY HOLDING CO.,LTD.	CN	98352
+SHENZHEN MTC CO LTD	CN	8C50
+Sagemcom Broadband SAS	FR	D0C9
+Samsung Electronics Co.,Ltd	KR	446C 74FA E8CB
+Shanghai Kanghai Infomation System CO.,LTD	CN	9C92
+Shenzhen MALATA Mobile Communication Co.,LTD	CN	98350
+Shenzhen MIMOWAVE Technology Co.,Ltd		08F2
+Shenzhen cositea electronics technology co.,LTD	CN	98351
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	CC55
+Siemens AG	DE	A804
+Silicon Laboratories	US	A4D4
+Superwave Group LLC	RU	7CA6
+TJK Tietolaite Oy	FI	CCEF
+TOPVIEW OPTRONICS CORP.	TW	5452
+TOSHIBA MITSUBISHI-ELECTRIC INDUSTRIAL SYSTEMS CORPORATION	JP	98C8
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	F42F
+Tianjin Henxinhuifeng Technology Co.,Ltd.	CN	C01A
+Vestel Elektronik San ve Tic. A.S.	TR	48BB
+Vitronic Dr.-Ing. Stein Bildverarbeitungssysteme GmbH	DE	98356
+Vutrix Technologies Ltd	GB	00FB
+WNC Corporation	TW	F8CC
+Wifi-soft LLC	US	70EC
+Wu Qi Technologies,Inc.	CN	3034
+Zengge Co., Limited	CN	F873
+Zhejiang Hanshow Technology Co., Ltd.	CN	98357
+blossom communications corp.	TW	98354
+iWave Japan, Inc.	JP	9835A
+my-PV GmbH	AT	9835C
+voestalpine Signaling UK Ltd.	GB	E86E
+zte corporation	CN	F4E2

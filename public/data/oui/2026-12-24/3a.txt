@@ -1,0 +1,128 @@
+ALL Winner (Hong Kong) Limited	CN	500F
+AT&T	US	8059
+AURORA TECHNOLOGIES CO.,LTD.	CN	A439
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	2CFD
+AccuSpec Electronics, LLC	US	1C4F
+Aifrutech Co.,LTD	CN	F4FA4
+Alarm.com	US	B89D
+Alicat Scientific	US	38218
+AlphaTech PLC Int’l Co., Ltd.	TW	507D
+AltoBeam Inc.	CN	D836
+Amazon Technologies Inc.	US	9491
+Annapurna labs	IL	F4FAA
+Apple, Inc.	US	6CFF 7884
+Arista Networks	US	B496
+AugustDevices India Private limited	IN	F4FA0
+Avaya Inc	US	3C73
+AzureWave Technology Inc.	TW	C4A5 EC56
+Bloombase, Inc.	US	F04B
+BlueBit Ltd.	HK	00AF
+CETC Suntai Information Technology Co., Ltd.	CN	F4FAB
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	5C45
+Chengdu Krosslan Technology Inc.	CN	38217
+China Mobile Group Device Co.,Ltd.	CN	E84B
+Cisco Meraki	US	681E
+Cisco Systems, Inc	US	007D 0098 0099 009A 009B 009C 2007 64EA AC67 E485
+Cloud Network Technology (Samoa) Limited	CN	284D
+Colooc AB	SE	3821D
+DONGGUAN ipt INDUSTRIAL CO., LTD	CN	D4E9
+Dongguan Innovation Technology Co Ltd	CN	38214
+Dspread Technology (Beijing) Inc.	CN	F4FA1
+Dynapower Company LLC	US	14EA
+Emerson	US	105D
+Espressif Inc.	VG	088D 08F2 2CE8 B445
+FN-LINK TECHNOLOGY LIMITED	CN	C435
+Fagor Electrónica	ES	2C28
+Fiberhome Telecommunication Technologies Co.,LTD	CN	80F4
+Foresight Sports	US	3821A
+Fortinet, Inc.	US	4802
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	BCEA
+Glowforge Inc	US	6C36
+Google, Inc.	US	70CB 981F D42C
+Grayeye IT Systems Private Limited	IN	F4FA5
+Guangzhou BaoLun Electronics Co., Ltd	CN	30BA
+Guangzhou Juan Intelligent Tech Joint Stock Co.,Ltd	CN	082F
+HOBART GmbH	DE	38211
+HUAWEI TECHNOLOGIES CO.,LTD	CN	B4E2
+Hemant Electronics	IN	F4FA9
+Hewlett Packard Enterprise	US	3420 700E 8830 B85A
+Hon Hai Precision Industry Co.,LTD	CN	149A
+Houngfu Technology	TW	F4FAD
+Huawei Device Co., Ltd.	CN	2C91 2CB1 B0CE EC52
+IEEE Registration Authority	US	3821 F4FA
+IGRS Engineering Lab Ltd.	CN	D465
+IRTS	FR	2482
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	800A
+Intel Corporate	MY	2043 3064 74F4 844B E0AA
+Inventec(Chongqing) Corporation	CN	845B
+Jiaxing Haishijiaan Smartcity Technology CO., LTD.	CN	F4FA3
+Junilab, Inc.	KR	085C
+Kaon Group Co., Ltd.	KR	74EF
+LG Electronics (Mobile Communications)	KR	8CE3
+Lenovo India Private Limited	IN	F4FAC
+Metrasens Limited	GB	F4FA8
+Mission Embedded GmbH	AT	3821C
+Mist Systems, Inc.	US	A879
+MofiNetwork Inc	CA	E465
+NEC Corporation	JP	7465
+NEC Platforms, Ltd.	JP	009D
+NVIDIA Corporation	US	ACE2
+Neptune Technology Group Inc.	US	CCDF
+New H3C Technologies Co., Ltd	CN	0838 0CFA 70A6 7420
+Nokia	CA	90A0
+Nokia Corporation	FI	94F0
+OOO NPP Uraltechnologiya	RU	38215
+Omega Elektronik AS	TR	F055
+PARROT SA	FR	90E6
+PSS Belgium N.V.	BE	A075
+Pactron	US	3821B
+Qualfiber Technology Co.,Ltd	CN	54DF
+R3C Information(Shenzhen) Co.，Ltd.	CN	38210
+Raspberry Pi Trading Ltd	GB	D8DD
+Roku, Inc	US	C86B
+Roku, Inc.	US	AC7A DC5E
+Ruckus Wireless	US	1C60 9072
+Ruijie Networks Co.,LTD	CN	F4FA2
+SAMJIN Co., Ltd.	KR	6848
+SAMSUNG ELECTRO MECHANICS CO., LTD.	US	CC61
+SDNware technology co.,LTD	CN	3821E
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	50A0
+SHENZHEN MTC CO LTD	CN	D42E D42F
+SM Optics S.r.l.	IT	040D
+Samsung Electronics Co.,Ltd	KR	182D 1CDE 54D6 60AF 9CAF B428 E812
+Shanghai Greatwall Safety System Co.,Ltd	CN	38213
+Shenzhen Aero-Startech. Co.Ltd	CN	6C84
+Shenzhen Afoundry Electronic Co., Ltd	CN	70D8
+Shenzhen HS Fiber Communication Equipment CO., LTD	CN	38212
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	708C
+Shenzhen Smart-core Technology co., Ltd.	CN	38216
+Shenzhen Sundray Technologies company Limited	CN	7073 9C9A
+Shenzhen V-Link Technology CO., LTD.	CN	702D
+Shenzhen Zeroone Technology CO.,LTD	CN	E46E
+Shinoda Plasma Co., Ltd.	JP	08B8
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	64B1
+Siconix Inc.	CA	C49F
+Silicon Laboratories	US	5CA2 B431
+Sivantos GmbH	DE	20EF
+Skylark Wireless LLC	US	38219
+Sony Corporation	JP	C4BE
+TECNO MOBILE LIMITED	HK	786C
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	607C
+TP-Link Systems Inc.	US	C055
+Tenda Technology Co., Ltd.	CN	C835
+Tenda Technology Co.,Ltd.Dongguan branch	CN	B808
+Toshiba Corporation	JP	E897
+Toshiba TEC Corporation Inc	JP	C81B
+Ubiqcom India Pvt Ltd	IN	A848
+Universal Electronics, Inc.	US	8C7E
+Universal Global Scientific Industrial., Ltd	TW	0888
+Valeo Schalter und Sensoren GmbH	DE	F4FA7
+Vers Inc	US	A469
+VostroNet	AU	1848
+WAKARI SOLUTIONS,S.L.	ES	F4FAE
+Wideband Labs LLC	US	D8F5
+Worldplay (Canada) Inc.	CA	B87B
+Xiaomi Communications Co Ltd	CN	7051
+eero inc.	US	200C 304A
+sungshinsolution	KR	F4FA6
+zte corporation	CN	20EB 5C3D F47B

@@ -1,0 +1,153 @@
+ADC Automotive Distance Control System GmbH	DE	3CD1
+ANDREAS STIHL AG & Co. KG	DE	FC8C
+APTIV SERVICES US, LLC	US	6411
+ASIX Electronics Corporation	TW	9CD3
+ASKEY COMPUTER CORP	TW	F442
+Abode Systems Inc	US	2C1D2
+AiFamous（shenzhen）Technology Co.,Ltd	CN	505A
+Ambient-System sp. z o.o.	PL	00678
+An Phat Information Technology Co., Ltd	VN	70798
+Angler Labs Inc	US	6875
+Annapurna labs	IL	00670
+Aparian, Inc.	US	2C1DC
+Appareo Systems, LLC	US	9CB43
+Apple, Inc.	US	04F8 2080 6044 988A C8CD CCFA
+Arista Networks	US	9CED C011
+Ascentac Inc.	TW	2C1DD
+Atmosic Technologies	US	7C6B
+BAS-IP LP	GB	7079E
+BEIJING PICOHOOD TECHNOLOGY CO.,LTD	CN	9CB4A
+Beijing Security Union Information Technology Co.,Ltd	CN	70796
+Belkin International Inc.	US	801A
+BlackBerry RTS	CA	1CA5
+Carnegie Robotics	US	2C1D6
+Chengdu Qianhong Communication Co., Ltd.	CN	2C1DE
+China Mobile Group Device Co.,Ltd.	CN	18DA
+Cisco Meraki	US	ACCF
+Cisco Systems, Inc	US	705A 7CF6 E0BA
+ComAp s.r.o.	CZ	68F2
+Comcast-SRL	DO	00676
+Command Alkon, Inc	US	00674
+DEI Sales, Inc.	US	B071
+Datapan d.o.o.	SI	0067B
+Desird Design R&D	TR	0067C
+Dictum Health, Inc.	US	E45A
+EA Technology Ltd	GB	9CB41
+EM Microelectronic	CH	4018
+Elesta GmbH	CH	9CB45
+EliteGroup Computer Systems Co., LTD	TW	1C7A
+Espressif Inc.	VG	1C20
+FREEBOX SAS	FR	8C14
+FREUND ELEKTRONIKA D.O.O., IP-INTEGRA TECHNOLOGIES	BA	7079D
+Faurecia Clarion Electronics (Dongguan) Co., Ltd	CN	70799
+Fiberhome Telecommunication Technologies Co.,LTD	CN	D0FF
+Foxconn Brasil Industria e Comercio Ltda	BR	7079A
+Full Solution Telecom	CO	70790
+Fusion Transactive Ltd.	NZ	58F9
+Global Traffic Technologies, LLC	US	CCB0
+Globalcom Engineering SPA	IT	9CB44
+Graphcore Ltd	GB	70792
+Guangdong Hanwei intergration Co.,Ltd	CN	9CB4C
+HP Inc.	US	8493
+HUAWEI TECHNOLOGIES CO.,LTD	CN	24A5 2C3E 5490 7C2B 8033 883D 9CD1 C4F0 D0C1
+Hangzhou Wise IOT Technology Co.,Ltd	CN	00679
+Hebei Baina Xinda Technology Co., Ltd.	CN	70793
+Hefei STAROT Technology Co.,Ltd	CN	F4D55
+Hisense Home Appliances Group Co., Ltd. Qingdao Branch	CN	1C32
+Hitachi, Ltd.	JP	68CA
+Honor Device Co., Ltd.	CN	A074
+Huaqin Telecom Technology Co.,Ltd.	CN	F4D5C
+Hunan Xiangjiang Kunpeng Information Technology Co., Ltd.	CN	2C1D0
+Hytera Communications Co .,ltd	CN	64BC
+IBM	US	2C1D8
+IEEE Registration Authority	US	0067 2C1D 7079 9CB4 F4D5
+ITS Co., Ltd.	KR	F4D53
+Ibyte	BR	70795
+Innophase Inc.	US	E03A
+Intel Corporate	MY	B421
+Intelitech SIA	LV	70797
+Intellect module LLC	RU	9CB4D
+Jasmine Systems Inc.	US	244A
+Junchuang (Xiamen) Automation Technology Co.,Ltd	CN	F4D51
+Juniper Networks	US	048F
+KATEK SE	DE	2C1D1
+Konntek Inc	CA	F4D5B
+LEXAR CO.,LIMITED	HK	8040
+LG Electronics Inc.	KR	2C1D5
+LG Innotek	KR	DCCC
+LUMINEX Lighting Control Equipment	BE	D09E
+Linksys Telecom Shenzhen CO., LTD	CN	70791
+Liquid Instruments Pty Ltd	AU	7079B
+MOZI (Shenzhen) Artificial Intelligence Technology Co., Ltd.	CN	9CB42
+Miura Systems Ltd.	GB	D4A5
+Mossman Limited	HK	F4D50
+NINGBO SHEN LINK COMMUNICATION TECHNOLOGY CO., LTD	CN	9CB4E
+NUVICO	US	5C84
+Nantong ZYDZ Electronic.,Co.Ltd	CN	F4D5D
+New H3C Technologies Co., Ltd	CN	A0D9
+Ningbo Shen Link Communication Technology Co.,Ltd	CN	00672
+Nokia	CA	8491
+OPTOKON, a.s.	CZ	2826
+ORtek Technology, Inc.	TW	F4D5E
+Oracle Corporation	US	A88C
+PANGAEA SOLUTION INC	KR	00677
+PCI Limited	SG	9CB47
+PEGATRON CORPORATION	TW	E095
+PS INODIC CO., LTD.	KR	5425
+Panasonic Appliances Marketing Asia Pacific	MY	2C1DA
+Panasonic Electric Works Networks Co., Ltd.	JP	BCCB
+Pulsar Engineering srl	IT	F4D52
+Qorvo International Pte. Ltd.	SG	9C37
+RF Controls, LLC	US	2CBA
+RIM	CA	304B
+Rivian Automotive LLC	US	7079C
+Rosco, Inc	US	F4D57
+Routerboard.com	LV	B8F4
+Ruijie Networks Co.,LTD	CN	586C
+SHENZHEN EX-LINK TECHNOLOGY CO.,LTD	CN	2C1D9
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	248E
+SPEEDTECH CORP.	TW	2C1D4
+Samsung Electronics Co.,Ltd	KR	18D4 9089 DCE2
+Seibu Electric Co.,	JP	F871
+SelectTech GeoSpatial, LLC	US	70794
+ShenZhenShi EVADA technology Co.,Ltd	CN	F4D5A
+Shenyang Vibrotech Instruments Inc.	CN	78D4
+Shenzhen Daren HI-Tech Electronics Co., Ltd.	CN	2C1DB
+Shenzhen Gigalight Technology Co., Ltd	CN	2C1D7
+Shenzhen Xiao Bi En Culture Education Technology Co.,Ltd.	CN	00675
+Shenzhen jiahua zhongli technology co.LTD	CN	9CB46
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	14A2 744A
+Silicon Laboratories	US	180A
+Skydock do Brasil Ltda	BR	9CB48
+Steinsvik	NO	D860
+Stype CS d.o.o.	HR	F4D54
+Sunitec Enterprise Co., Ltd.	TW	B8C2
+Sunnovo International Limited	CN	002D
+Sunsa, Inc	US	2C1D3
+Suzhou Fitcan Technology Co.,LTD	CN	9CB40
+Suzhou Radiant Lighting Technology Co.,Ltd	CN	00673
+TCT mobile ltd	CN	B45F
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	2468
+TP-Link Systems Inc.	US	1845
+Teptron AB	SE	9CB49
+Terminus (Shanghai) Technology Co.,Ltd.	CN	F4D59
+Texas Instruments	US	644E FC47
+TianJin KCHT Information Technology Co., Ltd.	CN	F4D56
+Tianjin Lianwu Technology Co., Ltd.	CN	0067E
+Toughdog Security Systems	US	9CB4B
+Turbulence Design Inc.	JP	C43E
+Tuya Smart Inc.	US	18D8
+Valeo Detection Systems	DE	2CCC
+Verto Medical Solutions, LLC	US	D0D0
+Wellav Technologies Ltd	CN	A086
+WiFi Nation Ltd	GB	F4D58
+Withrobot Inc.	KR	9076
+Xiaomi Communications Co Ltd	CN	C440
+Zhejiang Holip Electronic Technology Co.,Ltd	CN	0067A
+Zycoo Co.,Ltd	CN	682E
+aversix	TW	0067D
+eero inc.	US	DCB5
+innodisk Corporation	TW	243E
+isepos GmbH	US	609B
+miliwave	KR	00671
+zte corporation	CN	3487

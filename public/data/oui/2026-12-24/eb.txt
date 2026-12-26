@@ -1,0 +1,85 @@
+ALPSALPINE CO,.LTD	JP	442E
+AMD	US	5040
+ASCT	TW	7CEA
+ASUSTek COMPUTER INC.	TW	50F6
+AirCUVE Inc.	KR	A076
+Angstrem Telecom	RU	68C5
+Apple, Inc.	US	54E9 C481 E040
+Asterfusion Data Technologies Co.,Ltd	CN	605A
+BSMediasoft Co., Ltd.	KR	1433
+BizLink (Kunshan) Co.,Ltd	CN	9CE8
+BlackBerry RTS	CA	94CD
+Brocade Communications Systems LLC	US	501A
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	4CBD
+Cheerstar Technology Co., Ltd	CN	5C68
+Cisco Systems, Inc	US	00D5 0440 84EF 9050 D468 DC94 E834
+Dmet Products Corp.	JP	7C7F
+Dongguan Sen DongLv Electronics Co.,Ltd		6CB2
+ETERNA TECHNOLOGY, INC.	US	4830
+EYKON Solutions S.A.	GR	305A
+Ellu Company 2019 SL	ES	F49F
+Espressif Inc.	CN	ACE6
+Espressif Inc.	VG	4CD6
+Fujian Beifeng Telecom Technology Co., Ltd.	CN	BC5F
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	60B4
+Google, Inc.	US	942C D846
+Guangzhou Qingying Acoustics Technology Co., Ltd	CN	E8DD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	08F6 1408 24ED 3847 4021 6CB6 7846 8CC6 B057 D8A7 FC7B
+HUMAX Co., Ltd.	KR	0874
+Henan KunLun Technologies CO.,Ltd.	CN	4865
+Hewlett Packard Enterprise	US	ECB8
+Huawei Device Co., Ltd.	CN	2C66 3015 70A5
+INTEK DIGITAL	KR	3025
+Instituto Nacional de Tecnología Industrial	AR	7839
+Intel Corporate	MY	0821 2416 4C42 5071
+Jiangsu Huitong Group Co.,Ltd.	CN	0829
+Juniper Networks	US	B07F
+MERCUSYS TECHNOLOGIES CO., LTD.	CN	00D8
+Mellanox Technologies, Inc.	US	840C E8D3
+Microchip Technology Inc.	US	E81B
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	DC4D
+Murata Manufacturing Co., Ltd.	JP	4862
+Murrelektronik GmbH	DE	4C76
+Nex-T LLC	RU	28A6
+Ningbo Goneo Electric Appliance Co., Ltd.	CN	7074
+OOO TSS	RU	CC18
+Power Plus Communications AG	DE	0C25
+Proteus Digital Health	US	5814
+Quanta Computer Inc.	TW	6069
+R. STAHL HMI Systems GmbH	DE	5C4E
+RRCN SAS	FR	C4E3
+Ridgeline Instruments	US	7CAE
+Rolling Wireless S.a.r.l. Luxembourg	LU	280A
+SAET I.S. S.r.l.	IT	2465
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	7814
+SHENZHEN IP-COM NETWORKS CO.,LTD.	CN	1403
+Sagemcom Broadband SAS	FR	C439 C441 C442 C443 F438
+Samsung Electronics Co.,Ltd	KR	4CB0 68AE 7480 A4D3 BCE8
+Seiko Epson Corporation	JP	648C
+Seowoo Inc.	KR	D09E
+Shandong Sinochip Semiconductors Co.,Ltd.	CN	DC5D
+Shanghai Feixun Communication Co.,Ltd.	CN	F0D0
+Shanghai Hulu Devices Co., Ltd	CN	E062
+Shanghai XinMiaoLink Technology Co., Ltd	CN	9048
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	18D4
+Shenzhen YOUHUA Technology Co., Ltd	CN	C8EC
+Siemens AG	DE	D01A
+Skylab M&C Technology Co.,Ltd	CN	301F
+Sony Corporation	JP	002D
+TP-Link Systems Inc	HK	14B6
+TP-Link Systems Inc.	US	5406
+TRENDnet, Inc.	US	D897
+Texas Instruments	US	8418 E811
+Universal Electronics, Inc.	US	AC51
+Vantiva USA LLC	US	DC69
+Vivint Inc	US	843F
+Vivint Smart Home	US	843E
+VusionGroup	AT	C468
+Wistron Corporation		8077
+World Elite Technology Co.,LTD	CN	08ED
+Wuhan QianXiao Elecronic Technology CO.,LTD	CN	DC53
+Xiaomi Communications Co Ltd	CN	CC5E
+Zhehua technology limited	CN	D003
+ambie corporation	JP	28B7
+xRAN.org	US	FA6E
+zte corporation	CN	5C52 6494 C4FF

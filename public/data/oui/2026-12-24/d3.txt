@@ -1,0 +1,122 @@
+ABB SPA, ABB SACE DIV.	IT	AC64
+ALNETz Co.,LTD	JP	C0917
+ASKEY COMPUTER CORP	TW	90CF
+AUMA Riester GmbH & Co. KG	DE	A085
+AXAN Networks	KR	F8A9
+Alpha Audiotronics, Inc.	US	C091A
+AltoBeam Inc.	CN	E0F0
+Apple, Inc.	US	04CF 402D 5849 8428 DCA2 F01F F8F0
+Arcadyan Corporation	TW	A8F7
+Arycs Technologies Inc	US	ACFB
+B9Creations	US	C0911
+BBPOS Limited	HK	CC1E6
+Bejing Nexsec Inc.	CN	CC9D9
+CERN	CH	8036
+CUJO LLC	US	CC1ED
+Calix Inc.	US	8443
+Celliber Technologies Pvt Limited	IN	C091B
+Chipsea Technologies (Shenzhen) Crop.	CN	8403 E08E
+Cisco Meraki	US	AC1D E0B4
+Cisco Systems, Inc	US	44CA 7079 CC42 E4F1 E822
+CobaltRay Co., Ltd	KR	F0A7
+Commscope	US	4843
+Continental Control Systems	US	CC9D2
+Cox Communications, Inc	US	B809
+D-Link International	US	C8A3
+EQUES Technology Co., Limited	CN	E01A
+Elk Products	US	CC1EB
+Ericsson AB	SE	7847
+Ernitec	DK	C0916
+Ethernity Networks	IL	CC9DD
+Evoko Unlimited AB	SE	CC9D1
+FCNT LLC	JP	E4AA
+FirmTek, LLC	US	887B
+Fuzhou Jinshi Technology Co.,Ltd.	CN	C0910
+GLITEL Stropkov, s.r.o.	SK	A4B5
+Glenair	US	CC9D7
+GuangZhou Dazzleview Intelligent Technology Co., Ltd	CN	7866
+HMD Global Oy	FI	4CAF 6415
+HONGKONG YUNLINK TECHNOLOGY LIMITED	US	788D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	7013 7CE5 98D7 E473
+HUMAX Co., Ltd.	KR	DC21
+Haishu Technology LIMITED	HK	CC1EA
+Hangzhou Scooper Technology Co.,Ltd.	CN	CC9DC
+Hewlett Packard	US	A0C1 C8FF D885
+Hewlett Packard Enterprise	US	18CF D0E0
+Hofon Automation Co.,Ltd	CN	C0912
+Hotel Technology Next Generation	US	008D
+Huawei Device Co., Ltd.	CN	04B5 28EA 84D5
+IEEE 1905.1	US	842A
+IEEE Registration Authority	US	C091 CC1E CC9D
+INVENTEC CORPORATION	TW	7C0A
+INX CO.,LTD.	JP	CC9D0
+ITEL MOBILE LIMITED	HK	0420
+IXON B.V.	NL	C0913
+Intel Corporate	MY	04B0 A065 A07A
+Ison Technology Co., Ltd.	TW	4057
+Jiangsu Yinhe Electronics Co.,Ltd.	CN	CCE2
+Juniper Networks	US	F02B
+KEN A/S	DK	CC1E3
+Krontech	TR	CC9D6
+LG Innotek	KR	1CAF
+LYSORA TECHNOLOGY INC.	US	B41A
+Logosol, Inc.	US	3057
+Lubelskie Fabryki Wag FAWAG S.A.	PL	CC9DA
+Luna Innovations	US	3C5C
+MEKRA Lang GmbH & Co. KG	DE	98D2
+MagTarget LLC	US	CC9D3
+Mios, Ltd.	US	D0FC
+Monthly Kitchen	KR	0CA1
+Motorola Mobility LLC, a Lenovo Company	US	0495
+NETGEAR	US	9C6D
+NORMA	KR	78ED
+NTmore.Co.,Ltd	KR	CC1E5
+NantEnergy	US	CC1EC
+Neptune Systems	US	CC1E2
+Netafim L	IL	98E7
+Obelisk Inc.	US	CC9D8
+PJG Systementwicklung GmbH	AT	CC1E4
+PLC Technology Ltd	RU	9C32
+Pace-O-Matic, Inc.	US	784F
+Private		485D
+Q-Branch Labs, Inc.	US	CC9DB
+Quatius Limited	HK	600A
+Quectel Wireless Solutions Co.,Ltd.	CN	5891
+REGULUS CO.,LTD.	JP	C091D
+Rondo Burgdorf AG	CH	CC1E1
+SAMIM Co	IR	CC1E0
+SAMSARA NETWORKS INC	US	C091E
+SHENZHEN ROYOLE TECHNOLOGIES CO., LTD.	CN	CC9D5
+SPG Controls	GB	0018
+Samsung Electronics Co.,Ltd	KR	108A 2090 40AE 5C3D 9C5B C0C0
+Sensometrix SA	CH	F0E7
+Seyond	US	6463
+Shanghai tongli information technology co. LTD	CN	CC9DE
+ShenZhenBoryNet Co.,LTD.	CN	CC1EE
+Shenzhen Bolutek Technology Co.,Ltd.	CN	9831
+Shenzhen Chenggu Technology Co., Ltd	CN	CC9D4
+Shenzhen Decnta Technology Co.,LTD.	CN	CC1E7
+Shenzhen TINNO Mobile Technology Corp.	CN	44AD
+Siemens AG, MO MLT BG	AT	CC1E9
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	E432
+TP-Link Systems Inc.	US	E062
+Techman Electronics (Changshu) Co., Ltd.	CN	084B
+Texas Instruments	US	2CAD C46A
+Tonly Technology Co. Ltd	CN	8452
+UNISEM (M) BERHAD	MY	B8EF
+Vernier Software & Technology	US	C0914
+Vestel Elektronik San ve Tic. A.S.	TR	CCC1
+VisSim AS	NO	8CA2
+Wachendorff Automation GmbH & CO.KG	DE	A8C8
+WiTagg, Inc	US	C0915
+XENA SECURITY LIMITED	HK	C0918
+Xiaomi Communications Co Ltd	CN	2437 9431 E498
+Yu Fly Mikly Way Science and Technology Co., Ltd.	CN	507F
+ZIMI CORPORATION	CN	6CEE
+Zhinengguo technology company limited	CN	C091C
+cloudnineinfo	CN	503B
+devolo AG	DE	302D
+eero inc.	US	E8EB
+inoage GmbH	DE	CC1E8
+xxter bv	NL	C0919
+zte corporation	CN	24F2 3086 5812

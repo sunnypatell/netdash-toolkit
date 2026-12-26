@@ -1,0 +1,113 @@
+8D Technologies	CA	1805
+ADDÉNERGIE TECHNOLOGIES	CA	88D7
+ALL BEST Industrial Co., Ltd.	TW	648A
+AT&T, Inc.	US	DADD
+ATHEER CONNECTIVITY	SA	F8E6D
+Actiontec Electronics, Inc	US	FCB2
+Amazon Technologies Inc.	US	541C ECEB
+Annapurna labs	IL	F8E69
+Apple, Inc.	US	346E 4875 548D 9468 D020 DC2A DC61 E096 E434
+Armtel Ltd.	RU	14D2
+Arris	US	3470
+Arvind Limited	IN	20DAB
+BRUSH ELECTRICAL MACHINES LTD	GB	20DA8
+BUFFALO.INC	JP	00F5
+Beijing Haier IC Design Co.,Ltd	CN	BC6B
+Bose Corporation	US	7864
+Brinno Incorporated	TW	F8E63
+CANDID OPTRONIX PRIVATE LIMITED	IN	C056
+CHINA DRAGON TECHNOLOGY LIMITED	CN	BC02
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	2020
+Chipsguide technology CO.,LTD.	CN	F47D
+Chongqing Ruishixing Technology Co., Ltd	CN	20DA7
+Cisco Systems, Inc	US	4403 B064 D46F
+Coastal Source	US	F8E61
+Commscope	US	4050
+Cresyn Co., Ltd.	KR	BC1E
+CtrlMovie AG	CH	20DA3
+Dell Inc.	US	6C59 78CB 842B
+E-Domus International Limited	GB	701D
+ECO PLUGS ENTERPRISE CO., LTD	TW	3878
+EM Microelectronic	CH	6058
+EV4 Limited	GB	20DAC
+Edgecore Networks Corporation	TW	A8B5
+Enovates NV	BE	20DA1
+Es-tech International	KR	5098
+Espressif Inc.	CN	C896
+Espressif Inc.	VG	142F 40D6 58D3
+Espressif Systems (Singapore) Pte. Ltd	SG	5488
+Extreme Networks, Inc.	US	F07C
+FUJITSU LIMITED	JP	7462
+Flextronics Computing（SuZhou)Co.,LTD.	CN	F8E62
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	9034
+Guangdong Appscomm Co.,Ltd	CN	14D6
+HUAWEI TECHNOLOGIES CO.,LTD	CN	20C1 90D2 A8CD B4B9
+Hewlett Packard	US	A0B8
+Hitek Electronics Co.,Ltd	KR	F8E68
+Hon Hai Precision Ind. Co.,Ltd.	CN	80F9
+Huawei Device Co., Ltd.	CN	2896 4C3B 7860 B868 C444 E8C5 F87F
+Huria Co.,Ltd.	KR	8450
+IEEE Registration Authority	US	20DA F8E6
+IK MULTIMEDIA PRODUCTION SRL	IT	20DA0
+Industrial Connections & Solutions LLC	US	20DAA
+Infinidat Ltd.	IL	740F
+InfoBLOCK S.A. de C.V.	MX	DC66
+Intel Corporate	MY	7846 AC6E E0E9
+Jiangsu Switter Co., Ltd	CN	F8C8
+Kumho Electric Inc.	KR	4069
+LCFC(Hefei) Electronics Technology co., ltd	CN	0067 A8DD
+LG Innotek	KR	2CF9
+MADOKA SYSTEM Co.,Ltd.	JP	8894
+MaiaEdge, Inc.	US	F8E6C
+Modelleisenbahn GmbH	AT	84BC
+Motorola Mobility LLC, a Lenovo Company	US	101C 98A6
+NETGEAR	US	A48C
+Nanjing Jiahao Technology Co., Ltd.	CN	F018
+New H3C Technologies Co., Ltd	CN	54DE
+Night Owl SP	US	5457
+Nokia	CA	E479
+Pax AB	SE	58DB
+Phytium Technology Co.,Ltd.	CN	C031
+PicoCELA, Inc.	JP	04BB
+Plato System Development B.V.	NL	20DA5
+REDMOUSE Inc.	KR	20DA9
+Revogi Innovation Co., Ltd.	CN	BCD7
+Ring LLC	US	24D6
+Ruijie Networks Co.,LTD	CN	9CA6
+S-BOND TECHNOLOGY CORP.	TW	F8E67
+Sagemcom Broadband SAS	FR	10AA 2C86
+Samsung Electronics Co.,Ltd	KR	0070 1041 A8B9 F48C
+Shanghai Kanghai Information System CO.,LTD.	CN	F8E6B
+Shenzhen FeiCheng Technology Co.,Ltd	CN	20DA6
+Shenzhen Ferex Electrical Co.,Ltd	CN	7CE1
+Shenzhen Hanzsung Technology Co.,Ltd	CN	0458
+Shenzhen Xiongxin Technology Co.,Ltd	CN	28B9
+Shina System Co., Ltd	KR	A8D6
+Sony Corporation	JP	40A1
+Suzhou Etag-Technology Corporation	CN	F8E6E
+Suzhou Motor-comm Electronic Technology Co.,Ltd	CN	CA5E
+TECHWIN SOLUTIONS PVT LTD	IN	F8E6A
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	A4B0
+Teletek Electronics JSC	BG	20DA4
+Tenda Technology Co.,Ltd.Dongguan branch	CN	5073
+Texas Instruments	US	580A
+Thales Nederland BV	NL	20DA2
+The Chamberlain Group, Inc	US	ACA2
+Tiinlab Corporation	CN	D4F0
+Top-Unum Electronics Co., LTD	CN	30DC
+Transit Solutions, LLC.	US	20DAD
+Ubiqam	IL	F448
+VNT electronics s.r.o.	CZ	F8E65
+ViewSonic Corp	US	F8E60
+Vivint Wireless Inc.	US	5CF5
+WaveGo Tech LLC	US	A044
+Wayren OÜ	EE	F8E66
+Wistron Corporation	TW	F8E64
+Xiaomi Communications Co Ltd	CN	A8D5
+Zelus(Shenzhen) Technology Ltd.	CN	0090
+Zera GmbH	DE	DCCA
+ZhuoYu Technology	CN	20DAE
+eero inc.	US	2CDB
+iNES. applied informatics GmbH	DE	C0FC
+shenzhen worldelite electronics co., LTD	CN	C86B
+zte corporation	CN	5476

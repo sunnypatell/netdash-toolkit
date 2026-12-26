@@ -55,7 +55,7 @@ export function FindingList({
                 {finding.title}
               </p>
               {finding.evidence && (
-                <p className="text-muted-foreground font-mono text-xs break-all">
+                <p className="text-muted-foreground font-mono text-xs wrap-anywhere">
                   {finding.evidence}
                 </p>
               )}
@@ -64,7 +64,7 @@ export function FindingList({
               )}
               {finding.fix && (
                 <div className="bg-muted flex items-center gap-2 rounded-md pl-3">
-                  <code className="scrollbar-slim min-w-0 flex-1 overflow-x-auto py-2 font-mono text-xs whitespace-pre">
+                  <code className="min-w-0 flex-1 py-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap">
                     {finding.fix}
                   </code>
                   <CopyButton value={finding.fix} label="fix" />

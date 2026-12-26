@@ -36,6 +36,14 @@ export interface ToolRuntime {
   thirdParty?: string[]
   // capabilities that only exist in the desktop build, named honestly
   desktopOnly?: string[]
+  // the disclosure says "sends what you enter when you run it". these are for tools where that is
+  // not the truth: asked on opening the page or a link, or something else is what goes out
+  starts?: "open" | "link"
+  sends?: string
+  // replaces the sentence in the desktop app, where the tool asks less of others
+  onDesktop?: string
+  // one of the desktop extras reaches the host someone names in it
+  desktopTarget?: boolean
 }
 
 export interface ToolDefinition {
@@ -53,4 +61,6 @@ export interface ToolDefinition {
   keywords: string[] // drives search
   // omitted means fully offline; declare it whenever the tool leaves the device
   runtime?: ToolRuntime
+  // what stays on the page because it can be private, so a copied link must not promise it
+  notInLink?: string
 }
