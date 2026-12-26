@@ -504,6 +504,30 @@ describe("runCheckup", () => {
     expect(refused).toEqual({ asked: [["US", "DE", "SG"]], heard: ["refused", "ok", "ok"] })
     expect((await ask(failed("queryA ENOTFOUND example.com"), ok)).heard?.[0]).toBe("name")
   })
+
+  it("asks probes over ipv6 for a site with nothing but an ipv6 address", async () => {
+    const asked = async (type: number, data: string) => {
+      const options: { ipVersion?: number }[] = []
+      await run(
+        (url, init) => {
+          if (url.searchParams.get("name") === "example.com") {
+            const Answer = [{ name: "example.com", type, TTL: 60, data }]
+            const mine = url.searchParams.get("type") === (type === 28 ? "AAAA" : "A")
+            return Response.json({ Status: 0, Answer: mine ? Answer : [] })
+          }
+          if (url.host !== "api.globalping.io") return refuse()
+          if (init?.method === "POST") {
+            options.push(JSON.parse(String(init.body)).measurementOptions)
+          }
+          return Response.json({ id: "1", type: "http", status: "finished", results: [] })
+        },
+        { host: "example.com" }
+      )
+      return options.map(({ ipVersion }) => ipVersion)
+    }
+    expect(await asked(28, "2606:4700::1111")).toEqual([6])
+    expect(await asked(1, "1.1.1.1")).toEqual([undefined])
+  })
 })
 
 describe("checkLocal", () => {

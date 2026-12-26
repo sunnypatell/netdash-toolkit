@@ -185,6 +185,9 @@ export function blindReason(headers: HttpFinished["headers"]): string | undefine
   return undefined
 }
 
+const onlyV6 = ({ dns }: SiteCheck) =>
+  Boolean(dns?.addresses.length && dns.addresses.every((address) => address.includes(":")))
+
 async function askPlaces(
   site: SiteCheck,
   protocol: "HTTP" | "HTTPS",
@@ -196,6 +199,8 @@ async function askPlaces(
     request: { method: "GET" },
     protocol,
     ...(site.port ? { port: site.port } : {}),
+    // probes look for an ipv4 address unless told
+    ...(onlyV6(site) ? { ipVersion: 6 as const } : {}),
   }
   return measure(
     {
@@ -461,7 +466,9 @@ export async function runCheckup(
           learnSite({ dns })
           // a name nobody outside can open is not worth a probe
           learnSite(
-            nobodyOutside({ ...site, dns }) ? { places: [] } : await fromElsewhere(site, signal)
+            nobodyOutside({ ...site, dns })
+              ? { places: [] }
+              : await fromElsewhere({ ...site, dns }, signal)
           )
         }),
       ]
@@ -813,8 +820,11 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
       ? { kind: "blind", short: `Answers from ${share}. ${untested}`, aside }
       : { kind: "patchy", short: `Answers from only ${share}. ${untested}`, cause }
   }
+  const v6 = onlyV6(site)
+    ? "It has only an IPv6 address, which a connection without IPv6 cannot reach."
+    : undefined
   return fine
-    ? { kind: "only-you", short: `Answers from ${share}, but not from here`, aside }
+    ? { kind: "only-you", short: `Answers from ${share}, but not from here`, aside: v6 ?? aside }
     : { kind: "patchy", short: `Answers from only ${share}, and not from here`, cause }
 }
 
