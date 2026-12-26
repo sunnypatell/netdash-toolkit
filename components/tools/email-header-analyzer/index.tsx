@@ -274,6 +274,7 @@ function Origin({ report }: { report: MailReport }) {
   }
   const taken = hops[handoff]?.from
   const separate = taken?.ip && taken.ip !== origin.ip
+  const server = taken?.ip && !taken.scope ? taken.ip : origin.ip
   return (
     <div className="space-y-1 pb-2 text-sm text-pretty">
       <p>
@@ -290,6 +291,14 @@ function Origin({ report }: { report: MailReport }) {
           </span>
         </p>
       )}
+      <p>
+        <AppLink
+          href={`/tools/blocklist-check/?q=${encodeURIComponent(server)}`}
+          className="text-link focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+        >
+          Check <span className="font-mono break-all">{server}</span> on the blocklists
+        </AppLink>
+      </p>
     </div>
   )
 }

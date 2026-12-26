@@ -52,15 +52,23 @@ const count = (value: number) => value.toLocaleString("en-US")
 // a sender that covers this many addresses covers strangers too
 const isWide = ({ ipv4Count, open }: SpfReport) => !open && ipv4Count > 2 ** 24
 
-// any sign of mail, and a lookup that failed counts as one, so no live domain is told to lock up
-export function sendsMail({ mx, spf, dkim }: EmailReport): boolean {
-  const named = spf.records.some((record) =>
+// as their guidelines for senders said in december 2026
+const EVERY_SENDER =
+  "Gmail and Yahoo want SPF or DKIM from every sender, and both from anyone who sends in bulk."
+const BULK_DMARC =
+  "Gmail, Yahoo and Outlook.com require a working DMARC record from anyone who sends in bulk, and can put mail in spam or refuse it without one."
+
+const namesSender = ({ records }: SpfReport) =>
+  records.some((record) =>
     spfTerms(record).some(
       ({ name, qualifier }) => name !== "all" && name !== "exp" && qualifier !== "-"
     )
   )
+
+// any sign of mail, and a lookup that failed counts as one, so no live domain is told to lock up
+export function sendsMail({ mx, spf, dkim }: EmailReport): boolean {
   return (
-    named ||
+    namesSender(spf) ||
     [mx.state, spf.state].includes("failed") ||
     mx.state === "ok" ||
     dkim.keys.some((key) => !key.revoked)
@@ -141,6 +149,54 @@ export function verdictOf(report: EmailReport): Verdict {
     answer: "no",
     reason: `Receivers that check DMARC refuse mail that only claims to be from ${domain}.`,
   }
+}
+
+function spfFault({ domain, spf }: EmailReport): string | null {
+  if (spf.state === "none") return `${domain} has no SPF record`
+  if (spf.state === "permerror") return "the SPF record is broken"
+  if (spf.open) return "the SPF record lets every server send"
+  return namesSender(spf) ? null : "the SPF record names no server that may send"
+}
+
+function dkimFault({ dkim }: EmailReport): string | null {
+  const keys = [...dkim.keys, ...(dkim.wildcard ? [dkim.wildcard] : [])]
+  if (keys.some((key) => !key.revoked && key.problems.length === 0)) return null
+  if (keys.some((key) => key.problems.length > 0)) return "the DKIM key found is broken"
+  return dkim.hidden === "no" || dkim.wildcard?.revoked ? "there is no DKIM key" : null
+}
+
+// whether the domain's own mail lands in spam because of what is published here
+export function spamReason(report: EmailReport): string {
+  const { domain, spf, dkim, dmarc } = report
+  if (spf.state === "failed") {
+    return "The SPF lookup did not answer, so run the check again to see whether the records are a reason."
+  }
+  if (spf.state === "valid" && !spf.open && !sendsMail(report)) {
+    return `The records say that ${domain} sends no mail, so receivers can put mail from it in spam or refuse it. If it does send mail, change them first.`
+  }
+  const unlisted = spfFault(report)
+  const unsigned = dkimFault(report)
+  if (unlisted && unsigned) {
+    return `The records are a likely reason: ${unlisted}, and ${unsigned}. Gmail and Yahoo want at least one of the two in working order from every sender. Fix that first.`
+  }
+  if (unlisted) {
+    return `The records can be part of it: ${unlisted}, so only a DKIM signature can vouch for mail from ${domain}. Fix that first.`
+  }
+  if (unsigned) {
+    return `The records can be part of it: ${unsigned}, so only SPF vouches for mail from ${domain}, and SPF stops working when mail is forwarded. Fix that first.`
+  }
+  if (!dkim.keys.some((key) => !key.revoked) && !dkim.wildcard) {
+    return `SPF is in order, but DNS does not show whether mail from ${domain} is signed with DKIM. The headers of a message do.`
+  }
+  if (!dmarc.record && !dmarc.failed) {
+    return `The records are unlikely to be the reason unless ${domain} sends in bulk: SPF and DKIM are in place, but Gmail, Yahoo and Outlook.com also want a working DMARC record from bulk senders.`
+  }
+  const outcome = {
+    none: "",
+    quarantine: ", and the DMARC policy asks receivers to put it in spam",
+    reject: ", and the DMARC policy asks receivers to refuse it",
+  }[dmarc.policy ?? "none"]
+  return `The records are probably not the reason: SPF${dmarc.failed ? " and DKIM" : ", DKIM and DMARC"} are in place. Mail that SPF does not cover and DKIM does not sign still fails${outcome}.`
 }
 
 // which names under the domain are easier to fake than the domain itself
@@ -407,7 +463,7 @@ function spfFindings(report: EmailReport): EmailFinding[] {
           : `${domain} has no SPF record`,
       evidence: spf.strays[0],
       why: active
-        ? "Receivers cannot tell your servers from anyone else's. This start covers the mail servers found in DNS: add every other service that sends for you."
+        ? `Receivers cannot tell your servers from anyone else's, so your own mail can land in spam. ${EVERY_SENDER} This start covers the mail servers found in DNS: add every other service that sends for you.`
         : "Nothing in DNS shows that this domain handles mail. If that is right, say that nobody may send as it.",
       record: record(value),
     })
@@ -439,8 +495,8 @@ function spfFindings(report: EmailReport): EmailFinding[] {
       title: error.includes("SPF") ? error : `SPF error: ${error}`,
       evidence: tooMany ? costliest(report) : at === 0 ? evidence : undefined,
       why: tooMany
-        ? "Senders found before the limit still pass, anything after it fails. Drop services you no longer use, or give one its own subdomain."
-        : `Receivers treat the whole record as broken, so mail from your own servers stops passing SPF.${stillOver}`,
+        ? "Senders found before the limit still pass. Mail from the ones after it fails, and can land in spam. Drop services you no longer use, or give one its own subdomain."
+        : `Receivers treat the whole record as broken, so mail from your own servers stops passing SPF and can land in spam.${stillOver}`,
       record: tooMany ? undefined : repaired,
     })
   })
@@ -525,7 +581,7 @@ function dmarcFindings(report: EmailReport): EmailFinding[] {
       id: "multiple",
       severity: "broken",
       title: `_dmarc.${double.domain} has more than one DMARC record, so receivers ignore them all`,
-      why: "Keep one and delete the others.",
+      why: `Keep one and delete the others. ${BULK_DMARC}`,
     })
   }
   const unusable = dmarc.steps.find((step) => step.state === "unusable")
@@ -535,7 +591,7 @@ function dmarcFindings(report: EmailReport): EmailFinding[] {
       severity: "broken",
       title: `The DMARC record at _dmarc.${unusable.domain} is broken, so receivers ignore it`,
       evidence: unusable.record.raw,
-      why: `${unusable.record.problems.join(". ")}.`,
+      why: `${unusable.record.problems.join(". ")}. ${BULK_DMARC}`,
       record: unusable.domain === domain ? record : undefined,
     })
   }
@@ -552,7 +608,7 @@ function dmarcFindings(report: EmailReport): EmailFinding[] {
         evidence: stray?.strays[0],
         why: silent
           ? quiet
-          : "Start with p=none to get reports on who sends as you. Once your own mail passes, move to quarantine, then reject.",
+          : `${BULK_DMARC} Start with p=none to get reports on who sends as you. Once your own mail passes, move to quarantine, then reject.`,
         record,
       })
     }
@@ -580,6 +636,9 @@ function dmarcFindings(report: EmailReport): EmailFinding[] {
       severity: "improve",
       title: "The policy is quarantine, so forged mail lands in spam instead of being refused",
       evidence: active.raw,
+      why: silent
+        ? undefined
+        : "Your own mail lands there too when neither SPF nor DKIM passes for it. Check that in the reports first, because reject has it refused.",
       record,
     })
   }
@@ -655,6 +714,7 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
         severity: "broken",
         title: `DKIM key ${key.selector}: ${problem}`,
         evidence: key.record,
+        why: "Mail signed with it counts as unsigned, and can land in spam.",
       })
     }
     if (key.testing) {
@@ -691,7 +751,7 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
       severity: "risk",
       title: `DKIM selector ${entry.selector} points at a name with no key`,
       evidence: `${entry.selector}._domainkey.${domain} CNAME ${entry.alias}`,
-      why: "Mail signed with it fails DKIM. If you left that provider, delete the record.",
+      why: "Mail signed with it fails DKIM and can land in spam. If you left that provider, delete the record.",
     })
   }
   for (const selector of dkim.absent) {
@@ -709,7 +769,7 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
         id: "none",
         severity: "risk",
         title: `${domain} has no DKIM keys`,
-        why: "Without a signature, forwarded mail fails DMARC, because forwarding breaks SPF. Turn DKIM on at your mail provider, it gives you the record.",
+        why: "Unsigned mail lands in spam more easily, and Gmail, Yahoo and Outlook.com require DKIM from anyone who sends in bulk. It also fails DMARC once it is forwarded, because forwarding breaks SPF. Turn DKIM on at your mail provider, it gives you the record.",
       })
     } else {
       add({
@@ -719,7 +779,7 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
           dkim.hidden === "yes"
             ? "DKIM keys exist, but under a selector that is not in the list"
             : "No DKIM key was found under the usual selectors",
-        why: "DNS cannot list selectors. Open a message from this domain, copy the s= value of its DKIM-Signature header, and enter it as the selector.",
+        why: "DNS cannot list selectors. Open a message from this domain, copy the s= value of its DKIM-Signature header, and enter it as the selector. If there is no such header, the mail is unsigned and lands in spam more easily: turn DKIM on at your mail provider.",
       })
     }
   }

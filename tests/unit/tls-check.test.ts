@@ -14,7 +14,7 @@ import {
   type TlsCheck,
 } from "@/lib/net/providers/tls"
 import { NetError } from "@/lib/net/request"
-import { expiryCalendar } from "@/lib/x509/calendar"
+import { expiryCalendar, renewDay } from "@/lib/x509/calendar"
 import { dateState, validityText } from "@/lib/x509/dates"
 import {
   allowedIssuers,
@@ -609,6 +609,7 @@ describe("the calendar file", () => {
     const text = expiryCalendar([entry], NOW)
     expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(2)
     expect(text).toContain("DTSTART;VALUE=DATE:20270215\r\n")
+    expect(renewDay(entry.validTo, NOW)).toBe(Date.UTC(2027, 1, 15, 20))
     expect(text).toContain("DTSTART;VALUE=DATE:20270301\r\n")
     expect(text).toContain("UID:aabbcc-example.com-renew@netdash")
     expect(text.replaceAll("\r\n ", "")).toContain("Let's Encrypt\\, (R12)\\; a name")
@@ -618,5 +619,7 @@ describe("the calendar file", () => {
     expect(expiryCalendar([{ ...entry, validTo: NOW - DAY }], NOW)).not.toContain("VEVENT")
     const soon = expiryCalendar([{ ...entry, validTo: NOW + 5 * DAY }], NOW)
     expect(soon.match(/BEGIN:VEVENT/g)).toHaveLength(1)
+    expect(soon.match(/TRIGGER:.*/g)).toEqual(["TRIGGER:-PT15H", "TRIGGER:PT9H"])
+    expect(renewDay(NOW + 5 * DAY, NOW)).toBeNull()
   })
 })

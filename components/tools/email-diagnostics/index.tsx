@@ -32,8 +32,19 @@ export function EmailDiagnostics() {
   )
   const text = query.q || query.domain
   const [invalid, setInvalid] = useState<string | null>(null)
-  const check = useRun<[string, string[]], EmailReport>(({ signal, update }, domain, selectors) =>
-    diagnoseEmail(domain, { signal, selectors, onUpdate: update })
+  const asIs = readEmailTarget(text)
+  const check = useRun<[string, string[]], EmailReport>(
+    ({ signal, update }, domain, selectors) =>
+      diagnoseEmail(domain, { signal, selectors, onUpdate: update }),
+    {
+      name: "email-diagnostics/check",
+      input: asIs && [
+        asIs.domain,
+        [...readSelectors(query.selector).selectors, ...(asIs.selector ? [asIs.selector] : [])],
+      ],
+      by: (domain, selectors) => [domain, [...new Set(selectors)]],
+      worth: (report) => report.outage === null,
+    }
   )
 
   const start = (value: string) => {
@@ -152,7 +163,7 @@ export function EmailDiagnostics() {
       {!data && !check.busy && check.error === null && (
         <EmptyResult>
           One run reads MX, SPF, DKIM, DMARC, MTA-STS, TLS reports, DANE and BIMI, and says what to
-          publish.
+          publish and whether the records are why your own mail lands in spam.
         </EmptyResult>
       )}
 

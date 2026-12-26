@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest"
 import { isDkim, probeDkim, readDkim, rsaKeyBits } from "@/lib/email/dkim"
 import { discoverDmarc, readDmarc, treeWalk } from "@/lib/email/dmarc"
 import type { Ask, Lookup, LookupType } from "@/lib/email/dns"
-import { checksOf, findingsOf, verdictOf, type EmailFinding } from "@/lib/email/findings"
+import {
+  checksOf,
+  findingsOf,
+  spamReason,
+  verdictOf,
+  type EmailFinding,
+} from "@/lib/email/findings"
 import { checkMx } from "@/lib/email/mx"
 import { providerOfMx, serviceOfInclude } from "@/lib/email/providers"
 import { diagnoseEmail, type EmailReport } from "@/lib/email/report"
@@ -648,6 +654,49 @@ describe("the whole report", () => {
     const open = await run({ ...good, "example.com TXT": ["v=spf1 +all"] })
     expect(verdictOf(open).answer).toBe("yes")
     expect(verdictOf(open).reason).toMatch(/every server passes/)
+  })
+
+  const KEY = "google._domainkey.example.com TXT"
+  it.each<[string, Record<string, Entry>, RegExp]>([
+    [
+      "both missing",
+      { "example.com TXT": [], [KEY]: "NOPE" },
+      /likely reason.*no SPF record.*no DKIM/,
+    ],
+    ["no spf", { "example.com TXT": [] }, /part of it: example.com has no SPF record/],
+    ["a broken spf", { "example.com TXT": ["v=spf1 ip4:oops -all"] }, /the SPF record is broken/],
+    ["an open spf", { "example.com TXT": ["v=spf1 +all"] }, /lets every server send/],
+    ["an spf for nobody", { "example.com TXT": ["v=spf1 -all"] }, /names no server that may send/],
+    [
+      "a domain that sends nothing",
+      { "example.com MX": ["0 ."], "example.com TXT": ["v=spf1 -all"], [KEY]: "NOPE" },
+      /say that example.com sends no mail/,
+    ],
+    ["an unread spf", { "example.com TXT": "FAIL" }, /did not answer/],
+    ["no dkim", { [KEY]: "NOPE" }, /part of it: there is no DKIM key/],
+    [
+      "a broken dkim key",
+      { [KEY]: ["v=DKIM1; k=rsa; p=not a key"] },
+      /part of it: the DKIM key found is broken/,
+    ],
+    [
+      "a hidden dkim key",
+      { [KEY]: "NOPE", "x9._domainkey.example.com TXT": [] },
+      /headers of a message do/,
+    ],
+    ["no dmarc", { "_dmarc.example.com TXT": [] }, /unlikely.*unless example.com sends in bulk/],
+    ["everything in place", {}, /probably not the reason.*asks receivers to refuse it\.$/],
+  ])("says whether the records send its own mail to spam: %s", async (_, changes, reason) => {
+    const entries = Object.fromEntries(
+      Object.entries({ ...good, ...changes }).filter(([, entry]) => entry !== "NOPE")
+    )
+    expect(spamReason(await run(entries))).toMatch(reason)
+  })
+
+  it("names spam in the finding when a missing record is what sends mail there", async () => {
+    const report = await run({ "example.com MX": ["10 aspmx.l.google.com."] })
+    const why = (id: string) => findingsOf(report).find((finding) => finding.id === id)?.why
+    for (const id of ["spf:none", "dkim:none", "dmarc:none"]) expect(why(id), id).toMatch(/spam/)
   })
 
   it("never calls a record missing when its lookup failed", async () => {
