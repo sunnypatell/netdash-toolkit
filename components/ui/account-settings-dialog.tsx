@@ -1,7 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react"
+import { toast } from "sonner"
+import { PasswordField, emailProblem, passwordProblem } from "@/components/auth/password-field"
+import { VerifyEmail } from "@/components/auth/verify-email"
+import { BusyButton } from "@/components/ui/busy-button"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -9,490 +14,379 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Separator } from "@/components/ui/separator"
-import { Settings, User, Mail, KeyRound, Loader2, AlertCircle, CheckCircle } from "lucide-react"
-import {
-  updateProfile,
-  updateEmail,
-  updatePassword,
-  reauthenticateWithCredential,
-  EmailAuthProvider,
-  reauthenticateWithPopup,
-  GoogleAuthProvider,
-} from "firebase/auth"
-import { useAuth } from "@/contexts/auth-context"
 import { useIsElectron } from "@/components/use-is-electron"
-import { auth } from "@/lib/firebase"
+import { useAuth, type AuthUser, type Outcome } from "@/contexts/auth-context"
+import { useProjects } from "@/contexts/project-context"
+import { count } from "@/lib/projects/format"
 
 interface AccountSettingsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus?: (event: Event) => void
 }
 
-const GOOGLE_REAUTH_ON_DESKTOP =
-  "Confirming a Google account needs a browser popup, which the desktop app blocks. Make this change on the web version."
-
-export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDialogProps) {
-  const { user } = useAuth()
-
-  const [displayName, setDisplayName] = useState("")
-  const [photoURL, setPhotoURL] = useState("")
-
-  const [newEmail, setNewEmail] = useState("")
-  const [emailPassword, setEmailPassword] = useState("")
-
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const passwordMismatch = !!newPassword && !!confirmPassword && newPassword !== confirmPassword
-
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const desktop = useIsElectron()
-  const [success, setSuccess] = useState<string | null>(null)
-
-  const isGoogleUser = user?.providerData[0]?.providerId === "google.com"
-
-  useEffect(() => {
-    if (open && user) {
-      setDisplayName(user.displayName || "")
-      setPhotoURL(user.photoURL || "")
-      setNewEmail("")
-      setEmailPassword("")
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-      setError(null)
-      setSuccess(null)
-    }
-  }, [open, user])
-
-  const resetState = () => {
-    setError(null)
-    setSuccess(null)
-  }
-
-  const handleUpdateProfile = async () => {
-    if (!user || !auth) return
-
-    setLoading(true)
-    resetState()
-
-    try {
-      await updateProfile(user, {
-        displayName: displayName.trim() || null,
-        photoURL: photoURL.trim() || null,
-      })
-
-      setSuccess("Profile updated successfully")
-    } catch (err) {
-      console.error("Update profile error:", err)
-      setError("Failed to update profile")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleUpdateEmail = async () => {
-    if (!user || !auth || !newEmail.trim()) return
-
-    setLoading(true)
-    resetState()
-
-    try {
-      if (isGoogleUser) {
-        // the popup is denied in the desktop app, so the attempt would hang rather than fail
-        if (desktop) {
-          setError(GOOGLE_REAUTH_ON_DESKTOP)
-          setLoading(false)
-          return
-        }
-        await reauthenticateWithPopup(user, new GoogleAuthProvider())
-      } else {
-        if (!emailPassword) {
-          setError("Please enter your current password")
-          setLoading(false)
-          return
-        }
-        const credential = EmailAuthProvider.credential(user.email!, emailPassword)
-        await reauthenticateWithCredential(user, credential)
-      }
-
-      await updateEmail(user, newEmail.trim())
-
-      setSuccess("Email updated successfully")
-      setNewEmail("")
-      setEmailPassword("")
-    } catch (err: unknown) {
-      console.error("Update email error:", err)
-      const firebaseError = err as { code?: string }
-      if (firebaseError.code === "auth/requires-recent-login") {
-        setError("Please sign out and sign back in, then try again")
-      } else if (firebaseError.code === "auth/wrong-password") {
-        setError("Incorrect password")
-      } else if (firebaseError.code === "auth/email-already-in-use") {
-        setError("This email is already in use by another account")
-      } else if (firebaseError.code === "auth/invalid-email") {
-        setError("Invalid email address")
-      } else {
-        setError("Failed to update email")
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleUpdatePassword = async () => {
-    if (!user || !auth) return
-
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match")
-      return
-    }
-
-    if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters")
-      return
-    }
-
-    setLoading(true)
-    resetState()
-
-    try {
-      if (isGoogleUser) {
-        // the popup is denied in the desktop app, so the attempt would hang rather than fail
-        if (desktop) {
-          setError(GOOGLE_REAUTH_ON_DESKTOP)
-          setLoading(false)
-          return
-        }
-        await reauthenticateWithPopup(user, new GoogleAuthProvider())
-      } else {
-        if (!currentPassword) {
-          setError("Please enter your current password")
-          setLoading(false)
-          return
-        }
-        const credential = EmailAuthProvider.credential(user.email!, currentPassword)
-        await reauthenticateWithCredential(user, credential)
-      }
-
-      await updatePassword(user, newPassword)
-
-      setSuccess("Password updated successfully")
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-    } catch (err: unknown) {
-      console.error("Update password error:", err)
-      const firebaseError = err as { code?: string }
-      if (firebaseError.code === "auth/wrong-password") {
-        setError("Current password is incorrect")
-      } else if (firebaseError.code === "auth/weak-password") {
-        setError("Password is too weak. Use at least 6 characters.")
-      } else {
-        setError("Failed to update password")
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const initials =
-    user?.displayName
-      ?.split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) ||
-    user?.email?.[0].toUpperCase() ||
-    "U"
-
+export function AccountSettingsDialog({
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+}: AccountSettingsDialogProps) {
+  const { user, prepare } = useAuth()
+  useEffect(() => prepare(), [prepare])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5" />
-            Account Settings
-          </DialogTitle>
+          <DialogTitle>Account</DialogTitle>
           <DialogDescription>
-            Manage your account profile, email, and security settings.
+            It holds your projects and the details below, nothing else.
           </DialogDescription>
         </DialogHeader>
-
-        {error && (
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {success && (
-          <Alert variant="success">
-            <CheckCircle className="h-4 w-4" />
-            <AlertDescription>{success}</AlertDescription>
-          </Alert>
-        )}
-
-        <Tabs defaultValue="profile" className="w-full">
-          <TabsList>
-            <TabsTrigger value="profile" aria-label="Profile">
-              <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Profile</span>
-            </TabsTrigger>
-            <TabsTrigger value="email" aria-label="Email">
-              <Mail className="h-4 w-4" />
-              <span className="hidden sm:inline">Email</span>
-            </TabsTrigger>
-            <TabsTrigger value="password" aria-label="Password">
-              <KeyRound className="h-4 w-4" />
-              <span className="hidden sm:inline">Password</span>
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="profile" className="mt-4 space-y-4">
-            <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16">
-                <AvatarImage src={photoURL || undefined} />
-                <AvatarFallback className="text-lg">{initials}</AvatarFallback>
-              </Avatar>
-              <div className="flex-1 space-y-1">
-                <p className="text-sm font-medium">{user?.displayName || "No name set"}</p>
-                <p className="text-muted-foreground text-xs">{user?.email}</p>
-              </div>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2">
-              <Label htmlFor="displayName">Display Name</Label>
-              <Input
-                id="displayName"
-                placeholder="Your name"
-                value={displayName}
-                onChange={(e) => {
-                  setDisplayName(e.target.value)
-                  resetState()
-                }}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="photoURL">Photo URL</Label>
-              <Input
-                id="photoURL"
-                placeholder="https://example.com/photo.jpg"
-                value={photoURL}
-                onChange={(e) => {
-                  setPhotoURL(e.target.value)
-                  resetState()
-                }}
-              />
-              <p className="text-muted-foreground text-xs">
-                Enter a URL to an image to use as your profile photo
-              </p>
-            </div>
-
-            <Button onClick={handleUpdateProfile} disabled={loading} className="w-full">
-              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Update Profile
-            </Button>
-          </TabsContent>
-
-          <TabsContent value="email" className="mt-4 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="current-email">Current Email</Label>
-              <Input id="current-email" value={user?.email || ""} disabled className="bg-muted" />
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2">
-              <Label htmlFor="newEmail">New Email</Label>
-              <Input
-                id="newEmail"
-                type="email"
-                autoComplete="email"
-                placeholder="new@example.com"
-                value={newEmail}
-                onChange={(e) => {
-                  setNewEmail(e.target.value)
-                  resetState()
-                }}
-              />
-            </div>
-
-            {!isGoogleUser && (
-              <div className="space-y-2">
-                <Label htmlFor="emailPassword">Current Password</Label>
-                <Input
-                  id="emailPassword"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Enter your password to confirm"
-                  value={emailPassword}
-                  onChange={(e) => {
-                    setEmailPassword(e.target.value)
-                    resetState()
-                  }}
-                />
-              </div>
-            )}
-
-            {isGoogleUser && (
-              <Alert>
-                <AlertDescription>
-                  You&apos;ll be asked to sign in with Google to verify your identity.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <Button
-              onClick={handleUpdateEmail}
-              disabled={loading || !newEmail.trim()}
-              className="w-full"
-            >
-              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Update Email
-            </Button>
-          </TabsContent>
-
-          <TabsContent value="password" className="mt-4 space-y-4">
-            {isGoogleUser ? (
-              <div className="space-y-4">
-                <Alert>
-                  <AlertDescription>
-                    Your account uses Google sign-in. To set a password, you&apos;ll need to verify
-                    your identity first.
-                  </AlertDescription>
-                </Alert>
-
-                <div className="space-y-2">
-                  <Label htmlFor="newPasswordGoogle">New Password</Label>
-                  <Input
-                    id="newPasswordGoogle"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="At least 6 characters"
-                    value={newPassword}
-                    onChange={(e) => {
-                      setNewPassword(e.target.value)
-                      resetState()
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPasswordGoogle">Confirm New Password</Label>
-                  <Input
-                    id="confirmPasswordGoogle"
-                    type="password"
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value)
-                      resetState()
-                    }}
-                    aria-invalid={passwordMismatch}
-                    aria-describedby={passwordMismatch ? "confirmPasswordGoogle-error" : undefined}
-                  />
-                  {passwordMismatch && (
-                    <p
-                      id="confirmPasswordGoogle-error"
-                      role="status"
-                      className="text-destructive text-xs"
-                    >
-                      Passwords do not match
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  onClick={handleUpdatePassword}
-                  disabled={loading || !newPassword || newPassword !== confirmPassword}
-                  className="w-full"
-                >
-                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Set Password
-                </Button>
-              </div>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="currentPassword">Current Password</Label>
-                  <Input
-                    id="currentPassword"
-                    type="password"
-                    autoComplete="current-password"
-                    value={currentPassword}
-                    onChange={(e) => {
-                      setCurrentPassword(e.target.value)
-                      resetState()
-                    }}
-                  />
-                </div>
-
-                <Separator />
-
-                <div className="space-y-2">
-                  <Label htmlFor="newPassword">New Password</Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="At least 6 characters"
-                    value={newPassword}
-                    onChange={(e) => {
-                      setNewPassword(e.target.value)
-                      resetState()
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value)
-                      resetState()
-                    }}
-                    aria-invalid={passwordMismatch}
-                    aria-describedby={passwordMismatch ? "confirmPassword-error" : undefined}
-                  />
-                  {passwordMismatch && (
-                    <p
-                      id="confirmPassword-error"
-                      role="status"
-                      className="text-destructive text-xs"
-                    >
-                      Passwords do not match
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  onClick={handleUpdatePassword}
-                  disabled={loading || !currentPassword || !newPassword}
-                  className="w-full"
-                >
-                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Update Password
-                </Button>
-              </>
-            )}
-          </TabsContent>
-        </Tabs>
+        {user && <AccountSections user={user} />}
       </DialogContent>
     </Dialog>
+  )
+}
+
+type Part = "name" | "email" | "password" | "delete"
+
+export function AccountSections({ user }: { user: AuthUser }) {
+  const [open, setOpen] = useState<Part | null>(null)
+  const [done, setDone] = useState<{ part: Part; text: string } | null>(null)
+  const desktop = useIsElectron()
+  // the only proof a google-only account can give is a window the desktop app does not open
+  const stuck = desktop && !user.hasPassword
+
+  const row = (part: Part) => ({
+    open: open === part,
+    onToggle: () => {
+      setDone(null)
+      setOpen(open === part ? null : part)
+    },
+    done: done?.part === part ? done.text : null,
+  })
+  const finish = (part: Part) => (text: string) => {
+    setOpen(null)
+    setDone({ part, text })
+  }
+
+  return (
+    <div className="min-w-0 divide-y border-y">
+      <Row title="Name" value={user.displayName ?? "Not set"} action="Change" {...row("name")}>
+        <NameForm user={user} onDone={finish("name")} />
+      </Row>
+
+      <Row
+        title="Email"
+        value={`${user.email ?? "None"}${user.emailVerified ? "" : ", not verified"}`}
+        action={user.hasPassword ? "Change" : null}
+        note={user.hasPassword ? undefined : "Comes from the Google account you sign in with."}
+        {...row("email")}
+      >
+        <EmailForm user={user} onDone={finish("email")} />
+      </Row>
+      {!user.emailVerified && user.email && (
+        <div className="py-4">
+          <VerifyEmail email={user.email} reason="Sharing needs a verified address." />
+        </div>
+      )}
+
+      <Row
+        title="Password"
+        value={user.hasPassword ? "Set" : "None, you sign in with Google"}
+        action={stuck ? null : user.hasPassword ? "Change" : "Add"}
+        note={stuck ? "Add one on the web version to sign in here with your email." : undefined}
+        {...row("password")}
+      >
+        <PasswordForm user={user} onDone={finish("password")} />
+      </Row>
+
+      <Row
+        title="Delete account"
+        value="Removes your projects and your sign-in from our servers"
+        action={stuck ? null : "Delete"}
+        note={stuck ? "Confirming a Google account needs the web version." : undefined}
+        {...row("delete")}
+      >
+        <DeleteForm user={user} />
+      </Row>
+    </div>
+  )
+}
+
+interface RowProps {
+  title: string
+  value: string
+  // null when there is nothing the user can do here
+  action: string | null
+  note?: string
+  open: boolean
+  onToggle: () => void
+  done: string | null
+  children: ReactNode
+}
+
+function Row({ title, value, action, note, open, onToggle, done, children }: RowProps) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="space-y-4 py-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 id={id} className="text-sm font-medium">
+            {title}
+          </h3>
+          <p className="text-muted-foreground mt-0.5 text-sm break-words">{value}</p>
+          {note && <p className="text-muted-foreground mt-0.5 text-sm">{note}</p>}
+          <p role="status" className="mt-1 text-sm break-words empty:hidden">
+            {done}
+          </p>
+        </div>
+        {action && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={open}
+            aria-describedby={id}
+            onClick={onToggle}
+          >
+            {open ? "Cancel" : action}
+          </Button>
+        )}
+      </div>
+      {open && children}
+    </section>
+  )
+}
+
+interface FormProps {
+  user: AuthUser
+  onDone: (text: string) => void
+}
+
+function useSubmit(run: () => Promise<Outcome>) {
+  const [error, setError] = useState<Outcome>(null)
+  const [busy, setBusy] = useState(false)
+  const [checked, setChecked] = useState(false)
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    setChecked(true)
+    setBusy(true)
+    setError(null)
+    void run().then((outcome) => {
+      setError(outcome)
+      setBusy(false)
+    })
+  }
+  return { error, busy, checked, submit }
+}
+
+function Submit({
+  error,
+  busy,
+  children,
+  destructive = false,
+}: {
+  error: Outcome
+  busy: boolean
+  children: ReactNode
+  destructive?: boolean
+}) {
+  return (
+    <div className="space-y-3">
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
+      <BusyButton
+        type="submit"
+        size="sm"
+        busy={busy}
+        variant={destructive ? "destructive" : "default"}
+      >
+        {children}
+      </BusyButton>
+    </div>
+  )
+}
+
+function NameForm({ user, onDone }: FormProps) {
+  const { account } = useAuth()
+  const [name, setName] = useState(user.displayName ?? "")
+  const form = useSubmit(async () => {
+    const problem = await account((api, { auth }) => api.changeName(auth, name))
+    if (problem === null) onDone("Saved.")
+    return problem
+  })
+  return (
+    <form onSubmit={form.submit} noValidate className="grid gap-4">
+      <Field label="Name" hint="Shown to you in the menu, and to nobody else">
+        {(control) => (
+          <Input
+            {...control}
+            autoComplete="name"
+            maxLength={100}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        )}
+      </Field>
+      <Submit {...form}>Save name</Submit>
+    </form>
+  )
+}
+
+function EmailForm({ user, onDone }: FormProps) {
+  const { account } = useAuth()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const form = useSubmit(async () => {
+    if (emailProblem(email) || !password) return null
+    const problem = await account(async (api, services) => {
+      await api.confirmIdentity(services, password)
+      await api.requestEmailChange(services.auth, email)
+    })
+    if (problem === null) {
+      onDone(`Open the link sent to ${email.trim()} to finish. Until then ${user.email} stays.`)
+    }
+    return problem
+  })
+  return (
+    <form onSubmit={form.submit} noValidate className="grid gap-4">
+      <Field label="New email" error={form.checked ? emailProblem(email) : null}>
+        {(control) => (
+          <Input
+            {...control}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        )}
+      </Field>
+      <PasswordField
+        label="Current password"
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+        error={form.checked && !password ? "Enter your current password." : null}
+      />
+      <Submit {...form}>Send the link</Submit>
+    </form>
+  )
+}
+
+function PasswordForm({ user, onDone }: FormProps) {
+  const { account } = useAuth()
+  const [current, setCurrent] = useState("")
+  const [next, setNext] = useState("")
+  const [touched, setTouched] = useState(false)
+  const form = useSubmit(async () => {
+    if (passwordProblem(next) || (user.hasPassword && !current)) return null
+    const problem = await account(async (api, services) => {
+      await api.confirmIdentity(services, user.hasPassword ? current : null)
+      await api.setPassword(services.auth, next, user.hasPassword)
+    })
+    if (problem === null) onDone("Password saved.")
+    return problem
+  })
+  return (
+    <form
+      onSubmit={form.submit}
+      onBlur={() => setTouched(next.length > 0)}
+      noValidate
+      className="grid gap-4"
+    >
+      {user.hasPassword ? (
+        <PasswordField
+          label="Current password"
+          autoComplete="current-password"
+          value={current}
+          onChange={setCurrent}
+          error={form.checked && !current ? "Enter your current password." : null}
+        />
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          Google asks you to confirm it is you. After that, both ways of signing in work.
+        </p>
+      )}
+      <PasswordField
+        label="New password"
+        autoComplete="new-password"
+        value={next}
+        onChange={setNext}
+        error={form.checked || touched ? passwordProblem(next) : null}
+      />
+      <Submit {...form}>Save password</Submit>
+    </form>
+  )
+}
+
+function DeleteForm({ user }: { user: AuthUser }) {
+  const { account } = useAuth()
+  const { projects, deleteAccount } = useProjects()
+  const [password, setPassword] = useState("")
+  const [keep, setKeep] = useState(false)
+  const id = useId()
+  const own = projects.filter((p) => p.ownerId === user.uid).length
+
+  const form = useSubmit(async () => {
+    if (user.hasPassword && !password) return null
+    const problem = await account((api, services) =>
+      api.confirmIdentity(services, user.hasPassword ? password : null)
+    )
+    if (problem !== null) return problem
+    try {
+      const removed = await deleteAccount(
+        () => account((api, { auth }) => api.removeUser(auth)),
+        keep
+      )
+      toast.success("Account deleted", {
+        description: `${count(removed, "project")} removed from our servers.${keep ? " The copies in this browser are still here." : ""}`,
+      })
+      return null
+    } catch (error) {
+      return error instanceof Error ? error.message : "That did not work. Try again in a moment."
+    }
+  })
+
+  return (
+    <form onSubmit={form.submit} noValidate className="grid gap-4">
+      <p className="text-sm">
+        {count(own, "project")}, everything you shared and your email address are deleted from our
+        servers. People you shared with lose access. This cannot be undone.
+      </p>
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id={`${id}-keep`}
+          checked={keep}
+          onCheckedChange={(checked) => setKeep(checked === true)}
+          className="mt-0.5"
+        />
+        <Label htmlFor={`${id}-keep`} className="leading-snug font-normal">
+          Keep a copy of my projects in this browser
+        </Label>
+      </div>
+      {user.hasPassword ? (
+        <PasswordField
+          label="Current password"
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          error={form.checked && !password ? "Enter your current password." : null}
+        />
+      ) : (
+        <p className="text-muted-foreground text-sm">Google asks you to confirm it is you.</p>
+      )}
+      <Submit {...form} destructive>
+        Delete my account
+      </Submit>
+    </form>
   )
 }

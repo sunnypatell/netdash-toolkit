@@ -1,7 +1,7 @@
-// ~136 kB gzip and every tool works signed out, so no static sdk import here; type-only erases
+// every tool works signed out, so the sdk is never imported statically here; types erase
 import type { FirebaseApp } from "firebase/app"
-import type { Auth, GoogleAuthProvider } from "firebase/auth"
-import type { Firestore } from "firebase/firestore"
+import type { Auth, GoogleAuthProvider, User } from "firebase/auth"
+import type { Firestore } from "firebase/firestore/lite"
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -15,11 +15,6 @@ const firebaseConfig = {
 export const isFirebaseConfigured = (): boolean => {
   return !!(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId)
 }
-
-// live bindings, null until the matching ensure* call resolves
-export let auth: Auth | null = null
-export let db: Firestore | null = null
-export let googleProvider: GoogleAuthProvider | null = null
 
 export interface FirebaseAuthServices {
   auth: Auth
@@ -61,14 +56,34 @@ export function ensureAuth(): Promise<FirebaseAuthServices | null> {
 }
 
 async function loadAuth(): Promise<FirebaseAuthServices> {
-  const [app, mod] = await Promise.all([ensureApp(), import("firebase/auth")])
-  auth = mod.getAuth(app)
-  googleProvider = new mod.GoogleAuthProvider()
+  const [app, mod, signedIn] = await Promise.all([
+    ensureApp(),
+    import("firebase/auth"),
+    hasStoredSession(),
+  ])
+  const googleProvider = new mod.GoogleAuthProvider()
   googleProvider.setCustomParameters({ prompt: "select_account" })
+  // the resolver loads google's script early on phones and safari, which block a window that opens late.
+  // someone already signed in needs neither
+  const auth = mod.initializeAuth(app, {
+    persistence: [
+      mod.indexedDBLocalPersistence,
+      mod.browserLocalPersistence,
+      mod.browserSessionPersistence,
+    ],
+    popupRedirectResolver: signedIn ? undefined : mod.browserPopupRedirectResolver,
+  })
   return { auth, googleProvider }
 }
 
-// separate from auth so sign-in waits on the ~26 kB auth chunk, not the ~110 kB firestore one
+// firestore goes by the token, and one issued before the address was verified lasts another hour
+export async function renewStaleToken(user: User): Promise<void> {
+  if (!user.emailVerified) return
+  const { claims } = await user.getIdTokenResult()
+  if (claims.email_verified !== true) await user.getIdToken(true)
+}
+
+// lite: plain requests, no live channel, and a third of the size; loaded only when something syncs
 export function ensureFirestore(): Promise<Firestore | null> {
   if (!isFirebaseConfigured()) return Promise.resolve(null)
   firestorePromise ??= retryable(loadFirestore, () => {
@@ -80,12 +95,10 @@ export function ensureFirestore(): Promise<Firestore | null> {
 async function loadFirestore(): Promise<Firestore> {
   const [app, { initializeFirestore }] = await Promise.all([
     ensureApp(),
-    import("firebase/firestore"),
+    import("firebase/firestore/lite"),
   ])
-  // firestore rejects undefined outright, so saving a project with an unset optional sharing
-  // field threw, and the swallowed error meant cloud sync silently never happened
-  db = initializeFirestore(app, { ignoreUndefinedProperties: true })
-  return db
+  // firestore throws on undefined, which any unset optional field would be
+  return initializeFirestore(app, { ignoreUndefinedProperties: true })
 }
 
 const SESSION_HINT_KEY = "netdash-auth-session"
@@ -97,7 +110,7 @@ export function writeSessionHint(signedIn: boolean): void {
   try {
     localStorage.setItem(SESSION_HINT_KEY, signedIn ? "1" : "0")
   } catch {
-    // private mode or a full quota must not break sign-in
+    // private mode or a full disk must not break sign-in
   }
 }
 

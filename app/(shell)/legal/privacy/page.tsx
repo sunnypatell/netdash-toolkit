@@ -68,7 +68,7 @@ const IN_BROWSER = [
   ],
   [
     "Your sign-in",
-    "Only if you use an account: the session, and a note of your account id and email address, which may stay after you sign out.",
+    "Only if you use an account: the session, and a note of your account id and email address. Both go when you sign out.",
   ],
 ] as const
 
@@ -87,7 +87,7 @@ const ACCOUNT = [
   ],
   [
     "Being found",
-    "Once your address is verified, a signed-in person who types it exactly can find that it has an account, so that they can share with you. For an account made before version 4 of NetDash, this can also show the name and picture it had then, and works without a verified address.",
+    "Once your address is verified, an entry with your address, your account id and the time it was written lets a signed-in person who types the address exactly find that it has an account, so that they can share with you. An entry from before version 4 of NetDash can also show the name and picture the account had then, and works without a verified address. The first time you open version 4 signed in with a verified address, it is written again without them.",
   ],
 ] as const
 
@@ -183,9 +183,16 @@ export default function PrivacyPage() {
           in the desktop app.
         </p>
         <p>
-          <strong>Sign-in.</strong> Google&apos;s sign-in service is contacted when you open the
-          sign-in box or a link from an account email, and on each visit while you stay signed in.
-          Google may then set cookies of its own.
+          <strong>Sign-in.</strong> On the website, Google&apos;s sign-in script loads when you open
+          the sign-in box. Its sign-in window, with a second script, loads when you choose Continue
+          with Google or confirm that a Google account is yours. On phones and in Safari, that
+          second script loads earlier: when you open the sign-in box, or a link from an account
+          email. Google may then set cookies of its own. No other visit loads these scripts, even
+          while you are signed in.
+        </p>
+        <p>
+          Google&apos;s account service is also asked when you open a link from an account email,
+          and on each visit while you stay signed in, to check that your session still holds.
         </p>
         <p>
           <strong>Nothing else.</strong> Fonts and all other scripts come from the site itself, and
@@ -199,6 +206,13 @@ export default function PrivacyPage() {
           This is kept on your device, where anyone who uses the same browser profile can see it.
           Signing in copies your projects to your account. Clearing this site&apos;s data in your
           browser removes everything listed here.
+        </p>
+        <p>
+          Signing out also removes the copies of projects shared with you, and asks whether your own
+          projects stay. Projects that stay still hold your account id, your email address and the
+          email addresses of the people you share them with. If Google ends your session, for
+          example because you reset your password on another device, nothing is asked or removed.
+          Sign in and out again to do that.
         </p>
         <p>
           The desktop app keeps the same things in its own folder on your computer, apart from the
@@ -254,10 +268,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Delete the account:</strong> menu at the top right, Account, Delete account.
             That removes your projects, your shares, the entry for your email address and your
-            sign-in. The copies in this browser go too, unless you choose to keep them. Google says
-            that deleted data can stay in its backups for up to 180 days. If you only ever sign in
-            with Google, do this on the website, because the desktop app cannot confirm that it is
-            you.
+            sign-in. The note of your address in this browser goes too, and so do the projects here
+            unless you choose to keep them. Google says that deleted data can stay in its backups
+            for up to 180 days. If you only ever sign in with Google, do this on the website,
+            because the desktop app cannot confirm that it is you.
           </li>
         </Bullets>
         <p>
