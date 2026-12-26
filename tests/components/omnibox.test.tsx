@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
@@ -99,6 +107,98 @@ describe("the search box", () => {
     await user.clear(box())
     await user.type(box(), "zzqq")
     expect(screen.getByText(/Is zzqq a domain\?/)).toBeTruthy()
+  })
+})
+
+describe("what the search box finds besides tools", () => {
+  it.each([
+    ["desktop app", "Desktop app"],
+    ["download app", "Desktop app"],
+    ["windows", "Desktop app"],
+    ["linux", "Desktop app"],
+    ["offline", "Work offline"],
+    ["login", "Accounts and saved projects"],
+    ["how do i sign in", "Accounts and saved projects"],
+    ["delete my account", "Accounts and saved projects"],
+    ["report a bug", "Report a problem on GitHub"],
+    ["github", "Report a problem on GitHub"],
+    ["mac", "MAC Address Formatter"],
+    ["download", "Bandwidth Calculator"],
+  ])("puts the right one first for %j", (text, label) => {
+    show(<Dashboard />)
+    fireEvent.change(box(), { target: { value: text } })
+    expect(picked().textContent).toContain(label)
+  })
+
+  it("opens github in a new tab and leaves this one where it was", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null)
+    const user = userEvent.setup()
+    show(<Dashboard />)
+    await user.type(box(), "desktop app{Enter}")
+    await waitFor(() =>
+      expect(open).toHaveBeenCalledWith(
+        expect.stringMatching(/^https:.*\/releases\/latest$/),
+        "_blank",
+        "noopener"
+      )
+    )
+    open.mockRestore()
+  })
+
+  it("does not offer the desktop app inside the desktop app", () => {
+    window.netdash = {} as NonNullable<typeof window.netdash>
+    show(<Dashboard />)
+    fireEvent.change(box(), { target: { value: "desktop app" } })
+    expect(screen.queryByRole("option", { name: /^Desktop app/ })).toBeNull()
+    delete window.netdash
+  })
+})
+
+describe("reading an address without a connection", () => {
+  const engine = "@/lib/quick-answer"
+  beforeEach(() => void vi.resetModules())
+  afterEach(() => {
+    vi.doUnmock(engine)
+    vi.resetModules()
+  })
+
+  it("says that it could not load, and reads the text once it can", async () => {
+    vi.doMock(engine, () => {
+      throw new Error("Failed to load chunk")
+    })
+    const { useQuickEngine } = await import("@/components/use-quick-answer")
+    const { result } = renderHook(() => useQuickEngine("10.20.0.0/22"))
+    expect(result.current).toEqual({ engine: null, failed: false })
+    await waitFor(() => expect(result.current.failed).toBe(true))
+    vi.doUnmock(engine)
+    act(() => void window.dispatchEvent(new Event("online")))
+    await waitFor(() => expect(result.current.engine).not.toBeNull())
+    expect(result.current.failed).toBe(false)
+  })
+
+  it("saves what it needs only once a worker can keep it, and never on data saver", async () => {
+    const loads = vi.fn()
+    vi.doMock(engine, () => {
+      loads()
+      return {}
+    })
+    vi.stubGlobal("requestIdleCallback", (run: () => void) => run())
+    const worker = Object.assign(new EventTarget(), { controller: null })
+    const link = { saveData: true }
+    vi.stubGlobal("navigator", { serviceWorker: worker, connection: link })
+    const { keepQuickAnswer } = await import("@/components/use-quick-answer")
+    keepQuickAnswer()
+    worker.dispatchEvent(new Event("controllerchange"))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(loads).not.toHaveBeenCalled()
+
+    link.saveData = false
+    keepQuickAnswer()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(loads).not.toHaveBeenCalled()
+    worker.dispatchEvent(new Event("controllerchange"))
+    await waitFor(() => expect(loads).toHaveBeenCalledTimes(1))
+    vi.unstubAllGlobals()
   })
 })
 

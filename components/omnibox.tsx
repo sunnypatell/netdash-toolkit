@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/ui/copy-button"
 import type { Omnibox } from "@/components/use-omnibox"
 import { loadQuickAnswer } from "@/components/use-quick-answer"
 import { useSettledText } from "@/components/use-settled-text"
-import type { OmniItem } from "@/lib/omnibox"
+import { isOffSite, type OmniItem } from "@/lib/omnibox"
 import { tools } from "@/lib/tool-registry"
 import { cn } from "@/lib/utils"
 
@@ -156,7 +156,10 @@ function Option({ omni, item }: { omni: Omnibox; item: OmniItem }) {
   const body = (
     <>
       <span className="grid min-w-0 flex-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-baseline sm:gap-4">
-        <span className="font-medium break-words">{item.label}</span>
+        <span className="font-medium break-words">
+          {item.label}
+          {isOffSite(item) && <span className="sr-only"> (opens in a new tab)</span>}
+        </span>
         {item.detail && (
           <span className={cn("truncate text-[0.8125rem]", active ? "" : "text-muted-foreground")}>
             {item.detail}
@@ -191,17 +194,22 @@ function Option({ omni, item }: { omni: Omnibox; item: OmniItem }) {
 }
 
 export function OmniResults({ omni, className }: { omni: Omnibox; className?: string }) {
-  const { groups, listId, query, problem, hint } = omni
+  const { groups, listId, query, problem, hint, waiting, failed } = omni
   return (
     <div className={className}>
       {problem && groups.length > 0 && <p className="px-3 pt-4 text-sm font-medium">{problem}</p>}
       {query && groups.length === 0 && (
         <div className="px-3 py-6 text-sm">
-          <p className="font-medium">{problem ?? hint ?? "Nothing here goes by that name"}</p>
-          <p className="text-muted-foreground mt-1 text-pretty">
-            Try a domain, an address, a prefix like 10.0.0.0/22, an AS number, or a word like dns,
-            vlan or hash.
+          <p className="font-medium">
+            {problem ?? hint ?? waiting ?? "Nothing here goes by that name"}
           </p>
+          {(failed || !waiting) && (
+            <p className="text-muted-foreground mt-1 text-pretty">
+              {failed
+                ? "Check your connection and type it again. Tool names like dns or subnet still work."
+                : "Try a domain, an address, a prefix like 10.0.0.0/22, an AS number, or a word like dns, vlan or hash."}
+            </p>
+          )}
         </div>
       )}
       <div
