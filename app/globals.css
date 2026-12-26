@@ -184,7 +184,8 @@
 @layer components {
   /* overflow-x-auto, not hidden: hidden silently clipped wide children on mobile instead of letting them scroll */
   .tool-container {
-    @apply space-y-4 overflow-x-auto sm:space-y-6;
+    /* the padding leaves room for a focus ring, which a scrolling box would cut off */
+    @apply -m-1 space-y-4 overflow-x-auto p-1 sm:space-y-6;
   }
 
   /* numeric readouts opt into fixed-width figures so a changing digit does not reflow its neighbours */
