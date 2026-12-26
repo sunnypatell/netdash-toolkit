@@ -3,7 +3,7 @@ title: What leaves your device
 description: Every outbound request NetDash Toolkit can make, which capability makes it, and what the receiving host learns, derived from the tool registry.
 ---
 
-There is no backend, so the app has nowhere of its own to send your input. 4, of the 53 tools make no network request at all. This page covers the 13 networked tools, plus the two things that run on every page.
+There is no backend, so the app has nowhere of its own to send your input. 4, of the 63 tools make no network request at all. This page covers the 21 networked tools, plus the two things that run on every page.
 
 ## How the declaration works
 
