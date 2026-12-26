@@ -173,6 +173,11 @@ describe("the report for a ticket", () => {
     expect(text).toContain("### \\<img src=x\\> \\[a\\](http://b) \\# c")
   })
 
+  it("keeps the markdown of a note, and none of its html", () => {
+    const text = report(item({ notes: "**down** \\<img src=x>" }))
+    expect(text).toContain("**down** \\\\\\<img src=x\\>")
+  })
+
   it("survives a report that holds something else", () => {
     const data = { summary: 7, text: ["x"], table: null }
     expect(report(item({ type: "report", data }))).toContain("### Office LAN")

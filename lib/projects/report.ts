@@ -48,6 +48,12 @@ function inline(text: string): string {
   return text.replace(/\s+/g, " ").replace(/[\\`*_[\]<>|#]/g, "\\$&")
 }
 
+// notes keep their markdown but no html; a slash typed before the bracket would undo ours, so it doubles
+const prose = (text: string) =>
+  text.replace(/\\+[<>]?|[<>]/g, (found) =>
+    /[<>]$/.test(found) ? `${found.slice(0, -1).repeat(2)}\\${found.at(-1)}` : found
+  )
+
 const row = (cells: string[]) => `| ${cells.join(" | ")} |`
 
 function table(head: string[], rows: string[][]): string {
@@ -173,7 +179,7 @@ export function itemReport(item: ProjectItem): string {
   return [
     `### ${inline(item.name)}`,
     facts.join(" · "),
-    ...(item.notes ? [item.notes.replace(/[<>]/g, "\\$&")] : []),
+    ...(item.notes ? [prose(item.notes)] : []),
     ...itemBlocks(item),
   ].join("\n\n")
 }
@@ -193,7 +199,7 @@ export function projectReport(project: Project, now: Date = new Date()): string 
   return (
     [
       `# ${inline(project.name)}`,
-      ...(project.description ? [project.description.replace(/[<>]/g, "\\$&")] : []),
+      ...(project.description ? [prose(project.description)] : []),
       facts.join(" · "),
       ...[...groups].flatMap(([label, items]) => [
         `## ${label === "Other" ? "Notes" : inline(label)}`,
