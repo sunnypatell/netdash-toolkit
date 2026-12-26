@@ -1,4 +1,4 @@
-import { mergeProject, versionOf, type BaseVersion } from "./merge"
+import { mergeProject, versionOf, type BaseVersion, type Details } from "./merge"
 import {
   isRecord,
   newRecordId,
@@ -77,6 +77,16 @@ function parseTombstones(raw: unknown): Tombstones {
   return out
 }
 
+const strings = (raw: unknown): string[] =>
+  Array.isArray(raw) ? raw.filter((entry): entry is string => typeof entry === "string") : []
+
+function parseDetails(raw: unknown): Details | undefined {
+  if (!isRecord(raw) || typeof raw.name !== "string" || typeof raw.description !== "string") {
+    return undefined
+  }
+  return { name: raw.name, description: raw.description, tags: strings(raw.tags) }
+}
+
 function parseAccounts(raw: unknown): Record<string, AccountState> {
   if (!isRecord(raw)) return {}
   const out: Record<string, AccountState> = {}
@@ -85,8 +95,11 @@ function parseAccounts(raw: unknown): Record<string, AccountState> {
     const base: Record<string, BaseVersion> = {}
     for (const [id, version] of Object.entries(value.base)) {
       if (!isRecord(version) || typeof version.at !== "number") continue
-      const items = Array.isArray(version.items) ? version.items : []
-      base[id] = { at: version.at, items: items.filter((i): i is string => typeof i === "string") }
+      base[id] = {
+        at: version.at,
+        items: strings(version.items),
+        details: parseDetails(version.details),
+      }
     }
     out[uid] = { checkedAt: typeof value.checkedAt === "number" ? value.checkedAt : 0, base }
   }

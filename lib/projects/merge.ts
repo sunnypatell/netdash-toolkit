@@ -4,10 +4,18 @@ import { isRecord, type Project, type ProjectItem } from "./model"
 export interface BaseVersion {
   at: number
   items: string[]
+  // missing from what earlier builds stored
+  details?: Details
 }
 
-export function versionOf(project: Project): BaseVersion {
-  return { at: project.updatedAt, items: project.items.map((item) => item.id) }
+export type Details = Pick<Project, "name" | "description" | "tags">
+
+export function versionOf({ updatedAt, items, name, description, tags }: Project): BaseVersion {
+  return {
+    at: updatedAt,
+    items: items.map((item) => item.id),
+    details: { name, description, tags },
+  }
 }
 
 // firestore returns map keys sorted, so key order must not count as a difference
@@ -51,6 +59,18 @@ function mergeItems(newer: Project, older: Project, base?: BaseVersion): Project
   return merged
 }
 
+// each one on its own, so saving from a browser that never saw a rename does not undo it
+function mergeDetails(newer: Project, older: Project, base?: BaseVersion): Details {
+  const last = base?.details
+  const untouched = (key: keyof Details) =>
+    last !== undefined && JSON.stringify(newer[key]) === JSON.stringify(last[key])
+  return {
+    name: untouched("name") ? older.name : newer.name,
+    description: untouched("description") ? older.description : newer.description,
+    tags: untouched("tags") ? older.tags : newer.tags,
+  }
+}
+
 // three-way when a base is known; without one every item from both copies is kept
 export function mergeProject(local: Project, remote: Project, base?: BaseVersion): Project {
   // who owns it and who can see it is the account's call, never this browser's
@@ -69,9 +89,7 @@ export function mergeProject(local: Project, remote: Project, base?: BaseVersion
   return {
     ...content,
     ...owner,
-    name: newer.name,
-    description: newer.description,
-    tags: newer.tags,
+    ...mergeDetails(newer, older, base),
     items: mergeItems(newer, older, base),
     createdAt: Math.min(local.createdAt || remote.createdAt, remote.createdAt || local.createdAt),
     // past both copies, so every other browser sees a version it does not have

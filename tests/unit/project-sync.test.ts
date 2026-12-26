@@ -6,6 +6,8 @@ import { cloudProblem, syncAccount } from "@/lib/projects/sync"
 import { cloud, denied } from "../fakes/firestore-lite"
 
 vi.mock("firebase/firestore/lite", () => import("../fakes/firestore-lite"))
+const session = vi.hoisted(() => ({ confirm: async (_uid: string): Promise<void> => {} }))
+vi.mock("@/lib/firebase", () => ({ confirmSession: (uid: string) => session.confirm(uid) }))
 
 const db = {} as Firestore
 const ada = { uid: "ada", email: "ada@example.com" }
@@ -60,7 +62,10 @@ const costOf = async (work: () => Promise<unknown>) => {
   return [...cloud.log]
 }
 
-beforeEach(() => cloud.reset())
+beforeEach(() => {
+  cloud.reset()
+  session.confirm = async () => {}
+})
 
 describe("tabs share one stored copy", () => {
   it("does not undo what another tab did", () => {
@@ -172,6 +177,27 @@ describe("edits made apart", () => {
       expect(got.items.map((i) => i.id).sort()).toEqual(["from-a", "from-b"])
       expect(got.tags).toEqual(["dc"])
       expect(unsynced(store.getSnapshot(), "ada")).toEqual([])
+    }
+  })
+
+  it("keep a rename when another browser saves something without having seen it", async () => {
+    const [here, there] = [browser(), browser()]
+    const one = project("Before")
+    here.add([one])
+    await sync(here)
+    await sync(there)
+    here.edit(one.id, (p) => applyPatch(p, { name: "After", description: "Circuit 4471" }))
+    await sync(here, false)
+    // the later of the two, so its whole copy used to win
+    there.edit(one.id, (p) => withItem({ ...p, updatedAt: p.updatedAt + 1000 }, item("x")))
+    await sync(there, false)
+    await sync(here)
+    for (const store of [here, there]) {
+      expect(store.getSnapshot().projects[0]).toMatchObject({
+        name: "After",
+        description: "Circuit 4471",
+        items: [{ id: "x" }],
+      })
     }
   })
 
@@ -338,6 +364,25 @@ describe("signing out", () => {
     // the account still has them
     await sync(store)
     expect(names(store)).toEqual(["Mine"])
+  })
+
+  it("writes nothing into an account that was deleted elsewhere", async () => {
+    const store = browser()
+    store.add([project("One"), project("Two")])
+    const asked: string[] = []
+    session.confirm = async (uid) => {
+      asked.push(uid)
+      throw Object.assign(new Error("gone"), { code: "auth/user-token-expired" })
+    }
+    await expect(sync(store)).rejects.toThrow("gone")
+    expect(held()).toEqual([])
+    expect(names(store)).toEqual(["One", "Two"])
+
+    session.confirm = async (uid) => void asked.push(uid)
+    await sync(store)
+    expect(held()).toHaveLength(2)
+    // once for each sync, however many projects it creates
+    expect(asked).toEqual(["ada", "ada"])
   })
 
   it("turns the projects into plain local work once the account is deleted", async () => {

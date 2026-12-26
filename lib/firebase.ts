@@ -83,6 +83,12 @@ export async function renewStaleToken(user: User): Promise<void> {
   if (claims.email_verified !== true) await user.getIdToken(true)
 }
 
+// a token outlives a deleted account by up to an hour; asking for a new one finds that out
+export async function confirmSession(uid: string): Promise<void> {
+  const user = (await ensureAuth())?.auth.currentUser
+  if (user?.uid === uid) await user.getIdToken(true)
+}
+
 // lite: plain requests, no live channel, and a third of the size; loaded only when something syncs
 export function ensureFirestore(): Promise<Firestore | null> {
   if (!isFirebaseConfigured()) return Promise.resolve(null)
