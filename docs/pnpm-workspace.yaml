@@ -4,3 +4,8 @@ minimumReleaseAge: 10080
 allowBuilds:
   # its postinstall only checks for the platform binary, which pnpm installs as an optional dep
   esbuild: false
+
+overrides:
+  # css-select 6 pins css-what 7 and domutils 3, which have open advisories
+  "css-select@^6.0.0": "^7.0.0"
+  "css-what@^7.0.0": "^8.1.0"
