@@ -1,22 +1,44 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { QuickAnswer } from "@/lib/quick-answer"
 
-// the recogniser pulls in cron and mac parsing, so it loads on the first keystroke, not with the page
-export function useQuickAnswer(query: string): QuickAnswer | null {
-  const [answer, setAnswer] = useState<{ query: string; value: QuickAnswer | null } | null>(null)
+type QuickEngine = typeof import("@/lib/quick-answer")
+
+let loaded: QuickEngine | null = null
+let loading: Promise<QuickEngine> | null = null
+
+// the recognisers read certificates, packets and cron lines, so they arrive when someone reaches for the box
+export function loadQuickAnswer(): Promise<QuickEngine> {
+  loading ??= import("@/lib/quick-answer").then(
+    (engine) => (loaded = engine),
+    (error: unknown) => {
+      loading = null
+      throw error
+    }
+  )
+  return loading
+}
+
+// null until the first call has loaded it; from then on every answer lands in the same render as the text
+export function useQuickEngine(wanted: boolean): QuickEngine | null {
+  const [engine, setEngine] = useState(loaded)
   useEffect(() => {
-    const q = query.trim()
-    if (!q) return
+    if (!wanted || engine) return
     let live = true
-    void import("@/lib/quick-answer").then((m) => {
-      if (live) setAnswer({ query: q, value: m.quickAnswer(q) })
-    })
+    loadQuickAnswer().then(
+      (module) => live && setEngine(module),
+      () => {}
+    )
     return () => {
       live = false
     }
-  }, [query])
-  // stale until the import resolves for this exact query, so an old answer never shows under new text
-  return answer && answer.query === query.trim() ? answer.value : null
+  }, [wanted, engine])
+  return engine
+}
+
+export function useQuickAnswer(query: string): QuickAnswer | null {
+  const text = query.trim()
+  const engine = useQuickEngine(text !== "")
+  return useMemo(() => (engine && text ? engine.quickAnswer(text) : null), [engine, text])
 }

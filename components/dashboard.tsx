@@ -1,222 +1,271 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-import { ArrowRight, Search } from "lucide-react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { Pin } from "lucide-react"
 import { AppLink } from "@/components/app-link"
-import { Button } from "@/components/ui/button"
-import { BitRuler } from "@/components/ui/bit-ruler"
-import { useQuickAnswer } from "@/components/use-quick-answer"
+import { setSearchField } from "@/components/command-palette"
+import { OmniAnswer, OmniField, OmniResults } from "@/components/omnibox"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Examples } from "@/components/ui/examples"
+import { Label } from "@/components/ui/label"
+import { useOmnibox } from "@/components/use-omnibox"
+import { useSlashKeyOn } from "@/components/use-slash-key"
 import { useToolMemory } from "@/components/use-tool-memory"
-import type { QuickAnswer } from "@/lib/quick-answer"
-import { resumeHref } from "@/lib/tool-memory"
+import { recentInput, resumeHref } from "@/lib/tool-memory"
 import {
   categories,
   getToolsByCategory,
   isOffline,
   offlineToolCount,
-  searchTools,
   tools,
   type ToolDefinition,
 } from "@/lib/tool-registry"
+import { cn } from "@/lib/utils"
 
-const SEARCH_ID = "tool-search"
+// one of each kind the box knows, so the range is shown and not described
+const EXAMPLES = [
+  "cloudflare.com",
+  "10.20.0.0/22",
+  "AS13335",
+  "00:1b:63:84:45:e6",
+  "*/15 9-17 * * 1-5",
+]
 
-// one of each kind the box recognises, so the range is shown rather than described
-const EXAMPLES = ["cloudflare.com", "1.1.1.1", "AS13335", "10.20.0.0/22", "00:1b:63:84:45:e6"]
+const START = [
+  ["my-connection", "My IP address"],
+  ["lookup", "IP or domain info"],
+  ["dns-tools", "DNS records"],
+  ["ping-traceroute", "Ping a host"],
+  ["subnet-calculator", "Subnet calculator"],
+  ["speed-test", "Speed test"],
+] as const
 
-const linkFocus =
-  "focus-visible:ring-ring rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+const never = () => () => {}
+// links like /?q=1.1.1.1 fill the box
+const askedInUrl = () => new URLSearchParams(window.location.search).get("q") ?? ""
 
-function ToolRow({ tool, href }: { tool: ToolDefinition; href?: string }) {
+const focusRing = "focus-visible:ring-ring outline-none focus-visible:ring-2"
+
+function PinnedAndRecent() {
+  const { pins, recents } = useToolMemory()
+  const entries = [
+    ...pins.map((tool) => ({ tool, href: `/tools/${tool.slug}/`, input: null, pinned: true })),
+    ...recents
+      .filter(({ tool }) => !pins.some((pin) => pin.slug === tool.slug))
+      .map((recent) => ({
+        tool: recent.tool,
+        href: resumeHref(recent),
+        input: recentInput(recent),
+        pinned: false,
+      })),
+  ]
+
   return (
-    <AppLink
-      href={href ?? `/tools/${tool.slug}`}
-      className={`group block border-b py-2.5 ${linkFocus}`}
-    >
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="group-hover:text-link text-sm font-semibold underline-offset-4 group-hover:underline">
-          {tool.title}
-        </span>
-        {isOffline(tool) && <span className="text-muted-foreground shrink-0 text-xs">offline</span>}
-      </span>
-      <span className="text-muted-foreground mt-0.5 block text-[0.8125rem] leading-snug text-pretty">
-        {tool.description}
-      </span>
-    </AppLink>
+    <section aria-labelledby="yours" className="pt-6">
+      <h2 id="yours" className="text-muted-foreground text-sm">
+        Pinned and recent
+      </h2>
+      {/* one line whatever is in it: the list arrives after the static page and must not push the rest */}
+      {entries.length === 0 ? (
+        <p className="text-muted-foreground flex h-11 items-center text-sm">
+          Tools you open show up here with what you last typed.
+        </p>
+      ) : (
+        <ul className="scrollbar-slim -mx-2 flex h-11 items-center overflow-x-auto overflow-y-hidden">
+          {entries.map(({ tool, href, input, pinned }) => (
+            <li key={tool.slug} className="shrink-0">
+              <AppLink
+                href={href}
+                className={cn(
+                  "hover:bg-foreground/5 flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm focus-visible:ring-inset",
+                  focusRing
+                )}
+              >
+                {pinned && (
+                  <Pin className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span className="font-medium whitespace-nowrap">{tool.label}</span>
+                {pinned && <span className="sr-only">pinned</span>}
+                {input && (
+                  <span className="text-muted-foreground max-w-48 truncate font-mono text-[0.8125rem]">
+                    {input}
+                  </span>
+                )}
+              </AppLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 
-function AnswerPanel({ answer }: { answer: QuickAnswer }) {
+function ToolRow({ tool }: { tool: ToolDefinition }) {
   return (
-    <section aria-label={answer.title} className="bg-card mt-3 rounded-lg border p-4 sm:p-5">
-      <h2 className="text-base font-semibold">{answer.title}</h2>
-      {answer.bits && (
-        <div className="pt-3">
-          <BitRuler address={answer.bits.address} prefix={answer.bits.prefix} />
+    <li>
+      <AppLink
+        href={`/tools/${tool.slug}/`}
+        className={cn(
+          "hover:bg-foreground/5 -mx-2 block scroll-mt-20 rounded-md px-2 py-2 sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4 sm:py-1.5",
+          focusRing
+        )}
+      >
+        <span className="block text-sm font-medium">{tool.title}</span>
+        <span className="text-muted-foreground block text-[0.8125rem] leading-snug text-pretty sm:text-sm">
+          {tool.description}
+        </span>
+      </AppLink>
+    </li>
+  )
+}
+
+function AllTools() {
+  const [quiet, setQuiet] = useState(false)
+  const shown = useMemo(
+    () =>
+      categories
+        .map((category) => ({
+          category,
+          list: getToolsByCategory(category.id).filter((tool) => !quiet || isOffline(tool)),
+        }))
+        .filter(({ list }) => list.length > 0),
+    [quiet]
+  )
+
+  return (
+    <section aria-labelledby="all-tools" className="pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b pb-2">
+        <h2 id="all-tools" className="text-base font-semibold">
+          {quiet ? `${offlineToolCount()} of ${tools.length} tools` : `All ${tools.length} tools`}
+        </h2>
+        <div className="flex min-h-9 items-center gap-2.5">
+          <Checkbox
+            id="private-only"
+            checked={quiet}
+            onCheckedChange={(checked) => setQuiet(checked === true)}
+          />
+          <Label htmlFor="private-only" className="min-h-6 font-normal">
+            Only tools that send nothing
+          </Label>
         </div>
-      )}
-      {answer.facts.length > 0 && (
-        <dl className="grid grid-cols-1 gap-x-6 pt-3 sm:grid-cols-[auto_1fr]">
-          {answer.facts.map((f) => (
-            <div key={f.label} className="contents">
-              <dt className="text-muted-foreground pt-1 text-sm">{f.label}</dt>
-              <dd className="font-mono text-sm break-all sm:pt-1">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div className="flex flex-wrap gap-2 pt-4">
-        {answer.actions.map((a, i) => (
-          <Button key={a.href} size="sm" variant={i === 0 ? "default" : "outline"} asChild>
-            <AppLink href={a.href}>{a.label}</AppLink>
-          </Button>
-        ))}
       </div>
+      <nav aria-label="Categories" className="-mx-2 flex flex-wrap pt-2 lg:hidden">
+        {shown.map(({ category }) => (
+          <a
+            key={category.id}
+            href={`#${category.id}`}
+            className={cn(
+              "text-link inline-flex min-h-9 items-center rounded-md px-2 text-sm underline-offset-4 hover:underline",
+              focusRing
+            )}
+          >
+            {category.label}
+          </a>
+        ))}
+      </nav>
+      {shown.map(({ category, list }) => (
+        <section
+          key={category.id}
+          id={category.id}
+          aria-labelledby={`${category.id}-title`}
+          className="scroll-mt-18 border-b py-4 last:border-b-0 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6 lg:py-5"
+        >
+          <div className="pb-1 lg:pt-1.5">
+            <h3 id={`${category.id}-title`} className="text-sm font-semibold">
+              {category.label}
+            </h3>
+            <p className="text-muted-foreground text-[0.8125rem] text-pretty lg:mt-1">
+              {category.description}
+            </p>
+          </div>
+          <ul>
+            {list.map((tool) => (
+              <ToolRow key={tool.slug} tool={tool} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </section>
   )
 }
 
 export function Dashboard() {
-  const router = useRouter()
-  const [query, setQuery] = useState("")
-  // localStorage is unreadable during the static render, so recents arrive after hydration
-  const { recents } = useToolMemory()
+  const asked = useSyncExternalStore(never, askedInUrl, () => "")
+  const omni = useOmnibox({ initial: asked })
+  const slash = useSlashKeyOn()
+  const { setText, query } = omni
+  const searching = query !== ""
 
-  const searching = query.trim().length > 0
-  const answer = useQuickAnswer(query)
-  const results = useMemo(() => (searching ? searchTools(query) : []), [query, searching])
-
-  const onSubmit = (event: React.FormEvent) => {
-    event.preventDefault()
-    // a recognised address outranks a name match: pasting 10.0.0.0/22 and pressing enter should open it
-    const target = answer?.actions[0].href ?? (results[0] && `/tools/${results[0].slug}/`)
-    if (target) router.push(target)
-  }
+  // the box sticks to the top, so results that start above the fold have to be scrolled back to
+  useEffect(() => {
+    if (searching) document.getElementById("search")?.scrollIntoView({ block: "start" })
+  }, [searching])
 
   return (
     <div>
-      <section className="max-w-3xl pt-2 pb-10 sm:pt-8 sm:pb-14">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-[2.75rem] sm:leading-[1.08]">
-          Look up any host, address or network
-        </h1>
-        <p className="text-muted-foreground mt-3 max-w-2xl text-pretty sm:text-lg">
-          Ping it from cities around the world, read its DNS, certificate, routing and mail records,
-          or plan the subnet it lives in. Free, no account, no ads.
-        </p>
+      <h1 className="text-xl font-semibold text-balance sm:text-2xl">
+        Look up a host, an address or a network
+      </h1>
+      <p className="text-muted-foreground mt-1 max-w-3xl text-sm text-pretty sm:text-base">
+        Free, with no account. {offlineToolCount()} of {tools.length} tools run entirely in this
+        tab. The rest name the service they ask.
+      </p>
 
-        <form onSubmit={onSubmit} role="search" className="mt-6">
-          <label htmlFor={SEARCH_ID} className="sr-only">
-            Enter a domain, IP address, AS number, CIDR block or MAC address, or search{" "}
-            {tools.length} tools
-          </label>
-          <div className="border-input bg-card focus-within:border-ring focus-within:ring-ring flex h-14 items-center gap-2 rounded-lg border pr-2 pl-4 focus-within:ring-2">
-            <Search className="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
-            <input
-              id={SEARCH_ID}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="example.com"
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              className="placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent font-mono text-base outline-none"
-            />
-            <Button type="submit" className="h-10 px-5">
-              Look up
-            </Button>
-          </div>
-        </form>
-
-        {!searching && (
-          <ul className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1" aria-label="Examples">
-            {EXAMPLES.map((example) => (
-              <li key={example}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery(example)
-                    document.getElementById(SEARCH_ID)?.focus()
-                  }}
-                  className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring min-h-7 rounded-md px-2 font-mono text-[0.8125rem] outline-none focus-visible:ring-2"
-                >
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {answer && <AnswerPanel answer={answer} />}
-      </section>
+      <div id="search" className="bg-background sticky top-0 z-10 scroll-mt-0 pt-4 pb-2">
+        <OmniField
+          omni={omni}
+          inputRef={setSearchField}
+          className="border-input bg-card focus-within:border-ring focus-within:ring-ring h-13 rounded-lg border focus-within:ring-2"
+        >
+          {slash && query === "" && (
+            <kbd
+              aria-hidden="true"
+              className="text-muted-foreground mr-2 hidden rounded border px-1.5 text-xs sm:inline"
+            >
+              /
+            </kbd>
+          )}
+        </OmniField>
+      </div>
 
       {searching ? (
-        <section aria-label="Matching tools">
-          <p className="text-muted-foreground border-b pb-2 text-sm" aria-live="polite">
-            {results.length === 0
-              ? answer
-                ? "No tool has that in its name."
-                : `Nothing matches "${query.trim()}". Try a host, an address, or a word like dns, vlan or hash.`
-              : `${results.length} matching ${results.length === 1 ? "tool" : "tools"}`}
-          </p>
-          <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((tool) => (
-              <ToolRow key={tool.slug} tool={tool} />
-            ))}
-          </div>
-        </section>
-      ) : (
         <>
-          {recents.length > 0 && (
-            <section aria-labelledby="recent" className="pb-10">
-              <h2 id="recent" className="border-foreground border-b pb-2 text-lg font-semibold">
-                Pick up where you left off
-              </h2>
-              <ul className="flex flex-wrap gap-x-6 pt-1">
-                {recents.map((recent) => (
-                  <li key={recent.tool.slug}>
-                    <AppLink
-                      href={resumeHref(recent)}
-                      className={`hover:text-link inline-flex min-h-9 items-center gap-1.5 text-sm underline-offset-4 hover:underline ${linkFocus}`}
-                    >
-                      {recent.tool.title}
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </AppLink>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {categories.map((category) => (
-            <section
-              key={category.id}
-              id={category.id}
-              aria-labelledby={`${category.id}-title`}
-              className="scroll-mt-6 pb-10"
-            >
-              <div className="border-foreground flex flex-wrap items-baseline justify-between gap-x-6 border-b pb-2">
-                <h2 id={`${category.id}-title`} className="text-lg font-semibold">
-                  {category.label}
-                </h2>
-                <p className="text-muted-foreground text-sm">{category.description}</p>
-              </div>
-              <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-                {getToolsByCategory(category.id).map((tool) => (
-                  <ToolRow key={tool.slug} tool={tool} />
-                ))}
-              </div>
-            </section>
-          ))}
-
-          <p className="text-muted-foreground max-w-2xl pb-6 text-sm text-pretty">
-            {offlineToolCount()} of the {tools.length} tools run entirely in this tab and never send
-            what you type. The rest call public measurement and registry services straight from your
-            browser, and each one names them before it does.
-          </p>
+          <OmniAnswer omni={omni} />
+          <OmniResults omni={omni} className="-mx-3 pb-6" />
         </>
+      ) : (
+        // the search box stays on top, so focus moving backwards has to stop below it
+        <div className="[&_:is(a,button,input)]:scroll-mt-20">
+          <Examples
+            values={EXAMPLES}
+            onPick={(value) => {
+              setText(value)
+              document.querySelector<HTMLInputElement>("#search input")?.focus()
+            }}
+          />
+          <section aria-labelledby="start" className="pt-6">
+            <h2 id="start" className="text-muted-foreground pb-2 text-sm">
+              Start here
+            </h2>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+              {START.map(([slug, label]) => (
+                <li key={slug}>
+                  <AppLink
+                    href={`/tools/${slug}/`}
+                    className={cn(
+                      "border-input hover:bg-foreground/5 flex h-full min-h-11 items-center rounded-md border px-3 py-1.5 text-sm font-medium text-balance",
+                      focusRing
+                    )}
+                  >
+                    {label}
+                  </AppLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <PinnedAndRecent />
+          <AllTools />
+        </div>
       )}
     </div>
   )
