@@ -63,6 +63,9 @@ const LAN_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i
 // a link-local address means nothing without the interface after the percent sign
 const SCOPED = /^fe[89ab][0-9a-f]:[0-9a-f:]+%[\w.-]+$/i
 
+// the advice for the visitor's own address has to survive a look at another page, as the answer does
+let ownAddress: string | null = null
+
 export function PortScanner() {
   // older links also carry a tab, which needs no handling: host and ports mean the same
   const [query, setQuery] = useQueryStates(
@@ -82,7 +85,7 @@ export function PortScanner() {
 
   const [hostError, setHostError] = useState<string | null>(null)
   const [portError, setPortError] = useState<string | null>(null)
-  const [own, setOwn] = useState<string | null>(null)
+  const [own, setOwn] = useState(ownAddress)
 
   const asIs: [string, number[]] | null =
     host && ports.length > 0 && errors.length === 0 ? [host, ports] : null
@@ -112,6 +115,7 @@ export function PortScanner() {
   )
   const address = useRun<[], string>(async ({ signal }) => {
     const ip = await publicAddress(4, signal)
+    ownAddress = ip
     setOwn(ip)
     setHostError(null)
     // from inside the network the router answers itself, so this only means something from outside
