@@ -1,118 +1,50 @@
-"use client"
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Info } from "lucide-react"
-import { administrativeDistances } from "@/lib/routing"
-
-// ordinal, so the middle steps fall back to info and muted; the badge text names the level
-const PRIORITY_VARIANT = {
-  Highest: "success",
-  High: "info",
-  Medium: "secondary",
-  Low: "warning",
-  Never: "destructive",
-} as const
-
-function priorityOf(distance: number): keyof typeof PRIORITY_VARIANT {
-  if (distance === 255) return "Never"
-  if (distance === 0) return "Highest"
-  if (distance <= 20) return "High"
-  if (distance <= 110) return "Medium"
-  return "Low"
-}
+import { Section } from "@/components/net/section"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { DISTANCES, DISTANCE_VENDORS } from "@/lib/routing"
 
 export function AdminDistancePanel() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Administrative Distance Reference</CardTitle>
-        <CardDescription>
-          Understanding route preference and administrative distances in Cisco routers
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <Alert>
-            <Info className="h-4 w-4" aria-hidden="true" />
-            <AlertDescription>
-              Administrative Distance (AD) determines route preference. Lower values are preferred.
-              When multiple routes to the same destination exist, the route with the lowest AD is
-              installed.
-            </AlertDescription>
-          </Alert>
-
-          <div className="space-y-3">
-            {administrativeDistances.map((item) => {
-              const priority = priorityOf(item.distance)
-              return (
-                <div
-                  key={item.protocol}
-                  className="flex items-center justify-between rounded-lg border p-4"
-                >
-                  <div className="flex items-center gap-4">
-                    <Badge variant="outline" className="px-3 py-1 font-mono text-base">
-                      {item.distance}
-                    </Badge>
-                    <div>
-                      <p className="font-medium">{item.protocol}</p>
-                      <p className="text-muted-foreground text-sm">{item.description}</p>
-                    </div>
-                  </div>
-                  <Badge variant={PRIORITY_VARIANT[priority]}>
-                    {priority === "Never" ? "Never installed" : `${priority} Priority`}
-                  </Badge>
-                </div>
-              )
-            })}
-          </div>
-
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle>Bridge Priority (STP) Reference</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div>
-                  <h5 className="mb-2 font-medium">Priority Values</h5>
-                  <div className="space-y-1 text-sm">
-                    <div className="flex justify-between">
-                      <span>Default Priority:</span>
-                      <Badge variant="secondary">32768</Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Range:</span>
-                      <span className="font-mono">0-61440</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Increment:</span>
-                      <span className="font-mono">4096</span>
-                    </div>
-                  </div>
-                </div>
-                <div>
-                  <h5 className="mb-2 font-medium">Common Values</h5>
-                  <div className="flex flex-wrap gap-1">
-                    {[4096, 8192, 12288, 16384, 20480, 24576, 28672, 32768].map((priority) => (
-                      <Badge key={priority} variant="outline" className="text-xs">
-                        {priority}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="bg-muted/50 mt-4 rounded-lg p-3">
-                <p className="font-mono text-sm break-all">
-                  spanning-tree vlan [vlan-id] priority [priority]
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </CardContent>
-    </Card>
+    <Section
+      title="Default administrative distances"
+      description="When two sources offer the same prefix, the router installs the one with the lowest value. A backup static route needs a value above the protocol it stands behind, such as 111 behind OSPF on Cisco. Junos and Huawei call this preference."
+    >
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Route source</TableHead>
+            {DISTANCE_VENDORS.map((vendor) => (
+              <TableHead key={vendor} scope="col" className="text-right">
+                {vendor}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {DISTANCES.map(({ source, values }) => (
+            <TableRow key={source}>
+              <TableHead scope="row" className="text-foreground font-medium">
+                {source}
+              </TableHead>
+              {values.map((value, index) => (
+                <TableCell key={DISTANCE_VENDORS[index]} className="tabular text-right">
+                  {value ?? <span className="text-muted-foreground font-sans">none</span>}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <p className="text-muted-foreground max-w-3xl text-sm text-pretty">
+        On Cisco, 255 means the source is never used. None means that system has no such route or
+        documents no value for it.
+      </p>
+    </Section>
   )
 }
-
-export default AdminDistancePanel

@@ -1,135 +1,149 @@
 "use client"
 
-import { Suspense, lazy, useMemo, useState } from "react"
-import { parseAsStringLiteral, useQueryState } from "nuqs"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Router } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
-import { SaveToProject } from "@/components/ui/save-to-project"
+import { useState } from "react"
+import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { Route } from "lucide-react"
+import { ExportMenu, csvFormat, type ExportFormat } from "@/components/ui/export-menu"
 import { LoadFromProject } from "@/components/ui/load-from-project"
+import { SaveToProject } from "@/components/ui/save-to-project"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToolHeader } from "@/components/ui/tool-header"
+import { counted } from "@/lib/cidr-workbench"
+import { toCsv } from "@/lib/csv"
+import { formatBlock } from "@/lib/net/cidr"
+import { DISTANCES, DISTANCE_VENDORS } from "@/lib/routing"
+import { holdsKey } from "@/lib/net/config-keys"
+import { hopText } from "@/lib/routing/lookup"
 import {
-  buildEigrpConfig,
-  buildOspfConfig,
-  buildStaticRoutesConfig,
-  defaultEigrpConfig,
-  defaultOspfConfig,
-  emptyStaticRoute,
-  evaluateNetworkStatement,
-  evaluateStaticRoute,
-  type EIGRPConfig,
-  type OSPFConfig,
-  type StaticRoute,
-} from "@/lib/routing"
+  planEigrp,
+  planLookup,
+  planOspf,
+  planStatic,
+  planSummary,
+  prefixList,
+} from "@/lib/routing/plan"
+import {
+  isRoutingTab,
+  readSavedRouting,
+  ROUTING_TABS,
+  TAB_FIELDS,
+  type RoutingField,
+  type RoutingTab,
+  type RoutingValues,
+} from "@/lib/routing/saved"
+import { AdminDistancePanel } from "./admin-distance"
+import type { PanelProps } from "./controls"
+import { EigrpPanel } from "./eigrp"
+import { LookupPanel } from "./lookup"
+import { OspfPanel } from "./ospf"
+import { StaticRoutesPanel } from "./static-routes"
+import { SummarizePanel } from "./summarize"
 
-// one chunk per tab: opening the tool no longer downloads all four generators
-const OspfPanel = lazy(() => import("./ospf").then((m) => ({ default: m.OspfPanel })))
-const EigrpPanel = lazy(() => import("./eigrp").then((m) => ({ default: m.EigrpPanel })))
-const StaticRoutesPanel = lazy(() =>
-  import("./static-routes").then((m) => ({ default: m.StaticRoutesPanel }))
-)
-const AdminDistancePanel = lazy(() =>
-  import("./admin-distance").then((m) => ({ default: m.AdminDistancePanel }))
-)
-const SummarizePanel = lazy(() =>
-  import("./summarize").then((m) => ({ default: m.SummarizePanel }))
-)
-const LongestMatchPanel = lazy(() =>
-  import("./longest-match").then((m) => ({ default: m.LongestMatchPanel }))
-)
+const LABELS: Record<RoutingTab, string> = {
+  lpm: "Route lookup",
+  summarize: "Summarise",
+  static: "Static routes",
+  ospf: "OSPF",
+  eigrp: "EIGRP",
+  "admin-distance": "Admin distance",
+}
+// a saved item keeps its link up to 2,000 characters
+const LINK_MAX = 1700
 
-const TABS = ["ospf", "eigrp", "static", "admin-distance", "summarize", "lpm"] as const
-type RoutingTab = (typeof TABS)[number]
+const FIELDS: readonly RoutingField[] = ROUTING_TABS.flatMap((tab) => TAB_FIELDS[tab])
+const NO_FIELDS = Object.fromEntries(FIELDS.map((field) => [field, null])) as Record<
+  RoutingField,
+  null
+>
+const PARSERS = {
+  tab: parseAsStringLiteral(ROUTING_TABS).withDefault("lpm"),
+  ...(Object.fromEntries(FIELDS.map((field) => [field, parseAsString])) as Record<
+    RoutingField,
+    typeof parseAsString
+  >),
+}
 
-function PanelFallback() {
-  return (
-    <p
-      data-panel-fallback
-      className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm"
-    >
-      Loading panel...
-    </p>
-  )
+// only the open tab travels in the link, and never a key or a table too long for one
+function place(all: RoutingValues, tab: RoutingTab) {
+  const link: RoutingValues = {}
+  const held: RoutingValues = { ...all }
+  let size = 0
+  for (const field of TAB_FIELDS[tab]) {
+    const value = all[field]
+    if (value === undefined || holdsKey(value)) continue
+    size += new URLSearchParams({ [field]: value }).toString().length
+    if (size > LINK_MAX) continue
+    link[field] = value
+    delete held[field]
+  }
+  return { link, held }
 }
 
 export function RoutingTools() {
-  // the tab is deep-linkable; the route lists are not, since a partial restore would drop rows
-  const [activeTab, setActiveTab] = useQueryState(
-    "tab",
-    parseAsStringLiteral(TABS).withDefault("ospf")
-  )
-  const [ospfConfig, setOspfConfig] = useState<OSPFConfig>(defaultOspfConfig)
-  const [eigrpConfig, setEigrpConfig] = useState<EIGRPConfig>(defaultEigrpConfig)
-  const [staticRoutes, setStaticRoutes] = useState<StaticRoute[]>([{ ...emptyStaticRoute }])
-  // pasted tables stay local like the route lists: a partial restore from a link would mislead
-  const [summaryText, setSummaryText] = useState("")
-  const [lpmTable, setLpmTable] = useState("")
-  const [lpmAddress, setLpmAddress] = useState("")
+  const [query, setQuery] = useQueryStates(PARSERS, { history: "replace" })
+  const [held, setHeld] = useState<RoutingValues>({})
+  const { tab } = query
 
-  // one save target per tab so the tool renders a single SaveToProject in the header
-  const saveTarget = useMemo(() => {
-    if (activeTab === "ospf") {
-      const text = buildOspfConfig(
-        ospfConfig,
-        ospfConfig.networks.map((n) => evaluateNetworkStatement(n.address, n.wildcardMask))
-      )
-      return {
-        name: `OSPF Process ${ospfConfig.processId}`,
-        source: "Routing Tools - OSPF",
-        data: { protocol: "ospf", config: ospfConfig, generatedConfig: text },
-      }
-    }
-    if (activeTab === "eigrp") {
-      const text = buildEigrpConfig(
-        eigrpConfig,
-        eigrpConfig.networks.map((n) => evaluateNetworkStatement(n.address, n.wildcardMask))
-      )
-      return {
-        name: `EIGRP AS ${eigrpConfig.asNumber}`,
-        source: "Routing Tools - EIGRP",
-        data: { protocol: "eigrp", config: eigrpConfig, generatedConfig: text },
-      }
-    }
-    if (activeTab === "static") {
-      const text = buildStaticRoutesConfig(staticRoutes, staticRoutes.map(evaluateStaticRoute))
-      return {
-        name: `Static Routes (${staticRoutes.length} routes)`,
-        source: "Routing Tools - Static",
-        data: { protocol: "static", routes: staticRoutes, generatedConfig: text },
-      }
-    }
-    return null
-  }, [activeTab, ospfConfig, eigrpConfig, staticRoutes])
-
-  const handleLoadFromProject = (data: Record<string, unknown>) => {
-    const protocol = data.protocol as string | undefined
-
-    if (protocol === "ospf") {
-      const config = data.config as OSPFConfig | undefined
-      if (config) setOspfConfig(config)
-    } else if (protocol === "eigrp") {
-      const config = data.config as EIGRPConfig | undefined
-      if (config) setEigrpConfig(config)
-    } else if (protocol === "static") {
-      const routes = data.routes as StaticRoute[] | undefined
-      if (routes) setStaticRoutes(routes)
-    }
+  const all: RoutingValues = { ...held }
+  for (const field of FIELDS) {
+    const linked = query[field]
+    if (linked !== null) all[field] = linked
   }
+  const write = (next: RoutingValues, nextTab: RoutingTab) => {
+    const { link, held: rest } = place(next, nextTab)
+    setHeld(rest)
+    void setQuery({ ...NO_FIELDS, ...link, tab: nextTab })
+  }
+
+  const kept = TAB_FIELDS[tab].flatMap((field) => held[field] ?? [])
+  const panel: PanelProps = {
+    values: all,
+    onChange: (patch) => write({ ...all, ...patch }, tab),
+    unlinked: kept.length > 0 && (
+      <p className="text-muted-foreground text-sm">
+        {kept.some(holdsKey)
+          ? "These lines hold a key, so they stay out of the link."
+          : "This is too long for the link, so a shared link opens without it."}
+      </p>
+    ),
+  }
+  const result = describeTab(tab, all)
 
   return (
     <div className="tool-container">
       <ToolHeader
-        icon={Router}
+        icon={Route}
         title="Routing Tools"
-        description="Configure and generate routing protocols, static routes, and understand administrative distances"
+        description="See which route wins, convert static routes between vendors, and work out OSPF and EIGRP metrics"
         actions={
           <>
-            <LoadFromProject itemType="routing" onLoad={handleLoadFromProject} />
-            {saveTarget && (
+            <LoadFromProject
+              itemType="routing"
+              size="sm"
+              onLoad={(data) => {
+                const saved = readSavedRouting(data)
+                if (!saved) return false
+                const others = Object.fromEntries(
+                  Object.entries(all).filter(
+                    ([field]) => !(TAB_FIELDS[saved.tab] as readonly string[]).includes(field)
+                  )
+                )
+                write({ ...others, ...saved.values }, saved.tab)
+              }}
+            />
+            <ExportMenu name={result.file} disabled={!result.ready} formats={result.formats} />
+            {result.ready && result.save && (
               <SaveToProject
                 itemType="routing"
-                itemName={saveTarget.name}
-                itemData={saveTarget.data}
-                toolSource={saveTarget.source}
+                itemName={result.save.name}
+                itemData={{
+                  tab,
+                  protocol: tab,
+                  inputs: Object.fromEntries(TAB_FIELDS[tab].map((field) => [field, all[field]])),
+                  ...result.save.data,
+                }}
+                toolSource={`Routing Tools: ${LABELS[tab]}`}
+                size="sm"
               />
             )}
           </>
@@ -137,63 +151,138 @@ export function RoutingTools() {
       />
 
       <Tabs
-        value={activeTab}
-        onValueChange={(value) => void setActiveTab(value as RoutingTab)}
-        className="space-y-4"
+        value={tab}
+        onValueChange={(next) => isRoutingTab(next) && write(all, next)}
+        className="gap-6"
       >
-        {/* six labels only fit one equal row once the content is wide; below that they wrap */}
         <TabsList>
-          <TabsTrigger value="ospf">OSPF</TabsTrigger>
-          <TabsTrigger value="eigrp">EIGRP</TabsTrigger>
-          <TabsTrigger value="static">Static Routes</TabsTrigger>
-          <TabsTrigger value="admin-distance">Admin Distance</TabsTrigger>
-          <TabsTrigger value="summarize">Summarise</TabsTrigger>
-          <TabsTrigger value="lpm">Longest Match</TabsTrigger>
+          {ROUTING_TABS.map((id) => (
+            <TabsTrigger key={id} value={id}>
+              {LABELS[id]}
+            </TabsTrigger>
+          ))}
         </TabsList>
-
-        <TabsContent value="ospf" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <OspfPanel config={ospfConfig} onConfigChange={setOspfConfig} />
-          </Suspense>
+        <TabsContent value="lpm">
+          <LookupPanel {...panel} />
         </TabsContent>
-
-        <TabsContent value="eigrp" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <EigrpPanel config={eigrpConfig} onConfigChange={setEigrpConfig} />
-          </Suspense>
+        <TabsContent value="summarize">
+          <SummarizePanel {...panel} />
         </TabsContent>
-
-        <TabsContent value="static" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <StaticRoutesPanel routes={staticRoutes} onRoutesChange={setStaticRoutes} />
-          </Suspense>
+        <TabsContent value="static">
+          <StaticRoutesPanel {...panel} />
         </TabsContent>
-
-        <TabsContent value="admin-distance" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <AdminDistancePanel />
-          </Suspense>
+        <TabsContent value="ospf">
+          <OspfPanel {...panel} />
         </TabsContent>
-
-        <TabsContent value="summarize" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <SummarizePanel text={summaryText} onTextChange={setSummaryText} />
-          </Suspense>
+        <TabsContent value="eigrp">
+          <EigrpPanel {...panel} />
         </TabsContent>
-
-        <TabsContent value="lpm" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <LongestMatchPanel
-              table={lpmTable}
-              address={lpmAddress}
-              onTableChange={setLpmTable}
-              onAddressChange={setLpmAddress}
-            />
-          </Suspense>
+        <TabsContent value="admin-distance">
+          <AdminDistancePanel />
         </TabsContent>
       </Tabs>
     </div>
   )
 }
 
-export default RoutingTools
+interface TabResult {
+  file: string
+  ready: boolean
+  formats: ExportFormat[]
+  save: { name: string; data: Record<string, unknown> } | null
+}
+
+const textFormat = (label: string, build: () => string): ExportFormat => ({
+  label,
+  extension: "txt",
+  mime: "text/plain",
+  build,
+})
+
+function describeTab(tab: RoutingTab, values: RoutingValues): TabResult {
+  if (tab === "lpm") {
+    const plan = planLookup(values)
+    return {
+      file: "route-lookup",
+      ready: plan.lookup !== null,
+      formats: [
+        csvFormat(() =>
+          toCsv(
+            ["Prefix", "Result", "Next hop", "Source", "Distance", "Metric", "Line"],
+            (plan.lookup?.candidates ?? []).map(({ route, verdict }) => [
+              formatBlock(route.block),
+              verdict,
+              route.drops ? "Discarded" : route.hops.map(hopText).join(" "),
+              route.protocol || route.code,
+              route.distance,
+              route.metric,
+              route.line,
+            ])
+          )
+        ),
+      ],
+      save: plan.lookup && {
+        name: `Route for ${plan.lookup.address}`,
+        data: { result: plan.words?.answer },
+      },
+    }
+  }
+  if (tab === "summarize") {
+    const plan = planSummary(values)
+    return {
+      file: "route-summary",
+      ready: plan.blocks.length > 0,
+      formats: [textFormat("Prefix list", () => `${prefixList(plan.blocks)}\n`)],
+      save: {
+        name: `Route summary (${counted(plan.blocks.length, "prefix", "prefixes")})`,
+        data: { result: plan.blocks.map(formatBlock) },
+      },
+    }
+  }
+  if (tab === "static") {
+    const { platform, output, routes } = planStatic(values)
+    return {
+      file: "static-routes",
+      ready: output.text !== "",
+      formats: [textFormat(`${platform.label} config`, () => output.text)],
+      save: {
+        name: `Static routes (${counted(routes.length, "route")})`,
+        data: { generatedConfig: output.text },
+      },
+    }
+  }
+  if (tab === "ospf") {
+    const plan = planOspf(values)
+    return {
+      file: "ospf",
+      ready: plan.config !== "",
+      formats: [textFormat(`${plan.platform.label} config`, () => plan.config)],
+      save: {
+        name: `OSPF process ${plan.processText}`,
+        data: { generatedConfig: plan.config },
+      },
+    }
+  }
+  if (tab === "eigrp") {
+    const plan = planEigrp(values)
+    return {
+      file: "eigrp",
+      ready: plan.config !== "",
+      formats: [textFormat("Cisco IOS config", () => plan.config)],
+      save: { name: `EIGRP AS ${plan.asText}`, data: { generatedConfig: plan.config } },
+    }
+  }
+  return {
+    file: "administrative-distances",
+    ready: true,
+    formats: [
+      csvFormat(() =>
+        toCsv(
+          ["Route source", ...DISTANCE_VENDORS],
+          DISTANCES.map(({ source, values: cells }) => [source, ...cells])
+        )
+      ),
+    ],
+    save: null,
+  }
+}

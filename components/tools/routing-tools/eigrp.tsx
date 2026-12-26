@@ -1,349 +1,258 @@
 "use client"
 
-import { useMemo } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
+import { EmptyResult } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { ListBox } from "@/components/tools/vlan-manager/list-box"
+import { Answer } from "@/components/ui/answer"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertTriangle, Download, Info, Network } from "lucide-react"
-import { CopyButton } from "@/components/ui/copy-button"
-import { ResultCard } from "@/components/ui/result-card"
-import { toast } from "sonner"
-import { dateStamp, downloadTextFile } from "@/lib/download"
-import {
-  buildEigrpConfig,
-  evaluateNetworkStatement,
-  isInterfaceName,
-  splitInterfaceList,
-  validateEigrpAsNumber,
-  validateEigrpRouterId,
-  type EIGRPConfig,
-} from "@/lib/routing"
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { formatRate, type EigrpMetric, type EigrpMode, type EigrpPath } from "@/lib/routing/metrics"
+import { planEigrp, SAMPLE_PATHS, type EigrpTab } from "@/lib/routing/plan"
+import { Choice, ConfigResult, Entry, Flags, type PanelProps } from "./controls"
 
-interface EigrpPanelProps {
-  config: EIGRPConfig
-  onConfigChange: (next: EIGRPConfig) => void
-}
+const MODES = [
+  { id: "classic", label: "Classic, router eigrp 100" },
+  { id: "named", label: "Named, router eigrp NAME" },
+]
+const SENDS = [
+  { id: "static", label: "Static routes" },
+  { id: "connected", label: "Connected networks" },
+]
+const VARIANCE_MAX = 128
 
-export function EigrpPanel({ config, onConfigChange }: EigrpPanelProps) {
-  const evaluations = useMemo(
-    () =>
-      config.networks.map((network) =>
-        evaluateNetworkStatement(network.address, network.wildcardMask)
-      ),
-    [config.networks]
-  )
+const count = (value: bigint | number) => value.toLocaleString("en-US")
+const shown = (metric: EigrpMetric, mode: EigrpMode): bigint =>
+  mode === "named" ? metric.wide : metric.classic
 
-  const configText = useMemo(() => buildEigrpConfig(config, evaluations), [config, evaluations])
-
-  // blank is the starting state, so an empty as number waits for input rather than shouting
-  const asError = config.asNumber.trim() ? validateEigrpAsNumber(config.asNumber) : null
-  const routerIdError = validateEigrpRouterId(config.routerId)
-  const badPassive = config.passiveInterfaces
-    .flatMap(splitInterfaceList)
-    .filter((name) => name.toLowerCase() !== "default" && !isInterfaceName(name))
-
-  const issues = useMemo(() => {
-    const errors: string[] = []
-    const warnings: string[] = []
-    evaluations.forEach((evaluation, index) => {
-      const label = config.networks[index]?.address || `Entry ${index + 1}`
-      if (evaluation.error) {
-        errors.push(`${label}: ${evaluation.error}`)
-      } else if (evaluation.isValid) {
-        evaluation.warnings.forEach((warning) => warnings.push(`${label}: ${warning}`))
-      }
-    })
-    return { errors, warnings }
-  }, [config.networks, evaluations])
-
-  const validNetworks = evaluations.filter((evaluation) => evaluation.isValid).length
-
-  const patchNetwork = (index: number, field: "address" | "wildcardMask", value: string) =>
-    onConfigChange({
-      ...config,
-      networks: config.networks.map((network, i) =>
-        i === index ? { ...network, [field]: value } : network
-      ),
-    })
-
+export function EigrpPanel({ values, onChange, unlinked }: PanelProps) {
+  const plan = planEigrp(values)
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Network className="h-5 w-5" aria-hidden="true" />
-              EIGRP Configuration
-            </CardTitle>
-            <CardDescription>
-              Generate Enhanced Interior Gateway Routing Protocol configuration
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="eigrp-as">AS Number</Label>
-                <Input
-                  id="eigrp-as"
-                  inputMode="numeric"
-                  placeholder="100"
-                  value={config.asNumber}
-                  onChange={(e) => onConfigChange({ ...config, asNumber: e.target.value })}
-                  aria-invalid={asError !== null}
-                  aria-describedby={asError ? "eigrp-as-error" : undefined}
-                />
-                {asError && (
-                  <p id="eigrp-as-error" className="text-destructive mt-1 text-sm">
-                    {asError}
-                  </p>
-                )}
-              </div>
-              <div>
-                <Label htmlFor="eigrp-router-id">Router ID</Label>
-                <Input
-                  id="eigrp-router-id"
-                  placeholder="192.0.2.1"
-                  value={config.routerId}
-                  onChange={(e) => onConfigChange({ ...config, routerId: e.target.value })}
-                  aria-invalid={routerIdError !== null}
-                  aria-describedby={routerIdError ? "eigrp-router-id-error" : undefined}
-                />
-                {routerIdError && (
-                  <p id="eigrp-router-id-error" className="text-destructive mt-1 text-sm">
-                    {routerIdError}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div role="group" aria-labelledby="eigrp-networks-label">
-              <div className="mb-2 flex items-center justify-between">
-                <Label id="eigrp-networks-label">Network Statements</Label>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    onConfigChange({
-                      ...config,
-                      networks: [...config.networks, { address: "", wildcardMask: "" }],
-                    })
-                  }
-                >
-                  Add Network
-                </Button>
-              </div>
-              {config.networks.map((network, index) => (
-                <div key={index} className="mb-2 grid grid-cols-2 gap-2">
-                  <Input
-                    aria-label={`Network ${index + 1} address`}
-                    placeholder="192.168.1.0"
-                    value={network.address}
-                    onChange={(e) => patchNetwork(index, "address", e.target.value)}
-                  />
-                  <Input
-                    aria-label={`Network ${index + 1} wildcard mask`}
-                    placeholder="0.0.0.255"
-                    value={network.wildcardMask}
-                    onChange={(e) => patchNetwork(index, "wildcardMask", e.target.value)}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="eigrp-passive-interfaces">Passive interfaces</Label>
-              <Textarea
-                id="eigrp-passive-interfaces"
-                className="min-h-16 font-mono text-sm"
-                placeholder={"Loopback0\nGigabitEthernet0/2"}
-                value={config.passiveInterfaces.join("\n")}
-                onChange={(e) =>
-                  onConfigChange({ ...config, passiveInterfaces: e.target.value.split("\n") })
-                }
-                aria-invalid={badPassive.length > 0}
-                aria-describedby={
-                  badPassive.length > 0
-                    ? "eigrp-passive-error eigrp-passive-hint"
-                    : "eigrp-passive-hint"
-                }
-              />
-              <p id="eigrp-passive-hint" className="text-muted-foreground text-xs">
-                One per line or comma separated. Hellos stop on these, so no neighbors form there,
-                and their subnets are still advertised. &quot;default&quot; makes every interface
-                passive.
-              </p>
-              {badPassive.length > 0 && (
-                <p id="eigrp-passive-error" className="text-destructive text-sm">
-                  Not interface names, skipped: {badPassive.join(", ")}
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="eigrp-variance">Variance</Label>
-                <Select
-                  value={config.variance}
-                  onValueChange={(value) => onConfigChange({ ...config, variance: value })}
-                >
-                  <SelectTrigger id="eigrp-variance">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1 (Default)</SelectItem>
-                    <SelectItem value="2">2</SelectItem>
-                    <SelectItem value="3">3</SelectItem>
-                    <SelectItem value="4">4</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="eigrp-maximum-paths">Maximum Paths</Label>
-                <Select
-                  value={config.maximumPaths}
-                  onValueChange={(value) => onConfigChange({ ...config, maximumPaths: value })}
-                >
-                  <SelectTrigger id="eigrp-maximum-paths">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">1</SelectItem>
-                    <SelectItem value="2">2</SelectItem>
-                    <SelectItem value="4">4 (Default)</SelectItem>
-                    <SelectItem value="6">6</SelectItem>
-                    <SelectItem value="8">8</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="eigrp-redistribute-static"
-                  checked={config.redistributeStatic}
-                  onCheckedChange={(checked) =>
-                    onConfigChange({ ...config, redistributeStatic: !!checked })
-                  }
-                />
-                <Label htmlFor="eigrp-redistribute-static">Redistribute Static Routes</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="eigrp-redistribute-connected"
-                  checked={config.redistributeConnected}
-                  onCheckedChange={(checked) =>
-                    onConfigChange({ ...config, redistributeConnected: !!checked })
-                  }
-                />
-                <Label htmlFor="eigrp-redistribute-connected">Redistribute Connected Routes</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="eigrp-auto-summary"
-                  checked={config.autoSummary}
-                  onCheckedChange={(checked) =>
-                    onConfigChange({ ...config, autoSummary: !!checked })
-                  }
-                />
-                <Label htmlFor="eigrp-auto-summary">Auto-Summary (Not Recommended)</Label>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* ResultCard owns the announcement; a wrapper here nests one live region in another */}
-        <div className="space-y-4">
-          {(issues.errors.length > 0 || issues.warnings.length > 0) && (
-            <Alert variant={issues.errors.length ? "destructive" : "default"}>
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              <AlertDescription className="space-y-1 text-sm">
-                <strong>
-                  {issues.errors.length > 0
-                    ? "Resolve the following EIGRP validation issues:"
-                    : "Review EIGRP network warnings:"}
-                </strong>
-                <ul className="list-inside list-disc space-y-1">
-                  {(issues.errors.length > 0 ? issues.errors : issues.warnings).map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <ResultCard
-            title="Generated EIGRP Configuration"
-            data={[
-              {
-                label: "AS Number",
-                value: asError ? "Invalid" : config.asNumber.trim() || "Not set",
-              },
-              {
-                label: "Router ID",
-                value: routerIdError ? "Invalid" : config.routerId.trim() || "Auto-selected",
-              },
-              { label: "Valid Networks", value: `${validNetworks}/${config.networks.length}` },
-            ]}
+    <div className="space-y-8">
+      <Choice
+        label="Mode"
+        value={plan.mode}
+        options={MODES}
+        onChange={(mode) => onChange({ mode })}
+        className="max-w-xs"
+      />
+      <Metric plan={plan} onChange={onChange} />
+      <Section title="Configuration">
+        <div className="space-y-2">
+          <ListBox
+            label="Networks and interfaces"
+            hint={
+              <>
+                <span className="font-mono">10.0.0.0/8</span> turns EIGRP on for the interfaces in
+                it. <span className="font-mono">Gi0/2 passive</span> stops it on one, and{" "}
+                <span className="font-mono">default passive</span> on all you do not list.
+              </>
+            }
+            value={plan.linesText}
+            placeholder="10.0.0.0/8"
+            problems={plan.unread}
+            onChange={(eigrp) => onChange({ eigrp })}
           />
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Configuration Output</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="relative">
-                <Textarea
-                  aria-label="Generated EIGRP configuration"
-                  value={configText}
-                  readOnly
-                  className="min-h-[300px] font-mono text-sm"
-                />
-                <CopyButton
-                  value={configText}
-                  label="eigrp configuration"
-                  variant="outline"
-                  className="absolute top-2 right-2"
-                />
-              </div>
-              <div className="mt-4 flex space-x-2">
-                <Button
-                  onClick={() => {
-                    downloadTextFile(configText, `eigrp-config-${dateStamp()}.txt`)
-                    toast.success("Configuration exported")
-                  }}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Export
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          {unlinked}
         </div>
-      </div>
-
-      <Alert>
-        <Info className="h-4 w-4" aria-hidden="true" />
-        <AlertDescription>
-          <strong>EIGRP Best Practices:</strong> Disable auto-summary, use same AS number on all
-          routers, and configure authentication for security.
-        </AlertDescription>
-      </Alert>
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-4xl lg:grid-cols-4">
+          <Entry
+            label="AS number"
+            value={plan.asText}
+            onChange={(as) => onChange({ as })}
+            error={plan.asError}
+            numeric
+          />
+          <Entry
+            label="Router ID (optional)"
+            value={plan.routerId}
+            onChange={(erid) => onChange({ erid })}
+            error={plan.routerIdError}
+            placeholder="192.0.2.1"
+          />
+          <Entry
+            label="Variance"
+            value={plan.varianceText}
+            onChange={(next) => onChange({ var: next })}
+            error={plan.varianceError}
+            numeric
+          />
+          <Entry
+            label="Maximum paths"
+            value={plan.maximumText}
+            onChange={(max) => onChange({ max })}
+            error={plan.maximumError}
+            numeric
+          />
+          {plan.mode === "named" && (
+            <Entry label="Name" value={plan.name} onChange={(name) => onChange({ name })} />
+          )}
+        </div>
+        <Flags
+          label="Also send into EIGRP"
+          options={SENDS}
+          value={plan.sends}
+          onChange={(esend) => onChange({ esend })}
+        />
+        <ConfigResult
+          text={plan.config}
+          label="Cisco IOS and IOS-XE"
+          blocked={plan.blocked}
+          problems={[]}
+          notes={[]}
+        />
+      </Section>
     </div>
   )
 }
 
-export default EigrpPanel
+function Metric({ plan, onChange }: { plan: EigrpTab; onChange: PanelProps["onChange"] }) {
+  const { mode, result, conditions } = plan
+  const best = result.paths.find((path) => path.verdict === "best")
+  const sentence = best ? describe(best, result.paths.length, mode) : ""
+  return (
+    <Section title="Metric">
+      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2">
+        <ListBox
+          label="Links along the path"
+          hint="One per line from this router to the network: speed, then delay in microseconds. BW and DLY from show interfaces work too. An empty line starts another path."
+          value={plan.pathText}
+          placeholder={SAMPLE_PATHS}
+          error={result.problem}
+          onChange={(path) => onChange({ path })}
+        />
+        <div className="grid content-start gap-4 sm:grid-cols-2">
+          <Entry
+            label="K values"
+            value={plan.kText}
+            onChange={(k) => onChange({ k })}
+            error={plan.kError}
+            hint="K1 to K5. Every neighbour needs the same ones."
+            className="sm:col-span-2"
+          />
+          {plan.usesQuality && (
+            <>
+              <Entry
+                label="Load, 1 to 255"
+                value={plan.loadText}
+                onChange={(load) => onChange({ load })}
+                error={plan.loadError}
+                numeric
+              />
+              <Entry
+                label="Reliability, 1 to 255"
+                value={plan.reliabilityText}
+                onChange={(rel) => onChange({ rel })}
+                error={plan.reliabilityError}
+                numeric
+              />
+            </>
+          )}
+        </div>
+      </div>
+      {!best ? (
+        <EmptyResult>Enter a link, such as 1G 10, to see its metric.</EmptyResult>
+      ) : (
+        <div className="space-y-4">
+          <Answer spoken={sentence}>{sentence}</Answer>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Path</TableHead>
+                <TableHead scope="col" className="text-right">
+                  Metric
+                </TableHead>
+                {mode === "named" && (
+                  <TableHead scope="col" className="text-right">
+                    In show ip route
+                  </TableHead>
+                )}
+                <TableHead scope="col" className="text-right">
+                  Reported by the neighbour
+                </TableHead>
+                <TableHead scope="col">Result</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {result.paths.map((path) => (
+                <TableRow key={path.line}>
+                  <TableCell className="font-mono">
+                    {path.links.map((link) => link.text).join(", ")}
+                  </TableCell>
+                  <TableCell className="tabular text-right font-medium">
+                    {count(shown(path.metric, mode))}
+                  </TableCell>
+                  {mode === "named" && (
+                    <TableCell className="tabular text-right">{count(path.metric.rib)}</TableCell>
+                  )}
+                  <TableCell className="tabular text-right">
+                    {path.reported ? count(shown(path.reported, mode)) : "Directly connected"}
+                  </TableCell>
+                  <TableCell className="min-w-56 whitespace-normal">{verdictOf(path)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Formula metric={best.metric} mode={mode} plain={isPlain(conditions.k)} />
+        </div>
+      )}
+    </Section>
+  )
+}
+
+const isPlain = (k: EigrpTab["conditions"]["k"]) =>
+  k.k1 === 1 && k.k2 === 0 && k.k3 === 1 && k.k4 === 0 && k.k5 === 0
+
+function describe(best: EigrpPath, paths: number, mode: EigrpMode): string {
+  const { metric } = best
+  const value = count(shown(metric, mode))
+  const seen = mode === "named" ? `, shown as ${count(metric.rib)} in show ip route` : ""
+  return `${paths > 1 ? "The best path has" : "This path has"} metric ${value}${seen}: the slowest link is ${formatRate(metric.slowest)} and the delays add up to ${count(metric.delay)} microseconds.`
+}
+
+function verdictOf(path: EigrpPath): string {
+  if (path.verdict === "best") return "Best path"
+  if (path.verdict === "equal") return "Same metric, shares the traffic"
+  if (path.verdict === "refused") {
+    return "Not kept as a backup: its neighbour is not closer than the best path, so it could loop"
+  }
+  return path.variance > VARIANCE_MAX
+    ? "Backup, ready to take over. Too far behind for variance to use it"
+    : `Backup, ready to take over. Set variance to ${path.variance} to use it at the same time`
+}
+
+function Formula({
+  metric,
+  mode,
+  plain,
+}: {
+  metric: EigrpMetric
+  mode: EigrpMode
+  plain: boolean
+}) {
+  const terms =
+    mode === "classic"
+      ? `256 × (K1 × BW + K2 × BW ÷ (256 − load) + K3 × delay), then × K5 ÷ (reliability + K4) if K5 is not 0`
+      : `K1 × T + K2 × T ÷ (256 − load) + K3 × L, then × K5 ÷ (reliability + K4) if K5 is not 0`
+  return (
+    <div className="text-muted-foreground max-w-3xl space-y-1 text-sm text-pretty">
+      {mode === "classic" && plain && (
+        <p className="text-foreground tabular">
+          256 × ({count(metric.bandwidthTerm)} + {count(metric.delayTerm)}) ={" "}
+          {count(metric.classic)}
+        </p>
+      )}
+      <p>Metric = {terms}.</p>
+      <p>
+        {mode === "classic"
+          ? "BW is 10,000,000 ÷ the slowest link in Kbps, and delay is counted in tens of microseconds. Both drop their fraction, so links above 10 Gbps all look the same: use named mode there."
+          : "T is 10,000,000 × 65,536 ÷ the slowest link in Kbps, and L is the delay in picoseconds × 65,536 ÷ 1,000,000. The routing table shows the result ÷ 128. Above 1 Gbps the router works the delay out from the speed."}
+      </p>
+    </div>
+  )
+}
