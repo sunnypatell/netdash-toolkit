@@ -9,6 +9,7 @@ import { useRun } from "@/components/net/use-run"
 import { Button } from "@/components/ui/button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -227,45 +228,38 @@ export default function ExpiryPanel({
         <Section
           title="Expiry"
           aside={
-            <ExportMenu
-              name="certificate-expiry"
-              disabled={check.busy || found.length === 0}
-              formats={[
-                ...calendarFormat(
-                  found.map(({ target, certificate }) => ({
-                    host: targetLabel(target),
-                    issuer: certificate.issuer,
-                    validTo: certificate.validTo,
-                    id: certificate.sha256,
-                  })),
-                  latest
-                ),
-                csvFormat(() =>
-                  toCsv(
-                    ["Host", "Port", "Days left", "Valid until", "Issuer", "Status", "SHA-256"],
-                    rows.map((row) => {
-                      const certificate = row.check?.seen.certificate
-                      return [
-                        row.target.host,
-                        row.target.port,
-                        certificate ? daysLeft(certificate, row.check!.at) : "",
-                        certificate ? new Date(certificate.validTo).toISOString() : "",
-                        certificate?.issuer ?? "",
-                        describeRow(row, false).status,
-                        certificate?.sha256 ?? "",
-                      ]
-                    })
-                  )
-                ),
-                jsonFormat(() =>
-                  rows.map((row) => ({
-                    ...row.target,
-                    status: describeRow(row, false).status,
-                    ...(row.check && readable(row.check.seen)),
-                  }))
-                ),
-              ]}
-            />
+            <div className="flex flex-wrap gap-2">
+              <ExportMenu
+                name="certificate-expiry"
+                disabled={check.busy || found.length === 0}
+                formats={[
+                  ...calendarFormat(
+                    found.map(({ target, certificate }) => ({
+                      host: targetLabel(target),
+                      issuer: certificate.issuer,
+                      validTo: certificate.validTo,
+                      id: certificate.sha256,
+                    })),
+                    latest
+                  ),
+                  csvFormat(() => tableOf(rows)),
+                  jsonFormat(() =>
+                    rows.map((row) => ({
+                      ...row.target,
+                      status: describeRow(row, false).status,
+                      ...(row.check && readable(row.check.seen)),
+                    }))
+                  ),
+                ]}
+              />
+              <SaveReport
+                name={rows.length === 1 ? targetLabel(rows[0].target) : `${rows.length} hosts`}
+                summary={summary(rows)}
+                table={() => tableOf(rows)}
+                query={{ hosts: rows.map(({ target }) => targetLabel(target)).join(" ") }}
+                disabled={check.busy || found.length === 0}
+              />
+            </div>
           }
         >
           <Table>
@@ -337,6 +331,23 @@ function Status({
     </span>
   )
 }
+
+const tableOf = (rows: readonly Row[]) =>
+  toCsv(
+    ["Host", "Port", "Days left", "Valid until", "Issuer", "Status", "SHA-256"],
+    rows.map((row) => {
+      const certificate = row.check?.seen.certificate
+      return [
+        row.target.host,
+        row.target.port,
+        certificate ? daysLeft(certificate, row.check!.at) : "",
+        certificate ? new Date(certificate.validTo).toISOString() : "",
+        certificate?.issuer ?? "",
+        describeRow(row, false).status,
+        certificate?.sha256 ?? "",
+      ]
+    })
+  )
 
 function summary(rows: readonly Row[]): string {
   const checked = rows.filter(({ check }) => check)

@@ -13,8 +13,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { useIsElectron } from "@/components/use-is-electron"
+import { findingsToText } from "@/lib/findings"
 import {
   connectionClues,
   edgePlaceText,
@@ -27,6 +29,7 @@ import {
   type ConnectionReport,
 } from "@/lib/net/providers/connection"
 import { lookupHref } from "@/lib/net/target"
+import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { localTimeZone } from "@/lib/timezones"
 import { cn } from "@/lib/utils"
 import type { Family } from "@/types/desktop"
@@ -66,6 +69,14 @@ export function MyConnection() {
               disabled={seen.length === 0}
               formats={[jsonFormat(() => report)]}
             />
+            {seen.length > 0 && (
+              <SaveReport
+                name={seen.join(" and ")}
+                summary={spoken}
+                text={() => savedText(report)}
+                disabled={busy}
+              />
+            )}
           </>
         }
       />
@@ -107,6 +118,22 @@ export function MyConnection() {
         </div>
       )}
     </div>
+  )
+}
+
+function savedText(report: ConnectionReport): string {
+  const { v4, v6, edge, trace, names = {} } = report
+  const address = (family: Family, state?: AddressState) =>
+    state?.status === "found" ? state.ip : state && MISSING[state.status][family][0]
+  return paragraphs(
+    factText([
+      ["IPv4", address(4, v4)],
+      ["IPv6", address(6, v6)],
+      ...seenAddresses(report).map((ip) => [`Reverse name of ${ip}`, names[ip]] as const),
+      ["Nearest Cloudflare site", edge?.colo?.city ?? edge?.colo?.code ?? trace?.colo],
+      ["HTTP version", edge?.http ?? trace?.http],
+    ]),
+    findingsToText(connectionClues(report, localTimeZone(), report.at ?? 0))
   )
 }
 

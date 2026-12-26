@@ -45,6 +45,7 @@ export const addressingTools: ToolDefinition[] = [
     icon: Combine,
     category: "addressing",
     features: ["Merge, exclude, compare", "Overlaps and free space", "ACL and firewall exports"],
+    projectItemType: "report",
     keywords: [
       "cidr",
       "aggregate",
@@ -147,6 +148,7 @@ export const addressingTools: ToolDefinition[] = [
     icon: Zap,
     category: "addressing",
     features: ["EUI-64, Teredo, 6to4 decoded", "Private /48 generator", "Subnet plan"],
+    projectItemType: "report",
     keywords: [
       "ipv6",
       "eui64",

@@ -128,6 +128,7 @@ export default function LookupPanel({
           {data.kind === "domain" ? (
             <DomainResult
               host={data.host}
+              answer={spokenVerdict(data)}
               record={data.record}
               pending={lookup.busy}
               at={lookup.at ?? undefined}
@@ -135,7 +136,11 @@ export default function LookupPanel({
           ) : data.kind === "unassigned" ? (
             <p className="text-lg text-pretty">{data.text}</p>
           ) : (
-            <NetworkResult record={data.record} at={lookup.at ?? undefined} />
+            <NetworkResult
+              record={data.record}
+              answer={spokenVerdict(data)}
+              at={lookup.at ?? undefined}
+            />
           )}
         </div>
       )}

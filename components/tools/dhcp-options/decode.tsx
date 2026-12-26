@@ -99,7 +99,7 @@ export function DecodeTab({ text, readAs, error, result, onText, onReadAs }: Dec
 const lower = (text: string) =>
   /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text
 
-function describe({ options, how, packet }: Decoded): string {
+export function describeDecoded({ options, how, packet }: Decoded): string {
   if (options.length === 0) return "Nothing here reads as a DHCP option."
   if (options.length === 1 && how !== "packet") {
     const [only] = options
@@ -113,7 +113,7 @@ function describe({ options, how, packet }: Decoded): string {
 
 function DecodedResult({ result }: { result: Decoded }) {
   const { options, how, packet, problem } = result
-  const sentence = describe(result)
+  const sentence = describeDecoded(result)
   const single = options.length === 1 && how !== "packet"
   const problems = [
     ...(problem ? [{ id: "field", severity: "broken" as const, title: problem }] : []),

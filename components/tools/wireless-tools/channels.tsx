@@ -91,15 +91,21 @@ function pickedSentence(
   return mine.dfs ? `${air} and must check for radar first (DFS).` : `${air} with no radar checks.`
 }
 
+type Plan = Pick<ChannelsProps, "band" | "width" | "region" | "channel">
+
+export function channelSentence({ band, width, region, channel }: Plan): string {
+  const carriers = carriersFor(band, width, region)
+  return channel === null
+    ? planSentence(band, width, region, carriers)
+    : pickedSentence(channel, width, region, carriers, carrierWith(carriers, channel))
+}
+
 export function ChannelsTab(props: ChannelsProps) {
   const { band, width, region, channel } = props
   const carriers = carriersFor(band, width, region)
   const singles = carriersFor(band, 20, region)
   const mine = channel === null ? null : carrierWith(carriers, channel)
-  const sentence =
-    channel === null
-      ? planSentence(band, width, region, carriers)
-      : pickedSentence(channel, width, region, carriers, mine)
+  const sentence = channelSentence(props)
   const usable = carriers.filter((item) => item.allowed)
   const blocked = carriers.filter((item) => !item.allowed)
 

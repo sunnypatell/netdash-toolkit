@@ -3,7 +3,6 @@
 import { Suspense, lazy } from "react"
 import { FileText } from "lucide-react"
 import { EmptyResult, LoadingRows } from "@/components/net/run-status"
-import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { traceFromPaste, type HttpTrace } from "@/lib/redirect-chain"
 import { HttpForm, HttpTrouble } from "./http-form"
@@ -27,21 +26,6 @@ export function HTTPHeaders() {
         icon={FileText}
         title="HTTP Headers"
         description="What a server says about a page before sending it: who answered, how it is cached, and what each header means"
-        actions={
-          <ExportMenu
-            name="http-headers"
-            disabled={!last}
-            formats={[
-              jsonFormat(() => trace),
-              {
-                label: "Text",
-                extension: "txt",
-                mime: "text/plain",
-                build: () => (trace?.hops ?? []).map((hop) => hop.raw).join("\n\n"),
-              },
-            ]}
-          />
-        }
       />
       <HttpForm
         tool={tool}

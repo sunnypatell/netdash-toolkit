@@ -3,13 +3,16 @@
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Radio } from "lucide-react"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
 import {
   BANDS,
   REGIONS,
+  REGION_NAMES,
   STANDARDS,
+  STANDARD_NAMES,
   carriersFor,
   linkBudget,
   parsePower,
@@ -19,10 +22,10 @@ import {
   type ChannelWidth,
   type WirelessBand,
 } from "@/lib/wireless"
-import { ChannelsTab } from "./channels"
-import { LINK_DEFAULTS, LinkTab, readLink, type LinkText } from "./link"
-import { PowerTab } from "./power"
-import { RatesTab, fitRate, type RateText } from "./rates"
+import { ChannelsTab, channelSentence } from "./channels"
+import { LINK_DEFAULTS, LinkTab, linkSentence, readLink, type LinkText } from "./link"
+import { PowerTab, powerSentence } from "./power"
+import { RatesTab, fitRate, readRates, type RateText } from "./rates"
 
 const TABS = ["channels", "link", "rates", "power"] as const
 type Tab = (typeof TABS)[number]
@@ -124,6 +127,36 @@ export function WirelessTools() {
     const power = parsePower(query.level)
     return power.ok ? [{ dbm: power.dbm, mw: 10 ** (power.dbm / 10) }] : []
   }
+  const toTable = () => {
+    const data = rows()
+    return toCsv(
+      Object.keys(data[0]),
+      data.map((row) => Object.values(row))
+    )
+  }
+  const answer = (): { name: string; summary: string } => {
+    if (tab === "channels") {
+      return {
+        name: `${band} GHz channels, ${REGION_NAMES[region]}`,
+        summary: channelSentence({ band, width, region, channel }),
+      }
+    }
+    if (tab === "rates") {
+      return {
+        name: `${STANDARD_NAMES[rates.std]} data rate`,
+        summary: readRates(rates).sentence,
+      }
+    }
+    if (tab === "link") {
+      const { input } = readLink(link)
+      return {
+        name: `Link over ${link.dist}`,
+        summary: input ? linkSentence(input, linkBudget(input)) : "",
+      }
+    }
+    const power = parsePower(query.level)
+    return { name: query.level, summary: power.ok ? powerSentence(power.dbm) : "" }
+  }
 
   return (
     <div className="tool-container">
@@ -132,20 +165,14 @@ export function WirelessTools() {
         title="Wireless Tools"
         description="Channels by country, link budgets, data rates and signal levels for Wi-Fi 4 to 7"
         actions={
-          <ExportMenu
-            name={`wireless-${tab}`}
-            disabled={rows().length === 0}
-            formats={[
-              csvFormat(() => {
-                const data = rows()
-                return toCsv(
-                  Object.keys(data[0]),
-                  data.map((row) => Object.values(row))
-                )
-              }),
-              jsonFormat(rows),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name={`wireless-${tab}`}
+              disabled={rows().length === 0}
+              formats={[csvFormat(toTable), jsonFormat(rows)]}
+            />
+            {rows().length > 0 && <SaveReport {...answer()} table={toTable} />}
+          </>
         }
       />
 

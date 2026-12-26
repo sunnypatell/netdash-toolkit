@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Router } from "lucide-react"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
@@ -22,8 +23,8 @@ import {
   toHex,
 } from "@/lib/dhcp-options"
 import { SERVERS, SERVER_IDS } from "@/lib/dhcp-servers"
-import { DecodeTab } from "./decode"
-import { EncodeTab, JOBS, JOB_IDS } from "./encode"
+import { DecodeTab, describeDecoded } from "./decode"
+import { EncodeTab, JOBS, JOB_IDS, spokenFor } from "./encode"
 
 const TABS = ["encode", "decode"] as const
 
@@ -89,6 +90,12 @@ export function DHCPOptions() {
           hex: toHex(item.data),
         }))
       : []
+  const toTable = () =>
+    toCsv(
+      ["Option", "Name", "Value", "Hex"],
+      rows.map((row) => [row.option, row.name, row.value, row.hex])
+    )
+  const config = !decoding && encoded.ok ? () => SERVERS[query.server].render(encoded.value) : null
 
   return (
     <div className="tool-container">
@@ -97,29 +104,45 @@ export function DHCPOptions() {
         title="DHCP Option Encoder"
         description="Turn addresses, routes and names into option bytes for any DHCP server, or read the bytes back"
         actions={
-          <ExportMenu
-            name="dhcp-options"
-            disabled={rows.length === 0}
-            formats={[
-              ...(!decoding && encoded.ok
-                ? [
-                    {
-                      label: SERVERS[query.server].label,
-                      extension: "txt",
-                      mime: "text/plain" as const,
-                      build: () => SERVERS[query.server].render(encoded.value),
-                    },
-                  ]
-                : []),
-              csvFormat(() =>
-                toCsv(
-                  ["Option", "Name", "Value", "Hex"],
-                  rows.map((row) => [row.option, row.name, row.value, row.hex])
-                )
-              ),
-              jsonFormat(() => rows),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="dhcp-options"
+              disabled={rows.length === 0}
+              formats={[
+                ...(config
+                  ? [
+                      {
+                        label: SERVERS[query.server].label,
+                        extension: "txt",
+                        mime: "text/plain" as const,
+                        build: config,
+                      },
+                    ]
+                  : []),
+                csvFormat(toTable),
+                jsonFormat(() => rows),
+              ]}
+            />
+            {/* the shared key stays out of a project as it stays out of the link */}
+            {rows.length > 0 && (decoding || !isSecret) && (
+              <SaveReport
+                name={
+                  rows.length === 1
+                    ? `Option ${rows[0].option}, ${rows[0].name}`
+                    : `${rows.length} DHCP options`
+                }
+                summary={
+                  decoded.result && decoding
+                    ? describeDecoded(decoded.result)
+                    : encoded.ok
+                      ? spokenFor(encoded.value)
+                      : ""
+                }
+                text={() => (config ? `${SERVERS[query.server].label}:\n${config()}` : "")}
+                table={toTable}
+              />
+            )}
+          </>
         }
       />
 

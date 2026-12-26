@@ -86,17 +86,27 @@ function whatNetwork(block: Block, { kind }: IPv6Report): string {
   return `${inside}. It holds ${count(1n << BigInt(64 - block.prefix))} subnets of /64`
 }
 
+export function addressAnswer(address: Address): { subject: string; sentence: string } {
+  const network = isNetwork(address)
+  const report = describeIPv6(address.text, network)
+  const { interfaceId } = report
+  const block = blockAt(address.value, address.prefix ?? 64, 6)
+  const device =
+    interfaceId && ["eui-64", "isatap", "written-ipv4"].includes(interfaceId.kind)
+      ? ` Its interface ID ${interfaceId.says}.`
+      : ""
+  return {
+    subject: network ? formatBlock(block) : report.compressed,
+    sentence: `is ${network ? whatNetwork(block, report) : whatItIs(report)}.${device}`,
+  }
+}
+
 export function AddressReport({ address, mac }: { address: Address; mac: MacInfo | null }) {
   const network = isNetwork(address)
   const report = describeIPv6(address.text, network)
   const { interfaceId, kind } = report
   const block = blockAt(address.value, address.prefix ?? 64, 6)
-  const subject = network ? formatBlock(block) : report.compressed
-  const device =
-    interfaceId && ["eui-64", "isatap", "written-ipv4"].includes(interfaceId.kind)
-      ? ` Its interface ID ${interfaceId.says}.`
-      : ""
-  const sentence = `is ${network ? whatNetwork(block, report) : whatItIs(report)}.${device}`
+  const { subject, sentence } = addressAnswer(address)
   const showNetwork = address.prefix !== null || report.solicitedNode !== null
 
   return (

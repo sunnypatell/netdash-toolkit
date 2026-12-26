@@ -223,7 +223,7 @@ const RuleRow = memo(function RuleRow({
           columns
         )}
       >
-        <span className="tabular text-muted-foreground -order-2 self-center text-sm @4xl:order-none">
+        <span className="tabular text-muted-foreground col-span-2 self-center text-sm @4xl:col-span-1">
           <span className="@4xl:sr-only">Rule </span>
           {number}
         </span>
@@ -299,7 +299,7 @@ const RuleRow = memo(function RuleRow({
             className="h-10 px-2 md:text-sm @4xl:h-9"
           />
         </Cell>
-        <div className="-order-1 flex justify-end @4xl:order-none">
+        <div className="col-span-2 flex justify-end @4xl:col-span-1">
           {/* aria-disabled, not disabled: a button that greys out under the finger drops focus */}
           <Button
             type="button"

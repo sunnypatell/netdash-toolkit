@@ -22,6 +22,7 @@ export const investigateTools: ToolDefinition[] = [
     category: "investigate",
     features: ["Domains", "IP addresses", "Prefixes and ASNs", "Bulk lists"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       starts: "link",
@@ -135,6 +136,7 @@ export const investigateTools: ToolDefinition[] = [
     icon: Search,
     category: "investigate",
     features: ["Holder and registrar", "Expiry check for 20 domains", "Status codes explained"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: [
@@ -173,6 +175,7 @@ export const investigateTools: ToolDefinition[] = [
     icon: Lock,
     category: "investigate",
     features: ["Live certificate", "Expiry reminders", "CT and CAA"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: [
@@ -209,6 +212,7 @@ export const investigateTools: ToolDefinition[] = [
     icon: Mail,
     category: "investigate",
     features: ["Spoofing verdict", "SPF lookup count", "DKIM, DMARC, MTA-STS, DANE, BIMI"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: ["cloudflare-dns.com", "dns.google", "api.globalping.io"],
@@ -245,6 +249,7 @@ export const investigateTools: ToolDefinition[] = [
     category: "investigate",
     features: ["Several sources merged", "Live DNS check", "Broken alias warning"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: [
@@ -280,6 +285,7 @@ export const investigateTools: ToolDefinition[] = [
     icon: ScanSearch,
     category: "investigate",
     features: ["Typos and homoglyphs", "Which are registered", "Which accept mail"],
+    projectItemType: "report",
     runtime: { offline: false, thirdParty: ["cloudflare-dns.com", "dns.google"] },
     keywords: [
       "typosquat",
@@ -303,6 +309,7 @@ export const investigateTools: ToolDefinition[] = [
     icon: ShieldAlert,
     category: "investigate",
     features: ["11 IP lists, 4 domain lists", "What each listing means", "Delisting links"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: ["cloudflare-dns.com", "dns.google", "isc.sans.edu", "api.stopforumspam.org"],
@@ -332,6 +339,7 @@ export const investigateTools: ToolDefinition[] = [
     icon: Bug,
     category: "investigate",
     features: ["Known exploited", "Chance of attack", "Affected versions", "Product search"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       starts: "link",
@@ -349,6 +357,7 @@ export const investigateTools: ToolDefinition[] = [
     category: "investigate",
     features: ["Counted and deduplicated", "Defang and refang", "CSV, JSON and STIX 2.1"],
     notInLink: "the text you pasted",
+    projectItemType: "report",
     keywords: [
       "ioc",
       "indicator",
@@ -375,6 +384,7 @@ export const investigateTools: ToolDefinition[] = [
     category: "investigate",
     features: ["Hop timeline and origin", "SPF, DKIM, DMARC and ARC", "Lookalike senders"],
     notInLink: "the headers you pasted",
+    projectItemType: "report",
     keywords: [
       "email header",
       "mail header",

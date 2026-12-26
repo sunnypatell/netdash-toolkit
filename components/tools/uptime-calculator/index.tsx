@@ -3,11 +3,13 @@
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Clock } from "lucide-react"
 import { Section } from "@/components/net/section"
+import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { Answer } from "@/components/ui/answer"
 import { Examples } from "@/components/ui/examples"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -59,6 +61,15 @@ export function UptimeCalculator() {
   const target = parsed?.ok ? parsed : null
   const allowed = (id: UptimePeriod) =>
     formatDowntime(downtimeSeconds(target!.percent, periodOf(id).seconds))
+  const toTable = () =>
+    toCsv(
+      ["Period", "Allowed downtime (seconds)", "Allowed downtime"],
+      UPTIME_PERIODS.map(({ id, label, seconds }) => [
+        label,
+        String(Number(downtimeSeconds(target!.percent, seconds).toFixed(3))),
+        allowed(id),
+      ])
+    )
 
   return (
     <div className="tool-container">
@@ -67,31 +78,31 @@ export function UptimeCalculator() {
         title="Uptime/SLA Calculator"
         description="Availability to downtime and back, error budgets, and the SLA of a whole chain"
         actions={
-          <ExportMenu
-            name="uptime"
-            disabled={!target}
-            formats={[
-              csvFormat(() =>
-                toCsv(
-                  ["Period", "Allowed downtime (seconds)", "Allowed downtime"],
-                  UPTIME_PERIODS.map(({ id, label, seconds }) => [
-                    label,
-                    String(Number(downtimeSeconds(target!.percent, seconds).toFixed(3))),
-                    allowed(id),
-                  ])
-                )
-              ),
-              jsonFormat(() => ({
-                availability: target!.percent,
-                downtimeSeconds: Object.fromEntries(
-                  UPTIME_PERIODS.map(({ id, seconds }) => [
-                    id,
-                    Number(downtimeSeconds(target!.percent, seconds).toFixed(3)),
-                  ])
-                ),
-              })),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="uptime"
+              disabled={!target}
+              formats={[
+                csvFormat(toTable),
+                jsonFormat(() => ({
+                  availability: target!.percent,
+                  downtimeSeconds: Object.fromEntries(
+                    UPTIME_PERIODS.map(({ id, seconds }) => [
+                      id,
+                      Number(downtimeSeconds(target!.percent, seconds).toFixed(3)),
+                    ])
+                  ),
+                })),
+              ]}
+            />
+            {target && (
+              <SaveReport
+                name={`${formatAvailability(target.percent)} availability`}
+                summary={plain(headlineOf(target, period, allowed))}
+                table={toTable}
+              />
+            )}
+          </>
         }
       />
 
@@ -139,7 +150,11 @@ export function UptimeCalculator() {
       </div>
 
       <div className="space-y-8">
-        {target && <Headline target={target} period={period} allowed={allowed} />}
+        {target && (
+          <Answer spoken={plain(headlineOf(target, period, allowed))}>
+            <Sentence pieces={headlineOf(target, period, allowed)} />
+          </Answer>
+        )}
         {target && (
           <LevelTable
             percent={target.percent}
@@ -166,36 +181,26 @@ export function UptimeCalculator() {
   )
 }
 
-function Headline({
-  target,
-  period,
-  allowed,
-}: {
-  target: Extract<ReturnType<typeof parseAvailability>, { ok: true }>
-  period: UptimePeriod
+function headlineOf(
+  target: Extract<ReturnType<typeof parseAvailability>, { ok: true }>,
+  period: UptimePeriod,
   allowed: (period: UptimePeriod) => string
-}) {
+): Piece[] {
   const availability = formatAvailability(target.percent)
   const other = period === "year" ? "month" : "year"
   if (target.from === "downtime") {
-    const before = `${formatDowntime(target.downtime)} of downtime a ${target.period} is `
-    return (
-      <Answer spoken={`${before}${availability} availability.`}>
-        {before}
-        <strong className="tabular">{availability}</strong> availability.
-      </Answer>
-    )
+    return [
+      `${formatDowntime(target.downtime)} of downtime a ${target.period} is `,
+      { strong: availability },
+      " availability.",
+    ]
   }
-  if (target.percent === 100) {
-    return <Answer spoken="100% allows no downtime.">100% allows no downtime.</Answer>
-  }
-  const after = ` of downtime a ${period}, or ${allowed(other)} a ${other}.`
-  return (
-    <Answer spoken={`${availability} allows ${allowed(period)}${after}`}>
-      {availability} allows <strong className="tabular">{allowed(period)}</strong>
-      {after}
-    </Answer>
-  )
+  if (target.percent === 100) return ["100% allows no downtime."]
+  return [
+    `${availability} allows `,
+    { strong: allowed(period) },
+    ` of downtime a ${period}, or ${allowed(other)} a ${other}.`,
+  ]
 }
 
 function LevelTable({

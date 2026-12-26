@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { useRun, type RunContext } from "@/components/net/use-run"
 import { useIsElectron } from "@/components/use-is-electron"
@@ -82,6 +82,12 @@ export function useHttpTool<T>({ scheme, ask, read }: HttpToolOptions<T>) {
     setPasted(secret ? address : null)
     void setQuery({ url: secret ? null : address || null, tab: null })
   }
+
+  // a link can open this page with a secret in it, and the first write of a page can be dropped
+  const exposed = isPrivate(query.url)
+  useEffect(() => {
+    if (exposed) keep(query.url)
+  })
 
   // beside is whether the pasted headers were added next to the address, not in place of it
   const change = (next: string, beside = false) => {

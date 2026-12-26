@@ -7,6 +7,7 @@ import { SourceNote } from "@/components/net/source-note"
 import { Examples } from "@/components/ui/examples"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
+import { SaveReport } from "@/components/ui/save-report"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
@@ -15,7 +16,7 @@ import { readQuery, type Query } from "@/lib/oui/query"
 import { REGISTRY } from "@/lib/oui/registry"
 import { useAddressText } from "@/lib/oui/use-address-text"
 import { useVendors } from "@/lib/oui/use-vendors"
-import { AddressList } from "./list"
+import { AddressList, countVendors } from "./list"
 import { OneAddress } from "./one"
 import { toRow, type Row } from "./row"
 import { VendorSearch } from "./vendors"
@@ -38,11 +39,24 @@ export function OUILookup() {
         description="Who made the device behind a MAC address, and which prefixes a vendor owns"
         actions={
           query.kind !== "vendor" && (
-            <ExportMenu
-              name="mac-vendors"
-              disabled={rows.length === 0 || vendors.busy}
-              formats={[csvFormat(() => rowsToCsv(rows)), jsonFormat(() => rows.map(toRecord))]}
-            />
+            <>
+              <ExportMenu
+                name="mac-vendors"
+                disabled={rows.length === 0 || vendors.busy}
+                formats={[csvFormat(() => rowsToCsv(rows)), jsonFormat(() => rows.map(toRecord))]}
+              />
+              {!vendors.busy && rows.some((row) => row.reading) && (
+                <SaveReport
+                  name={rows.length === 1 ? rows[0].address : `${rows.length} MAC addresses`}
+                  summary={
+                    rows.length === 1
+                      ? `${rows[0].address} ${rows[0].reading?.verdict}`
+                      : countVendors(rows).sentence
+                  }
+                  table={() => rowsToCsv(rows)}
+                />
+              )}
+            </>
           )
         }
       />

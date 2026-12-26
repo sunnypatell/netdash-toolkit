@@ -10,6 +10,7 @@ import { Section } from "@/components/net/section"
 import { TargetForm } from "@/components/net/target-form"
 import { useRun } from "@/components/net/use-run"
 import { CopyButton } from "@/components/ui/copy-button"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -26,6 +27,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useIsElectron } from "@/components/use-is-electron"
+import { toCsv } from "@/lib/csv"
 import { PLACES } from "@/lib/net/globalping/locations"
 import {
   lossMatters,
@@ -149,7 +151,25 @@ export default function TraceroutePanel({
           <Section
             title={headline || `Tracing ${data.host}`}
             description={`From ${data.from}`}
-            aside={!trace.busy ? <CopyButton value={toText(data)} label="path" /> : undefined}
+            aside={
+              !trace.busy ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <CopyButton value={toText(data)} label="path" />
+                  <SaveReport
+                    name={`Traceroute ${data.host}`}
+                    summary={headline}
+                    text={() => `From ${data.from}`}
+                    table={() =>
+                      toCsv(
+                        ["Hop", "Address", "Name", "Network", "Average", "Packets"],
+                        data.hops.map(cellsOf)
+                      )
+                    }
+                    query={{ host: data.host }}
+                  />
+                </div>
+              ) : undefined
+            }
           >
             <Table>
               <TableHeader>
@@ -228,16 +248,14 @@ function HopAddress({ hop }: { hop: PathHop }) {
   )
 }
 
-function toText({ host, from, hops }: Trace): string {
-  const lines = hops.map((hop) =>
-    [
-      hop.hop,
-      hop.ip ?? "*",
-      hop.name ?? "",
-      hop.asn ? `AS${hop.asn}` : "",
-      hop.avg !== null ? `${hop.avg.toFixed(1)} ms` : hop.ip ? "not timed" : "no reply",
-      hop.ip ? `${Math.round(hop.loss)}% loss` : "",
-    ].join("\t")
-  )
-  return [`traceroute ${host} from ${from}`, ...lines].join("\n")
-}
+const cellsOf = (hop: PathHop) => [
+  hop.hop,
+  hop.ip ?? "*",
+  hop.name ?? "",
+  hop.asn ? `AS${hop.asn}` : "",
+  hop.avg !== null ? `${hop.avg.toFixed(1)} ms` : hop.ip ? "not timed" : "no reply",
+  hop.ip ? `${Math.round(hop.loss)}% loss` : "",
+]
+
+const toText = ({ host, from, hops }: Trace) =>
+  [`traceroute ${host} from ${from}`, ...hops.map((hop) => cellsOf(hop).join("\t"))].join("\n")

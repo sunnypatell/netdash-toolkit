@@ -4,6 +4,7 @@ import { AppLink } from "@/components/app-link"
 import { Entity } from "@/components/net/entity"
 import { FindingList } from "@/components/net/findings"
 import { Facts, Section } from "@/components/net/section"
+import { plain } from "@/components/net/sentence"
 import { SourceNote } from "@/components/net/source-note"
 import { csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import {
@@ -36,6 +37,7 @@ import {
   Value,
   Verdict,
   dataOf,
+  isWaiting,
   knownOf,
   said,
   useMore,
@@ -58,7 +60,7 @@ import {
   useValidity,
   withoutRaw,
 } from "./routing"
-import { moasFinding, plain, prefixVerdict, validityFinding } from "./verdict"
+import { moasFinding, prefixVerdict, validityFinding } from "./verdict"
 
 type PrefixTarget = Extract<Target, { kind: "prefix" }>
 
@@ -92,6 +94,15 @@ export default function PrefixReport({ target }: { target: PrefixTarget }) {
       <Verdict pieces={pieces}>
         <ReportActions
           name={`lookup-${prefix}`}
+          subject={prefix}
+          pieces={pieces}
+          waiting={isWaiting([
+            route,
+            status,
+            abuse,
+            registration,
+            ...(origins.length > 0 ? [validity] : []),
+          ])}
           summary={[
             ["Prefix", prefix],
             ["Announced as", said(route, (found) => found.prefix ?? "not announced")],

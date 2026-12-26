@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Progress } from "@/components/ui/progress"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
 import {
@@ -92,6 +93,12 @@ export function SpeedTest() {
                   csvFormat(() => toCsv(SAMPLE_COLUMNS, sampleRows(data))),
                   jsonFormat(() => ({ summary: summarize(data), ...data })),
                 ]}
+              />
+              <SaveReport
+                name="Speed test"
+                // its second and third lines are the download and the upload
+                summary={report.split("\n").slice(1, 3).join(", ")}
+                text={() => report}
               />
             </>
           )

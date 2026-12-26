@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { NuqsTestingAdapter, type UrlUpdateEvent } from "nuqs/adapters/testing"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { PacketDecoder } from "@/components/tools/packet-decoder"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
 import { writePcap } from "@/lib/packet/capture"
 import { exampleDump, exampleFrame } from "@/lib/packet/examples"
 
@@ -11,7 +13,11 @@ function open(search = "") {
   const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>()
   const view = render(
     <NuqsTestingAdapter searchParams={search} onUrlUpdate={onUrlUpdate}>
-      <PacketDecoder />
+      <AuthProvider>
+        <ProjectProvider>
+          <PacketDecoder />
+        </ProjectProvider>
+      </AuthProvider>
     </NuqsTestingAdapter>
   )
   return { ...view, onUrlUpdate }
@@ -183,10 +189,26 @@ describe("input", () => {
     expect(await screen.findAllByText(/asks who has 10\.0\.0\.1/)).not.toHaveLength(0)
   })
 
-  it("explains a file it cannot read", async () => {
+  it("announces a file it cannot read, on the button that opened it", async () => {
     const { container } = open()
-    const file = new File([Uint8Array.from([1, 2, 3, 0, 255])], "photo.png")
-    fireEvent.change(container.querySelector("input[type=file]")!, { target: { files: [file] } })
-    expect(await screen.findByText(/not a pcap or pcapng file/)).toBeTruthy()
+    const picker = container.querySelector("input[type=file]")!
+    const opener = screen.getByRole("button", { name: "Open a capture" })
+    const photo = new File([Uint8Array.from([1, 2, 3, 0, 255])], "photo.png")
+    // the region has to be there before its text, or a screen reader says nothing
+    const regions = screen.getAllByRole("status", { hidden: true })
+
+    fireEvent.change(picker, { target: { files: [photo] } })
+    const message = await screen.findByText(/not a pcap or pcapng file/)
+    expect(regions).toContain(message)
+    expect(opener.getAttribute("aria-describedby")).toBe(message.id)
+    // the packet in the box is still a good one
+    expect(box().getAttribute("aria-invalid")).toBeNull()
+
+    fireEvent.change(picker, { target: { files: [capture("office.pcap", "arp", "dns")] } })
+    expect(await screen.findByText("office.pcap")).toBeTruthy()
+    expect(opener.getAttribute("aria-describedby")).toBeNull()
+    fireEvent.change(picker, { target: { files: [photo] } })
+    expect((await screen.findByText(/not a pcap or pcapng file/)).id).toBe(message.id)
+    expect(screen.getByText("office.pcap")).toBeTruthy()
   })
 })

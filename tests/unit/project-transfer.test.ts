@@ -178,6 +178,28 @@ describe("the report for a ticket", () => {
     expect(text).toContain("**down** \\\\\\<img src=x\\>")
   })
 
+  it("gives a saved report as it was, with nothing in it read as markup", () => {
+    const text = report(
+      item({
+        type: "report",
+        name: "example.com",
+        href: "/tools/ssl-checker/?host=example.com",
+        data: {
+          summary: "Trusted until <1 March>",
+          text: "Issuer: R11",
+          table: "days_left,Host\r\n75,a|b\r\n",
+          kept: "the first 1 of 9 rows",
+        },
+      })
+    )
+    expect(text).toContain("## SSL/TLS Checker")
+    expect(text).toContain("/tools/ssl-checker/?host=example.com")
+    expect(text).toContain("Trusted until \\<1 March\\>")
+    expect(text).toContain("```\nIssuer: R11\n```")
+    expect(text).toContain("| Days left | Host |\n| --- | --- |\n| 75 | a\\|b |")
+    expect(text).toContain("Only the first 1 of 9 rows were kept.")
+  })
+
   it("survives a report that holds something else", () => {
     const data = { summary: 7, text: ["x"], table: null }
     expect(report(item({ type: "report", data }))).toContain("### Office LAN")

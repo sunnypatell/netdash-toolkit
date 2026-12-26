@@ -17,6 +17,7 @@ import { TargetForm } from "@/components/net/target-form"
 import { useRun } from "@/components/net/use-run"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader, ToolHeaderNote } from "@/components/ui/tool-header"
 import { useIsElectron } from "@/components/use-is-electron"
 import {
@@ -125,19 +126,30 @@ export function NetworkTester() {
           title="Is It Me or the Network?"
           description="One check-up of your connection, step by step, with a plain answer at the end"
           actions={
-            <ExportMenu
-              name="connection-check"
-              disabled={!diagnosis}
-              formats={[
-                {
-                  label: "Text",
-                  extension: "txt",
-                  mime: "text/plain",
-                  build: () => reportText(data!, desktop),
-                },
-                jsonFormat(() => ({ diagnosis, ...data })),
-              ]}
-            />
+            <>
+              <ExportMenu
+                name="connection-check"
+                disabled={!diagnosis}
+                formats={[
+                  {
+                    label: "Text",
+                    extension: "txt",
+                    mime: "text/plain",
+                    build: () => reportText(data!, desktop),
+                  },
+                  jsonFormat(() => ({ diagnosis, ...data })),
+                ]}
+              />
+              {data && diagnosis && (
+                <SaveReport
+                  name={data.site ? siteText(data.site) : "Connection check"}
+                  summary={`${diagnosis.headline} ${diagnosis.detail}`}
+                  // its first paragraph is the summary
+                  text={() => reportText(data, desktop).split("\n\n").slice(1).join("\n\n")}
+                  query={{ site: data.site ? siteText(data.site) : "", tab: "" }}
+                />
+              )}
+            </>
           }
         />
       </ToolHeaderNote.Provider>

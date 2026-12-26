@@ -24,6 +24,7 @@ export const designTools: ToolDefinition[] = [
     icon: Ruler,
     category: "design",
     features: ["VPN and tunnel overhead", "TCP MSS and clamp commands", "Path MTU test"],
+    projectItemType: "report",
     keywords: [
       "mtu",
       "mss",
@@ -177,6 +178,7 @@ export const designTools: ToolDefinition[] = [
     category: "design",
     features: ["2.4, 5 and 6 GHz channels", "Link budget", "SNR to data rate"],
     popular: true,
+    projectItemType: "report",
     keywords: [
       "wifi",
       "wireless",
@@ -241,6 +243,7 @@ export const designTools: ToolDefinition[] = [
     icon: Clock,
     category: "design",
     features: ["SLA to downtime and back", "Error budget", "Combined SLA"],
+    projectItemType: "report",
     keywords: [
       "uptime",
       "sla",
@@ -260,6 +263,7 @@ export const designTools: ToolDefinition[] = [
     icon: Calculator,
     category: "design",
     features: ["Finds the limit", "Window and loss", "Latency by distance"],
+    projectItemType: "report",
     keywords: [
       "tcp",
       "throughput",
@@ -283,6 +287,7 @@ export const designTools: ToolDefinition[] = [
     icon: Router,
     category: "design",
     features: ["Option 43 for each vendor", "Config for nine servers", "Decode hex"],
+    projectItemType: "report",
     keywords: [
       "dhcp",
       "option 43",

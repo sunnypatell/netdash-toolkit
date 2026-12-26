@@ -4,6 +4,7 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Ruler } from "lucide-react"
 import { EmptyResult } from "@/components/net/run-status"
 import { Section } from "@/components/net/section"
+import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { CommandBlock } from "@/components/tools/shared/command-block"
 import { Answer } from "@/components/ui/answer"
 import { Examples } from "@/components/ui/examples"
@@ -11,6 +12,7 @@ import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { ResultCard } from "@/components/ui/result-card"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -83,24 +85,22 @@ export function MTUCalculator() {
         title="MTU Calculator"
         description="The MTU and TCP MSS left inside a VPN or tunnel, and the commands to set them"
         actions={
-          <ExportMenu
-            name="mtu"
-            disabled={!result}
-            formats={[
-              csvFormat(() =>
-                toCsv(
-                  ["Layer", "Bytes taken", "Bytes left", "Made of"],
-                  result!.rows.map((row) => [
-                    row.label,
-                    String(row.cost),
-                    String(row.leaves),
-                    row.parts.map((part) => `${part.bytes} ${part.label}`).join(" + "),
-                  ])
-                )
-              ),
-              jsonFormat(() => result),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="mtu"
+              disabled={!result}
+              formats={[csvFormat(() => layersToCsv(result!)), jsonFormat(() => result)]}
+            />
+            {result && (
+              <SaveReport
+                name={[`MTU ${result.linkMtu}`, ...result.rows.map(({ label }) => label)].join(
+                  ", "
+                )}
+                summary={plain(headlineOf(result, stack.length > 0))}
+                table={() => layersToCsv(result)}
+              />
+            )}
+          </>
         }
       />
 
@@ -137,7 +137,15 @@ export function MTUCalculator() {
       {result && usable ? (
         <div className="space-y-8">
           <div className="space-y-2">
-            <Headline result={result} tunnelled={stack.length > 0} />
+            <Answer spoken={plain(headlineOf(result, stack.length > 0))}>
+              <Sentence pieces={headlineOf(result, stack.length > 0)} />
+              {result.overhead > 0 && (
+                <span className="text-muted-foreground">
+                  {" "}
+                  The layers take {result.overhead} of {result.linkMtu} bytes.
+                </span>
+              )}
+            </Answer>
             {problem && <p className="text-warning text-pretty">{problem}</p>}
           </div>
 
@@ -204,26 +212,28 @@ const clampFor = (platform: PlatformId, result: StackResult | null, stack: reado
     stack.findLast((layer) => layer.kind !== "vlan")?.kind
   )
 
-function Headline({ result, tunnelled }: { result: StackResult; tunnelled: boolean }) {
-  const { linkMtu, mtu, mss, overhead } = result
-  const lead = tunnelled && overhead > 0 ? "Set the MTU inside to " : "Packets can be "
-  const middle = tunnelled && overhead > 0 ? " and the TCP MSS to " : " bytes, with a TCP MSS of "
-  const spoken = `${lead}${mtu}${middle}${mss.v4} for IPv4 or ${mss.v6} for IPv6.`
-  return (
-    <Answer spoken={spoken}>
-      {lead}
-      <strong className="tabular">{mtu}</strong>
-      {middle}
-      <strong className="tabular">{mss.v4}</strong> for IPv4 or{" "}
-      <strong className="tabular">{mss.v6}</strong> for IPv6.
-      {overhead > 0 && (
-        <span className="text-muted-foreground">
-          {" "}
-          The layers take {overhead} of {linkMtu} bytes.
-        </span>
-      )}
-    </Answer>
+const layersToCsv = ({ rows }: StackResult) =>
+  toCsv(
+    ["Layer", "Bytes taken", "Bytes left", "Made of"],
+    rows.map((row) => [
+      row.label,
+      String(row.cost),
+      String(row.leaves),
+      row.parts.map((part) => `${part.bytes} ${part.label}`).join(" + "),
+    ])
   )
+
+function headlineOf({ mtu, mss, overhead }: StackResult, tunnelled: boolean): Piece[] {
+  const inside = tunnelled && overhead > 0
+  return [
+    inside ? "Set the MTU inside to " : "Packets can be ",
+    { strong: String(mtu) },
+    inside ? " and the TCP MSS to " : " bytes, with a TCP MSS of ",
+    { strong: String(mss.v4) },
+    " for IPv4 or ",
+    { strong: String(mss.v6) },
+    " for IPv6.",
+  ]
 }
 
 function sizes({ mtu, mss, frame }: StackResult) {

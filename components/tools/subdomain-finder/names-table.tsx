@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -89,6 +90,8 @@ const toRow = (row: Subdomain, check: HostCheck | undefined) => [
 
 export function NamesTable({
   domain,
+  answer,
+  busy,
   names,
   checks,
   checkingAll,
@@ -97,6 +100,9 @@ export function NamesTable({
   onStop,
 }: {
   domain: string
+  // what the page says about these names
+  answer: string
+  busy: boolean
   names: readonly Subdomain[]
   checks: Checks
   checkingAll: boolean
@@ -141,29 +147,45 @@ export function NamesTable({
   const unread = unchecked.filter((row) => checks.has(row.name)).length
   const batch = unchecked.slice(0, CHECK_LIMIT)
   const first = current * PAGE + 1
+  const toTable = () =>
+    toCsv(
+      HEADERS,
+      rows.map((row) => toRow(row, checks.get(row.name)))
+    )
 
   return (
     <Section
       title="Names"
       aside={
-        <ExportMenu
-          name={`subdomains-${domain}`}
-          formats={[
-            csvFormat(() =>
-              toCsv(
-                HEADERS,
-                rows.map((row) => toRow(row, checks.get(row.name)))
-              )
-            ),
-            {
-              label: "TXT, names only",
-              extension: "txt",
-              mime: "text/plain",
-              build: () => rows.map((row) => row.name).join("\n") + "\n",
-            },
-            jsonFormat(() => rows.map((row) => ({ ...row, check: checks.get(row.name) ?? null }))),
-          ]}
-        />
+        <div className="flex flex-wrap gap-2">
+          <ExportMenu
+            name={`subdomains-${domain}`}
+            formats={[
+              csvFormat(toTable),
+              {
+                label: "TXT, names only",
+                extension: "txt",
+                mime: "text/plain",
+                build: () => rows.map((row) => row.name).join("\n") + "\n",
+              },
+              jsonFormat(() =>
+                rows.map((row) => ({ ...row, check: checks.get(row.name) ?? null }))
+              ),
+            ]}
+          />
+          <SaveReport
+            name={domain}
+            summary={answer}
+            text={() =>
+              rows.length < names.length
+                ? `Filtered to ${rows.length.toLocaleString("en")} of ${names.length.toLocaleString("en")} names.`
+                : ""
+            }
+            table={toTable}
+            query={{ domain }}
+            disabled={busy}
+          />
+        </div>
       }
     >
       <div className="flex flex-wrap items-end gap-3">

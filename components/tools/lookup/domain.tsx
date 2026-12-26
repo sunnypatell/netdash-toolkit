@@ -4,6 +4,7 @@ import { Entity } from "@/components/net/entity"
 import { Facts, Section, type Fact } from "@/components/net/section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Table,
   TableBody,
@@ -38,6 +39,7 @@ import {
 } from "@/lib/net/rdap/describe"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { isUnread, lookupRegistration, type Registration } from "@/lib/net/rdap/registration"
+import { factText } from "@/lib/projects/saved-report"
 import { contactName, explainStatus } from "@/lib/rdap"
 import type { IssuedCertificate } from "@/lib/x509/live"
 import { coversHost } from "@/lib/x509/names"
@@ -102,6 +104,34 @@ function Report({ host }: { host: string }) {
   // the sentence settles before it is read out, so it does not repeat with every part that lands
   const settled = [addresses, registration, mail].every((source) => source.status !== "loading")
 
+  const answer = settled ? verdict || "could not be read from any source." : "is being looked up."
+
+  const savedText = () => {
+    const points = dataOf(addresses)?.addresses ?? []
+    const mailing = dataOf(mail)
+    const newest = dataOf(certificates)?.newest
+    const known = dataOf(subdomains)
+    return factText([
+      ["Domain", domain],
+      [
+        "Addresses",
+        points
+          .map(({ ip, asn, holder }) => (asn ? `${ip} (AS${asn} ${holder ?? ""})` : ip))
+          .join(", "),
+      ],
+      ["Registrar", registered?.registrar?.name],
+      ["Registered", registered?.created && formatDay(registered.created)],
+      ["Expires", registered?.expires && formatDay(registered.expires)],
+      ["Name servers", dataOf(nameservers)?.nameservers.join(", ")],
+      ["Mail servers", mailing?.exchanges.join(", ")],
+      ["SPF", mailing && describeSpf(mailing.spf)],
+      ["DMARC", mailing && describeDmarc(mailing)],
+      ["Newest certificate", newest && `${newest.issuer}, until ${formatDay(newest.validTo)}`],
+      ["Subdomains on file", known === undefined ? null : known.toLocaleString("en")],
+      ["No answer from", failed.map(([name]) => name).join(", ")],
+    ])
+  }
+
   const q = encodeURIComponent(domain)
   const url = encodeURIComponent(`https://${host}`)
 
@@ -109,8 +139,7 @@ function Report({ host }: { host: string }) {
     <div className="space-y-8">
       <div className="space-y-1">
         <p aria-live="polite" aria-busy={!settled} className="text-lg text-pretty">
-          <strong className="break-all">{host}</strong>{" "}
-          {settled ? verdict || "could not be read from any source." : "is being looked up."}{" "}
+          <strong className="break-all">{host}</strong> {answer}{" "}
           {settled && flag && (
             <Badge
               variant={flag.tone === "bad" ? "destructive" : "warning"}
@@ -129,6 +158,14 @@ function Report({ host }: { host: string }) {
                 ? `No answer for ${either.format(failed.map(([name]) => name))}. The rest is complete.`
                 : "Every source answered."}
         </p>
+        <div className="pt-2">
+          <SaveReport
+            name={host}
+            summary={`${host} ${answer}`}
+            text={savedText}
+            disabled={waiting.length > 0}
+          />
+        </div>
       </div>
 
       <div className="grid gap-x-10 gap-y-8 xl:grid-cols-2">

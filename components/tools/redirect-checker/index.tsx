@@ -4,10 +4,7 @@ import { Suspense, lazy, useMemo } from "react"
 import { Globe } from "lucide-react"
 import { EmptyResult, LoadingRows } from "@/components/net/run-status"
 import { CopyButton } from "@/components/ui/copy-button"
-import { csvFormat, ExportMenu, jsonFormat } from "@/components/ui/export-menu"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { toCsv } from "@/lib/csv"
-import { describeStatus } from "@/lib/http-header-parse"
 import { readUrl } from "@/lib/http-input"
 import { traceFromPaste, type HttpTrace } from "@/lib/redirect-chain"
 import { unwrapLink } from "@/lib/url-links"
@@ -45,28 +42,6 @@ export function RedirectChecker() {
         icon={Globe}
         title="Redirect Checker"
         description="Where a link really ends and every step on the way, without opening it on your device"
-        actions={
-          <ExportMenu
-            name="redirects"
-            disabled={!hasHops || busy}
-            formats={[
-              csvFormat(() =>
-                toCsv(
-                  ["step", "url", "status", "location", "ms", "ip"],
-                  (trace?.hops ?? []).map((hop, index) => [
-                    index + 1,
-                    hop.url ?? "",
-                    describeStatus(hop.block),
-                    hop.block.fields.find(({ name }) => /^location$/i.test(name))?.value ?? "",
-                    hop.timings?.total ?? "",
-                    hop.ip ?? "",
-                  ])
-                )
-              ),
-              jsonFormat(() => trace),
-            ]}
-          />
-        }
       />
       <HttpForm
         tool={tool}

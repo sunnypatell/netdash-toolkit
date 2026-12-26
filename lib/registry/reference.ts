@@ -44,6 +44,7 @@ export const referenceTools: ToolDefinition[] = [
       "Virtual machine and router prefixes",
       "Vendor to prefix search",
     ],
+    projectItemType: "report",
     keywords: ["oui", "mac", "vendor", "manufacturer", "ieee", "address", "lookup", "arp"],
   },
   {

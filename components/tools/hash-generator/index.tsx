@@ -18,6 +18,7 @@ import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
+import { SaveReport } from "@/components/ui/save-report"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
@@ -115,6 +116,19 @@ export function HashGenerator() {
   const drop = useFileDrop((dropped) => void addFiles(dropped))
 
   const done = work.hashed.filter((file) => file.status === "done")
+  const toTable = () =>
+    toCsv(
+      ["File", "Bytes", "Algorithm", "Digest", "Verdict"],
+      done.flatMap(({ file, names, digests, verdict }) =>
+        names.map((name) => [
+          file.name,
+          file.size,
+          name,
+          formatDigest(digests[name] ?? "", format),
+          verdict?.state ?? "",
+        ])
+      )
+    )
   const exports: ExportFormat[] =
     mode === "file"
       ? [
@@ -133,20 +147,7 @@ export function HashGenerator() {
                 },
               ]
             : []),
-          csvFormat(() =>
-            toCsv(
-              ["File", "Bytes", "Algorithm", "Digest", "Verdict"],
-              done.flatMap(({ file, names, digests, verdict }) =>
-                names.map((name) => [
-                  file.name,
-                  file.size,
-                  name,
-                  formatDigest(digests[name] ?? "", format),
-                  verdict?.state ?? "",
-                ])
-              )
-            )
-          ),
+          csvFormat(toTable),
           jsonFormat(() =>
             done.map(({ file, digests, verdict }) => ({
               file: file.name,
@@ -175,7 +176,17 @@ export function HashGenerator() {
         description="Hash text or files, and check a download against its published checksum"
         actions={
           exports.length > 0 && (
-            <ExportMenu name="hashes" formats={exports} disabled={done.length === 0} />
+            <>
+              <ExportMenu name="hashes" formats={exports} disabled={done.length === 0} />
+              {/* with a key these are signatures, which say little without it */}
+              {done.length > 0 && done.length === work.hashed.length && !keyText && (
+                <SaveReport
+                  name={done.length === 1 ? done[0].file.name : plural(done.length, "file")}
+                  summary={summarise(done, expected).sentence}
+                  table={toTable}
+                />
+              )}
+            </>
           )
         }
       />

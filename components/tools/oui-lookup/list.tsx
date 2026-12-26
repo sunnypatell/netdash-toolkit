@@ -35,6 +35,28 @@ const textOf = (row: Row) =>
     .filter(Boolean)
     .join("\t")
 
+export function countVendors(rows: readonly Row[]) {
+  const devices = new Map(rows.map((row) => [row.entry.hex, row]))
+  const byVendor = new Map<string, number>()
+  for (const row of devices.values()) {
+    if (row.reading?.named) {
+      byVendor.set(row.reading.vendor, (byVendor.get(row.reading.vendor) ?? 0) + 1)
+    }
+  }
+  const unnamed = [...devices.values()].filter((row) => row.reading && !row.reading.named)
+  const local = unnamed.filter((row) => row.reading?.tags.includes("Local")).length
+  const unchecked = [...devices.values()].filter((row) => !row.reading).length
+  const sentence = [
+    `${plural(devices.size, "address", "addresses")} from ${plural(byVendor.size, "vendor")}.`,
+    local > 0 && `${local} set by software, with no vendor.`,
+    unnamed.length > local && `${unnamed.length - local} without a registered vendor.`,
+    unchecked > 0 && `${unchecked} not checked.`,
+  ]
+    .filter(Boolean)
+    .join(" ")
+  return { devices, byVendor, sentence }
+}
+
 export function AddressList({
   rows,
   busy,
@@ -48,27 +70,10 @@ export function AddressList({
   const [filter, setFilter] = useState("")
   const [all, setAll] = useState(false)
 
-  const devices = new Map(rows.map((row) => [row.entry.hex, row]))
-  const byVendor = new Map<string, number>()
-  for (const row of devices.values()) {
-    if (row.reading?.named) {
-      byVendor.set(row.reading.vendor, (byVendor.get(row.reading.vendor) ?? 0) + 1)
-    }
-  }
-  const unnamed = [...devices.values()].filter((row) => row.reading && !row.reading.named)
-  const local = unnamed.filter((row) => row.reading?.tags.includes("Local")).length
-  const unchecked = [...devices.values()].filter((row) => !row.reading).length
-
+  const { devices, byVendor, sentence: found } = countVendors(rows)
   const sentence = busy
     ? `Finding vendors for ${plural(devices.size, "address", "addresses")}.`
-    : [
-        `${plural(devices.size, "address", "addresses")} from ${plural(byVendor.size, "vendor")}.`,
-        local > 0 && `${local} set by software, with no vendor.`,
-        unnamed.length > local && `${unnamed.length - local} without a registered vendor.`,
-        unchecked > 0 && `${unchecked} not checked.`,
-      ]
-        .filter(Boolean)
-        .join(" ")
+    : found
 
   const needle = filter.trim().toLowerCase()
   const matching = needle ? rows.filter((row) => textOf(row).toLowerCase().includes(needle)) : rows

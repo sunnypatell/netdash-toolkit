@@ -210,6 +210,11 @@ export function EncodeTab(props: EncodeTabProps) {
   )
 }
 
+export const spokenFor = (encoded: Encoded): string =>
+  encoded.options.length === 1
+    ? `${sentenceFor(encoded)} ${toHex(encoded.options[0].data)}`
+    : sentenceFor(encoded)
+
 function sentenceFor({ options }: Encoded): string {
   if (options.length === 1) {
     const [only] = options
@@ -237,7 +242,7 @@ function EncodedResult({
 
   return (
     <>
-      <Answer spoken={single ? `${sentence} ${hex}` : sentence}>
+      <Answer spoken={spokenFor(encoded)}>
         {sentence}
         {single && (
           <span className="flex items-start gap-1">

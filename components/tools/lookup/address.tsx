@@ -4,6 +4,7 @@ import { AppLink } from "@/components/app-link"
 import { Entity } from "@/components/net/entity"
 import { FindingList } from "@/components/net/findings"
 import { Facts, Section, type Fact } from "@/components/net/section"
+import { plain } from "@/components/net/sentence"
 import { SourceNote } from "@/components/net/source-note"
 import { WorldMap } from "@/components/net/world-map"
 import { jsonFormat } from "@/components/ui/export-menu"
@@ -24,6 +25,7 @@ import {
   Value,
   Verdict,
   dataOf,
+  isWaiting,
   knownOf,
   said,
   useSource,
@@ -39,7 +41,7 @@ import {
 } from "./registration"
 import { ReputationSection, TOR_WORDS } from "./reputation"
 import { RpkiState, originText, originsOf, rpkiSummary, useValidity, withoutRaw } from "./routing"
-import { addressFindings, addressVerdict, placeText, plain, plural } from "./verdict"
+import { addressFindings, addressVerdict, placeText, plural } from "./verdict"
 
 type AddressTarget = Extract<Target, { kind: "ip" }>
 
@@ -153,6 +155,22 @@ export default function AddressReport({ target }: { target: AddressTarget }) {
       <Verdict pieces={pieces}>
         <ReportActions
           name={`lookup-${ip}`}
+          subject={ip}
+          pieces={pieces}
+          waiting={isWaiting([
+            route,
+            registration,
+            place,
+            names,
+            abuse,
+            exposure,
+            tor,
+            spam,
+            // these three are only asked when there is something to ask
+            ...(version === 4 ? [dshield] : []),
+            ...(originsOf(carried).length > 0 ? [validity] : []),
+            ...(dataOf(exposure)?.vulns.length ? [vulns] : []),
+          ])}
           summary={summary}
           formats={[
             jsonFormat(() => ({

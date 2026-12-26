@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { Section } from "@/components/net/section"
+import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { CommandBlock } from "@/components/tools/shared/command-block"
 import { Answer } from "@/components/ui/answer"
 import { ResultCard } from "@/components/ui/result-card"
@@ -32,24 +33,27 @@ interface VerdictProps {
   measured: number | null
 }
 
-export function Verdict({ path, limits, km, measured }: VerdictProps) {
+export function verdictOf(path: TcpPath, limits: TcpLimits): Piece[] {
   const who = path.connections === 1 ? "One connection" : `${path.connections} connections`
-  const speed = formatSpeed(limits.bitsPerSecond)
   const why: Record<Limit, string> = {
     link: "The line itself is the limit.",
     window: `The ${windowText(path.windowBytes)} window is the limit: the sender runs out of data it may send and waits for replies.`,
     loss: `Packet loss of ${lossText(path.loss)} is the limit: every lost packet makes TCP slow down.`,
   }
-  const before = `${who} can move about `
-  const after = ` over this ${formatSpeed(path.bitsPerSecond)} line. ${why[limits.limitedBy]}`
+  return [
+    `${who} can move about `,
+    { strong: formatSpeed(limits.bitsPerSecond) },
+    ` over this ${formatSpeed(path.bitsPerSecond)} line. ${why[limits.limitedBy]}`,
+  ]
+}
 
+export function Verdict({ path, limits, km, measured }: VerdictProps) {
+  const pieces = verdictOf(path, limits)
   return (
     <>
       <div className="max-w-4xl space-y-2">
-        <Answer spoken={`${before}${speed}${after}`}>
-          {before}
-          <strong className="tabular">{speed}</strong>
-          {after}
+        <Answer spoken={plain(pieces)}>
+          <Sentence pieces={pieces} />
         </Answer>
         {measured !== null && <MeasuredNote measured={measured} path={path} limits={limits} />}
       </div>

@@ -249,6 +249,8 @@ export function SubdomainFinder() {
               <NamesTable
                 key={domain}
                 domain={domain}
+                answer={`${domain}: ${summarize(names, reports, checks, busy)}`}
+                busy={busy}
                 names={names}
                 checks={checks}
                 checkingAll={checkingAll}

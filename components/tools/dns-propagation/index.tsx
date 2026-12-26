@@ -11,6 +11,7 @@ import { useRun } from "@/components/net/use-run"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import {
   Select,
   SelectContent,
@@ -21,7 +22,13 @@ import {
 import { ToolHeader } from "@/components/ui/tool-header"
 import { useIsElectron } from "@/components/use-is-electron"
 import { toCsv } from "@/lib/csv"
-import { AUTHORITY_TESTS, judge, runPropagation, type Propagation } from "@/lib/net/dns-propagation"
+import {
+  AUTHORITY_TESTS,
+  judge,
+  runPropagation,
+  type Propagation,
+  type Verdict,
+} from "@/lib/net/dns-propagation"
 import { parseDnsQuery, privateAddressText, type DnsQuery } from "@/lib/net/dns-query"
 import { TYPE_MEANING } from "@/lib/net/dns-records"
 import { GLOBALPING_TYPES } from "@/lib/net/dns-trace"
@@ -30,6 +37,33 @@ import type { DnsQueryType } from "@/lib/net/globalping/types"
 import { PropagationResults } from "./results"
 
 const EXAMPLES = ["example.com", "github.com", "wikipedia.org"]
+
+const votesOf = ({ groups, failed }: Verdict) =>
+  toCsv(
+    ["place", "network", "resolver", "answer", "state", "ttl", "values"],
+    [
+      ...groups.flatMap((group) =>
+        group.votes.map((vote) => [
+          vote.label,
+          vote.network,
+          vote.resolver,
+          group.letter,
+          group.state,
+          vote.answer?.ttl,
+          [...(group.alias ? [group.alias] : []), ...vote.answer!.values].join(" | "),
+        ])
+      ),
+      ...failed.map((vote) => [
+        vote.label,
+        vote.network,
+        vote.resolver,
+        "",
+        "failed",
+        "",
+        vote.failure,
+      ]),
+    ]
+  )
 
 export function DNSPropagation() {
   const desktop = useIsElectron()
@@ -70,6 +104,7 @@ export function DNSPropagation() {
   }
 
   const { data } = check
+  const asked = data?.query.address ?? data?.query.name
   const verdict = data && judge(data, check.busy)
   const tests = codes.length + (desktop ? 0 : AUTHORITY_TESTS)
 
@@ -80,48 +115,33 @@ export function DNSPropagation() {
         title="DNS Propagation Checker"
         description="Ask resolvers around the world for a record and compare them with the domain's own name servers"
         actions={
-          <ExportMenu
-            name={`propagation-${data?.query.address ?? data?.query.name ?? "results"}`}
-            disabled={!verdict}
-            formats={[
-              csvFormat(() =>
-                toCsv(
-                  ["place", "network", "resolver", "answer", "state", "ttl", "values"],
-                  [
-                    ...(verdict?.groups.flatMap((group) =>
-                      group.votes.map((vote) => [
-                        vote.label,
-                        vote.network,
-                        vote.resolver,
-                        group.letter,
-                        group.state,
-                        vote.answer?.ttl,
-                        [...(group.alias ? [group.alias] : []), ...vote.answer!.values].join(" | "),
-                      ])
-                    ) ?? []),
-                    ...(verdict?.failed.map((vote) => [
-                      vote.label,
-                      vote.network,
-                      vote.resolver,
-                      "",
-                      "failed",
-                      "",
-                      vote.failure,
-                    ]) ?? []),
-                  ]
-                )
-              ),
-              jsonFormat(() => ({
-                name: data?.query.address ?? data?.query.name,
-                type: data?.type,
-                verdict: verdict?.kind,
-                sentence: verdict?.sentence,
-                notes: verdict?.notes,
-                authorities: data?.authorities,
-                votes: data?.votes,
-              })),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name={`propagation-${asked ?? "results"}`}
+              disabled={!verdict}
+              formats={[
+                csvFormat(() => votesOf(verdict!)),
+                jsonFormat(() => ({
+                  name: asked,
+                  type: data?.type,
+                  verdict: verdict?.kind,
+                  sentence: verdict?.sentence,
+                  notes: verdict?.notes,
+                  authorities: data?.authorities,
+                  votes: data?.votes,
+                })),
+              ]}
+            />
+            {data && verdict && !check.busy && (
+              <SaveReport
+                name={`${asked} ${data.type}`}
+                summary={verdict.sentence}
+                text={() => verdict.notes.join("\n")}
+                table={() => votesOf(verdict)}
+                query={{ name: asked ?? "", type: data.type }}
+              />
+            )}
+          </>
         }
       />
 
@@ -195,7 +215,7 @@ export function DNSPropagation() {
       <div className="space-y-8">
         <p role="status" className="text-lg text-pretty">
           {check.busy
-            ? `Asking ${codes.length} places and ${RESOLVERS.length} public resolvers about ${data?.query.address ?? data?.query.name ?? params.name}`
+            ? `Asking ${codes.length} places and ${RESOLVERS.length} public resolvers about ${asked ?? params.name}`
             : check.error === null && verdict?.sentence}
         </p>
         {!data && check.busy && <LoadingRows rows={6} label="Asking around the world" />}

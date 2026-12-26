@@ -22,6 +22,7 @@ export const measureTools: ToolDefinition[] = [
     category: "measure",
     features: ["Real ICMP and TCP ping", "Router names and networks", "World map"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: ["api.globalping.io"],
@@ -54,6 +55,7 @@ export const measureTools: ToolDefinition[] = [
     category: "measure",
     features: ["20 countries", "Compared with the source", "Time until it clears"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: [
@@ -88,6 +90,7 @@ export const measureTools: ToolDefinition[] = [
     category: "measure",
     features: ["IPv4 and IPv6", "Provider and location", "WebRTC leak test"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       sends: "your address",
@@ -131,6 +134,7 @@ export const measureTools: ToolDefinition[] = [
     category: "measure",
     features: ["Download and upload", "Bufferbloat grade", "Quick or full test"],
     popular: true,
+    projectItemType: "report",
     runtime: { offline: false, sends: "test data", thirdParty: ["speed.cloudflare.com"] },
     keywords: [
       "speed test",
@@ -153,6 +157,7 @@ export const measureTools: ToolDefinition[] = [
     icon: Scan,
     category: "measure",
     features: ["Open, closed or filtered", "Port forwarding check", "Known open ports"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: [
@@ -186,6 +191,7 @@ export const measureTools: ToolDefinition[] = [
     category: "measure",
     features: ["DNS, IPv4 and IPv6", "Down for everyone or just you", "Next steps to take"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       sends: "test requests and any site you enter",
@@ -232,6 +238,7 @@ export const measureTools: ToolDefinition[] = [
     icon: FileText,
     category: "measure",
     features: ["Headers in plain words", "Caching explained", "Timing", "Paste raw headers"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: ["api.globalping.io", "api.hackertarget.com", "da.gd"],
@@ -263,6 +270,7 @@ export const measureTools: ToolDefinition[] = [
     category: "measure",
     features: ["MDN Observatory grade", "CSP review", "Config for your server", "HSTS preload"],
     popular: true,
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: [
@@ -296,6 +304,7 @@ export const measureTools: ToolDefinition[] = [
     icon: Globe,
     category: "measure",
     features: ["Short links", "Every redirect", "Loops and downgrades", "Safe Links unwrapped"],
+    projectItemType: "report",
     runtime: {
       offline: false,
       thirdParty: ["api.globalping.io", "api.hackertarget.com", "da.gd"],

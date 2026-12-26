@@ -3,7 +3,7 @@
 import { useId } from "react"
 import { OPERATIONS, type Operation } from "@/lib/cidr-workbench"
 
-const TEXT: Record<Operation, { label: string; does: string }> = {
+export const OPERATION_TEXT: Record<Operation, { label: string; does: string }> = {
   merge: { label: "Merge", does: "The shortest list of prefixes that covers the same addresses." },
   exclude: { label: "Exclude", does: "What is left of list A after taking out list B." },
   compare: { label: "Compare", does: "What two lists share, and what is only in one of them." },
@@ -38,11 +38,11 @@ export function OperationPicker({
               onChange={() => onChange(operation)}
               className="absolute inset-0 cursor-pointer appearance-none rounded-md outline-none"
             />
-            {TEXT[operation].label}
+            {OPERATION_TEXT[operation].label}
           </label>
         ))}
       </div>
-      <p className="text-muted-foreground text-sm">{TEXT[value].does}</p>
+      <p className="text-muted-foreground text-sm">{OPERATION_TEXT[value].does}</p>
     </fieldset>
   )
 }

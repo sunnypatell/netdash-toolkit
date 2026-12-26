@@ -203,7 +203,11 @@ describe("panels render independently of their shell", () => {
             ],
           })
     )
-    render(<TraceroutePanel host="9.9.9.9" onHostChange={vi.fn()} />)
+    render(
+      <Providers>
+        <TraceroutePanel host="9.9.9.9" onHostChange={vi.fn()} />
+      </Providers>
+    )
     await userEvent.click(screen.getByRole("button", { name: "Trace" }))
     expect(await screen.findByRole("heading", { name: "Reached 9.9.9.9 in 3 hops" })).toBeTruthy()
     expect(screen.getByText("No reply")).toBeTruthy()
@@ -246,6 +250,22 @@ describe("shells put inputs in the url and nothing on the wire", () => {
       expect(searchParams.get("url")).toBeNull()
     }
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("redirect-checker takes such a link back out when it arrives in the query string", async () => {
+    const { RedirectChecker } = await import("@/components/tools/redirect-checker")
+    const onUrlUpdate = vi.fn()
+    const link = "https://app.example.com/login?access_token=abc123"
+    render(
+      <Providers searchParams={`?url=${encodeURIComponent(link)}`} onUrlUpdate={onUrlUpdate}>
+        <RedirectChecker />
+      </Providers>
+    )
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    expect(onUrlUpdate.mock.lastCall![0].searchParams.get("url")).toBeNull()
+    const field = screen.getByLabelText("Link or raw headers") as HTMLTextAreaElement
+    expect(field.value).toBe(link)
+    expect(screen.getByText(/seems to hold a password or token/)).toBeTruthy()
   })
 
   it("port-scanner writes its host back to the query string", async () => {

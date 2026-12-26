@@ -1,3 +1,4 @@
+import type { Piece } from "@/components/net/sentence"
 import type { Finding } from "@/lib/findings"
 import type { DshieldReport, SpamReport } from "@/lib/net/providers/abuse"
 import type { Neighbours } from "@/lib/net/providers/bgpkit"
@@ -7,16 +8,6 @@ import type { AsOverview, Route, RouteOrigin, RoutingStatus } from "@/lib/net/pr
 import { explainValidity, type RouteValidity } from "@/lib/net/providers/rpki"
 import type { TorStatus } from "@/lib/net/providers/tor"
 import { COMMON_PORTS } from "@/lib/reference/ports"
-
-// a sentence with links in it: the page renders the pieces, a screen reader gets the plain text
-export type Piece = string | { strong: string } | { entity: string }
-
-export const plain = (pieces: readonly Piece[]): string =>
-  pieces
-    .map((piece) =>
-      typeof piece === "string" ? piece : "strong" in piece ? piece.strong : piece.entity
-    )
-    .join("")
 
 // null while the answer is on its way, "failed" when nobody could say
 export type Known<T> = T | "failed" | null

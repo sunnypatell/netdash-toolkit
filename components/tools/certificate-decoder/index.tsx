@@ -13,10 +13,13 @@ import { Examples } from "@/components/ui/examples"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
+import { findingsToText } from "@/lib/findings"
 import { formatBytes } from "@/lib/format"
+import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { validityText } from "@/lib/x509/dates"
 import { certificatePem, decodeText, fileToText } from "@/lib/x509/decode"
 import { cn } from "@/lib/utils"
@@ -93,14 +96,33 @@ export function CertificateDecoder() {
         title="Certificate and CSR Decoder"
         description="Read certificates, signing requests and keys, check the chain, and see whether they belong together"
         actions={
-          <ExportMenu
-            name="certificates"
-            disabled={!shown}
-            formats={[
-              csvFormat(() => toCsv(CSV_HEADERS, csvRows(shown!))),
-              jsonFormat(() => toJson(shown!)),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name="certificates"
+              disabled={!shown}
+              formats={[
+                csvFormat(() => toCsv(CSV_HEADERS, csvRows(shown!))),
+                jsonFormat(() => toJson(shown!)),
+              ]}
+            />
+            {shown && (
+              <SaveReport
+                name={nameOf(shown)}
+                summary={shown.sentence}
+                text={() =>
+                  paragraphs(
+                    findingsToText(shown.findings),
+                    factText(
+                      shown.entries.flatMap(({ item, role, title }) =>
+                        item.kind === "certificate" ? [] : [[role, title] as const]
+                      )
+                    )
+                  )
+                }
+                table={() => toCsv(CSV_HEADERS, csvRows(shown))}
+              />
+            )}
+          </>
         }
       />
 
@@ -224,6 +246,10 @@ export function CertificateDecoder() {
     </div>
   )
 }
+
+const nameOf = ({ entries, lead }: Analysis) =>
+  (entries.find(({ item }) => item === lead) ?? (entries.length === 1 ? entries[0] : null))
+    ?.title ?? `${entries.length} certificates and keys`
 
 // a trust store holds over a hundred, so the fields are built only once somebody looks
 function Item({

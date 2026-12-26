@@ -8,12 +8,14 @@ import { TargetForm } from "@/components/net/target-form"
 import { useRun } from "@/components/net/use-run"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Input } from "@/components/ui/input"
+import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
-import { VERDICT_WORD, findingsOf, verdictOf } from "@/lib/email/findings"
+import { VERDICT_WORD, findingsOf, verdictOf, zoneText } from "@/lib/email/findings"
 import { diagnoseEmail, type EmailReport } from "@/lib/email/report"
 import { readEmailTarget, readSelectors } from "@/lib/email/target"
-import { SEVERITY_LABEL, findingsToMarkdown } from "@/lib/findings"
+import { SEVERITY_LABEL, findingsToMarkdown, findingsToText } from "@/lib/findings"
+import { paragraphs } from "@/lib/projects/saved-report"
 
 const Report = lazy(() => import("./report"))
 
@@ -59,6 +61,7 @@ export function EmailDiagnostics() {
 
   const data = check.busy ? check.data : settled(check.data)
   const verdict = data && verdictOf(data)
+  const answer = verdict && `${VERDICT_WORD[verdict.answer]} ${verdict.reason}`
 
   return (
     <div className="tool-container">
@@ -67,35 +70,45 @@ export function EmailDiagnostics() {
         title="Email Diagnostics"
         description="See whether a domain can be spoofed, and get the exact records that stop it"
         actions={
-          <ExportMenu
-            name={`email-${data?.domain ?? "report"}`}
-            disabled={!data || check.busy}
-            formats={[
-              {
-                label: "Markdown report",
-                extension: "md",
-                mime: "text/plain",
-                build: () => toMarkdown(data!),
-              },
-              csvFormat(() =>
-                toCsv(
-                  ["Severity", "Finding", "Evidence", "Record name", "Record value"],
-                  findingsOf(data!).map((finding) => [
-                    SEVERITY_LABEL[finding.severity],
-                    finding.title,
-                    finding.evidence,
-                    finding.record?.name,
-                    finding.record?.value,
-                  ])
-                )
-              ),
-              jsonFormat(() => ({
-                ...data,
-                verdict: verdictOf(data!),
-                findings: findingsOf(data!),
-              })),
-            ]}
-          />
+          <>
+            <ExportMenu
+              name={`email-${data?.domain ?? "report"}`}
+              disabled={!data || check.busy}
+              formats={[
+                {
+                  label: "Markdown report",
+                  extension: "md",
+                  mime: "text/plain",
+                  build: () => toMarkdown(data!),
+                },
+                csvFormat(() =>
+                  toCsv(
+                    ["Severity", "Finding", "Evidence", "Record name", "Record value"],
+                    findingsOf(data!).map((finding) => [
+                      SEVERITY_LABEL[finding.severity],
+                      finding.title,
+                      finding.evidence,
+                      finding.record?.name,
+                      finding.record?.value,
+                    ])
+                  )
+                ),
+                jsonFormat(() => ({
+                  ...data,
+                  verdict: verdictOf(data!),
+                  findings: findingsOf(data!),
+                })),
+              ]}
+            />
+            {data && !check.busy && (
+              <SaveReport
+                name={data.domain}
+                summary={`Can someone send fake mail as ${data.domain}? ${answer}`}
+                text={() => paragraphs(findingsToText(withRecords(data)), zoneText(data))}
+                query={{ q: data.domain, domain: "" }}
+              />
+            )}
+          </>
         }
       />
 
@@ -131,9 +144,7 @@ export function EmailDiagnostics() {
 
       {/* always mounted, because a live region that arrives with its text is often not read */}
       <p role="status" className="sr-only">
-        {verdict
-          ? `${VERDICT_WORD[verdict.answer]} ${verdict.reason}`
-          : check.busy && "Reading the records"}
+        {answer || (check.busy && "Reading the records")}
       </p>
 
       {check.error !== null && <RunError error={check.error} onRetry={() => start(text)} />}
@@ -163,12 +174,15 @@ function settled(report: EmailReport | null): EmailReport | null {
   return { ...report, mtaSts: { ...report.mtaSts, policy: { state: "failed", error } } }
 }
 
-function toMarkdown(report: EmailReport): string {
-  const { answer, reason } = verdictOf(report)
-  const findings = findingsOf(report).map(({ record, ...finding }) => ({
+// the record to publish is the fix
+const withRecords = (report: EmailReport) =>
+  findingsOf(report).map(({ record, ...finding }) => ({
     ...finding,
     fix: record ? `${record.name} ${record.type} ${record.value}` : finding.fix,
   }))
-  const list = findingsToMarkdown(`Email report for ${report.domain}`, findings)
+
+function toMarkdown(report: EmailReport): string {
+  const { answer, reason } = verdictOf(report)
+  const list = findingsToMarkdown(`Email report for ${report.domain}`, withRecords(report))
   return list.replace("\n\n", `\n\nCan it be spoofed? ${VERDICT_WORD[answer]} ${reason}\n\n`)
 }
