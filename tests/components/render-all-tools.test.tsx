@@ -5,7 +5,7 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { tools } from "@/lib/tool-registry"
 import { settled } from "./settle"
-import { loadTool } from "@/lib/tool-loaders"
+import { loadTool } from "../load-tool"
 
 // the cheap rigorous substitute for clicking through every tool by hand
 

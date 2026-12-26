@@ -194,7 +194,7 @@ This one lives in the docs build rather than in vitest, and it exists because th
 | `36 of the 48`                                       | one of total, offline, networked, saveable, or a per-category count, **and** the denominator must be the total |
 | `36 offline`, `36 of them never`, `36 fully working` | the offline count                                                                                              |
 | `12 networked tools`                                 | the networked count                                                                                            |
-| `7 categories`                                       | the category count                                                                                             |
+| `6 categories`                                       | the category count                                                                                             |
 
 Two design choices are worth naming. The denominator guard on the second row is what stops it matching `0 of 100`, which is a security-header score rather than a tool fraction. And the generated `tools/` directory is skipped entirely, because a check on a file that is rewritten from the same source on every build proves nothing.
 

@@ -1,17 +1,7 @@
 "use client"
 
-import {
-  Suspense,
-  lazy,
-  useEffect,
-  useMemo,
-  useState,
-  type ComponentType,
-  type LazyExoticComponent,
-} from "react"
-import type React from "react"
-import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { Fragment, useEffect, useState, type ReactNode } from "react"
+import { AppLink } from "@/components/app-link"
 import { toast } from "sonner"
 import { ChevronRight, Link2, Pin, PinOff, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -28,18 +18,6 @@ import {
   type ToolDefinition,
 } from "@/lib/tool-registry"
 import { rememberToolVisit } from "@/lib/tool-memory"
-import { loadTool } from "@/lib/tool-loaders"
-
-// one lazy component per slug, at module scope: a fresh identity per render would remount the tool
-const lazyTools = new Map<string, LazyExoticComponent<ComponentType>>()
-
-function lazyTool(slug: string): LazyExoticComponent<ComponentType> {
-  const existing = lazyTools.get(slug)
-  if (existing) return existing
-  const created = lazy(() => loadTool(slug))
-  lazyTools.set(slug, created)
-  return created
-}
 
 // most arrivals come from search and have never seen the home page; a collapsed icon rail was the only way out
 function Breadcrumb({ tool }: { tool: ToolDefinition }) {
@@ -48,23 +26,22 @@ function Breadcrumb({ tool }: { tool: ToolDefinition }) {
     <nav aria-label="Breadcrumb">
       <ol className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs">
         <li>
-          <Link
+          <AppLink
             href="/"
             className="focus-visible:ring-ring focus-visible:ring-offset-background hover:text-foreground rounded underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             All tools
-          </Link>
+          </AppLink>
         </li>
         {category && (
           <li className="flex items-center gap-1">
             <ChevronRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
-            {/* the home page reads ?cat=, so this lands on the category already filtered */}
-            <Link
-              href={`/?cat=${category.id}`}
+            <AppLink
+              href={`/#${category.id}`}
               className="focus-visible:ring-ring focus-visible:ring-offset-background hover:text-foreground rounded underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {category.label}
-            </Link>
+            </AppLink>
           </li>
         )}
         <li className="flex items-center gap-1">
@@ -92,12 +69,12 @@ function RelatedTools({ tool }: { tool: ToolDefinition }) {
       <ul className="mt-2 flex flex-wrap gap-2">
         {siblings.map((sibling) => (
           <li key={sibling.slug}>
-            <Link
-              href={`/tools/${sibling.slug}`}
+            <AppLink
+              href={`/tools/${sibling.slug}/`}
               className="border-border hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-ring focus-visible:ring-offset-background inline-flex h-8 items-center rounded-full border px-3 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               {sibling.title}
-            </Link>
+            </AppLink>
           </li>
         ))}
       </ul>
@@ -105,41 +82,18 @@ function RelatedTools({ tool }: { tool: ToolDefinition }) {
   )
 }
 
-// the placeholder repeats ToolHeader's title and geometry so the swap does not jump
-function ToolSkeleton({ tool, note }: { tool: ToolDefinition; note: React.ReactNode }) {
-  const Icon = tool.icon
-  return (
-    <div className="space-y-6" role="status" aria-live="polite">
-      <div className="flex min-w-0 items-start gap-3">
-        <Icon className="text-muted-foreground mt-1 size-6 shrink-0" aria-hidden="true" />
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-balance">{tool.title}</h1>
-          <p className="text-muted-foreground mt-1 max-w-3xl text-sm text-pretty">
-            {tool.description}
-          </p>
-          {note && <div className="mt-2">{note}</div>}
-        </div>
-      </div>
-
-      <div className="space-y-3" aria-hidden="true">
-        <div className="bg-muted h-28 animate-pulse rounded-lg" />
-        <div className="bg-muted h-40 animate-pulse rounded-lg" />
-      </div>
-
-      <span className="sr-only">Loading {tool.title}</span>
-    </div>
-  )
-}
-
-// its own suspense boundary: useSearchParams would otherwise drop the whole shell out of the static html
-function RememberVisit({ slug }: { slug: string }) {
-  const params = useSearchParams()
-  const search = params.toString()
-  // recents resume the last input, so this follows every url change, not just arrival
+// recents resume the last input. replaceState fires no event, so it is read on the way out
+function useRememberVisit(slug: string) {
   useEffect(() => {
-    rememberToolVisit(slug, search ? `?${search}` : "")
-  }, [slug, search])
-  return null
+    const save = () => rememberToolVisit(slug, window.location.search)
+    save()
+    window.addEventListener("pagehide", save)
+    document.addEventListener("visibilitychange", save)
+    return () => {
+      window.removeEventListener("pagehide", save)
+      document.removeEventListener("visibilitychange", save)
+    }
+  }, [slug])
 }
 
 function ToolActions({ tool, onReset }: { tool: ToolDefinition; onReset: () => void }) {
@@ -186,31 +140,15 @@ function ToolActions({ tool, onReset }: { tool: ToolDefinition; onReset: () => v
   )
 }
 
-// react.lazy, not next/dynamic: a module-scope next/dynamic map preloaded all 48 tool chunks on every tool page
-export function ToolShell({ slug }: { slug: string }) {
+export function ToolShell({ slug, children }: { slug: string; children: ReactNode }) {
   // bumped by reset: remounting clears the state a tool keeps outside the url
   const [resetKey, setResetKey] = useState(0)
-
-  const tool = useMemo(() => getToolBySlug(slug), [slug])
-  const Tool = tool ? lazyTool(tool.slug) : null
-
-  // unreachable: dynamicParams=false 404s unknown slugs before this renders
-  if (!tool || !Tool) return null
-
-  // one slot, every tool, under the title: offline-only tools need no note at all
-  const note =
-    tool.runtime && !(tool.runtime.offline && !tool.runtime.desktopOnly?.length) ? (
-      <div className="border-warning/60 border-l-2 pl-3">
-        <RuntimeDisclosure tool={tool} />
-      </div>
-    ) : null
+  const tool = getToolBySlug(slug)
+  useRememberVisit(slug)
+  if (!tool) return null
 
   return (
     <div className="space-y-4">
-      <Suspense fallback={null}>
-        <RememberVisit slug={tool.slug} />
-      </Suspense>
-
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Breadcrumb tool={tool} />
         <ToolActions
@@ -223,12 +161,8 @@ export function ToolShell({ slug }: { slug: string }) {
         />
       </div>
 
-      <ToolHeaderNote.Provider value={note}>
-        <Suspense fallback={<ToolSkeleton tool={tool} note={note} />}>
-          {/* the rule cannot see through the module-scope table; the identity per slug is stable */}
-          {/* eslint-disable-next-line react-hooks/static-components */}
-          <Tool key={resetKey} />
-        </Suspense>
+      <ToolHeaderNote.Provider value={<RuntimeDisclosure tool={tool} />}>
+        <Fragment key={resetKey}>{children}</Fragment>
       </ToolHeaderNote.Provider>
 
       <div className="pt-2">

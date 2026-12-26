@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config"
 import starlight from "@astrojs/starlight"
+import { categories } from "./scripts/read-registry.mjs"
 
 // https://astro.build/config
 export default defineConfig({
@@ -49,15 +50,7 @@ export default defineConfig({
         },
         {
           label: "Tools",
-          items: [
-            { label: "Calculators", slug: "tools/calculators" },
-            { label: "IP Tools", slug: "tools/ip-tools" },
-            { label: "Network Config", slug: "tools/network" },
-            { label: "Diagnostics", slug: "tools/diagnostics" },
-            { label: "Generators", slug: "tools/generators" },
-            { label: "Reference", slug: "tools/reference" },
-            { label: "Dev Tools", slug: "tools/devtools" },
-          ],
+          items: categories.map(({ id, label }) => ({ label, slug: `tools/${id}` })),
         },
         {
           label: "How the diagnostics work",

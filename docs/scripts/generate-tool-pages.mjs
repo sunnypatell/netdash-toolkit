@@ -3,22 +3,10 @@
 import { mkdir, rm, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
-import { readRegistry } from "./read-registry.mjs"
+import { categories, tools } from "./read-registry.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = path.resolve(here, "../src/content/docs/tools")
-
-// the sidebar is manual by design, so a new category is a change the sidebar has
-// to opt into. this list is the contract; drift fails the build.
-const SIDEBAR_CATEGORIES = [
-  "calculators",
-  "ip-tools",
-  "network",
-  "diagnostics",
-  "generators",
-  "reference",
-  "devtools",
-]
 
 function yamlString(value) {
   return `'${String(value).replace(/'/g, "''")}'`
@@ -214,21 +202,6 @@ async function formatter() {
 }
 
 const format = await formatter()
-
-const { categories, tools } = await readRegistry()
-
-const present = categories.map((c) => c.id)
-const missing = present.filter((id) => !SIDEBAR_CATEGORIES.includes(id))
-const stale = SIDEBAR_CATEGORIES.filter((id) => !present.includes(id))
-if (missing.length > 0 || stale.length > 0) {
-  throw new Error(
-    "[docs] the tool categories no longer match the manual sidebar.\n" +
-      (missing.length > 0 ? `  new in the registry: ${missing.join(", ")}\n` : "") +
-      (stale.length > 0 ? `  gone from the registry: ${stale.join(", ")}\n` : "") +
-      "  add or remove the entry in docs/astro.config.mjs under the Tools group, then update\n" +
-      "  SIDEBAR_CATEGORIES in docs/scripts/generate-tool-pages.mjs to match."
-  )
-}
 
 const byCategory = new Map()
 for (const tool of tools) {
