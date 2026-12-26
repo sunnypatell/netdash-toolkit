@@ -1,9 +1,8 @@
-"use client"
-
-import { useMemo } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+import { EmptyResult } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { TextOutput } from "@/components/tools/cidr-workbench/text-output"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -11,71 +10,93 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Network, Router, Settings } from "lucide-react"
-import { CopyButton } from "@/components/ui/copy-button"
-import { generateSwitchConfig } from "@/lib/vlan-utils"
-import type { PortRow, Vendor, VLANRow } from "./types"
+import { counted } from "@/lib/cidr-workbench"
+import { VLAN_PLATFORMS, type VlanOutput, type VlanPlatform } from "@/lib/vlan/platforms"
 
-interface ConfigPanelProps {
-  vlans: VLANRow[]
-  ports: PortRow[]
-  vendor: Vendor
-  onVendorChange: (vendor: Vendor) => void
+interface ConfigProps {
+  platform: VlanPlatform
+  onPlatform: (id: string) => void
+  output: VlanOutput
+  // problems listed above that this config still carries or leaves out
+  broken: number
+  dns: string
+  dnsError: string | null
+  onDns: (value: string) => void
 }
 
-export function ConfigPanel({ vlans, ports, vendor, onVendorChange }: ConfigPanelProps) {
-  // derived: a pure function of vendor, VLANs and ports, so a Generate button could only go stale
-  const config = useMemo(
-    () => generateSwitchConfig(ports, vendor, true, vlans),
-    [ports, vendor, vlans]
-  )
-
+export function Config({
+  platform,
+  onPlatform,
+  output,
+  broken,
+  dns,
+  dnsError,
+  onDns,
+}: ConfigProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          <Settings className="h-5 w-5" aria-hidden="true" />
-          <span>Switch Configuration</span>
-        </CardTitle>
-        <CardDescription>
-          Updates as you edit the VLANs and ports; there is nothing to generate
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <Label htmlFor="vlan-config-vendor">Vendor:</Label>
-          <Select value={vendor} onValueChange={(value: Vendor) => onVendorChange(value)}>
-            <SelectTrigger id="vlan-config-vendor" className="w-48">
+    <Section title="Configuration">
+      <Field label="Platform" className="max-w-xs">
+        {(control) => (
+          <Select value={platform.id} onValueChange={onPlatform}>
+            <SelectTrigger {...control} className="h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="cisco-ios">
-                <span className="flex items-center space-x-2">
-                  <Router className="h-4 w-4" aria-hidden="true" />
-                  <span>Cisco IOS</span>
-                </span>
-              </SelectItem>
-              <SelectItem value="aruba-cx">
-                <span className="flex items-center space-x-2">
-                  <Network className="h-4 w-4" aria-hidden="true" />
-                  <span>Aruba CX</span>
-                </span>
-              </SelectItem>
+              {VLAN_PLATFORMS.map(({ id, label }) => (
+                <SelectItem key={id} value={id}>
+                  {label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
-          <CopyButton value={config} label="vlan configuration" variant="outline" size="default" />
+        )}
+      </Field>
+      {broken > 0 && (
+        <p className="border-destructive border-l-2 pl-3 text-sm">
+          {counted(broken, "problem")} above {broken === 1 ? "is" : "are"} not solved in this
+          config. Fix {broken === 1 ? "it" : "them"} before you paste it.
+        </p>
+      )}
+      {output.ports ? (
+        <TextOutput text={output.ports} label={`${platform.label} VLAN and port config`} />
+      ) : (
+        <EmptyResult>There is nothing to write yet.</EmptyResult>
+      )}
+      {output.gateways && (
+        <div className="space-y-2 pt-2">
+          <h3 className="text-sm font-medium">Gateways</h3>
+          <p className="text-muted-foreground text-sm">
+            For the one device that routes between these VLANs.
+          </p>
+          <TextOutput text={output.gateways} label="gateway config" />
         </div>
-
-        <div className="space-y-2" aria-live="polite">
-          <Label htmlFor="vlan-generated-config">Configuration</Label>
-          <Textarea
-            id="vlan-generated-config"
-            value={config}
-            readOnly
-            className="min-h-[400px] font-mono text-sm"
-          />
+      )}
+      {output.dhcp && (
+        <div className="space-y-2 pt-2">
+          <h3 className="text-sm font-medium">DHCP</h3>
+          <Field label="DNS servers to hand out (optional)" error={dnsError} className="max-w-xs">
+            {(control) => (
+              <Input
+                {...control}
+                value={dns}
+                onChange={(event) => onDns(event.target.value)}
+                placeholder="10.0.10.53"
+                autoComplete="off"
+                spellCheck={false}
+                className="h-10 font-mono md:text-sm"
+              />
+            )}
+          </Field>
+          <TextOutput text={output.dhcp} label="DHCP config" />
         </div>
-      </CardContent>
-    </Card>
+      )}
+      {output.notes.length > 0 && (
+        <ul className="text-muted-foreground max-w-3xl list-disc space-y-1 pl-5 text-sm">
+          {output.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
+    </Section>
   )
 }

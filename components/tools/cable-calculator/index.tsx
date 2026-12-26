@@ -1,60 +1,152 @@
 "use client"
 
-import { Suspense, lazy } from "react"
-import { parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Cable } from "lucide-react"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { LoadFromProject } from "@/components/ui/load-from-project"
+import { SaveToProject } from "@/components/ui/save-to-project"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { COPPER_SPECS, answerCables, findCables, formatRun } from "@/lib/cable-specs"
+import { toCsv } from "@/lib/csv"
+import CopperPanel from "./copper"
+import FiberPanel from "./fiber"
+import FinderPanel from "./finder"
+import { fromSaved, toSaved } from "./saved"
+import { useCable, type CableState, type Tab } from "./state"
 
-const FiberPanel = lazy(() => import("./fiber"))
-const CopperPanel = lazy(() => import("./copper"))
+type Row = Record<string, string | number | boolean>
 
-const TABS = ["fiber", "copper"] as const
+function rowsFor({ tab, pick, copper, fiber }: CableState): Row[] {
+  if (tab === "pick") {
+    if (!pick.need) return []
+    return findCables(pick.need).map((option) => ({
+      cable: option.cable,
+      port: option.port,
+      reachM: option.reach,
+      spareM: Math.round(option.spare * 10) / 10,
+      verdict: option.verdict,
+      note: option.note,
+    }))
+  }
+  if (tab === "copper") {
+    const { result } = copper.outcome
+    if (!result) return []
+    return [
+      {
+        cable: COPPER_SPECS[copper.category].name,
+        permanentLinkM: result.permanentLinkM,
+        patchCordM: result.patchCordM,
+        channelM: result.channelM,
+        fastestGbps: result.best ?? "",
+        inStandard: result.withinSpec,
+        channelDelayNs: result.channelDelayNs,
+        poe: copper.poe ?? "",
+        deviceVolts: copper.power?.volts?.toFixed(1) ?? "",
+        notes: [...result.warnings, ...result.notes].join(" "),
+      },
+    ]
+  }
+  const { result } = fiber.outcome
+  if (!result) return []
+  return [
+    {
+      optic: fiber.portName,
+      fibre: fiber.grade,
+      lengthM: result.metres,
+      cableLossDb: result.cableLoss,
+      connectorLossDb: result.connectorLoss,
+      spliceLossDb: result.spliceLoss,
+      totalLossDb: result.totalLoss,
+      allowedDb: result.powerBudget,
+      spareDb: result.margin,
+      works: result.works,
+    },
+  ]
+}
 
-const fallback = (
-  <p className="text-muted-foreground py-8 text-center text-sm" data-panel-fallback>
-    Loading panel
-  </p>
-)
+function nameFor({ tab, pick, copper, fiber }: CableState): string {
+  if (tab === "pick") {
+    if (!pick.need) return "Cable"
+    const best = answerCables(pick.need, findCables(pick.need)).pick
+    return `${pick.speed} Gbit/s over ${pick.dist.trim()}${best ? `, ${best.cable}` : ""}`
+  }
+  if (tab === "copper") {
+    const { result } = copper.outcome
+    return `${COPPER_SPECS[copper.category].name} channel${result ? `, ${formatRun(result.channelM, result.imperial)}` : ""}`
+  }
+  const what = fiber.port ? fiber.port.port : `${fiber.wavelengthNm} nm`
+  return `${fiber.grade.toUpperCase()} ${what}, ${fiber.lengthText}`
+}
 
 export function CableCalculator() {
-  const [{ tab }, setQuery] = useQueryStates(
-    { tab: parseAsStringLiteral(TABS).withDefault("fiber") },
-    { history: "replace" }
-  )
+  const cable = useCable()
+  const { tab, setQuery } = cable
+  const rows = rowsFor(cable)
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Cable}
-        title="Cable Length & Signal Loss Calculator"
-        description="Fiber loss budgets and copper channel limits from the TIA and IEEE 802.3 figures"
+        title="Cable Calculator"
+        description="Which copper or fibre carries your speed over your distance, and what the link loses on the way"
+        actions={
+          <>
+            <LoadFromProject
+              itemType="cable"
+              onLoad={(data) => {
+                const loaded = fromSaved(data)
+                if (!loaded) return false
+                void setQuery(loaded)
+              }}
+              size="sm"
+            />
+            <ExportMenu
+              name={`cable-${tab}`}
+              disabled={rows.length === 0}
+              formats={[
+                csvFormat(() =>
+                  toCsv(
+                    Object.keys(rows[0]),
+                    rows.map((row) => Object.values(row).map(String))
+                  )
+                ),
+                jsonFormat(() => rows),
+              ]}
+            />
+            {rows.length > 0 && (
+              <SaveToProject
+                itemType="cable"
+                itemName={nameFor(cable)}
+                itemData={toSaved(cable)}
+                toolSource="Cable Calculator"
+                size="sm"
+              />
+            )}
+          </>
+        }
       />
 
       <Tabs
         value={tab}
-        onValueChange={(value) => setQuery({ tab: value as (typeof TABS)[number] })}
+        onValueChange={(next) => void setQuery({ tab: next as Tab })}
         className="space-y-6"
       >
         <TabsList>
-          <TabsTrigger value="fiber">Fiber Optic</TabsTrigger>
-          <TabsTrigger value="copper">Copper Ethernet</TabsTrigger>
+          <TabsTrigger value="pick">What works</TabsTrigger>
+          <TabsTrigger value="copper">Copper and PoE</TabsTrigger>
+          <TabsTrigger value="fiber">Fibre loss</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="fiber">
-          <Suspense fallback={fallback}>
-            <FiberPanel embedded />
-          </Suspense>
+        <TabsContent value="pick">
+          <FinderPanel />
         </TabsContent>
-
         <TabsContent value="copper">
-          <Suspense fallback={fallback}>
-            <CopperPanel embedded />
-          </Suspense>
+          <CopperPanel />
+        </TabsContent>
+        <TabsContent value="fiber">
+          <FiberPanel />
         </TabsContent>
       </Tabs>
     </div>
   )
 }
-
-export default CableCalculator

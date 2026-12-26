@@ -1,306 +1,227 @@
 "use client"
 
-import { useMemo } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { HardDrive, Info } from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
+import { HardDrive } from "lucide-react"
+import { AppLink } from "@/components/app-link"
+import { Section } from "@/components/net/section"
+import { Answer } from "@/components/ui/answer"
 import { CopyButton } from "@/components/ui/copy-button"
+import { Examples } from "@/components/ui/examples"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { ToolHeader } from "@/components/ui/tool-header"
+import { toCsv } from "@/lib/csv"
 import {
   BINARY_UNITS,
-  DATA_UNITS,
   DECIMAL_UNITS,
-  DEFAULT_UNIT_ID,
   convertAll,
   exactString,
-  findUnit,
+  formatBits,
+  parseQuantity,
+  rateSymbol,
   type Conversion,
   type DataUnit,
+  type Quantity,
 } from "@/lib/data-units"
 
-const PRESETS = [
-  { value: "100", unit: "MB" },
-  { value: "1", unit: "GB" },
-  { value: "4.7", unit: "GB" },
-  { value: "1", unit: "GiB" },
-  { value: "100", unit: "Mbit" },
-  { value: "1", unit: "Gbit" },
-]
-
-function ResultRow({ result }: { result: Conversion }) {
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border p-3">
-      <div className="min-w-0">
-        <span className="font-mono font-medium break-all">{result.display}</span>
-        <span className="text-muted-foreground ml-2 font-mono text-sm">{result.unit.symbol}</span>
-        <p className="text-muted-foreground text-xs">{result.unit.name}</p>
-      </div>
-      <CopyButton value={exactString(result.value)} size="sm" />
-    </div>
-  )
-}
-
-function ResultGrid({
-  units,
-  results,
-  className,
-}: {
-  units: DataUnit[]
-  results: Map<string, Conversion>
-  className: string
-}) {
-  return (
-    <div className={className}>
-      {units.map((unit) => {
-        const result = results.get(unit.id)
-        return result ? <ResultRow key={unit.id} result={result} /> : null
-      })}
-    </div>
-  )
-}
+const DEFAULT = "1.5 TiB"
+const EXAMPLES = ["100 Mbps", "4.7 GB", "1 TB", "10 Gbps", "512 MiB", "2 TB/day"]
 
 export function DataUnitConverter() {
   const [query, setQuery] = useQueryStates(
     {
-      value: parseAsString.withDefault("100"),
-      unit: parseAsString.withDefault(DEFAULT_UNIT_ID),
+      q: parseAsString,
+      // links saved before value and unit became one field
+      value: parseAsString,
+      unit: parseAsString,
     },
-    // typing should not fill the back button with one entry per keystroke
     { history: "replace" }
   )
+  const legacy =
+    query.value === null && query.unit === null
+      ? null
+      : `${query.value ?? "100"} ${query.unit ?? "MB"}`
+  const text = query.q ?? legacy ?? DEFAULT
+  const setText = (q: string) => void setQuery({ q, value: null, unit: null })
 
-  const { value, unit } = query
-  const selected = findUnit(unit)
-
-  // pure function of value and unit, so there is nothing for a Convert button to do
-  const conversions = useMemo(() => {
-    const results = convertAll(Number.parseFloat(value), unit)
-    return results === null ? null : new Map(results.map((r) => [r.unit.id, r]))
-  }, [value, unit])
-
-  // split by field so each control only claims the message its own value caused
-  const invalidUnit = value.trim() !== "" && selected === null
-  const invalidValue = value.trim() !== "" && selected !== null && conversions === null
-
-  const error = invalidUnit
-    ? `"${unit}" is not a unit this converter knows`
-    : invalidValue
-      ? "Enter a value of zero or more"
-      : ""
+  const parsed = text.trim() ? parseQuantity(text) : null
+  const quantity = parsed?.ok ? parsed.value : null
+  const conversions = quantity && convertAll(quantity.bits, "bit")
+  const symbolOf = (unit: DataUnit) => (quantity?.rate ? rateSymbol(unit) : unit.symbol)
+  const rows = conversions?.map(({ unit, value }) => [symbolOf(unit), exactString(value)]) ?? []
+  const sentence = quantity && describe(quantity)
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={HardDrive}
         title="Data Unit Converter"
-        description="Convert between bits and bytes across decimal (SI) and binary (IEC) multiples"
+        description="Any size or speed in bits and bytes, by the thousand and by 1024"
+        actions={
+          <ExportMenu
+            name="data-units"
+            disabled={!conversions}
+            formats={[
+              csvFormat(() => toCsv(["Unit", "Value"], rows)),
+              jsonFormat(() => ({ input: quantity?.label, values: Object.fromEntries(rows) })),
+            ]}
+          />
+        }
       />
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription id="data-unit-converter-error">{error}</AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Input</CardTitle>
-            <CardDescription>Every other unit follows as you type</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="data-value">Value</Label>
-              <Input
-                id="data-value"
-                type="number"
-                inputMode="decimal"
-                value={value}
-                onChange={(e) => setQuery({ value: e.target.value })}
-                min={0}
-                step="any"
-                className="font-mono"
-                aria-invalid={invalidValue}
-                aria-describedby={invalidValue ? "data-unit-converter-error" : undefined}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="data-unit">Unit</Label>
-              <Select value={unit} onValueChange={(v) => setQuery({ unit: v })}>
-                <SelectTrigger
-                  id="data-unit"
-                  className="w-full"
-                  aria-invalid={invalidUnit}
-                  aria-describedby={invalidUnit ? "data-unit-converter-error" : undefined}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-h-80">
-                  <SelectGroup>
-                    <SelectLabel>Decimal (SI, powers of 1000)</SelectLabel>
-                    {DECIMAL_UNITS.map((u) => (
-                      <SelectItem key={u.id} value={u.id}>
-                        {u.name} ({u.symbol})
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                  <SelectGroup>
-                    <SelectLabel>Binary (IEC, powers of 1024)</SelectLabel>
-                    {BINARY_UNITS.map((u) => (
-                      <SelectItem key={u.id} value={u.id}>
-                        {u.name} ({u.symbol})
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              {selected && (
-                <p className="text-muted-foreground text-xs">
-                  1 {selected.symbol} ={" "}
-                  {selected.bits.toLocaleString("en-US", { maximumFractionDigits: 0 })} bit
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2 pt-2">
-              <p className="text-muted-foreground text-xs">Quick values</p>
-              <div className="flex flex-wrap gap-2">
-                {PRESETS.map((preset) => (
-                  <Button
-                    key={`${preset.value}-${preset.unit}`}
-                    variant="outline"
-                    size="sm"
-                    className="font-mono"
-                    onClick={() => setQuery({ value: preset.value, unit: preset.unit })}
-                  >
-                    {preset.value} {preset.unit}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Decimal multiples (SI)</CardTitle>
-            <CardDescription>
-              Powers of 1000, per IEC 80000-13. 1 kB = 1000 B, 1 kbit = 1000 bit. Network rates and
-              drive capacities are quoted this way.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {conversions ? (
-              <ResultGrid
-                units={DECIMAL_UNITS}
-                results={conversions}
-                className="grid grid-cols-1 gap-2 md:grid-cols-2"
-              />
-            ) : (
-              <p className="text-muted-foreground py-8 text-center">Enter a valid value</p>
-            )}
-          </CardContent>
-        </Card>
+      <div className="space-y-2">
+        <Field
+          label="Size or speed"
+          error={parsed && !parsed.ok ? parsed.error : null}
+          hint={quantity?.note}
+          className="max-w-md"
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={DEFAULT}
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="h-10 font-mono md:text-sm"
+            />
+          )}
+        </Field>
+        <Examples values={EXAMPLES} onPick={setText} />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Binary multiples (IEC)</CardTitle>
-          <CardDescription>
-            Powers of 1024. 1 KiB = 1024 B, 1 Kibit = 1024 bit. RAM sizes and most operating system
-            file managers report these.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {conversions ? (
-            <ResultGrid
-              units={BINARY_UNITS}
-              results={conversions}
-              className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-5"
-            />
-          ) : (
-            <p className="text-muted-foreground py-8 text-center">
-              Enter a valid value to see binary units
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Why MB and MiB are different numbers</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Alert>
-            <Info className="h-4 w-4" />
-            <AlertDescription className="text-sm">
-              A megabyte is 1,000,000 bytes and a mebibyte is 1,048,576 bytes: a 4.9% gap that
-              becomes 12.6% at the tebi scale. The bit units are spelled <code>kbit</code> and{" "}
-              <code>Kibit</code> rather than <code>kb</code>, because <code>kb</code> and{" "}
-              <code>kB</code> differ only by case and an eight-fold error is easy to miss.
-            </AlertDescription>
-          </Alert>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th scope="col" className="p-2 text-left font-medium">
-                    Prefix
-                  </th>
-                  <th scope="col" className="p-2 text-left font-medium">
-                    Decimal (SI)
-                  </th>
-                  <th scope="col" className="p-2 text-left font-medium">
-                    Binary (IEC)
-                  </th>
-                  <th scope="col" className="p-2 text-left font-medium">
-                    Difference
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {[1, 2, 3, 4, 5].map((exp) => {
-                  const dec = 1000 ** exp
-                  const bin = 1024 ** exp
-                  const symbols = ["k", "M", "G", "T", "P"]
-                  const iec = ["Ki", "Mi", "Gi", "Ti", "Pi"]
-                  return (
-                    <tr key={exp} className="border-b">
-                      <td className="p-2 font-medium">
-                        {symbols[exp - 1]} / {iec[exp - 1]}
-                      </td>
-                      <td className="p-2 font-mono">
-                        1 {symbols[exp - 1]}B = {dec.toLocaleString("en-US")} B
-                      </td>
-                      <td className="p-2 font-mono">
-                        1 {iec[exp - 1]}B = {bin.toLocaleString("en-US")} B
-                      </td>
-                      <td className="p-2 font-mono">+{(((bin - dec) / dec) * 100).toFixed(1)}%</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+      {quantity && conversions && sentence && (
+        <div className="space-y-8">
+          <div className="space-y-1">
+            <Answer spoken={sentence.join(" ")}>
+              <strong className="tabular">{quantity.label}</strong> {sentence[1]}
+            </Answer>
+            {quantity.rate && (
+              <p className="text-muted-foreground text-sm">
+                <AppLink
+                  href={`/tools/bandwidth-calculator/?${new URLSearchParams({ size: "100 GB", speed: formatBits(quantity.bits, { kind: "bit", rate: true }), overhead: "5.1" })}`}
+                  className="text-link focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                >
+                  See how long a file takes at this speed
+                </AppLink>
+              </p>
+            )}
           </div>
-          <p className="text-muted-foreground text-xs">
-            {DATA_UNITS.length} units, every factor exact: the largest, PiB, is 2^53 bits, which is
-            the last integer a double represents without rounding.
-          </p>
-        </CardContent>
-      </Card>
+
+          <Section title="In every unit" description="The copy button takes the unrounded figure.">
+            <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
+              {UNIT_GROUPS.map(({ heading, units }) => (
+                <UnitList
+                  key={heading}
+                  heading={heading}
+                  conversions={conversions.filter(({ unit }) => units.includes(unit))}
+                  symbolOf={symbolOf}
+                />
+              ))}
+            </div>
+          </Section>
+        </div>
+      )}
+
+      <Explanation />
     </div>
+  )
+}
+
+function describe({ bits, rate, label }: Quantity): [string, string] {
+  if (!rate) {
+    const decimal = formatBits(bits, { kind: "byte" })
+    const binary = formatBits(bits, { kind: "byte", base: "binary" })
+    const other = [decimal, binary].filter((value) => value !== label)
+    return [label, `is ${other.join(", or ")}, or ${formatBits(bits, { kind: "bit" })}.`]
+  }
+  const speed = formatBits(bits, { kind: "bit", rate: true })
+  const moved = (seconds: number) => formatBits(bits * seconds, { kind: "byte" })
+  return [
+    label,
+    `${speed === label ? "" : `is ${speed} and `}moves ${moved(1)} a second, ${moved(3600)} an hour, ${moved(86400)} a day.`,
+  ]
+}
+
+const UNIT_GROUPS = [
+  { heading: "Bytes, by the thousand", units: DECIMAL_UNITS.filter(({ kind }) => kind === "byte") },
+  { heading: "Bits, by the thousand", units: DECIMAL_UNITS.filter(({ kind }) => kind === "bit") },
+  { heading: "Bytes, by 1024", units: BINARY_UNITS.filter(({ kind }) => kind === "byte") },
+  { heading: "Bits, by 1024", units: BINARY_UNITS.filter(({ kind }) => kind === "bit") },
+]
+
+function UnitList({
+  heading,
+  conversions,
+  symbolOf,
+}: {
+  heading: string
+  conversions: readonly Conversion[]
+  symbolOf: (unit: DataUnit) => string
+}) {
+  return (
+    <div className="min-w-0">
+      <h3 className="border-b pb-2 text-sm font-medium">{heading}</h3>
+      <ul className="divide-y text-sm">
+        {conversions.map(({ unit, value, display }) => (
+          <li key={unit.id} className="flex items-center justify-between gap-2 py-0.5">
+            <span className="tabular min-w-0 font-mono wrap-anywhere">
+              <span>{display}</span> <span className="text-muted-foreground">{symbolOf(unit)}</span>
+            </span>
+            <CopyButton
+              value={exactString(value)}
+              label={`value in ${symbolOf(unit)}`}
+              className="-mr-2"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const GAPS = ["k", "M", "G", "T", "P", "E"].map((prefix, index) => {
+  const thousand = 1000 ** (index + 1)
+  return {
+    prefix,
+    binary: `${prefix.toUpperCase()}iB`,
+    gap: `${((1024 ** (index + 1) / thousand - 1) * 100).toFixed(1)}%`,
+  }
+})
+
+function Explanation() {
+  return (
+    <Section title="Why the numbers differ">
+      <dl className="grid max-w-5xl gap-x-10 gap-y-4 text-sm md:grid-cols-2">
+        <div className="space-y-1">
+          <dt className="font-medium">Bits or bytes: a factor of 8</dt>
+          <dd className="text-muted-foreground text-pretty">
+            Networks count bits, files count bytes, and a byte is 8 bits. A 100 Mbps line moves at
+            most 12.5 MB a second. A small b means bits, a capital B bytes, which is why this page
+            spells out Mbit.
+          </dd>
+        </div>
+        <div className="space-y-1">
+          <dt className="font-medium">1000 or 1024: a gap that grows</dt>
+          <dd className="text-muted-foreground text-pretty">
+            MB, GB and TB are powers of 1000; MiB, GiB and TiB are powers of 1024. Drive makers and
+            macOS use the first. Windows counts the second but writes GB, so a 1 TB drive shows as
+            931 GB.
+          </dd>
+        </div>
+      </dl>
+      <p className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        How much larger the 1024 unit is:
+        {GAPS.map(({ prefix, binary, gap }) => (
+          <span key={prefix} className="tabular text-foreground font-mono whitespace-nowrap">
+            {binary} {gap}
+          </span>
+        ))}
+      </p>
+    </Section>
   )
 }

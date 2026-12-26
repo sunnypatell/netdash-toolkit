@@ -1,170 +1,131 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { parseAsBoolean, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { toast } from "sonner"
+import { Download, Eye, EyeOff, Printer, QrCode } from "lucide-react"
+import { Section } from "@/components/net/section"
+import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Download, Eye, EyeOff, QrCode, Info, Wifi, ShieldAlert } from "lucide-react"
 import { CopyButton } from "@/components/ui/copy-button"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { LoadFromProject } from "@/components/ui/load-from-project"
 import { SaveToProject } from "@/components/ui/save-to-project"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { LoadFromProject } from "@/components/ui/load-from-project"
-import { toast } from "sonner"
-import type { ProjectItem } from "@/contexts/project-context"
+import { downloadBlob } from "@/lib/download"
 import {
+  QUIET_ZONE,
   SECURITY_LABELS,
   buildWifiUri,
+  isReady,
   qrFileStem,
+  qrPath,
+  qrSvg,
   utf8Length,
   validateWifiConfig,
+  type QrModules,
   type WifiConfig,
-  type WifiSecurity,
 } from "@/lib/wifi-qr"
-import QRCode from "qrcode"
+import { Pick, Tick } from "./wireless-tools/pick"
 
-const SECURITY_TYPES = ["wpa2", "wpa3", "wep", "open"] as const
+const SECURITY_TYPES = ["wpa2", "wpa3", "open", "wep"] as const
+
+async function toPng(modules: QrModules): Promise<Blob | null> {
+  const side = modules.size + QUIET_ZONE * 2
+  const scale = Math.ceil(1200 / side)
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = side * scale
+  const context = canvas.getContext("2d")
+  if (!context) return null
+  context.fillStyle = "white"
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.scale(scale, scale)
+  context.fillStyle = "black"
+  context.fill(new Path2D(qrPath(modules)))
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
+}
 
 export function WifiQRGenerator() {
-  // the SSID and network shape go in the url; the passphrase and the QR image never do
   const [query, setQuery] = useQueryStates(
     {
       ssid: parseAsString.withDefault(""),
       security: parseAsStringLiteral(SECURITY_TYPES).withDefault("wpa2"),
       hidden: parseAsBoolean.withDefault(false),
     },
-    // typing should not fill the back button with one entry per keystroke
     { history: "replace" }
   )
-
+  // memory only: never the address, never a saved project
   const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [qrDataUrl, setQrDataUrl] = useState("")
-  const [qrError, setQrError] = useState("")
+  const [shown, setShown] = useState(false)
+  const [printsPassword, setPrintsPassword] = useState(true)
+  const [code, setCode] = useState<{ text: string; modules: QrModules } | null>(null)
 
+  const { ssid, security, hidden } = query
   const config: WifiConfig = useMemo(
-    () => ({
-      ssid: query.ssid,
-      password,
-      security: query.security,
-      hidden: query.hidden,
-    }),
-    [query.ssid, query.security, query.hidden, password]
+    () => ({ ssid, security, hidden, password }),
+    [ssid, security, hidden, password]
   )
-
   const validation = useMemo(() => validateWifiConfig(config), [config])
-  const valid = validation.errors.length === 0
-  // the URI is a pure function of the config; only the raster image is async
-  const qrString = useMemo(() => (valid ? buildWifiUri(config) : ""), [valid, config])
+  const text = isReady(validation) ? buildWifiUri(config) : ""
 
   useEffect(() => {
-    if (!qrString) {
-      setQrDataUrl("")
-      setQrError("")
-      return
-    }
-    // rapid typing resolves out of order, so a stale image must not win
+    if (!text) return
     let live = true
-    QRCode.toDataURL(qrString, {
-      width: 256,
-      margin: 2,
-      color: { dark: "#000000", light: "#FFFFFF" },
-      errorCorrectionLevel: "M",
-    })
-      .then((url) => {
-        if (!live) return
-        setQrDataUrl(url)
-        setQrError("")
+    void import("qrcode")
+      .then(({ default: QRCode }) => {
+        const { modules } = QRCode.create(text, { errorCorrectionLevel: "M" })
+        if (live) setCode({ text, modules })
       })
       .catch(() => {
-        if (!live) return
-        setQrDataUrl("")
-        setQrError("Could not render a QR code for this configuration")
+        if (live) toast.error("Could not draw the code", { description: "Reload the page." })
       })
     return () => {
       live = false
     }
-  }, [qrString])
+  }, [text])
 
-  // carries the passphrase, so it stays in memory; nothing writes it out without the copy button
-  const configJson = useMemo(
-    () =>
-      JSON.stringify(
-        { ssid: config.ssid, security: config.security, hidden: config.hidden, password },
-        null,
-        2
-      ),
-    [config.ssid, config.security, config.hidden, password]
-  )
+  const modules = code !== null && code.text === text ? code.modules : null
+  const ssidBytes = utf8Length(ssid)
+  const secured = security !== "open"
+  const sentence = `Scan this to join ${ssid}.`
 
-  const downloadQR = async (format: "png" | "svg") => {
-    if (!qrString) return
-    try {
-      const stem = qrFileStem(config.ssid)
-      let dataUrl: string
-      if (format === "svg") {
-        const svg = await QRCode.toString(qrString, { type: "svg", width: 256, margin: 2 })
-        dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-      } else {
-        dataUrl = await QRCode.toDataURL(qrString, {
-          width: 512,
-          margin: 2,
-          errorCorrectionLevel: "H",
-        })
-      }
-      // binary/svg stays on the data-url anchor path; downloadTextFile only models utf-8 text
-      const link = document.createElement("a")
-      link.href = dataUrl
-      link.download = `${stem}.${format}`
-      link.click()
-      toast.success(`QR code saved as ${format.toUpperCase()}`)
-    } catch {
-      toast.error("Could not download QR code")
-    }
+  const download = async (format: "png" | "svg") => {
+    if (!modules) return
+    const blob =
+      format === "svg"
+        ? new Blob([qrSvg(modules)], { type: "image/svg+xml" })
+        : await toPng(modules)
+    if (blob) downloadBlob(blob, `${qrFileStem(ssid)}.${format}`)
+    else toast.error("Could not make the PNG", { description: "The SVG download still works." })
   }
 
-  const handleLoadFromProject = (data: Record<string, unknown>, _item: ProjectItem) => {
-    const loaded = data.security
-    const security: WifiSecurity = SECURITY_TYPES.includes(loaded as WifiSecurity)
-      ? (loaded as WifiSecurity)
-      : "wpa2"
+  const load = (data: Record<string, unknown>) => {
     void setQuery({
-      ssid: typeof data.ssid === "string" ? data.ssid.slice(0, 32) : "",
-      security,
+      ssid: typeof data.ssid === "string" ? data.ssid : "",
+      security: SECURITY_TYPES.find((type) => type === data.security) ?? "wpa2",
       hidden: data.hidden === true,
     })
-    setPassword(typeof data.password === "string" ? data.password.slice(0, 63) : "")
+    // projects saved before passwords were left out still carry one
+    setPassword(typeof data.password === "string" ? data.password : "")
   }
-
-  const ssidBytes = utf8Length(config.ssid)
-  // one joint surface: the ssid and passphrase rules land in the same error list
-  const showErrors = validation.errors.length > 0 && config.ssid !== ""
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={QrCode}
-        title="WiFi QR Code Generator"
-        description="Generate a WIFI: URI QR code for a network. Scan with any phone camera to join."
+        title="WiFi QR Generator"
+        description="A code guests scan to join your Wi-Fi, to download or print"
         actions={
           <>
-            <LoadFromProject itemType="wifi-qr" onLoad={handleLoadFromProject} size="sm" />
-            {config.ssid && (
+            <LoadFromProject itemType="wifi-qr" onLoad={load} size="sm" />
+            {ssid && (
               <SaveToProject
                 itemType="wifi-qr"
-                itemName={config.ssid}
-                itemData={{ ...config, qrString }}
-                toolSource="WiFi QR Code Generator"
+                itemName={ssid}
+                itemData={{ ssid, security, hidden }}
+                toolSource="WiFi QR Generator"
                 size="sm"
               />
             )}
@@ -172,217 +133,195 @@ export function WifiQRGenerator() {
         }
       />
 
-      <Alert>
-        <ShieldAlert className="h-4 w-4" />
-        <AlertDescription>
-          The network name and security type are in this page&apos;s address so the setup is
-          shareable. <strong>The passphrase is not, and never will be.</strong> A URL is recorded in
-          browser history, sent in the referer header of outbound links, and logged by any proxy on
-          the path, so a shared link asks the recipient for the passphrase instead of carrying it.
-        </AlertDescription>
-      </Alert>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wifi className="h-5 w-5" />
-              Network Configuration
-            </CardTitle>
-            <CardDescription>Enter the WiFi network details</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="ssid">Network Name (SSID)</Label>
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="space-y-5">
+          <Field
+            label="Network name (SSID)"
+            hint={ssidBytes === ssid.length ? undefined : `${ssidBytes} of 32 bytes used`}
+            error={ssid ? validation.errors.ssid : null}
+          >
+            {(control) => (
               <Input
-                id="ssid"
-                value={config.ssid}
-                onChange={(e) => setQuery({ ssid: e.target.value })}
-                placeholder="My WiFi Network"
-                aria-invalid={showErrors}
-                aria-describedby={showErrors ? "wifi-qr-error" : undefined}
+                {...control}
+                value={ssid}
+                onChange={(event) => void setQuery({ ssid: event.target.value })}
+                placeholder="Guest Wi-Fi"
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className="h-10 md:text-sm"
               />
-              <p className="text-muted-foreground text-xs">
-                {ssidBytes}/32 bytes
-                {ssidBytes !== config.ssid.length ? ` (${config.ssid.length} characters)` : ""} -
-                the IEEE 802.11 limit counts bytes, not characters
-              </p>
-            </div>
+            )}
+          </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="security">Security Type</Label>
-              <Select
-                value={config.security}
-                onValueChange={(v) => setQuery({ security: v as WifiSecurity })}
-              >
-                <SelectTrigger id="security" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SECURITY_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {SECURITY_LABELS[type]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <Pick
+            label="Security"
+            value={security}
+            options={SECURITY_TYPES.map((type) => [type, SECURITY_LABELS[type]] as const)}
+            onPick={(next) => void setQuery({ security: next })}
+          />
 
-            {config.security !== "open" && (
-              <div className="space-y-2">
-                <Label htmlFor="password">Passphrase</Label>
-                <div className="relative">
+          {secured && (
+            <Field
+              label="Password"
+              hint="Stays on this page. It is not in the link, and projects do not save it."
+              error={password ? validation.errors.password : null}
+            >
+              {(control) => (
+                <div className="flex gap-2">
                   <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
+                    {...control}
+                    type={shown ? "text" : "password"}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={config.security === "wep" ? "WEP key" : "WiFi passphrase"}
+                    onChange={(event) => setPassword(event.target.value)}
                     autoComplete="off"
-                    className="pr-10"
-                    aria-invalid={showErrors}
-                    aria-describedby={showErrors ? "wifi-qr-error" : undefined}
+                    spellCheck={false}
+                    className="h-10 font-mono md:text-sm"
                   />
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute top-0 right-0 h-full px-3 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide passphrase" : "Show passphrase"}
+                    variant="outline"
+                    className="size-10 shrink-0"
+                    aria-label={shown ? "Hide password" : "Show password"}
+                    onClick={() => setShown(!shown)}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
                   </Button>
                 </div>
-                <p className="text-muted-foreground text-xs">
-                  {config.security === "wep"
-                    ? "WEP: 5 or 13 ASCII characters, or 10 or 26 hex digits"
-                    : `WPA: 8-63 characters or a 64 digit hex PSK (${password.length} entered)`}
-                </p>
-              </div>
-            )}
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="hidden"
-                checked={config.hidden}
-                onCheckedChange={(checked) => setQuery({ hidden: checked === true })}
-              />
-              <Label htmlFor="hidden" className="text-sm font-normal">
-                Hidden network (SSID not broadcast)
-              </Label>
-            </div>
-
-            {showErrors && (
-              <Alert variant="destructive">
-                <AlertTitle>Cannot generate a code yet</AlertTitle>
-                <AlertDescription id="wifi-qr-error">
-                  <ul className="list-inside list-disc space-y-1">
-                    {validation.errors.map((message) => (
-                      <li key={message}>{message}</li>
-                    ))}
-                  </ul>
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {validation.warnings.length > 0 && (
-              <Alert>
-                <Info className="h-4 w-4" />
-                <AlertDescription>
-                  <ul className="list-inside list-disc space-y-1 text-xs">
-                    {validation.warnings.map((message) => (
-                      <li key={message}>{message}</li>
-                    ))}
-                  </ul>
-                </AlertDescription>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <QrCode className="h-5 w-5" />
-                Generated QR Code
-              </CardTitle>
-              <CardDescription>
-                {config.ssid
-                  ? `${config.ssid} - ${SECURITY_LABELS[config.security]}`
-                  : "Enter network details to generate"}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center space-y-4">
-              {qrDataUrl ? (
-                <>
-                  <div className="rounded-lg bg-white p-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={qrDataUrl}
-                      alt={`WiFi QR code for the network ${config.ssid}`}
-                      className="h-48 w-48"
-                    />
-                  </div>
-
-                  <div className="flex w-full flex-wrap justify-center gap-2">
-                    <Button onClick={() => downloadQR("png")} variant="outline" size="sm">
-                      <Download className="mr-2 h-4 w-4" />
-                      Export PNG
-                    </Button>
-                    <Button onClick={() => downloadQR("svg")} variant="outline" size="sm">
-                      <Download className="mr-2 h-4 w-4" />
-                      Export SVG
-                    </Button>
-                    <CopyButton value={qrString} variant="outline" />
-                  </div>
-                </>
-              ) : (
-                <div className="flex h-48 w-48 items-center justify-center rounded-lg border-2 border-dashed">
-                  <p className="text-muted-foreground text-center text-sm">
-                    {qrError || (config.ssid ? "Fix the errors to generate" : "Enter an SSID")}
-                  </p>
-                </div>
               )}
-            </CardContent>
-          </Card>
-
-          {qrString && (
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">WIFI: URI</CardTitle>
-                <CardDescription className="text-xs">
-                  Reserved characters are backslash-escaped. A raw hex key (64 digits for WPA, 10 or
-                  26 for WEP) is left bare so it is read as key bytes; any other all-hex value is
-                  quoted so it is read as a passphrase. This string contains the passphrase.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-start gap-2">
-                  <code className="bg-muted block min-w-0 flex-1 rounded p-2 font-mono text-xs break-all">
-                    {showPassword ? qrString : buildWifiUri({ ...config, password: "*".repeat(8) })}
-                  </code>
-                  <CopyButton value={configJson} className="shrink-0" />
-                </div>
-                {!showPassword && config.security !== "open" && (
-                  <p className="text-muted-foreground mt-2 text-xs">
-                    Passphrase masked. Use the eye button above to reveal it.
-                  </p>
-                )}
-                <p className="text-muted-foreground mt-2 text-xs">
-                  Copy takes the whole configuration as JSON, passphrase included.
-                </p>
-              </CardContent>
-            </Card>
+            </Field>
           )}
 
-          <p className="text-muted-foreground text-xs">
-            Saving to a project stores the passphrase alongside the SSID so the code can be
-            regenerated later. That is a deliberate click, not something typing does.
-          </p>
+          <Tick
+            checked={hidden}
+            onChange={(next) => void setQuery({ hidden: next })}
+            label="This network hides its name"
+          />
+
+          {validation.warnings.length > 0 && (ssid || password) && (
+            <ul className="text-warning space-y-1 text-sm">
+              {validation.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="max-w-sm space-y-4">
+          {modules ? (
+            <>
+              <Answer spoken={sentence} className="break-words">
+                Scan this to join <strong>{ssid}</strong>.
+              </Answer>
+              <Code modules={modules} label={`Wi-Fi code for ${ssid}`} />
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" onClick={() => void download("png")}>
+                  <Download aria-hidden="true" />
+                  PNG
+                </Button>
+                <Button type="button" variant="outline" onClick={() => void download("svg")}>
+                  <Download aria-hidden="true" />
+                  SVG
+                </Button>
+                <Button type="button" variant="outline" onClick={() => window.print()}>
+                  <Printer aria-hidden="true" />
+                  Print card
+                </Button>
+              </div>
+              {secured && (
+                <Tick
+                  checked={printsPassword}
+                  onChange={setPrintsPassword}
+                  label="Write the password on the card"
+                />
+              )}
+              <p className="text-muted-foreground text-sm text-pretty">
+                {secured
+                  ? "Anyone who can see this code can read the password from it."
+                  : "This network is open, so the code holds only its name."}
+              </p>
+            </>
+          ) : (
+            <div className="text-muted-foreground flex aspect-square w-full items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-pretty">
+              {ssid
+                ? "Enter the password and the code appears here."
+                : "Enter the network name and password and the code appears here."}
+            </div>
+          )}
         </div>
       </div>
+
+      {modules && (
+        <Section
+          title="What the code says"
+          aside={<CopyButton value={text} label="code text, password included" />}
+        >
+          <code className="block font-mono text-sm break-all">
+            {shown || !secured ? text : buildWifiUri({ ...config, password: "********" })}
+          </code>
+        </Section>
+      )}
+
+      {modules && (
+        <PrintCard
+          ssid={ssid}
+          password={secured && printsPassword ? password : null}
+          modules={modules}
+        />
+      )}
     </div>
+  )
+}
+
+// always black on white, whatever the theme: scanners need the contrast
+function Code({ modules, label }: { modules: QrModules; label: string }) {
+  const side = modules.size + QUIET_ZONE * 2
+  return (
+    <svg
+      viewBox={`0 0 ${side} ${side}`}
+      role="img"
+      aria-label={label}
+      shapeRendering="crispEdges"
+      className="w-full rounded-lg border bg-white"
+    >
+      <path d={qrPath(modules)} fill="black" />
+    </svg>
+  )
+}
+
+// ids, because the site print stylesheet hides everything outside the page body by id
+const PRINT_ONLY_CARD = `@media print {
+  body:has(#wifi-print-card) > :not(#wifi-print-card) { display: none }
+  body:has(#main-content) > #wifi-print-card#wifi-print-card { display: block }
+}`
+
+// sits outside the app so that printing can hide everything else on the page
+function PrintCard({
+  ssid,
+  password,
+  modules,
+}: {
+  ssid: string
+  password: string | null
+  modules: QrModules
+}) {
+  return createPortal(
+    <div id="wifi-print-card" className="hidden text-black print:block">
+      <style>{PRINT_ONLY_CARD}</style>
+      <div className="mx-auto mt-8 w-80 rounded-xl border-2 border-black p-6 text-center">
+        <p className="mb-4 text-xl font-semibold">Scan to join the Wi-Fi</p>
+        <Code modules={modules} label={`Wi-Fi code for ${ssid}`} />
+        <p className="mt-3 text-sm">Network</p>
+        <p className="text-lg font-semibold break-words">{ssid}</p>
+        {password !== null && (
+          <>
+            <p className="mt-2 text-sm">Password</p>
+            <p className="font-mono text-lg font-semibold break-all">{password}</p>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body
   )
 }
