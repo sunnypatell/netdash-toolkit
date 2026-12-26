@@ -67,6 +67,7 @@ import {
 import { isAddress } from "@/lib/x509/names"
 import { calendarFormat, isoDates, readable } from "./exports"
 import { IssuedSection } from "./issued"
+import { Reminder } from "./reminder"
 import { VerdictLine } from "./verdict-line"
 
 const FullCertificate = lazy(() => import("./full-certificate"))
@@ -109,8 +110,8 @@ export default function CheckPanel({
 }) {
   const desktop = useIsElectron()
   const [chosen, setChosen] = useState<Vantage | null>(null)
-  const from = chosen ?? (desktop ? "here" : "one")
   const [invalid, setInvalid] = useState<string | null>(null)
+  const asIs = parseTlsTarget(host, desktop)
 
   const check = useRun<[TlsTarget, Vantage], Report>(
     async ({ signal, update }, target, vantage) => {
@@ -155,8 +156,16 @@ export default function CheckPanel({
           : []),
       ])
       return report
+    },
+    {
+      name: "ssl-checker/check",
+      input: "error" in asIs ? null : [asIs, "one"],
+      // the vantage is not in the address, so the picker takes it from the answer
+      by: targetLabel,
+      worth: ({ live }) => live.state === "ok",
     }
   )
+  const from = chosen ?? check.asked?.[1] ?? (desktop ? "here" : "one")
 
   const start = (value: string) => {
     // a list, or one host inside a command or a config line
@@ -331,6 +340,19 @@ function Results({ report, busy, at }: { report: Report; busy: boolean; at: numb
   const certificate = seen?.certificate ?? null
   const now = check?.at ?? at ?? 0
   const label = targetLabel(target)
+  const reminders = certificate
+    ? calendarFormat(
+        [
+          {
+            host: label,
+            issuer: certificate.issuer,
+            validTo: certificate.validTo,
+            id: certificate.sha256,
+          },
+        ],
+        now
+      )
+    : []
 
   const connection: Fact[] = [
     { label: "Protocol", value: seen?.protocol?.replace("TLSv", "TLS ") ?? "Not reported" },
@@ -347,7 +369,20 @@ function Results({ report, busy, at }: { report: Report; busy: boolean; at: numb
     <div className="space-y-8">
       {certificate && check && seen && (
         <>
-          <ValidityBar validFrom={certificate.validFrom} validTo={certificate.validTo} now={now} />
+          <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+            <ValidityBar
+              validFrom={certificate.validFrom}
+              validTo={certificate.validTo}
+              now={now}
+              className="min-w-0 flex-[1_1_18rem]"
+            />
+            <Reminder
+              format={reminders[0]}
+              name={`tls-${target.host}`}
+              validTo={certificate.validTo}
+              now={now}
+            />
+          </div>
 
           <Section
             title="What to fix"
@@ -367,17 +402,7 @@ function Results({ report, busy, at }: { report: Report; busy: boolean; at: numb
                           ? { ...issued.data, certificates: issued.data.certificates.map(isoDates) }
                           : null,
                     })),
-                    ...calendarFormat(
-                      [
-                        {
-                          host: label,
-                          issuer: certificate.issuer,
-                          validTo: certificate.validTo,
-                          id: certificate.sha256,
-                        },
-                      ],
-                      now
-                    ),
+                    ...reminders,
                   ]}
                 />
                 <SaveReport
@@ -448,6 +473,7 @@ function Results({ report, busy, at }: { report: Report; busy: boolean; at: numb
             target={target}
             sha256={certificate.sha256}
             pem={certificate.pem}
+            at={at}
           />
         </Suspense>
       )}

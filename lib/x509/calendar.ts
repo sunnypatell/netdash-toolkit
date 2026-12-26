@@ -34,7 +34,17 @@ function fold(line: string): string {
   return [...parts, part].join("\r\n ")
 }
 
-function event(uid: string, at: number, now: number, summary: string, description: string) {
+const MORNING = "PT9H"
+const MORNING_BEFORE = "-PT15H"
+
+function event(
+  uid: string,
+  at: number,
+  now: number,
+  summary: string,
+  description: string,
+  alarms: readonly string[] = [MORNING]
+) {
   return [
     "BEGIN:VEVENT",
     `UID:${uid}@netdash`,
@@ -44,31 +54,44 @@ function event(uid: string, at: number, now: number, summary: string, descriptio
     `SUMMARY:${escape(summary)}`,
     `DESCRIPTION:${escape(description)}`,
     "TRANSP:TRANSPARENT",
-    "BEGIN:VALARM",
-    "ACTION:DISPLAY",
-    "TRIGGER:PT9H",
-    `DESCRIPTION:${escape(summary)}`,
-    "END:VALARM",
+    ...alarms.flatMap((trigger) => [
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `TRIGGER:${trigger}`,
+      `DESCRIPTION:${escape(summary)}`,
+      "END:VALARM",
+    ]),
     "END:VEVENT",
   ]
 }
 
+// when the file says to renew, or null once that day is past
+export const renewDay = (validTo: number, now: number) =>
+  validTo - WARN_DAYS * DAY > now ? validTo - WARN_DAYS * DAY : null
+
+// rfc 5280 writes "never" as the last second of 9999
+export const neverExpires = (validTo: number) => validTo >= Date.UTC(9999, 0)
+
 // two all-day entries per host: one with time left to act, one on the day itself
 export function expiryCalendar(entries: readonly Expiry[], now: number): string {
   const lines = entries
-    .filter(({ validTo }) => validTo > now)
+    .filter(({ validTo }) => validTo > now && !neverExpires(validTo))
     .flatMap(({ host, issuer, validTo, id }) => {
       const detail = `Certificate for ${host} from ${issuer}, valid until ${formatDay(validTo)}.`
-      const warnAt = validTo - WARN_DAYS * DAY
+      const warnAt = renewDay(validTo, now)
       const key = `${id
         .replace(/[^0-9a-z]/gi, "")
         .slice(0, 32)
         .toLowerCase()}-${host}`
       return [
-        ...(warnAt > now
+        ...(warnAt !== null
           ? event(`${key}-renew`, warnAt, now, `Renew the certificate for ${host}`, detail)
           : []),
-        ...event(`${key}-expiry`, validTo, now, `Certificate for ${host} expires`, detail),
+        // it may end before nine on the day itself
+        ...event(`${key}-expiry`, validTo, now, `Certificate for ${host} expires`, detail, [
+          MORNING_BEFORE,
+          MORNING,
+        ]),
       ]
     })
   return (

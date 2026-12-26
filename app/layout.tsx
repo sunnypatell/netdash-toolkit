@@ -10,6 +10,7 @@ import { UrlStateProvider } from "@/components/url-state-provider"
 import { WebAnalytics } from "@/components/web-analytics"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
+import { EARLY_INPUT } from "@/lib/early-input"
 import { SITE_NAME, SITE_URL, THEME_COLORS, pageMetadata } from "@/lib/site"
 import { offlineToolCount, tools } from "@/lib/tool-registry"
 import "./common"
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans ${ui.variable} ${data.variable} antialiased`}>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT }} />
         <StructuredData />
         <ThemeProvider
           attribute="class"

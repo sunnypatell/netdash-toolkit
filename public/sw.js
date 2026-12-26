@@ -126,9 +126,11 @@ function payloadIn(html) {
 // the network first, the saved copy when it fails or is slow
 async function page(event, pathname) {
   const key = pageKey(pathname)
-  const network = Promise.resolve(event.preloadResponse).then(
-    (early) => early ?? fetch(event.request)
-  )
+  const network = Promise.resolve(event.preloadResponse).then((early) => {
+    // offline, firefox answers with an error response where the others reject
+    if (early?.type === "error") throw new TypeError("The preload failed")
+    return early ?? fetch(event.request)
+  })
   const copied = network.then((response) => (isPage(response) ? response.clone() : null))
   event.waitUntil(
     copied

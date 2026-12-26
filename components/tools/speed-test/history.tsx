@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useStoredHere } from "@/components/use-is-electron"
 import { formatMs } from "@/lib/net/globalping/results"
 import { formatMbps, trendSentence, type SpeedRecord } from "@/lib/net/speed"
 import { LineChart } from "./charts"
@@ -24,6 +25,7 @@ const when = new Intl.DateTimeFormat(undefined, {
 })
 
 export function History({ runs }: { runs: readonly SpeedRecord[] }) {
+  const storedHere = useStoredHere()
   if (runs.length === 0) return null
 
   const clear = () => {
@@ -37,7 +39,7 @@ export function History({ runs }: { runs: readonly SpeedRecord[] }) {
   return (
     <Section
       title="Past runs"
-      description="Kept in this browser only, the last 20."
+      description={`Kept ${storedHere} only, the last 20.`}
       aside={
         <Button type="button" variant="ghost" size="sm" onClick={clear}>
           Clear past runs

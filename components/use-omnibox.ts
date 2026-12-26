@@ -11,16 +11,20 @@ import {
 } from "react"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
+import { useIsElectron } from "@/components/use-is-electron"
 import { loadQuickAnswer, useQuickEngine } from "@/components/use-quick-answer"
 import { setSlashKey, useSlashKeyOn } from "@/components/use-slash-key"
+import { useAuth } from "@/contexts/auth-context"
 import { useProjects } from "@/contexts/project-context"
 import {
   actionItem,
+  isOffSite,
   searchGroups,
   type OmniGroup,
   type OmniItem,
   type OmniPage,
 } from "@/lib/omnibox"
+import { REPO_URL } from "@/lib/site"
 import { handOff } from "@/lib/tool-handoff"
 
 const PAGES: readonly OmniPage[] = [
@@ -51,7 +55,8 @@ const PAGES: readonly OmniPage[] = [
     label: "About and changelog",
     detail: "What NetDash is and what is new",
     href: "/about/",
-    words: "version release",
+    words: "version release whats new",
+    means: ["version"],
   },
   {
     id: "page:privacy",
@@ -74,7 +79,45 @@ const PAGES: readonly OmniPage[] = [
     href: "/legal/credits/",
     words: "attribution open source license mit",
   },
+  {
+    id: "page:offline",
+    label: "Work offline",
+    detail: "Which pages open without a connection",
+    href: "/docs/getting-started/using-the-tools/#work-offline",
+    external: true,
+    words: "use without internet no connection airplane plane",
+  },
+  {
+    id: "page:account",
+    label: "Accounts and saved projects",
+    detail: "What an account stores, and how to sign out or delete it",
+    href: "/docs/privacy/accounts-and-projects/",
+    external: true,
+    words:
+      "log out logout login sign up signup signin signout sync share delete forgot reset password",
+    means: ["sign in", "sign up", "sign out", "log in", "log out"],
+  },
+  {
+    id: "page:report",
+    label: "Report a problem on GitHub",
+    detail: "Bugs, wrong answers and ideas, where everyone can read them",
+    href: `${REPO_URL}/issues`,
+    external: true,
+    words: "bug issue error contact us support feedback suggestion feature request",
+    means: ["github", "contact"],
+  },
 ]
+
+const DESKTOP: OmniPage = {
+  id: "page:desktop",
+  label: "Desktop app",
+  detail: "Download it for Windows, macOS or Linux",
+  href: `${REPO_URL}/releases/latest`,
+  external: true,
+  words:
+    "download install installer windows mac macos linux program software computer pc laptop exe dmg electron offline",
+  means: ["desktop"],
+}
 
 const THEMES = [
   ["light", "Light theme", "day bright mode appearance"],
@@ -84,10 +127,26 @@ const THEMES = [
 
 export function usePages(): OmniPage[] {
   const { setTheme } = useTheme()
+  const { user, loading, isConfigured, setSignInOpen } = useAuth()
   const slash = useSlashKeyOn()
+  const inDesktop = useIsElectron()
+  const canSignIn = isConfigured && !loading && !user
   return useMemo(
     () => [
+      ...(canSignIn
+        ? [
+            {
+              id: "sign-in",
+              label: "Sign in or create an account",
+              detail: "Optional. Keeps your projects the same on every device",
+              words: "log login signin signup sign up register sync",
+              means: ["sign in", "sign up", "log in"],
+              run: () => setSignInOpen(true),
+            },
+          ]
+        : []),
       ...PAGES,
+      ...(inDesktop ? [] : [DESKTOP]),
       ...THEMES.map(([theme, label, words]) => ({
         id: `theme:${theme}`,
         label,
@@ -103,7 +162,7 @@ export function usePages(): OmniPage[] {
         run: () => setSlashKey(!slash),
       },
     ],
-    [setTheme, slash]
+    [setTheme, slash, inDesktop, canSignIn, setSignInOpen]
   )
 }
 
@@ -131,7 +190,7 @@ export function useOmnibox({ initial = "", idle = NONE, onLeave }: OmniboxOption
 
   const typed = edited ?? initial
   const query = (held ?? typed).trim()
-  const engine = useQuickEngine(query !== "")
+  const { engine, failed } = useQuickEngine(query)
   const answer = useMemo(
     () => (engine && query ? engine.quickAnswer(query) : null),
     [engine, query]
@@ -151,6 +210,12 @@ export function useOmnibox({ initial = "", idle = NONE, onLeave }: OmniboxOption
     () => (engine && query && !problem && groups.length === 0 ? engine.unfinished(query) : null),
     [engine, query, problem, groups]
   )
+  // without the recognisers "no match" would be a guess
+  const waiting = engine
+    ? null
+    : failed
+      ? "Could not load the part that reads addresses and domains"
+      : "Working out what this is"
   const items = useMemo(() => groups.flatMap((group) => group.items), [groups])
   const active = items.find((item) => item.id === chosen) ?? items[0] ?? null
 
@@ -190,6 +255,7 @@ export function useOmnibox({ initial = "", idle = NONE, onLeave }: OmniboxOption
     }
     onLeave?.()
     if (item.run) item.run()
+    else if (isOffSite(item)) window.open(item.href, "_blank", "noopener")
     else if (item.external && item.href) window.location.assign(item.href)
     else if (item.href) router.push(item.href)
   }
@@ -238,7 +304,8 @@ export function useOmnibox({ initial = "", idle = NONE, onLeave }: OmniboxOption
 
   // what a screen reader hears once the typing stops
   const count = items.length === 1 ? "1 result" : `${items.length} results`
-  const spoken = query ? [answer?.title ?? problem ?? hint, count].filter(Boolean).join(". ") : ""
+  const said = answer?.title ?? problem ?? hint ?? (items.length === 0 ? waiting : null)
+  const spoken = query ? [said, count].filter(Boolean).join(". ") : ""
 
   return {
     listId,
@@ -248,6 +315,8 @@ export function useOmnibox({ initial = "", idle = NONE, onLeave }: OmniboxOption
     answer,
     problem,
     hint,
+    waiting,
+    failed,
     groups,
     active,
     optionId,

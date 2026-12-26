@@ -101,7 +101,8 @@ export interface ParsedContact {
   depth: number
 }
 
-const PLACEHOLDER = /\bredacted\b|not disclosed|withheld for privacy|^statutory masking/i
+export const PLACEHOLDER =
+  /\bredacted|not disclosed|withheld for privacy|^statutory masking|^not shown\b|^hidden(?: upon\b|$)|^private person$|^ano nymous$|^data protected\b|^gdpr masked/i
 
 // adr components can be arrays of street lines, and some servers only fill the label parameter
 function textOf(value: unknown): string[] {
@@ -299,9 +300,19 @@ export interface StatusMeaning {
 const STATUS: Record<string, [StatusTone, string]> = {
   active: ["ok", "Registered, with no holds."],
   ok: ["ok", "Registered, with no holds or locks."],
-  // the words denic, jprs and tci use for the same thing
+  // the words single registries use for the same thing
   connect: ["ok", "Registered and set up in DNS."],
   connected: ["ok", "Registered and set up in DNS."],
+  delegated: ["ok", "Registered and set up in DNS."],
+  published: ["ok", "Registered and set up in DNS."],
+  registered: ["ok", "Registered."],
+  "not available": ["ok", "Registered, so nobody else can take it."],
+  verified: ["ok", "The registrant's identity has been checked."],
+  "agent change locked": [
+    "lock",
+    "It cannot be moved to another registrar until this lock is lifted.",
+  ],
+  "domain transfer locked": ["lock", "It cannot get a new holder until this lock is lifted."],
   validated: ["ok", "The registrant's identity has been checked."],
   inactive: ["problem", "Registered, but no name servers are set, so nothing on it resolves."],
   "client hold": [

@@ -49,7 +49,7 @@ function SiteDetails({ site }: { site: SiteCheck }) {
           <TableBody>
             {here && (
               <TableRow>
-                <TableCell className="font-medium">Your browser</TableCell>
+                <TableCell className="font-medium">This device</TableCell>
                 <TableCell className="whitespace-normal">{HERE[here.answer]}</TableCell>
                 <TableCell className="tabular text-right font-mono">
                   {here.ms === undefined ? "" : formatMs(here.ms)}
@@ -93,7 +93,7 @@ function SiteDetails({ site }: { site: SiteCheck }) {
         <>
           {places.some((place) => place.ms !== undefined) && (
             <p className="text-muted-foreground max-w-prose text-xs text-pretty">
-              The times are not comparable: probes open a new connection, and your browser may reuse
+              The times are not comparable: probes open a new connection, and this device may reuse
               one.
             </p>
           )}

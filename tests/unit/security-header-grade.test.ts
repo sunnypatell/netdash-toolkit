@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { reviewSecurity } from "@/components/tools/security-headers/review"
+import { sortFindings } from "@/lib/findings"
 import { parseResponseBlocks } from "@/lib/http-header-parse"
 import { traceFromPaste } from "@/lib/redirect-chain"
 import {
@@ -379,6 +380,19 @@ describe("reviewSecurity", () => {
       "content-security-policy"
     )
     expect(ids("script-src 'unsafe-inline'")).not.toContain("content-security-policy")
+  })
+
+  it("puts a refused certificate before every header", () => {
+    const trace = traceFromPaste(parseResponseBlocks("HTTP/2 200"), site)
+    const tls = { trusted: false, protocol: "TLSv1.3", error: "CERT_HAS_EXPIRED" }
+    const hops = trace.hops.map((hop) => ({ ...hop, tls }))
+    const { findings } = reviewSecurity({ trace: { ...trace, hops } })
+    expect(sortFindings(findings)[0]).toMatchObject({
+      id: "certificate-www.example.com",
+      evidence: "The certificate has expired",
+    })
+    const unseen = reviewSecurity({ trace }).findings.map(({ id }) => id)
+    expect(unseen.filter((id) => id.startsWith("certificate"))).toEqual([])
   })
 
   it("judges the preload list by the bare domain when the way here shows it", () => {

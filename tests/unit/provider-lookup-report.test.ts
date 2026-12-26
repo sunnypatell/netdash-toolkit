@@ -185,6 +185,29 @@ describe("address verdict", () => {
     expect(say({ route: route("Google LLC"), place: nowhere })).not.toContain("GeoLite")
   })
 
+  it("says that a network sells servers only when there is a sign of it", () => {
+    const from = (asn: number, name: string | null) => ({
+      ...route("x"),
+      origins: [{ asn, holder: name === null ? null : { handle: name, name } }],
+    })
+    const place = { ...nowhere, precision: "country" as const, country: "Germany" }
+    expect(say({ route: from(24940, "Hetzner Online GmbH"), place })).toBe(
+      "1.1.1.1 is announced by Hetzner Online GmbH (AS24940) as part of 1.1.1.0/24. This network sells servers, so this is probably not someone's home or phone. GeoLite only knows the country: Germany."
+    )
+    expect(say({ route: from(24940, null) })).toContain("sells servers, so")
+    expect(say({ route: from(64496, "Example Hosting BV") })).toContain("name suggests")
+
+    for (const quiet of [
+      from(5769, "Videotron Ltee"),
+      from(13335, "Cloudflare, Inc."),
+      from(64496, null),
+      { ...route("x"), origins: [...from(24940, "a").origins, ...from(5769, "b").origins] },
+      "failed" as const,
+    ]) {
+      expect(say({ route: quiet })).not.toMatch(/servers|home/)
+    }
+  })
+
   it("does not turn a failed source into a claim", () => {
     expect(say({ route: "failed" })).toBe("Could not check who announces 1.1.1.1.")
     expect(say({ route: { ...route("x"), prefix: null, origins: [] } })).toContain("not announced")

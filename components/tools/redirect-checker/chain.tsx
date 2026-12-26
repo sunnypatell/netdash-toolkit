@@ -13,13 +13,15 @@ import { toCsv } from "@/lib/csv"
 import { findingsToText } from "@/lib/findings"
 import { describeStatus, fieldValues, hasField } from "@/lib/http-header-parse"
 import { statusName, statusWords } from "@/lib/http-response"
-import { formatMs } from "@/lib/net/globalping/results"
+import { formatMs, roundMs } from "@/lib/net/globalping/results"
 import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { linkable, withoutSecrets } from "@/lib/projects/without-secrets"
 import {
+  certificateStop,
   chainFindings,
   finalUrl,
   hopMark,
+  pastWarning,
   REDIRECT_WORDS,
   siteOf,
   totalTime,
@@ -53,7 +55,10 @@ function headline(trace: HttpTrace): string {
     case "unreadable":
       return "The last redirect has an address that cannot be read."
     case "unfinished":
-      return `The headers stop at a redirect to ${next}.`
+      if (last.via === "paste") return `The headers stop at a redirect to ${next}.`
+      return next
+        ? `Stopped after ${times(hops.length)}, on the way to ${next}.`
+        : "Stopped before the check was done."
     case "arrived": {
       if (last.block.status === 0) {
         return "The paste has no status line, so it does not show whether this is a redirect."
@@ -87,7 +92,7 @@ export default function Chain({
   const { hops, end } = trace
   const final = end === "arrived" ? finalUrl(trace) : null
   const clean = final ? stripTracking(final) : null
-  const sentence = busy ? "" : headline(trace)
+  const sentence = busy ? "" : pastWarning(hops, headline(trace))
   const findings = busy ? [] : chainFindings(trace)
   const sites = new Set(hops.flatMap(({ url }) => (url ? [siteOf(url)] : [])))
   const time = totalTime(hops)
@@ -112,7 +117,7 @@ export default function Chain({
                         hop.url ?? "",
                         describeStatus(hop.block),
                         fieldValues(hop.block, "location")[0] ?? "",
-                        hop.timings?.total ?? "",
+                        typeof hop.timings?.total === "number" ? roundMs(hop.timings.total) : "",
                         hop.ip ?? "",
                       ])
                     )
@@ -242,6 +247,7 @@ function Step({ hop, next }: { hop: HttpExchange; next: string | null }) {
   const { meaning } = statusWords(block.status)
   const moved = fieldValues(block, "location").length > 0 && REDIRECT_WORDS[block.status]
   const mark = url && next && /^https?:/.test(next) ? MARK[hopMark(url, next)] : null
+  const stop = certificateStop(hop)
   const cookies = fieldValues(block, "set-cookie").length
   const facts = [
     typeof timings?.total === "number" ? formatMs(timings.total) : null,
@@ -258,9 +264,11 @@ function Step({ hop, next }: { hop: HttpExchange; next: string | null }) {
         <span className="tabular font-medium">
           {block.status === 0 ? "No status line" : statusName(block)}
         </span>
+        {stop && <Badge variant="warning">Certificate warning</Badge>}
         {mark && <Badge variant={mark.variant}>{mark.label}</Badge>}
       </div>
       <p className="text-muted-foreground mt-1 text-sm text-pretty">
+        {stop && `${stop.reason}. `}
         {moved ||
           (next
             ? "The page itself moves visitors on"

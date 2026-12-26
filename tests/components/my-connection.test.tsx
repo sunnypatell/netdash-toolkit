@@ -8,7 +8,6 @@ import { clearCache } from "@/lib/net/cache"
 
 const META = {
   clientIp: "203.0.113.7",
-  httpProtocol: "HTTP/3",
   asn: 64496,
   asOrganization: "Example Networks",
   country: "NL",
@@ -66,6 +65,9 @@ describe("what is my ip", () => {
     expect(screen.getByRole("button", { name: "Copy IPv4 address" })).toBeTruthy()
     expect(screen.getByRole("link", { name: /Look it up/ }).getAttribute("href")).toMatch(
       /^\/tools\/lookup\/?\?q=203\.0\.113\.7$/
+    )
+    expect(screen.getByRole("link", { name: /Check the blocklists/ }).getAttribute("href")).toMatch(
+      /^\/tools\/blocklist-check\/?\?q=203\.0\.113\.7$/
     )
     await waitFor(() =>
       expect(

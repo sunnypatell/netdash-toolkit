@@ -178,8 +178,74 @@ describe("one site: everyone or only you", () => {
 
   it("up, which leaves the headline to the connection", () => {
     const result = diagnose({ ...healthy, site: site({}) })
-    expect(result.headline).toBe("Your connection works.")
+    expect(result.headline).toBe("Your connection works, and example.com is up.")
     expect(result.detail).toContain("example.com answers here and from 3 of 3 places.")
+    expect(headline({ ...healthy, v6: { status: "stalled" }, site: site({}) })).toContain("IPv6")
+  })
+
+  it("blames the test machine, not the site, when one of three hears nothing", () => {
+    const silent = { ...place(false), failure: "silence" } as const
+    const { tone, headline, detail } = diagnose({
+      ...healthy,
+      site: site({ places: [silent, place(true), place(true), { ...place(true), again: true }] }),
+    })
+    expect({ tone, headline }).toEqual({
+      tone: "ok",
+      headline: "Your connection works, and example.com is up.",
+    })
+    expect(detail).toContain(
+      "answers here and from 3 of 4 places. One test machine, in Ashburn, VA, United States, got no answer, often because of its own connection. A second one in the same country got through."
+    )
+    const twice = { ...silent, again: true }
+    expect(
+      diagnose({
+        ...healthy,
+        site: site({ places: [silent, place(true), place(true), twice] }),
+      }).detail
+    ).toBe(
+      "Answers here, but from only 2 of 4 places. Both test machines that failed are in one country, so it may be blocked or hard to reach there."
+    )
+  })
+
+  // ok, timeout, refused, name not found, error page
+  const answers = {
+    o: place(true),
+    t: { ...place(false), failure: "silence" },
+    r: { ...place(false), failure: "refused" },
+    n: { ...place(false), failure: "name" },
+    e: place(true, 503),
+  } as const
+  const up = "ok: Your connection works, and example.com is up."
+  const patchy = "warning: Your connection works, but example.com answers only in some places."
+  const partly = "warning: Your connection works, but example.com gives an error in some places."
+  const broken = "warning: Your connection works, but example.com answers with an error."
+  const here = "warning: example.com works for you, but not everywhere."
+  const you = "problem: example.com is up, but not for you."
+  const all = "problem: Your connection works, but example.com is down for everyone."
+  const maybe = "problem: Your connection works, but example.com seems to be down."
+  it.each([
+    ["answers", { ooo: up, too: up, roo: here, noo: here, eoo: partly }],
+    ["answers", { tto: here, rno: here, eeo: partly, ttt: here, nnn: here, eee: broken }],
+    ["failed", { ooo: you, too: you, roo: patchy, noo: patchy, eoo: patchy }],
+    ["timeout", { tto: patchy, rno: patchy, eeo: patchy, ttt: all, rrr: all, nnn: all }],
+    ["failed", { eee: broken, t: maybe, r: maybe }],
+    ["blocked", { ooo: up, too: up, roo: patchy, tto: patchy, eoo: partly, ttt: maybe }],
+  ] as const)("your browser %s, and the places %j", (answer, wanted) => {
+    const said = Object.keys(wanted).map((mix) => {
+      const places = [...mix].map((one) => answers[one as keyof typeof answers])
+      const { tone, headline } = diagnose({ ...healthy, site: site({ here: { answer }, places }) })
+      return [mix, `${tone}: ${headline}`]
+    })
+    expect(Object.fromEntries(said)).toEqual(wanted)
+  })
+
+  it("says that the name is the trouble when every failure is about the name", () => {
+    const { n, t } = answers
+    const detail = (places: SiteCheck["places"]) =>
+      diagnose({ ...healthy, site: site({ here: failed, places }) }).detail
+    expect(detail([n, n, n])).toContain("its DNS is the likely cause")
+    expect(detail([n, answers.o, answers.o])).toContain("the name gave no usable address")
+    expect(detail([n, t, t])).not.toContain("DNS")
   })
 
   it("up here and not elsewhere", () => {
@@ -264,7 +330,7 @@ describe("rows", () => {
     expect(checkRows(healthy, false, false).map((row) => row.id)).not.toContain("router")
     expect(checkRows(healthy, false, true)[0]).toMatchObject({ id: "router", mark: "unknown" })
     const text = reportText({ ...healthy, site: site({}) }, false)
-    expect(text).toMatch(/^Your connection works\./)
+    expect(text).toMatch(/^Your connection works, and example\.com is up\./)
     expect(text).toContain("example.com from Ashburn, VA, United States: HTTP 200")
   })
 })
@@ -318,7 +384,7 @@ describe("reading probes", () => {
     } as unknown as Extract<Measurement, { type: "http" }>
     expect(readPlaces(measurement)).toMatchObject([
       { reachable: true, status: 200, note: "The certificate has expired" },
-      { reachable: false, note: "Timed out" },
+      { reachable: false, note: "Timed out", failure: "silence" },
       { reachable: false, lost: true },
       { reachable: false, lost: true },
     ])
@@ -351,12 +417,17 @@ describe("unsuitableSite", () => {
 describe("runCheckup", () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  const run = async (answer: (url: URL) => Response | Promise<Response>) => {
+  const run = async (
+    answer: (url: URL, init?: RequestInit) => Response | Promise<Response>,
+    target: Parameters<typeof runCheckup>[0] = null
+  ) => {
     clearCache()
     vi.stubGlobal("window", { location: { href: "https://netdash.example/", protocol: "https:" } })
-    vi.stubGlobal("fetch", async (input: string) => answer(new URL(input)))
+    vi.stubGlobal("fetch", async (input: string, init?: RequestInit) =>
+      answer(new URL(input), init)
+    )
     const { signal } = new AbortController()
-    return runCheckup(null, { signal, update: () => {}, desktop: false })
+    return runCheckup(target, { signal, update: () => {}, desktop: false })
   }
   const refuse = () => {
     throw new TypeError("Failed to fetch")
@@ -384,6 +455,78 @@ describe("runCheckup", () => {
     )
     expect(page.direct?.[0]).toEqual({ name: "1.1.1.1", ok: false, imposter: true })
     expect(diagnose(page).headline).toContain("answers in place of real sites")
+  })
+
+  it("asks one more probe in a country where the only one heard nothing", async () => {
+    const ok = {
+      status: "finished",
+      statusCode: 200,
+      headers: {},
+      timings: { total: 90 },
+      tls: { authorized: true },
+    }
+    const failed = (rawOutput: string) => ({ status: "failed", failureSource: "target", rawOutput })
+    const silent = failed("Request timed out while establishing the TCP connection.")
+    const from = (country: string, asn: number, result: object) => ({
+      probe: { country, asn, city: "Somewhere", state: null, network: "Example", latitude: asn },
+      result,
+    })
+    const ask = async (first: object, second: object, asn = 2) => {
+      const asked: string[][] = []
+      const { site } = await run(
+        (url, init) => {
+          if (url.host === "example.com") return new Response()
+          if (url.host === "1.1.1.1") return Response.json({ Status: 0 })
+          if (url.host !== "api.globalping.io") return refuse()
+          if (init?.method === "POST") {
+            const { locations } = JSON.parse(String(init.body)) as {
+              locations: { country: string }[]
+            }
+            asked.push(locations.map(({ country }) => country))
+            return Response.json({ id: String(asked.length), probesCount: 1 }, { status: 202 })
+          }
+          const results = url.pathname.endsWith("/1")
+            ? [from("US", 1, first), from("DE", 3, ok), from("SG", 4, ok)]
+            : [from("US", asn, second)]
+          return Response.json({ id: "1", type: "http", status: "finished", results })
+        },
+        { host: "example.com" }
+      )
+      return { asked, heard: site?.places?.map((place) => place.failure ?? "ok") }
+    }
+    expect(await ask(silent, ok)).toEqual({
+      asked: [["US", "DE", "SG"], ["US"]],
+      heard: ["silence", "ok", "ok", "ok"],
+    })
+    // the same machine again proves nothing
+    expect((await ask(silent, silent, 1)).heard).toEqual(["silence", "ok", "ok"])
+    const refused = await ask(failed("connect ECONNREFUSED 192.0.2.1:443"), ok)
+    expect(refused).toEqual({ asked: [["US", "DE", "SG"]], heard: ["refused", "ok", "ok"] })
+    expect((await ask(failed("queryA ENOTFOUND example.com"), ok)).heard?.[0]).toBe("name")
+  })
+
+  it("asks probes over ipv6 for a site with nothing but an ipv6 address", async () => {
+    const asked = async (type: number, data: string) => {
+      const options: { ipVersion?: number }[] = []
+      await run(
+        (url, init) => {
+          if (url.searchParams.get("name") === "example.com") {
+            const Answer = [{ name: "example.com", type, TTL: 60, data }]
+            const mine = url.searchParams.get("type") === (type === 28 ? "AAAA" : "A")
+            return Response.json({ Status: 0, Answer: mine ? Answer : [] })
+          }
+          if (url.host !== "api.globalping.io") return refuse()
+          if (init?.method === "POST") {
+            options.push(JSON.parse(String(init.body)).measurementOptions)
+          }
+          return Response.json({ id: "1", type: "http", status: "finished", results: [] })
+        },
+        { host: "example.com" }
+      )
+      return options.map(({ ipVersion }) => ipVersion)
+    }
+    expect(await asked(28, "2606:4700::1111")).toEqual([6])
+    expect(await asked(1, "1.1.1.1")).toEqual([undefined])
   })
 })
 

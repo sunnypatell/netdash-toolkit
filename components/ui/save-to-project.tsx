@@ -206,9 +206,9 @@ function SaveForm({
           action,
         })
       } else {
-        toast.warning("This browser did not store it", {
+        toast.warning("This could not be stored", {
           description:
-            "Its storage is most likely full. Export your projects before you close this tab.",
+            "The storage here is most likely full. Export your projects before you leave.",
           action,
         })
       }

@@ -83,22 +83,28 @@ export default function BulkPanel({
   const [invalid, setInvalid] = useState<string | null>(null)
   const parsed = useMemo(() => parseDomainList(text), [text])
 
-  const check = useRun<[string[]], BulkRow[]>(async ({ signal, update }, domains) => {
-    const rows = new Map<string, BulkRow>()
-    await lookupRegistrations(domains, signal, (row) => {
-      rows.set(row.domain, row)
-      update([...rows.values()])
-    })
-    return [...rows.values()]
-  })
-  const [asked, setAsked] = useState<string[]>([])
+  const check = useRun<[string[]], BulkRow[]>(
+    async ({ signal, update }, domains) => {
+      const rows = new Map<string, BulkRow>()
+      await lookupRegistrations(domains, signal, (row) => {
+        rows.set(row.domain, row)
+        update([...rows.values()])
+      })
+      return [...rows.values()]
+    },
+    {
+      name: "whois-lookup/bulk",
+      input: [parsed.domains],
+      worth: (rows) => rows.some(({ record }) => record),
+    }
+  )
+  const asked = check.asked?.[0] ?? []
 
   const start = () => {
     if (parsed.domains.length === 0) {
       return setInvalid("Enter at least one domain, such as example.com.")
     }
     setInvalid(null)
-    setAsked(parsed.domains)
     onListChange(parsed.domains.join(","))
     check.run(parsed.domains)
   }
@@ -223,7 +229,11 @@ export default function BulkPanel({
                           formatDay(record.expires)
                         ) : (
                           <span className="text-muted-foreground">
-                            {record?.state === "registered" ? "No date given" : ""}
+                            {record?.state !== "registered"
+                              ? ""
+                              : record.unread?.includes("expires")
+                                ? "Could not be read"
+                                : "No date given"}
                           </span>
                         )}
                       </TableCell>

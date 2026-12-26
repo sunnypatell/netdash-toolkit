@@ -1,3 +1,4 @@
+import { anySignal } from "@/lib/abort"
 import { serviceFor } from "@/lib/net/services"
 
 // every third-party call goes through here, so timeouts, cancellation and failure wording are one thing
@@ -99,7 +100,7 @@ async function attempt(url: string, options: RequestOptions): Promise<Response> 
   const { signal, timeoutMs = DEFAULT_TIMEOUT, retries: _retries, ...init } = options
   const host = new URL(url).host
   const timeout = AbortSignal.timeout(timeoutMs)
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout
+  const combined = signal ? anySignal(signal, timeout) : timeout
 
   try {
     return await fetch(url, { ...init, signal: combined })

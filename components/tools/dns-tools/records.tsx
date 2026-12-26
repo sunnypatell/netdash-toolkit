@@ -54,7 +54,8 @@ export function RecordsSection({
           return reply?.status === "NOERROR" && !groups.some((group) => group.type === each)
         })
       : []
-  const insideZone = zone !== null && zone !== query.name && zone.includes(".") && !query.address
+  const insideZone =
+    zone !== null && zone !== query.name && zone !== "." && zone.includes(".") && !query.address
   // when every type failed the same way, the sentence above has said it once already
   if (groups.length === 0 && (failed.length === 0 || failed.length === lookup.results.length)) {
     return (

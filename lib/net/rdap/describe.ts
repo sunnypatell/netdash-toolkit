@@ -99,7 +99,13 @@ export function statusFlag(record: Registration): (Flag & { text: string }) | un
 }
 
 function expiryOf(record: Registration, now: number): Verdict {
-  if (!record.expires) return { text: "No expiry date came with the record." }
+  if (!record.expires) {
+    return {
+      text: record.unread?.includes("expires")
+        ? "The record gives its expiry date in a form this page cannot read."
+        : "No expiry date came with the record.",
+    }
+  }
   const days = daysLeft(record.expires, now)
   const when = `${formatDay(record.expires)}, ${describeDaysLeft(days)}`
   if (Date.parse(record.expires) < now) {

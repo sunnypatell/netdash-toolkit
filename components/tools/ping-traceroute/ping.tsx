@@ -68,45 +68,60 @@ export default function PingPanel({
 }) {
   const desktop = useIsElectron()
   const { codes, setCodes } = usePlaces("quick")
-  const [protocol, setProtocol] = useState<PingProtocol>("icmp")
+  const [chosen, setChosen] = useState<PingProtocol | null>(null)
   const [invalid, setInvalid] = useState<string | null>(null)
 
-  const ping = useRun<[PingAsk, number], PingResult>(async ({ signal, update }, ask, port) => {
-    const { host: target, world } = ask
-    let here: PingRow[] = []
-    let there: PingRow[] = []
-    const asked = world ? codes : []
-    const publish = () => update({ ...ask, rows: [...here, ...there], asked })
+  const asIs = readPingTarget(host)
+  const ping = useRun<[PingAsk, number], PingResult>(
+    async ({ signal, update }, ask, port) => {
+      const { host: target, protocol, world } = ask
+      let here: PingRow[] = []
+      let there: PingRow[] = []
+      const asked = world ? codes : []
+      const publish = () => update({ ...ask, rows: [...here, ...there], asked })
 
-    const [local, remote] = await Promise.allSettled([
-      desktop
-        ? pingFromHere(target, signal, (row) => {
-            here = [row]
-            publish()
-          })
-        : Promise.resolve(null),
-      world
-        ? pingFromPlaces({ host: target, places: codes, protocol, port }, signal, (rows) => {
-            there = rows
-            publish()
-          })
-        : Promise.resolve(null),
-    ])
-    const failure = [local, remote].find((result) => result.status === "rejected")
-    here = local.status === "fulfilled" && local.value ? [local.value] : []
-    there = remote.status === "fulfilled" && remote.value ? remote.value.rows : []
-    if (failure && here.length + there.length === 0) throw failure.reason
-    // the world answered and this device did not, which is the finding
-    if (local.status === "rejected") here = [failedHere(local.reason)]
-    return {
-      ...ask,
-      rows: [...here, ...there],
-      asked,
-      ...(remote.status === "fulfilled"
-        ? { measurementId: remote.value?.id }
-        : { probesFailed: remote.reason }),
+      const [local, remote] = await Promise.allSettled([
+        desktop
+          ? pingFromHere(target, signal, (row) => {
+              here = [row]
+              publish()
+            })
+          : Promise.resolve(null),
+        world
+          ? pingFromPlaces({ host: target, places: codes, protocol, port }, signal, (rows) => {
+              there = rows
+              publish()
+            })
+          : Promise.resolve(null),
+      ])
+      const failure = [local, remote].find((result) => result.status === "rejected")
+      here = local.status === "fulfilled" && local.value ? [local.value] : []
+      there = remote.status === "fulfilled" && remote.value ? remote.value.rows : []
+      if (failure && here.length + there.length === 0) throw failure.reason
+      // the world answered and this device did not, which is the finding
+      if (local.status === "rejected") here = [failedHere(local.reason)]
+      return {
+        ...ask,
+        rows: [...here, ...there],
+        asked,
+        ...(remote.status === "fulfilled"
+          ? { measurementId: remote.value?.id }
+          : { probesFailed: remote.reason }),
+      }
+    },
+    {
+      name: "ping-traceroute/ping",
+      input: asIs && [
+        { host: asIs.host, protocol: "icmp", world: asIs.hidden === null },
+        asIs.port ?? 443,
+      ],
+      // the protocol is not in the address, so the picker takes it from the answer
+      by: (ask, port) => [ask.host, port, ask.world && codes],
+      worth: ({ rows, probesFailed }) =>
+        probesFailed === undefined && rows.some((row) => !row.failure),
     }
-  })
+  )
+  const protocol = chosen ?? ping.asked?.[0].protocol ?? "icmp"
 
   const start = (value: string) => {
     const target = readPingTarget(value)
@@ -127,7 +142,7 @@ export default function PingPanel({
   const outcome = data && !ping.busy ? pingOutcome(data, rows, ping.at !== null) : null
   const slowest = summary.slowest?.avg ?? undefined
   const addresses = [...new Set(rows.flatMap((row) => row.ip ?? []))]
-  const world = data?.world ?? !readPingTarget(host)?.hidden
+  const world = data?.world ?? !asIs?.hidden
   const points = rows.flatMap((row) =>
     row.latitude === undefined || row.longitude === undefined || row.pending || row.failure
       ? []
@@ -164,13 +179,13 @@ export default function PingPanel({
         examples={EXAMPLES}
       >
         <PlacePicker codes={codes} onChange={setCodes} disabled={ping.busy} />
-        <Select value={protocol} onValueChange={(value) => setProtocol(value as PingProtocol)}>
+        <Select value={protocol} onValueChange={(value) => setChosen(value as PingProtocol)}>
           <SelectTrigger className="h-10 w-auto" aria-label="Protocol">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="icmp">ICMP</SelectItem>
-            <SelectItem value="tcp">TCP {readPingTarget(host)?.port ?? 443}</SelectItem>
+            <SelectItem value="tcp">TCP {asIs?.port ?? 443}</SelectItem>
           </SelectContent>
         </Select>
       </TargetForm>
@@ -363,8 +378,7 @@ function countriesOf(rows: readonly PingRow[]) {
 const cellsOf = (row: PingRow) => [
   row.from,
   row.network,
-  row.failure ??
-    (row.avg !== null ? `${row.avg.toFixed(1)} ms` : row.pending ? "not finished" : "no reply"),
+  row.failure ?? (row.avg !== null ? formatMs(row.avg) : row.pending ? "not finished" : "no reply"),
   row.loss === null ? "" : `${Math.round(row.loss)}% loss`,
 ]
 

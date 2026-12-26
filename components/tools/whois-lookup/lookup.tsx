@@ -51,17 +51,21 @@ export default function LookupPanel({
 }) {
   const [invalid, setInvalid] = useState<string | null>(null)
 
-  const lookup = useRun<[Target], Result>(async ({ signal, update }, target) => {
-    if (target.kind !== "domain") {
-      const reason = unregisteredReason(target)
-      if (reason) return { kind: "unassigned", text: reason }
-      return { kind: "network", record: await lookupNetwork(target, signal) }
-    }
-    const { host } = target
-    const record = await lookupRegistration(host, signal)
-    update({ kind: "domain", host, record })
-    return { kind: "domain", host, record: await addRegistrarRecord(record, signal) }
-  })
+  const asIs = parseWhoisQuery(query)
+  const lookup = useRun<[Target], Result>(
+    async ({ signal, update }, target) => {
+      if (target.kind !== "domain") {
+        const reason = unregisteredReason(target)
+        if (reason) return { kind: "unassigned", text: reason }
+        return { kind: "network", record: await lookupNetwork(target, signal) }
+      }
+      const { host } = target
+      const record = await lookupRegistration(host, signal)
+      update({ kind: "domain", host, record })
+      return { kind: "domain", host, record: await addRegistrarRecord(record, signal) }
+    },
+    { name: "whois-lookup/lookup", input: asIs && [asIs], by: targetText }
+  )
 
   // an answer to the last question would read as one to this
   const refuse = (message: string) => {

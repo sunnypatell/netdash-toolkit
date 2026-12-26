@@ -72,9 +72,9 @@ export function echoCommand(
 }
 
 // every word is translated on windows, but "TTL=" and the shape of a round-trip time are not
-const WINDOWS_V4 = /[=<]\s?(\d+)\s?[^\d\s=]{1,6}\s+TTL=(\d+)/i
+const WINDOWS_V4 = /([=<])\s?(\d+)\s?[^\d\s=]{1,6}\s+TTL=(\d+)/i
 // ipv6 replies carry no ttl, so the time has to end the line
-const WINDOWS_V6 = /[=<](\d+)\s?[^\d\s=]{1,6}\s*$/
+const WINDOWS_V6 = /([=<])(\d+)\s?[^\d\s=]{1,6}\s*$/
 
 function addressIn(line: string): string | null {
   for (const [token] of line.matchAll(/[0-9a-f.:]{3,}(?:%[0-9a-z]+)?/gi)) {
@@ -97,8 +97,10 @@ function windowsEcho(stdout: string, ip: string): Echo | null {
   if (line.trim() === "") return { kind: "local", text: lines[banner].trim() }
   const reply = WINDOWS_V4.exec(line) ?? WINDOWS_V6.exec(line)
   if (reply) {
-    const ttl = reply[2] ? Number(reply[2]) : undefined
-    return { kind: "reply", from: ip, ms: Number(reply[1]), ...(ttl ? { ttl } : {}) }
+    const [, sign, time, hops] = reply
+    // "<1ms" counts as 0, as it does in the summary ping prints itself
+    const ms = sign === "<" ? 0 : Number(time)
+    return { kind: "reply", from: ip, ms, ...(hops ? { ttl: Number(hops) } : {}) }
   }
   const from = addressIn(line)
   if (from) return { kind: "notice", from }

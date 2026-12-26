@@ -131,7 +131,6 @@ function savedText(report: ConnectionReport): string {
       ["IPv6", address(6, v6)],
       ...seenAddresses(report).map((ip) => [`Reverse name of ${ip}`, names[ip]] as const),
       ["Nearest Cloudflare site", edge?.colo?.city ?? edge?.colo?.code ?? trace?.colo],
-      ["HTTP version", edge?.http ?? trace?.http],
     ]),
     findingsToText(connectionClues(report, localTimeZone(), report.at ?? 0))
   )
@@ -196,6 +195,11 @@ function Address({
               <Button asChild variant="link" size="sm">
                 <AppLink href={lookupHref(state.ip)}>
                   Look it up<span className="sr-only">: {state.ip}</span>
+                </AppLink>
+              </Button>
+              <Button asChild variant="link" size="sm">
+                <AppLink href={`/tools/blocklist-check/?q=${encodeURIComponent(state.ip)}`}>
+                  Check the blocklists<span className="sr-only">: {state.ip}</span>
                 </AppLink>
               </Button>
             </span>
@@ -282,8 +286,6 @@ function ConnectionFacts({ report, busy }: { report: ConnectionReport; busy: boo
       value: edge?.colo?.city ? `${edge.colo.city} (${code})` : code,
     })
   }
-  const http = edge?.http ?? trace?.http
-  if (http) facts.push({ label: "HTTP version", value: http })
   if (trace?.tls) {
     facts.push({
       label: "Encryption",

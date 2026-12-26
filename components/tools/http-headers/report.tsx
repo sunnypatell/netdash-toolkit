@@ -33,10 +33,15 @@ import {
   type Compression,
   type Cookie,
 } from "@/lib/http-response"
-import { formatMs, tlsErrorText } from "@/lib/net/globalping/results"
+import { formatMs } from "@/lib/net/globalping/results"
 import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { linkable, safeHeaderValue, withoutSecrets } from "@/lib/projects/without-secrets"
-import { chainFindings, type HttpExchange, type HttpTrace } from "@/lib/redirect-chain"
+import {
+  certificateFindings,
+  chainFindings,
+  pastWarning,
+  type HttpTrace,
+} from "@/lib/redirect-chain"
 import { hstsInForce } from "@/lib/security-header-grade"
 import { cn } from "@/lib/utils"
 import { AnswerPicker } from "./answer-picker"
@@ -46,7 +51,7 @@ import { hasTimings, Timing } from "./timing"
 // what a header view needs to say about the way here; the rest is the redirect checker's job
 const CHAIN_IDS = new Set(["listed", "loop", "limit", "location"])
 
-export function exchangeFindings(trace: HttpTrace, hop: HttpExchange): Finding[] {
+export function exchangeFindings(trace: HttpTrace): Finding[] {
   const findings = chainFindings(trace).filter(({ id }) => CHAIN_IDS.has(id))
   if (trace.end === "failed" || trace.end === "private") {
     findings.push({
@@ -56,16 +61,7 @@ export function exchangeFindings(trace: HttpTrace, hop: HttpExchange): Finding[]
       why: trace.error,
     })
   }
-  if (hop.tls && !hop.tls.trusted) {
-    findings.push({
-      id: "certificate",
-      severity: "broken",
-      title: "Browsers show a warning instead of this page",
-      evidence: tlsErrorText(hop.tls.error) ?? undefined,
-      why: "The certificate is not trusted. These headers were read anyway.",
-    })
-  }
-  return findings
+  return [...certificateFindings(trace.hops), ...findings]
 }
 
 const COMPRESSED: Record<Compression["state"], string> = {
@@ -85,14 +81,14 @@ export default function HeadersReport({ trace, at }: { trace: HttpTrace; at: num
   const hop = trace.hops[index]
   const { block } = hop
   const host = hop.url ? new URL(hop.url).host : null
-  const sentence = answerText(host, block)
+  const sentence = pastWarning(trace.hops.slice(0, index + 1), answerText(host, block))
   const servers = detectServers(block)
   const cache = explainCache(block)
   const compression = compressionOf(block)
   const cookies = cookiesOf(block)
   const length = firstFieldValue(block, "content-length")
   const findings = [
-    ...exchangeFindings(trace, hop),
+    ...exchangeFindings(trace),
     // curl and the relays do not offer compression, so its absence proves nothing there
     ...responseFindings(block, { askedCompressed: hop.via === "probe" }),
     ...cookieFindings(cookies, {

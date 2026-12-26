@@ -312,7 +312,16 @@ export const investigateTools: ToolDefinition[] = [
     projectItemType: "report",
     runtime: {
       offline: false,
-      thirdParty: ["cloudflare-dns.com", "dns.google", "isc.sans.edu", "api.stopforumspam.org"],
+      thirdParty: [
+        "cloudflare-dns.com",
+        "dns.google",
+        "isc.sans.edu",
+        "api.stopforumspam.org",
+        "api.ipify.org",
+        "api6.ipify.org",
+        "ipv4.icanhazip.com",
+        "ipv6.icanhazip.com",
+      ],
     },
     keywords: [
       "blacklist",

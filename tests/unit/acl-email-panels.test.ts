@@ -125,6 +125,16 @@ describe("email report states what it actually found", () => {
     const links = screen.getAllByRole("link", { name: "Adjust it in the record builder" })
     expect(links[0].getAttribute("href")).toContain("/tools/dns-record-builder")
   })
+
+  it("leads someone whose own mail lands in spam to the message and to the blocklists", async () => {
+    const { container } = render(await emailReport(MAIL_ZONE, ["s1"]))
+    const section = container.querySelector("#spam")!
+    expect(section.previousElementSibling?.getAttribute("aria-label")).toBe("What to do")
+    expect(section.textContent).toMatch(/probably not the reason/)
+    const hrefs = [...section.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+    expect(hrefs[0]).toMatch(/^\/tools\/email-header-analyzer/)
+    expect(hrefs[1]).toMatch(/^\/tools\/blocklist-check\/?\?q=example\.com$/)
+  })
 })
 
 describe("email-diagnostics index", () => {

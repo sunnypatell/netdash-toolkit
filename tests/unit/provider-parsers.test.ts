@@ -272,12 +272,14 @@ describe("tor", () => {
 describe("abuse reports", () => {
   it("refuses a dshield answer that is not about the address", () => {
     const totals = { count: 495665, attacks: 3, mindate: null, maxdate: null }
-    expect(() => readDshield({ ip: { number: false, ...totals } })).toThrow(/could not read/)
+    for (const answer of [{ ip: { number: false as const, ...totals } }, {}]) {
+      expect(() => readDshield("192.0.2.9", answer)).toThrow(/could not read/)
+    }
   })
 
   it("reads no dshield reports as zero and lists the feeds", () => {
     expect(
-      readDshield({
+      readDshield("1.1.1.1", {
         ip: {
           number: "1.1.1.1",
           count: null,

@@ -1,5 +1,4 @@
 import { CircleDashed } from "lucide-react"
-import { AppLink } from "@/components/app-link"
 import { Entity } from "@/components/net/entity"
 import { RawOutput } from "@/components/net/raw-output"
 import { Section } from "@/components/net/section"
@@ -8,6 +7,7 @@ import {
   VERDICT_WORD,
   checksOf,
   findingsOf,
+  spamReason,
   verdictOf,
   zoneText,
   type Verdict,
@@ -16,6 +16,7 @@ import type { EmailReport } from "@/lib/email/report"
 import type { Severity } from "@/lib/findings"
 import { Fixes } from "./fixes"
 import { Mark } from "./mark"
+import { SpamSection } from "./spam"
 import {
   BimiSection,
   DkimSection,
@@ -51,6 +52,14 @@ export default function Report({ report }: { report: EmailReport }) {
             <strong>{VERDICT_WORD[verdict.answer]}</strong> {verdict.reason}
           </span>
         </div>
+        {readable && (
+          <a
+            href="#spam"
+            className="text-link focus-visible:ring-ring inline-flex min-h-6 items-center rounded-sm text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+          >
+            Your own mail lands in spam?
+          </a>
+        )}
       </div>
 
       {readable && (
@@ -90,6 +99,7 @@ export default function Report({ report }: { report: EmailReport }) {
 
       {readable && (
         <>
+          <SpamSection domain={domain} reason={spamReason(report)} />
           <DmarcSection report={report} />
           <SpfSection report={report} />
           <DkimSection report={report} />
@@ -97,29 +107,9 @@ export default function Report({ report }: { report: EmailReport }) {
           <TransportSection report={report} />
           <BimiSection report={report} />
           <RawOutput text={zoneText(report)} label="All records found" />
-          <p className="text-muted-foreground text-sm">
-            Next: see whether a message really came from this domain in the{" "}
-            <ToolLink href="/tools/email-header-analyzer/">Email Header Analyzer</ToolLink>, or
-            whether its mail servers are on a{" "}
-            <ToolLink href={`/tools/blocklist-check/?q=${encodeURIComponent(domain)}`}>
-              blocklist
-            </ToolLink>
-            .
-          </p>
           <SourceNote source="Live DNS through Cloudflare, or Google when Cloudflare does not answer" />
         </>
       )}
     </div>
-  )
-}
-
-function ToolLink({ href, children }: { href: string; children: string }) {
-  return (
-    <AppLink
-      href={href}
-      className="text-link focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
-    >
-      {children}
-    </AppLink>
   )
 }

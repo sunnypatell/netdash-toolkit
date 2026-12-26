@@ -10,3 +10,8 @@ const inDesktop = () => desktopBridge() !== null
 export function useIsElectron(): boolean {
   return useSyncExternalStore(never, inDesktop, () => false)
 }
+
+// where projects and history are kept, in the words of whoever is reading
+export function useStoredHere(): "in this browser" | "on this computer" {
+  return useIsElectron() ? "on this computer" : "in this browser"
+}

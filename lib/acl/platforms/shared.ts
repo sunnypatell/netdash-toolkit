@@ -46,6 +46,10 @@ export interface AclPlatform {
   ifaceLabel: string
   // cisco-style lists that match on source only
   standard?: boolean
+  // it has no way to write a deny
+  allowOnly?: boolean
+  // where rules from elsewhere still let traffic through, so a list of denies is no dead end
+  allowsOthers?: readonly Direction[]
   extension: string
   mime: DownloadMime
   nameError: (name: string, kind: AclKind) => string | null

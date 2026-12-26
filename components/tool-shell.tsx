@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import { ChevronRight, Link2, Pin, PinOff, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 import { AppLink } from "@/components/app-link"
+import { forgetRuns } from "@/components/net/use-run"
 import { ToolBoundary } from "@/components/tool-boundary"
 import { Button } from "@/components/ui/button"
 import { RuntimeDisclosure } from "@/components/ui/runtime-badge"
@@ -188,6 +189,7 @@ export function ToolShell({ slug, children }: { slug: string; children: ReactNod
   const reset = () => {
     // history, not router.replace: the url has to be clear before the remounted tool reads it
     window.history.replaceState(null, "", `/tools/${tool.slug}/`)
+    forgetRuns(`${tool.slug}/`)
     crashed.current = false
     setResets((count) => count + 1)
   }
@@ -211,6 +213,7 @@ export function ToolShell({ slug, children }: { slug: string; children: ReactNod
               crashed.current = true
               // or the home page would offer the input that broke it as the way back in
               rememberToolVisit(tool.slug, "")
+              forgetRuns(`${tool.slug}/`)
             }}
           >
             {children}

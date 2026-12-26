@@ -3,18 +3,21 @@ import { openLink, reportHref } from "@/lib/projects/item-link"
 import type { Project } from "@/lib/projects/model"
 import type { QuickAction, QuickAnswer } from "@/lib/quick-answer/shared"
 import { getToolBySlug, searchTools, type ToolDefinition } from "@/lib/tool-registry"
+import { askedWords, isNamedBy, startsEvery } from "@/lib/tool-search"
 
 export interface OmniItem {
   id: string
   label: string
   detail?: string
   href?: string
-  // the docs are a separate static site, so the router cannot open them
+  // the docs are a separate static site and github is another one, so the router cannot open them
   external?: boolean
   // text for the tool's own field, handed over in memory
   paste?: { slug: string; text: string }
   run?: () => void
 }
+
+export const isOffSite = (item: OmniItem) => item.href?.startsWith("https:") ?? false
 
 export interface OmniGroup {
   id: string
@@ -25,6 +28,8 @@ export interface OmniGroup {
 export interface OmniPage extends OmniItem {
   // what else people call it
   words: string
+  // phrases that mean this page, although a tool has the same words
+  means?: readonly string[]
 }
 
 interface Sources {
@@ -87,14 +92,15 @@ function projectItems(query: string, projects: readonly Project[]): OmniItem[] {
   return [...named, ...saved]
 }
 
-function pageItems(query: string, pages: readonly OmniPage[]): OmniItem[] {
-  if (query.length < 2) return []
-  const words = query.split(/\s+/)
-  return pages.filter((page) => {
-    const names = `${page.label} ${page.words}`.toLowerCase().split(/\s+/)
-    return words.every((word) => names.some((name) => name.startsWith(word)))
-  })
+function pageItems(query: string, pages: readonly OmniPage[]): OmniPage[] {
+  const words = askedWords(query)
+  if (query.length < 2 || words.length === 0) return []
+  return pages.filter((page) => startsEvery(`${page.label} ${page.words}`, words))
 }
+
+const isMeant = (query: string, page: OmniPage) =>
+  (query.length >= 3 && page.label.toLowerCase().startsWith(query)) ||
+  (page.means ?? []).some((phrase) => ` ${query} `.includes(` ${phrase} `))
 
 // what was typed, answered as places to go: tools that take it, tools named like it, saved work, pages
 export function searchGroups(text: string, { answer, projects, pages }: Sources): OmniGroup[] {
@@ -117,15 +123,17 @@ export function searchGroups(text: string, { answer, projects, pages }: Sources)
   if (query.length > 0 && query.length <= NAME_MAX) {
     const named = pageItems(query, pages)
     const pageGroup: OmniGroup = { id: "pages", label: "Pages and settings", items: named }
-    const exact =
-      query.length >= 3 && named.some((page) => page.label.toLowerCase().startsWith(query))
-    if (exact) groups.push(pageGroup)
+    // nobody searches for a tool by mailbox or link
+    const found = /@|:\/\//.test(query) ? [] : searchTools(query)
+    const pagesFirst =
+      named.some((page) => isMeant(query, page)) ||
+      (found.length > 0 && !isNamedBy(found[0], askedWords(query)))
+    if (pagesFirst) groups.push(pageGroup)
     groups.push(
       {
         id: "tools",
         label: "Tools",
-        // nobody searches for a tool by mailbox or link
-        items: (/@|:\/\//.test(query) ? [] : searchTools(query))
+        items: found
           .slice(0, answer ? TOOLS_BESIDE_ANSWER : TOOLS_MAX)
           .map((tool) => toolItem(tool)),
       },
@@ -135,7 +143,7 @@ export function searchGroups(text: string, { answer, projects, pages }: Sources)
         items: query.length > 1 ? projectItems(query, projects) : [],
       }
     )
-    if (!exact) groups.push(pageGroup)
+    if (!pagesFirst) groups.push(pageGroup)
   }
   return groups.filter((group) => group.items.length > 0)
 }

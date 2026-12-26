@@ -127,7 +127,7 @@ export function RuleList({
             onRest(value === "permit" ? "permit" : value === "deny-log" ? "deny-log" : "deny")
           }
         >
-          <SelectTrigger id={restId} className="h-10 w-40 @4xl:h-9">
+          <SelectTrigger id={restId} data-rest className="h-10 w-40 @4xl:h-9">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

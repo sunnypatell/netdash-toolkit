@@ -24,6 +24,7 @@ import {
   digOutput,
   explainOutcome,
   lookupSentence,
+  outcomeOf,
   recordGroups,
   runLookup,
   type Lookup,
@@ -66,8 +67,17 @@ export function DNSTools() {
   const [invalid, setInvalid] = useState<string | null>(null)
   const [saved, setSaved] = useState<SavedLookup | null>(null)
 
+  const serverFor = (query: DnsQuery) =>
+    query.server ? pickServer(`@${query.server}`, desktop).server : server
+  const asIs = parseDnsQuery(params.name)
   const lookup = useRun<[DnsServer, DnsQuery, LookupType], Lookup>(
-    ({ signal, update }, with_, query, wanted) => runLookup(with_, query, wanted, signal, update)
+    ({ signal, update }, with_, query, wanted) => runLookup(with_, query, wanted, signal, update),
+    {
+      name: "dns-tools/lookup",
+      input: asIs && [serverFor(asIs), asIs, asIs.type ?? type],
+      by: (with_, query, wanted) => [with_.id, query.name, wanted],
+      worth: (found) => outcomeOf(found) !== "failed",
+    }
   )
 
   const start = (text: string, wanted: LookupType = type) => {
@@ -75,9 +85,9 @@ export function DNSTools() {
     if (!query) {
       return setInvalid("Enter a domain name or one IP address, such as example.com or 8.8.8.8.")
     }
-    const picked = query.server ? pickServer(`@${query.server}`, desktop) : { server, notice }
+    const picked = serverFor(query)
     const hidden = privateAddressText(query)
-    if (hidden && !picked.server.direct) return setInvalid(hidden)
+    if (hidden && !picked.direct) return setInvalid(hidden)
     setInvalid(null)
     const askFor = query.type ?? wanted
     void setParams({
@@ -86,7 +96,7 @@ export function DNSTools() {
       ...(query.address ? {} : { type: askFor === ALL ? null : askFor }),
       ...(query.server ? { provider: `@${query.server}` } : {}),
     })
-    lookup.run(picked.server, query, askFor)
+    lookup.run(picked, query, askFor)
   }
 
   const { data } = lookup
@@ -239,8 +249,8 @@ export function DNSTools() {
             {!lookup.busy && (
               // keyed by the run, so an old comparison never sits under a new answer
               <div key={lookup.at} className="space-y-8">
-                <CompareSection lookup={data} />
-                <TraceSection lookup={data} desktop={desktop} />
+                <CompareSection lookup={data} at={lookup.at} />
+                <TraceSection lookup={data} at={lookup.at} desktop={desktop} />
               </div>
             )}
           </>

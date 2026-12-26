@@ -12,7 +12,7 @@ const FOCUS_REST_MS = 300
 
 const fetched = new Set<string>()
 
-const isMetered = () => {
+export const isMetered = () => {
   const { connection } = navigator as Navigator & {
     connection?: { saveData?: boolean; effectiveType?: string }
   }

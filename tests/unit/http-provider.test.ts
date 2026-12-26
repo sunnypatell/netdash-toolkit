@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { clearCache } from "@/lib/net/cache"
 import { checkHttpEntry, needsToken, siteTrouble, traceUrl } from "@/lib/net/providers/http"
+import { certificateFindings } from "@/lib/redirect-chain"
 
 interface Asked {
   target: string
@@ -11,7 +12,7 @@ interface Asked {
 }
 
 type Reply =
-  | { status: number; headers?: string[]; body?: string }
+  | { status: number; headers?: string[]; body?: string; tls?: object }
   | { failed: string; internal?: boolean }
   | { refuse: number; type: string; message?: string }
 
@@ -43,7 +44,7 @@ function globalping(request: Asked, id: string): Response {
           rawBody: reply.body ?? null,
           truncated: false,
           timings: { total: 40, dns: 5, tcp: 5, tls: 10, firstByte: 15, download: 5 },
-          tls: null,
+          tls: reply.tls ?? null,
         }
   return Response.json({
     id,
@@ -183,6 +184,34 @@ describe("traceUrl", () => {
       fresh: true,
     })
     expect(again.tests).toBe(1)
+  })
+})
+
+describe("the certificate state", () => {
+  const expired = { authorized: false, error: "CERT_HAS_EXPIRED", protocol: "TLSv1.2" }
+  const cases = [
+    ["an expired one", expired, ["The certificate has expired"]],
+    ["a good one", { authorized: true, protocol: "TLSv1.3" }, []],
+    ["none at all", undefined, []],
+  ] as const
+
+  it.each(cases)("reads the same from a probe and from this device: %s", async (_, tls, said) => {
+    answer = () => ({ status: 200, tls })
+    vi.stubGlobal("window", {
+      netdash: {
+        run: (_op: string, { url }: { url: string }) => {
+          const timings = { total: 40 }
+          const hop = { url, status: 200, statusText: "OK", httpVersion: "1.1", headers: [], tls }
+          const result = { hops: [{ ...hop, timings }] }
+          return { done: Promise.resolve({ ok: true, result }), cancel: () => {} }
+        },
+      },
+    })
+    for (const from of ["US", "device"]) {
+      const { hops } = await traceUrl("https://a.example/", { method: "HEAD", from, signal })
+      expect(hops[0].via).toBe(from === "US" ? "probe" : "device")
+      expect(certificateFindings(hops).map(({ evidence }) => evidence)).toEqual(said)
+    }
   })
 })
 

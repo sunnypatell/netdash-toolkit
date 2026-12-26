@@ -465,7 +465,11 @@ export function applyClientHints(report: UaReport, hints: UaClientHints): UaRepo
   // hit and the Chromium fallback relabelled every Chrome user
   const brand = real.find((b) => sameBrand(b.brand, next.browser.name))
   const chosen = brand ?? real.find((b) => !/^chromium$/i.test(b.brand)) ?? real[0]
-  if (chosen) {
+  const major = (version = "") => version.split(".")[0]
+  // electron and others with their own numbering would be given the version of the chromium inside
+  const sameNumbering =
+    next.browser.name === "Unknown" || major(chosen?.version) === major(next.browser.version)
+  if (chosen && (brand || sameNumbering)) {
     next.browser = {
       // only adopt a brand name when there was nothing to keep; guessing one off
       // this list is what produced "Chromium" for Chrome

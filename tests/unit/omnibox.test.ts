@@ -8,6 +8,13 @@ import { getToolBySlug } from "@/lib/tool-registry"
 const pages: OmniPage[] = [
   { id: "page:about", label: "About and changelog", href: "/about/", words: "version" },
   { id: "theme:dark", label: "Dark theme", words: "night mode", run: () => {} },
+  {
+    id: "page:desktop",
+    label: "Desktop app",
+    href: "https://github.com/",
+    words: "download install windows mac",
+    means: ["desktop"],
+  },
 ]
 
 const project: Project = {
@@ -92,6 +99,16 @@ describe("what the search box offers", () => {
     expect(ids("about")[0]).toBe("pages")
     expect(items("dark mode", "pages")).toHaveLength(1)
     expect(ids("d")).not.toContain("pages")
+  })
+
+  it("puts a page before tools that only came up for a part, a typo or a shared word", () => {
+    for (const text of ["download the app", "windows", "desktop", "how do i install it"])
+      expect(ids(text)[0], text).toBe("pages")
+  })
+
+  it("keeps a tool that goes by the name before a page", () => {
+    for (const text of ["mac", "download time", "mac address"])
+      expect(ids(text)[0], text).toBe("tools")
   })
 
   it("gives every option its own id", () => {

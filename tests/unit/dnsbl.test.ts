@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { readInput } from "@/components/tools/blocklist-check/input"
 import { reportJson, reportText } from "@/components/tools/blocklist-check/report-text"
 import { runBlocklistCheck, shareLimit, type Report } from "@/components/tools/blocklist-check/run"
-import { readDshield, readForumSpam } from "@/components/tools/blocklist-check/sightings"
+import {
+  describeDshield,
+  describeForumSpam,
+  findSightings,
+} from "@/components/tools/blocklist-check/sightings"
 import { clearCache } from "@/lib/net/cache"
 import {
   ZONES,
@@ -20,6 +24,7 @@ import {
   type DnsblResolver,
   type Zone,
 } from "@/lib/net/dnsbl"
+import { dshieldReport, stopForumSpam } from "@/lib/net/providers/abuse"
 
 const zone = (name: string): Zone => ZONES.find((item) => item.zone === name)!
 const spamcop = zone("bl.spamcop.net")
@@ -226,37 +231,92 @@ it("spots reverse names of home lines", () => {
 })
 
 describe("sightings", () => {
-  it("ignores a dshield answer about something else", () => {
-    expect(readDshield("192.0.2.9", { ip: { number: false, count: 495665 } })).toMatchObject({
-      state: "unchecked",
-    })
-  })
-
   it("keeps feeds apart from reports", () => {
-    const clean = readDshield("1.1.1.1", {
-      ip: {
-        number: "1.1.1.1",
-        count: null,
-        threatfeeds: { openresolver: { lastseen: "2026-12-24" } },
-      },
-    })
-    expect(clean.text).toMatch(/^No unwanted packets.*openresolver.*harmless/)
+    const never = { reports: 0, targets: 0, firstSeen: null, lastSeen: null, feeds: [] }
+    const feeds = [{ name: "openresolver", lastSeen: "2026-12-24" }]
+    expect(describeDshield(never).state).toBe("none")
+    expect(describeDshield({ ...never, feeds }).text).toMatch(
+      /^No unwanted packets.*openresolver.*harmless/
+    )
     expect(
-      readDshield("192.0.2.9", {
-        ip: { number: "192.0.2.9", count: 1200, attacks: 33, maxdate: "2026-12-23" },
-      }).text
+      describeDshield({ ...never, reports: 1200, targets: 33, lastSeen: "2026-12-23" }).text
     ).toBe("1,200 unwanted packets logged at 33 targets, last on 2026-12-23.")
   })
 
   it("reads forum spam counts", () => {
-    expect(readForumSpam({ success: 1, ip: { appears: 0, frequency: 0 } }).state).toBe("none")
+    const clean = { listed: false, times: 0, lastSeen: null, confidence: null }
+    expect(describeForumSpam(clean).state).toBe("none")
     expect(
-      readForumSpam({
-        success: 1,
-        ip: { appears: 1, frequency: 26, lastseen: "2026-12-19 20:51:51", confidence: 85.25 },
-      }).text
+      describeForumSpam({ listed: true, times: 26, lastSeen: "2026-12-19", confidence: 85.25 }).text
     ).toBe("Reported 26 times for forum spam, last on 2026-12-19. Their confidence is 85%.")
-    expect(readForumSpam({ success: 0, error: "rate limit" }).state).toBe("unchecked")
+  })
+
+  describe("beside Lookup, which asks the same two services", () => {
+    const ip = "192.0.2.9"
+    const urls = {
+      dshield: `https://isc.sans.edu/api/ip/${ip}?json`,
+      spam: `https://api.stopforumspam.org/api?json&ip=${ip}`,
+    }
+    const raw = {
+      dshield: { ip: { number: ip, count: 1200, attacks: 33, mindate: null, maxdate: null } },
+      spam: { success: 1, ip: { appears: 1, frequency: 26 } },
+    }
+    const blocklists = async () =>
+      (await findSightings(ip, signal())).map(({ state, text }) => `${state}: ${text}`)
+    const lookup = async () => [(await dshieldReport(ip)).reports, (await stopForumSpam(ip)).times]
+    const told = [
+      "seen: 1,200 unwanted packets logged at 33 targets.",
+      "seen: Reported 26 times for forum spam.",
+    ]
+    let asked: ReturnType<typeof vi.spyOn>
+    let stored: Map<string, string>
+
+    beforeEach(() => {
+      stored = new Map()
+      vi.stubGlobal("sessionStorage", {
+        getItem: (key: string) => stored.get(key) ?? null,
+        setItem: (key: string, value: string) => void stored.set(key, value),
+        removeItem: (key: string) => void stored.delete(key),
+      })
+      asked = vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementation(async (input) =>
+          Response.json(String(input).includes("sans.edu") ? raw.dshield : raw.spam)
+        )
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    it("reads the same answer whichever page asked first, also after a reload", async () => {
+      expect(await blocklists()).toEqual(told)
+      expect(await lookup()).toEqual([1200, 26])
+      clearCache()
+      expect(await lookup()).toEqual([1200, 26])
+      expect(asked).toHaveBeenCalledTimes(2)
+
+      clearCache()
+      stored.clear()
+      expect(await lookup()).toEqual([1200, 26])
+      expect(await blocklists()).toEqual(told)
+      clearCache()
+      expect(await blocklists()).toEqual(told)
+      expect(asked).toHaveBeenCalledTimes(4)
+    })
+
+    it("leaves alone what an older version stored under the plain address", async () => {
+      const entry = (value: unknown) => JSON.stringify({ value, expiresAt: Date.now() + 60_000 })
+      stored.set(`netdash-cache:${urls.dshield}`, entry(raw.dshield))
+      stored.set(`netdash-cache:${urls.spam}`, entry(raw.spam))
+      expect(await lookup()).toEqual([1200, 26])
+      expect(await blocklists()).toEqual(told)
+    })
+
+    it("does not pass on a dshield answer about something else", async () => {
+      asked.mockImplementation(async () => Response.json({ ip: { number: false, count: 495665 } }))
+      expect((await findSightings(ip, signal())).map(({ state }) => state)).toEqual([
+        "unchecked",
+        "unchecked",
+      ])
+    })
   })
 })
 

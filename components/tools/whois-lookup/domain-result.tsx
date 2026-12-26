@@ -24,6 +24,7 @@ import {
   formatDay,
 } from "@/lib/net/rdap/describe"
 import type { Registration } from "@/lib/net/rdap/registration"
+import type { UnreadField } from "@/lib/net/rdap/whois-text"
 import { lookupHref } from "@/lib/net/target"
 import { factText } from "@/lib/projects/saved-report"
 import { contactName, explainStatus, type StatusTone } from "@/lib/rdap"
@@ -70,6 +71,9 @@ function dateFact(label: string, iso: string | undefined, extra: string | null):
 function factsOf(record: Registration): Fact[] {
   const { registrar, holder } = record
   const holderText = contactName(holder)
+  const isUnread = (field: UnreadField) => record.unread?.includes(field)
+  const otherwise = (field: UnreadField, text: string) =>
+    isUnread(field) ? "See the raw answer below" : text
   return [
     ...(registrar?.name || registrar?.url
       ? [
@@ -82,14 +86,22 @@ function factsOf(record: Registration): Fact[] {
             ),
           },
         ]
-      : []),
+      : isUnread("registrar")
+        ? [{ label: "Registrar", value: otherwise("registrar", "") }]
+        : []),
     {
       label: "Holder",
-      value: holderText ?? (record.withheld.length > 0 ? "Held back" : "Not published"),
+      value:
+        holderText ??
+        otherwise("holder", record.withheld.length > 0 ? "Held back" : "Not published"),
     },
     {
       label: "Expires",
-      value: record.expires ? <ExpiryDate iso={record.expires} /> : "No date given",
+      value: record.expires ? (
+        <ExpiryDate iso={record.expires} />
+      ) : (
+        otherwise("expires", "No date given")
+      ),
     },
     ...dateFact(
       "First registered",
@@ -99,8 +111,16 @@ function factsOf(record: Registration): Fact[] {
     ...dateFact("Last changed", record.updated, null),
     {
       label: "DNSSEC",
-      value: record.signed === null ? "Not stated" : record.signed ? "Signed" : "Not signed",
+      value:
+        record.signed === null
+          ? otherwise("signed", "Not stated")
+          : record.signed
+            ? "Signed"
+            : "Not signed",
     },
+    ...(isUnread("nameservers")
+      ? [{ label: "Name servers", value: otherwise("nameservers", "") }]
+      : []),
     ...(registrar?.ianaId
       ? [{ label: "Registrar IANA number", value: registrar.ianaId, mono: true }]
       : []),
@@ -226,7 +246,11 @@ export function DomainResult({
           title="Contacts"
           aside={pending ? "Asking the registrar for its own record" : undefined}
         >
-          <Contacts contacts={record.contacts} withheld={record.withheld} />
+          <Contacts
+            contacts={record.contacts}
+            withheld={record.withheld}
+            unread={record.unread?.includes("contacts")}
+          />
         </Section>
       )}
 

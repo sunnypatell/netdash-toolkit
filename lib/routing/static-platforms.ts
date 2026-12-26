@@ -631,7 +631,11 @@ const netplan: StaticPlatform = {
     })
     // a discard route still has to sit under some interface
     const home = kept.find((route) => route.iface !== null)?.iface ?? "lo"
-    const groups = Map.groupBy(kept, (route) => route.iface ?? home)
+    const groups = new Map<string, typeof kept>()
+    for (const route of kept) {
+      const iface = route.iface ?? home
+      groups.set(iface, [...(groups.get(iface) ?? []), route])
+    }
     const out = kept.length > 0 ? ["network:", "  version: 2", "  ethernets:"] : []
     for (const [iface, group] of groups) {
       out.push(`    ${iface}:`, "      routes:")

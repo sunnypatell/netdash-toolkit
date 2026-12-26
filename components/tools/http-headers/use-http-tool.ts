@@ -8,6 +8,7 @@ import { readHttpInput, readUrl, type HttpInput } from "@/lib/http-input"
 import type { ResponseBlock } from "@/lib/http-header-parse"
 import { looksLikeHeaders } from "@/lib/http-header-parse"
 import { PLACES } from "@/lib/net/globalping/locations"
+import type { HttpTrace } from "@/lib/redirect-chain"
 import { carriesSecret, takeApart } from "@/lib/url-encode"
 
 export interface AskContext<T> extends RunContext<T> {
@@ -17,10 +18,12 @@ export interface AskContext<T> extends RunContext<T> {
 }
 
 interface HttpToolOptions<T> {
+  slug: string
   // what a bare name means
   scheme: "http" | "https"
   ask: (url: string, context: AskContext<T>) => Promise<T>
   read: (blocks: ResponseBlock[], url: string | null) => T
+  traceOf: (answer: T) => HttpTrace
 }
 
 const known = new Set(PLACES.map((place) => place.code))
@@ -29,9 +32,10 @@ const isPrivate = (text: string) => {
   const parts = takeApart(text)
   return parts !== null && carriesSecret(parts)
 }
+const leadsToSecret = (url: string | null | undefined) => Boolean(url && isPrivate(url))
 
 // one field for all three http tools: an address goes out on submit, pasted headers are read at once
-export function useHttpTool<T>({ scheme, ask, read }: HttpToolOptions<T>) {
+export function useHttpTool<T>({ slug, scheme, ask, read, traceOf }: HttpToolOptions<T>) {
   const desktop = useIsElectron()
   const [query, setQuery] = useQueryStates(
     {
@@ -49,7 +53,6 @@ export function useHttpTool<T>({ scheme, ask, read }: HttpToolOptions<T>) {
   const [error, setError] = useState<string | null>(null)
   const [hidden, setHidden] = useState<{ url: string; reason: string } | null>(null)
   const [user, setUser] = useState<{ name: string; url: string } | null>(null)
-  const [asked, setAsked] = useState<string | null>(null)
 
   const from =
     query.from === "device" && desktop
@@ -60,8 +63,19 @@ export function useHttpTool<T>({ scheme, ask, read }: HttpToolOptions<T>) {
           ? "device"
           : "US"
 
-  const request = useRun((context: RunContext<T>, url: string, from: string, fresh: boolean) =>
-    ask(url, { ...context, from, fresh })
+  const asIs = pasted === null ? readUrl(query.url, scheme) : null
+  const request = useRun<[url: string, from: string, fresh: boolean], T>(
+    (context, url, from, fresh) => ask(url, { ...context, from, fresh }),
+    {
+      name: `${slug}/answer`,
+      input: asIs?.kind === "url" ? [asIs.url, from, false] : null,
+      // a sign-in link is not kept, whether it was typed or is where a short link leads
+      by: (url, from) => (isPrivate(url) ? null : [url, from]),
+      worth: (answer) => {
+        const { hops, next } = traceOf(answer)
+        return hops.length > 0 && ![next, ...hops.map((hop) => hop.url)].some(leadsToSecret)
+      },
+    }
   )
 
   const text = pasted ?? query.url
@@ -75,7 +89,7 @@ export function useHttpTool<T>({ scheme, ask, read }: HttpToolOptions<T>) {
     [local, read]
   )
 
-  const askedUrl = asked?.slice(asked.indexOf(" ") + 1) ?? null
+  const askedUrl = request.asked?.[0] ?? null
 
   const keep = (address: string) => {
     const secret = isPrivate(address)
@@ -128,8 +142,7 @@ export function useHttpTool<T>({ scheme, ask, read }: HttpToolOptions<T>) {
       setHidden({ url: input.url, reason: input.hidden })
       return
     }
-    const again = asked === `${place} ${input.url}` && request.data !== null
-    setAsked(`${place} ${input.url}`)
+    const again = askedUrl === input.url && request.asked?.[1] === place && request.data !== null
     request.run(input.url, place, again)
   }
 

@@ -54,7 +54,10 @@ const CHECKS = [
   ["IPv4 and IPv6", "Does each one work, is it missing, or is it set up and broken?"],
   ["Interference", "Does a sign-in page, filter, proxy or VPN sit in between?"],
   ["Response time", "How fast and how steadily do four unrelated networks answer?"],
-  ["Your site", "Is it down for everyone, or only for you? Three probes elsewhere try it too."],
+  [
+    "Your site",
+    "Is it down for everyone, or only for you? Three probes elsewhere try it too, and a fourth if one hears nothing.",
+  ],
 ] as const
 
 const TONE: Record<Diagnosis["tone"], { icon: typeof Activity; className: string }> = {
@@ -87,8 +90,16 @@ export function NetworkTester() {
   const value = typed !== null && shareable(typed) === shareable(query.site) ? typed : query.site
   const desktop = useIsElectron()
   const [invalid, setInvalid] = useState<string | null>(null)
-  const checkup = useRun<[CheckupTarget | null], Evidence>(({ signal, update }, target) =>
-    runCheckup(target, { signal, update, desktop })
+  const asIs = readSite(value)
+  const checkup = useRun<[CheckupTarget | null], Evidence>(
+    ({ signal, update }, target) => runCheckup(target, { signal, update, desktop }),
+    {
+      name: "network-tester/checkup",
+      input: asIs || !value.trim() ? [asIs] : null,
+      // how the connection does is about now, and only what probes say of a site keeps a while
+      by: (site) => (site ? siteText(site) : null),
+      worth: ({ site }) => Boolean(site?.places?.length),
+    }
   )
 
   const start = (text: string) => {

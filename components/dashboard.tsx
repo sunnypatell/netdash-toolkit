@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Examples } from "@/components/ui/examples"
 import { Label } from "@/components/ui/label"
 import { useOmnibox } from "@/components/use-omnibox"
+import { keepQuickAnswer } from "@/components/use-quick-answer"
 import { useSlashKeyOn } from "@/components/use-slash-key"
 import { useToolMemory } from "@/components/use-tool-memory"
 import { recentInput, resumeHref } from "@/lib/tool-memory"
@@ -196,6 +197,8 @@ export function Dashboard() {
   const { setText, query } = omni
   const searching = query !== ""
 
+  useEffect(keepQuickAnswer, [])
+
   // the box sticks to the top, so results that start above the fold have to be scrolled back to
   useEffect(() => {
     if (searching) document.getElementById("search")?.scrollIntoView({ block: "start" })
@@ -207,8 +210,8 @@ export function Dashboard() {
         Look up a host, an address or a network
       </h1>
       <p className="text-muted-foreground mt-1 max-w-3xl text-sm text-pretty sm:text-base">
-        Free, with no account. {offlineToolCount()} of {tools.length} tools run entirely in this
-        tab. The rest name the service they ask.
+        Free, with no account. {offlineToolCount()} of {tools.length} tools run entirely on your
+        device. The rest name the service they ask.
       </p>
 
       <div id="search" className="bg-background sticky top-0 z-10 scroll-mt-0 pt-4 pb-2">

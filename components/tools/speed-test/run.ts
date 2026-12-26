@@ -1,3 +1,4 @@
+import { anySignal } from "@/lib/abort"
 import { NetError, getJson, getText, request, sleep } from "@/lib/net/request"
 import {
   FIRST_BYTES,
@@ -134,7 +135,7 @@ async function runLoad(options: LoadOptions): Promise<Load> {
     options
   const download = direction === "download"
   const cut = new AbortController()
-  const stop = AbortSignal.any([signal, cut.signal])
+  const stop = anySignal(signal, cut.signal)
   const transfers: Transfer[] = []
   const latency: number[] = []
   const inFlight = new Map<number, number>()

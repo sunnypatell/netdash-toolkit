@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing"
+import { ToolShell } from "@/components/tool-shell"
 import { DNSTools } from "@/components/tools/dns-tools"
 import { fromSaved } from "@/components/tools/dns-tools/saved"
 import { AuthProvider } from "@/contexts/auth-context"
@@ -72,7 +73,9 @@ function mount(searchParams: string, onUrlUpdate?: OnUrlUpdateFunction) {
     <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
       <AuthProvider>
         <ProjectProvider>
-          <DNSTools />
+          <ToolShell slug="dns-tools">
+            <DNSTools />
+          </ToolShell>
         </ProjectProvider>
       </AuthProvider>
     </NuqsTestingAdapter>
@@ -169,6 +172,40 @@ describe("dns tools", () => {
     lookUp()
     await waitFor(() => expect(asked.length).toBeGreaterThan(0))
     expect(asked[0].host).toBe("cloudflare-dns.com")
+  })
+
+  it("shows a finished answer again on the way back, sends nothing for it, and forgets it on reset", async () => {
+    const asked = answerWith(({ type }) =>
+      type === "A" ? [{ type: 1, rdata: [192, 0, 2, 1] }] : []
+    )
+    const sentence = /points to 192\.0\.2\.1/
+    mount("?name=example.com")
+    lookUp()
+    await screen.findByText(sentence)
+    await screen.findByRole("button", { name: /^Compare/ })
+    cleanup()
+    // without this the resolver's own cache could hide a second round of questions
+    clearCache()
+    const sent = asked.length
+
+    mount("?name=example.net")
+    expect(screen.queryByText(sentence)).toBeNull()
+    cleanup()
+    mount("?name=example.com&type=MX")
+    expect(screen.queryByText(sentence)).toBeNull()
+    cleanup()
+
+    mount("?name=example.com")
+    expect(screen.getByText(sentence)).toBeTruthy()
+    expect(screen.queryByText(/in one go/)).toBeNull()
+    expect(asked.length).toBe(sent)
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(screen.queryByText(sentence)).toBeNull()
+    cleanup()
+    mount("?name=example.com")
+    expect(screen.queryByText(sentence)).toBeNull()
+    expect(asked.length).toBe(sent)
   })
 
   it("explains a bad input at the field and sends nothing", async () => {

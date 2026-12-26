@@ -31,7 +31,13 @@ const read = (blocks: ResponseBlock[], url: string | null): SecurityCheck => ({
 })
 
 export function SecurityHeaders() {
-  const tool = useHttpTool({ scheme: "https", ask, read })
+  const tool = useHttpTool({
+    slug: "security-headers",
+    scheme: "https",
+    ask,
+    read,
+    traceOf: ({ trace }) => trace,
+  })
   const { data: check, busy } = tool
   const review = check && check.trace.hops.length > 0 ? reviewSecurity(check) : null
 

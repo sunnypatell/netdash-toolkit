@@ -1,10 +1,10 @@
 import type { ExportFormat } from "@/components/ui/export-menu"
-import { expiryCalendar, type Expiry } from "@/lib/x509/calendar"
+import { expiryCalendar, neverExpires, type Expiry } from "@/lib/x509/calendar"
 import type { TlsObservation } from "@/lib/x509/live"
 
 // a calendar needs at least one entry, so there is nothing to offer once everything has expired
 export function calendarFormat(entries: readonly Expiry[], checkedAt: number): ExportFormat[] {
-  if (!entries.some(({ validTo }) => validTo > checkedAt)) return []
+  if (!entries.some(({ validTo }) => validTo > checkedAt && !neverExpires(validTo))) return []
   return [
     {
       label: "Calendar reminders",

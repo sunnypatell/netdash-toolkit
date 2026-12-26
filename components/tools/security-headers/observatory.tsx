@@ -3,15 +3,29 @@
 import { RunError } from "@/components/net/run-status"
 import { Section } from "@/components/net/section"
 import { SourceNote } from "@/components/net/source-note"
-import { useRun, type RunContext } from "@/components/net/use-run"
+import { useRun } from "@/components/net/use-run"
 import { Button } from "@/components/ui/button"
 import { scanObservatory, type ObservatoryScan } from "@/lib/net/providers/observatory"
 import type { HeaderGrade } from "@/lib/security-header-grade"
 
 // a second opinion, asked for on purpose because mozilla keeps every scan public
-export function Observatory({ host, ours }: { host: string; ours: HeaderGrade }) {
-  const scan = useRun(({ signal }: RunContext<ObservatoryScan>, name: string) =>
-    scanObservatory(name, signal)
+export function Observatory({
+  host,
+  ours,
+  at,
+}: {
+  host: string
+  ours: HeaderGrade
+  // when the grade above was made, so an old scan never sits under a newer one
+  at: number | null
+}) {
+  const scan = useRun<[string], ObservatoryScan>(
+    ({ signal }, name) => scanObservatory(name, signal),
+    {
+      name: "security-headers/observatory",
+      input: [host],
+      by: (name) => at && [name, at],
+    }
   )
   const { data, busy, error } = scan
   return (

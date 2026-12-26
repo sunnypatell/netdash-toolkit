@@ -472,6 +472,31 @@ describe("lookupRegistration", () => {
   })
 })
 
+describe("lookupRegistration in the desktop app", () => {
+  it("takes the holder from the registrar's server when the registry leaves it out", async () => {
+    const answers = [
+      {
+        server: "whois.registry.example",
+        text: "Domain Name: example.de\nRegistrar: Example Registrar\nRegistry Expiry Date: 2027-01-01T00:00:00Z",
+      },
+      {
+        server: "whois.registrar.example",
+        text: "Domain Name: example.de\nRegistrar: Example\nRegistrant Organization: Example Holdings",
+      },
+    ]
+    const done = Promise.resolve({ ok: true, result: { answers } })
+    vi.stubGlobal("window", { netdash: { run: () => ({ done, cancel: () => {} }) } })
+    const record = await lookupRegistration("example.de")
+    expect(record).toMatchObject({
+      registrar: { name: "Example Registrar" },
+      holder: { organization: "Example Holdings" },
+      expires: "2027-01-01T00:00:00.000Z",
+      source: { host: "whois.registry.example" },
+    })
+    expect(record.raw).toHaveLength(2)
+  })
+})
+
 describe("lookupRegistrations", () => {
   it("never has two questions open at one registry", async () => {
     let open = 0
@@ -548,6 +573,270 @@ describe("registrationFromWhois", () => {
       nameservers: ["ns1.google.com"],
       expires: "2027-05-31T00:00:00.000Z",
     })
+  })
+
+  // trimmed from what each registry sends over port 43
+  const answers = {
+    "google.jp": `[ JPRS database provides information on network administration. Its use is    ]
+Domain Information:
+[Domain Name]                   GOOGLE.JP
+
+[Registrant]                    Google LLC
+
+[Name Server]                   ns1.google.com
+[Signing Key]                   
+
+[Expires on]                    2027/05/31
+[Lock Status]                   AgentChangeLocked
+
+Contact Information:
+[Name]                          Google LLC
+[Email]                         dns-admin@google.com
+[Postal Address]                Mountain View
+                                CA`,
+    "google.co.jp": `Domain Information:
+a. [Domain Name]                GOOGLE.CO.JP
+g. [Organization]               Google Japan G.K.
+m. [Administrative Contact]     YN00000JP
+p. [Name Server]                ns1.google.com
+p. [Name Server]                ns2.google.com
+s. [Signing Key]                
+[State]                         Connected (2027/03/31)
+[Registered Date]               2001/03/22`,
+    "google.it": `Domain:             google.it
+Status:             ok
+Signed:             no
+Created:            1999-12-10 00:00:00
+
+Registrant
+  Organization:     Google Ireland Holdings Unlimited Company
+  Address:          70 Sir John Rogerson's Quay
+                    Dublin
+  Created:          2018-03-02 19:04:02
+
+Registrar
+  Organization:     MarkMonitor International Limited
+  Name:             MARKMONITOR-REG
+  DNSSEC:           yes`,
+    "google.cn": `Domain Name: google.cn
+Domain Status: clientDeleteProhibited
+Registrant: 北京谷翔信息技术有限公司
+Registrant Contact Email: dns-admin@google.com
+Sponsoring Registrar: 厦门易名科技股份有限公司
+Name Server: ns2.google.com
+DNSSEC: unsigned`,
+    "google.com.tr": `** Domain Name: google.com.tr
+Domain Status: Active
+
+** Registrant:
+Google LLC
+Hidden upon user request
+
+** Registrar:
+NIC Handle\t\t: ogv40
+Organization Name\t: Example A.Ş.
+
+** Domain Servers:
+ns4.google.com
+ns1.google.com
+
+** Additional Info:
+Created on..............: 2001-Aug-23.
+Expires on..............: 2027-Aug-22.`,
+    "google.co.kr": `Domain Name                 : google.co.kr
+Registrant                  : Google Korea, LLC
+Registered Date             : 1999. 07. 28.
+Authorized Agency           : Whois Corp.(http://whois.co.kr)
+DNSSEC                      : unsigned
+
+Primary Name Server
+   Host Name                : ns1.google.com
+
+Secondary Name Server
+   Host Name                : ns2.google.com`,
+    "google.fi": `domain.............: google.fi
+status.............: Registered
+expires............: 4.7.2027 10:15:55
+
+Nameservers
+
+nserver............: ns3.google.com [OK]
+
+DNSSEC
+
+dnssec.............: no
+
+Holder
+
+name...............: Google LLC
+country............: United States of America
+
+Registrar
+
+registrar..........: MarkMonitor Inc.`,
+    "google.cz": `domain:       google.cz
+registrant:   MM1171195
+registrar:    REG-MARKMONITOR
+registered:   21.07.2000 15:21:00
+
+contact:      MM1171195
+org:          Google LLC
+name:         Domain Administrator
+created:      02.03.2018 18:52:05
+
+nsset:        MM1543911
+nserver:      ns2.google.com`,
+    "google.pl": `DOMAIN NAME:                    google.pl
+registrant type:                organization
+nameservers:                    ns1.google.com. 
+                                ns2.google.com. 
+renewal date:                   2027.09.18 14:00:00
+
+option expiration date:         2028.04.16 20:05:10
+
+dnssec:                         Unsigned
+
+REGISTRAR:
+Markmonitor, Inc.
+Tel: +1.2083895740`,
+  }
+
+  it.each([
+    [
+      "google.jp",
+      {
+        holder: { organization: undefined, name: "Google LLC" },
+        nameservers: ["ns1.google.com"],
+        expires: "2027-05-31T00:00:00.000Z",
+        status: ["agent change locked"],
+        signed: false,
+        contacts: [
+          { roles: ["registrant"] },
+          { roles: ["contact"], emails: ["dns-admin@google.com"], address: "Mountain View, CA" },
+        ],
+      },
+    ],
+    [
+      "google.co.jp",
+      {
+        holder: { organization: "Google Japan G.K." },
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        created: "2001-03-22T00:00:00.000Z",
+        expires: "2027-03-31T00:00:00.000Z",
+        status: ["connected"],
+        signed: false,
+      },
+    ],
+    [
+      "google.it",
+      {
+        holder: {
+          organization: "Google Ireland Holdings Unlimited Company",
+          address: "70 Sir John Rogerson's Quay, Dublin",
+        },
+        registrar: { name: "MarkMonitor International Limited" },
+        created: "1999-12-10T00:00:00.000Z",
+        status: ["ok"],
+        signed: false,
+      },
+    ],
+    [
+      "google.cn",
+      {
+        holder: { name: "北京谷翔信息技术有限公司", emails: ["dns-admin@google.com"] },
+        registrar: { name: "厦门易名科技股份有限公司" },
+        status: ["client delete prohibited"],
+        signed: false,
+      },
+    ],
+    [
+      "google.com.tr",
+      {
+        holder: { name: "Google LLC", address: undefined },
+        withheld: ["Registrant contact details"],
+        registrar: { name: "Example A.Ş." },
+        nameservers: ["ns4.google.com", "ns1.google.com"],
+        created: "2001-08-23T00:00:00.000Z",
+        expires: "2027-08-22T00:00:00.000Z",
+      },
+    ],
+    [
+      "google.co.kr",
+      {
+        holder: { name: "Google Korea, LLC" },
+        registrar: { name: "Whois Corp." },
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        created: "1999-07-28T00:00:00.000Z",
+      },
+    ],
+    [
+      "google.fi",
+      {
+        holder: { name: "Google LLC", address: "United States of America" },
+        registrar: { name: "MarkMonitor Inc." },
+        nameservers: ["ns3.google.com"],
+        expires: "2027-07-04T10:15:55.000Z",
+        signed: false,
+      },
+    ],
+    [
+      "google.cz",
+      {
+        holder: { organization: "Google LLC", name: "Domain Administrator" },
+        nameservers: ["ns2.google.com"],
+        created: "2000-07-21T15:21:00.000Z",
+      },
+    ],
+    [
+      "google.pl",
+      {
+        holder: undefined,
+        registrar: { name: "Markmonitor, Inc." },
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        expires: "2027-09-18T14:00:00.000Z",
+        signed: false,
+      },
+    ],
+  ] as const)("reads what %s states, and leaves nothing unread", (domain, expected) => {
+    const record = registrationFromWhois(domain, answers[domain], "whois.example")
+    expect(record).toMatchObject({ state: "registered", unread: [], ...expected })
+  })
+
+  it("reads a placeholder as held back, not as a name", () => {
+    const holders = [
+      "Registrant:\n        NOT DISCLOSED!\n        Visit www.eurid.eu for the web-based WHOIS.",
+      "Registrant:\n\tNot shown, please visit www.dnsbelgium.be for webbased whois.",
+      "Registrant Name: REDACTED FOR PRIVACY\nRegistrant Email: Please query the RDDS service",
+      "person: Private Person",
+    ]
+    for (const holder of holders) {
+      const text = `Domain: example.eu\nRegistrar: Example\n${holder}`
+      const record = registrationFromWhois("example.eu", text)
+      expect(record?.holder).toBeUndefined()
+      expect(record).toMatchObject({ withheld: ["Registrant contact details"], unread: [] })
+      expect(distinctContacts(record?.contacts ?? [])).toEqual([])
+    }
+  })
+
+  it("says which fields are stated in a form it cannot read", () => {
+    const unread = (text: string) => registrationFromWhois("example.se", text)?.unread
+    expect(
+      unread(
+        "domain: example.se\nholder: abc0001-000001\nregistrar: Example\ndnssec: signed delegation"
+      )
+    ).toEqual(["holder", "contacts"])
+    expect(
+      unread(
+        "Registrar Handle...........: REG0-NORID\nName Server Handle.........: NS1H-NORID\nCreated: 2001-02-26"
+      )
+    ).toEqual(["registrar", "nameservers"])
+    expect(
+      unread("Registrar: Example\nTitular: Ejemplo SA\nExpires: 03/31/2027\nDNSSEC: partly")
+    ).toEqual(["holder", "expires", "signed", "contacts"])
+    // the kind of holder, or where it lives, is not its name
+    expect(
+      unread("Registrar: Example\nregistrant type: organization\nRegistrant Country: SE")
+    ).toEqual([])
   })
 
   it("takes no answer from ripe, which da.gd asks about endings it does not know", () => {

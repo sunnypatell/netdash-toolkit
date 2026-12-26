@@ -16,7 +16,13 @@ async function ask(url: string, { from, fresh, signal }: AskContext<HttpTrace>) 
 }
 
 export function HTTPHeaders() {
-  const tool = useHttpTool({ scheme: "https", ask, read: traceFromPaste })
+  const tool = useHttpTool({
+    slug: "http-headers",
+    scheme: "https",
+    ask,
+    read: traceFromPaste,
+    traceOf: (trace) => trace,
+  })
   const { data: trace, busy } = tool
   const last = trace?.hops.at(-1)
 

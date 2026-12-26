@@ -152,7 +152,7 @@ export default function AddressReport({ target }: { target: AddressTarget }) {
 
   return (
     <div className="space-y-8">
-      <Verdict pieces={pieces}>
+      <Verdict pieces={pieces} pending={isWaiting([route, registration, place])}>
         <ReportActions
           name={`lookup-${ip}`}
           subject={ip}
