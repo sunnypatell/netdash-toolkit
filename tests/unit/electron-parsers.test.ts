@@ -67,7 +67,7 @@ describe("readEcho on windows", () => {
 
   it.each([
     ["english", "Reply from 8.8.8.8: bytes=32 time=12ms TTL=57", 12, 57],
-    ["english, under 1 ms", "Reply from 8.8.8.8: bytes=32 time<1ms TTL=128", 1, 128],
+    ["english, under 1 ms", "Reply from 8.8.8.8: bytes=32 time<1ms TTL=128", 0, 128],
     ["german", "Antwort von 8.8.8.8: Bytes=32 Zeit=11ms TTL=57", 11, 57],
     ["french", "Réponse de 8.8.8.8 : octets=32 temps=6 ms TTL=58", 6, 58],
     ["russian", "Ответ от 8.8.8.8: число байт=32 время=37мс TTL=55", 37, 55],

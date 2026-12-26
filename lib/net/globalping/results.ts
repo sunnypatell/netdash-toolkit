@@ -81,6 +81,8 @@ export function latencyBand(ms: number): LatencyBand {
 
 export function formatMs(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms)) return "-"
+  // a windows ping reports nothing finer than "<1ms"
+  if (ms < 0.05) return "under 1 ms"
   if (ms < 10) return `${ms.toFixed(1)} ms`
   return `${Math.round(ms).toLocaleString("en-US")} ms`
 }
