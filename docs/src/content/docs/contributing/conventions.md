@@ -1,6 +1,6 @@
 ---
 title: Code conventions
-description: Formatting, commit style, the comment discipline NetDash Toolkit follows, the shared copy, export, error-string and disclosure vocabulary across the 48 tools, and the exact steps to add a tool to the registry.
+description: Formatting, commit style, the comment discipline NetDash Toolkit follows, the shared copy, export, error-string and disclosure vocabulary across the 50 tools, and the exact steps to add a tool to the registry.
 ---
 
 The mechanical conventions are enforced by tooling, so you do not have to remember them. The one convention that is not automated, and that the codebase leans on heavily, is what a comment is for.
@@ -97,7 +97,7 @@ Adding a **category** is a bigger change than adding a tool. The docs sidebar is
 
 ## Shared UI vocabulary
 
-A directory of 48 tools drifts into 48 dialects unless the shared surfaces are actually shared. Four conventions were unified across the whole set, and each one is stated below with the exceptions that still exist, because a convention described as universal when it is not is worse than one described accurately.
+A directory of 50 tools drifts into 48 dialects unless the shared surfaces are actually shared. Four conventions were unified across the whole set, and each one is stated below with the exceptions that still exist, because a convention described as universal when it is not is worse than one described accurately.
 
 ### Copying
 
