@@ -241,16 +241,16 @@ export function AccountSettingsDialog({ open, onOpenChange }: AccountSettingsDia
         )}
 
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="profile" className="gap-1" aria-label="Profile">
+          <TabsList>
+            <TabsTrigger value="profile" aria-label="Profile">
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Profile</span>
             </TabsTrigger>
-            <TabsTrigger value="email" className="gap-1" aria-label="Email">
+            <TabsTrigger value="email" aria-label="Email">
               <Mail className="h-4 w-4" />
               <span className="hidden sm:inline">Email</span>
             </TabsTrigger>
-            <TabsTrigger value="password" className="gap-1" aria-label="Password">
+            <TabsTrigger value="password" aria-label="Password">
               <KeyRound className="h-4 w-4" />
               <span className="hidden sm:inline">Password</span>
             </TabsTrigger>

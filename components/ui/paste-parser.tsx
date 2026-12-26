@@ -123,7 +123,7 @@ Vlan    Mac Address       Type        Ports
         </CardHeader>
         <CardContent className="space-y-4">
           <Tabs defaultValue="paste" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList>
               <TabsTrigger value="paste">Paste Data</TabsTrigger>
               <TabsTrigger value="upload">Upload File</TabsTrigger>
             </TabsList>
@@ -221,7 +221,7 @@ Vlan    Mac Address       Type        Ports
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="windows-arp" className="w-full">
-            <TabsList className="h-auto w-full flex-wrap justify-start sm:grid sm:grid-cols-4">
+            <TabsList>
               <TabsTrigger value="windows-arp">Windows ARP</TabsTrigger>
               <TabsTrigger value="linux-arp">Linux ARP</TabsTrigger>
               <TabsTrigger value="cisco-arp">Cisco ARP</TabsTrigger>

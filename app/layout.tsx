@@ -1,26 +1,19 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { WebAnalytics } from "@/components/web-analytics"
 import { Toaster } from "sonner"
-import { Suspense } from "react"
-import { NuqsAdapter } from "nuqs/adapters/next/app"
+import { UrlStateProvider } from "@/components/url-state-provider"
 import { offlineToolCount, tools } from "@/lib/tool-registry"
 import { REPO_URL, SITE_NAME, SITE_TAGLINE, SITE_URL, canonical } from "@/lib/site"
 import "./globals.css"
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-})
+// drawn to keep 0/O and 1/l/I apart, which is the whole job of a typeface in an address
+const ui = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-ui" })
+const data = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-data" })
 
 export const metadata: Metadata = {
   // without metadataBase every og:image and canonical resolves relative and breaks once a card renders off-site
@@ -66,10 +59,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  // the header is the top edge of every page and paints --card, so the browser chrome matches that
+  // the header is the top edge of every page and paints --background, so the browser chrome matches
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#121519" },
+    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e10" },
   ],
 }
 
@@ -80,7 +73,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`font-sans ${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+      <body className={`font-sans ${ui.variable} ${data.variable} antialiased`}>
         <script
           type="application/ld+json"
           // only claims that are verifiably true of this app: no ratings, review counts or publisher organisation
@@ -102,46 +95,44 @@ export default function RootLayout({
             }),
           }}
         />
-        <Suspense fallback={null}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <NuqsAdapter>
-              <AuthProvider>
-                <ProjectProvider>{children}</ProjectProvider>
-              </AuthProvider>
-            </NuqsAdapter>
-            {/* two toast systems were declared and neither mounted, so every "copied"/"saved"/"failed" message was silent */}
-            <Toaster
-              richColors
-              closeButton
-              position="bottom-right"
-              // sonner's own greens and reds bypassed every token; these are pairs contrast.test.ts asserts
-              style={
-                {
-                  "--normal-bg": "var(--popover)",
-                  "--normal-text": "var(--popover-foreground)",
-                  "--normal-border": "var(--border)",
-                  "--success-bg": "var(--success-surface)",
-                  "--success-text": "var(--success)",
-                  "--success-border": "var(--border)",
-                  "--error-bg": "var(--destructive-surface)",
-                  "--error-text": "var(--destructive)",
-                  "--error-border": "var(--border)",
-                  "--warning-bg": "var(--warning-surface)",
-                  "--warning-text": "var(--warning)",
-                  "--warning-border": "var(--border)",
-                  "--info-bg": "var(--info-surface)",
-                  "--info-text": "var(--info)",
-                  "--info-border": "var(--border)",
-                } as React.CSSProperties
-              }
-            />
-          </ThemeProvider>
-        </Suspense>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <UrlStateProvider>
+            <AuthProvider>
+              <ProjectProvider>{children}</ProjectProvider>
+            </AuthProvider>
+          </UrlStateProvider>
+          {/* two toast systems were declared and neither mounted, so every "copied"/"saved"/"failed" message was silent */}
+          <Toaster
+            richColors
+            closeButton
+            position="bottom-right"
+            // sonner's own greens and reds bypassed every token; these are pairs contrast.test.ts asserts
+            style={
+              {
+                "--normal-bg": "var(--popover)",
+                "--normal-text": "var(--popover-foreground)",
+                "--normal-border": "var(--border)",
+                "--success-bg": "var(--success-surface)",
+                "--success-text": "var(--success)",
+                "--success-border": "var(--border)",
+                "--error-bg": "var(--destructive-surface)",
+                "--error-text": "var(--destructive)",
+                "--error-border": "var(--border)",
+                "--warning-bg": "var(--warning-surface)",
+                "--warning-text": "var(--warning)",
+                "--warning-border": "var(--border)",
+                "--info-bg": "var(--info-surface)",
+                "--info-text": "var(--info)",
+                "--info-border": "var(--border)",
+              } as React.CSSProperties
+            }
+          />
+        </ThemeProvider>
         <WebAnalytics />
       </body>
     </html>
