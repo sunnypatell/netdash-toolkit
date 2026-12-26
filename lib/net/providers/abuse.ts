@@ -43,7 +43,7 @@ export interface DshieldReport {
 }
 
 interface DshieldPayload {
-  ip: {
+  ip?: {
     // false when it could not read the address, and the counts are then somebody else's
     number: string | false
     count: number | null
@@ -54,8 +54,8 @@ interface DshieldPayload {
   }
 }
 
-export function readDshield({ ip }: DshieldPayload): DshieldReport {
-  if (!ip.number) {
+export function readDshield(asked: string, { ip }: DshieldPayload): DshieldReport {
+  if (ip?.number !== asked) {
     throw new NetError("unsupported", "isc.sans.edu", "DShield could not read the address")
   }
   return {
@@ -73,10 +73,11 @@ export function readDshield({ ip }: DshieldPayload): DshieldReport {
 export function dshieldReport(ip: string, signal?: AbortSignal): Promise<DshieldReport> {
   const url = `${DSHIELD_ENDPOINT}/${ip}?json`
   return cached(
-    url,
+    // not the url: a tab from before an update can still hold the raw answer under that
+    `dshield:${ip}`,
     { ttlMs: 1_800_000, persist: true },
     async (inner) =>
-      readDshield(await getJson<DshieldPayload>(url, { signal: inner, timeoutMs: 10_000 })),
+      readDshield(ip, await getJson<DshieldPayload>(url, { signal: inner, timeoutMs: 10_000 })),
     signal
   )
 }
@@ -114,7 +115,7 @@ export function readSpamReport(body: SpamPayload): SpamReport {
 export function stopForumSpam(ip: string, signal?: AbortSignal): Promise<SpamReport> {
   const url = `${STOPFORUMSPAM_ENDPOINT}?json&ip=${encodeURIComponent(ip)}`
   return cached(
-    url,
+    `stopforumspam:${ip}`,
     { ttlMs: 1_800_000, persist: true },
     async (inner) =>
       readSpamReport(await getJson<SpamPayload>(url, { signal: inner, timeoutMs: 10_000 })),

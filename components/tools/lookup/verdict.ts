@@ -3,6 +3,7 @@ import type { Finding } from "@/lib/findings"
 import type { DshieldReport, SpamReport } from "@/lib/net/providers/abuse"
 import type { Neighbours } from "@/lib/net/providers/bgpkit"
 import type { GeoPlace } from "@/lib/net/providers/geo"
+import { hostingSign } from "@/lib/net/providers/hosting"
 import type { Exposure, RankedVuln } from "@/lib/net/providers/internetdb"
 import type { AsOverview, Route, RouteOrigin, RoutingStatus } from "@/lib/net/providers/ripestat"
 import { explainValidity, type RouteValidity } from "@/lib/net/providers/rpki"
@@ -55,6 +56,11 @@ function whereabouts(place: GeoPlace): string {
   return ""
 }
 
+const HOSTING_NOTE = {
+  listed: " This network sells servers, so this is probably not someone's home or phone.",
+  named: " The network's name suggests that it sells servers, not home or phone lines.",
+}
+
 export interface AddressFacts {
   ip: string
   route: Known<Route>
@@ -98,6 +104,8 @@ export function addressVerdict({ ip, route, organization, place }: AddressFacts)
     ]
   }
   const [origin] = route.origins
+  const hosting = hostingSign(origin.asn, origin.holder?.name)
+  if (hosting) tail.unshift(HOSTING_NOTE[hosting])
   if (organization && origin.holder && sameOrganization(organization, origin.holder.name)) {
     return [
       { strong: ip },

@@ -10,12 +10,15 @@ import { Section } from "@/components/net/section"
 import { Sentence, plain, type Piece } from "@/components/net/sentence"
 import { TargetForm } from "@/components/net/target-form"
 import { useRun } from "@/components/net/use-run"
+import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
 import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { SaveReport } from "@/components/ui/save-report"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { toCsv } from "@/lib/csv"
 import { heaviest, mergeVerdicts, spamhausLink, tally, type Weight } from "@/lib/net/dnsbl"
+import { ownAddress } from "@/lib/net/providers/connection"
+import { NetError } from "@/lib/net/request"
 import { parseTarget } from "@/lib/net/target"
 import { readInput, type Asked } from "./input"
 import { OutLink, ListingItem, SubjectDetails, ZoneTable, listingsOf } from "./parts"
@@ -56,7 +59,15 @@ export function BlocklistCheck() {
     parseAsString.withDefault("").withOptions({ history: "replace" })
   )
   const [invalid, setInvalid] = useState<string | null>(null)
-  const check = useRun<[Asked], Report>(runBlocklistCheck)
+  const asIs = readInput(query)
+  const check = useRun<[Asked], Report>(runBlocklistCheck, {
+    name: "blocklist-check/check",
+    input: asIs.ok ? [asIs.asked] : null,
+    worth: ({ subjects }) =>
+      subjects.some(({ checks }) =>
+        checks.some(({ verdict }) => verdict && verdict.state !== "unchecked")
+      ),
+  })
 
   const start = (value: string) => {
     const reading = readInput(value)
@@ -65,6 +76,17 @@ export function BlocklistCheck() {
     if (!parseTarget(value)) void setQuery(reading.asked.value)
     setInvalid(null)
     check.run(reading.asked)
+  }
+
+  const own = useRun<[], string>(async ({ signal }) => {
+    const ip = await ownAddress(signal)
+    void setQuery(ip)
+    start(ip)
+    return ip
+  })
+  // what somebody types wins over an address that is still being asked for
+  const dropOwn = () => {
+    if (own.busy || own.error !== null) own.reset()
   }
 
   const data = check.error === null ? check.data : null
@@ -105,21 +127,46 @@ export function BlocklistCheck() {
         }
       />
 
-      <TargetForm
-        label="IP address or domain"
-        value={query}
-        onChange={(value) => {
-          void setQuery(value || null)
-          setInvalid(null)
-        }}
-        onRun={start}
-        onStop={check.stop}
-        busy={check.busy}
-        runLabel="Check"
-        placeholder="8.8.8.8 or example.com"
-        error={invalid}
-        examples={EXAMPLES}
-      />
+      <div className="space-y-3">
+        <TargetForm
+          label="IP address or domain"
+          value={query}
+          onChange={(value) => {
+            dropOwn()
+            void setQuery(value || null)
+            setInvalid(null)
+          }}
+          onRun={(value) => {
+            dropOwn()
+            start(value)
+          }}
+          onStop={check.stop}
+          busy={check.busy}
+          runLabel="Check"
+          placeholder="8.8.8.8 or example.com"
+          error={invalid}
+          examples={EXAMPLES}
+        />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={own.busy || check.busy}
+            onClick={own.run}
+          >
+            Check my own address
+          </Button>
+          <p role="status" className="text-muted-foreground min-w-0 text-sm break-words">
+            {own.busy
+              ? "Asking for your public address"
+              : own.data
+                ? ownNote(own.data)
+                : "Asks ipify or icanhazip which address websites see."}
+          </p>
+        </div>
+        {own.error !== null && <OwnAddressError error={own.error} />}
+      </div>
 
       {check.error !== null && <RunError error={check.error} onRetry={() => start(query)} />}
 
@@ -261,6 +308,36 @@ export function BlocklistCheck() {
         </div>
       )}
     </div>
+  )
+}
+
+const ownNote = (ip: string) =>
+  ip.includes(":")
+    ? `${ip} is your public IPv6 address. No IPv4 address came back.`
+    : `${ip} is your public address.`
+
+function OwnAddressError({ error }: { error: unknown }) {
+  const offline = error instanceof NetError && error.kind === "offline"
+  return (
+    <p role="alert" className="max-w-prose text-sm text-pretty">
+      <span className="text-destructive">
+        {offline
+          ? "You are offline, so your public address could not be read."
+          : "Your public address could not be read, so nothing was checked."}
+      </span>{" "}
+      {!offline && (
+        <>
+          A content blocker or a firewall can cause this.{" "}
+          <AppLink
+            href="/tools/my-connection/"
+            className="text-link underline-offset-4 hover:underline"
+          >
+            What Is My IP
+          </AppLink>{" "}
+          asks more services. You can also type the address above.
+        </>
+      )}
+    </p>
   )
 }
 

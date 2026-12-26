@@ -1,6 +1,7 @@
 import type { Finding } from "@/lib/findings"
 import { resolveDns } from "@/lib/net/doh"
 import { countryName } from "@/lib/net/providers/geo"
+import { hostingSign } from "@/lib/net/providers/hosting"
 import { hedge } from "@/lib/net/providers/shared"
 import { exitByDns } from "@/lib/net/providers/tor"
 import { NetError, getJson, getText } from "@/lib/net/request"
@@ -61,6 +62,19 @@ export async function publicAddress(family: Family, signal: AbortSignal): Promis
   }
 }
 
+// ipv4 first, since most mail and most lists still go by it
+export async function ownAddress(signal: AbortSignal): Promise<string> {
+  try {
+    return await publicAddress(4, signal)
+  } catch (error) {
+    signal.throwIfAborted()
+    return publicAddress(6, signal).catch(() => {
+      signal.throwIfAborted()
+      throw error
+    })
+  }
+}
+
 export type AddressState =
   | { status: "found"; ip: string }
   // refused at once, which is what a missing route looks like
@@ -113,7 +127,6 @@ export async function currentAddresses(signal: AbortSignal): Promise<FamilyState
 
 interface CloudflareMeta {
   clientIp: string
-  httpProtocol?: string
   asn?: number
   asOrganization?: string
   country?: string
@@ -125,7 +138,6 @@ interface CloudflareMeta {
 export interface Edge {
   // over whichever family the browser picked
   ip: string
-  http?: string
   asn?: number
   provider?: string
   country?: string
@@ -138,7 +150,6 @@ export function readEdge(meta: CloudflareMeta): Edge {
   const colo = typeof meta.colo === "string" ? { iata: meta.colo } : meta.colo
   return {
     ip: familyOf(meta.clientIp) === 6 ? compressIPv6(meta.clientIp) : meta.clientIp,
-    http: meta.httpProtocol,
     asn: meta.asn || undefined,
     provider: meta.asOrganization || undefined,
     country: meta.country || undefined,
@@ -158,7 +169,6 @@ export async function edgeDetails(signal: AbortSignal): Promise<Edge> {
 
 export interface Trace {
   ip?: string
-  http?: string
   tls?: string
   country?: string
   colo?: string
@@ -178,11 +188,6 @@ export function parseTrace(text: string): Trace | null {
   if (!fields.has("fl") || !fields.has("ip")) return null
   return {
     ip: fields.get("ip"),
-    // h3 here, http/2 and http/1.1 for the others
-    http: fields
-      .get("http")
-      ?.replace(/^h(?=\d)/, "http/")
-      .toUpperCase(),
     tls: fields.get("tls"),
     country: fields.get("loc"),
     colo: fields.get("colo"),
@@ -284,15 +289,6 @@ const RELAY_ASNS: Record<number, string> = {
   54113: "Fastly",
 }
 
-// networks that sell servers, not home lines: vpn, proxy and remote desktop exits live here
-const HOSTING_ASNS = new Set([
-  8075, 8100, 9009, 12876, 14061, 14618, 16276, 16509, 20473, 24940, 28753, 30633, 31898, 35916,
-  36236, 36352, 39351, 40676, 45102, 46562, 51167, 53667, 60068, 60781, 62240, 63949, 132203,
-  136787, 207137, 212238, 396982,
-])
-const HOSTING_NAME =
-  /\b(?:hosting|hoster|datacent(?:er|re)|data cent(?:er|re)|vps|vpn|dedicated servers?|colocation|cloud)\b/i
-
 const CARRIER_NAT_NAME = /(?:^|[.-])(?:cg-?nat|cgn|lsn)[\d-]*(?:[.-]|$)/i
 const NAT_NAME = /(?:^|[.-])nat[\d-]*(?:[.-]|$)/i
 
@@ -306,6 +302,7 @@ export function connectionClues(
   const names = Object.values(report.names ?? {})
   const asn = edge?.asn ?? place?.asn
   const provider = edge?.provider ?? place?.provider ?? ""
+  const hosting = asn ? hostingSign(asn, provider) : null
   const clues: Finding[] = []
 
   if (tor || edge?.country === "T1" || trace?.country === "T1") {
@@ -338,13 +335,14 @@ export function connectionClues(
       evidence: `AS${asn} ${provider}`.trim(),
       why: "iCloud Private Relay and some VPN apps leave the internet from here.",
     })
-  } else if (asn && (HOSTING_ASNS.has(asn) || HOSTING_NAME.test(provider))) {
+  } else if (hosting) {
     clues.push({
       id: "hosting",
       severity: "info",
-      title: HOSTING_ASNS.has(asn)
-        ? "This address belongs to a hosting company"
-        : "This address seems to belong to a hosting company",
+      title:
+        hosting === "listed"
+          ? "This address belongs to a hosting company"
+          : "This address seems to belong to a hosting company",
       evidence: `AS${asn} ${provider}`.trim(),
       why: "Home and mobile lines rarely look like this. VPNs, proxies, cloud desktops and company gateways do.",
     })

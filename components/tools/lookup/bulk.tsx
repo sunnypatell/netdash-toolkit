@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { toCsv } from "@/lib/csv"
-import type { Target } from "@/lib/net/target"
+import { targetText, type Target } from "@/lib/net/target"
 import { bulkVerdict, lookUpAll, type BulkRow } from "./bulk-rows"
 import { ReportActions, Verdict } from "./parts"
 import { MAX_TARGETS } from "./request"
@@ -33,11 +33,16 @@ export default function BulkReport({
   targets: readonly Target[]
   dropped: number
 }) {
-  const lookup = useRun<[], BulkRow[]>(({ signal, update }) => lookUpAll(targets, signal, update))
-  const { run, stop, busy, data, error } = lookup
+  const lookup = useRun<[], BulkRow[]>(({ signal, update }) => lookUpAll(targets, signal, update), {
+    name: "lookup/bulk",
+    input: [],
+    by: () => targets.map(targetText).join(" "),
+    worth: (rows) => rows.every((row) => row.state === "done"),
+  })
+  const { run, open, stop, busy, data, error } = lookup
 
   // the report is keyed by what was asked, so mounting is the request
-  useEffect(() => run(), [run])
+  useEffect(() => open(), [open])
 
   const rows = data ?? []
   const unanswered = rows.some((row) => row.state !== "done")

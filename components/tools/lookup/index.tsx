@@ -5,6 +5,7 @@ import { parseAsString, useQueryState } from "nuqs"
 import { Search } from "lucide-react"
 import { LoadingRows } from "@/components/net/run-status"
 import { TargetForm } from "@/components/net/target-form"
+import { forgetRuns, runKey } from "@/components/net/use-run"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { targetText, type Target } from "@/lib/net/target"
 import { MAX_TARGETS, readRequest, requestText, specialAsn, specialSpace } from "./request"
@@ -54,12 +55,15 @@ export function Lookup() {
     setDraft({ from: wanted, text: wanted, error: null })
     setCut({ from: wanted, count: next.kind === "many" ? next.dropped : 0 })
     setRound((count) => count + 1)
+    // the button asks again, only arriving here brings the old table back
+    forgetRuns(runKey("lookup/bulk", wanted))
     // every report is a page of its own, so the back button returns to the one before
     if (wanted !== q) void setQ(wanted, { history: "push" })
   }
 
   return (
-    <div className="tool-container">
+    // fills a phone's first screen, or an opening report throws what follows off it
+    <div className="tool-container max-sm:min-h-[calc(100svh-8.5rem)]">
       <ToolHeader
         icon={Search}
         title="Lookup"

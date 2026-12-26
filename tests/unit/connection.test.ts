@@ -122,7 +122,6 @@ describe("cloudflare and geojs answers", () => {
   it("reads the trace and refuses anything that is not one", () => {
     expect(parseTrace(TRACE)).toEqual({
       ip: "203.0.113.7",
-      http: "HTTP/3",
       tls: "TLSv1.3",
       country: "NL",
       colo: "AMS",

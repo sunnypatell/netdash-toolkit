@@ -110,7 +110,11 @@ export function Value<T>({
 }) {
   if (source.status === "loading") {
     return (
-      <span className="bg-muted inline-block h-4 w-28 max-w-full animate-pulse rounded align-middle">
+      <span
+        // or react turns it into the value, which the browser counts as a jump across the page
+        key="loading"
+        className="bg-muted inline-block h-4 w-28 max-w-full animate-pulse rounded align-middle"
+      >
         <span className="sr-only">Loading</span>
       </span>
     )
@@ -132,10 +136,25 @@ export function Value<T>({
   return children(source.data)
 }
 
-export function Verdict({ pieces, children }: { pieces: readonly Piece[]; children?: ReactNode }) {
+export function Verdict({
+  pieces,
+  pending = false,
+  children,
+}: {
+  pieces: readonly Piece[]
+  // holds room for the usual answer while parts of it are still on their way
+  pending?: boolean
+  children?: ReactNode
+}) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-      <Answer spoken={plain(pieces)} className="max-w-4xl">
+      <Answer
+        spoken={plain(pieces)}
+        className={cn(
+          "max-w-4xl motion-safe:transition-[min-height]",
+          pending ? "min-h-42 sm:min-h-21" : "min-h-0"
+        )}
+      >
         <p>
           <Sentence pieces={pieces} />
         </p>
