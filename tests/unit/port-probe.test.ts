@@ -9,6 +9,7 @@ import {
   placesFor,
   scanFromDevice,
   scanSentence,
+  type DeviceScan,
   type Exposure,
 } from "@/lib/port-probe"
 
@@ -308,12 +309,96 @@ describe("scanFromDevice", () => {
     })
   })
 
-  it("says how far a stopped scan got", () => {
-    const rest = { closed: [], filtered: [], unreachable: [] }
-    const scan = { host: "nas", ip: null, total: 1024, done: 300, open: [], rest }
-    expect(scanSentence(scan)).toEqual({
-      lead: "No port is open",
-      rest: " on nas, out of 300 ports. Stopped after 300 of 1,024 ports.",
+  // reports arrive only when the test sends them, as a real scan's do
+  function slowBridge() {
+    let send: (report: object) => void = () => {}
+    let end: (outcome: object) => void = () => {}
+    vi.stubGlobal("window", {
+      netdash: {
+        run(_op: string, _args: object, onEvent: (report: object) => void) {
+          send = onEvent
+          const done = new Promise((resolve) => (end = resolve))
+          return { done, cancel: () => end({ ok: false, error: { code: "cancelled" } }) }
+        },
+      },
     })
+    return { send: (report: object) => send(report), end: (outcome: object) => end(outcome) }
+  }
+
+  it("shows every result of a burst, soon after it and when stopped", async () => {
+    vi.useFakeTimers()
+    try {
+      const { send } = slowBridge()
+      const controller = new AbortController()
+      const drawn: DeviceScan[] = []
+      const ports = parsePortList("1-2000").ports
+      const run = scanFromDevice({ host: "nas", ports }, controller.signal, (scan) =>
+        drawn.push(scan)
+      ).catch((error: Error) => error.name)
+
+      for (const port of [80, 443, 1443]) send({ port, state: "open", ms: 1 })
+      for (let port = 1; port <= 50; port++) send({ port, state: "filtered" })
+      expect(drawn.at(-1)?.done).toBe(0)
+      vi.advanceTimersByTime(200)
+      expect(drawn).toHaveLength(2)
+      expect(drawn[1].open.map(({ port }) => port)).toEqual([80, 443, 1443])
+      expect(drawn[1].rest.filtered).toHaveLength(50)
+
+      send({ port: 1883, state: "open", ms: 1 })
+      send({ port: 51, state: "closed" })
+      controller.abort()
+      expect(drawn).toHaveLength(3)
+      expect(drawn[2]).toMatchObject({ done: 55, total: 2000, rest: { closed: [51] } })
+      expect(drawn[2].open.map(({ port }) => port)).toContain(1883)
+
+      send({ port: 52, state: "closed" })
+      expect(await run).toBe("AbortError")
+      vi.advanceTimersByTime(1000)
+      expect(drawn).toHaveLength(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("keeps what it found when it fails halfway", async () => {
+    const { send, end } = slowBridge()
+    const drawn: DeviceScan[] = []
+    const run = scanFromDevice(
+      { host: "nas", ports: [22, 80] },
+      new AbortController().signal,
+      (scan) => drawn.push(scan)
+    )
+    send({ port: 22, state: "open", ms: 0.8636000000115018 })
+    end({ ok: false, error: { code: "failed", message: "The network went away." } })
+    await expect(run).rejects.toThrow("The network went away.")
+    // rounded here, so no export carries the noise of the clock
+    expect(drawn.at(-1)?.open).toEqual([{ port: 22, state: "open", ms: 0.9 }])
+  })
+
+  it("claims no more about a stopped scan than it saw", () => {
+    const upTo = (closed: number, filtered: number, open: number[] = []) => {
+      const list = (length: number) => Array.from({ length }, (_, index) => index + 100)
+      const { lead, rest } = scanSentence({
+        host: "nas",
+        ip: null,
+        total: 1024,
+        done: closed + filtered + open.length,
+        open: open.map((port) => ({ port, state: "open" })),
+        rest: { closed: list(closed), filtered: list(filtered), unreachable: [] },
+      })
+      return lead + rest
+    }
+    expect(upTo(0, 200)).toBe(
+      "Nothing answered on nas so far. Stopped after 200 of 1,024 ports. The machine may be off, or a firewall may be dropping the connections."
+    )
+    expect(upTo(3, 297)).toBe(
+      "No open port so far on nas. Stopped after 300 of 1,024 ports. 3 refused, 297 gave no answer."
+    )
+    expect(upTo(1, 0, [22])).toBe(
+      "1 port is open on nas: 22 (SSH). Stopped after 2 of 1,024 ports. 1 refused."
+    )
+    expect(upTo(0, 1024)).toBe(
+      "Nothing answered on nas. It may be off, or a firewall may be dropping all 1,024 ports."
+    )
   })
 })

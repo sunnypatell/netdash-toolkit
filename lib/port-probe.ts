@@ -2,7 +2,13 @@ import { runDesktop } from "@/lib/desktop"
 import { resolveValues } from "@/lib/net/doh"
 import { measure } from "@/lib/net/globalping/client"
 import { placeName, probeNetwork, toLocations } from "@/lib/net/globalping/locations"
-import { failureText, isFinished, probeRows, tcpVerdict } from "@/lib/net/globalping/results"
+import {
+  failureText,
+  isFinished,
+  probeRows,
+  roundMs,
+  tcpVerdict,
+} from "@/lib/net/globalping/results"
 import type { Measurement } from "@/lib/net/globalping/types"
 import { shodanExposure, type Exposure as ShodanExposure } from "@/lib/net/providers/internetdb"
 import { NetError, isAbort } from "@/lib/net/request"
@@ -153,7 +159,7 @@ export function toPortCheck(port: number, measurement: PingMeasurement): PortChe
       from: placeName(probe.country),
       network: probeNetwork(probe),
       state: finished ? VERDICT_STATE[tcpVerdict(result)] : "unknown",
-      ms: finished ? result.stats.avg : null,
+      ms: finished && result.stats.avg !== null ? roundMs(result.stats.avg) : null,
       ...(finished ? {} : { problem: failureText(result) }),
     }
   })
@@ -296,7 +302,7 @@ export interface DeviceScan {
   total: number
   done: number
   open: PortReport[]
-  // the ports behind each other state, filled in once the scan ends
+  // the ports behind each other state
   rest: Record<Exclude<PortState, "open" | "unknown">, number[]>
 }
 
@@ -310,54 +316,60 @@ export async function scanFromDevice(
   onUpdate: (partial: DeviceScan) => void
 ): Promise<DeviceScan> {
   const seen = new Map<number, PortReport>()
-  const open: PortReport[] = []
   let ip: string | null = null
-  let drawnAt = 0
+  let redraw: ReturnType<typeof setTimeout> | undefined
 
   const add = (report: PortReport) => {
-    if (seen.has(report.port)) return
-    seen.set(report.port, report)
-    if (report.state === "open") open.push(report)
+    seen.set(report.port, report.ms === undefined ? report : { ...report, ms: roundMs(report.ms) })
   }
-  const snapshot = (rest: DeviceScan["rest"]): DeviceScan => ({
-    host,
-    ip,
-    total: ports.length,
-    done: seen.size,
-    open: [...open].sort((a, b) => a.port - b.port),
-    rest,
-  })
-  const empty = () => ({ closed: [], filtered: [], unreachable: [] })
-  onUpdate(snapshot(empty()))
+  const snapshot = (): DeviceScan => {
+    const open: PortReport[] = []
+    const rest: DeviceScan["rest"] = { closed: [], filtered: [], unreachable: [] }
+    for (const port of ports) {
+      const report = seen.get(port)
+      if (report?.state === "open") open.push(report)
+      else if (report) rest[report.state].push(port)
+    }
+    return { host, ip, total: ports.length, done: seen.size, open, rest }
+  }
+  const draw = () => {
+    clearTimeout(redraw)
+    redraw = undefined
+    onUpdate(snapshot())
+  }
+  draw()
 
-  for (let at = 0; at < ports.length; at += CHUNK) {
-    const report = await runDesktop(
-      "scan",
-      {
-        host,
-        ports: ports.slice(at, at + CHUNK),
-        timeoutMs: nonPublicReason(host) ? 1000 : 2000,
-        concurrency: 200,
-        banners: true,
-      },
-      {
-        signal,
-        onEvent: (event) => {
-          add(event)
-          const now = performance.now()
-          if (now - drawnAt < REDRAW_MS) return
-          drawnAt = now
-          onUpdate(snapshot(empty()))
+  // a stop shows everything that came in before it
+  signal.addEventListener("abort", draw, { once: true })
+  try {
+    for (let at = 0; at < ports.length; at += CHUNK) {
+      const report = await runDesktop(
+        "scan",
+        {
+          host,
+          ports: ports.slice(at, at + CHUNK),
+          timeoutMs: nonPublicReason(host) ? 1000 : 2000,
+          concurrency: 200,
+          banners: true,
         },
-      }
-    )
-    ip = report.ip
-    report.ports.forEach(add)
+        {
+          signal,
+          onEvent: (event) => {
+            if (signal.aborted) return
+            add(event)
+            redraw ??= setTimeout(draw, REDRAW_MS)
+          },
+        }
+      )
+      ip = report.ip
+      report.ports.forEach(add)
+    }
+  } finally {
+    signal.removeEventListener("abort", draw)
+    // a scan that fails halfway keeps what it found
+    if (redraw !== undefined) draw()
   }
-
-  const rest: DeviceScan["rest"] = empty()
-  for (const { port, state } of seen.values()) if (state !== "open") rest[state].push(port)
-  return snapshot(rest)
+  return snapshot()
 }
 
 export interface Sentence {
@@ -457,18 +469,23 @@ export function scanSentence(scan: DeviceScan): Sentence {
     rest.closed.length > 0 ? `${rest.closed.length.toLocaleString("en-US")} refused` : "",
     quiet > 0 ? `${quiet.toLocaleString("en-US")} gave no answer` : "",
   ].filter(Boolean)
-  const others =
-    done < total
-      ? ` Stopped after ${done.toLocaleString("en-US")} of ${count(total, "port")}.`
-      : tail.length > 0
-        ? ` ${tail.join(", ")}.`
-        : ""
-  if (open.length === 0) {
-    return quiet === done
+  const stopped =
+    done < total ? ` Stopped after ${done.toLocaleString("en-US")} of ${count(total, "port")}.` : ""
+  const others = stopped + (tail.length > 0 ? ` ${tail.join(", ")}.` : "")
+  if (open.length === 0 && quiet === done) {
+    return stopped
       ? {
+          lead: `Nothing answered on ${host} so far.`,
+          rest: `${stopped} The machine may be off, or a firewall may be dropping the connections.`,
+        }
+      : {
           lead: `Nothing answered on ${host}.`,
           rest: ` It may be off, or a firewall may be dropping all ${count(done, "port")}.`,
         }
+  }
+  if (open.length === 0) {
+    return stopped
+      ? { lead: "No open port so far", rest: ` on ${host}.${others}` }
       : { lead: "No port is open", rest: ` on ${host}, out of ${count(done, "port")}.${others}` }
   }
   const named = open.slice(0, 8).map((report) => portLabel(report.port))

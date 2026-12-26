@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, lazy, useId, useState } from "react"
+import { Suspense, lazy, useId, useRef, useState } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 import { Scan } from "lucide-react"
 import { EmptyResult, LoadingRows, RunError } from "@/components/net/run-status"
@@ -30,6 +30,7 @@ import {
   checkExposure,
   costOf,
   exposureSentence,
+  formatPortRanges,
   parsePortList,
   placesFor,
   scanFromDevice,
@@ -82,11 +83,31 @@ export function PortScanner() {
   const [portError, setPortError] = useState<string | null>(null)
   const [own, setOwn] = useState<string | null>(null)
 
-  const outside = useRun<[string, number[]], Exposure>(({ signal, update }, target, list) =>
-    checkExposure({ host: target, ports: list }, signal, update)
+  const asIs: [string, number[]] | null =
+    host && ports.length > 0 && errors.length === 0 ? [host, ports] : null
+  const outside = useRun<[string, number[]], Exposure>(
+    ({ signal, update }, target, list) =>
+      checkExposure({ host: target, ports: list }, signal, update),
+    {
+      name: "port-scanner/outside",
+      input: device ? null : asIs,
+      by: (target, list) => [target, formatPortRanges(list)],
+      worth: ({ checksError }) => checksError === undefined,
+    }
   )
-  const inside = useRun<[string, number[]], DeviceScan>(({ signal, update }, target, list) =>
-    scanFromDevice({ host: target, ports: list }, signal, update)
+  // useRun drops what comes after its own stop, so the scan hears of it first
+  const halt = useRef<AbortController | null>(null)
+  const inside = useRun<[string, number[]], DeviceScan>(
+    ({ signal, update }, target, list) => {
+      halt.current = new AbortController()
+      const stopped = AbortSignal.any([signal, halt.current.signal])
+      return scanFromDevice({ host: target, ports: list }, stopped, update)
+    },
+    {
+      name: "port-scanner/device",
+      input: device ? asIs : null,
+      by: (target, list) => [target, formatPortRanges(list)],
+    }
   )
   const address = useRun<[], string>(async ({ signal }) => {
     const ip = await publicAddress(4, signal)
@@ -97,6 +118,10 @@ export function PortScanner() {
     return ip
   })
   const active = device ? inside : outside
+  const stop = () => {
+    halt.current?.abort()
+    active.stop()
+  }
 
   const run = (target: string, list: number[]) => {
     outside.reset()
@@ -201,7 +226,7 @@ export function PortScanner() {
             void setQuery({ host: value || null })
           }}
           onRun={start}
-          onStop={active.stop}
+          onStop={stop}
           busy={busy}
           runLabel={device ? "Scan" : "Test"}
           placeholder="example.com:3389"
@@ -231,7 +256,7 @@ export function PortScanner() {
               value={query.from}
               onValueChange={(value) => {
                 // the stop button is about to belong to the other kind of run
-                active.stop()
+                stop()
                 void setQuery({ from: value as (typeof FROM)[number] })
               }}
             >
