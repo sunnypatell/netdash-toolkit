@@ -44,10 +44,13 @@ function evaluate(socketUrl, expression) {
     const params = { expression, awaitPromise: true, returnByValue: true }
     socket.onopen = () => socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params }))
     socket.onerror = () => reject(new Error("the window closed its debugging socket"))
+    socket.onclose = socket.onerror
     socket.onmessage = ({ data }) => {
-      const { id, result } = JSON.parse(data)
+      const { id, error, result } = JSON.parse(data)
       if (id !== 1) return
       socket.close()
+      // the page can still be navigating
+      if (error) return reject(new Error(error.message))
       const { exceptionDetails, result: value } = result
       if (exceptionDetails) reject(new Error(exceptionDetails.exception?.description))
       else resolve(value.value)
@@ -73,7 +76,7 @@ async function check() {
     try {
       const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) => r.json())
       // the storage migration opens a hidden robots.txt first
-      const page = targets.find((t) => t.type === "page" && !/^devtools:|robots\.txt$/.test(t.url))
+      const page = targets.find((t) => t.type === "page" && /^app:(?!.*robots\.txt$)/.test(t.url))
       if (!page) continue
       const state = await evaluate(page.webSocketDebuggerUrl, CHECK)
       if (!state) continue
