@@ -27,7 +27,6 @@ export const LEGACY_TYPE_TOOLS: Partial<Record<ProjectItemType, string>> = {
   route: "routing-tools",
   mtu: "mtu-calculator",
   ipv6: "ipv6-tools",
-  conflict: "conflict-checker",
   oui: "oui-lookup",
   "port-scan": "port-scanner",
   wireless: "wireless-tools",

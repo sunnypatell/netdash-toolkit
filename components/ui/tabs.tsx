@@ -16,11 +16,24 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
 }
 
 function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
+  const list = React.useRef<HTMLDivElement>(null)
+  const shown = React.useRef<Element | null>(null)
+  // a link can open a tab that starts outside the strip on a phone
+  React.useEffect(() => {
+    const strip = list.current
+    const active = strip?.querySelector("[data-state=active]")
+    if (!strip || !active || active === shown.current) return
+    shown.current = active
+    const [outer, inner] = [strip.getBoundingClientRect(), active.getBoundingClientRect()]
+    if (inner.left >= outer.left && inner.right <= outer.right) return
+    strip.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2
+  })
   return (
     <TabsPrimitive.List
+      ref={list}
       data-slot="tabs-list"
       className={cn(
-        "scrollbar-slim text-muted-foreground flex w-full items-stretch gap-1 overflow-x-auto border-b",
+        "scrollbar-slim text-muted-foreground flex w-full items-stretch gap-1 overflow-x-auto overflow-y-hidden border-b",
         className
       )}
       {...props}

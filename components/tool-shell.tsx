@@ -1,52 +1,49 @@
 "use client"
 
-import { Fragment, useEffect, useState, type ReactNode } from "react"
-import { AppLink } from "@/components/app-link"
-import { toast } from "sonner"
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { ChevronRight, Link2, Pin, PinOff, RotateCcw } from "lucide-react"
+import { toast } from "sonner"
+import { AppLink } from "@/components/app-link"
+import { ToolBoundary } from "@/components/tool-boundary"
 import { Button } from "@/components/ui/button"
+import { RuntimeDisclosure } from "@/components/ui/runtime-badge"
+import { ToolHeaderNote } from "@/components/ui/tool-header"
 import { useToolMemory } from "@/components/use-tool-memory"
 import { copyText } from "@/lib/clipboard"
 import { canonical } from "@/lib/site"
-import { togglePin } from "@/lib/tool-memory"
-import { RuntimeDisclosure } from "@/components/ui/runtime-badge"
-import { ToolHeaderNote } from "@/components/ui/tool-header"
+import { receiveHandOff } from "@/lib/tool-handoff"
+import { rememberToolVisit, togglePin } from "@/lib/tool-memory"
 import {
-  categories,
-  getToolBySlug,
+  categoryLabelOf,
   getRelatedTools,
+  getToolBySlug,
   type ToolDefinition,
 } from "@/lib/tool-registry"
-import { rememberToolVisit } from "@/lib/tool-memory"
 
-// most arrivals come from search and have never seen the home page; a collapsed icon rail was the only way out
+const crumbClass =
+  "focus-visible:ring-ring hover:text-foreground inline-flex min-h-6 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+
+// most arrivals come from a search engine and have never seen the home page
 function Breadcrumb({ tool }: { tool: ToolDefinition }) {
-  const category = categories.find((c) => c.id === tool.category)
+  const arrow = <ChevronRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
   return (
-    <nav aria-label="Breadcrumb">
-      <ol className="text-muted-foreground flex flex-wrap items-center gap-1 text-xs">
+    <nav aria-label="Breadcrumb" className="min-w-0">
+      <ol className="text-muted-foreground flex items-center gap-1 text-xs whitespace-nowrap sm:text-sm">
         <li>
-          <AppLink
-            href="/"
-            className="focus-visible:ring-ring focus-visible:ring-offset-background hover:text-foreground rounded underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-          >
+          <AppLink href="/" className={crumbClass}>
             All tools
           </AppLink>
         </li>
-        {category && (
-          <li className="flex items-center gap-1">
-            <ChevronRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
-            <AppLink
-              href={`/#${category.id}`}
-              className="focus-visible:ring-ring focus-visible:ring-offset-background hover:text-foreground rounded underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              {category.label}
-            </AppLink>
-          </li>
-        )}
-        <li className="flex items-center gap-1">
-          <ChevronRight className="size-3 shrink-0 opacity-60" aria-hidden="true" />
-          <span className="text-foreground" aria-current="page">
+        <li className="flex min-w-0 items-center gap-1">
+          {arrow}
+          <AppLink href={`/#${tool.category}`} className={crumbClass}>
+            {categoryLabelOf(tool)}
+          </AppLink>
+        </li>
+        {/* the heading right below says it again, and a phone has no room for both */}
+        <li className="hidden min-w-0 items-center gap-1 md:flex">
+          {arrow}
+          <span className="text-foreground truncate" aria-current="page">
             {tool.title}
           </span>
         </li>
@@ -55,25 +52,26 @@ function Breadcrumb({ tool }: { tool: ToolDefinition }) {
   )
 }
 
-// a tool page used to end in nothing at all: no way back, no next step
 function RelatedTools({ tool }: { tool: ToolDefinition }) {
-  const siblings = getRelatedTools(tool)
-
-  if (siblings.length === 0) return null
+  const related = getRelatedTools(tool)
+  if (related.length === 0) return null
 
   return (
-    <section aria-labelledby="related-tools" className="border-border border-t pt-6">
-      <h2 id="related-tools" className="text-muted-foreground text-xs font-medium">
+    <section aria-labelledby="related-tools" className="border-t pt-4">
+      <h2 id="related-tools" className="text-sm font-semibold">
         Related tools
       </h2>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {siblings.map((sibling) => (
-          <li key={sibling.slug}>
+      <ul className="grid gap-x-8 pt-1 lg:grid-cols-2">
+        {related.map((other) => (
+          <li key={other.slug}>
             <AppLink
-              href={`/tools/${sibling.slug}/`}
-              className="border-border hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-ring focus-visible:ring-offset-background inline-flex h-8 items-center rounded-full border px-3 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              href={`/tools/${other.slug}/`}
+              className="hover:bg-foreground/5 focus-visible:ring-ring -mx-2 block rounded-md px-2 py-2 outline-none focus-visible:ring-2"
             >
-              {sibling.title}
+              <span className="block text-sm font-medium">{other.title}</span>
+              <span className="text-muted-foreground block text-[0.8125rem] leading-snug text-pretty">
+                {other.description}
+              </span>
             </AppLink>
           </li>
         ))}
@@ -82,59 +80,87 @@ function RelatedTools({ tool }: { tool: ToolDefinition }) {
   )
 }
 
-// recents resume the last input. replaceState fires no event, so it is read on the way out
-function useRememberVisit(slug: string) {
+// replaceState fires no event, so the address is read at a click, enter or leaving the tab
+function useRememberVisit(slug: string, crashed: RefObject<boolean>) {
   useEffect(() => {
-    const save = () => rememberToolVisit(slug, window.location.search)
+    const save = () => {
+      if (!window.location.pathname.startsWith(`/tools/${slug}`)) return
+      rememberToolVisit(slug, crashed.current ? "" : window.location.search)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Enter") save()
+    }
     save()
     window.addEventListener("pagehide", save)
     document.addEventListener("visibilitychange", save)
+    document.addEventListener("click", save, true)
+    document.addEventListener("keydown", onKeyDown, true)
     return () => {
       window.removeEventListener("pagehide", save)
       document.removeEventListener("visibilitychange", save)
+      document.removeEventListener("click", save, true)
+      document.removeEventListener("keydown", onKeyDown, true)
     }
-  }, [slug])
+  }, [slug, crashed])
 }
 
-function ToolActions({ tool, onReset }: { tool: ToolDefinition; onReset: () => void }) {
-  const { pins } = useToolMemory()
-  const pinned = pins.some((t) => t.slug === tool.slug)
+// longer than the links any tool writes, so text this long that is not in the address is not in the link
+const LONG_TEXT = 500
 
-  // the canonical origin, not location.origin: the desktop app runs on 127.0.0.1 and has no address bar
+function linkCarries(tool: ToolDefinition, search: string, body: HTMLElement | null): string {
+  const what = search ? "It opens this tool with your settings" : "It opens this tool"
+  if (tool.notInLink) return `${what}, without ${tool.notInLink}.`
+  const boxes = [...(body?.querySelectorAll<HTMLTextAreaElement>("textarea:not([readonly])") ?? [])]
+  if (boxes.some(({ value }) => value.length > Math.max(LONG_TEXT, search.length)))
+    return `${what}. The text is too long for a link, so it is not in it.`
+  return search ? "It opens this tool with what you entered." : "It opens this tool."
+}
+
+function ToolActions({
+  tool,
+  body,
+  onReset,
+}: {
+  tool: ToolDefinition
+  body: RefObject<HTMLDivElement | null>
+  onReset: () => void
+}) {
+  const { pins } = useToolMemory()
+  const pinned = pins.some((other) => other.slug === tool.slug)
+
+  // the canonical origin, not location.origin: the desktop app runs on app:// and has no address bar
   const copyLink = async () => {
-    const ok = await copyText(canonical(`/tools/${tool.slug}/`) + window.location.search)
-    if (ok)
-      toast.success("Link copied", { description: "It opens this tool with the current input" })
+    const { search } = window.location
+    if (await copyText(canonical(`/tools/${tool.slug}/`) + search))
+      toast.success("Link copied", {
+        description: linkCarries(tool, search, body.current),
+      })
     else
       toast.error("Could not copy the link", {
-        description: "Copy it from the address bar instead",
+        description: "Copy it from the address bar instead.",
       })
   }
 
+  const buttonClass = "size-11 sm:h-8 sm:w-auto sm:px-2.5"
+  const wordClass = "sr-only sm:not-sr-only"
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="-mr-2 flex shrink-0 items-center sm:gap-1">
       <Button
         variant="ghost"
         size="sm"
-        aria-pressed={pinned}
+        className={buttonClass}
         onClick={() => togglePin(tool.slug)}
-        title={pinned ? "Remove from pinned tools" : "Keep this tool at the top of the home page"}
       >
         {pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}
-        <span className="sr-only sm:not-sr-only">{pinned ? "Unpin" : "Pin"}</span>
+        <span className={wordClass}>{pinned ? "Unpin" : "Pin"}</span>
       </Button>
-      <Button variant="ghost" size="sm" onClick={copyLink}>
+      <Button variant="ghost" size="sm" className={buttonClass} onClick={() => void copyLink()}>
         <Link2 aria-hidden="true" />
-        <span className="sr-only sm:not-sr-only">Copy link</span>
+        <span className={wordClass}>Copy link</span>
       </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onReset}
-        title="Clear every input back to its default"
-      >
+      <Button variant="ghost" size="sm" className={buttonClass} onClick={onReset}>
         <RotateCcw aria-hidden="true" />
-        <span className="sr-only sm:not-sr-only">Reset</span>
+        <span className={wordClass}>Reset</span>
       </Button>
     </div>
   )
@@ -142,30 +168,48 @@ function ToolActions({ tool, onReset }: { tool: ToolDefinition; onReset: () => v
 
 export function ToolShell({ slug, children }: { slug: string; children: ReactNode }) {
   // bumped by reset: remounting clears the state a tool keeps outside the url
-  const [resetKey, setResetKey] = useState(0)
+  const [resets, setResets] = useState(0)
+  const crashed = useRef(false)
+  const body = useRef<HTMLDivElement>(null)
   const tool = getToolBySlug(slug)
-  useRememberVisit(slug)
+  useRememberVisit(slug, crashed)
+  useEffect(() => (body.current ? receiveHandOff(slug, body.current) : undefined), [slug, resets])
   if (!tool) return null
+
+  const reset = () => {
+    // history, not router.replace: the url has to be clear before the remounted tool reads it
+    window.history.replaceState(null, "", `/tools/${tool.slug}/`)
+    crashed.current = false
+    setResets((count) => count + 1)
+  }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="-mt-2 flex items-center justify-between gap-3 sm:mt-0">
         <Breadcrumb tool={tool} />
-        <ToolActions
-          tool={tool}
-          onReset={() => {
-            // history, not router.replace: the url has to be clear before the remounted tool reads it
-            window.history.replaceState(null, "", `/tools/${tool.slug}/`)
-            setResetKey((k) => k + 1)
-          }}
-        />
+        <ToolActions tool={tool} body={body} onReset={reset} />
       </div>
+      <p role="status" className="sr-only">
+        {resets > 0 && `${tool.title} was reset`}
+      </p>
 
       <ToolHeaderNote.Provider value={<RuntimeDisclosure tool={tool} />}>
-        <Fragment key={resetKey}>{children}</Fragment>
+        <div ref={body} key={resets}>
+          <ToolBoundary
+            tool={tool}
+            onReset={reset}
+            onCrash={() => {
+              crashed.current = true
+              // or the home page would offer the input that broke it as the way back in
+              rememberToolVisit(tool.slug, "")
+            }}
+          >
+            {children}
+          </ToolBoundary>
+        </div>
       </ToolHeaderNote.Provider>
 
-      <div className="pt-2">
+      <div className="pt-4">
         <RelatedTools tool={tool} />
       </div>
     </div>
