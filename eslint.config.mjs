@@ -31,8 +31,7 @@ const config = [
       "docs/dist/",
       "docs/.astro/",
       "docs/node_modules/",
-      // agent worktrees are full checkouts of this repo; linting them doubles
-      // every finding and reports files that are not in the tree
+      // worktrees in here are full checkouts of this repo
       ".claude/",
       "next-env.d.ts",
     ],
@@ -55,8 +54,7 @@ const config = [
       "@typescript-eslint/no-unused-expressions": "warn",
       "@typescript-eslint/no-require-imports": "warn",
       "react/no-unescaped-entities": "warn",
-      // new in react-hooks 7 (via eslint-config-next 16). fires on 22 deliberate sites where a
-      // client-only value cannot exist until after hydration; revisit with the react 19 migration
+      // fires where a client-only value cannot exist until after hydration
       "react-hooks/set-state-in-effect": "off",
     },
   },

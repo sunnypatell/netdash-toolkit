@@ -1,8 +1,3 @@
-// two projects, two environments:
-// - unit: pure logic (lib/ + electron parsers) in node, no dom
-// - components: mounts every tool in happy-dom to catch render crashes. this
-//   is the cheap rigorous substitute for clicking through 48 tools by hand.
-//   happy-dom over jsdom: faster.
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 
@@ -11,9 +6,7 @@ export default defineConfig({
   // tsconfig sets jsx: preserve for next, so tests need their own transform
   plugins: [react()],
   test: {
-    // ci runners are utc, where local time equals utc and no day is 23 or 25
-    // hours long, so every assertion about local-clock and dst behaviour passed
-    // for free. a zone with dst makes those tests mean what they say.
+    // ci runs in utc, where every local-time and dst assertion would pass for free
     env: { TZ: "America/Toronto" },
     projects: [
       {

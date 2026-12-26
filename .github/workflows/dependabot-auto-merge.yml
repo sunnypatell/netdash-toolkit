@@ -1,0 +1,42 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  enable:
+    name: Queue build tool updates
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'sunnypatell/netdash-toolkit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # github merges the pr with this token once the required checks pass
+      pull-requests: write
+    steps:
+      - name: Harden runner (egress audit)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Read what is being updated
+        id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # nothing in the "tools" group ships to users; dependabot.yml keeps electron and tailwind out of it
+      - name: Merge when the required checks pass
+        if: >-
+          steps.update.outputs.dependency-group == 'tools' &&
+          steps.update.outputs.dependency-type == 'direct:development' &&
+          steps.update.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge "$PR_URL" --auto --squash

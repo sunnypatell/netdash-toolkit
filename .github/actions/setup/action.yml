@@ -1,13 +1,9 @@
 name: Setup Node + pnpm
-description: >
-  Single source of truth for toolchain setup: pnpm version comes from the
-  packageManager field in package.json, node from .nvmrc. Installs with a
-  frozen lockfile. Set cache to "false" for release builds that must stay
-  hermetic (no restored state of any kind).
+description: Installs the pinned toolchain (.nvmrc and packageManager) and the frozen root lockfile
 
 inputs:
   cache:
-    description: Use the pnpm store cache ("true"/"false")
+    description: Restore the pnpm store. Release builds pass "false" so nothing cached reaches a download
     required: false
     default: "true"
 
@@ -18,7 +14,7 @@ runs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
     - name: Setup Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
         cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}

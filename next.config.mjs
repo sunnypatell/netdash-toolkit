@@ -1,6 +1,15 @@
+// next takes a deployment id from vercel, but a static export then reloads the page on every link
+const deployment = process.env.NEXT_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA
+delete process.env.NEXT_DEPLOYMENT_ID
+
+// kept in the environment because the build workers load this file again
+process.env.NETDASH_BUILD ??= deployment || Date.now().toString(36)
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  agentRules: false,
   output: "export",
+  generateBuildId: () => process.env.NETDASH_BUILD,
   // ci runs `pnpm typecheck` as its own step
   typescript: {
     ignoreBuildErrors: true,

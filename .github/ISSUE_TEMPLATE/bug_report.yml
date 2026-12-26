@@ -1,144 +1,44 @@
-name: Bug Report
-description: Report a bug or unexpected behavior in NetDash Toolkit
-title: "[Bug]: "
-labels: ["bug", "triage"]
-assignees:
-  - sunnypatell
+name: Something is wrong
+description: A wrong answer, a crash, a slow tool, or a mistake in the docs
+labels: [bug]
 body:
-  - type: markdown
+  - type: input
+    id: tool
     attributes:
-      value: |
-        Thanks for taking the time to report a bug! Please fill out the information below to help us investigate and fix the issue.
+      label: Tool or page
+      description: Paste the address if you can. It carries your inputs, so remove anything private.
+      placeholder: https://netdash-toolkit.vercel.app/tools/subnet-calculator/?ip=10.0.0.0&prefix=24
+    validations:
+      required: true
 
-  - type: checkboxes
-    id: existing-issue
+  - type: textarea
+    id: happened
     attributes:
-      label: Is there an existing issue for this?
-      description: Please search to see if an issue already exists for the bug you encountered.
-      options:
-        - label: I have searched the existing issues and found no duplicates
-          required: true
+      label: What happened
+      description: What you entered, what you got, and what you expected instead. Screenshots help.
+    validations:
+      required: true
 
   - type: dropdown
     id: platform
     attributes:
-      label: Platform
-      description: Which platform are you using?
+      label: Where
       options:
-        - macOS (Apple Silicon)
-        - macOS (Intel)
-        - Windows
-        - Linux (AppImage)
-        - Linux (Debian/Ubuntu)
-        - Web Browser
-      default: 0
+        - Web
+        - Windows app
+        - macOS app
+        - Linux app
     validations:
       required: true
 
   - type: input
-    id: app-version
+    id: version
     attributes:
-      label: App Version
-      description: Which version of NetDash Toolkit are you using? (e.g. v3.0.0, "web", or a dev build commit)
-      placeholder: v3.0.0
-    validations:
-      required: true
-
-  # category rather than a per-tool list: the toolkit has dozens of tools and a
-  # hardcoded list here goes stale every time one is added
-  - type: dropdown
-    id: category
-    attributes:
-      label: Affected Area
-      description: Which section of the sidebar is the tool in?
-      options:
-        - Calculators
-        - IP Tools
-        - Network Config
-        - Diagnostics
-        - Generators
-        - Reference
-        - Dev Tools
-        - App shell (sidebar, search, settings, projects, auth)
-        - Multiple areas / not sure
-    validations:
-      required: true
-
-  - type: input
-    id: tool
-    attributes:
-      label: Tool Name
-      description: The tool as it appears in the sidebar, or the URL you were on.
-      placeholder: Subnet Calculator
-    validations:
-      required: true
-
-  - type: textarea
-    id: description
-    attributes:
-      label: Bug Description
-      description: A clear and concise description of what the bug is.
-      placeholder: When I click on the ping tool and enter an IP address...
-    validations:
-      required: true
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected Behavior
-      description: What did you expect to happen?
-      placeholder: The tool should have displayed ping results with latency...
-    validations:
-      required: true
-
-  - type: textarea
-    id: actual
-    attributes:
-      label: Actual Behavior
-      description: What actually happened?
-      placeholder: Instead, I received an error message saying...
-    validations:
-      required: true
-
-  - type: textarea
-    id: steps
-    attributes:
-      label: Steps to Reproduce
-      description: How can we reproduce this bug?
-      placeholder: |
-        1. Open the application
-        2. Navigate to Ping Tool
-        3. Enter '8.8.8.8' as the target
-        4. Click 'Start Ping'
-        5. See error
-    validations:
-      required: true
+      label: Browser, or app version
+      placeholder: Firefox 150, or NetDash 4.0.0
 
   - type: textarea
     id: logs
     attributes:
-      label: Error Logs
-      description: If applicable, paste any error messages or console output.
-      render: shell
-
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots
-      description: If applicable, add screenshots to help explain the problem.
-
-  - type: textarea
-    id: environment
-    attributes:
-      label: Environment Details
-      description: Any additional environment information that might be relevant.
-      placeholder: |
-        - OS Version: macOS 14.2
-        - Browser (if web): Chrome 120
-        - Network: Corporate VPN
-
-  - type: textarea
-    id: additional
-    attributes:
-      label: Additional Context
-      description: Add any other context about the problem here.
+      label: Error text or console output
+      render: text

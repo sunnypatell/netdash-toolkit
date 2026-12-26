@@ -1,0 +1,8 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "projects", "fieldPath": "items", "indexes": [] },
+    { "collectionGroup": "projects", "fieldPath": "description", "indexes": [] },
+    { "collectionGroup": "projects", "fieldPath": "tags", "indexes": [] }
+  ]
+}

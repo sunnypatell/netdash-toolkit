@@ -1,54 +1,31 @@
-# release: tag push -> validate -> 3-os electron build -> slsa build l3
-# provenance -> single-publish release (notes + checksums + verification
-# footer) -> homebrew cask bump.
-#
-# supply-chain design:
-# - every job starts with harden-runner (egress audit; block is linux-only
-#   and electron-builder's endpoint set churns, so audit = zero maintenance).
-# - build legs are hermetic: no actions/cache of any kind. pnpm installs are
-#   integrity-checked against the lockfile; electron binaries are fetched
-#   fresh and checksum-verified by @electron/get. ci builds cache freely;
-#   release builds do not.
-# - slsa build l3 comes from the slsa-github-generator reusable workflow
-#   (build + signing isolated from this workflow). github native attestations
-#   (build l2) are published too for the `gh attestation verify` ux.
-# - the release is created as a draft and published exactly once with all
-#   assets + notes attached, which keeps this pipeline compatible with
-#   github immutable releases if enabled in repo settings.
 name: Release
 
+# a v* tag publishes. running it by hand from a branch builds the same installers and stops there
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   validate:
-    name: Validate tag + quality gates
+    name: Validate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Harden runner (egress audit)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
-
-      - name: Validate tag format
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
-            echo "::error::invalid tag '$TAG' (expected vX.Y.Z or vX.Y.Z-prerelease)"
-            exit 1
-          fi
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,6 +36,15 @@ jobs:
         uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
         with:
           cache: "false"
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            node scripts/release/check-release.mjs "$GITHUB_REF_NAME"
+          else
+            echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check formatting
         run: pnpm format:check
@@ -72,29 +58,13 @@ jobs:
       - name: Typecheck (electron main/preload)
         run: pnpm electron:compile
 
-      # ci runs these on every push to main, but a tag can be cut from any
-      # commit - without this a release could ship on a red suite
       - name: Run tests
         run: pnpm test
 
-      # artifact filenames embed package.json's version while notes/cask
-      # urls derive from the tag - a mismatch would publish a release whose
-      # verification commands reference files that don't exist.
-      - name: Verify tag matches package.json version
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          pkg_version=$(node -p "require('./package.json').version")
-          if [ "${TAG#v}" != "$pkg_version" ]; then
-            echo "::error::tag $TAG does not match package.json version $pkg_version - bump package.json before tagging"
-            exit 1
-          fi
-
   build:
-    name: Build (${{ matrix.os }})
+    name: Build (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     needs: validate
     permissions:
       contents: read
@@ -102,19 +72,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            build_cmd: pnpm dist:linux
-            expected_assets: 2 # AppImage, deb
-          - os: macos-latest
-            build_cmd: pnpm dist:mac
-            expected_assets: 4 # dmg x2, zip x2
-          - os: windows-latest
-            build_cmd: pnpm dist:win
-            expected_assets: 2 # nsis setup exe, portable exe
+          - target: linux
+            os: ubuntu-latest
+          - target: mac
+            os: macos-latest
+          - target: win
+            os: windows-latest
     outputs:
-      hash-ubuntu-latest: ${{ steps.hash.outputs.hash-ubuntu-latest }}
-      hash-macos-latest: ${{ steps.hash.outputs.hash-macos-latest }}
-      hash-windows-latest: ${{ steps.hash.outputs.hash-windows-latest }}
+      hashes-linux: ${{ steps.stage.outputs.hashes-linux }}
+      hashes-darwin: ${{ steps.stage.outputs.hashes-darwin }}
+      hashes-win32: ${{ steps.stage.outputs.hashes-win32 }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
     steps:
       - name: Harden runner (egress audit)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -126,156 +98,94 @@ jobs:
         with:
           persist-credentials: false
 
-      # hermetic: no pnpm store cache on release builds (see header).
+      # no caches of any kind here, so every download is fetched fresh and checked against its hash
       - name: Setup toolchain
         uses: ./.github/actions/setup # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
         with:
           cache: "false"
 
-      # no signing identity exists on hosted runners, so electron-builder
-      # ad-hoc signs on macos. that keeps the bundle seal valid (apple
-      # silicon refuses to launch apps without one); the verify step below
-      # fails the release if the seal is ever broken.
-      - name: Build Electron app
-        run: ${{ matrix.build_cmd }}
-
-      - name: Verify macOS ad-hoc code signature
-        if: runner.os == 'macOS'
-        run: |
-          set -euo pipefail
-          found=0
-          for app in release/mac*/*.app; do
-            found=1
-            echo "verifying seal: $app"
-            codesign --verify --deep --strict --verbose=2 "$app"
-          done
-          if [ "$found" -eq 0 ]; then
-            echo "::error::no .app bundles found to verify"
-            exit 1
-          fi
-
-      - name: Stage release assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dist-assets
-          find release -maxdepth 1 -type f \
-            \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) \
-            -exec cp {} dist-assets/ \;
-          ls -la dist-assets
-
-      - name: Sanity-check staged assets
-        shell: bash
+      # the version comes from the tag, so an rc needs no commit of its own
+      - name: Build the installers
         env:
-          EXPECTED: ${{ matrix.expected_assets }}
-        run: |
-          set -euo pipefail
-          count=$(find dist-assets -type f | wc -l | tr -d ' ')
-          if [ "$count" -ne "$EXPECTED" ]; then
-            echo "::error::expected $EXPECTED assets, found $count"
-            exit 1
-          fi
-          # corrupt/truncated build gate: a real electron bundle is >40mb
-          min_bytes=41943040
-          while IFS= read -r f; do
-            size=$(wc -c < "$f" | tr -d ' ')
-            if [ "$size" -lt "$min_bytes" ]; then
-              echo "::error::$f is suspiciously small ($size bytes)"
-              exit 1
-            fi
-          done < <(find dist-assets -type f)
+          TARGET: ${{ matrix.target }}
+        run: pnpm "dist:$TARGET" "-c.extraMetadata.version=$VERSION"
 
-      - name: Compute asset digests (slsa subjects)
-        id: hash
-        shell: bash
+      - name: Check the macOS signatures
+        if: matrix.target == 'mac'
+        run: codesign --verify --deep --strict --verbose=2 release/mac/*.app release/mac-arm64/*.app
+
+      - name: Start the packed app
         run: |
-          set -euo pipefail
-          cd dist-assets
-          if command -v sha256sum >/dev/null 2>&1; then
-            checksums=$(sha256sum -- *)
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run --auto-servernum pnpm electron:smoke
           else
-            checksums=$(shasum -a 256 -- *)
+            pnpm electron:smoke
           fi
-          echo "$checksums"
-          # bsd base64 (macos) has no -w flag; tr keeps it portable
-          encoded=$(echo "$checksums" | base64 | tr -d '\n')
-          echo "hash-${{ matrix.os }}=$encoded" >> "$GITHUB_OUTPUT"
 
-      - name: Upload build artifacts
+      - name: Stage the installers
+        id: stage
+        run: node scripts/release/stage-assets.mjs "$VERSION"
+
+      - name: Upload the installers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: binaries-${{ matrix.os }}
-          path: dist-assets/*
+          name: installers-${{ matrix.target }}
+          path: release/staged/*
           if-no-files-found: error
           retention-days: 7
-          # artifacts are immutable per run; without this, "re-run all jobs"
-          # dies at upload
           overwrite: true
 
-  combine-hashes:
-    name: Combine SLSA subjects
+  subjects:
+    name: Collect provenance subjects
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: build
     outputs:
-      hashes: ${{ steps.combine.outputs.hashes }}
+      hashes: ${{ steps.collect.outputs.hashes }}
     steps:
       - name: Harden runner (egress audit)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
-      - name: Merge per-OS digest lists
-        id: combine
+      - name: Merge the digests of all three platforms
+        id: collect
         env:
-          BUILD_OUTPUTS: ${{ toJSON(needs.build.outputs) }}
+          OUTPUTS: ${{ toJSON(needs.build.outputs) }}
         run: |
           set -euo pipefail
-          echo "$BUILD_OUTPUTS" \
-            | jq -r 'to_entries[] | select(.key | startswith("hash-")) | .value' \
-            | while read -r b64; do echo "$b64" | base64 -d; done > subjects.txt
-          cat subjects.txt
-          count=$(wc -l < subjects.txt | tr -d ' ')
-          if [ "$count" -ne 8 ]; then
-            echo "::error::expected 8 release subjects, got $count"
-            exit 1
-          fi
+          jq -r '.[] | @base64d' <<< "$OUTPUTS" | sed '/^$/d' | tee subjects.txt
+          test "$(wc -l < subjects.txt)" -eq 12
           echo "hashes=$(base64 -w0 < subjects.txt)" >> "$GITHUB_OUTPUT"
 
-  # slsa build l3: build definition + signing happen inside the slsa-framework
-  # trusted reusable workflow, isolated from this repo's workflow. produces
-  # netdash-toolkit-<tag>.intoto.jsonl, verifiable offline with slsa-verifier.
   provenance:
     name: Generate SLSA provenance
-    needs: combine-hashes
+    needs: subjects
     permissions:
-      actions: read # read the workflow path
-      id-token: write # sign the provenance
-      # the generator's (skipped) upload-assets job statically declares
-      # contents: write; reusable-workflow permission validation happens
-      # before if: conditions evaluate, so the caller must grant it.
-      contents: write # granted for the generator's skipped upload-assets job
-    # the generator MUST be referenced by a full semver tag (not a sha): the
-    # build fails otherwise, because slsa-verifier validates the trusted
-    # builder's ref against official release tags.
+      actions: read
+      id-token: write # signs the provenance
+      contents: write # declared by the generator's upload job, which is switched off below
+    # slsa-verifier only trusts the generator when it is referenced by a release tag, not a sha
     uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0 # zizmor: ignore[unpinned-uses]
     with:
-      base64-subjects: ${{ needs.combine-hashes.outputs.hashes }}
+      base64-subjects: ${{ needs.subjects.outputs.hashes }}
       provenance-name: netdash-toolkit-${{ github.ref_name }}.intoto.jsonl
-      upload-assets: false # the publish job attaches it to the draft release
+      upload-assets: false
 
   publish:
-    name: Publish release
+    name: Publish the release
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [build, provenance]
+    needs: [validate, build, provenance]
     permissions:
-      contents: write # create the release + upload assets
-      id-token: write # sign native attestations
-      attestations: write # store native attestations
-    outputs:
-      dmg_arm64_sha: ${{ steps.dmg.outputs.arm64 }}
-      dmg_x64_sha: ${{ steps.dmg.outputs.x64 }}
+      contents: write # creates the release
+      id-token: write # signs the attestations
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.validate.outputs.version }}
     steps:
       - name: Harden runner (egress audit)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -287,310 +197,114 @@ jobs:
         with:
           persist-credentials: false
 
-      # sbom from the lockfile only (exact, reproducible dependency graph;
-      # no node_modules install needed in this job). the action does not
-      # create the output dir itself.
-      - name: Prepare SBOM output directory
-        run: mkdir -p sbom
-
-      - name: Generate SBOM (CycloneDX)
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          file: pnpm-lock.yaml
-          format: cyclonedx-json
-          output-file: sbom/netdash-toolkit-${{ github.ref_name }}-sbom.cdx.json
-          upload-artifact: false
-          upload-release-assets: false
-
-      - name: Download build artifacts
+      - name: Download the installers
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: binaries-*
+          pattern: installers-*
           path: dist
           merge-multiple: true
 
-      - name: Download SLSA provenance
+      - name: Download the provenance
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.provenance.outputs.provenance-name }}
           path: dist
 
-      - name: Assemble assets + checksums
+      - name: Generate the SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: pnpm-lock.yaml
+          format: cyclonedx-json
+          output-file: dist/netdash-toolkit-${{ github.ref_name }}-sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Write checksums.txt
+        working-directory: dist
         run: |
           set -euo pipefail
-          mv sbom/*.cdx.json dist/
-          cd dist
-          sha256sum -- * > checksums.tmp
-          mv checksums.tmp checksums.txt
-          echo "release assets:"
-          ls -la
+          sha256sum -- * > ../checksums.txt
+          mv ../checksums.txt .
           cat checksums.txt
 
-      # github native attestations (slsa build l2 here; l3 is covered by the
-      # generator above). gives users `gh attestation verify` + the repo's
-      # /attestations page.
-      - name: Attest build provenance (GitHub native)
+      - name: Attest the installers
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: |
-            dist/*.dmg
-            dist/*.zip
-            dist/*.exe
-            dist/*.AppImage
-            dist/*.deb
+          subject-path: dist/NetDash-Toolkit-*
 
-      - name: Extract macOS DMG digests for homebrew
-        id: dmg
+      # github would otherwise list the changes since the last rc, which is usually none
+      - name: Write the release notes
         run: |
           set -euo pipefail
-          arm64=$(awk '/-mac-arm64\.dmg$/ {print $1}' dist/checksums.txt)
-          x64=$(awk '/-mac-x64\.dmg$/ {print $1}' dist/checksums.txt)
-          if ! [[ "$arm64" =~ ^[a-f0-9]{64}$ && "$x64" =~ ^[a-f0-9]{64}$ ]]; then
-            echo "::error::could not extract dmg digests from checksums.txt"
-            exit 1
-          fi
-          echo "arm64=$arm64" >> "$GITHUB_OUTPUT"
-          echo "x64=$x64" >> "$GITHUB_OUTPUT"
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --json tagName \
+            --jq 'map(select(.tagName != env.TAG))[0].tagName')
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$TAG" -f previous_tag_name="$previous" --jq .body > generated.md
+          node scripts/release/release-notes.mjs "$TAG" generated.md dist/checksums.txt
 
-      - name: Compose release notes (generated notes + verification footer)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+      # a draft until every file is attached, so nobody downloads half a release
+      - name: Publish
         run: |
           set -euo pipefail
-          VERSION="${TAG#v}"
-
-          # categorized notes from merged prs (respects .github/release.yml)
-          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-            -f tag_name="$TAG" --jq .body > notes.md
-
-          cat >> notes.md <<'EOF'
-
-          ---
-
-          <!-- release-verification -->
-          ### verifying this release
-
-          every asset was built from `@TAG@` on github-hosted runners with [slsa build l3](https://slsa.dev/spec/v1.0/levels) provenance (`netdash-toolkit-@TAG@.intoto.jsonl`) and [github artifact attestations](https://github.com/@REPO@/attestations). the sbom (`netdash-toolkit-@TAG@-sbom.cdx.json`) is the exact dependency graph it was built from.
-
-          ```bash
-          # checksums (macos: shasum -a 256 -c checksums.txt --ignore-missing)
-          sha256sum -c checksums.txt --ignore-missing
-
-          # provenance, offline, no github account needed
-          slsa-verifier verify-artifact NetDash-Toolkit-@VERSION@-mac-arm64.dmg \
-            --provenance-path netdash-toolkit-@TAG@.intoto.jsonl \
-            --source-uri github.com/@REPO@ --source-tag @TAG@
-
-          # or with the github cli
-          gh attestation verify NetDash-Toolkit-@VERSION@-mac-arm64.dmg --repo @REPO@
-          ```
-
-          <details>
-          <summary>sha-256 checksums</summary>
-
-          ```
-          @CHECKSUMS@
-          ```
-
-          </details>
-
-          ### install
-
-          **macos (homebrew):**
-
-          ```bash
-          brew tap sunnypatell/netdash https://github.com/sunnypatell/netdash-toolkit
-          brew install --cask --no-quarantine netdash
-          ```
-
-          **macos (direct download).** the app is ad-hoc signed - notarization needs a paid apple developer id, and this project stays free - so gatekeeper calls it "damaged" on first launch. clear the quarantine flag after copying to /applications:
-
-          ```bash
-          xattr -cr "/Applications/NetDash Toolkit.app"
-          ```
-
-          **windows.** binaries are unsigned; smartscreen warns on first run. verify the checksum or provenance above, then "more info" -> "run anyway".
-
-          **linux.** `chmod +x NetDash-Toolkit-@VERSION@-linux-x86_64.AppImage`, or `sudo dpkg -i NetDash-Toolkit-@VERSION@-linux-amd64.deb`
-
-          ---
-
-          ⭐ if netdash saved you time, [star the repo](https://github.com/@REPO@) - stars are how people find it.
-          <!-- /release-verification -->
-          EOF
-
-          python3 - "$TAG" "$VERSION" <<'PY'
-          import pathlib, sys
-          tag, version = sys.argv[1], sys.argv[2]
-          notes = pathlib.Path("notes.md").read_text()
-          checksums = pathlib.Path("dist/checksums.txt").read_text().rstrip()
-          notes = (
-              notes.replace("@CHECKSUMS@", checksums)
-              .replace("@VERSION@", version)
-              .replace("@TAG@", tag)
-              .replace("@REPO@", "sunnypatell/netdash-toolkit")
-          )
-          pathlib.Path("notes.md").write_text(notes)
-          PY
-
-          echo "----- composed notes -----"
-          cat notes.md
-
-      - name: Create draft release, upload assets, publish
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          create_args=(--draft --verify-tag --title "$TAG" --notes-file notes.md)
-          publish_args=(--draft=false)
-          if [[ "$TAG" == *-* ]]; then
-            create_args+=(--prerelease)
+          if [[ "$VERSION" == *-* ]]; then
+            kind=(--prerelease --latest=false)
           else
-            publish_args+=(--latest)
+            kind=(--prerelease=false --latest)
           fi
-
-          if gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
-            echo "release for $TAG already exists (re-run); refreshing notes"
-            gh release edit "$TAG" --notes-file notes.md
-          else
-            gh release create "$TAG" "${create_args[@]}"
-          fi
-
+          gh release view "$TAG" > /dev/null 2>&1 ||
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes-file notes.md
           gh release upload "$TAG" dist/* --clobber
-          gh release edit "$TAG" "${publish_args[@]}"
-
-          {
-            echo "## release $TAG published"
-            echo ""
-            echo '```'
-            cat dist/checksums.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          gh release edit "$TAG" --notes-file notes.md --draft=false "${kind[@]}"
 
   homebrew:
-    name: Update Homebrew cask
+    name: Prepare the Homebrew cask
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: publish
-    # casks track stable releases only
-    if: ${{ !contains(github.ref_name, '-') }}
+    needs: [validate, publish]
     permissions:
-      contents: write # commit the cask bump back to main
+      contents: write # pushes the cask branch, never main
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.validate.outputs.version }}
     steps:
       - name: Harden runner (egress audit)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
-      - name: Re-validate tag format (defense in depth - this job pushes to main)
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::refusing to update cask for non-stable tag '$TAG'"
-            exit 1
-          fi
-
-      # this checkout intentionally keeps credentials: the job's entire
-      # purpose is committing the cask bump back to main.
       - name: Checkout main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] this job pushes a branch
         with:
           ref: main
 
-      - name: Verify release assets are live
-        env:
-          TAG: ${{ github.ref_name }}
+      - name: Update the cask from the published checksums
         run: |
           set -euo pipefail
-          VERSION="${TAG#v}"
-          base="https://github.com/sunnypatell/netdash-toolkit/releases/download/${TAG}"
-          for asset in "NetDash-Toolkit-${VERSION}-mac-arm64.dmg" "NetDash-Toolkit-${VERSION}-mac-x64.dmg"; do
-            echo "checking ${base}/${asset}"
-            curl -fsIL --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null "${base}/${asset}"
-          done
-
-      - name: Regenerate cask
-        env:
-          TAG: ${{ github.ref_name }}
-          ARM64_SHA: ${{ needs.publish.outputs.dmg_arm64_sha }}
-          X64_SHA: ${{ needs.publish.outputs.dmg_x64_sha }}
-        run: |
-          set -euo pipefail
-          VERSION="${TAG#v}"
-          if ! [[ "$ARM64_SHA" =~ ^[a-f0-9]{64}$ && "$X64_SHA" =~ ^[a-f0-9]{64}$ ]]; then
-            echo "::error::missing or malformed dmg digests from publish job"
-            exit 1
-          fi
-
-          cat > Casks/netdash.rb <<EOF
-          cask "netdash" do
-            version "${VERSION}"
-
-            on_arm do
-              sha256 "${ARM64_SHA}"
-              url "https://github.com/sunnypatell/netdash-toolkit/releases/download/v#{version}/NetDash-Toolkit-#{version}-mac-arm64.dmg"
-            end
-
-            on_intel do
-              sha256 "${X64_SHA}"
-              url "https://github.com/sunnypatell/netdash-toolkit/releases/download/v#{version}/NetDash-Toolkit-#{version}-mac-x64.dmg"
-            end
-
-            name "NetDash Toolkit"
-            desc "Professional network engineering toolkit with 40+ networking tools"
-            homepage "https://github.com/sunnypatell/netdash-toolkit"
-
-            livecheck do
-              url :url
-              strategy :github_latest
-            end
-
-            depends_on macos: :ventura
-
-            app "NetDash Toolkit.app"
-
-            caveats <<~CAVEATS
-              this app is ad-hoc signed (not notarized). install with
-              --no-quarantine, or clear the quarantine flag after install:
-                xattr -cr "/Applications/NetDash Toolkit.app"
-            CAVEATS
-
-            zap trash: [
-              "~/Library/Application Support/netdash-toolkit",
-              "~/Library/Preferences/com.sunnypatell.netdash-toolkit.plist",
-              "~/Library/Saved Application State/com.sunnypatell.netdash-toolkit.savedState",
-            ]
-          end
-          EOF
-
+          gh release download "$TAG" --pattern checksums.txt
+          node scripts/release/update-cask.mjs "$VERSION" checksums.txt
+          rm checksums.txt
           ruby -c Casks/netdash.rb
-          echo "updated Casks/netdash.rb:"
-          cat Casks/netdash.rb
 
-      - name: Commit and push cask update
-        env:
-          TAG: ${{ github.ref_name }}
+      # main only takes commits with passing checks, and github ignores checks this token starts
+      - name: Push it to a branch
         run: |
           set -euo pipefail
-          VERSION="${TAG#v}"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          git add Casks/netdash.rb
-          if git diff --staged --quiet; then
-            echo "cask already up to date"
+          if git diff --quiet; then
+            echo "The cask already installs $VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-
-          git commit -m "chore(homebrew): auto-update cask to v${VERSION}
-
-          - updated version to ${VERSION}
-          - updated sha256 hashes for arm64 and x64 dmgs
-
-          [skip ci]"
-
-          git push origin main
+          branch="bot/cask-$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "chore(homebrew): updated the cask to $TAG"
+          git push --force origin "$branch"
+          {
+            echo "### Homebrew"
+            echo "\`pnpm release\` opens this pull request itself. After tagging by hand, run:"
+            echo '```bash'
+            echo "gh pr create --head $branch --fill && gh pr merge $branch --auto --squash"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
