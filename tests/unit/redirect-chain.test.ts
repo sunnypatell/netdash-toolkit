@@ -220,12 +220,12 @@ describe("a certificate browsers refuse", () => {
     )
   })
 
-  it("is only some browsers' trouble when an intermediate is missing", () => {
+  it("does not say who gets through when the issuer may be missing or private", () => {
     const hops = [
       hop("https://a.example/", { trusted: false, error: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" }),
     ]
     expect(certificateFindings(hops)[0].title).toBe(
-      "Some browsers show a warning instead of a.example"
+      "Browsers can show a warning instead of a.example"
     )
   })
 

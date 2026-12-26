@@ -617,6 +617,9 @@ describe("the calendar file", () => {
   })
   it("skips what already ended and a warning that would be in the past", () => {
     expect(expiryCalendar([{ ...entry, validTo: NOW - DAY }], NOW)).not.toContain("VEVENT")
+    // the date that stands for never
+    const never = Date.UTC(9999, 11, 31, 23, 59, 59)
+    expect(expiryCalendar([{ ...entry, validTo: never }], NOW)).not.toContain("VEVENT")
     const soon = expiryCalendar([{ ...entry, validTo: NOW + 5 * DAY }], NOW)
     expect(soon.match(/BEGIN:VEVENT/g)).toHaveLength(1)
     expect(soon.match(/TRIGGER:.*/g)).toEqual(["TRIGGER:-PT15H", "TRIGGER:PT9H"])

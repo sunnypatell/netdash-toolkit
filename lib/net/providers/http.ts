@@ -346,9 +346,10 @@ export async function traceUrl(
 
     trace.hops.push(hop)
     seen.add(addressKey(url))
-    onUpdate?.({ ...trace, hops: [...trace.hops], end: "unfinished" })
-
     let step = nextStep(hop.block, url)
+    const next = step.kind === "go" ? step.url : undefined
+    onUpdate?.({ ...trace, hops: [...trace.hops], end: "unfinished", next })
+
     if (step.kind === "stay" && followPages && hop.block.status === 200) {
       step = pageStep(hop.block, hop.body, url)
       if (step.kind === "stay" && hop.body == null && isShortener(new URL(url).hostname)) {

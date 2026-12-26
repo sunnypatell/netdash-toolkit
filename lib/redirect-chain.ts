@@ -200,21 +200,24 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 export function certificateStop({ url, tls }: HttpExchange) {
   // pastes and relays say nothing about the certificate, which is not a bad sign
   if (!url || tls?.trusted !== false) return null
+  // some browsers fetch a missing intermediate, and none knows a private issuer. the error is the same
+  const may = tls.error === "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
   return {
     host: new URL(url).host,
-    // the others fetch a missing intermediate themselves
-    who: tls.error === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ? "Some browsers" : "Browsers",
-    reason: tlsErrorText(tls.error) ?? "The certificate is not trusted",
+    may,
+    reason: may
+      ? "An intermediate certificate is missing, or the issuer is not a public one"
+      : (tlsErrorText(tls.error) ?? "The certificate is not trusted"),
   }
 }
 
 export function certificateFindings(hops: readonly HttpExchange[]): Finding[] {
   const stops = hops.map(certificateStop).filter((stop) => stop !== null)
   return [...new Map(stops.map((stop) => [stop.host, stop])).values()].map(
-    ({ host, who, reason }) => ({
+    ({ host, may, reason }) => ({
       id: `certificate-${host}`,
       severity: "broken",
-      title: `${who} show a warning instead of ${host}`,
+      title: `Browsers ${may ? "can show" : "show"} a warning instead of ${host}`,
       evidence: reason,
       why: "This check went on anyway, but a visitor meets the warning first. The SSL/TLS Checker shows what to fix.",
     })
@@ -225,8 +228,8 @@ export function certificateFindings(hops: readonly HttpExchange[]): Finding[] {
 export function pastWarning(hops: readonly HttpExchange[], sentence: string): string {
   const stop = hops.map(certificateStop).find((found) => found !== null)
   if (!stop) return sentence
-  const { host, who, reason } = stop
-  return `${who} stop at ${host} with a certificate warning: ${lowerFirst(reason)}. Past that, ${lowerFirst(sentence)}`
+  const { host, may, reason } = stop
+  return `Browsers ${may ? "can stop" : "stop"} at ${host} with a certificate warning: ${lowerFirst(reason)}. Past that, ${lowerFirst(sentence)}`
 }
 
 export function chainFindings(trace: HttpTrace): Finding[] {

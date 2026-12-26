@@ -55,7 +55,10 @@ function headline(trace: HttpTrace): string {
     case "unreadable":
       return "The last redirect has an address that cannot be read."
     case "unfinished":
-      return `The headers stop at a redirect to ${next}.`
+      if (last.via === "paste") return `The headers stop at a redirect to ${next}.`
+      return next
+        ? `Stopped after ${times(hops.length)}, on the way to ${next}.`
+        : "Stopped before the check was done."
     case "arrived": {
       if (last.block.status === 0) {
         return "The paste has no status line, so it does not show whether this is a redirect."

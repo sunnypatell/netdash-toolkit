@@ -69,10 +69,13 @@ function event(
 export const renewDay = (validTo: number, now: number) =>
   validTo - WARN_DAYS * DAY > now ? validTo - WARN_DAYS * DAY : null
 
+// rfc 5280 writes "never" as the last second of 9999
+export const neverExpires = (validTo: number) => validTo >= Date.UTC(9999, 0)
+
 // two all-day entries per host: one with time left to act, one on the day itself
 export function expiryCalendar(entries: readonly Expiry[], now: number): string {
   const lines = entries
-    .filter(({ validTo }) => validTo > now)
+    .filter(({ validTo }) => validTo > now && !neverExpires(validTo))
     .flatMap(({ host, issuer, validTo, id }) => {
       const detail = `Certificate for ${host} from ${issuer}, valid until ${formatDay(validTo)}.`
       const warnAt = renewDay(validTo, now)
