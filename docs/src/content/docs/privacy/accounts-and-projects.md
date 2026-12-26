@@ -9,7 +9,7 @@ You never need an account. All 63 tools work signed out, and 45 of the 63 can sa
 
 Projects live in the browser's local storage, on this device only. Clearing the site's data deletes them, so export the ones you want to keep: **Projects**, then **Export all**.
 
-No sign-in code loads until you open the sign-in box or a link from an account email.
+No sign-in code loads until you open the sign-in box.
 
 ## Signing in
 
@@ -23,7 +23,7 @@ By creating an account, with either of the two, you agree to the [terms](/legal/
 | Name and picture        | shown in the menu; from Google, or a name you set |
 | IP address of a sign-in | Google's own logs, kept for a few weeks           |
 
-On the website, Google's sign-in script loads when you open the sign-in box. Its sign-in window, with a second script, loads when you choose **Continue with Google** or confirm that a Google account is yours. On phones and in Safari, that second script loads earlier: when you open the sign-in box, or a link from an account email. No other visit loads these scripts, even while you are signed in. Each visit while signed in does ask Firebase Authentication whether your session still holds.
+On the website, Google's sign-in script loads when you open the sign-in box. Its sign-in window, with a second script, loads when you choose **Continue with Google** or confirm that a Google account is yours. On phones and in Safari, that second script loads earlier, as you open the sign-in box. The links in account emails open a page that Google runs for this project, and lead back here. No other visit loads these scripts, even while you are signed in. Each visit while signed in does ask Firebase Authentication whether your session still holds.
 
 The only emails are the ones that verify an address, reset a password or change an address.
 

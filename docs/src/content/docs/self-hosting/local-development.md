@@ -45,6 +45,8 @@ Accounts are optional and off by default. To turn them on, make a Firebase proje
 npx firebase-tools@latest deploy --only firestore --project your-project-id
 ```
 
+Links in account emails open a page that Firebase hosts. The app has its own at `/auth/action/`. To use it, set it as the action URL in the Firebase console, under **Authentication**, then **Templates**. Firebase currently refuses that change for many projects, and its own page works just as well.
+
 Without these settings there is no sign-in button, and nothing contacts Firebase.
 
 ## Work on the docs
