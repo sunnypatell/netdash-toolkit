@@ -1,11 +1,12 @@
 "use client"
 
-import type { ClipboardEvent, ReactNode, Ref } from "react"
+import type { ChangeEvent, ClipboardEvent, ReactNode, Ref } from "react"
 import { Search, X } from "lucide-react"
 import { AppLink } from "@/components/app-link"
 import { BitRuler } from "@/components/ui/bit-ruler"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
+import { useEarlyText } from "@/components/ui/use-early-text"
 import type { Omnibox } from "@/components/use-omnibox"
 import { loadQuickAnswer } from "@/components/use-quick-answer"
 import { useSettledText } from "@/components/use-settled-text"
@@ -41,6 +42,8 @@ interface FieldProps {
 export function OmniField({ omni, inputRef, className, children }: FieldProps) {
   const { held, typed, listId } = omni
   const heldId = `${listId}-held`
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => omni.setText(event.target.value)
+  const field = useEarlyText({ value: typed, onChange }, inputRef)
   const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData("text/plain").trim()
     if (text.length <= FIELD_MAX && !/[\r\n]/.test(text)) return
@@ -65,7 +68,7 @@ export function OmniField({ omni, inputRef, className, children }: FieldProps) {
         </span>
       )}
       <input
-        ref={inputRef}
+        ref={field}
         role="combobox"
         aria-label={`Look up a host, address or network, or search ${tools.length} tools`}
         aria-expanded={omni.groups.length > 0}
@@ -74,7 +77,7 @@ export function OmniField({ omni, inputRef, className, children }: FieldProps) {
         aria-activedescendant={omni.active ? omni.optionId(omni.active) : undefined}
         aria-describedby={held !== null ? heldId : undefined}
         value={typed}
-        onChange={(event) => omni.setText(event.target.value)}
+        onChange={onChange}
         onKeyDown={omni.onKeyDown}
         onPaste={onPaste}
         onFocus={() => void loadQuickAnswer().catch(() => {})}

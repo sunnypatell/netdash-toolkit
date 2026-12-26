@@ -135,7 +135,7 @@ export function ResultCard({
               <dd className="flex min-w-0 items-center justify-between gap-3">
                 <span
                   className={cn(
-                    "min-w-0 font-mono text-[0.8125rem] leading-5 break-all",
+                    "min-w-0 font-mono text-[0.8125rem] leading-5 wrap-anywhere break-all",
                     item.highlight && "font-semibold"
                   )}
                 >

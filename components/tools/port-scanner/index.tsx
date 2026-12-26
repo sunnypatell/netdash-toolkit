@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { useIsElectron } from "@/components/use-is-electron"
+import { anySignal } from "@/lib/abort"
 import { toCsv } from "@/lib/csv"
 import { publicAddress } from "@/lib/net/providers/connection"
 import { describeNetError } from "@/lib/net/request"
@@ -100,7 +101,7 @@ export function PortScanner() {
   const inside = useRun<[string, number[]], DeviceScan>(
     ({ signal, update }, target, list) => {
       halt.current = new AbortController()
-      const stopped = AbortSignal.any([signal, halt.current.signal])
+      const stopped = anySignal(signal, halt.current.signal)
       return scanFromDevice({ host: target, ports: list }, stopped, update)
     },
     {

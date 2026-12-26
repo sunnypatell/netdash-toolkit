@@ -84,6 +84,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans ${ui.variable} ${data.variable} antialiased`}>
+        {/* enter pressed before the page has started would reload it and empty the field */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'addEventListener("submit",function(e){e.preventDefault()})',
+          }}
+        />
         <StructuredData />
         <ThemeProvider
           attribute="class"
