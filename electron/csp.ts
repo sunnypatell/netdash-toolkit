@@ -1,12 +1,9 @@
-// data, not electron calls, so tests/unit/csp.test.ts can assert it. must stay byte-identical to
-// vercel.json: only 'self' differs, resolving to http://localhost:<staticPort> here.
-
+// the same policy as vercel.json; here 'self' is app://netdash
 export type CspDirectives = Record<string, string[]>
 
 export const CSP_DIRECTIVES: CspDirectives = {
   "default-src": ["'self'"],
-  // a static export has no per-request nonce, so 'unsafe-inline' is the ceiling; 'wasm-unsafe-eval'
-  // is pagefind's, since chromium gates wasm on script-src. see self-hosting/desktop-build.md.
+  // a static export has no nonces, and the docs search needs wasm
   "script-src": [
     "'self'",
     "'unsafe-inline'",
@@ -14,16 +11,16 @@ export const CSP_DIRECTIVES: CspDirectives = {
     "https://apis.google.com",
     "https://accounts.google.com",
   ],
-  "style-src": ["'self'", "'unsafe-inline'"],
-  // https: because a signed-in user can point photoURL at any avatar host
+  // the google sign-in prompt brings its own stylesheet
+  "style-src": ["'self'", "'unsafe-inline'", "https://accounts.google.com"],
+  // a signed-in user's picture can live on any host
   "img-src": ["'self'", "data:", "https:"],
   "font-src": ["'self'", "data:"],
-  // not an allowlist on purpose: the network tester, port scanner, ping fallback
-  // and tls trust probe all fetch a host the user types. see SECURITY.md.
+  // not a list of hosts: several tools fetch an address the user types
   "connect-src": ["'self'", "https:", "http:"],
-  // firebase auth's __/auth/iframe plus the google sign-in frame
+  // firebase auth's helper frame and the google sign-in frame
   "frame-src": ["https://*.firebaseapp.com", "https://accounts.google.com"],
-  // the regex tester evaluates user patterns in a blob worker
+  // the regex tester runs patterns in a blob worker it can stop
   "worker-src": ["'self'", "blob:"],
   "object-src": ["'none'"],
   "base-uri": ["'self'"],

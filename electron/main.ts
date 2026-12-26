@@ -1,315 +1,158 @@
-import { app, BrowserWindow, ipcMain, session, shell, Menu, dialog, nativeTheme } from "electron"
 import * as path from "path"
-import * as http from "http"
-import handler from "serve-handler"
-import { registerNetworkHandlers, shutdownNetworkHandlers } from "./network/handlers"
-import { CONTENT_SECURITY_POLICY } from "./csp"
-import { appOrigins, decideNavigation, isPermissionAllowed } from "./navigation"
+import { BrowserWindow, app, nativeTheme, screen, session, shell } from "electron"
+import { SITE_NAME, THEME_COLORS } from "@/lib/site"
+import { registerAppScheme, serveApp } from "./app-protocol"
+import { ORIGIN_FLAG, VERSION_FLAG } from "./channels"
+import { createMenu, goBack, goForward, showContextMenu } from "./menu"
+import { hasOldStorage, migrateStorage } from "./migration"
+import { appOrigin, decideNavigation, isPermissionAllowed, originOf } from "./navigation"
+import { registerNetwork, shutdownNetwork } from "./network/ipc"
+import { placeWindow, readState, saveState } from "./state"
 
-const APP_NAME = "NetDash Toolkit"
-const isDev = process.env.NODE_ENV === "development"
-const STATIC_PORT = 17890
-
-let staticServer: http.Server | null = null
-
-function startStaticServer(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const outDir = path.join(__dirname, "../out")
-
-    staticServer = http.createServer((req, res) => {
-      return handler(req, res, {
-        public: outDir,
-        cleanUrls: true,
-        directoryListing: false,
-      })
-    })
-
-    staticServer.listen(STATIC_PORT, "127.0.0.1", () => {
-      console.log(`[NetDash] Static server running at http://127.0.0.1:${STATIC_PORT}`)
-      resolve(STATIC_PORT)
-    })
-
-    staticServer.on("error", (err) => {
-      console.error("[NetDash] Static server error:", err)
-      reject(err)
-    })
-  })
-}
-
-function stopStaticServer(): void {
-  if (!staticServer) return
-  // close() alone waits on the renderer's keep-alive sockets, so the listener outlives the app
-  staticServer.closeAllConnections()
-  staticServer.close()
-  staticServer = null
-}
+// never in a packaged app: an environment variable must not decide what the window loads
+const isDev = !app.isPackaged && process.env.NODE_ENV === "development"
+const ORIGIN = appOrigin(isDev)
 
 let mainWindow: BrowserWindow | null = null
+let started = false
 
-function applyContentSecurityPolicy(allowedOrigins: string[]): void {
-  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-    let origin: string | null = null
-    try {
-      origin = new URL(details.url).origin
-    } catch {
-      origin = null
-    }
+function openOutside(url: string): boolean {
+  const decision = decideNavigation(url, ORIGIN)
+  if (decision.action === "external") void shell.openExternal(decision.url)
+  return decision.action === "allow"
+}
 
-    // app documents only: rewriting headers on the third-party responses tools fetch buys nothing
-    if (!origin || !allowedOrigins.includes(origin)) {
-      callback({})
-      return
-    }
-
-    const headers: Record<string, string | string[]> = { ...details.responseHeaders }
-    for (const key of Object.keys(headers)) {
-      if (key.toLowerCase() === "content-security-policy") delete headers[key]
-    }
-    headers["Content-Security-Policy"] = [CONTENT_SECURITY_POLICY]
-    callback({ responseHeaders: headers })
+// every page this process shows, including ones no code here created
+function lockDown(contents: Electron.WebContents): void {
+  contents.setWindowOpenHandler(({ url }) => {
+    // there is one window, so a page of the app meant for a new tab opens in this one
+    if (openOutside(url)) setImmediate(() => contents.loadURL(url).catch(() => {}))
+    return { action: "deny" }
   })
+  // links and scripts, then the server's own redirects; preload would run on wherever they lead
+  contents.on("will-navigate", (event) => {
+    if (!openOutside(event.url)) event.preventDefault()
+  })
+  contents.on("will-redirect", (event) => {
+    if (event.isMainFrame && !openOutside(event.url)) event.preventDefault()
+  })
+  contents.on("will-attach-webview", (event) => event.preventDefault())
+}
+
+function lockDownSession(): void {
+  const { defaultSession } = session
+  defaultSession.setPermissionRequestHandler((_contents, permission, decide) =>
+    decide(isPermissionAllowed(permission))
+  )
+  defaultSession.setPermissionCheckHandler((_contents, permission) =>
+    isPermissionAllowed(permission)
+  )
+  defaultSession.setDevicePermissionHandler(() => false)
 }
 
 function createWindow(): void {
-  mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    minWidth: 1024,
-    minHeight: 768,
-    title: APP_NAME,
-    // the --background tokens, so the first frame before the page paints matches the theme it will paint
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0d10" : "#f6f7f9",
+  const { bounds, maximized } = readState()
+  const { workArea } = screen.getPrimaryDisplay()
+  const others = screen.getAllDisplays().map((display) => display.workArea)
+  const place = placeWindow(bounds, [workArea, ...others], { width: 1400, height: 900 })
+  const window = new BrowserWindow({
+    ...place,
+    minWidth: 400,
+    minHeight: 480,
+    title: SITE_NAME,
+    // windows and macos take it from the program itself
+    ...(process.platform === "linux" && !isDev
+      ? { icon: path.join(__dirname, "../out/icons/icon-512.png") }
+      : {}),
+    // the first frame matches the theme the page will paint
+    backgroundColor: nativeTheme.shouldUseDarkColors ? THEME_COLORS.dark : THEME_COLORS.light,
     show: false,
     webPreferences: {
-      nodeIntegration: false,
+      sandbox: true,
       contextIsolation: true,
-      preload: path.join(__dirname, "preload.js"),
-      sandbox: false,
+      nodeIntegration: false,
       webSecurity: true,
+      // it would fetch its dictionaries from google as soon as someone types
+      spellcheck: false,
+      preload: path.join(__dirname, "preload.js"),
+      additionalArguments: [`${ORIGIN_FLAG}${ORIGIN}`, `${VERSION_FLAG}${app.getVersion()}`],
     },
   })
+  mainWindow = window
 
-  mainWindow.once("ready-to-show", () => {
-    mainWindow?.show()
-    mainWindow?.focus()
+  window.once("ready-to-show", () => {
+    if (maximized) window.maximize()
+    window.show()
   })
-
-  if (isDev) {
-    mainWindow.loadURL("http://localhost:3000")
-    mainWindow.webContents.openDevTools({ mode: "detach" })
-  } else {
-    // localhost, not 127.0.0.1: firebase auth treats them as different origins.
-    // see docs/src/content/docs/self-hosting/desktop-build.md
-    mainWindow.loadURL(`http://localhost:${STATIC_PORT}`)
-  }
-
-  const allowedOrigins = appOrigins({ isDev, staticPort: STATIC_PORT })
-
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    const decision = decideNavigation(url, allowedOrigins)
-    if (decision.action === "external") shell.openExternal(decision.url)
-    return { action: "deny" }
+  const opened = window.getNormalBounds()
+  window.on("close", () => {
+    const now = window.getNormalBounds()
+    const resized = now.width !== opened.width || now.height !== opened.height
+    // a scaled display opens a few pixels larger than asked, which would add up launch by launch
+    const { width, height } = resized ? now : place
+    saveState({ bounds: { x: now.x, y: now.y, width, height }, maximized: window.isMaximized() })
   })
-
-  // setWindowOpenHandler misses location.href and anchor clicks, and preload runs for every
-  // navigation in this webContents, so a remote origin would get portScan and arpTable
-  mainWindow.webContents.on("will-navigate", (event, url) => {
-    const decision = decideNavigation(url, allowedOrigins)
-    if (decision.action === "allow") return
-    event.preventDefault()
-    if (decision.action === "external") shell.openExternal(decision.url)
-  })
-
-  mainWindow.webContents.on("will-attach-webview", (event) => {
-    event.preventDefault()
-  })
-
-  // named to avoid shadowing the imported `session`, which the csp helper uses
-  const windowSession = mainWindow.webContents.session
-  windowSession.setPermissionRequestHandler((_wc, permission, callback) => {
-    callback(isPermissionAllowed(permission))
-  })
-  windowSession.setPermissionCheckHandler((_wc, permission) => isPermissionAllowed(permission))
-
-  // mouse back/forward buttons on windows and linux, and the trackpad swipe on macos
-  mainWindow.on("app-command", (_event, command) => {
-    if (command === "browser-backward") goBack()
-    if (command === "browser-forward") goForward()
-  })
-  mainWindow.on("swipe", (_event, direction) => {
-    if (direction === "right") goBack()
-    if (direction === "left") goForward()
-  })
-
-  mainWindow.on("closed", () => {
+  window.on("closed", () => {
     mainWindow = null
   })
-}
-
-function goBack(): void {
-  const history = mainWindow?.webContents.navigationHistory
-  if (history?.canGoBack()) history.goBack()
-}
-
-function goForward(): void {
-  const history = mainWindow?.webContents.navigationHistory
-  if (history?.canGoForward()) history.goForward()
-}
-
-function createMenu(): void {
-  const isMac = process.platform === "darwin"
-
-  const template: Electron.MenuItemConstructorOptions[] = [
-    ...(isMac
-      ? [
-          {
-            label: app.name,
-            submenu: [
-              { role: "about" as const },
-              { type: "separator" as const },
-              { role: "services" as const },
-              { type: "separator" as const },
-              { role: "hide" as const },
-              { role: "hideOthers" as const },
-              { role: "unhide" as const },
-              { type: "separator" as const },
-              { role: "quit" as const },
-            ],
-          },
-        ]
-      : []),
-    {
-      label: "Edit",
-      submenu: [
-        { role: "undo" },
-        { role: "redo" },
-        { type: "separator" },
-        { role: "cut" },
-        { role: "copy" },
-        { role: "paste" },
-        { role: "selectAll" },
-      ],
-    },
-    {
-      label: "View",
-      submenu: [
-        { role: "reload" },
-        { role: "forceReload" },
-        { role: "toggleDevTools" },
-        { type: "separator" },
-        { role: "resetZoom" },
-        { role: "zoomIn" },
-        { role: "zoomOut" },
-        { type: "separator" },
-        { role: "togglefullscreen" },
-      ],
-    },
-    // the window has no address bar or toolbar, so this was the only way back without a mouse button
-    {
-      label: "Go",
-      submenu: [
-        { label: "Back", accelerator: "CmdOrCtrl+[", click: goBack },
-        { label: "Forward", accelerator: "CmdOrCtrl+]", click: goForward },
-        { type: "separator" },
-        {
-          label: "Home",
-          accelerator: "CmdOrCtrl+Shift+H",
-          click: () => {
-            // the current origin, so dev (next on :3000) and the packaged static server both work
-            const url = mainWindow?.webContents.getURL()
-            if (mainWindow && url) void mainWindow.loadURL(new URL("/", url).href)
-          },
-        },
-        {
-          label: "Find a Tool…",
-          accelerator: "CmdOrCtrl+K",
-          // the page already handles cmd+k; registering it here would swallow the keystroke
-          registerAccelerator: false,
-          click: () => {
-            void mainWindow?.webContents.executeJavaScript(
-              'document.dispatchEvent(new CustomEvent("netdash:open-command-palette"))'
-            )
-          },
-        },
-      ],
-    },
-    {
-      label: "Window",
-      submenu: [
-        { role: "minimize" },
-        { role: "zoom" },
-        ...(isMac
-          ? [{ type: "separator" as const }, { role: "front" as const }]
-          : [{ role: "close" as const }]),
-      ],
-    },
-  ]
-
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
-}
-
-// only what preload.ts bridges: the old dialog and theme handlers were unreachable but still
-// forwarded raw renderer objects into native dialogs
-function registerAppHandlers(): void {
-  ipcMain.handle("app:getVersion", () => app.getVersion())
-  ipcMain.handle("app:getPlatform", () => process.platform)
-  ipcMain.handle("app:isElectron", () => true)
-}
-
-const gotTheLock = app.requestSingleInstanceLock()
-
-if (!gotTheLock) {
-  app.quit()
-} else {
-  app.on("second-instance", () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore()
-      mainWindow.focus()
-    }
+  window.webContents.on("context-menu", (_event, target) => showContextMenu(window, target))
+  // the side buttons of a mouse, and the trackpad swipe on macos
+  window.on("app-command", (_event, command) => {
+    if (command === "browser-backward") goBack(window)
+    if (command === "browser-forward") goForward(window)
+  })
+  window.on("swipe", (_event, direction) => {
+    if (direction === "right") goBack(window)
+    if (direction === "left") goForward(window)
   })
 
-  app.whenReady().then(async () => {
-    if (!isDev) {
-      try {
-        await startStaticServer()
-      } catch (err) {
-        console.error("[NetDash] Failed to start static server:", err)
-        dialog.showErrorBox("Error", "Failed to start application server")
-        app.quit()
-        return
-      }
-    }
-
-    // packaged build only: next dev serves eval sourcemaps and an hmr websocket
-    if (!isDev) {
-      applyContentSecurityPolicy(appOrigins({ isDev, staticPort: STATIC_PORT }))
-    }
-
-    createWindow()
-    createMenu()
-    registerAppHandlers()
-    registerNetworkHandlers()
-
-    app.on("activate", () => {
-      if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow()
-      }
-    })
-  })
+  void window.loadURL(`${ORIGIN}/`)
+  if (isDev) window.webContents.openDevTools({ mode: "detach" })
 }
 
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit()
+function focusWindow(): void {
+  // a second launch can arrive while the first is still copying old storage
+  if (!started) return
+  if (!mainWindow) return createWindow()
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.focus()
+}
+
+async function start(upgraded: boolean): Promise<void> {
+  app.setAppUserModelId("com.sunnypatell.netdash-toolkit")
+  app.setAboutPanelOptions({ applicationName: SITE_NAME, applicationVersion: app.getVersion() })
+  lockDownSession()
+  if (!isDev) {
+    serveApp(path.join(__dirname, "../out"))
+    await migrateStorage(upgraded)
   }
-})
+  registerNetwork(({ sender, senderFrame }) =>
+    Boolean(
+      mainWindow &&
+      sender === mainWindow.webContents &&
+      senderFrame &&
+      senderFrame === sender.mainFrame &&
+      originOf(senderFrame.url) === ORIGIN
+    )
+  )
+  createMenu(() => mainWindow, ORIGIN)
+  createWindow()
+  started = true
+  app.on("activate", focusWindow)
+}
 
-app.on("before-quit", () => {
-  // quitting mid-scan used to leave its child processes and sockets running
-  shutdownNetworkHandlers()
-  stopStaticServer()
-})
-
-process.on("uncaughtException", (error) => {
-  console.error("[NetDash] Error:", error)
-})
+if (app.requestSingleInstanceLock()) {
+  registerAppScheme()
+  app.on("web-contents-created", (_event, contents) => lockDown(contents))
+  app.on("second-instance", focusWindow)
+  app.on("window-all-closed", () => {
+    // the hidden window of the migration closes before there is another
+    if (started && process.platform !== "darwin") app.quit()
+  })
+  // a scan's sockets and child processes would otherwise outlive the window
+  app.on("before-quit", shutdownNetwork)
+  const upgraded = hasOldStorage()
+  void app.whenReady().then(() => start(upgraded))
+} else {
+  app.quit()
+}

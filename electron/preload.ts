@@ -1,127 +1,29 @@
-import { contextBridge, ipcRenderer } from "electron"
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron"
+import type { DesktopBridge } from "@/types/desktop"
+import { CHANNELS, ORIGIN_FLAG, VERSION_FLAG } from "./channels"
 
-contextBridge.exposeInMainWorld("electronAPI", {
-  getVersion: () => ipcRenderer.invoke("app:getVersion"),
-  getPlatform: () => ipcRenderer.invoke("app:getPlatform"),
-  isElectron: () => ipcRenderer.invoke("app:isElectron"),
+const flag = (name: string) =>
+  process.argv.find((entry) => entry.startsWith(name))?.slice(name.length) ?? ""
 
-  ping: (host: string, options?: { timeout?: number; count?: number }) =>
-    ipcRenderer.invoke("network:ping", host, options),
-
-  traceroute: (host: string, options?: { maxHops?: number; timeout?: number }) =>
-    ipcRenderer.invoke("network:traceroute", host, options),
-
-  portScan: (host: string, ports: number[], options?: { timeout?: number; concurrent?: number }) =>
-    ipcRenderer.invoke("network:portScan", host, ports, options),
-
-  dnsLookup: (hostname: string, options?: { server?: string; type?: string }) =>
-    ipcRenderer.invoke("network:dnsLookup", hostname, options),
-
-  getNetworkInterfaces: () => ipcRenderer.invoke("network:getInterfaces"),
-
-  // reads the local arp cache. it takes no subnet because it sends no packets:
-  // it can only report neighbours this host has already resolved.
-  getArpTable: () => ipcRenderer.invoke("network:arpTable"),
-
-  getSystemInfo: () => ipcRenderer.invoke("system:getInfo"),
-})
-
-declare global {
-  interface Window {
-    electronAPI: {
-      getVersion: () => Promise<string>
-      getPlatform: () => Promise<string>
-      isElectron: () => Promise<boolean>
-      ping: (host: string, options?: { timeout?: number; count?: number }) => Promise<PingResult>
-      traceroute: (
-        host: string,
-        options?: { maxHops?: number; timeout?: number }
-      ) => Promise<TracerouteResult>
-      portScan: (
-        host: string,
-        ports: number[],
-        options?: { timeout?: number; concurrent?: number }
-      ) => Promise<PortScanResult[]>
-      dnsLookup: (
-        hostname: string,
-        options?: { server?: string; type?: string }
-      ) => Promise<DnsResult>
-      getNetworkInterfaces: () => Promise<NetworkInterface[]>
-      getArpTable: () => Promise<ArpEntry[]>
-      getSystemInfo: () => Promise<SystemInfo>
-    }
+const run: DesktopBridge["run"] = (op, args, onEvent) => {
+  const id = crypto.randomUUID()
+  const forward = (_event: IpcRendererEvent, target: string, value: unknown) => {
+    if (target === id) onEvent?.(value as Parameters<typeof onEvent>[0])
+  }
+  if (onEvent) ipcRenderer.on(CHANNELS.event, forward)
+  return {
+    done: ipcRenderer
+      .invoke(CHANNELS.run, id, op, args)
+      .finally(() => ipcRenderer.off(CHANNELS.event, forward)),
+    cancel: () => ipcRenderer.send(CHANNELS.cancel, id),
   }
 }
 
-interface PingResult {
-  host: string
-  alive: boolean
-  time: number
-  min: number
-  max: number
-  avg: number
-  packetLoss: number
-  times: number[]
-  error?: string
+// the main process checks the sender of every call too; this keeps the name off any other page
+if (`${location.protocol}//${location.host}` === flag(ORIGIN_FLAG)) {
+  contextBridge.exposeInMainWorld("netdash", {
+    platform: process.platform as DesktopBridge["platform"],
+    version: flag(VERSION_FLAG),
+    run,
+  } satisfies DesktopBridge)
 }
-
-interface TracerouteHop {
-  hop: number
-  ip: string
-  hostname?: string
-  rtt: number[]
-  timeout: boolean
-}
-
-interface TracerouteResult {
-  destination: string
-  hops: TracerouteHop[]
-  error?: string
-}
-
-interface PortScanResult {
-  port: number
-  state: "open" | "closed" | "filtered"
-  service?: string
-  responseTime?: number
-}
-
-interface DnsResult {
-  hostname: string
-  records: Array<{
-    type: string
-    value: string
-    // populated for A and AAAA, which are the only types node reports a ttl for
-    ttl?: number
-  }>
-  server: string
-  responseTime: number
-  error?: string
-}
-
-interface NetworkInterface {
-  name: string
-  mac: string
-  ipv4?: string
-  ipv6?: string
-  netmask?: string
-  internal: boolean
-}
-
-interface ArpEntry {
-  ip: string
-  mac: string
-  // a device name on unix, the interface's own address on windows
-  interface?: string
-}
-
-interface SystemInfo {
-  hostname: string
-  platform: string
-  arch: string
-  cpus: number
-  memory: number
-  uptime: number
-}
-
-export {}
