@@ -21,7 +21,9 @@ export function safeItemHref(href: unknown, type: unknown): string | undefined {
   const match = SHAPE.exec(href)
   if (!match) return undefined
   // narrower than "any tool": a shared subnet item cannot send someone to a tool that makes requests
-  return toolsSaving(type).some((t) => t.slug === match[1]) ? href : undefined
+  const tool = toolsSaving(type).find((t) => t.slug === match[1])
+  // rebuilt from the registry, so nothing from the file can come before the query
+  return tool && `/tools/${tool.slug}/${match[2] ?? ""}`
 }
 
 export interface ItemLink {
