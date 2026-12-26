@@ -51,10 +51,10 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
     )
-  // the docs are a separate static build the router does not know
-  if (href.startsWith("#") || href.startsWith("/docs/"))
+  // the docs are a separate static build the router does not know. a text file has no way back
+  if (href.startsWith("#") || href.startsWith("/docs/") || href.endsWith(".txt"))
     return (
-      <a href={href} className={className}>
+      <a href={href} download={href.endsWith(".txt") || undefined} className={className}>
         {children}
       </a>
     )

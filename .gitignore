@@ -23,6 +23,9 @@ package-lock.json
 # then emitted to out/docs/ by next's public/ passthrough
 /public/docs/
 
+# written by scripts/release/notices.mjs on every build
+/public/third-party-notices.txt
+
 # docs subproject build output. also listed in docs/.gitignore, but prettier
 # only reads the root ignore file and would otherwise check generated html.
 /docs/dist/
