@@ -55,9 +55,12 @@ export function WebLink({ href, children }: { href: string; children: ReactNode 
 export function Contacts({
   contacts,
   withheld,
+  unread = false,
 }: {
   contacts: readonly ParsedContact[]
   withheld: readonly string[]
+  // the raw answer gives some, in a form this app cannot read
+  unread?: boolean
 }) {
   const shown = distinctContacts(contacts)
   return (
@@ -106,7 +109,11 @@ export function Contacts({
         </p>
       )}
       {shown.length === 0 && withheld.length === 0 && (
-        <p className="text-muted-foreground">The record names no contacts.</p>
+        <p className="text-muted-foreground">
+          {unread
+            ? "The record gives its contacts in a form this page cannot read. See the raw answer below."
+            : "The record names no contacts."}
+        </p>
       )}
     </div>
   )

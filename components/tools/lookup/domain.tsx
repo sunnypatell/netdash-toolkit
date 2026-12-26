@@ -39,6 +39,7 @@ import {
 } from "@/lib/net/rdap/describe"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { isUnread, lookupRegistration, type Registration } from "@/lib/net/rdap/registration"
+import type { UnreadField } from "@/lib/net/rdap/whois-text"
 import { factText } from "@/lib/projects/saved-report"
 import { contactName, explainStatus } from "@/lib/rdap"
 import type { IssuedCertificate } from "@/lib/x509/live"
@@ -379,12 +380,18 @@ function RegistrationFacts({ record, onRetry }: { record: Registration; onRetry:
   const trouble = record.status
     .map(explainStatus)
     .filter(({ tone }) => tone === "problem" || tone === "watch")
+  const otherwise = (field: UnreadField, text: string) =>
+    record.unread?.includes(field) ? "See the full record" : text
   const items: Fact[] = [
-    { label: "Registrar", value: record.registrar?.name ?? "Not stated" },
+    {
+      label: "Registrar",
+      value: record.registrar?.name ?? otherwise("registrar", "Not stated"),
+    },
     {
       label: "Holder",
       value:
-        contactName(record.holder) ?? (record.withheld.length > 0 ? "Held back" : "Not published"),
+        contactName(record.holder) ??
+        otherwise("holder", record.withheld.length > 0 ? "Held back" : "Not published"),
     },
     {
       label: "Expires",
@@ -399,7 +406,7 @@ function RegistrationFacts({ record, onRetry }: { record: Registration; onRetry:
             )}
           </>
         ) : (
-          "No date given"
+          otherwise("expires", "No date given")
         ),
     },
     ...(record.created

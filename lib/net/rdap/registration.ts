@@ -3,10 +3,12 @@ import { cached } from "@/lib/net/cache"
 import { resolveDns } from "@/lib/net/doh"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { backendOf, rdapRoute, tldOf } from "@/lib/net/rdap/route"
+import { HANDLE, hostName, readWhois, type UnreadField } from "@/lib/net/rdap/whois-text"
 import { NetError, describeNetError, getJson, getText, requestRaw } from "@/lib/net/request"
 import { specialUse } from "@/lib/net/special-use"
 import { unicodeHost } from "@/lib/punycode"
 import {
+  PLACEHOLDER,
   abuseEmails,
   contactName,
   eventDate,
@@ -65,6 +67,8 @@ export interface Registration {
   // null when the source does not say
   signed: boolean | null
   withheld: string[]
+  // stated in the raw answer, in a form this app cannot read
+  unread?: UnreadField[]
   // where the registrar publishes its own copy of the record
   registrarUrl?: string
   // a whois server has no page to link to
@@ -98,8 +102,6 @@ const empty = (domain: string) => ({
 const pretty = (value: unknown) => JSON.stringify(value, null, 2)
 
 const unique = (values: readonly string[]) => [...new Set(values)]
-
-const hostName = (name: string) => name.trim().toLowerCase().replace(/\.$/, "")
 
 const webUrl = (url: string | null | undefined) =>
   url ? (/^https?:\/\//i.test(url) ? url : `http://${url}`) : undefined
@@ -167,16 +169,15 @@ export interface WhoDatResult {
   contacts?: Partial<Record<"registrant" | "admin" | "tech" | "billing", WhoDatContact>>
 }
 
-const PLACEHOLDER = /redacted|not disclosed/i
-
 function whoDatContact(role: string, contact: WhoDatContact | undefined): ParsedContact[] {
   if (!contact) return []
   const keep = (value: string | null) => (value && !PLACEHOLDER.test(value) ? value : undefined)
+  const named = (value: string | null) => (value && HANDLE.test(value) ? undefined : keep(value))
   const address = Object.values(contact.address ?? {}).filter(Boolean)
   const parsed: ParsedContact = {
     roles: [role],
-    name: keep(contact.name),
-    organization: keep(contact.organization),
+    name: named(contact.name),
+    organization: named(contact.organization),
     emails: [keep(contact.email)].filter((value) => value !== undefined),
     phones: [keep(contact.phone)].filter((value) => value !== undefined),
     address: address.length > 0 ? address.join(", ") : undefined,
@@ -198,6 +199,8 @@ export function registrationFromWhoDat(domain: string, data: WhoDatResult): Regi
   ]
   const { host } = new URL(WHO_DAT_ENDPOINT)
   const { registrar } = data
+  const holder = findHolder(contacts)
+  const { name, organization } = data.contacts?.registrant ?? {}
   return {
     ...empty(domain),
     state: data.isRegistered ? "registered" : "not-registered",
@@ -210,7 +213,8 @@ export function registrationFromWhoDat(domain: string, data: WhoDatResult): Regi
             url: webUrl(registrar.url),
           }
         : undefined,
-    holder: findHolder(contacts),
+    holder,
+    unread: !holder && HANDLE.test(organization ?? name ?? "") ? ["holder"] : undefined,
     contacts,
     abuse: registrar.abuseEmail ? [registrar.abuseEmail] : [],
     created: validDate(data.dates.created),
@@ -232,32 +236,6 @@ const FREE_TEXT =
 // da.gd asks ripe about an ending it has no server for, and ripe holds no domain names
 const WRONG_DATABASE = /^% This is the RIPE Database/m
 
-const FIELD = {
-  registrar: /^\s*(?:registrar|sponsoring registrar|registrar name)\s*:[ \t]*(\S.*)$/im,
-  created:
-    /^\s*(?:(?:record )?created(?: on)?|登録年月日|creation date|registered(?: on)?|registration (?:date|time)|domain registered)\s*:[ \t]*(\S.*)$/im,
-  updated:
-    /^\s*(?:changed|最終更新|last[ -]?update[d]?|updated date|modified|last modified)\s*:[ \t]*(\S.*)$/im,
-  expires:
-    /^\s*(?:expires?(?: on)?|有効期限|expire date|expiry date|expiration (?:date|time)|paid-till|registry expiry date|valid until)\s*:[ \t]*(\S.*)$/im,
-}
-
-function whoisDate(text: string | undefined): string | undefined {
-  // date parsers happily turn "before Aug-1996" into the first of that month
-  if (!text || /^(?:before|after|n\/a)\b/i.test(text)) return undefined
-  const iso = text
-    .trim()
-    .replace(/^(\d{4})(\d{2})(\d{2})(?!\d)/, "$1-$2-$3")
-    .replace(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/, "$3-$2-$1")
-    .replace(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/, (_, y: string, m: string, d: string) =>
-      [y, m.padStart(2, "0"), d.padStart(2, "0")].join("-")
-    )
-    .replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})\b.*$/, "$1T$2Z")
-  // "Tue Dec 12 2000" would otherwise be midnight in the visitor's own zone
-  const at = Date.parse(/^\d{4}-|[+-]\d{4}$|\b(?:GMT|UTC|Z)\b/.test(iso) ? iso : `${iso} UTC`)
-  return Number.isNaN(at) ? undefined : new Date(at).toISOString()
-}
-
 // da.gd reads the registry's utf-8 as latin-1, one character per byte
 function repairUtf8(text: string): string {
   if (!/[\x80-\xff]/.test(text) || /[^\0-\xff]/.test(text)) return text
@@ -269,47 +247,31 @@ function repairUtf8(text: string): string {
   }
 }
 
-// no two registries lay whois out alike, so this only reads the labels most of them share
 export function registrationFromWhois(
   domain: string,
   answer: string,
   server?: string
 ): Registration | null {
   if (WRONG_DATABASE.test(answer)) return null
-  // jprs writes "[Label]   value"
-  const text = repairUtf8(answer).replace(/^\[([^\]\n]+)\][ \t]+(?=\S)/gm, "$1: ")
-  const pick = (field: RegExp) => field.exec(text)?.[1].trim()
+  const text = repairUtf8(answer).trim()
   const host = server ?? new URL(DA_GD_ENDPOINT).host
   const base = {
     ...empty(domain),
     via: server ? ("registry" as const) : ("relay" as const),
     source: { host, url: server ? undefined : `${DA_GD_ENDPOINT}/${domain}` },
-    raw: [{ host, text: text.trim() }],
+    raw: [{ host, text }],
   }
-  const inline = [
-    ...text.matchAll(
-      /^\s*\[?(?:nserver|name ?servers?|nameservers?)\]?\s*:?[ \t]+([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gim
-    ),
-  ].map((match) => match[1])
-  const block = /^\s*name ?servers?:?\s*\n((?:[ \t]+\S.*\n?)+)/im.exec(text)?.[1] ?? ""
-  const listed = [...block.matchAll(/^[ \t]+([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gim)].map((m) => m[1])
-  const nameservers = unique([...inline, ...listed].map(hostName))
-  const registrar =
-    pick(FIELD.registrar) ??
-    /^\s*registrar:?\s*\n\s*(?:name|organization):[ \t]*(\S.*)$/im.exec(text)?.[1]
-  const created = whoisDate(pick(FIELD.created))
-  if (nameservers.length === 0 && !registrar && !created) {
+  const { registrar, ...found } = readWhois(text)
+  if (found.nameservers.length === 0 && !registrar?.name && !found.created) {
     return FREE_TEXT.test(text) ? { ...base, state: "not-registered" } : null
   }
   return {
     ...base,
+    ...found,
     state: "registered",
-    // nic.at puts its own page about the registrar behind the name
-    registrar: registrar ? { name: registrar.replace(/\(\s*https?:.*/, "").trim() } : undefined,
-    created,
-    updated: whoisDate(pick(FIELD.updated)),
-    expires: whoisDate(pick(FIELD.expires)),
-    nameservers,
+    registrar: registrar && { ...registrar, url: webUrl(registrar.url) },
+    holder: findHolder(found.contacts),
+    withheld: withheldFields({}, found.contacts),
   }
 }
 
@@ -411,9 +373,18 @@ async function askWhoisServer(domain: string, signal: AbortSignal, attempts: Att
     const { answers } = await runDesktop("whois", { query: domain }, { signal })
     // iana only says who to ask next, and its own record of the ending would read as the domain's
     const own = answers.filter(({ server }) => server !== IANA_WHOIS)
-    for (const { server, text } of own) {
-      const parsed = registrationFromWhois(domain, text, server)
-      if (parsed) return { ...parsed, raw: own.map((a) => ({ host: a.server, text: a.text })) }
+    const [first, ...others] = own.flatMap(
+      ({ server, text }) => registrationFromWhois(domain, text, server) ?? []
+    )
+    if (first) {
+      const raw = own.map((answer) => ({ host: answer.server, text: answer.text }))
+      // a thin registry leaves the holder to the registrar, which was asked next
+      const fuller =
+        first.contacts.length === 0 && others.find((other) => other.contacts.length > 0)
+      if (!fuller) return { ...first, raw }
+      const { holder, contacts, withheld } = fuller
+      const unread = first.unread?.filter((field) => field !== "holder" && field !== "contacts")
+      return { ...first, holder, contacts, withheld, unread, raw }
     }
     attempts.push({
       host: own[0]?.server ?? IANA_WHOIS,
