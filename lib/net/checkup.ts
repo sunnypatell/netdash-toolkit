@@ -4,7 +4,7 @@ import { resolveDns } from "@/lib/net/doh"
 import { measure } from "@/lib/net/globalping/client"
 import { probeLabel, probeNetwork, toLocations } from "@/lib/net/globalping/locations"
 import { failureText, formatMs, isFinished, tlsErrorText } from "@/lib/net/globalping/results"
-import type { HttpFinished, HttpOptions, Measurement } from "@/lib/net/globalping/types"
+import type { HttpFinished, HttpOptions, Measurement, ProbeInfo } from "@/lib/net/globalping/types"
 import {
   adapterAddresses,
   edgeTrace,
@@ -43,6 +43,10 @@ export interface PlaceAnswer {
   reachable: boolean
   // the probe itself failed, which says nothing about the site
   lost?: boolean
+  // silence is often the probe's own line, while the other two are an answer of a kind
+  failure?: "silence" | "name" | "refused"
+  // asked because the first probe in that country heard nothing
+  again?: boolean
   status?: number
   ms?: number
   // why it failed, or what is wrong with the answer
@@ -138,6 +142,13 @@ type HttpMeasurement = Extract<Measurement, { type: "http" }>
 const headerText = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value.join(", ") : (value ?? "")
 
+function failureOf(raw: string): PlaceAnswer["failure"] {
+  if (/timed? ?out|timeout|ENETUNREACH|EHOSTUNREACH/i.test(raw)) return "silence"
+  return /^(query|getaddrinfo)|ENOTFOUND|ENODATA|NXDOMAIN|not known|private ip/i.test(raw)
+    ? "name"
+    : "refused"
+}
+
 export function readPlaces(measurement: HttpMeasurement): PlaceAnswer[] {
   return measurement.results.map(({ probe, result }, index) => {
     const row = {
@@ -147,7 +158,12 @@ export function readPlaces(measurement: HttpMeasurement): PlaceAnswer[] {
     }
     if (!isFinished(result)) {
       const lost = result.status !== "failed" || result.failureSource === "internal"
-      return { ...row, reachable: false, note: failureText(result), ...(lost ? { lost } : {}) }
+      return {
+        ...row,
+        reachable: false,
+        note: failureText(result),
+        ...(lost ? { lost } : { failure: failureOf(result.rawOutput.trim()) }),
+      }
     }
     const { statusCode, timings, tls } = result
     const bad = tls && !tls.authorized ? tlsErrorText(tls.error) : null
@@ -193,16 +209,42 @@ async function askPlaces(
   )
 }
 
+const sameProbe = (a: ProbeInfo, b: ProbeInfo) =>
+  a.asn === b.asn && a.latitude === b.latitude && a.longitude === b.longitude
+
+// tells a site that a whole country cannot open from one probe with a bad line
+async function askAgain(
+  site: SiteCheck,
+  protocol: "HTTP" | "HTTPS",
+  silent: ProbeInfo,
+  signal: AbortSignal
+): Promise<PlaceAnswer[]> {
+  const more = await askPlaces(site, protocol, [silent.country], signal).catch(() => null)
+  signal.throwIfAborted()
+  if (!more || more.results.some(({ probe }) => sameProbe(probe, silent))) return []
+  return readPlaces(more).map((place) => ({ ...place, id: `${place.id}-again`, again: true }))
+}
+
 async function fromElsewhere(site: SiteCheck, signal: AbortSignal): Promise<Partial<SiteCheck>> {
   try {
-    const done = await askPlaces(site, site.scheme === "http" ? "HTTP" : "HTTPS", PLACES, signal)
+    const protocol = site.scheme === "http" ? "HTTP" : "HTTPS"
+    const done = await askPlaces(site, protocol, PLACES, signal)
     const places = readPlaces(done)
     const answers = done.results.map(({ result }) => result).filter(isFinished)
     const blind = answers.map((answer) => blindReason(answer.headers)).find(Boolean)
-    const certificate = places.find((place) => place.reachable && place.note)?.note
+    const reached = places.filter((place) => place.reachable)
+    const refused = reached.filter((place) => place.note)
+    // a filter on one probe's line can swap the certificate for its own
+    const certificate = refused.length * 2 > reached.length ? refused[0].note : undefined
     const found: Partial<SiteCheck> = { places, measurementId: done.id, blind, certificate }
-    const failed = places.some((place) => !place.reachable && !place.lost)
-    if (site.scheme === "http" || site.port || !failed || answers.length > 0) return found
+    const failed = places.flatMap((place, at) => (place.reachable || place.lost ? [] : [at]))
+    if (answers.length > 0) {
+      const [at] = failed
+      if (failed.length !== 1 || places[at].failure !== "silence") return found
+      const more = await askAgain(site, protocol, done.results[at].probe, signal)
+      return { ...found, places: [...places, ...more] }
+    }
+    if (site.scheme === "http" || site.port || failed.length === 0) return found
     // an http-only site would otherwise be reported as down
     const plain = await askPlaces(site, "HTTP", PLACES.slice(0, 1), signal).catch(() => null)
     signal.throwIfAborted()
@@ -628,6 +670,7 @@ function siteRow(site: SiteCheck): CheckRow {
     patchy: "note",
     down: "problem",
     broken: "note",
+    "partly-broken": "note",
     certificate: "problem",
     missing: "problem",
     private: "note",
@@ -666,6 +709,7 @@ export interface SiteVerdict {
     | "patchy"
     | "down"
     | "broken"
+    | "partly-broken"
     | "certificate"
     | "missing"
     | "private"
@@ -673,6 +717,10 @@ export interface SiteVerdict {
     | "blind"
     | "unknown"
   short: string
+  // about the one probe that heard nothing, when that is no fault of the site
+  aside?: string
+  // what the failures have in common, when that says more than a guess
+  cause?: string
 }
 
 const siteName = ({ host, port }: Pick<SiteCheck, "host" | "port">) =>
@@ -682,10 +730,25 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
   const { here, dns, certificate, blind } = site
   const places = (site.places ?? []).filter((place) => !place.lost)
   const good = places.filter((place) => place.reachable)
+  const failing = places.filter((place) => !place.reachable)
   const nowhere = places.length === 1 ? "the one place asked" : `any of ${places.length} places`
-  const share = `${good.length} of ${places.length} ${places.length === 1 ? "place" : "places"}`
+  const of = (count: number) =>
+    `${count} of ${places.length} ${places.length === 1 ? "place" : "places"}`
+  const share = of(good.length)
   const works = here?.answer === "answers"
   const stopped = here?.answer === "blocked"
+  const nameless = failing.length > 0 && failing.every((place) => place.failure === "name")
+  const cause = nameless
+    ? "Where it failed, the name gave no usable address. A recent DNS change or a filter on that network does this."
+    : failing.length === 2 && failing.some((place) => place.again)
+      ? "Both test machines that failed are in one country, so it may be blocked or hard to reach there."
+      : undefined
+  // one silence beside an answer says more about that probe than about the site
+  const quiet =
+    failing.length === 1 && failing[0].failure === "silence" && (works || good.length > 0)
+  const aside = quiet
+    ? `One test machine, in ${failing[0].from}, got no answer, often because of its own connection.${good.some((place) => place.again) ? " A second one in the same country got through." : ""}`
+    : undefined
 
   const inner = innerAddress(site)
   if (inner) {
@@ -712,36 +775,47 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
     return { kind: "unknown", short: `${missed}, and the outside check could not run` }
   }
   if (good.length === 0) {
+    if (works) {
+      const short = `Answers here, but not from ${nowhere}`
+      return quiet ? { kind: "up", short, aside } : { kind: "here-only", short, cause }
+    }
     if (site.plainOnly) return { kind: "plain-only", short: "Answers plain HTTP but not HTTPS" }
-    return works
-      ? { kind: "here-only", short: `Answers here, but not from ${nowhere}` }
-      : { kind: "down", short: `No answer ${stopped ? "" : "here or "}from ${nowhere}` }
+    return {
+      kind: "down",
+      short: stopped
+        ? `No answer from ${nowhere}. Browsers block plain HTTP from this page`
+        : `No answer here or from ${nowhere}`,
+      cause: nameless
+        ? "The name gave no usable address there, so its DNS is the likely cause."
+        : undefined,
+    }
   }
   if (certificate && !works) return { kind: "certificate", short: certificate }
-  const failing = good.filter((place) => (place.status ?? 0) >= 500)
-  if (failing.length === good.length) {
+  const untested = stopped
+    ? "Browsers block plain HTTP from this page"
+    : blind && `This page cannot test it: ${blind}`
+  const errors = good.filter((place) => (place.status ?? 0) >= 500)
+  if (errors.length > 0) {
+    const missed = !works && !untested
     return {
-      kind: "broken",
-      short: `Answers with an error, HTTP ${failing[0].status}, to ${share}`,
+      kind: errors.length === good.length ? "broken" : missed ? "patchy" : "partly-broken",
+      short: `Answers with an error, HTTP ${errors[0].status}, to ${of(errors.length)}${missed ? ", and does not answer here" : ""}`,
     }
   }
+  const fine = failing.length === 0 || quiet
   if (works) {
-    return good.length === places.length
-      ? { kind: "up", short: `Answers here and from ${share}` }
-      : { kind: "here-only", short: `Answers here, but from only ${share}` }
+    return fine
+      ? { kind: "up", short: `Answers here and from ${share}`, aside }
+      : { kind: "here-only", short: `Answers here, but from only ${share}`, cause }
   }
-  if (stopped) {
-    return {
-      kind: "blind",
-      short: `Answers from ${share}. Browsers block plain HTTP from this page`,
-    }
+  if (untested) {
+    return fine
+      ? { kind: "blind", short: `Answers from ${share}. ${untested}`, aside }
+      : { kind: "patchy", short: `Answers from only ${share}. ${untested}`, cause }
   }
-  if (blind) {
-    return { kind: "blind", short: `Answers from ${share}. This page cannot test it: ${blind}` }
-  }
-  return good.length === places.length
-    ? { kind: "only-you", short: `Answers from ${share}, but not from your browser` }
-    : { kind: "patchy", short: `Answers from only ${share}, and not from your browser` }
+  return fine
+    ? { kind: "only-you", short: `Answers from ${share}, but not from here`, aside }
+    : { kind: "patchy", short: `Answers from only ${share}, and not from here`, cause }
 }
 
 export interface Step {
@@ -763,6 +837,11 @@ const PLAIN_PAGE: Step = {
 }
 
 const speedStep: Step = { text: "Run a speed test", href: "/tools/speed-test/" }
+
+const pingStep = (host: string): Step => ({
+  text: `Ping ${host} from other countries`,
+  href: `/tools/ping-traceroute/?host=${encodeURIComponent(host)}`,
+})
 
 export function diagnose(evidence: Evidence): Diagnosis {
   const { site, local, networks, v6 } = evidence
@@ -855,7 +934,12 @@ export function diagnose(evidence: Evidence): Diagnosis {
   }
 
   const timing = networks ? overallTiming(networks) : null
-  const siteNote = site ? ` ${siteName(site)} ${judgeSite(site).short.replace(/^A/, "a")}.` : ""
+  const verdict = site && judgeSite(site)
+  const siteNote = verdict
+    ? [` ${siteName(site)} ${verdict.short.replace(/^A/, "a")}.`, verdict.aside]
+        .filter(Boolean)
+        .join(" ")
+    : ""
   if (v6?.status === "stalled") {
     return {
       tone: "warning",
@@ -921,10 +1005,13 @@ export function diagnose(evidence: Evidence): Diagnosis {
   }
   return {
     tone: "ok",
-    headline: "Your connection works.",
+    // siteDiagnosis has already spoken for a site that is anything but up
+    headline: site
+      ? `Your connection works, and ${siteName(site)} is up.`
+      : "Your connection works.",
     detail: `${timing?.median ? `Names resolve, and independent networks answer in ${formatMs(timing.median)}.` : "Names resolve and servers answer."}${siteNote}`,
     steps: site
-      ? [speedStep]
+      ? [...(verdict?.aside ? [pingStep(site.host)] : []), speedStep]
       : [{ text: "If one site still fails, enter it above and run this again" }, speedStep],
   }
 }
@@ -934,12 +1021,12 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
   const { host } = site
   const name = siteName(site)
   const verdict = judgeSite(site)
-  const ping: Step = {
-    text: `Ping ${host} from other countries`,
-    href: `/tools/ping-traceroute/?host=${encodeURIComponent(host)}`,
-  }
+  const ping = pingStep(host)
   const lookup: Step = { text: `Look up ${host}`, href: lookupHref(host) }
   const open = (text: string): Step => ({ text, href: `${site.scheme}://${name}/` })
+  const tryIt = open(`Open ${name} in a tab to try it yourself`)
+  const blocked = site.here?.answer === "blocked"
+  const aside = verdict.aside ? ` ${verdict.aside}` : ""
   switch (verdict.kind) {
     case "missing":
       return {
@@ -969,22 +1056,26 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
     case "down":
       return {
         tone: "problem",
-        headline: site.port
-          ? `Your connection works, but ${name} gives nobody a web page.`
-          : (site.places ?? []).filter((place) => !place.lost).length > 1
-            ? `Your connection works, but ${name} is down for everyone.`
-            : `Your connection works, but ${name} seems to be down.`,
+        headline: `Your connection works, but ${name} ${
+          blocked || (site.places ?? []).filter((place) => !place.lost).length < 2
+            ? "seems to be down"
+            : site.port
+              ? "gives nobody a web page"
+              : "is down for everyone"
+        }.`,
         detail: `${verdict.short}.${
           site.dns?.status === "failing"
             ? " Its DNS servers give no usable answer, which alone takes a site down."
-            : site.port
-              ? " Nothing listens on that port, or it is not a web server."
-              : ""
+            : verdict.cause
+              ? ` ${verdict.cause}`
+              : site.port
+                ? " Nothing listens on that port, or it is not a web server."
+                : ""
         }`,
         steps: [
-          { text: "Nothing to fix on your side. Try again in a few minutes" },
+          blocked ? tryIt : { text: "Nothing to fix on your side. Try again in a few minutes" },
           { text: "Look for the site's status page or social accounts" },
-          site.dns?.status === "failing"
+          site.dns?.status === "failing" || verdict.cause
             ? {
                 text: "See what its DNS servers answer",
                 href: `/tools/dns-tools/?name=${encodeURIComponent(host)}`,
@@ -996,17 +1087,18 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
       return {
         tone: "warning",
         headline: `Your connection works, but ${name} answers only in some places.`,
-        detail: `${verdict.short}. The fault is probably on their side, or the site turns some networks away.`,
+        detail: `${verdict.short}. ${verdict.cause ?? "The fault is probably on their side, or the site turns some networks away."}`,
         steps: [
-          { text: "Try the site over mobile data to compare" },
+          blocked || site.blind ? tryIt : { text: "Try the site over mobile data to compare" },
           { text: "Try again in a few minutes" },
           ping,
         ],
       }
     case "broken":
+    case "partly-broken":
       return {
         tone: "warning",
-        headline: `Your connection works, but ${name} answers with an error.`,
+        headline: `Your connection works, but ${name} ${verdict.kind === "broken" ? "answers with an error" : "gives an error in some places"}.`,
         detail: `${verdict.short}. Either its server is in trouble, or it turns automated visitors away.`,
         steps: [
           open(`Open ${name} in a tab to see which`),
@@ -1031,7 +1123,7 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
       return {
         tone: "problem",
         headline: `${name} is up, but not for you.`,
-        detail: `${verdict.short}. Something on your side is in the way, or the site blocks your network.`,
+        detail: `${verdict.short}. Something on your side is in the way, or the site blocks your network.${aside}`,
         steps: [
           open(`Open ${name} in a private window, with content blockers off`),
           { text: "Turn off any VPN, and try mobile data to compare" },
@@ -1043,7 +1135,7 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
       return {
         tone: "warning",
         headline: `${name} works for you, but not everywhere.`,
-        detail: `${verdict.short}. It may block some countries or automated visitors, or be partly down.`,
+        detail: `${verdict.short}. ${verdict.cause ?? "It may block some countries or automated visitors, or be partly down."}`,
         steps: [ping],
       }
     case "plain-only":
@@ -1057,8 +1149,8 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
       return {
         tone: "ok",
         headline: `Your connection works, and ${name} is up.`,
-        detail: `${verdict.short}.`,
-        steps: [open(`Open ${name} in a tab to try it yourself`)],
+        detail: `${verdict.short}.${aside}`,
+        steps: [tryIt, ...(aside ? [ping] : [])],
       }
     case "unknown":
       return {
