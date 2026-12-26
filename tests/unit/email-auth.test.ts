@@ -1,535 +1,855 @@
 import { describe, expect, it, vi } from "vitest"
+import { isDkim, probeDkim, readDkim, rsaKeyBits } from "@/lib/email/dkim"
+import { discoverDmarc, readDmarc, treeWalk } from "@/lib/email/dmarc"
+import type { Ask, Lookup, LookupType } from "@/lib/email/dns"
+import { checksOf, findingsOf, verdictOf, type EmailFinding } from "@/lib/email/findings"
+import { checkMx } from "@/lib/email/mx"
+import { providerOfMx, serviceOfInclude } from "@/lib/email/providers"
+import { diagnoseEmail, type EmailReport } from "@/lib/email/report"
+import { countAddresses, evaluateSpf, lintSpf, parseSpfTerm, repairSpf } from "@/lib/email/spf"
+import { readReportAddresses, readTags, tagValue } from "@/lib/email/tags"
+import { readEmailTarget, readSelectors } from "@/lib/email/target"
 import {
-  DNS_TYPE,
-  analyzeDkim,
-  analyzeDmarc,
-  analyzeMx,
-  analyzeSpf,
-  cleanDomain,
-  joinTxtStrings,
-  looksLikeDomain,
-  parseDmarcUri,
-  parseTagList,
-  queryDns,
-  runEmailDiagnostics,
-  scoreEmailAuth,
-} from "@/lib/email-auth"
-import type { DnsAnswer, DnsResponse } from "@/lib/email-auth"
+  checkBimi,
+  checkDane,
+  checkMtaSts,
+  policyAllows,
+  readPolicy,
+  type PolicyFetch,
+} from "@/lib/email/transport"
 
-const answer = (type: number, data: string, name = "example.com"): DnsAnswer => ({
-  name,
-  type,
-  TTL: 300,
-  data,
-})
+type Entry =
+  string[] | "FAIL" | "NOPE" | { alias: string; values?: string[] } | { signed: string[] }
 
-const txt = (...records: string[]): DnsResponse => ({
-  status: 0,
-  answers: records.map((record) => answer(DNS_TYPE.TXT, `"${record}"`)),
-})
-
-const mx = (...records: string[]): DnsResponse => ({
-  status: 0,
-  answers: records.map((record) => answer(DNS_TYPE.MX, record)),
-})
-
-const transportFailure: DnsResponse = { status: -1, answers: [], error: "network unreachable" }
-
-describe("txt strings", () => {
-  it("concatenates multi-string records with nothing in between (rfc 7208 section 3.3)", () => {
-    expect(joinTxtStrings('"v=spf1 include:_spf.example.com " "-all"')).toBe(
-      "v=spf1 include:_spf.example.com -all"
-    )
-    expect(joinTxtStrings('"single"')).toBe("single")
-    expect(joinTxtStrings("unquoted")).toBe("unquoted")
-  })
-
-  it("keeps '=' inside tag values, which a naive split on '=' truncates", () => {
-    const tags = parseTagList("v=DKIM1; k=rsa; p=MIIBIjANBgkqAB==")
-    expect(tags.get("p")).toBe("MIIBIjANBgkqAB==")
-  })
-})
-
-describe("domain input", () => {
-  it("extracts the domain from urls and addresses", () => {
-    expect(cleanDomain(" https://WWW.Example.com/path?q=1 ")).toBe("example.com")
-    expect(cleanDomain("user@Example.com")).toBe("example.com")
-    expect(cleanDomain("example.com:8080")).toBe("example.com")
-    expect(cleanDomain("example.com.")).toBe("example.com")
-  })
-
-  it("rejects values that cannot be a domain", () => {
-    expect(looksLikeDomain("example.com")).toBe(true)
-    expect(looksLikeDomain("mail.example.co.uk")).toBe(true)
-    expect(looksLikeDomain("localhost")).toBe(false)
-    expect(looksLikeDomain("not a domain")).toBe(false)
-    expect(looksLikeDomain("-example.com")).toBe(false)
-  })
-})
-
-describe("spf (rfc 7208)", () => {
-  it("only accepts a record that starts with the version term (section 4.5)", () => {
-    const decoy = txt("google-site-verification=v=spf1 nonsense")
-    expect(analyzeSpf(decoy).found).toBe(false)
-    expect(analyzeSpf(txt("v=spf1 -all")).found).toBe(true)
-    expect(analyzeSpf(txt("V=SPF1 -all")).found).toBe(true)
-  })
-
-  it("treats more than one spf record as a permerror (section 4.5)", () => {
-    const result = analyzeSpf(txt("v=spf1 -all", "v=spf1 include:a.example -all"))
-    expect(result.valid).toBe(false)
-    expect(result.errors.join(" ")).toMatch(/2 SPF records published/)
-  })
-
-  it("reads a bare all as +all, which is as open as it gets (section 4.6.2)", () => {
-    const result = analyzeSpf(txt("v=spf1 ip4:192.0.2.1 all"))
-    expect(result.all).toBe("+all")
-    expect(result.errors.join(" ")).toMatch(/highly insecure/)
-  })
-
-  it("recognizes every qualifier on all", () => {
-    expect(analyzeSpf(txt("v=spf1 -all")).all).toBe("-all")
-    expect(analyzeSpf(txt("v=spf1 ~all")).all).toBe("~all")
-    expect(analyzeSpf(txt("v=spf1 ?all")).all).toBe("?all")
-    expect(analyzeSpf(txt("v=spf1 +all")).all).toBe("+all")
-  })
-
-  it("counts every dns-querying term against the limit of 10 (section 4.6.4)", () => {
-    const eleven = analyzeSpf(
-      txt(
-        "v=spf1 a mx ptr exists:%{i}.example.com include:one.example include:two.example" +
-          " include:three.example include:four.example include:five.example include:six.example" +
-          " include:seven.example -all"
-      )
-    )
-    expect(eleven.lookupCount).toBe(11)
-    expect(eleven.errors.join(" ")).toMatch(/exceed the limit of 10/)
-
-    // ip4 and ip6 cost nothing
-    const cheap = analyzeSpf(txt("v=spf1 ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"))
-    expect(cheap.lookupCount).toBe(0)
-    expect(cheap.valid).toBe(true)
-  })
-
-  it("counts the redirect modifier as a lookup and separates modifiers from mechanisms", () => {
-    const result = analyzeSpf(txt("v=spf1 redirect=_spf.example.com"))
-    expect(result.lookupCount).toBe(1)
-    expect(result.all).toBeNull()
-    expect(result.mechanisms).toContain("redirect=_spf.example.com")
-  })
-
-  it("flags malformed ip4 and unknown mechanisms", () => {
-    expect(analyzeSpf(txt("v=spf1 ip4:192.0.2.999 -all")).errors.join(" ")).toMatch(
-      /not a valid IPv4/
-    )
-    expect(analyzeSpf(txt("v=spf1 includes:example.com -all")).errors.join(" ")).toMatch(
-      /Unknown mechanism/
-    )
-  })
-
-  it("warns about terms that can never be reached and about ptr", () => {
-    const result = analyzeSpf(txt("v=spf1 -all include:late.example"))
-    expect(result.warnings.join(" ")).toMatch(/never be evaluated/)
-    expect(analyzeSpf(txt("v=spf1 ptr -all")).warnings.join(" ")).toMatch(/ptr mechanism/)
-  })
-
-  it("reports a failed lookup as unknown instead of missing", () => {
-    const result = analyzeSpf(transportFailure)
-    expect(result.lookupFailed).toBe(true)
-    expect(result.errors[0]).toMatch(/DNS lookup failed/)
-    expect(result.errors[0]).not.toMatch(/No SPF record/)
-  })
-
-  it("reports nxdomain distinctly", () => {
-    expect(analyzeSpf({ status: 3, answers: [] }).errors[0]).toMatch(/NXDOMAIN/)
-  })
-})
-
-describe("dkim (rfc 6376)", () => {
-  const record = "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA=="
-
-  it("preserves base64 padding in the public key", () => {
-    const result = analyzeDkim("selector1", txt(record))
-    expect(result?.publicKey).toBe("MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA==")
-    expect(result?.valid).toBe(true)
-    expect(result?.keyType).toBe("rsa")
-  })
-
-  it("reads the txt record when the selector is a flattened cname", () => {
-    const response: DnsResponse = {
-      status: 0,
-      answers: [
-        answer(DNS_TYPE.CNAME, "dkim.provider.example.", "google._domainkey.example.com"),
-        answer(DNS_TYPE.TXT, `"${record}"`, "dkim.provider.example"),
-      ],
+// a zone in a few lines; a name nobody mentions does not exist, unless something sits below it
+function zone(entries: Record<string, Entry>, wildcard?: Record<string, Entry>): Ask {
+  return async (name: string, type: LookupType): Promise<Lookup> => {
+    const entry = entries[`${name} ${type}`] ?? wildcard?.[type]
+    const found = {
+      ok: true as const,
+      exists: true,
+      values: [],
+      ttl: 300,
+      alias: null,
+      signed: false,
     }
-    const result = analyzeDkim("google", response)
-    expect(result?.valid).toBe(true)
-    expect(result?.errors).toEqual([])
-  })
-
-  it("reports a cname that leads nowhere", () => {
-    const response: DnsResponse = {
-      status: 0,
-      answers: [answer(DNS_TYPE.CNAME, "dkim.provider.example.")],
+    if (entry === "FAIL") return { ok: false, reason: "timeout", error: new Error("timeout") }
+    if (Array.isArray(entry)) return { ...found, values: entry }
+    if (entry && entry !== "NOPE") {
+      return "alias" in entry
+        ? { ...found, alias: entry.alias, values: entry.values ?? [] }
+        : { ...found, values: entry.signed, signed: true }
     }
-    expect(analyzeDkim("google", response)?.errors.join(" ")).toMatch(/no DKIM TXT record/)
-  })
-
-  it("defaults k to rsa and treats an empty p as revoked (section 3.6.1)", () => {
-    expect(analyzeDkim("s1", txt("v=DKIM1; p=abc"))?.keyType).toBe("rsa")
-    const revoked = analyzeDkim("s1", txt("v=DKIM1; k=rsa; p="))
-    expect(revoked?.valid).toBe(false)
-    expect(revoked?.errors.join(" ")).toMatch(/revoked/)
-  })
-
-  it("requires the version tag and requires it first", () => {
-    expect(analyzeDkim("s1", txt("k=rsa; p=abc"))?.errors.join(" ")).toMatch(/Missing v=DKIM1/)
-    expect(analyzeDkim("s1", txt("k=rsa; v=DKIM1; p=abc"))?.errors.join(" ")).toMatch(
-      /must be the first tag/
-    )
-  })
-
-  it("surfaces testing mode, which receivers must not enforce", () => {
-    const result = analyzeDkim("s1", txt("v=DKIM1; k=rsa; t=y; p=abc"))
-    expect(result?.testing).toBe(true)
-    expect(result?.warnings.join(" ")).toMatch(/testing/)
-  })
-
-  it("returns nothing when the selector does not exist", () => {
-    expect(analyzeDkim("s1", { status: 3, answers: [] })).toBeNull()
-    expect(analyzeDkim("s1", transportFailure)).toBeNull()
-  })
-
-  it("returns nothing for a failure status that still carries answers", () => {
-    // the inputs above have answers: [], so the length check decided them and the failure check never did
-    const nxdomainWithCname: DnsResponse = {
-      status: 3,
-      answers: [answer(DNS_TYPE.TXT, '"v=DKIM1; k=rsa; p=abc"')],
-    }
-    expect(analyzeDkim("s1", nxdomainWithCname)).toBeNull()
-
-    const servfailWithAnswer: DnsResponse = {
-      status: 2,
-      answers: [answer(DNS_TYPE.TXT, '"v=DKIM1; k=rsa; p=abc"')],
-    }
-    expect(analyzeDkim("s1", servfailWithAnswer)).toBeNull()
-
-    // the same record with a clean status still reads, so the guard rejects the status not the record
-    expect(analyzeDkim("s1", txt("v=DKIM1; k=rsa; p=abc"))?.valid).toBe(true)
-  })
-})
-
-describe("dmarc (rfc 7489)", () => {
-  it("requires the version tag first (section 6.3)", () => {
-    expect(analyzeDmarc(txt("p=reject; v=DMARC1")).found).toBe(false)
-    expect(analyzeDmarc(txt("v=DMARC1; p=reject")).found).toBe(true)
-  })
-
-  it("treats multiple records as no dmarc processing at all (section 6.6.3)", () => {
-    const result = analyzeDmarc(txt("v=DMARC1; p=reject", "v=DMARC1; p=none"))
-    expect(result.valid).toBe(false)
-    expect(result.errors.join(" ")).toMatch(/no DMARC processing/)
-  })
-
-  it("reads pct=0 as zero, not as the default of 100", () => {
-    const result = analyzeDmarc(txt("v=DMARC1; p=reject; pct=0; rua=mailto:a@example.com"))
-    expect(result.percentage).toBe(0)
-    expect(result.warnings.join(" ")).toMatch(/monitoring only/)
-  })
-
-  it("rejects a pct outside 0-100", () => {
-    expect(analyzeDmarc(txt("v=DMARC1; p=reject; pct=150")).errors.join(" ")).toMatch(/Invalid pct/)
-    expect(analyzeDmarc(txt("v=DMARC1; p=reject; pct=abc")).errors.join(" ")).toMatch(/Invalid pct/)
-  })
-
-  it("validates the policy values and normalizes case", () => {
-    expect(analyzeDmarc(txt("v=DMARC1; p=Reject")).policy).toBe("reject")
-    const bogus = analyzeDmarc(txt("v=DMARC1; p=rejct"))
-    expect(bogus.policy).toBeNull()
-    expect(bogus.errors.join(" ")).toMatch(/Invalid p=rejct/)
-  })
-
-  it("inherits sp from p and flags a weaker sp", () => {
-    expect(analyzeDmarc(txt("v=DMARC1; p=reject")).effectiveSubdomainPolicy).toBe("reject")
-    const weak = analyzeDmarc(txt("v=DMARC1; p=reject; sp=none"))
-    expect(weak.effectiveSubdomainPolicy).toBe("none")
-    expect(weak.warnings.join(" ")).toMatch(/subdomains unprotected/)
-  })
-
-  it("defaults alignment to relaxed and validates it", () => {
-    const strict = analyzeDmarc(txt("v=DMARC1; p=reject; adkim=s; aspf=s"))
-    expect(strict.dkimAlignment).toBe("s")
-    expect(strict.spfAlignment).toBe("s")
-    const relaxed = analyzeDmarc(txt("v=DMARC1; p=reject"))
-    expect(relaxed.dkimAlignment).toBe("r")
-    expect(analyzeDmarc(txt("v=DMARC1; p=reject; adkim=x")).warnings.join(" ")).toMatch(
-      /Invalid adkim/
-    )
-  })
-
-  it("parses report uris including the size limit suffix", () => {
-    expect(parseDmarcUri("mailto:dmarc@example.com!10m")).toEqual({
-      address: "dmarc@example.com",
-      scheme: "mailto",
-      limit: "10m",
+    const exists = Object.keys(entries).some((key) => {
+      const owner = key.split(" ")[0]
+      return owner === name || owner.endsWith(`.${name}`)
     })
-
-    const result = analyzeDmarc(
-      txt("v=DMARC1; p=reject; rua=mailto:a@example.com!10m,mailto:b@example.com")
-    )
-    expect(result.rua).toEqual(["a@example.com", "b@example.com"])
-  })
-
-  it("keeps a missing required p tag an error", () => {
-    const result = analyzeDmarc(txt("v=DMARC1; rua=mailto:a@example.com"))
-    expect(result.errors.join(" ")).toMatch(/Missing required 'p'/)
-  })
-})
-
-describe("mx (rfc 5321, rfc 7505)", () => {
-  it("orders by preference and strips the trailing dot", () => {
-    const result = analyzeMx(mx("20 alt.mail.example.com.", "10 mail.example.com."))
-    expect(result.records.map((r) => r.exchange)).toEqual([
-      "mail.example.com",
-      "alt.mail.example.com",
-    ])
-    expect(result.records[0].priority).toBe(10)
-    expect(result.records[0].ttl).toBe(300)
-  })
-
-  it("detects a null mx as accepting no mail", () => {
-    const result = analyzeMx(mx("0 ."))
-    expect(result.nullMx).toBe(true)
-    expect(result.records).toEqual([])
-    expect(result.errors.join(" ")).toMatch(/null MX/)
-  })
-
-  it("ignores non-mx answers in the chain", () => {
-    const response: DnsResponse = {
-      status: 0,
-      answers: [answer(DNS_TYPE.CNAME, "other.example."), answer(DNS_TYPE.MX, "10 mail.example.")],
-    }
-    expect(analyzeMx(response).records).toHaveLength(1)
-  })
-
-  it("warns when the target is an ip address", () => {
-    expect(analyzeMx(mx("10 192.0.2.1")).warnings.join(" ")).toMatch(/requires a hostname/)
-  })
-})
-
-describe("scoring", () => {
-  const base = {
-    domain: "example.com",
-    mx: analyzeMx(mx("10 mail.example.com.")),
-    spf: analyzeSpf(txt("v=spf1 -all")),
-    dkim: [],
-    dmarc: analyzeDmarc(txt("v=DMARC1; p=reject; rua=mailto:a@example.com")),
-    incomplete: false,
-    timestamp: new Date(0),
+    return { ...found, exists }
   }
+}
 
-  it("gives full marks for mx, strict spf, and p=reject", () => {
-    expect(scoreEmailAuth(base)).toBe(70)
+describe("input", () => {
+  it.each([
+    ["https://www.Example.com/path?q=1", "example.com", null],
+    ["user@example.com", "example.com", null],
+    ["Alice <alice@example.com>", "example.com", null],
+    ["example.com:25", "example.com", null],
+    ["evil[.]example", "evil.example", null],
+    ["_dmarc.example.com", "example.com", null],
+    ["_smtp._tls.example.co.uk", "example.co.uk", null],
+    ["google._domainkey.example.com", "example.com", "google"],
+    ["mail.example.com", "mail.example.com", null],
+    ["www.com", "www.com", null],
+  ])("reads %s", (input, domain, selector) => {
+    expect(readEmailTarget(input)).toEqual({ domain, selector })
   })
 
-  it("does not credit enforcement when pct=0", () => {
-    const monitoring = {
-      ...base,
-      dmarc: analyzeDmarc(txt("v=DMARC1; p=reject; pct=0; rua=mailto:a@example.com")),
+  it.each(["", "localhost", "not a domain", "192.0.2.1", "_dmarc.com"])("refuses %j", (input) => {
+    expect(readEmailTarget(input)).toBeNull()
+  })
+
+  it("takes selectors as a list, a tag or a record name", () => {
+    expect(readSelectors("google, s=S1; key._domainkey.example.com").selectors).toEqual([
+      "google",
+      "s1",
+      "key",
+    ])
+    expect(readSelectors("bad!name").invalid).toEqual(["bad!name"])
+  })
+})
+
+describe("tag lists", () => {
+  it("keeps the padding of a base64 value", () => {
+    expect(tagValue(readTags("v=DKIM1; k=rsa; p=abc=="), "p")).toBe("abc==")
+  })
+
+  it("reads report addresses, drops the obsolete size limit and names what is wrong", () => {
+    const { addresses, invalid } = readReportAddresses(
+      "mailto:d@example.com!10m, https://r.example.net/x, reports@example.com"
+    )
+    expect(addresses.map((entry) => entry.host)).toEqual(["example.com", "r.example.net"])
+    expect(addresses[0].address).toBe("d@example.com")
+    expect(invalid).toEqual(["reports@example.com"])
+  })
+})
+
+describe("spf terms (rfc 7208)", () => {
+  it("splits qualifier, name, value and prefix length", () => {
+    expect(parseSpfTerm("~a:mail.example.com/24//64")).toMatchObject({
+      qualifier: "~",
+      name: "a",
+      value: "mail.example.com",
+      cidr: "/24//64",
+    })
+    expect(parseSpfTerm("ip6:2001:db8::/32")).toMatchObject({ name: "ip6", value: "2001:db8::/32" })
+    expect(parseSpfTerm("redirect=_spf.example.com")).toMatchObject({ modifier: true })
+  })
+
+  it.each([
+    ["ip4:192.0.2.999", /not an IPv4/],
+    ["ip4:192.0.2.0/33", /not an IPv4/],
+    ["ip6:2001:db8::/129", /not an IPv6/],
+    ["ipv4:192.0.2.1", /write ip4:/],
+    ["192.0.2.1", /needs ip4:/],
+    ["includes:example.com", /write include:/],
+    ["include:", /needs a domain/],
+    ["a/33", /prefix length/],
+    ["all:x", /takes no value/],
+  ])("calls %s an error", (term, reason) => {
+    expect(lintSpf(`v=spf1 ${term} -all`).errors.join()).toMatch(reason)
+  })
+
+  it("reads a bare all as +all", () => {
+    expect(lintSpf("v=spf1 all").all).toBe("+")
+  })
+
+  it("points out terms after all, an overridden redirect and include=", () => {
+    const { warnings, redirect } = lintSpf("v=spf1 include=a.example -all mx redirect=b.example")
+    expect(warnings.join("\n")).toMatch(/mx comes after all/)
+    expect(warnings.join("\n")).toMatch(/redirect= is ignored/)
+    expect(warnings.join("\n")).toMatch(/include takes a colon/)
+    expect(redirect).toBeNull()
+  })
+})
+
+describe("spf as a tree", () => {
+  it("counts lookups through every include and redirect", async () => {
+    const report = await evaluateSpf(
+      "example.com",
+      zone({
+        "example.com TXT": ["other", "v=spf1 a mx include:one.example ip4:192.0.2.0/24 ~all"],
+        "example.com A": ["192.0.2.1"],
+        "example.com MX": ["10 mx.example.com."],
+        "mx.example.com A": ["198.51.100.1"],
+        "one.example TXT": ["v=spf1 include:two.example exists:%{i}.x.example -all"],
+        "two.example TXT": ["v=spf1 ip4:203.0.113.0/25 -all"],
+      })
+    )
+    expect(report.state).toBe("valid")
+    expect(report.lookups).toBe(5)
+    expect(report.voids).toBe(0)
+    expect(report.all).toBe("~")
+    expect(report.ipv4Count).toBe(256 + 1 + 128)
+  })
+
+  it("is broken past ten lookups, however deep they sit", async () => {
+    const names = "abcdef".split("")
+    const entries: Record<string, Entry> = {
+      "example.com TXT": [`v=spf1 ${names.map((n) => `include:${n}.example`).join(" ")} -all`],
     }
-    expect(scoreEmailAuth(monitoring)).toBe(scoreEmailAuth(base) - 7)
+    for (const name of names) entries[`${name}.example TXT`] = ["v=spf1 exists:%{i}.x.example -all"]
+    const report = await evaluateSpf("example.com", zone(entries))
+    expect(report.lookups).toBe(12)
+    expect(report.state).toBe("permerror")
+    expect(report.errors.join()).toMatch(/12 DNS lookups/)
   })
 
-  it("does not credit a null mx domain with working mail", () => {
-    expect(scoreEmailAuth({ ...base, mx: analyzeMx(mx("0 .")) })).toBe(scoreEmailAuth(base) - 20)
+  it("does not count what comes after all, nor a redirect beside it", async () => {
+    const report = await evaluateSpf(
+      "example.com",
+      zone({
+        "example.com TXT": ["v=spf1 ip4:192.0.2.1 redirect=x.example -all include:y.example"],
+      })
+    )
+    expect(report.lookups).toBe(0)
+    expect(report.state).toBe("valid")
   })
 
-  it("does not treat a testing dkim key as enforced", () => {
-    const testing = analyzeDkim("s1", txt("v=DKIM1; k=rsa; t=y; p=abc"))!
-    const live = analyzeDkim("s1", txt("v=DKIM1; k=rsa; p=abc"))!
-    expect(scoreEmailAuth({ ...base, dkim: [testing] })).toBe(
-      scoreEmailAuth({ ...base, dkim: [live] }) - 15
+  it("allows two empty lookups and fails on the third", async () => {
+    const names = ["a", "b", "c"]
+    const build = (count: number) =>
+      zone({
+        "example.com TXT": [
+          `v=spf1 ${names
+            .slice(0, count)
+            .map((n) => `a:${n}.example`)
+            .join(" ")} -all`,
+        ],
+      })
+    expect((await evaluateSpf("example.com", build(2))).state).toBe("valid")
+    const three = await evaluateSpf("example.com", build(3))
+    expect(three.voids).toBe(3)
+    expect(three.state).toBe("permerror")
+  })
+
+  it("is broken by an include with no record, by a loop and by two records", async () => {
+    const missing = await evaluateSpf(
+      "example.com",
+      zone({ "example.com TXT": ["v=spf1 include:gone.example -all"] })
+    )
+    expect(missing.errors).toEqual(["gone.example has no SPF record"])
+
+    const loop = await evaluateSpf(
+      "example.com",
+      zone({
+        "example.com TXT": ["v=spf1 include:a.example -all"],
+        "a.example TXT": ["v=spf1 include:example.com -all"],
+      })
+    )
+    expect(loop.errors.join()).toMatch(/includes itself/)
+
+    const two = await evaluateSpf(
+      "example.com",
+      zone({ "example.com TXT": ["v=spf1 -all", "v=spf1 mx -all"] })
+    )
+    expect(two.state).toBe("permerror")
+    expect(two.errors.join()).toMatch(/2 SPF records/)
+  })
+
+  it("keeps a lookup that failed apart from a record that is missing", async () => {
+    const root = await evaluateSpf("example.com", zone({ "example.com TXT": "FAIL" }))
+    expect(root.state).toBe("failed")
+
+    const nested = await evaluateSpf(
+      "example.com",
+      zone({ "example.com TXT": ["v=spf1 include:slow.example -all"], "slow.example TXT": "FAIL" })
+    )
+    expect(nested.state).toBe("valid")
+    expect(nested.unanswered).toEqual(["slow.example"])
+  })
+
+  it("finds the term that lets everyone in, also inside an include", async () => {
+    const report = await evaluateSpf(
+      "example.com",
+      zone({
+        "example.com TXT": ["v=spf1 include:open.example -all"],
+        "open.example TXT": ["v=spf1 +all"],
+      })
+    )
+    expect(report.open).toBe("include:open.example")
+    const closed = await evaluateSpf("x.example", zone({ "x.example TXT": ["v=spf1 -all"] }))
+    expect(closed.open).toBeNull()
+    const whole = await evaluateSpf(
+      "x.example",
+      zone({ "x.example TXT": ["v=spf1 a/0 -all"], "x.example A": ["192.0.2.1"] })
+    )
+    expect(whole.open).toBe("a/0")
+  })
+
+  it("still reads exp= after all, where nearly everyone puts it", async () => {
+    const report = await evaluateSpf(
+      "example.com",
+      zone({ "example.com TXT": ["v=spf1 ip4:192.0.2.1 -all exp=why.example.com mx"] })
+    )
+    expect(report.root.steps.map((step) => step.used)).toEqual([true, true, true, false])
+  })
+
+  it("does not take a verification string or a near miss for spf", async () => {
+    const report = await evaluateSpf(
+      "example.com",
+      zone({ "example.com TXT": ["site-verification=v=spf1 x", "v=spf1include:a.example -all"] })
+    )
+    expect(report.state).toBe("none")
+    expect(report.strays).toEqual(["v=spf1include:a.example -all"])
+  })
+
+  it("counts overlapping ranges once", () => {
+    expect(
+      countAddresses([
+        [0, 9],
+        [5, 14],
+        [100, 100],
+      ])
+    ).toBe(16)
+  })
+
+  it("repairs what a machine can and leaves a good record alone", async () => {
+    const repair = async (record: string | string[], more: Record<string, Entry> = {}) =>
+      repairSpf(
+        await evaluateSpf("example.com", zone({ "example.com TXT": [record].flat(), ...more }))
+      )
+    expect(await repair("v=spf1 ip4:192.0.2.1 -all")).toBeNull()
+    expect(await repair("v=spf1 ipv4:192.0.2.1 192.0.2.2 +all")).toBe(
+      "v=spf1 ip4:192.0.2.1 ip4:192.0.2.2 ~all"
+    )
+    expect(await repair(["v=spf1 mx -all", "v=spf1 include:a.example ~all"])).toBe(
+      "v=spf1 mx include:a.example ~all"
+    )
+    expect(await repair("v=spf1 ptr include:gone.example ip4:192.0.2.1 -all")).toBe(
+      "v=spf1 ip4:192.0.2.1 -all"
+    )
+    expect(await repair("v=spf1 ip4:192.0.2.1 -all exp=why.example.com")).toBeNull()
+    const commas = "v=spf1 include:a.example, include:b.example; ~all"
+    expect(lintSpf(commas).errors).toHaveLength(2)
+    expect(lintSpf(commas).errors[0]).toMatch(/terms with spaces/)
+    expect(await repair(commas)).toBe("v=spf1 include:a.example include:b.example ~all")
+    expect(lintSpf("v=spf1 exists:%{i,}.x.example -all").errors).toEqual([])
+  })
+})
+
+describe("dkim (rfc 6376, rfc 8301, rfc 8463)", () => {
+  const ED = btoa("k".repeat(32))
+
+  it("reads the size of a real key, and refuses a key it cannot read", async () => {
+    const pair = (await crypto.subtle.generateKey(
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        modulusLength: 1024,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: "SHA-256",
+      },
+      true,
+      ["sign", "verify"]
+    )) as CryptoKeyPair
+    const der = new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey))
+    expect(rsaKeyBits(der)).toBe(1024)
+    const key = readDkim("s1", `v=DKIM1; k=rsa; p=${Buffer.from(der).toString("base64")}`)
+    expect(key.bits).toBe(1024)
+    expect(key.problems).toEqual([])
+    expect(readDkim("s1", `v=DKIM1; p=${btoa("not a key")}`).problems.join()).toMatch(
+      /cannot be read/
     )
   })
 
-  it("pins the dkim weights below the 100 clamp, where they are visible", () => {
-    // with p=reject the total lands on the clamp, so the enforcement weight could move unnoticed
-    const relaxed = {
-      ...base,
-      dmarc: analyzeDmarc(txt("v=DMARC1; p=none; rua=mailto:a@example.com")),
+  it("accepts a record without v=, which the standard only recommends", () => {
+    expect(isDkim(`k=ed25519; p=${ED}`)).toBe(true)
+    expect(isDkim("v=spf1 include:x.example -all")).toBe(false)
+    expect(readDkim("s1", `k=ed25519; v=DKIM1; p=${ED}`).problems.join()).toMatch(/first tag/)
+  })
+
+  it("reads revoked, testing and sha-1 only keys", () => {
+    expect(readDkim("s1", "v=DKIM1; p=").revoked).toBe(true)
+    expect(readDkim("s1", `v=DKIM1; k=ed25519; t=y:s; p=${ED}`).testing).toBe(true)
+    expect(readDkim("s1", `v=DKIM1; k=ed25519; h=sha1; p=${ED}`).problems.join()).toMatch(/SHA-1/)
+  })
+
+  it("separates found, dangling, unanswered and absent selectors", async () => {
+    const report = await probeDkim(
+      "example.com",
+      zone({
+        "google._domainkey.example.com TXT": [`v=DKIM1; k=ed25519; p=${ED}`],
+        "s1._domainkey.example.com TXT": { alias: "s1.gone.example" },
+        "k1._domainkey.example.com TXT": "FAIL",
+      }),
+      ["mine"]
+    )
+    expect(report.keys.map((key) => key.selector)).toEqual(["google"])
+    expect(report.broken).toEqual([{ selector: "s1", alias: "s1.gone.example" }])
+    expect(report.unanswered).toEqual(["k1"])
+    expect(report.absent).toEqual(["mine"])
+  })
+
+  it("claims a hidden key only when nothing else explains the name", async () => {
+    const hidden = async (entries: Record<string, Entry>) =>
+      (await probeDkim("example.com", zone(entries))).hidden
+    expect(await hidden({ "odd42._domainkey.example.com TXT": ["v=DKIM1; p=x"] })).toBe("yes")
+    expect(await hidden({ "google._domainkey.example.com TXT": ["v=DKIM1; p="] })).toBe("unknown")
+    expect(await hidden({ "_domainkey.example.com TXT": ["o=~"] })).toBe("unknown")
+  })
+
+  it("knows that no name under _domainkey means no keys at all", async () => {
+    const report = await probeDkim("example.com", zone({ "example.com TXT": ["x"] }))
+    expect(report.hidden).toBe("no")
+    expect(report.keys).toEqual([])
+  })
+
+  it("does not list a wildcard once per selector, nor take a wildcard spf for a key", async () => {
+    const revoked = await probeDkim("example.com", zone({}, { TXT: ["v=DKIM1; p="] }))
+    expect(revoked.keys).toEqual([])
+    expect(revoked.wildcard?.revoked).toBe(true)
+    const spf = await probeDkim("example.com", zone({}, { TXT: ["v=spf1 -all"] }))
+    expect(spf.keys).toEqual([])
+    expect(spf.wildcard).toBeNull()
+    expect(spf.hidden).toBe("unknown")
+  })
+})
+
+describe("dmarc records (rfc 9989)", () => {
+  it("takes DMARC1 case sensitively and only in first place", async () => {
+    for (const value of ["v=dmarc1; p=reject", "p=reject; v=DMARC1"]) {
+      const report = await discoverDmarc("example.com", zone({ "_dmarc.example.com TXT": [value] }))
+      expect(report.record).toBeNull()
+      expect(report.steps[0].strays).toEqual([value])
     }
-    const testing = analyzeDkim("s1", txt("v=DKIM1; k=rsa; t=y; p=abc"))!
-    const live = analyzeDkim("s1", txt("v=DKIM1; k=rsa; p=abc"))!
-
-    expect(scoreEmailAuth(relaxed)).toBe(63) // 20 mx + 30 spf + 13 dmarc
-    expect(scoreEmailAuth({ ...relaxed, dkim: [testing] })).toBe(78) // + 15 present
-    expect(scoreEmailAuth({ ...relaxed, dkim: [live] })).toBe(93) // + 15 enforced
   })
 
-  it("never exceeds 100", () => {
-    const live = analyzeDkim("s1", txt("v=DKIM1; k=rsa; p=abc"))!
-    expect(scoreEmailAuth({ ...base, dkim: [live] })).toBe(100)
-  })
-})
-
-describe("doh transport", () => {
-  const json = (body: unknown) =>
-    ({ ok: true, status: 200, json: async () => body }) as unknown as Response
-
-  it("asks for the dns-json media type and passes name and type", async () => {
-    const fetchImpl = vi.fn(async () => json({ Status: 0, Answer: [] }))
-    await queryDns("example.com", "TXT", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://resolver.test/dns-query"],
+  it("treats a bad policy as none when reports have somewhere to go, else as no record", () => {
+    const watched = readDmarc("v=DMARC1; p=rejct; rua=mailto:a@example.com")
+    expect(watched).toMatchObject({ p: "none", usable: true })
+    expect(watched.problems.join()).toMatch(/p=rejct is not a policy/)
+    expect(readDmarc("v=DMARC1; p=rejct").usable).toBe(false)
+    expect(readDmarc("v=DMARC1; rua=mailto:a@example.com")).toMatchObject({
+      p: "none",
+      usable: true,
     })
-    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe("https://resolver.test/dns-query?name=example.com&type=TXT")
-    expect((init.headers as Record<string, string>).Accept).toBe("application/dns-json")
   })
 
-  it("falls back to the second resolver instead of reporting no records", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("blocked"))
-      .mockResolvedValueOnce(json({ Status: 0, Answer: [answer(DNS_TYPE.TXT, '"v=spf1 -all"')] }))
-    const response = await queryDns("example.com", "TXT", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://a.test/dns-query", "https://b.test/dns-query"],
+  it("reads np, t, psd and alignment, and keeps pct only as a legacy tag", () => {
+    const record = readDmarc(
+      "v=DMARC1; p=Reject; sp=quarantine; np=none; t=y; psd=n; adkim=s; pct=20; ri=3600; rua=mailto:a@example.com"
+    )
+    expect(record).toMatchObject({
+      p: "reject",
+      sp: "quarantine",
+      np: "none",
+      testing: true,
+      psd: "n",
+      adkim: "s",
+      aspf: "r",
+      pct: 20,
+      legacy: ["pct", "ri"],
     })
-    expect(response.error).toBeUndefined()
-    expect(analyzeSpf(response).found).toBe(true)
-  })
-
-  it("treats a non-2xx resolver as a failure, not as a dns answer", async () => {
-    // a 500 still returns a body, read as Status: 0, so an outage reads as "no spf record"
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        json: async () => ({ Status: 0, Answer: [] }),
-      } as unknown as Response)
-      .mockResolvedValueOnce(json({ Status: 0, Answer: [answer(DNS_TYPE.TXT, '"v=spf1 -all"')] }))
-
-    const response = await queryDns("example.com", "TXT", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://a.test/dns-query", "https://b.test/dns-query"],
-    })
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
-    expect(response.resolver).toBe("https://b.test/dns-query")
-    expect(analyzeSpf(response).found).toBe(true)
-  })
-
-  it("reports the http status when every resolver answers non-2xx", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 503,
-      json: async () => ({ Status: 0, Answer: [] }),
-    } as unknown as Response)
-    const response = await queryDns("example.com", "TXT", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://a.test/dns-query"],
-    })
-    expect(response.error).toMatch(/HTTP 503/)
-    expect(response.answers).toEqual([])
-  })
-
-  it("reports an error when every resolver fails", async () => {
-    const fetchImpl = vi.fn().mockRejectedValue(new Error("blocked"))
-    const response = await queryDns("example.com", "TXT", {
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://a.test/dns-query", "https://b.test/dns-query"],
-    })
-    expect(response.error).toBe("blocked")
-    expect(response.answers).toEqual([])
   })
 })
 
-describe("full run", () => {
-  const respond = (map: Record<string, unknown>) =>
-    vi.fn(async (url: string) => {
-      const name = new URL(url).searchParams.get("name") ?? ""
-      const type = new URL(url).searchParams.get("type") ?? ""
-      const body = map[`${type}:${name}`] ?? { Status: 0, Answer: [] }
-      return { ok: true, status: 200, json: async () => body } as unknown as Response
-    })
-
-  it("assembles a result from one query per record type", async () => {
-    const fetchImpl = respond({
-      "MX:example.com": { Status: 0, Answer: [answer(DNS_TYPE.MX, "10 mail.example.com.")] },
-      "TXT:example.com": {
-        Status: 0,
-        Answer: [answer(DNS_TYPE.TXT, '"v=spf1 include:_spf.example.com -all"')],
-      },
-      "TXT:selector1._domainkey.example.com": {
-        Status: 0,
-        Answer: [answer(DNS_TYPE.TXT, '"v=DKIM1; k=rsa; p=abc"')],
-      },
-      "TXT:_dmarc.example.com": {
-        Status: 0,
-        Answer: [answer(DNS_TYPE.TXT, '"v=DMARC1; p=reject; rua=mailto:d@example.com"')],
-      },
-    })
-
-    const progress: string[] = []
-    const result = await runEmailDiagnostics("example.com", {
-      selectors: ["selector1", "missing"],
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://resolver.test/dns-query"],
-      onProgress: (message) => progress.push(message),
-    })
-
-    expect(result.mx.records).toHaveLength(1)
-    expect(result.spf.all).toBe("-all")
-    expect(result.dkim.map((d) => d.selector)).toEqual(["selector1"])
-    expect(result.dmarc.policy).toBe("reject")
-    expect(result.incomplete).toBe(false)
-    expect(result.overallScore).toBe(100)
-    expect(progress).toHaveLength(4)
+describe("dmarc discovery (rfc 9989 section 4.10)", () => {
+  it("walks at most eight names, as in the example of the standard", () => {
+    expect(treeWalk("a.b.c.d.e.f.g.h.i.j.mail.example.com")).toEqual([
+      "a.b.c.d.e.f.g.h.i.j.mail.example.com",
+      "g.h.i.j.mail.example.com",
+      "h.i.j.mail.example.com",
+      "i.j.mail.example.com",
+      "j.mail.example.com",
+      "mail.example.com",
+      "example.com",
+      "com",
+    ])
+    expect(treeWalk("example.com")).toEqual(["example.com", "com"])
+    expect(treeWalk("a.b.c.d.e.f.example.com")).toHaveLength(8)
   })
 
-  it("marks the result incomplete when a lookup fails", async () => {
-    const fetchImpl = vi.fn().mockRejectedValue(new Error("blocked"))
-    const result = await runEmailDiagnostics("example.com", {
-      selectors: ["selector1"],
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://resolver.test/dns-query"],
-    })
-    expect(result.incomplete).toBe(true)
-    expect(result.spf.lookupFailed).toBe(true)
-    expect(result.overallScore).toBe(0)
+  const parent = "v=DMARC1; p=reject; sp=quarantine; np=none; rua=mailto:a@example.com"
+
+  it("uses sp for a name that exists and np for one that does not", async () => {
+    const existing = await discoverDmarc(
+      "shop.example.com",
+      zone({ "_dmarc.example.com TXT": [parent], "shop.example.com A": ["192.0.2.1"] })
+    )
+    expect(existing).toMatchObject({ policy: "quarantine", tag: "sp", policyDomain: "example.com" })
+    const made = await discoverDmarc(
+      "nope.example.com",
+      zone({ "_dmarc.example.com TXT": [parent] })
+    )
+    expect(made).toMatchObject({ policy: "none", tag: "np" })
   })
 
-  // the test above rejects every request, so all four disjuncts are true; these fail one each
+  it("prefers the domain's own record and still finds the organization above it", async () => {
+    const report = await discoverDmarc(
+      "mail.example.com",
+      zone({
+        "_dmarc.mail.example.com TXT": ["v=DMARC1; p=none; rua=mailto:a@example.com"],
+        "_dmarc.example.com TXT": [parent],
+      })
+    )
+    expect(report).toMatchObject({
+      policy: "none",
+      policyDomain: "mail.example.com",
+      organizationalDomain: "example.com",
+    })
+  })
+
+  it("stops at psd=y and takes the name below it as the organization", async () => {
+    const report = await discoverDmarc(
+      "a.mail.example.bank",
+      zone({ "_dmarc.bank TXT": ["v=DMARC1; p=reject; psd=y; rua=mailto:a@x.bank"] })
+    )
+    expect(report.organizationalDomain).toBe("example.bank")
+    expect(report.policy).toBe("reject")
+  })
+
+  it("discards doubled records at one name and keeps looking further up", async () => {
+    const report = await discoverDmarc(
+      "mail.example.com",
+      zone({
+        "_dmarc.mail.example.com TXT": ["v=DMARC1; p=none", "v=DMARC1; p=reject"],
+        "_dmarc.example.com TXT": [parent],
+        "mail.example.com A": ["192.0.2.1"],
+      })
+    )
+    expect(report.steps[0].state).toBe("multiple")
+    expect(report.policy).toBe("quarantine")
+  })
+
+  it("does not let a parent stand in for a broken record at the name itself", async () => {
+    const report = await discoverDmarc(
+      "shop.example.com",
+      zone({
+        "_dmarc.shop.example.com TXT": ["v=DMARC1; pp=none"],
+        "_dmarc.example.com TXT": ["v=DMARC1; p=reject"],
+        "shop.example.com A": ["192.0.2.1"],
+      })
+    )
+    expect(report).toMatchObject({ record: null, policy: null, failed: false })
+  })
+
+  it("takes the policy for names below from the organization, not from a record in between", async () => {
+    const report = await discoverDmarc(
+      "shop.example.com",
+      zone({
+        "_dmarc.shop.example.com TXT": ["v=DMARC1; p=reject"],
+        "_dmarc.example.com TXT": ["v=DMARC1; p=quarantine; sp=none; np=reject"],
+      })
+    )
+    expect(report).toMatchObject({ policy: "reject", subdomains: "none", nonexistent: "reject" })
+  })
+
+  it("softens the policy by one step while testing", async () => {
+    const test = async (p: string) =>
+      (
+        await discoverDmarc(
+          "x.example",
+          zone({ "_dmarc.x.example TXT": [`v=DMARC1; p=${p}; t=y`] })
+        )
+      ).policy
+    expect(await test("reject")).toBe("quarantine")
+    expect(await test("quarantine")).toBe("none")
+  })
+
+  it("says failed, not missing, when a lookup it needs did not answer", async () => {
+    const report = await discoverDmarc("example.com", zone({ "_dmarc.example.com TXT": "FAIL" }))
+    expect(report.failed).toBe(true)
+    // a failure above a record of its own changes nothing
+    const own = await discoverDmarc(
+      "example.com",
+      zone({ "_dmarc.example.com TXT": ["v=DMARC1; p=reject"], "_dmarc.com TXT": "FAIL" })
+    )
+    expect(own.failed).toBe(false)
+  })
+})
+
+describe("mx", () => {
+  it("orders by preference and reads each server", async () => {
+    const report = await checkMx(
+      "example.com",
+      zone({
+        "example.com MX": ["20 gone.example.com.", "10 mx.example.com.", "30 192.0.2.9."],
+        "mx.example.com A": { alias: "real.example.net", values: ["8.8.8.8"] },
+      })
+    )
+    expect(report.hosts.map((host) => [host.host, host.state])).toEqual([
+      ["mx.example.com", "ok"],
+      ["gone.example.com", "missing"],
+      ["192.0.2.9", "literal"],
+    ])
+    expect(report.hosts[0].alias).toBe("real.example.net")
+  })
+
+  it("tells null mx, no mx, a missing domain and a failed lookup apart", async () => {
+    const state = async (entries: Record<string, Entry>) =>
+      (await checkMx("example.com", zone(entries))).state
+    expect(await state({ "example.com MX": ["0 ."] })).toBe("null")
+    expect(await state({ "example.com A": ["192.0.2.1"] })).toBe("none")
+    expect(await state({})).toBe("no-domain")
+    expect(await state({ "example.com MX": "FAIL" })).toBe("failed")
+  })
+
+  it("names the provider by the longest ending", () => {
+    expect(providerOfMx("aspmx.l.google.com")?.name).toBe("Google Workspace")
+    expect(providerOfMx("x-com.mail.protection.outlook.com")?.name).toBe("Microsoft 365")
+    expect(providerOfMx("outlook-com.olc.protection.outlook.com")?.name).toBe("Outlook.com")
+    expect(providerOfMx("notgoogle.com")).toBeNull()
+  })
+
+  it("knows google by the parts its include used to be made of", () => {
+    expect(serviceOfInclude("_spf.google.com")).toBe("Google Workspace")
+    expect(serviceOfInclude("_netblocks.google.com")).toBe("Google Workspace")
+    expect(serviceOfInclude("_netblocks3.google.com")).toBe("Google Workspace")
+    expect(serviceOfInclude("google.com")).toBeNull()
+  })
+})
+
+describe("transport and logo records", () => {
+  const POLICY =
+    "version: STSv1\r\nmode: enforce\r\nmx: smtp.google.com\r\nmx: *.aspmx.l.google.com\r\nmax_age: 86400\r\n"
+
+  it("reads a policy file and matches one label per star", () => {
+    const policy = readPolicy(POLICY)
+    expect(policy).toEqual({
+      mode: "enforce",
+      mx: ["smtp.google.com", "*.aspmx.l.google.com"],
+      maxAge: 86400,
+      problems: [],
+    })
+    expect(policyAllows(policy.mx, "alt1.aspmx.l.google.com")).toBe(true)
+    expect(policyAllows(policy.mx, "a.b.aspmx.l.google.com")).toBe(false)
+    expect(policyAllows(policy.mx, "aspmx.l.google.com")).toBe(false)
+    expect(readPolicy("<html>").problems.length).toBeGreaterThan(2)
+  })
+
+  it("asks for the file only when a valid record exists", async () => {
+    const check = (values: string[]) =>
+      checkMtaSts("example.com", zone({ "_mta-sts.example.com TXT": values }))
+    expect((await check(["v=STSv1; id=2026"])).policy).toEqual({ state: "pending" })
+    expect((await check(["v=STSv1; id=not-valid"])).state).toBe("invalid")
+    expect((await check([])).state).toBe("none")
+  })
+
+  it("trusts tlsa only when the answer is signed", async () => {
+    const hash = "AB".repeat(32)
+    const hosts = await checkDane(
+      ["a.example", "b.example", "c.example", "d.example"],
+      zone({
+        "_25._tcp.d.example TLSA": { signed: [`1 1 1 ${hash}`] },
+        "_25._tcp.a.example TLSA": { signed: [`3 1 1 ( ${hash} )`] },
+        "_25._tcp.b.example TLSA": [`3 1 1 ${hash}`],
+      })
+    )
+    expect(hosts.map((host) => host.state)).toEqual(["active", "unsigned", "none", "unusable"])
+    expect(hosts[0].records).toEqual([`3 1 1 ${hash.toLowerCase()}`])
+  })
+
+  it("falls back to the logo of the organization", async () => {
+    const report = await checkBimi(
+      ["shop.example.com", "example.com"],
+      zone({ "default._bimi.example.com TXT": ["v=BIMI1; l=https://example.com/logo.svg;"] })
+    )
+    expect(report).toMatchObject({ state: "found", domain: "example.com", certificate: null })
+  })
+})
+
+describe("the whole report", () => {
+  const good: Record<string, Entry> = {
+    "example.com MX": ["10 aspmx.l.google.com."],
+    "aspmx.l.google.com A": ["142.250.1.26"],
+    "example.com TXT": ["v=spf1 include:_spf.google.com ~all"],
+    "_spf.google.com TXT": ["v=spf1 ip4:74.125.0.0/16 ~all"],
+    "_dmarc.example.com TXT": ["v=DMARC1; p=reject; rua=mailto:d@example.com"],
+    "google._domainkey.example.com TXT": [`v=DKIM1; k=ed25519; p=${btoa("k".repeat(32))}`],
+  }
+  const run = (entries: Record<string, Entry>, policy: PolicyFetch = { state: "pending" }) =>
+    diagnoseEmail("example.com", { ask: zone(entries), readPolicyFile: async () => policy })
+  const titles = (report: EmailReport) => findingsOf(report).map((finding) => finding.title)
+  const fixes = (findings: EmailFinding[]) => findings.flatMap((finding) => finding.record ?? [])
+
   it.each([
-    ["mx", "MX:example.com"],
-    ["spf", "TXT:example.com"],
-    ["dmarc", "TXT:_dmarc.example.com"],
-    ["dkim", "TXT:selector1._domainkey.example.com"],
-  ])("marks the result incomplete when only the %s lookup fails", async (_which, failingKey) => {
-    const fetchImpl = vi.fn(async (url: string) => {
-      const params = new URL(url).searchParams
-      const key = `${params.get("type")}:${params.get("name")}`
-      if (key === failingKey) throw new Error("blocked")
-      return { ok: true, status: 200, json: async () => ({ Status: 0, Answer: [] }) } as Response
-    })
-    const result = await runEmailDiagnostics("example.com", {
-      selectors: ["selector1"],
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      resolvers: ["https://resolver.test/dns-query"],
-    })
-    expect(result.incomplete).toBe(true)
+    ["v=DMARC1; p=reject; rua=mailto:d@example.com", "no"],
+    ["v=DMARC1; p=quarantine; rua=mailto:d@example.com", "partly"],
+    ["v=DMARC1; p=none; rua=mailto:d@example.com", "yes"],
+    ["v=DMARC1; p=reject; t=y; rua=mailto:d@example.com", "partly"],
+    ["v=DMARC1; p=reject; pct=10; rua=mailto:d@example.com", "partly"],
+    ["v=DMARC1; p=reject; sp=none; rua=mailto:d@example.com", "partly"],
+  ])("answers the spoofing question for %s", async (record, answer) => {
+    const report = await run({ ...good, "_dmarc.example.com TXT": [record] })
+    expect(verdictOf(report).answer).toBe(answer)
   })
 
-  it("is complete when every lookup answers, even with nothing configured", () => {
-    // the negative side: `incomplete` must not just always be true
-    return runEmailDiagnostics("example.com", {
-      selectors: ["selector1"],
-      fetchImpl: respond({}) as unknown as typeof fetch,
-      resolvers: ["https://resolver.test/dns-query"],
-    }).then((result) => {
-      expect(result.incomplete).toBe(false)
+  it("answers yes without dmarc, and yes when spf lets everyone in", async () => {
+    expect(verdictOf(await run({ ...good, "_dmarc.example.com TXT": [] })).answer).toBe("yes")
+    const open = await run({ ...good, "example.com TXT": ["v=spf1 +all"] })
+    expect(verdictOf(open).answer).toBe("yes")
+    expect(verdictOf(open).reason).toMatch(/every server passes/)
+  })
+
+  it("never calls a record missing when its lookup failed", async () => {
+    const report = await run({
+      ...good,
+      "_dmarc.example.com TXT": "FAIL",
+      "example.com TXT": "FAIL",
     })
+    expect(verdictOf(report).answer).toBe("unknown")
+    expect(titles(report).join("\n")).not.toMatch(/has no (?:SPF|DMARC)/)
+    expect(findingsOf(report).filter((finding) => finding.severity === "broken")).toEqual([])
+  })
+
+  it("fails as a whole when nothing answered", async () => {
+    const dead: Ask = async () => ({ ok: false, reason: "offline", error: new Error("offline") })
+    await expect(diagnoseEmail("example.com", { ask: dead })).rejects.toThrow("offline")
+  })
+
+  it("offers one corrected record per name, with every correction in it", async () => {
+    const report = await run({
+      ...good,
+      "_dmarc.example.com TXT": ["v=DMARC1; p=reject; sp=none; pct=50; ri=60"],
+    })
+    const records = fixes(findingsOf(report)).filter((fix) => fix.kind === "dmarc")
+    expect(records).toEqual([
+      {
+        kind: "dmarc",
+        name: "_dmarc.example.com",
+        type: "TXT",
+        value: "v=DMARC1; p=reject; sp=none; rua=mailto:dmarc@example.com",
+        note: "Create dmarc@example.com first, or put in an address you already read.",
+        domain: "example.com",
+      },
+    ])
+  })
+
+  it.each([
+    // one step at a time, and made-up names go straight to reject
+    [
+      "p=quarantine; sp=none; np=none; rua=mailto:d@example.com",
+      "p=reject; sp=quarantine; np=reject; rua=mailto:d@example.com",
+    ],
+    [
+      "p=quarantine; sp=reject; rua=mailto:d@example.com",
+      "p=reject; sp=reject; rua=mailto:d@example.com",
+    ],
+    ["p=reject; sp=quarantine; rua=mailto:d@example.com", "p=reject; rua=mailto:d@example.com"],
+    // failure copies are not the daily reports
+    [
+      "p=none; ruf=mailto:f@example.com",
+      "p=none; ruf=mailto:f@example.com; rua=mailto:dmarc@example.com",
+    ],
+    ["rua=mailto:d@example.com; sp=reject", "p=quarantine; rua=mailto:d@example.com; sp=reject"],
+  ])("moves %s one safe step", async (from, to) => {
+    const report = await run({ ...good, "_dmarc.example.com TXT": [`v=DMARC1; ${from}`] })
+    expect(fixes(findingsOf(report))[0].value).toBe(`v=DMARC1; ${to}`)
+  })
+
+  it("points out unprotected subdomains under a quarantine policy too", async () => {
+    const record = "v=DMARC1; p=quarantine; sp=none; rua=mailto:d@example.com"
+    const report = await run({ ...good, "_dmarc.example.com TXT": [record] })
+    expect(titles(report).join()).toMatch(/any name under example.com is delivered as usual/)
+  })
+
+  it("does not call a domain safe when spf covers strangers", async () => {
+    const report = await run({ ...good, "example.com TXT": ["v=spf1 ip4:64.0.0.0/2 -all"] })
+    expect(verdictOf(report)).toMatchObject({ answer: "partly" })
+    expect(verdictOf(report).reason).toMatch(/1,073,741,824 IPv4 addresses/)
+  })
+
+  it("never tells a domain to lock up while anything hints at mail", async () => {
+    const locks = async (entries: Record<string, Entry>) =>
+      fixes(findingsOf(await run(entries))).some((fix) => /p=reject|spf1 -all/.test(fix.value))
+    expect(await locks({ "example.com TXT": "FAIL", "example.com A": ["192.0.2.1"] })).toBe(false)
+    expect(await locks({ "example.com TXT": ["v=spf1 mx -all", "v=spf1 a -all"] })).toBe(false)
+    const key = good["google._domainkey.example.com TXT"]
+    expect(await locks({ "s1._domainkey.example.com TXT": key })).toBe(false)
+  })
+
+  it("blames the domain, not the visitor, when its own dns is broken", async () => {
+    const broken: Ask = async () => ({
+      ok: false,
+      reason: "the name servers answered SERVFAIL",
+      status: "SERVFAIL",
+      detail: "DNSKEY Missing",
+    })
+    const report = await diagnoseEmail("example.com", { ask: broken })
+    expect(verdictOf(report)).toMatchObject({ answer: "unknown" })
+    expect(findingsOf(report)).toHaveLength(1)
+    expect(findingsOf(report)[0]).toMatchObject({ severity: "broken", evidence: "DNSKEY Missing" })
+  })
+
+  it("keeps a working check green next to a side note", async () => {
+    const record = "v=DMARC1; p=reject; pct=100; rua=mailto:d@example.com"
+    const report = await run({ ...good, "_dmarc.example.com TXT": [record] })
+    const findings = findingsOf(report)
+    expect(findings.some((finding) => finding.id === "dmarc:legacy")).toBe(true)
+    expect(checksOf(report, findings)[0]).toMatchObject({ id: "dmarc", severity: "ok" })
+  })
+
+  it("reports a web page served as the policy file once, as a file senders ignore", async () => {
+    const text = "<!doctype html>\n<title>Not found</title>"
+    const report = await run(
+      { ...good, "_mta-sts.example.com TXT": ["v=STSv1; id=1"] },
+      { state: "found", text, policy: readPolicy(text), measurementId: "x" }
+    )
+    const about = findingsOf(report).filter((finding) => finding.id.startsWith("mta-sts:"))
+    expect(about).toHaveLength(1)
+    expect(about[0].title).toMatch(/senders ignore it/)
+  })
+
+  it("does not suggest a stricter policy before anyone gets reports", async () => {
+    const report = await run({ ...good, "_dmarc.example.com TXT": ["v=DMARC1; p=none"] })
+    expect(fixes(findingsOf(report))[0].value).toBe(
+      "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+    )
+  })
+
+  it("starts a missing spf record from the mail provider it saw", async () => {
+    const report = await run({ ...good, "example.com TXT": [] })
+    expect(fixes(findingsOf(report)).find((fix) => fix.kind === "spf")?.value).toBe(
+      "v=spf1 include:_spf.google.com ~all"
+    )
+  })
+
+  it("locks a domain that handles no mail", async () => {
+    const report = await run({ "example.com A": ["192.0.2.1"] })
+    expect(fixes(findingsOf(report)).map((fix) => fix.value)).toEqual([
+      "v=DMARC1; p=reject",
+      "v=spf1 -all",
+    ])
+    const watching = { "example.com A": ["192.0.2.1"], "example.com TXT": ["v=spf1 -all"] }
+    const next = await run({ ...watching, "_dmarc.example.com TXT": ["v=DMARC1; p=none"] })
+    expect(fixes(findingsOf(next)).map((fix) => fix.value)).toEqual(["v=DMARC1; p=reject"])
+  })
+
+  it("moves an inherited policy one step, however quiet the name below it is", async () => {
+    const report = await diagnoseEmail("shop.example.com", {
+      ask: zone({
+        "shop.example.com A": ["192.0.2.1"],
+        "_dmarc.example.com TXT": ["v=DMARC1; p=none; rua=mailto:d@example.com"],
+      }),
+      readPolicyFile: async () => ({ state: "failed", error: new Error("unused") }),
+    })
+    expect(fixes(findingsOf(report))[0]).toMatchObject({
+      name: "_dmarc.example.com",
+      value: "v=DMARC1; p=quarantine; rua=mailto:d@example.com",
+    })
+  })
+
+  it("says that a suggested mailbox has to exist", async () => {
+    const [fix] = fixes(findingsOf(await run({ ...good, "_dmarc.example.com TXT": [] })))
+    expect(fix.note).toMatch(/^Create dmarc@example.com first/)
+    const deaf = { ...good, "example.com MX": ["0 ."], "_dmarc.example.com TXT": [] }
+    expect(fixes(findingsOf(await run(deaf)))[0].note).toMatch(/takes no mail/)
+  })
+
+  it("asks the other domain whether it wants the reports", async () => {
+    const outside = {
+      ...good,
+      "_dmarc.example.com TXT": ["v=DMARC1; p=reject; rua=mailto:d@reports.example"],
+    }
+    expect(titles(await run(outside)).join()).toMatch(/reports.example has not agreed/)
+    const agreed = await run({
+      ...outside,
+      "example.com._report._dmarc.reports.example TXT": ["v=DMARC1;"],
+    })
+    expect(titles(agreed).join()).not.toMatch(/has not agreed/)
+  })
+
+  it("compares the mta-sts policy with the mail servers", async () => {
+    const entries = { ...good, "_mta-sts.example.com TXT": ["v=STSv1; id=1"] }
+    const policy = (text: string): PolicyFetch => ({
+      state: "found",
+      text,
+      policy: readPolicy(text),
+      measurementId: "x",
+    })
+    const updates = vi.fn()
+    const report = await diagnoseEmail("example.com", {
+      ask: zone(entries),
+      readPolicyFile: async () =>
+        policy("version: STSv1\nmode: enforce\nmx: mx.other.example\nmax_age: 604800\n"),
+      onUpdate: updates,
+    })
+    expect(updates).toHaveBeenCalledTimes(1)
+    expect(titles(report).join()).toMatch(/leaves out aspmx.l.google.com/)
+    const summary = (from: EmailReport) =>
+      checksOf(from, findingsOf(from)).find((entry) => entry.id === "mta-sts")?.text
+    expect(summary(report)).toBe("enforce, but not for 1 server")
+
+    // senders ignore an invalid file, so it refuses nobody
+    const invalid = await run(entries, policy("version: STSv1\nmode: enforce\nmx: other.example\n"))
+    expect(titles(invalid).join()).not.toMatch(/leaves out/)
+    expect(summary(invalid)).toBe("Broken")
+
+    const unread = await run(entries, { state: "failed", error: new Error("limit") })
+    const check = checksOf(unread, findingsOf(unread)).find((entry) => entry.id === "mta-sts")
+    expect(check).toMatchObject({ severity: "unknown", text: "Policy could not be read" })
+  })
+
+  it("says a domain that does not exist does not exist, and nothing else", async () => {
+    expect(titles(await run({}))).toEqual(["example.com does not exist in DNS"])
   })
 })

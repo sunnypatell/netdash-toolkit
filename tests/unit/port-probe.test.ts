@@ -1,127 +1,319 @@
-import { describe, expect, it, vi } from "vitest"
-import { BLOCKED_PORT_SERVICES, isBlockedPort } from "@/lib/browser-limits"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
-  MAX_PORTS_PER_SCAN,
+  checkExposure,
+  costOf,
+  exposureSentence,
+  formatPortRanges,
+  nextSteps,
   parsePortList,
-  probePortOverHttp,
-  serviceNameFor,
-  summarizeStates,
+  placesFor,
+  scanFromDevice,
+  scanSentence,
+  type Exposure,
 } from "@/lib/port-probe"
 
-// no socket is opened anywhere in here: the transport is injected
+// no socket is opened anywhere in here: fetch and the desktop bridge are both stand-ins
 
 describe("parsePortList", () => {
   it("accepts a flat list", () => {
     expect(parsePortList("80,443, 22").ports).toEqual([22, 80, 443])
   })
 
-  it("accepts ranges, which the ui has advertised all along", () => {
+  it("accepts ranges, spaced or not", () => {
     expect(parsePortList("8000-8004").ports).toEqual([8000, 8001, 8002, 8003, 8004])
-    expect(parsePortList("80,8000-8002,443").ports).toEqual([80, 443, 8000, 8001, 8002])
+    expect(parsePortList("80,8000 - 8002,443").ports).toEqual([80, 443, 8000, 8001, 8002])
   })
 
   it("de-duplicates overlapping input", () => {
     expect(parsePortList("80,80,79-81").ports).toEqual([79, 80, 81])
   })
 
+  it("accepts service names and a transport suffix", () => {
+    expect(parsePortList("rdp, ssh 443/tcp")).toEqual({ ports: [22, 443, 3389], errors: [] })
+  })
+
+  it("knows the two named sets", () => {
+    const top = parsePortList("top 100").ports
+    expect(top).toHaveLength(100)
+    expect(top).toContain(443)
+    const risky = parsePortList("risky").ports
+    expect(risky).toContain(3389)
+    // a tcp scan learns nothing about a udp-only service
+    expect(risky).not.toContain(161)
+  })
+
   it("reports what it rejected instead of dropping it silently", () => {
     const parsed = parsePortList("80,0,70000,abc,90-80")
     expect(parsed.ports).toEqual([80])
-    expect(parsed.errors).toHaveLength(4)
-    expect(parsed.errors.join(" ")).toMatch(/ends before it starts/)
-  })
-
-  it("caps a scan and says it capped it", () => {
-    const parsed = parsePortList("1-2000")
-    expect(parsed.ports).toHaveLength(MAX_PORTS_PER_SCAN)
-    expect(parsed.errors.join(" ")).toMatch(/only the first/)
+    expect(parsed.errors).toEqual([
+      "0 is out of range. Ports run from 1 to 65535.",
+      "70000 is out of range. Ports run from 1 to 65535.",
+      "abc is not a port, a range or a known service.",
+      "90-80 ends before it starts. Write 80-90.",
+    ])
   })
 
   it("ignores empty segments", () => {
     expect(parsePortList("80,,443,").ports).toEqual([80, 443])
-    expect(parsePortList("").ports).toEqual([])
+    expect(parsePortList("")).toEqual({ ports: [], errors: [] })
   })
 })
 
-describe("browser port blocking", () => {
-  it("knows the fetch standard blocks the classic service ports", () => {
-    for (const port of [21, 22, 23, 25, 53, 110, 143, 993, 995]) {
-      expect(isBlockedPort(port), `${port} should be blocked`).toBe(true)
+describe("formatPortRanges", () => {
+  it("folds runs together and says what it left out", () => {
+    expect(formatPortRanges([7, 1, 2, 3])).toBe("1-3, 7")
+    expect(formatPortRanges([1, 3, 5, 7], 2)).toBe("1, 3 and 2 more ranges")
+    expect(formatPortRanges([])).toBe("")
+  })
+})
+
+type Answer = "open" | "refused" | "silent" | "offline"
+
+const probe = { country: "US", city: "Ashburn", network: "Example", asn: 64500, tags: [] }
+
+// the summary lines globalping's probes print for { packets: 1, timeout: 5 }
+function result(answer: Answer) {
+  if (answer === "offline") return { status: "offline", rawOutput: "" }
+  const open = answer === "open"
+  const elapsed = { open: 14, refused: 15, silent: 5012 }[answer]
+  return {
+    status: "finished",
+    rawOutput: `--- host ping statistics ---\n1 packets transmitted, ${open ? 1 : 0} received, ${open ? 0 : 100}% packet loss, time ${elapsed} ms`,
+    resolvedAddress: "45.33.32.156",
+    resolvedHostname: "host",
+    timings: open ? [{ rtt: 14 }] : [],
+    stats: {
+      min: open ? 14 : null,
+      max: open ? 14 : null,
+      avg: open ? 14 : null,
+      total: 1,
+      loss: open ? 0 : 100,
+      rcv: open ? 1 : 0,
+      drop: open ? 0 : 1,
+    },
+  }
+}
+
+interface World {
+  ports?: Record<number, Answer[]>
+  dns?: Record<string, string[]>
+  shodan?: object | null
+  limited?: boolean
+}
+
+function serve({ ports = {}, dns = {}, shodan = null, limited = false }: World) {
+  const asked: { url: string; body?: { locations: unknown[]; measurementOptions: object } }[] = []
+  const reply = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { "content-type": "application/json" },
+    })
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input)
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined
+    asked.push({ url, ...(body ? { body } : {}) })
+    if (url.endsWith("/v1/measurements")) {
+      if (limited) return reply({ error: { type: "too_many_probes", message: "limit" } }, 429)
+      return reply({ id: `m${body.measurementOptions.port}`, probesCount: 1 }, 202)
     }
-  })
-
-  it("does not block the ports a browser can actually reach", () => {
-    for (const port of [80, 443, 3306, 3389, 5432, 8080, 27017]) {
-      expect(isBlockedPort(port), `${port} should not be blocked`).toBe(false)
+    const measured = /measurements\/m(\d+)$/.exec(url)
+    if (measured) {
+      return reply({
+        id: `m${measured[1]}`,
+        type: "ping",
+        status: "finished",
+        target: "host",
+        results: ports[Number(measured[1])].map((answer) => ({ probe, result: result(answer) })),
+      })
     }
-  })
-
-  it("names the service behind each blocked port", () => {
-    expect(BLOCKED_PORT_SERVICES[22]).toBe("ssh")
-    expect(serviceNameFor(6667)).toBe("ircu")
-  })
-})
-
-describe("probePortOverHttp", () => {
-  it("reports a blocked port as unmeasurable without sending anything", async () => {
-    const transport = vi.fn()
-    const result = await probePortOverHttp("example.com", 22, { transport, scheme: "https" })
-    expect(transport).not.toHaveBeenCalled()
-    expect(result.state).toBe("browser-blocked")
-    expect(result.detail).toMatch(/port blocking list/)
-  })
-
-  it("reports open only when the request actually completed", async () => {
-    let ticks = 0
-    const result = await probePortOverHttp("example.com", 443, {
-      transport: async () => undefined,
-      scheme: "https",
-      now: () => (ticks += 5),
-    })
-    expect(result.state).toBe("open")
-    expect(result.responseTime).toBe(5)
-    expect(result.detail).toMatch(/opaque/)
-  })
-
-  it("reports unknown, never closed, when the probe fails", async () => {
-    const result = await probePortOverHttp("example.com", 8080, {
-      transport: async () => {
-        throw new TypeError("Failed to fetch")
-      },
-      scheme: "https",
-    })
-    expect(result.state).toBe("unknown")
-    expect(result.detail).toMatch(/undeterminable/)
-  })
-
-  it("probes over the scheme it was given", async () => {
-    const seen: string[] = []
-    await probePortOverHttp("example.com", 8080, {
-      transport: async (url) => void seen.push(url),
-      scheme: "https",
-    })
-    expect(seen).toEqual(["https://example.com:8080"])
-  })
-})
-
-describe("summarizeStates", () => {
-  it("counts every state, including the browser-blocked ones", async () => {
-    const results = await Promise.all(
-      [22, 443, 8080].map((port) =>
-        probePortOverHttp("example.com", port, {
-          transport: async (url) => {
-            if (url.endsWith("8080")) throw new Error("nope")
-          },
-          scheme: "https",
-        })
-      )
+    if (url.includes("internetdb.shodan.io")) {
+      return shodan ? reply(shodan) : reply({ detail: "No information available" }, 404)
+    }
+    const { searchParams } = new URL(url)
+    const type = searchParams.get("type")
+    const values = (dns[searchParams.get("name") ?? ""] ?? []).filter(
+      (value) => value.includes(":") === (type === "AAAA" || type === "28")
     )
-    expect(summarizeStates(results)).toEqual({
-      open: 1,
-      closed: 0,
-      filtered: 0,
-      unknown: 1,
-      "browser-blocked": 1,
+    return reply({
+      Status: 0,
+      Answer: values.map((data) => ({
+        name: "x",
+        type: data.includes(":") ? 28 : 1,
+        TTL: 60,
+        data,
+      })),
+    })
+  })
+  return asked
+}
+
+const check = (host: string, ports: number[]) =>
+  checkExposure({ host, ports }, new AbortController().signal, () => {})
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe("checkExposure", () => {
+  it("tells open, refused and silent apart, and reads shodan's record", async () => {
+    const asked = serve({
+      ports: { 22: ["open", "open"], 443: ["refused", "refused"], 3389: ["silent", "silent"] },
+      shodan: { ip: "45.33.32.156", ports: [22], hostnames: [], cpes: [], tags: [], vulns: [] },
+    })
+    const answer = await check("45.33.32.156", [22, 443, 3389])
+    expect(answer.checks.map(({ port, state }) => [port, state])).toEqual([
+      [22, "open"],
+      [443, "closed"],
+      [3389, "filtered"],
+    ])
+    expect(answer.checksError).toBeUndefined()
+    expect(answer.seen).toMatchObject({ state: "done", record: { ports: [22] } })
+    expect(exposureSentence(answer.host, answer.checks)).toEqual({
+      lead: "1 of 3 ports is open",
+      rest: " on 45.33.32.156: 22. Refused: 443. No answer: 3389.",
+    })
+    // one connection per place, and no more places than the form said it would spend
+    const sent = asked.flatMap(({ body }) => body ?? [])
+    expect(sent).toHaveLength(3)
+    for (const { locations, measurementOptions } of sent) {
+      expect(locations).toHaveLength(placesFor(3).length)
+      expect(measurementOptions).toMatchObject({ protocol: "TCP", packets: 1 })
+    }
+  })
+
+  it("calls a port open when one place gets through, and says the others did not", async () => {
+    serve({ ports: { 8443: ["silent", "open", "refused"] } })
+    const { checks } = await check("45.33.32.156", [8443])
+    expect(checks[0].state).toBe("open")
+    expect(exposureSentence("h", checks).rest).toMatch(/1 of 3 places connected, so a firewall/)
+  })
+
+  it("does not blame a firewall for a probe that failed", async () => {
+    serve({ ports: { 8445: ["open", "offline", "open"] } })
+    const { checks } = await check("45.33.32.156", [8445])
+    expect(exposureSentence("h", checks).rest).toBe(
+      " on h. Both places that could test it connected."
+    )
+  })
+
+  it("never calls a port closed because a probe failed", async () => {
+    serve({ ports: { 8444: ["offline", "offline"] } })
+    const { checks } = await check("45.33.32.156", [8444])
+    expect(checks[0].state).toBe("unknown")
+    expect(exposureSentence("h", checks).lead).toBe("Could not check port 8444")
+  })
+
+  it("keeps shodan's half when the probe quota is spent", async () => {
+    serve({ limited: true })
+    const answer = await check("45.33.32.157", [443])
+    expect(answer.checksError).toBeTruthy()
+    expect(answer.checks[0]).toMatchObject({ state: "unknown", pending: false })
+    expect(answer.seen).toEqual({ state: "done", ip: "45.33.32.157", record: null })
+  })
+
+  it.each(["192.168.1.10", "10.0.0.5", "100.64.0.1", "fe80::1", "127.0.0.1"])(
+    "sends nothing anywhere for %s",
+    async (host) => {
+      const asked = serve({})
+      const answer = await check(host, [443])
+      expect(answer.local).toMatch(/not a public address/)
+      expect(asked).toEqual([])
+    }
+  )
+
+  it.each(["nas.local", "nas.private", "router.home.arpa", "printer"])(
+    "keeps the name %s to itself",
+    async (host) => {
+      const asked = serve({})
+      expect((await check(host, [443])).local).toBe(`${host} is a name only your network knows.`)
+      expect(asked).toEqual([])
+    }
+  )
+
+  it("stops at dns when a public name points at a private address", async () => {
+    const asked = serve({ dns: { "nas.example.com": ["10.0.0.5"] } })
+    const answer = await check("nas.example.com", [443])
+    expect(answer.local).toBe(
+      "nas.example.com points to 10.0.0.5, which is not a public address (private)."
+    )
+    expect(asked.filter(({ url }) => /globalping|shodan/.test(url))).toEqual([])
+  })
+
+  it("fails on a name with no address before spending a probe", async () => {
+    const asked = serve({})
+    await expect(check("nope.example.com", [443])).rejects.toThrow(/has no address/)
+    expect(asked.some(({ url }) => url.includes("globalping"))).toBe(false)
+  })
+})
+
+describe("what a run costs", () => {
+  it("asks more places only when few ports are named", () => {
+    expect([1, 2, 3, 5].map(costOf)).toEqual([3, 6, 6, 10])
+  })
+})
+
+describe("nextSteps", () => {
+  const answer = (port: number, state: "closed" | "filtered"): Exposure => ({
+    host: "198.41.0.4",
+    addresses: ["198.41.0.4"],
+    checks: [{ port, pending: false, state, views: [], raw: "" }],
+    seen: { state: "pending" },
+  })
+
+  it("covers the router, the provider and shared addresses for the visitor's own address", () => {
+    const steps = nextSteps(answer(443, "filtered"), true).join(" ")
+    expect(steps).toMatch(/forward TCP in the router/)
+    expect(steps).toMatch(/CGNAT/)
+    expect(steps).toMatch(/providers block 443 inbound/)
+  })
+
+  it("does not talk about routers for someone else's host", () => {
+    expect(nextSteps(answer(443, "filtered"), false).join(" ")).not.toMatch(/router/)
+    expect(nextSteps(answer(443, "closed"), false)).toHaveLength(1)
+  })
+})
+
+describe("scanFromDevice", () => {
+  function bridge(states: Record<number, "open" | "filtered">) {
+    const runs: number[][] = []
+    vi.stubGlobal("window", {
+      netdash: {
+        run(_op: string, { ports }: { ports: number[] }, onEvent: (report: object) => void) {
+          runs.push(ports)
+          const reports = ports.map((port) => ({ port, state: states[port] ?? "closed", ms: 1 }))
+          reports.forEach(onEvent)
+          const result = { ip: "192.168.1.10", ports: reports }
+          return { done: Promise.resolve({ ok: true, result }), cancel: () => {} }
+        },
+      },
+    })
+    return runs
+  }
+
+  it("covers a whole range in batches and counts every port once", async () => {
+    const runs = bridge({ 22: "open", 8080: "open", 9001: "filtered" })
+    const ports = parsePortList("1-10000").ports
+    const scan = await scanFromDevice(
+      { host: "192.168.1.10", ports },
+      new AbortController().signal,
+      () => {}
+    )
+    expect(runs.flat()).toEqual(ports)
+    expect(runs.length).toBeGreaterThan(1)
+    expect(scan.done).toBe(10_000)
+    expect(scan.open.map(({ port }) => port)).toEqual([22, 8080])
+    expect(scan.rest.closed).toHaveLength(9997)
+    expect(scan.rest.filtered).toEqual([9001])
+    expect(scanSentence(scan)).toEqual({
+      lead: "2 ports are open",
+      rest: " on 192.168.1.10: 22 (SSH) and 8080 (HTTP Alternate). 9,997 refused, 1 gave no answer.",
+    })
+  })
+
+  it("says how far a stopped scan got", () => {
+    const rest = { closed: [], filtered: [], unreachable: [] }
+    const scan = { host: "nas", ip: null, total: 1024, done: 300, open: [], rest }
+    expect(scanSentence(scan)).toEqual({
+      lead: "No port is open",
+      rest: " on nas, out of 300 ports. Stopped after 300 of 1,024 ports.",
     })
   })
 })

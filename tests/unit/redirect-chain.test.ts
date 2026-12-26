@@ -1,12 +1,23 @@
 import { describe, expect, it } from "vitest"
 import { parseResponseBlocks } from "@/lib/http-header-parse"
-import { buildRedirectChain } from "@/lib/redirect-chain"
+import {
+  chainFindings,
+  finalUrl,
+  hopMark,
+  nextStep,
+  pageStep,
+  siteOf,
+  traceFromPaste,
+} from "@/lib/redirect-chain"
 
-const chain = (raw: string, start: string) => buildRedirectChain(parseResponseBlocks(raw), start)
+const trace = (raw: string[], start: string | null) =>
+  traceFromPaste(parseResponseBlocks(raw.join("\n")), start)
+const ids = (raw: string[], start: string | null) =>
+  chainFindings(trace(raw, start)).map(({ id }) => id)
 
-describe("buildRedirectChain", () => {
+describe("traceFromPaste", () => {
   it("resolves every form of Location against the current hop (rfc 9110 10.2.2)", () => {
-    const result = chain(
+    const result = trace(
       [
         "HTTP/1.1 301 Moved Permanently",
         "location: https://example.com/a",
@@ -18,111 +29,185 @@ describe("buildRedirectChain", () => {
         "location: //other.example/c",
         "",
         "HTTP/2 200",
-      ].join("\n"),
-      "http://example.com"
+      ],
+      "http://example.com/"
     )
-    expect(result.hops.map((h) => h.url)).toEqual([
-      "http://example.com",
+    expect(result.hops.map((hop) => hop.url)).toEqual([
+      "http://example.com/",
       "https://example.com/a",
       "https://example.com/b",
       "https://other.example/c",
     ])
-    expect(result.finalUrl).toBe("https://other.example/c")
-    expect(result.truncated).toBe(false)
-    expect(result.isHttpsUpgrade).toBe(true)
-  })
-
-  it("detects an https upgrade when the scheme is uppercase (rfc 3986 3.1)", () => {
-    const result = chain(
-      ["HTTP/1.1 301 Moved Permanently", "location: https://example.com/", "", "HTTP/2 200"].join(
-        "\n"
-      ),
-      "HTTP://EXAMPLE.COM"
-    )
-    expect(result.isHttpsUpgrade).toBe(true)
+    expect(finalUrl(result)).toBe("https://other.example/c")
+    expect(result.end).toBe("arrived")
   })
 
   it("does not follow a 304, which is a cache validator and not a redirect", () => {
-    const result = chain(
-      ["HTTP/1.1 304 Not Modified", "location: https://example.com/elsewhere"].join("\n"),
-      "https://example.com"
-    )
-    expect(result.hops).toHaveLength(1)
-    expect(result.hops[0].resolved).toBeUndefined()
-    expect(result.warnings.join(" ")).toMatch(/cache validator/)
-  })
-
-  it("flags an https to http downgrade", () => {
-    const result = chain(
-      ["HTTP/1.1 302 Found", "location: http://example.com/", "", "HTTP/1.1 200 OK"].join("\n"),
-      "https://example.com"
-    )
-    expect(result.warnings.join(" ")).toMatch(/Downgrade at hop 1/)
+    const paste = ["HTTP/1.1 304 Not Modified", "location: https://example.com/elsewhere"]
+    const result = trace(paste, "https://example.com/")
+    expect(result.end).toBe("arrived")
+    expect(finalUrl(result)).toBe("https://example.com/")
+    expect(ids(paste, "https://example.com/")).toContain("not-modified")
   })
 
   it("reports a loop once and stops walking it", () => {
-    const result = chain(
-      [
-        "HTTP/1.1 301 Moved Permanently",
-        "location: https://example.com/b",
-        "",
-        "HTTP/1.1 301 Moved Permanently",
-        "location: https://example.com/a",
-        "",
-        "HTTP/1.1 301 Moved Permanently",
-        "location: https://example.com/b",
-      ].join("\n"),
-      "https://example.com/a"
+    const paste = [
+      "HTTP/1.1 301 Moved Permanently",
+      "location: https://example.com/b",
+      "",
+      "HTTP/1.1 301 Moved Permanently",
+      "location: https://example.com/a",
+      "",
+      "HTTP/1.1 301 Moved Permanently",
+      "location: https://example.com/b",
+    ]
+    const result = trace(paste, "https://example.com/a")
+    expect(result.end).toBe("loop")
+    expect(result.hops).toHaveLength(2)
+    expect(ids(paste, "https://example.com/a").filter((id) => id === "loop")).toHaveLength(1)
+  })
+
+  it("does not call a loop broken when a cookie could end it", () => {
+    const [loop] = chainFindings(
+      trace(["HTTP/1.1 302 Found", "set-cookie: seen=1", "location: /"], "https://example.com/")
     )
-    const loops = result.warnings.filter((w) => w.includes("Redirect loop"))
-    expect(loops).toHaveLength(1)
+    expect(loop).toMatchObject({ id: "loop", severity: "unknown" })
+  })
+
+  it("does not call it a loop when a later answer shows the page opened", () => {
+    const result = trace(
+      ["HTTP/1.1 302 Found", "set-cookie: seen=1", "location: /", "", "HTTP/1.1 200 OK"],
+      "https://example.com/"
+    )
+    expect(result.end).toBe("arrived")
     expect(result.hops).toHaveLength(2)
   })
 
-  it("says the destination is not final when the last block still redirects", () => {
-    const result = chain(
-      ["HTTP/1.1 301 Moved Permanently", "location: https://example.com/next"].join("\n"),
-      "https://example.com"
+  it("names the cause when http and https send visitors to each other", () => {
+    const [loop] = chainFindings(
+      trace(
+        [
+          "HTTP/1.1 301 Moved Permanently",
+          "location: https://example.com/",
+          "",
+          "HTTP/1.1 301 Moved Permanently",
+          "location: http://example.com/",
+        ],
+        "http://example.com/"
+      )
     )
-    expect(result.truncated).toBe(true)
-    expect(result.warnings.join(" ")).toMatch(/not final/)
+    expect(loop).toMatchObject({ id: "loop", severity: "broken" })
+    expect(loop.why).toMatch(/Flexible/)
   })
 
-  it("warns that 301, 302 and 303 rewrite a POST to GET (rfc 9110 15.4)", () => {
-    const result = chain(
-      ["HTTP/1.1 303 See Other", "location: /done", "", "HTTP/2 200"].join("\n"),
-      "https://example.com/submit"
+  it("does not claim a destination when the last answer still redirects", () => {
+    const result = trace(
+      ["HTTP/1.1 301 Moved Permanently", "location: https://example.com/next"],
+      "https://example.com/"
     )
-    expect(result.warnings.join(" ")).toMatch(/rewrites a POST to GET/)
+    expect(result.end).toBe("unfinished")
+    expect(result.next).toBe("https://example.com/next")
   })
 
-  it("does not warn about method rewriting for 307 and 308", () => {
-    const result = chain(
-      ["HTTP/1.1 308 Permanent Redirect", "location: /done", "", "HTTP/2 200"].join("\n"),
-      "https://example.com/submit"
-    )
-    expect(result.warnings.join(" ")).not.toMatch(/rewrites a POST/)
+  it("reports an unparsable Location instead of ending quietly", () => {
+    const paste = ["HTTP/1.1 301 Moved Permanently", "location: http://[not a url"]
+    expect(trace(paste, "https://example.com/").end).toBe("unreadable")
+    expect(ids(paste, "https://example.com/")).toContain("location")
   })
 
-  it("reports an unparsable Location instead of silently ending the chain", () => {
-    const result = chain(
-      ["HTTP/1.1 301 Moved Permanently", "location: http://[not a url"].join("\n"),
-      "https://example.com"
-    )
-    expect(result.warnings.join(" ")).toMatch(/unparsable Location/)
-  })
-
-  it("flags a chain that ends on an error status", () => {
-    const result = chain(
-      ["HTTP/1.1 301 Moved Permanently", "location: /gone", "", "HTTP/1.1 410 Gone"].join("\n"),
-      "https://example.com"
-    )
-    expect(result.warnings.join(" ")).toMatch(/ends on an error: 410 Gone/)
+  it("keeps the addresses unknown when a relative Location has no base", () => {
+    const result = trace(["HTTP/1.1 302 Found", "location: /b", "", "HTTP/2 200"], null)
+    expect(result.hops.map((hop) => hop.url)).toEqual([null, null])
   })
 
   it("treats a 3xx with no Location as the end of the chain", () => {
-    const result = chain("HTTP/1.1 300 Multiple Choices", "https://example.com")
+    const result = trace(["HTTP/1.1 300 Multiple Choices"], "https://example.com/")
     expect(result.hops).toHaveLength(1)
-    expect(result.truncated).toBe(false)
+    expect(result.end).toBe("arrived")
+  })
+
+  it("stops at an address that opens an app", () => {
+    const step = nextStep(
+      parseResponseBlocks("HTTP/1.1 302 Found\nlocation: itms-apps://apps.apple.com/x")[0],
+      "https://example.com/"
+    )
+    expect(step).toEqual({ kind: "app", url: "itms-apps://apps.apple.com/x" })
+  })
+})
+
+describe("chainFindings", () => {
+  it("flags an https to http downgrade", () => {
+    expect(
+      ids(
+        ["HTTP/1.1 302 Found", "location: http://example.com/", "", "HTTP/1.1 200 OK"],
+        "https://example.com/"
+      )
+    ).toContain("downgrade")
+  })
+
+  it("flags a chain that ends on an error status", () => {
+    const [error] = chainFindings(
+      trace(
+        ["HTTP/1.1 301 Moved Permanently", "location: /gone", "", "HTTP/1.1 410 Gone"],
+        "https://example.com/"
+      )
+    )
+    expect(error.title).toBe("The link ends on an error: 410 Gone")
+  })
+
+  it("flags a temporary move to https, and not a permanent one", () => {
+    const upgrade = (status: string) =>
+      ids(
+        [`HTTP/1.1 ${status}`, "location: https://example.com/", "", "HTTP/2 200"],
+        "http://example.com/"
+      )
+    expect(upgrade("302 Found")).toContain("soft-upgrade")
+    expect(upgrade("308 Permanent Redirect")).toEqual([])
+  })
+
+  it("spots a name in front of an @ that is not the host", () => {
+    const found = chainFindings(
+      trace(
+        ["HTTP/1.1 302 Found", "location: https://bank.com@evil.example/"],
+        "https://a.example/"
+      )
+    ).find(({ id }) => id === "userinfo")
+    expect(found?.title).toBe("An address starts with bank.com but really leads to evil.example")
+  })
+
+  it("points out bare addresses and imitating letters at the end", () => {
+    const end = (location: string) =>
+      ids(["HTTP/1.1 302 Found", `location: ${location}`, "", "HTTP/2 200"], "https://a.example/")
+    expect(end("https://93.184.216.34/login")).toContain("bare-address")
+    expect(end("https://xn--pple-43d.com/")).toContain("punycode")
+  })
+})
+
+describe("hops", () => {
+  it("compares sites by the domain people register", () => {
+    expect(siteOf("https://a.b.example.co.uk/x")).toBe("example.co.uk")
+    expect(siteOf("https://1.1.1.1/")).toBe("1.1.1.1")
+    expect(hopMark("http://example.com/", "https://www.example.com/")).toBe("upgrade")
+    expect(hopMark("https://example.com/", "https://example.org/")).toBe("other-site")
+    expect(hopMark("https://example.com/", "http://example.org/")).toBe("downgrade")
+  })
+
+  it("follows a page that moves on at once, and not one that reloads later", () => {
+    const [block] = parseResponseBlocks("HTTP/2 200\ncontent-type: text/html")
+    const page = (content: string) => `<head><meta http-equiv="refresh" content="${content}">`
+    expect(
+      pageStep(block, page("0;URL=https://example.com/a?b=1&amp;c=2"), "https://t.co/x")
+    ).toEqual({ kind: "go", url: "https://example.com/a?b=1&c=2", by: "page" })
+    expect(pageStep(block, page("300;url=/news"), "https://t.co/x")).toEqual({ kind: "stay" })
+    expect(pageStep(block, page("0;url=/x"), "https://t.co/x")).toEqual({ kind: "stay" })
+  })
+
+  it("reads noscript on short links only, and never a comment", () => {
+    const [block] = parseResponseBlocks("HTTP/2 200\ncontent-type: text/html")
+    const tag = `<meta http-equiv="refresh" content="0;url=https://example.com/a">`
+    const kind = (html: string, url: string) => pageStep(block, html, url).kind
+    expect(kind(`<noscript>${tag}</noscript>`, "https://t.co/x")).toBe("go")
+    expect(kind(`<noscript>${tag}</noscript>`, "https://www.example.org/")).toBe("stay")
+    expect(kind(`<!-- ${tag} -->`, "https://t.co/x")).toBe("stay")
   })
 })

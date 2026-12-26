@@ -131,7 +131,7 @@ describe("reference hub results", () => {
     render(results("8.8.8.8"))
     expect(screen.getAllByText(/ordinary public address/).length).toBeGreaterThan(0)
     expect(screen.getByRole("link", { name: "See who runs it" }).getAttribute("href")).toMatch(
-      /^\/tools\/whois-lookup\/?\?q=8\.8\.8\.8$/
+      /^\/tools\/lookup\/?\?q=8\.8\.8\.8$/
     )
   })
 

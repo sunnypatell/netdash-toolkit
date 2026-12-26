@@ -12,6 +12,7 @@ import {
   RELATED_MAX,
   tools,
 } from "@/lib/tool-registry"
+import { TOOL_ALIASES } from "@/lib/tool-search"
 import { toolModulePath } from "../load-tool"
 
 // architectural rules, not behaviour: anything that can drift from the registry gets a test
@@ -181,21 +182,179 @@ describe("tool registry", () => {
   })
 
   it.each([
+    ["my ip", "my-connection"],
+    ["what is my ip", "my-connection"],
+    ["what's my ip address?", "my-connection"],
+    ["ip", "my-connection"],
+    ["public ip", "my-connection"],
+    ["ip lookup", "lookup"],
+    ["geoip", "lookup"],
+    ["asn", "lookup"],
+    ["bgp looking glass", "lookup"],
+    ["whois", "whois-lookup"],
+    ["who is", "whois-lookup"],
+    ["domain expiry", "whois-lookup"],
+    ["dns", "dns-tools"],
     ["dns lookup", "dns-tools"],
-    ["tls cert", "ssl-checker"],
     ["nslookup", "dns-tools"],
     ["dig", "dns-tools"],
+    ["reverse dns", "dns-tools"],
+    ["mx record", "dns-tools"],
+    ["dns propagation", "dns-propagation"],
+    ["whatsmydns", "dns-propagation"],
+    ["ping", "ping-traceroute"],
     ["mtr", "ping-traceroute"],
+    ["trace route", "ping-traceroute"],
+    ["travceroute", "ping-traceroute"],
+    ["packet loss", "ping-traceroute"],
+    ["speed test", "speed-test"],
+    ["speedtest", "speed-test"],
+    ["bufferbloat", "speed-test"],
+    ["port checker", "port-scanner"],
+    ["open port", "port-scanner"],
+    ["portscan", "port-scanner"],
+    ["port numbers", "port-reference"],
+    ["is it down", "network-tester"],
+    ["internet not working", "network-tester"],
+    ["http headers", "http-headers"],
+    ["curl", "http-headers"],
+    ["csp", "security-headers"],
+    ["unshorten", "redirect-checker"],
+    ["ssl", "ssl-checker"],
+    ["tls cert", "ssl-checker"],
+    ["ssl certificate checker", "ssl-checker"],
+    ["csr decoder", "certificate-decoder"],
+    ["pem", "certificate-decoder"],
+    ["spf", "email-diagnostics"],
+    ["dmarc", "email-diagnostics"],
+    ["dmarc generator", "dns-record-builder"],
+    ["email header", "email-header-analyzer"],
+    ["blacklist", "blocklist-check"],
+    ["subdomain", "subdomain-finder"],
+    ["typosquatting", "lookalike-domains"],
+    ["cve", "cve-lookup"],
+    ["defang", "ioc-extractor"],
+    ["subnet", "subnet-calculator"],
     ["ipcalc", "subnet-calculator"],
     ["subent", "subnet-calculator"],
-    ["travceroute", "ping-traceroute"],
+    ["sunbet calculater", "subnet-calculator"],
     ["  Subnet   Calculator ", "subnet-calculator"],
+    ["cidr", "subnet-calculator"],
+    ["vlsm", "vlsm-planner"],
+    ["supernet", "cidr-workbench"],
+    ["range to cidr", "cidr-workbench"],
+    ["wildcard mask", "subnet-mask-converter"],
+    ["ip to binary", "ip-converter"],
+    ["ipv6", "ipv6-tools"],
+    ["mac lookup", "oui-lookup"],
+    ["mac address vendor", "oui-lookup"],
+    ["oui", "oui-lookup"],
+    ["arp", "conflict-checker"],
+    ["vlan", "vlan-manager"],
+    ["ospf", "routing-tools"],
+    ["acl", "acl-generator"],
+    ["mtu", "mtu-calculator"],
+    ["wifi", "wireless-tools"],
+    ["wi-fi qr code", "wifi-qr"],
+    ["option 43", "dhcp-options"],
+    ["fibre loss", "cable-calculator"],
+    ["sla", "uptime-calculator"],
+    ["pcap", "packet-decoder"],
+    ["md5", "hash-generator"],
+    ["jwt", "jwt-decoder"],
+    ["base64", "base64-encoder"],
+    ["epoch", "timestamp-converter"],
+    ["crontab", "cron-parser"],
+    ["regex", "regex-tester"],
+    ["json", "json-formatter"],
+    ["uuid", "random-generator"],
+    ["user agent", "user-agent-parser"],
+    ["http status codes", "reference-hub"],
+    ["nxdomain", "reference-hub"],
+    ["tcp flags", "reference-hub"],
+    ["osi model", "reference-hub"],
+    ["bgp community", "reference-hub"],
+    ["administrative distance", "reference-hub"],
+    ["header diagram", "protocol-reference"],
+    ["tcp throughput", "network-calculator"],
+    ["why is my 10g slow", "network-calculator"],
+    ["long fat network", "network-calculator"],
+    ["error budget", "uptime-calculator"],
+    ["composite sla", "uptime-calculator"],
+    ["mss clamp", "mtu-calculator"],
+    ["pppoe mtu", "mtu-calculator"],
+    ["octal ip", "ip-converter"],
+    ["ula generator", "ipv6-tools"],
+    ["uuid v7", "random-generator"],
+    ["random port", "random-generator"],
+    ["am i using a vpn", "my-connection"],
+    ["is my site down", "network-tester"],
+    ["1500 mtu", "mtu-calculator"],
+    ["whois google", "whois-lookup"],
+    ["5GHz channel 36", "wireless-tools"],
+    ["ping 8.8", "ping-traceroute"],
+    ["is this link safe", "redirect-checker"],
+    ["merge subnets", "cidr-workbench"],
+    ["ssh port", "port-reference"],
+    ["qos", "reference-hub"],
   ])("ranks %j to %s first", (query, slug) => {
     expect(searchTools(query)[0]?.slug).toBe(slug)
   })
 
+  it("matches words from their start, so dummy text is not an ip tool", () => {
+    for (const query of ["my ip", "ip", "ip address", "what is my ip"])
+      expect(searchTools(query).map((t) => t.slug)).not.toContain("lorem-generator")
+  })
+
+  it("finds the tool while its name is still being typed", () => {
+    for (const [query, slug] of [
+      ["sub", "subnet-calculator"],
+      ["tracer", "ping-traceroute"],
+      ["dn", "dns-tools"],
+      ["whoi", "whois-lookup"],
+    ])
+      expect(
+        searchTools(query)
+          .slice(0, 4)
+          .map((t) => t.slug),
+        query
+      ).toContain(slug)
+  })
+
+  it("finds every tool by its own name first", () => {
+    for (const tool of tools) {
+      expect(searchTools(tool.title)[0]?.slug, tool.title).toBe(tool.slug)
+      expect(searchTools(tool.label)[0]?.slug, tool.label).toBe(tool.slug)
+    }
+  })
+
+  it("keeps an alias list for real tools only, one tool per phrase", () => {
+    for (const slug of Object.keys(TOOL_ALIASES)) expect(getToolBySlug(slug), slug).toBeDefined()
+    const phrases = Object.values(TOOL_ALIASES).flatMap((list) => list.split("|"))
+    const repeated = phrases.filter((phrase, i) => phrases.indexOf(phrase) !== i)
+    expect(repeated).toEqual([])
+  })
+
+  it("lets every word count when a tool has them all, and falls back to the known ones", () => {
+    const both = searchTools("tls certificate").map((t) => t.slug)
+    expect(both[0]).toBe("ssl-checker")
+    expect(both).not.toContain("mtu-calculator")
+    expect(searchTools("dns zzzz")[0]?.slug).toBe("dns-tools")
+    expect(searchTools("zzzz qqqq")).toEqual([])
+  })
+
   it("keeps typo tolerance off short words, where one edit reaches anything", () => {
     expect(searchTools("ipz")).toEqual([])
+  })
+
+  it("says where to go next from every tool", () => {
+    const missing = tools.filter((t) => !relatedToolTable[t.slug]).map((t) => t.slug)
+    expect(missing).toEqual([])
+    const linked = new Set(Object.values(relatedToolTable).flat())
+    // nothing sensible follows from these, so nothing points at them
+    const leaves: string[] = []
+    const orphans = tools.map((t) => t.slug).filter((s) => !linked.has(s) && !leaves.includes(s))
+    expect(orphans, "no tool leads here").toEqual([])
   })
 
   it("curates related tools from real slugs, never the tool itself", () => {
@@ -207,16 +366,11 @@ describe("tool registry", () => {
     }
   })
 
-  it("puts curated tools first and fills from the category", () => {
-    const subnet = getRelatedTools(getToolBySlug("subnet-calculator")!)
-    expect(subnet.map((t) => t.slug).slice(0, 2)).toEqual([
-      "cidr-reference",
-      "subnet-mask-converter",
-    ])
+  it("shows a list worth reading and no longer than that", () => {
     for (const tool of tools) {
       const related = getRelatedTools(tool)
-      expect(related.length).toBeLessThanOrEqual(RELATED_MAX)
-      expect(related.map((t) => t.slug)).not.toContain(tool.slug)
+      expect(related.length, tool.slug).toBeGreaterThanOrEqual(2)
+      expect(related.length, tool.slug).toBeLessThanOrEqual(RELATED_MAX)
     }
   })
 

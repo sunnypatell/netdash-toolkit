@@ -1,24 +1,23 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { dnsCache, queryDNSOverHTTPS } from "@/lib/network-testing"
+import { describe, expect, it } from "vitest"
 import {
+  RECORD_TYPES,
+  aliasProvider,
+  caaSentence,
+  canonicalValue,
   digLine,
   digText,
-  formatSeconds,
-  NATIVE_RECORD_TYPES,
+  mailProvider,
+  nsProvider,
   readRecord,
-  RECORD_TYPES,
+  recordNote,
   tokenize,
-  unsupportedReason,
-} from "@/components/tools/dns-tools/records"
+  ttlText,
+  txtMeaning,
+} from "@/lib/net/dns-records"
+import { RR_TYPES } from "@/lib/net/doh"
 
-// hand-assembled wire bytes, the same way tests/unit/network-testing.test.ts builds them
+// hand-assembled rdata, handed over in the rfc 3597 form a resolver uses for unknown types
 const u16 = (n: number): number[] => [(n >> 8) & 0xff, n & 0xff]
-const u32 = (n: number): number[] => [
-  (n >>> 24) & 0xff,
-  (n >>> 16) & 0xff,
-  (n >>> 8) & 0xff,
-  n & 0xff,
-]
 const ascii = (value: string): number[] => Array.from(value, (c) => c.charCodeAt(0))
 const characterString = (value: string): number[] => [value.length, ...ascii(value)]
 const wireName = (name: string): number[] => [
@@ -28,39 +27,8 @@ const wireName = (name: string): number[] => [
     .flatMap((label) => characterString(label)),
   0,
 ]
-const hex = (bytes: number[]) => bytes.map((b) => b.toString(16).padStart(2, "0")).join("")
-
-function buildDnsResponse(type: number, rdata: number[]): Uint8Array {
-  return new Uint8Array([
-    ...u16(0x1234),
-    ...u16(0x8180),
-    ...u16(1),
-    ...u16(1),
-    ...u16(0),
-    ...u16(0),
-    ...wireName("example.com"),
-    ...u16(type),
-    ...u16(1),
-    ...wireName("example.com"),
-    ...u16(type),
-    ...u16(1),
-    ...u32(300),
-    ...u16(rdata.length),
-    ...rdata,
-  ])
-}
-
-const jsonDnsResponse = (body: unknown): Response =>
-  new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { "Content-Type": "application/dns-json" },
-  })
-
-const wireDnsResponse = (bytes: Uint8Array): Response =>
-  new Response(bytes as unknown as BodyInit, {
-    status: 200,
-    headers: { "Content-Type": "application/dns-message" },
-  })
+const generic = (bytes: number[]) =>
+  `\\# ${bytes.length} ${bytes.map((b) => b.toString(16).padStart(2, "0")).join("")}`
 
 const field = (type: string, data: string, label: string) =>
   readRecord(type, data).fields.find((f) => f.label === label)
@@ -111,29 +79,24 @@ describe("presentation tokenizer", () => {
 
 describe("svcb and https", () => {
   it("decodes the rfc 9460 test vectors from wire rdata", () => {
-    expect(readRecord("HTTPS", hex(ALIAS_HTTPS)).text).toBe("0 foo.example.com")
-    expect(readRecord("SVCB", hex(SERVICE_SELF)).text).toBe("1 .")
-    expect(readRecord("SVCB", hex(SERVICE_PORT)).text).toBe("16 foo.example.com port=53")
-    expect(readRecord("SVCB", hex(SERVICE_V6)).text).toBe(
+    expect(readRecord("HTTPS", generic(ALIAS_HTTPS)).text).toBe("0 foo.example.com")
+    expect(readRecord("SVCB", generic(SERVICE_SELF)).text).toBe("1 .")
+    expect(readRecord("SVCB", generic(SERVICE_PORT)).text).toBe("16 foo.example.com port=53")
+    expect(readRecord("SVCB", generic(SERVICE_V6)).text).toBe(
       "1 foo.example.com ipv6hint=2001:db8::1,2001:db8::53:1"
     )
-    expect(readRecord("SVCB", hex(SERVICE_MANDATORY)).text).toBe(
+    expect(readRecord("SVCB", generic(SERVICE_MANDATORY)).text).toBe(
       "16 foo.example.com mandatory=alpn,ipv4hint alpn=h2,h3-19 ipv4hint=192.0.2.1"
     )
   })
 
   it("labels the mode, the target and every parameter", () => {
-    expect(field("HTTPS", hex(ALIAS_HTTPS), "Priority")?.note).toMatch(/AliasMode/)
-    expect(field("SVCB", hex(SERVICE_SELF), "Target")?.note).toBe("this same name")
+    expect(field("HTTPS", generic(ALIAS_HTTPS), "Priority")?.note).toMatch(/AliasMode/)
+    expect(field("SVCB", generic(SERVICE_SELF), "Target")?.note).toBe("this same name")
     const json = "1 . alpn=h3,h2 ipv4hint=192.0.2.1,192.0.2.2 ipv6hint=2001:db8::1"
     expect(field("HTTPS", json, "ALPN protocols")?.value).toBe("h3,h2")
     expect(field("HTTPS", json, "IPv4 hints")?.value).toBe("192.0.2.1,192.0.2.2")
     expect(field("HTTPS", json, "IPv6 hints")?.value).toBe("2001:db8::1")
-  })
-
-  it("reads the rfc 3597 generic form some json resolvers fall back to", () => {
-    const generic = `\\# ${SERVICE_PORT.length} ${hex(SERVICE_PORT)}`
-    expect(readRecord("SVCB", generic).text).toBe("16 foo.example.com port=53")
   })
 
   it("leaves a generic blob it cannot decode as it was", () => {
@@ -144,8 +107,8 @@ describe("svcb and https", () => {
 })
 
 describe("other record types", () => {
-  it("tlsa: splits the wire hex the resolver path hands over", () => {
-    const record = readRecord("TLSA", "030101abcd")
+  it("tlsa: splits the four parts", () => {
+    const record = readRecord("TLSA", generic([3, 1, 1, 0xab, 0xcd]))
     expect(record.text).toBe("3 1 1 abcd")
     expect(record.fields.map((f) => [f.label, f.value])).toEqual([
       ["Usage", "3"],
@@ -157,10 +120,10 @@ describe("other record types", () => {
   })
 
   it("naptr: decodes rfc 3403's sip example from wire hex", () => {
-    const record = readRecord("NAPTR", hex(NAPTR))
+    const record = readRecord("NAPTR", generic(NAPTR))
     expect(record.text).toBe('100 10 "S" "SIP+D2U" "" _sip._udp.example.com')
-    expect(field("NAPTR", hex(NAPTR), "Services")?.value).toBe("SIP+D2U")
-    expect(field("NAPTR", hex(NAPTR), "Regexp")?.value).toBe("(none)")
+    expect(field("NAPTR", generic(NAPTR), "Services")?.value).toBe("SIP+D2U")
+    expect(field("NAPTR", generic(NAPTR), "Regexp")?.value).toBe("(none)")
     expect(record.dig).toBe('100 10 "S" "SIP+D2U" "" _sip._udp.example.com.')
   })
 
@@ -178,9 +141,7 @@ describe("other record types", () => {
       /critical/
     )
     const bytes = [0, 5, ...ascii("issue"), ...ascii("ca.example.com")]
-    expect(readRecord("CAA", `\\# ${bytes.length} ${hex(bytes)}`).text).toBe(
-      '0 issue "ca.example.com"'
-    )
+    expect(readRecord("CAA", generic(bytes)).text).toBe('0 issue "ca.example.com"')
   })
 
   it("ds and dnskey: the key tag computed here matches the ds that names it (rfc 4034 5.4)", () => {
@@ -195,17 +156,11 @@ describe("other record types", () => {
   it("soa: names every timer and turns rname into a mailbox", () => {
     const soa = "ns1.example.com. hostmaster.example.com. 2026010101 7200 3600 1209600 300"
     expect(field("SOA", soa, "Responsible mailbox")?.note).toBe("hostmaster@example.com")
-    expect(field("SOA", soa, "Refresh")?.note).toBe("2h")
-    expect(field("SOA", soa, "Expire")?.note).toBe("14d")
+    expect(field("SOA", soa, "Refresh")?.note).toBe("2 h")
+    expect(field("SOA", soa, "Expire")?.note).toBe("14 days")
     expect(readRecord("SOA", soa).text).toBe(
       "ns1.example.com hostmaster.example.com 2026010101 7200 3600 1209600 300"
     )
-  })
-
-  it("flags the rdata the wire path stringified as an object instead of showing it", () => {
-    const record = readRecord("RRSIG", "[object Object]")
-    expect(record.undecodable).toBe(true)
-    expect(record.text).not.toContain("object")
   })
 })
 
@@ -214,7 +169,7 @@ describe("dig-style copy", () => {
     const text = digText([
       { name: "example.com", type: "MX", ttl: 300, data: "10 mail.example.com." },
       { name: "www.example.com", type: "CNAME", ttl: 60, data: "example.com" },
-      { name: "example.com", type: "TXT", ttl: 300, data: '"v=spf1 -all"' },
+      { name: "example.com", type: "TXT", ttl: 300, data: "v=spf1 -all" },
       { name: "example.com", type: "A", ttl: 300, data: "192.0.2.1" },
     ])
     expect(text.split("\n")).toEqual([
@@ -225,111 +180,116 @@ describe("dig-style copy", () => {
     ])
   })
 
-  it("keeps the root target as a single dot and comments out undecodable rdata", () => {
+  it("keeps the root target as a single dot", () => {
     expect(digLine({ name: "example.com", type: "HTTPS", ttl: 300, data: "1 . alpn=h2" })).toBe(
       "example.com.\t300\tIN\tHTTPS\t1 . alpn=h2"
     )
-    expect(
-      digLine({ name: "example.com", type: "RRSIG", ttl: 300, data: "[object Object]" })
-    ).toMatch(/^; example\.com\.\t300\tIN\tRRSIG\t/)
   })
 
-  it("formats ttls compactly", () => {
-    expect(formatSeconds(300)).toBe("5m")
-    expect(formatSeconds(90061)).toBe("1d 1h 1m 1s")
+  it("escapes what a zone file cannot hold as it is", () => {
+    const line = (type: string, data: string) =>
+      digLine({ name: "example.com", type, ttl: 60, data }).split("\t")[4]
+    expect(line("TXT", 'caf\u00e9 "x"\n')).toBe('"caf\\195\\169 \\"x\\"\\010"')
+    // an escaped dot belongs to the label, so dropping it would name another mailbox
+    const soa = "ns1.example.com. john\\.doe.example.com. 1 7200 3600 1209600 300"
+    expect(line("SOA", soa)).toBe(soa)
+    expect(field("SOA", soa, "Responsible mailbox")?.note).toBe("john.doe@example.com")
+  })
+
+  it("splits a txt value over 255 bytes into the strings a zone file needs", () => {
+    const line = digLine({ name: "example.com", type: "TXT", ttl: 60, data: "a".repeat(300) })
+    expect(line.split("\t")[4]).toBe(`"${"a".repeat(255)}" "${"a".repeat(45)}"`)
   })
 })
 
-describe("which provider can answer which type", () => {
-  it("offers every type the dns-packet path and the json path were checked for", () => {
-    expect(RECORD_TYPES).toEqual(
-      expect.arrayContaining(["CAA", "DS", "DNSKEY", "HTTPS", "SVCB", "TLSA", "NAPTR", "SSHFP"])
-    )
-  })
-
-  it("keeps the system resolver to the types its handler accepts", () => {
-    expect(NATIVE_RECORD_TYPES).toEqual([
-      "A",
-      "AAAA",
-      "CNAME",
-      "MX",
-      "NS",
-      "TXT",
-      "SOA",
-      "PTR",
-      "SRV",
+describe("words for people", () => {
+  it("humanises a ttl to two units", () => {
+    expect([0, 45, 300, 3600, 5400, 86400, 172800, 90061].map(ttlText)).toEqual([
+      "0 s",
+      "45 s",
+      "5 min",
+      "1 h",
+      "1 h 30 min",
+      "1 day",
+      "2 days",
+      "1 day 1 h",
     ])
-    expect(unsupportedReason("A", "native")).toBeNull()
-    expect(unsupportedReason("CAA", "native")).toMatch(/Pick a DoH provider/)
   })
 
-  it("lets every doh provider answer every type, wire format included", () => {
-    for (const provider of ["cloudflare", "google", "quad9", "opendns", "adguard"]) {
-      for (const type of RECORD_TYPES) expect(unsupportedReason(type, provider), type).toBeNull()
-    }
+  it("names who runs mail, dns and an alias", () => {
+    expect(mailProvider("aspmx.l.google.com.")).toBe("Google Workspace")
+    expect(mailProvider("github-com.mail.protection.outlook.com")).toBe("Microsoft 365")
+    expect(mailProvider("mail.example.com")).toBeNull()
+    expect(nsProvider("ns-421.awsdns-52.com.")).toBe("Amazon Route 53")
+    expect(nsProvider("dns1.p08.nsone.net")).toBe("NS1")
+    expect(nsProvider("notcloudflare.com")).toBeNull()
+    expect(aliasProvider("d111111abcdef8.cloudfront.net.")).toBe("Amazon CloudFront")
+  })
+
+  it("labels txt records by what they are for", () => {
+    const label = (value: string, owner = "example.com") => txtMeaning(owner, value)?.label
+    expect(label("v=spf1 include:_spf.google.com -all")).toBe("SPF")
+    expect(txtMeaning("example.com", "v=spf1 include:_spf.google.com ~all")?.note).toBe(
+      "Lets Google Workspace send mail for the domain. Mail from anywhere else is marked as suspect."
+    )
+    expect(txtMeaning("example.com", "v=spf1 -all")?.note).toMatch(/sends no mail/)
+    expect(txtMeaning("example.com", "v=spf1 mx -all")?.note).toMatch(/anywhere else/)
+    expect(txtMeaning("_dmarc.example.com", "v=DMARC1; p=reject")?.note).toMatch(/refused/)
+    // sp must not be read as the policy
+    expect(txtMeaning("_dmarc.example.com", "v=DMARC1; sp=reject; p=none")?.note).toMatch(
+      /only reported/
+    )
+    expect(txtMeaning("example.com", "v=spf1 redirect=_spf.example.net")?.note).toBe(
+      "The rules come from _spf.example.net."
+    )
+    expect(txtMeaning("example.com", "v=spf1 ip4:192.0.2.1")?.note).toMatch(/no all term/)
+    expect(txtMeaning("a._domainkey.example.com", "v=DKIM1; p=")?.note).toMatch(/^Withdrawn/)
+    // quotes published by mistake make mail servers skip the record
+    const quoted = '"v=spf1 -all"'
+    expect(readRecord("TXT", quoted).text).toBe(quoted)
+    expect(label(quoted)).toBe("Not valid SPF")
+    expect(label("MS=ms71454350")).toBe("Ownership proof for Microsoft 365")
+    expect(label("atlassian-domain-verification=abc")).toBe("Ownership proof for Atlassian")
+    expect(label("hello world")).toBeUndefined()
+    expect(label("v=spf10 is not spf")).toBeUndefined()
+  })
+
+  it("turns a caa set into one sentence", () => {
+    const caa = (...data: string[]) => caaSentence(data.map((entry) => ({ data: entry })))
+    expect(
+      caa('0 issue "letsencrypt.org"', '0 issue "digicert.com; cansignhttpexchanges=yes"')
+    ).toBe("Only Let's Encrypt and DigiCert may issue certificates for this name.")
+    expect(caa('0 issue ";"')).toBe("No authority may issue certificates for this name.")
+    expect(caa('0 issue "letsencrypt.org"', '0 issuewild ";"')).toMatch(/issue wildcard/)
+    expect(caa('0 issuewild ";"')).toBe("No authority may issue wildcard certificates.")
+    expect(caa('0 iodef "mailto:a@example.com"')).toBeNull()
+  })
+
+  it("says what a null mx, a private address and an https record mean", () => {
+    const note = (type: string, data: string) =>
+      recordNote({ name: "example.com", type, ttl: 60, data })
+    expect(note("MX", "0 .")).toMatch(/accepts no mail/)
+    expect(note("A", "192.168.1.1")).toMatch(/^A private address/)
+    expect(note("A", "0.0.0.0")).toMatch(/^Leads nowhere/)
+    expect(note("A", "127.0.0.1")).toMatch(/their own device/)
+    expect(note("A", "8.8.8.8")).toBeNull()
+    expect(note("HTTPS", "1 . alpn=h3,h2 ech=AEX+DQ==")).toMatch(/HTTP\/3 and HTTP\/2.*Encrypted/)
   })
 })
 
-describe("the real resolver path, through mocked fetch", () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-    dnsCache.clear()
+describe("comparing two resolvers", () => {
+  it("gives one spelling to the same value", () => {
+    expect(canonicalValue("MX", "10 Mail.Example.com.")).toBe("10 mail.example.com")
+    expect(canonicalValue("HTTPS", '1 . alpn="h3,h2" ipv4hint=192.0.2.1')).toBe(
+      canonicalValue("HTTPS", "1 . alpn=h3,h2 ipv4hint=192.0.2.1")
+    )
+    expect(canonicalValue("DS", "2371 13 2 3299 6839A6")).toBe("2371 13 2 32996839a6")
+    // base64 and txt keep their case
+    expect(canonicalValue("DNSKEY", "257 3 13 AbC dEf")).toBe("257 3 13 AbCdEf")
+    expect(canonicalValue("TXT", "Token=AbC")).toBe("Token=AbC")
   })
 
-  const wireCases: Array<[string, number, number[], string]> = [
-    ["HTTPS", 65, SERVICE_MANDATORY, "16 foo.example.com mandatory=alpn,ipv4hint"],
-    ["SVCB", 64, SERVICE_PORT, "16 foo.example.com port=53"],
-    ["TLSA", 52, [3, 1, 1, 0xab, 0xcd], "3 1 1 abcd"],
-    ["NAPTR", 35, NAPTR, '100 10 "S" "SIP+D2U"'],
-    ["CAA", 257, [0, 5, ...ascii("issue"), ...ascii("ca.example.com")], '0 issue "ca.example.com"'],
-    ["DS", 43, [...u16(60485), 5, 1, 0x2b, 0xb1], "60485 5 1 2bb1"],
-    ["DNSKEY", 48, [...u16(257), 3, 13, 1, 2, 3], "257 3 13 AQID"],
-  ]
-
-  it.each(wireCases)(
-    "%s over quad9's wire format reads as fields",
-    async (type, code, rdata, starts) => {
-      const fetchMock = vi
-        .spyOn(globalThis, "fetch")
-        .mockImplementation(async () => wireDnsResponse(buildDnsResponse(code, rdata)))
-      const result = await queryDNSOverHTTPS("example.com", type, "quad9", { skipCache: true })
-      expect(result.success).toBe(true)
-      expect(new URL(String(fetchMock.mock.calls[0][0])).host).toBe("dns.quad9.net")
-      const record = readRecord(result.records[0].type, result.records[0].data)
-      expect(record.text.startsWith(starts), record.text).toBe(true)
-      expect(record.fields.length).toBeGreaterThan(0)
-    }
-  )
-
-  it("sshfp over the wire format reads as fields too", async () => {
-    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
-      wireDnsResponse(buildDnsResponse(44, [4, 2, ...new Array(32).fill(0xab)]))
-    )
-    const result = await queryDNSOverHTTPS("example.com", "SSHFP", "quad9", { skipCache: true })
-    expect(result.records[0].data).toBe(`4 2 ${"ab".repeat(32)}`)
-    const record = readRecord("SSHFP", result.records[0].data)
-    expect(record.undecodable).toBe(false)
-    expect(record.fields.find((f) => f.label === "Key algorithm")?.note).toBe("Ed25519")
-  })
-
-  it.each([
-    ["HTTPS", 65, "1 . alpn=h3,h2 ipv4hint=192.0.2.1"],
-    ["TLSA", 52, "3 1 1 ABCD"],
-    ["SSHFP", 44, `4 2 ${"AB".repeat(32)}`],
-    ["NAPTR", 35, '100 10 "S" "SIP+D2U" "" _sip._udp.example.com.'],
-    ["CAA", 257, '0 issue "ca.example.com"'],
-  ])("%s over cloudflare's json reads as fields", async (type, code, data) => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
-      jsonDnsResponse({
-        Status: 0,
-        Answer: [{ name: "example.com.", type: code, TTL: 300, data }],
-      })
-    )
-    const result = await queryDNSOverHTTPS("example.com", type, "cloudflare", { skipCache: true })
-    const url = new URL(String(fetchMock.mock.calls[0][0]))
-    expect(url.host).toBe("cloudflare-dns.com")
-    expect(url.searchParams.get("type")).toBe(type)
-    expect(result.records[0].type).toBe(type)
-    expect(readRecord(type, result.records[0].data).fields.length).toBeGreaterThan(0)
+  it("offers no type the wire format cannot ask for", () => {
+    for (const type of RECORD_TYPES) expect(RR_TYPES[type], type).toBeGreaterThan(0)
   })
 })

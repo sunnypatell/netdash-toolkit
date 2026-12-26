@@ -6,6 +6,12 @@ import { COMMON_PORTS } from "@/lib/reference/ports"
 import { IP_PROTOCOL_NUMBERS } from "@/lib/reference/protocol-numbers"
 import { filterRows, matchesTerm } from "@/lib/reference/search"
 import { SUBNET_MASKS, subnetMaskFor } from "@/lib/reference/subnet-masks"
+import { RECORD_TYPES } from "@/lib/net/dns-records"
+import { ENTRIES } from "@/lib/reference/all"
+import { TABLE_IDS, sourceOf, subjectOf, toolOf } from "@/lib/reference/entry"
+import { filterEntries, find } from "@/lib/reference/find"
+import { HEADERS, layOut, placeFields } from "@/lib/reference/headers"
+import { LOOKUPS } from "@/lib/reference/tables/dns-types"
 
 // recomputed rather than counted: masks from prefix arithmetic, addresses from 2^(32-prefix)
 
@@ -140,6 +146,18 @@ describe("ipv6 special ranges", () => {
 })
 
 describe("ip protocol numbers", () => {
+  it("stays inside the 8-bit field and lists each number once", () => {
+    const numbers = IP_PROTOCOL_NUMBERS.map((entry) => entry.number)
+    expect(new Set(numbers).size, "duplicate protocol numbers").toBe(numbers.length)
+    for (const entry of IP_PROTOCOL_NUMBERS) {
+      expect(entry.number).toBeGreaterThanOrEqual(0)
+      expect(entry.number).toBeLessThanOrEqual(255)
+      expect(entry.name.trim().length, `${entry.number} name`).toBeGreaterThan(0)
+      // iana cites no rfc for many of the old assignments
+      if (entry.rfc) expect(entry.rfc, `${entry.number} rfc`).toMatch(/^RFC \d+$/)
+    }
+  })
+
   it("cites the current rfc, not an obsoleted one", () => {
     const byNumber = new Map(IP_PROTOCOL_NUMBERS.map((entry) => [entry.number, entry]))
     expect(byNumber.get(6)?.rfc).toBe("RFC 9293") // obsoletes RFC 793
@@ -171,4 +189,95 @@ describe("reference search", () => {
   it("returns nothing when a term matches no field", () => {
     expect(filterRows(SUBNET_MASKS, "not-a-mask", (row) => [row.mask])).toEqual([])
   })
+})
+
+describe("bundled tables", () => {
+  it("fills every table, and lists each row once with a source", () => {
+    expect(new Set(ENTRIES.map(({ table }) => table))).toEqual(new Set(TABLE_IDS))
+    const keys = ENTRIES.map(({ table, key, name, note }) => [table, key, name, note].join("|"))
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const entry of ENTRIES) {
+      expect(sourceOf(entry).href, subjectOf(entry)).toMatch(/^https:\/\//)
+      expect(toolOf(entry)?.href ?? "/tools/", subjectOf(entry)).toMatch(/^\/tools\//)
+      expect(entry.text.length, subjectOf(entry)).toBeGreaterThan(0)
+    }
+  })
+
+  it("only links a dns type to a lookup the dns tool can run", () => {
+    const known = new Set<string>(RECORD_TYPES.map((type) => String(type)))
+    for (const type of LOOKUPS) expect(known, type).toContain(type)
+  })
+})
+
+describe("search across every table", () => {
+  const first = (text: string) => {
+    const [entry] = find(ENTRIES, text).exact
+    return entry && `${subjectOf(entry)}: ${entry.name}`
+  }
+
+  it.each([
+    ["443", /^Port 443: HTTPS/],
+    ["443/tcp", /^Port 443: HTTPS/],
+    ["gre", /^IP protocol 47: GRE/],
+    ["nxdomain", /NXDOMAIN|NXDomain/],
+    ["418", /^HTTP 418: /],
+    ["169.254", /^169\.254\.0\.0\/16: /],
+    ["169.254.10.4", /^169\.254\.0\.0\/16: /],
+    ["fe80::1", /^fe80::\/10: /],
+    ["255.255.255.0", /^\/24: /],
+    ["vlan 100", /^VLAN /],
+    ["option 66", /^DHCP option 66: /],
+    ["icmp 3/4", /^ICMP type 3/],
+  ])("answers %s with the thing itself", (text, expected) => {
+    expect(first(text)).toMatch(expected)
+  })
+
+  it("holds no reserved range for a public address", () => {
+    expect(find(ENTRIES, "8.8.8.8")).toMatchObject({ exact: [], address: "8.8.8.8" })
+  })
+
+  it("returns nothing for a word no table has", () => {
+    expect(find(ENTRIES, "zzzz")).toEqual({ exact: [], related: [], tables: [] })
+  })
+
+  it("keeps a whole table when the search only names it", () => {
+    const icmp = ENTRIES.filter(({ table }) => table === "icmp")
+    expect(filterEntries(icmp, "icmp")).toHaveLength(icmp.length)
+    expect(filterEntries(icmp, "")).toBe(icmp)
+  })
+})
+
+describe("packet headers", () => {
+  // fixed bits up to the first field of varying length, from each rfc
+  const FIXED: Record<string, number> = {
+    ipv4: 160,
+    ipv6: 320,
+    tcp: 160,
+    udp: 64,
+    arp: 224,
+    dns: 96,
+  }
+
+  it.each(Object.entries(FIXED))("%s adds up to %i bits", (id, bits) => {
+    const header = HEADERS.find((spec) => spec.id === id)!
+    const varying = placeFields(header).find(({ field }) => field.bits === undefined)
+    const total = header.fields.reduce((sum, field) => sum + (field.bits ?? 0), 0)
+    expect(varying?.start ?? total).toBe(bits)
+  })
+
+  it.each(HEADERS.map((header) => [header.id, header] as const))(
+    "%s fills every row at both widths and names each field once",
+    (_, header) => {
+      const ids = header.fields.map(({ id }) => id)
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const width of [16, 32] as const) {
+        const rows = layOut(header, width)
+        for (const row of rows.slice(0, -1)) {
+          expect(row.cells.reduce((sum, { span }) => sum + span, 0)).toBe(width)
+        }
+        const drawn = new Set(rows.flatMap(({ cells }) => cells.map(({ field }) => field.id)))
+        expect(drawn).toEqual(new Set(ids))
+      }
+    }
+  )
 })
