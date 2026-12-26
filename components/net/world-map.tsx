@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { BAND_FILL } from "@/components/net/latency"
+import { useEscape } from "@/components/use-escape"
 import { LAND_ROWS, MAP_STEP, MAP_TOP } from "@/lib/net/map-land"
 import { formatMs, latencyBand } from "@/lib/net/globalping/results"
 import { cn } from "@/lib/utils"
@@ -50,6 +51,8 @@ export function WorldMap({
 }) {
   const land = useMemo(() => landPath(), [])
   const [active, setActive] = useState<string | null>(null)
+  const clear = useCallback(() => setActive(null), [])
+  useEscape(active !== null, clear)
   const current = points.find((point) => point.id === active)
   const place = (point: MapPoint) => ({
     x: point.longitude + WIDTH / 2,
@@ -57,7 +60,7 @@ export function WorldMap({
   })
 
   return (
-    <div className={cn("relative", className)} onPointerLeave={() => setActive(null)}>
+    <div className={cn("relative", className)} onPointerLeave={clear}>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"

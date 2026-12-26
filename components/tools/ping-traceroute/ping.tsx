@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { AppLink } from "@/components/app-link"
 import { Latency, LatencyLegend } from "@/components/net/latency"
 import { Entity } from "@/components/net/entity"
 import { PlacePicker } from "@/components/net/place-picker"
 import { ProbeNote } from "@/components/net/probe-note"
 import { RawOutput } from "@/components/net/raw-output"
 import { EmptyResult, RunError } from "@/components/net/run-status"
-import { Section } from "@/components/net/section"
+import { Facts, Section, type Fact } from "@/components/net/section"
 import { TargetForm } from "@/components/net/target-form"
 import { usePlaces } from "@/components/net/use-places"
 import { useRun } from "@/components/net/use-run"
@@ -34,17 +35,23 @@ import { missingPlaces, placeName } from "@/lib/net/globalping/locations"
 import {
   pingFromHere,
   pingFromPlaces,
+  pingOutcome,
+  pingText,
+  readPingTarget,
   summarizePing,
+  type PingAsk,
   type PingProtocol,
   type PingRow,
 } from "@/lib/net/ping"
-import { nonPublicReason, parseHost, targetText } from "@/lib/net/target"
+import { nonPublicReason } from "@/lib/net/target"
+import { cn } from "@/lib/utils"
 
-interface PingResult {
-  host: string
+interface PingResult extends PingAsk {
   rows: PingRow[]
   asked: readonly string[]
   measurementId?: string
+  // why the probes gave nothing, when this device still has an answer
+  probesFailed?: unknown
 }
 
 const EXAMPLES = ["example.com", "1.1.1.1", "wikipedia.org"]
@@ -61,13 +68,12 @@ export default function PingPanel({
   const [protocol, setProtocol] = useState<PingProtocol>("icmp")
   const [invalid, setInvalid] = useState<string | null>(null)
 
-  const ping = useRun<[string, number], PingResult>(async ({ signal, update }, target, port) => {
-    // a private address only means something from inside the network it is on
-    const world = nonPublicReason(target) === null
+  const ping = useRun<[PingAsk, number], PingResult>(async ({ signal, update }, ask, port) => {
+    const { host: target, world } = ask
     let here: PingRow[] = []
     let there: PingRow[] = []
     const asked = world ? codes : []
-    const publish = () => update({ host: target, rows: [...here, ...there], asked })
+    const publish = () => update({ ...ask, rows: [...here, ...there], asked })
 
     const [local, remote] = await Promise.allSettled([
       desktop
@@ -87,33 +93,55 @@ export default function PingPanel({
     here = local.status === "fulfilled" && local.value ? [local.value] : []
     there = remote.status === "fulfilled" && remote.value ? remote.value.rows : []
     if (failure && here.length + there.length === 0) throw failure.reason
+    // the world answered and this device did not, which is the finding
+    if (local.status === "rejected") here = [failedHere(local.reason)]
     return {
-      host: target,
+      ...ask,
       rows: [...here, ...there],
       asked,
-      measurementId: remote.status === "fulfilled" ? remote.value?.id : undefined,
+      ...(remote.status === "fulfilled"
+        ? { measurementId: remote.value?.id }
+        : { probesFailed: remote.reason }),
     }
   })
 
   const start = (value: string) => {
-    const target = parseHost(value)
+    const target = readPingTarget(value)
     if (!target) return setInvalid("Enter a host name or an IP address, such as example.com.")
-    const text = targetText(target)
-    const reason = nonPublicReason(text)
-    if (reason && !desktop) {
+    if (target.hidden && !desktop) {
       return setInvalid(
-        `${text} is a ${reason} address, so probes on the internet cannot reach it. The desktop app can.`
+        `${target.hidden}, so probes on the internet cannot reach it. The desktop app can.`
       )
     }
     setInvalid(null)
-    ping.run(text, target.port ?? 443)
+    ping.run({ host: target.host, protocol, world: target.hidden === null }, target.port ?? 443)
   }
 
   const { data } = ping
+  const failure = ping.error ?? data?.probesFailed ?? null
   const rows = data ? [...data.rows].sort((a, b) => (a.avg ?? Infinity) - (b.avg ?? Infinity)) : []
   const summary = summarizePing(rows)
+  const outcome = data && !ping.busy ? pingOutcome(data, rows, ping.at !== null) : null
   const slowest = summary.slowest?.avg ?? undefined
-  const missing = data && !ping.busy ? missingPlaces(data.asked, countriesOf(rows)) : []
+  const addresses = [...new Set(rows.flatMap((row) => row.ip ?? []))]
+  const world = data?.world ?? !readPingTarget(host)?.hidden
+  const points = rows.flatMap((row) =>
+    row.latitude === undefined || row.longitude === undefined || row.pending || row.failure
+      ? []
+      : [
+          {
+            id: row.id,
+            label: row.from,
+            latitude: row.latitude,
+            longitude: row.longitude,
+            ms: row.avg,
+          },
+        ]
+  )
+  const missing =
+    data && !ping.busy && data.probesFailed === undefined
+      ? missingPlaces(data.asked, countriesOf(rows))
+      : []
 
   return (
     <div className="space-y-6">
@@ -139,17 +167,17 @@ export default function PingPanel({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="icmp">ICMP</SelectItem>
-            <SelectItem value="tcp">TCP 443</SelectItem>
+            <SelectItem value="tcp">TCP {readPingTarget(host)?.port ?? 443}</SelectItem>
           </SelectContent>
         </Select>
       </TargetForm>
 
       {/* always mounted, because a live region that arrives with its text is often not read */}
       <p role="status" className="sr-only">
-        {data && !ping.busy ? spokenSummary(data.host, summary) : ""}
+        {outcome ? pingText(outcome) : ""}
       </p>
 
-      {ping.error !== null && <RunError error={ping.error} onRetry={() => start(host)} />}
+      {failure !== null && <RunError error={failure} onRetry={() => start(host)} />}
 
       {!data && !ping.busy && ping.error === null && (
         <EmptyResult>
@@ -159,85 +187,89 @@ export default function PingPanel({
 
       {(data || ping.busy) && (
         <div className="space-y-6">
-          <p className="text-lg text-pretty">
-            {ping.busy || summary.total === 0 ? (
-              <>Pinging {data?.host ?? host}</>
-            ) : summary.answered === 0 ? (
+          <p className="text-lg text-pretty break-words">
+            {outcome ? (
               <>
-                <strong>No reply</strong> from {data?.host}. It may be down, or it may simply ignore
-                ping: try TCP 443.
+                <strong>{outcome.strong}</strong>
+                {outcome.rest}
+                {outcome.ms !== null && (
+                  <>
+                    <strong className="tabular font-mono">{formatMs(outcome.ms)}</strong>.
+                  </>
+                )}{" "}
+                {outcome.after}{" "}
+                {outcome.scan && data && (
+                  <AppLink
+                    href={`/tools/port-scanner/?host=${encodeURIComponent(data.host)}`}
+                    className="text-link underline-offset-4 hover:underline"
+                  >
+                    Scan its ports
+                  </AppLink>
+                )}
               </>
             ) : (
-              <>
-                <strong>{data?.host}</strong> answers{" "}
-                {summary.answered === summary.total
-                  ? `from ${summary.total === 1 ? "the one place" : `all ${summary.total} places`}`
-                  : `from ${summary.answered} of ${summary.total} places`}
-                , median <strong className="tabular font-mono">{formatMs(summary.median)}</strong>.
-              </>
+              <>Pinging {data?.host ?? host}</>
             )}
           </p>
 
-          <div className="grid gap-8 xl:grid-cols-2">
-            <div className="space-y-3">
-              <WorldMap
-                label={`Map of ${rows.length} probes pinging ${data?.host ?? host}, coloured by latency. The table lists every value.`}
-                points={rows.flatMap((row) =>
-                  row.latitude === undefined || row.longitude === undefined || row.pending
-                    ? []
-                    : [
-                        {
-                          id: row.id,
-                          label: row.from,
-                          latitude: row.latitude,
-                          longitude: row.longitude,
-                          ms: row.avg,
-                        },
-                      ]
-                )}
-              />
-              <LatencyLegend />
-            </div>
+          <div className={cn("grid gap-8", world && "xl:grid-cols-2")}>
+            {world && (
+              <div className="space-y-3">
+                <WorldMap
+                  label={`Map of ${points.length} probes pinging ${data?.host ?? host}, coloured by latency. The table lists every value.`}
+                  points={points}
+                />
+                <LatencyLegend />
+              </div>
+            )}
 
             <Section
-              title="By place"
+              title={world ? "By place" : "From this device"}
               aside={
                 !ping.busy && rows.length > 0 ? (
                   <CopyButton value={toText(data?.host ?? "", rows)} label="results" />
                 ) : undefined
               }
             >
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>From</TableHead>
-                    <TableHead className="text-right">Loss</TableHead>
-                    <TableHead className="text-right">Average</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell className="whitespace-normal">
-                        <span className="font-medium">{row.from}</span>
-                        <span className="text-muted-foreground block text-xs">{row.network}</span>
-                      </TableCell>
-                      <TableCell className="tabular text-right font-mono">
-                        {row.loss === null ? "" : `${Math.round(row.loss)}%`}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {row.pending ? (
-                          <span className="text-muted-foreground text-sm">Waiting</span>
-                        ) : row.failure ? (
-                          <span className="text-destructive text-sm">{row.failure}</span>
-                        ) : (
-                          <Latency ms={row.avg} max={slowest} />
-                        )}
-                      </TableCell>
+              {!world && rows.length === 1 && !rows[0].failure ? (
+                <Facts items={factsOf(rows[0])} />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>From</TableHead>
+                      <TableHead className="text-right">Loss</TableHead>
+                      <TableHead className="text-right">Average</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((row) => (
+                      <TableRow key={row.id}>
+                        <TableCell className="whitespace-normal">
+                          <span className="font-medium">{row.from}</span>
+                          <span className="text-muted-foreground block text-xs">{row.network}</span>
+                        </TableCell>
+                        <TableCell className="tabular text-right font-mono">
+                          {row.loss === null ? "" : `${Math.round(row.loss)}%`}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {row.pending && row.avg === null ? (
+                            <span className="text-muted-foreground text-sm">
+                              {ping.busy ? "Waiting" : "Not finished"}
+                            </span>
+                          ) : row.failure ? (
+                            <span className="text-destructive text-sm whitespace-normal">
+                              {row.failure}
+                            </span>
+                          ) : (
+                            <Latency ms={row.avg} max={slowest} />
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </Section>
           </div>
 
@@ -254,9 +286,18 @@ export default function PingPanel({
           )}
           {!ping.busy && data && (
             <div className="space-y-3">
-              {rows[0]?.ip && (
-                <p className="text-sm">
-                  Answering address: <Entity value={rows[0].ip} />
+              {addresses.some((ip) => ip !== data.host) && (
+                <p className="flex flex-wrap gap-x-3 text-sm">
+                  Resolved to
+                  {addresses.map((ip) =>
+                    nonPublicReason(ip) === null ? (
+                      <Entity key={ip} value={ip} />
+                    ) : (
+                      <span key={ip} className="font-mono">
+                        {ip}
+                      </span>
+                    )
+                  )}
                 </p>
               )}
               <RawOutput
@@ -274,10 +315,30 @@ export default function PingPanel({
   )
 }
 
-const spokenSummary = (host: string, summary: ReturnType<typeof summarizePing>) =>
-  summary.answered === 0
-    ? `No reply from ${host}.`
-    : `${host} answers from ${summary.answered} of ${summary.total} places, median ${formatMs(summary.median)}.`
+const failedHere = (reason: unknown): PingRow => ({
+  id: "device",
+  from: "This device",
+  network: "ICMP from the desktop app",
+  avg: null,
+  min: null,
+  max: null,
+  loss: null,
+  failure: reason instanceof Error ? reason.message : "The ping did not run.",
+})
+
+// one place has nothing to compare with, so its own spread is what is left to show
+const factsOf = ({ loss, sent, min, avg, max }: PingRow): Fact[] => [
+  ...(loss === null
+    ? []
+    : [{ label: "Loss", value: `${Math.round(loss)}% of ${sent} pings`, mono: true }]),
+  ...(avg === null
+    ? []
+    : [
+        { label: "Fastest", value: formatMs(min), mono: true },
+        { label: "Average", value: formatMs(avg), mono: true },
+        { label: "Slowest", value: formatMs(max), mono: true },
+      ]),
+]
 
 function countriesOf(rows: readonly PingRow[]) {
   return rows.flatMap((row) =>
@@ -290,7 +351,8 @@ function toText(host: string, rows: readonly PingRow[]): string {
     [
       row.from,
       row.network,
-      row.failure ?? (row.avg === null ? "no reply" : `${row.avg.toFixed(1)} ms`),
+      row.failure ??
+        (row.avg !== null ? `${row.avg.toFixed(1)} ms` : row.pending ? "not finished" : "no reply"),
       row.loss === null ? "" : `${Math.round(row.loss)}% loss`,
     ].join("\t")
   )

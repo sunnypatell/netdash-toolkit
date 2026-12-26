@@ -1,105 +1,222 @@
 "use client"
 
-import { Suspense, lazy, useEffect, useState } from "react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Activity, Zap } from "lucide-react"
-import { isElectron } from "@/lib/electron"
-import { ToolHeader } from "@/components/ui/tool-header"
+import { useState } from "react"
+import { parseAsString, useQueryStates } from "nuqs"
+import {
+  Activity,
+  CheckCircle2,
+  CircleDashed,
+  CircleHelp,
+  OctagonAlert,
+  TriangleAlert,
+} from "lucide-react"
+import { AppLink } from "@/components/app-link"
+import { RunError } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { TargetForm } from "@/components/net/target-form"
+import { useRun } from "@/components/net/use-run"
+import { CopyButton } from "@/components/ui/copy-button"
+import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
+import { ToolHeader, ToolHeaderNote } from "@/components/ui/tool-header"
+import { useIsElectron } from "@/components/use-is-electron"
+import {
+  checkRows,
+  diagnose,
+  reportText,
+  runCheckup,
+  siteText,
+  unsuitableSite,
+  type CheckupTarget,
+  type Diagnosis,
+  type Evidence,
+} from "@/lib/net/checkup"
+import { parseHost, targetText } from "@/lib/net/target"
+import { getToolBySlug } from "@/lib/tool-registry"
+import { cn } from "@/lib/utils"
+import { CheckList } from "./check-list"
+import { Details } from "./details"
+import { NextSteps } from "./next-steps"
 
-// one chunk per panel: opening the tool no longer pulls in all six
-const RTTPanel = lazy(() => import("./rtt-panel").then((m) => ({ default: m.RTTPanel })))
-const ThroughputPanel = lazy(() =>
-  import("./throughput-panel").then((m) => ({ default: m.ThroughputPanel }))
-)
-const DNSPanel = lazy(() => import("./dns-panel").then((m) => ({ default: m.DNSPanel })))
-const MTUPanel = lazy(() => import("./mtu-panel").then((m) => ({ default: m.MTUPanel })))
-const OUIPanel = lazy(() => import("./oui-panel").then((m) => ({ default: m.OUIPanel })))
-const IPv6Panel = lazy(() => import("./ipv6-panel").then((m) => ({ default: m.IPv6Panel })))
+// the panels this page used to hold, and where each one lives now
+const MOVED: Record<string, { job: string; slug: string }> = {
+  rtt: { job: "Round-trip time", slug: "ping-traceroute" },
+  throughput: { job: "Throughput", slug: "speed-test" },
+  dns: { job: "DNS lookup", slug: "dns-tools" },
+  mtu: { job: "MTU calculation", slug: "mtu-calculator" },
+  oui: { job: "MAC vendor lookup", slug: "oui-lookup" },
+  ipv6: { job: "IPv6 address generation", slug: "ipv6-tools" },
+}
 
-function PanelFallback() {
-  return (
-    <p
-      data-panel-fallback
-      className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm"
-    >
-      Loading panel...
-    </p>
-  )
+const CHECKS = [
+  ["Internet", "Do servers answer by address alone, with no name lookup?"],
+  ["DNS", "Do names turn into addresses?"],
+  ["IPv4 and IPv6", "Does each one work, is it missing, or is it set up and broken?"],
+  ["Interference", "Does a sign-in page, filter, proxy or VPN sit in between?"],
+  ["Response time", "How fast and how steadily do four unrelated networks answer?"],
+  ["Your site", "Is it down for everyone, or only for you? Three probes elsewhere try it too."],
+] as const
+
+const TONE: Record<Diagnosis["tone"], { icon: typeof Activity; className: string }> = {
+  ok: { icon: CheckCircle2, className: "text-success" },
+  warning: { icon: TriangleAlert, className: "text-warning" },
+  problem: { icon: OctagonAlert, className: "text-destructive" },
+  unknown: { icon: CircleHelp, className: "text-muted-foreground" },
+}
+const NO_VERDICT = { icon: CircleDashed, className: "text-muted-foreground" }
+
+const EXAMPLES = ["example.com", "wikipedia.org"]
+
+function readSite(text: string): CheckupTarget | null {
+  const target = parseHost(text)
+  return target && { host: targetText(target), port: target.port, scheme: target.scheme }
+}
+
+// a pasted address can hold a login or a token, so only the site goes into the page's own address
+function shareable(text: string): string {
+  const site = readSite(text)
+  return site ? siteText(site) : ""
 }
 
 export function NetworkTester() {
-  const [isNative, setIsNative] = useState(false)
+  const [query, setQuery] = useQueryStates(
+    { site: parseAsString.withDefault(""), tab: parseAsString },
+    { history: "replace" }
+  )
+  const [typed, setTyped] = useState<string | null>(null)
+  const value = typed !== null && shareable(typed) === shareable(query.site) ? typed : query.site
+  const desktop = useIsElectron()
+  const [invalid, setInvalid] = useState<string | null>(null)
+  const checkup = useRun<[CheckupTarget | null], Evidence>(({ signal, update }, target) =>
+    runCheckup(target, { signal, update, desktop })
+  )
 
-  // electron detection touches window, so it waits for the client
-  useEffect(() => {
-    setIsNative(isElectron())
-  }, [])
+  const start = (text: string) => {
+    const site = readSite(text)
+    const problem = site
+      ? unsuitableSite(site.host)
+      : text.trim()
+        ? "Enter a site such as example.com, or leave this empty."
+        : null
+    setInvalid(problem)
+    if (!problem) checkup.run(site)
+  }
+
+  const { data, busy, error, at } = checkup
+  const finished = !busy && at !== null
+  const diagnosis = data && finished ? diagnose(data) : null
+  const headline =
+    diagnosis?.headline ?? (busy ? "Checking your connection" : "Stopped before it finished")
+  const mark = diagnosis ? TONE[diagnosis.tone] : NO_VERDICT
+  const moved = query.tab ? MOVED[query.tab] : undefined
 
   return (
     <div className="tool-container">
-      <ToolHeader
-        icon={Activity}
-        title="Network Testing Tools"
-        description="HTTPS round trips, transfer rate, DNS over HTTPS, and offline network utilities"
-      />
+      <ToolHeaderNote.Provider
+        value={
+          <p className="text-muted-foreground max-w-3xl text-xs text-pretty">
+            Nothing is sent until you press the button. Then small test requests go to Cloudflare,
+            Google, Fastly, Wikipedia, ipify and icanhazip. A site you enter is also looked up in
+            Cloudflare or Google DNS and tested by Globalping probes, whose results are public.
+          </p>
+        }
+      >
+        <ToolHeader
+          icon={Activity}
+          title="Is It Me or the Network?"
+          description="One check-up of your connection, step by step, with a plain answer at the end"
+          actions={
+            <ExportMenu
+              name="connection-check"
+              disabled={!diagnosis}
+              formats={[
+                {
+                  label: "Text",
+                  extension: "txt",
+                  mime: "text/plain",
+                  build: () => reportText(data!, desktop),
+                },
+                jsonFormat(() => ({ diagnosis, ...data })),
+              ]}
+            />
+          }
+        />
+      </ToolHeaderNote.Provider>
 
-      {isNative && (
-        <Alert variant="success">
-          <Zap className="h-4 w-4" aria-hidden="true" />
-          <AlertDescription>
-            <strong>Desktop build:</strong> real ICMP ping is available. Pick &quot;ICMP Ping
-            (Native)&quot; in the RTT panel for network-layer latency instead of HTTPS timings.
-          </AlertDescription>
-        </Alert>
+      {moved && (
+        <p className="text-sm">
+          {moved.job} has a page of its own now:{" "}
+          <AppLink
+            href={`/tools/${moved.slug}/`}
+            className="text-link focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+          >
+            {getToolBySlug(moved.slug)?.title}
+          </AppLink>
+          .
+        </p>
       )}
 
-      <Tabs defaultValue="rtt" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="rtt">RTT</TabsTrigger>
-          <TabsTrigger value="throughput">Throughput</TabsTrigger>
-          <TabsTrigger value="dns">DNS</TabsTrigger>
-          <TabsTrigger value="mtu">MTU</TabsTrigger>
-          <TabsTrigger value="oui">OUI</TabsTrigger>
-          <TabsTrigger value="ipv6">IPv6</TabsTrigger>
-        </TabsList>
+      <TargetForm
+        label="A site that gives you trouble (optional)"
+        value={value}
+        onChange={(text) => {
+          setTyped(text)
+          void setQuery({ site: shareable(text) || null, tab: null })
+          setInvalid(null)
+        }}
+        onRun={start}
+        onStop={checkup.stop}
+        busy={busy}
+        runLabel="Run check"
+        placeholder="example.com"
+        error={invalid}
+        examples={EXAMPLES}
+        className="max-w-3xl"
+      />
 
-        <TabsContent value="rtt" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <RTTPanel isNative={isNative} />
-          </Suspense>
-        </TabsContent>
+      {error !== null && <RunError error={error} onRetry={() => start(value)} />}
 
-        <TabsContent value="throughput" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <ThroughputPanel />
-          </Suspense>
-        </TabsContent>
+      <p role="status" className="sr-only">
+        {data && [headline, diagnosis?.detail].join(" ")}
+      </p>
 
-        <TabsContent value="dns" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <DNSPanel />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="mtu" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <MTUPanel />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="oui" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <OUIPanel />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="ipv6" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <IPv6Panel />
-          </Suspense>
-        </TabsContent>
-      </Tabs>
+      <div aria-busy={busy} className="space-y-8">
+        {!data && error === null && (
+          <Section title="What gets checked">
+            <ul className="divide-y text-sm">
+              {CHECKS.map(([name, question]) => (
+                <li key={name} className="grid gap-x-6 py-2.5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                  <span className="font-medium">{name}</span>
+                  <span className="text-muted-foreground text-pretty">{question}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        {data && (
+          <>
+            <div className="flex items-start gap-3">
+              <mark.icon
+                className={cn("mt-0.5 size-6 shrink-0", mark.className)}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-xl font-semibold text-balance">{headline}</p>
+                {diagnosis && (
+                  <p className="text-muted-foreground max-w-prose text-pretty">
+                    {diagnosis.detail}
+                  </p>
+                )}
+              </div>
+              {diagnosis && <CopyButton value={reportText(data, desktop)} label="report" />}
+            </div>
+            <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[3fr_2fr]">
+              <CheckList rows={checkRows(data, busy, desktop)} />
+              {diagnosis && <NextSteps steps={diagnosis.steps} />}
+            </div>
+            {!busy && <Details evidence={data} />}
+          </>
+        )}
+      </div>
     </div>
   )
 }

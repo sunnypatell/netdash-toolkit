@@ -26,7 +26,7 @@ export function PingTraceroute() {
   )
   const desktop = useIsElectron()
   const tab = query.tab === "interfaces" && !desktop ? "ping" : query.tab
-  const host = query.host || query.trace
+  const host = (tab === "traceroute" && query.trace) || query.host || query.trace
   const setHost = (value: string) => void setQuery({ host: value || null, trace: null })
 
   return (

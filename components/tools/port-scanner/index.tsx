@@ -1,298 +1,420 @@
 "use client"
 
-import { Suspense, lazy, useEffect, useState } from "react"
+import { Suspense, lazy, useId, useState } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Scan } from "lucide-react"
+import { EmptyResult, LoadingRows, RunError } from "@/components/net/run-status"
+import { TargetForm } from "@/components/net/target-form"
+import { useRun } from "@/components/net/use-run"
+import { Button } from "@/components/ui/button"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertCircle, Shield, Zap } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { useAsyncAction } from "@/components/tools/shared/use-async-action"
-import { isElectron, electronNetwork } from "@/lib/electron"
-import { pageIsHttps } from "@/lib/browser-limits"
-import { probePortOverHttp, serviceNameFor, summarizeStates } from "@/lib/port-probe"
-import { dateStamp, downloadTextFile } from "@/lib/download"
-import type { ScanSession } from "./scan-results"
+import { useIsElectron } from "@/components/use-is-electron"
+import { toCsv } from "@/lib/csv"
+import { publicAddress } from "@/lib/net/providers/connection"
+import { describeNetError } from "@/lib/net/request"
+import { hiddenReason } from "@/lib/net/special-use"
+import { parseHost, parseTarget, targetText } from "@/lib/net/target"
+import {
+  OUTSIDE_PORT_LIMIT,
+  STATE_LABEL,
+  checkExposure,
+  costOf,
+  exposureSentence,
+  parsePortList,
+  placesFor,
+  scanFromDevice,
+  scanSentence,
+  seenSentence,
+  type DeviceScan,
+  type Exposure,
+  type Sentence,
+} from "@/lib/port-probe"
+import { portEntry } from "@/lib/reference/service-ports"
 
-// one chunk per port-selection mode
-const ScanResults = lazy(() => import("./scan-results").then((m) => ({ default: m.ScanResults })))
-const ScanHistory = lazy(() => import("./scan-results").then((m) => ({ default: m.ScanHistory })))
-const CommonPortsPanel = lazy(() => import("./common"))
-const CustomPortsPanel = lazy(() => import("./custom"))
+const OutsideResult = lazy(() => import("./outside"))
+const DeviceResult = lazy(() => import("./device"))
+const LocalCommands = lazy(() => import("./local-commands"))
 
-const TABS = ["common", "custom"] as const
-
-function PanelFallback() {
-  return (
-    <p data-panel-fallback role="status" className="text-muted-foreground p-4 text-sm">
-      Loading...
-    </p>
-  )
-}
+const FROM = ["device", "internet"] as const
+const EXAMPLES = ["github.com:22", "one.one.one.one"]
+const COMMON = [22, 80, 443, 3389, 8080, 25565, 32400]
+const SETS = [
+  { label: "Top 100", value: "top100" },
+  { label: "1 to 1024", value: "1-1024" },
+  { label: "Often exposed", value: "risky" },
+  { label: "All 65,535", value: "1-65535" },
+]
+// a lan name such as nas or printer, which only the desktop app can reach
+const LAN_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i
+// a link-local address means nothing without the interface after the percent sign
+const SCOPED = /^fe[89ab][0-9a-f]:[0-9a-f:]+%[\w.-]+$/i
 
 export function PortScanner() {
-  // inputs go in the url, but no scan ever starts from a url parameter
+  // older links also carry a tab, which needs no handling: host and ports mean the same
   const [query, setQuery] = useQueryStates(
     {
-      tab: parseAsStringLiteral(TABS).withDefault("common"),
-      host: parseAsString.withDefault("example.com"),
-      ports: parseAsString.withDefault("80,443,8080"),
+      host: parseAsString.withDefault(""),
+      ports: parseAsString,
+      from: parseAsStringLiteral(FROM).withDefault("device"),
     },
     { history: "replace" }
   )
-  const { tab, host, ports: customPorts } = query
+  const portsId = useId()
+  const desktop = useIsElectron()
+  const device = desktop && query.from === "device"
+  const { host } = query
+  const portText = query.ports ?? (device ? "top100" : "443")
+  const { ports, errors } = parsePortList(portText)
 
-  const [scanProgress, setScanProgress] = useState(0)
-  const [currentScan, setCurrentScan] = useState<ScanSession | null>(null)
-  const [scanHistory, setScanHistory] = useState<ScanSession[]>([])
-  const [isNative, setIsNative] = useState(false)
+  const [hostError, setHostError] = useState<string | null>(null)
+  const [portError, setPortError] = useState<string | null>(null)
+  const [own, setOwn] = useState<string | null>(null)
 
-  useEffect(() => {
-    setIsNative(isElectron())
-  }, [])
-
-  const scan = useAsyncAction(async (signal, session: ScanSession, portList: number[]) => {
-    try {
-      if (session.method === "tcp-connect") {
-        const nativeResults = await electronNetwork.portScan(session.target, portList, {
-          timeout: 3000,
-          concurrent: 100,
-        })
-        signal.throwIfAborted()
-        for (const [i, native] of (nativeResults ?? []).entries()) {
-          session.results.push({
-            port: native.port,
-            service: native.service || serviceNameFor(native.port),
-            state: native.state,
-            method: "tcp-connect",
-            responseTime: native.responseTime,
-          })
-          setScanProgress(((i + 1) / (nativeResults?.length || 1)) * 100)
-          setCurrentScan({ ...session })
-        }
-      } else {
-        const scheme = pageIsHttps() ? "https" : "http"
-        for (const [i, port] of portList.entries()) {
-          const probe = await probePortOverHttp(session.target, port, { scheme })
-          // a scan nobody is watching any more stops probing instead of running to the end
-          signal.throwIfAborted()
-          session.results.push(probe)
-          setScanProgress(((i + 1) / portList.length) * 100)
-          setCurrentScan({ ...session })
-        }
-      }
-    } finally {
-      if (!signal.aborted) {
-        session.completed = true
-        setCurrentScan({ ...session })
-        setScanHistory((prev) => [session, ...prev.slice(0, 4)])
-      }
-    }
+  const outside = useRun<[string, number[]], Exposure>(({ signal, update }, target, list) =>
+    checkExposure({ host: target, ports: list }, signal, update)
+  )
+  const inside = useRun<[string, number[]], DeviceScan>(({ signal, update }, target, list) =>
+    scanFromDevice({ host: target, ports: list }, signal, update)
+  )
+  const address = useRun<[], string>(async ({ signal }) => {
+    const ip = await publicAddress(4, signal)
+    setOwn(ip)
+    setHostError(null)
+    // from inside the network the router answers itself, so this only means something from outside
+    void setQuery({ host: ip, from: desktop ? "internet" : null })
+    return ip
   })
+  const active = device ? inside : outside
 
-  const startScan = (portList: number[]) => {
-    if (scan.busy || !host.trim() || portList.length === 0) return
+  const run = (target: string, list: number[]) => {
+    outside.reset()
+    inside.reset()
+    address.reset()
+    active.run(target, list)
+  }
 
-    setScanProgress(0)
-    const session: ScanSession = {
-      target: host.trim(),
-      timestamp: Date.now(),
-      results: [],
-      completed: false,
-      method: isNative ? "tcp-connect" : "http-probe",
+  const start = (value: string) => {
+    const text = value.trim()
+    const target = parseHost(text)
+    if (!target && !LAN_NAME.test(text)) {
+      return setHostError(
+        parseTarget(text)?.kind === "prefix"
+          ? "Enter one host, not a whole network, such as 192.0.2.10."
+          : "Enter a host name or an IP address, such as example.com or example.com:3389."
+      )
     }
-    setCurrentScan(session)
-    void scan.run(session, portList)
+    setHostError(null)
+    const clean = target && !(device && SCOPED.test(text)) ? targetText(target) : text.toLowerCase()
+    const named =
+      target?.port ?? (target?.scheme === "http" && query.ports === null ? 80 : undefined)
+    const wanted = named ? { ports: [named], errors: [] } : parsePortList(portText)
+    if (wanted.errors.length > 0) return setPortError(wanted.errors[0])
+    if (device && wanted.ports.length === 0) {
+      return setPortError("Name at least one port, such as 443 or 1-1024.")
+    }
+    // nothing is sent for a local address, so there is no quota to protect
+    if (!device && wanted.ports.length > OUTSIDE_PORT_LIMIT && !hiddenReason(clean)) {
+      return setPortError(
+        `Name up to ${OUTSIDE_PORT_LIMIT} ports; you have ${wanted.ports.length.toLocaleString("en-US")}. Volunteer probes are for checks, not scans. The desktop app scans whole ranges.`
+      )
+    }
+    setPortError(null)
+    void setQuery({ host: clean, ...(named ? { ports: String(named) } : {}) })
+    run(clean, wanted.ports)
   }
 
-  const exportResults = (session: ScanSession) => {
-    const counts = summarizeStates(session.results)
-    downloadTextFile(
-      JSON.stringify(
-        {
-          target: session.target,
-          timestamp: new Date(session.timestamp).toISOString(),
-          method: session.method,
-          // stated in the file so nobody mistakes a browser probe for a real scan
-          methodNote:
-            session.method === "tcp-connect"
-              ? "real tcp connect scan (desktop app)"
-              : "browser http probe: only 'open' is meaningful. 'unknown' means undeterminable, 'browser-blocked' means the fetch standard refused to send anything to that port.",
-          totalPorts: session.results.length,
-          counts,
-          results: session.results,
-        },
-        null,
-        2
-      ),
-      `port-scan-${session.target}-${dateStamp(new Date(session.timestamp))}.json`,
-      "application/json"
-    )
+  const setPorts = (value: string) => {
+    setPortError(null)
+    void setQuery({ ports: value })
   }
+  const toggle = (port: number) =>
+    setPorts(
+      (ports.includes(port) ? ports.filter((item) => item !== port) : [...ports, port])
+        .sort((a, b) => a - b)
+        .join(", ")
+    )
+
+  const exposure = device ? null : outside.data
+  const { busy } = active
+  // a scan that failed before the first port has nothing to show under its error
+  const scan = device && (busy || inside.data?.done) ? inside.data : null
+  const sentence = busy ? null : describe(exposure, scan, own)
+  const shownPortError = portError ?? (errors.length > 0 && portText ? errors[0] : null)
 
   return (
     <div className="tool-container">
       <ToolHeader
-        icon={Shield}
+        icon={Scan}
         title="Port Scanner"
-        description="Scan network hosts for open ports and running services"
+        description={
+          device
+            ? "Scan any host or range from this device, or test a port from the internet"
+            : "Test whether a port is open from the internet, and see what Shodan last saw"
+        }
+        actions={
+          <ExportMenu
+            name={`ports-${exposure?.host ?? scan?.host ?? "scan"}`}
+            disabled={busy || !sentence || Boolean(exposure?.local)}
+            formats={[csvFormat(() => rows(exposure, scan)), jsonFormat(() => exposure ?? scan)]}
+          />
+        }
       />
 
-      {isNative ? (
-        <Alert variant="success">
-          <Zap className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Desktop app:</strong> real TCP connect scanning, so closed and filtered are
-            distinguishable and no port is off limits.
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Browser mode:</strong> a browser cannot open a raw TCP socket, so this falls
-            back to an HTTP probe with three possible outcomes. <strong>open</strong> means
-            something genuinely answered an HTTP request there. <strong>unknown</strong> means the
-            probe failed and closed, filtered, non-HTTP and content-blocked are indistinguishable.{" "}
-            <strong>blocked by browser</strong> means the Fetch Standard&apos;s port blocking list
-            refused to send anything at all, so the port&apos;s real state was never tested. Only
-            the desktop app does a real TCP connect scan.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Scan Configuration</CardTitle>
-          <CardDescription>Configure target host and ports to scan</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* the shared disclosure is rendered once by ToolShell; this card used to
-              repeat the same sentence a second time */}
-          <div>
-            <Label htmlFor="target-host">Target Host</Label>
-            {/* above the tabs, but it submits with whichever panel is open */}
+      <div className="space-y-3">
+        <TargetForm
+          label="Host name or IP address"
+          value={host}
+          onChange={(value) => {
+            setHostError(null)
+            if (address.error !== null) address.reset()
+            void setQuery({ host: value || null })
+          }}
+          onRun={start}
+          onStop={active.stop}
+          busy={busy}
+          runLabel={device ? "Scan" : "Test"}
+          placeholder="example.com:3389"
+          error={hostError ?? addressError(address.error)}
+          examples={device ? undefined : EXAMPLES}
+        >
+          <div className="flex min-w-48 flex-1 items-center gap-2 lg:flex-none">
+            <label htmlFor={portsId} className="text-sm font-medium">
+              Ports
+            </label>
             <Input
-              id="target-host"
-              form={`port-scan-${tab}`}
-              value={host}
-              onChange={(e) => void setQuery({ host: e.target.value })}
-              placeholder="example.com or 192.168.1.1"
-              disabled={scan.busy}
+              id={portsId}
+              value={portText}
+              onChange={(event) => setPorts(event.target.value)}
+              placeholder={device ? "top100, 8000-8100, rdp" : "443, rdp"}
+              aria-invalid={shownPortError ? true : undefined}
+              aria-describedby={`${portsId}-${shownPortError ? "error" : "cost"}`}
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="h-10 min-w-32 font-mono md:text-sm lg:w-44"
             />
-            <p className="text-muted-foreground mt-1 text-xs">
-              Only scan hosts you own or have written permission to test.
-            </p>
           </div>
-
-          <Tabs
-            value={tab}
-            onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
-            className="space-y-4"
-          >
-            <TabsList>
-              <TabsTrigger value="common">Common Ports</TabsTrigger>
-              <TabsTrigger value="custom">Custom Ports</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="common">
-              <Suspense fallback={<PanelFallback />}>
-                <CommonPortsPanel
-                  formId="port-scan-common"
-                  disabled={!host.trim() || scan.busy}
-                  browserMode={!isNative}
-                  onScan={startScan}
-                />
-              </Suspense>
-            </TabsContent>
-
-            <TabsContent value="custom">
-              <Suspense fallback={<PanelFallback />}>
-                <CustomPortsPanel
-                  formId="port-scan-custom"
-                  value={customPorts}
-                  onValueChange={(value) => void setQuery({ ports: value })}
-                  disabled={!host.trim() || scan.busy}
-                  browserMode={!isNative}
-                  onScan={startScan}
-                />
-              </Suspense>
-            </TabsContent>
-          </Tabs>
-
-          {scan.busy && (
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Scanning {host}...</span>
-                <span>{scanProgress.toFixed(0)}%</span>
-              </div>
-              <Progress value={scanProgress} className="w-full" />
-            </div>
+          {desktop && (
+            <Select
+              value={query.from}
+              onValueChange={(value) => {
+                // the stop button is about to belong to the other kind of run
+                active.stop()
+                void setQuery({ from: value as (typeof FROM)[number] })
+              }}
+            >
+              <SelectTrigger className="h-10 w-auto" aria-label="Test from">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="device">From this device</SelectItem>
+                <SelectItem value="internet">From the internet</SelectItem>
+              </SelectContent>
+            </Select>
           )}
-        </CardContent>
-      </Card>
+        </TargetForm>
 
-      {/* live region: probes land one at a time */}
-      <div aria-live="polite" aria-busy={scan.busy} className="space-y-4 sm:space-y-6">
-        {currentScan ? (
-          <Suspense fallback={<PanelFallback />}>
-            <ScanResults session={currentScan} onExport={exportResults} />
-          </Suspense>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={address.busy || busy}
+            onClick={address.run}
+          >
+            Use my address
+          </Button>
+          <div role="group" aria-label="Common ports" className="flex flex-wrap gap-1.5">
+            {device
+              ? SETS.map(({ label, value }) => (
+                  <Pick key={value} on={portText === value} onClick={() => setPorts(value)}>
+                    {label}
+                  </Pick>
+                ))
+              : COMMON.map((port) => (
+                  <Pick key={port} on={ports.includes(port)} onClick={() => toggle(port)}>
+                    <span className="tabular font-mono">{port}</span> {shortName(port)}
+                  </Pick>
+                ))}
+          </div>
+        </div>
+
+        {shownPortError ? (
+          <p id={`${portsId}-error`} role="alert" className="text-destructive text-sm">
+            {shownPortError}
+          </p>
         ) : (
-          <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-            Pick ports and start a scan - each port and its state appear here.
+          <p
+            id={`${portsId}-cost`}
+            className="text-muted-foreground max-w-prose text-sm text-pretty"
+          >
+            {own === host && own !== null && "This is your public address. "}
+            {cost(ports.length, device)}
+            {!active.data && !busy && " Only test systems you own or have permission to test."}
           </p>
         )}
       </div>
 
-      {scanHistory.length > 0 && (
-        <Suspense fallback={<PanelFallback />}>
-          <ScanHistory sessions={scanHistory} onExport={exportResults} />
+      <div className="space-y-8">
+        <p
+          aria-live="polite"
+          className={busy || sentence ? "max-w-prose text-lg text-pretty" : "sr-only"}
+        >
+          {busy ? (
+            `Testing ${active.data?.host ?? host}`
+          ) : sentence ? (
+            <>
+              <strong>{sentence.lead}</strong>
+              {sentence.rest}
+            </>
+          ) : null}
+        </p>
+        {active.error !== null && <RunError error={active.error} onRetry={() => start(host)} />}
+        {!exposure && !scan && !busy && active.error === null && (
+          <EmptyResult>
+            {device
+              ? "Open ports appear here as they are found, with what each service says about itself."
+              : "Whether each port is open, closed or silent from the internet, and the ports, software and possible vulnerabilities Shodan has on record."}
+          </EmptyResult>
+        )}
+        <Suspense fallback={<LoadingRows />}>
+          {exposure?.local ? (
+            <LocalCommands host={exposure.host} ports={ports} desktop={desktop} />
+          ) : exposure ? (
+            <OutsideResult
+              exposure={exposure}
+              busy={busy}
+              own={exposure.host === own}
+              onTest={(next) => {
+                void setQuery({ ports: next.join(", ") })
+                run(exposure.host, next)
+              }}
+              onRetry={() => start(host)}
+            />
+          ) : (
+            scan && <DeviceResult scan={scan} busy={busy} />
+          )}
         </Suspense>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Port Scanning Reference</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-6 text-sm md:grid-cols-2">
-            <div>
-              <h4 className="mb-2 font-semibold">Common Port Categories</h4>
-              <ul className="text-muted-foreground space-y-1">
-                <li>
-                  • <strong>1-1023:</strong> Well-known/system ports
-                </li>
-                <li>
-                  • <strong>1024-49151:</strong> Registered ports
-                </li>
-                <li>
-                  • <strong>49152-65535:</strong> Dynamic/private ports
-                </li>
-                <li>
-                  • <strong>TCP:</strong> Connection-oriented (most services)
-                </li>
-                <li>
-                  • <strong>UDP:</strong> Connectionless (DNS, DHCP) - not probeable here at all
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="mb-2 font-semibold">What the service column is</h4>
-              <ul className="text-muted-foreground space-y-1">
-                <li>• A name looked up from a static port table, not a banner read off the wire</li>
-                <li>• No service detection or version fingerprinting happens anywhere here</li>
-                <li>• An open port may be running something entirely different</li>
-                <li>• Only scan systems you own or have permission to test</li>
-                <li>• Unauthorized scanning may violate policy or law</li>
-              </ul>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      </div>
     </div>
+  )
+}
+
+function Pick({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <Button
+      type="button"
+      variant={on ? "secondary" : "outline"}
+      size="sm"
+      aria-pressed={on}
+      onClick={onClick}
+      className="gap-1.5"
+    >
+      {children}
+    </Button>
+  )
+}
+
+const shortName = (port: number) => portEntry(port)?.service.split(/[ ,]/)[0] ?? ""
+
+function cost(count: number, device: boolean): string {
+  if (device) {
+    return `Opens a TCP connection to ${count.toLocaleString("en-US")} ${count === 1 ? "port" : "ports"} from this device.`
+  }
+  if (count === 0) return "No port named, so this only looks up what Shodan has on record."
+  if (count > OUTSIDE_PORT_LIMIT) return `Up to ${OUTSIDE_PORT_LIMIT} ports in one run.`
+  return `TCP from ${placesFor(count).length} places: ${costOf(count)} of the 250 free tests an hour.`
+}
+
+function addressError(error: unknown): string | null {
+  if (error === null) return null
+  const { title } = describeNetError(error)
+  return `Your public address could not be read. ${title}.`
+}
+
+function describe(
+  exposure: Exposure | null,
+  scan: DeviceScan | null,
+  own: string | null
+): Sentence | null {
+  if (scan) return scanSentence(scan)
+  if (!exposure) return null
+  if (exposure.local) {
+    return {
+      lead: exposure.local,
+      rest: " Nothing on the internet can reach it, so test it from a computer on the same network.",
+    }
+  }
+  const host = exposure.host === own ? `your address ${own}` : exposure.host
+  if (exposure.checks.length > 0) return exposureSentence(host, exposure.checks)
+  return exposure.seen.state === "done"
+    ? seenSentence(exposure.host, exposure.seen.ip, exposure.seen.record)
+    : null
+}
+
+function rows(exposure: Exposure | null, scan: DeviceScan | null): string {
+  if (scan) {
+    return toCsv(
+      ["port", "service", "state", "ms", "banner"],
+      [
+        ...scan.open.map((report) => [
+          report.port,
+          portEntry(report.port)?.service ?? "",
+          "open",
+          report.ms ?? "",
+          report.banner ?? "",
+        ]),
+        ...Object.entries(scan.rest).flatMap(([state, ports]) =>
+          ports.map((port) => [port, portEntry(port)?.service ?? "", state, "", ""])
+        ),
+      ]
+    )
+  }
+  const record = exposure?.seen.state === "done" ? exposure.seen.record : null
+  return toCsv(
+    ["port", "service", "state", "source", "from", "ms"],
+    [
+      ...(exposure?.checks ?? []).flatMap((check) => {
+        const service = portEntry(check.port)?.service ?? ""
+        if (check.views.length === 0) {
+          const state = check.pending ? "not tested" : STATE_LABEL.unknown.toLowerCase()
+          return [[check.port, service, state, "Globalping", "", ""]]
+        }
+        return check.views.map((view) => [
+          check.port,
+          service,
+          STATE_LABEL[view.state].toLowerCase(),
+          "Globalping",
+          `${view.from}, ${view.network}`,
+          view.ms ?? "",
+        ])
+      }),
+      ...(record?.ports ?? []).map((port) => [
+        port,
+        portEntry(port)?.service ?? "",
+        "seen open",
+        "Shodan InternetDB, weekly",
+        "",
+        "",
+      ]),
+    ]
   )
 }

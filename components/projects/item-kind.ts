@@ -23,7 +23,6 @@ for (const tool of tools) {
 
 // types the old hand-entry form offered that no tool saves; frozen, a new saving tool sets projectItemType
 export const LEGACY_TYPE_TOOLS: Partial<Record<ProjectItemType, string>> = {
-  dns: "dns-tools",
   route: "routing-tools",
   mtu: "mtu-calculator",
   ipv6: "ipv6-tools",
