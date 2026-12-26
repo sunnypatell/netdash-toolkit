@@ -192,6 +192,7 @@ export const AWS_PLATFORM: AclPlatform = {
   directions: ["in", "out"],
   iface: "sg-0123456789abcdef0",
   ifaceLabel: "Security group ID",
+  allowOnly: true,
   extension: "json",
   mime: "application/json",
   nameError: plainName(63),
@@ -415,7 +416,13 @@ function buildWindows(spec: AclSpec): PlatformOutput {
     notes: [
       ...stateful("Windows", replies),
       ...noNeed(covered),
-      ...(inbound && spec.rest !== "permit" ? [LOCKOUT] : []),
+      ...(inbound
+        ? [
+            spec.rest === "permit"
+              ? "The last command turns off the block Windows keeps on all other inbound traffic, on public networks too."
+              : LOCKOUT,
+          ]
+        : []),
       ...(!inbound && spec.rest !== "permit"
         ? [
             "Blocking outbound by default stops every program no rule allows, DNS and updates included.",

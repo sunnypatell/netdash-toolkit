@@ -134,6 +134,29 @@ describe("acl generator", () => {
     expect(screen.getByText("The test packet stops here.")).toBeTruthy()
   })
 
+  it("warns that blocking one network blocks them all, and opens the rest in one press", () => {
+    open()
+    add("block 192.168.50.0/24")
+    expect(config()).toContain("20 deny ip any any")
+    const permit = () => screen.queryByRole("button", { name: "Permit everything else" })
+    permit()!.focus()
+    fireEvent.click(permit()!)
+    expect(config()).toContain("10 deny ip 192.168.50.0 0.0.0.255 any")
+    expect(config()).toContain("20 permit ip any any")
+    expect(permit()).toBeNull()
+    expect(document.activeElement).toBe(screen.getByLabelText("Everything else"))
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }))
+    expect(config()).toContain("20 deny ip any any")
+    // half a list has no last word yet
+    fireEvent.click(screen.getByRole("button", { name: "Blank rule" }))
+    expect(permit()).toBeNull()
+    cleanup()
+    // a security group could not write the rule once the rest is open
+    open("?platform=aws-sg&rules=deny;ip;192.168.50.0/24;;any;;;")
+    expect(screen.getByText(/Nothing is allowed: every rule denies/)).toBeTruthy()
+    expect(permit()).toBeNull()
+  })
+
   it("opens a link in the platform it names, and says which rules do not fit", () => {
     open("?platform=azure-nsg&rules=permit;gre;any;;any;;;%0Apermit;tcp;any;;any;443;;")
     expect(screen.getByText(/1 rule left out, because Azure NSG has no exact match/)).toBeTruthy()

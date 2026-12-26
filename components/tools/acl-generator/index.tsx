@@ -201,7 +201,18 @@ export function ACLGenerator() {
   const checked = useMemo(() => checkRules(rules), [rules])
   const resolved = useMemo(() => checked.flatMap((item) => item.resolved ?? []), [checked])
   const unresolved = checked.filter((item) => !item.resolved).map((item) => item.number)
-  const findings = useMemo(() => reviewRules(resolved, query.end), [resolved, query.end])
+  const partial = unresolved.length > 0
+  const allowOnly = platform.allowOnly === true
+  const findings = useMemo(
+    () => reviewRules(resolved, query.end, { partial, allowOnly }),
+    [resolved, query.end, partial, allowOnly]
+  )
+  const permitRest = () => {
+    // the button goes away with its finding
+    list.current?.querySelector<HTMLElement>("[data-rest]")?.focus()
+    void setQuery({ end: "permit" })
+    setNotice({ text: "Everything else is now permitted.", undo: now })
+  }
 
   const output =
     unresolved.length === 0 && rules.length > 0
@@ -392,7 +403,25 @@ export function ACLGenerator() {
         {rules.length > 0 && (
           <div className="space-y-3">
             <Answer spoken={sentence}>{sentence}</Answer>
-            {findings.length > 0 && <FindingList findings={findings} />}
+            {findings.length > 0 && (
+              <FindingList
+                findings={findings}
+                action={({ id }) =>
+                  id === "no-permit" &&
+                  !allowOnly && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={permitRest}
+                      className="mt-1"
+                    >
+                      Permit everything else
+                    </Button>
+                  )
+                }
+              />
+            )}
           </div>
         )}
 

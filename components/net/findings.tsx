@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   CheckCircle2,
   CircleHelp,
@@ -32,9 +33,12 @@ const TONE: Record<Severity, string> = {
 export function FindingList({
   findings,
   empty = "Nothing to report.",
+  action,
 }: {
   findings: readonly Finding[]
   empty?: string
+  // a button that carries out the advice
+  action?: (finding: Finding) => ReactNode
 }) {
   if (findings.length === 0) return <p className="text-muted-foreground text-sm">{empty}</p>
   return (
@@ -70,6 +74,7 @@ export function FindingList({
                   <CopyButton value={finding.fix} label="fix" />
                 </div>
               )}
+              {action?.(finding)}
               {finding.source && (
                 <p className="text-muted-foreground text-xs">Source: {finding.source}</p>
               )}

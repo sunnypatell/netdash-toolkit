@@ -362,6 +362,20 @@ describe("review", () => {
     expect(review("permit tcp any 10.0.0.5 443")).toEqual([])
   })
 
+  it("says when a list lets nothing through, unless a rule says so itself", () => {
+    const block = "deny ip 192.168.50.0/24 any"
+    for (const rest of ["deny", "deny-log"] as const) {
+      expect(review(block, rest)).toEqual(["risk no-permit"])
+    }
+    expect(review(block, "permit")).toEqual([])
+    expect(review(`${block}\npermit tcp any any 443`)).toEqual([])
+    expect(review(`${block}\ndeny ip any any`)).toEqual([])
+    expect(review("permit tcp any 10.0.0.5 443", "permit")).toEqual(["risk no-deny"])
+    expect(reviewRules(resolve(block), "deny", { partial: true })).toEqual([])
+    const [group] = reviewRules(resolve(block), "deny", { allowOnly: true })
+    expect(group.why).toContain("can only allow")
+  })
+
   it("compares wildcards with gaps by their bits", () => {
     const [even, one, odd] = resolve(
       "permit ip 10.0.0.0 0.0.0.254 any\npermit ip host 10.0.0.4 any\npermit ip host 10.0.0.5 any"
