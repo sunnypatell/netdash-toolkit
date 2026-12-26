@@ -459,7 +459,7 @@ function quoteTxt(value: string): string {
   const strings = Array.from({ length: Math.max(1, Math.ceil(bytes.length / 255)) }, (_, at) =>
     Array.from(bytes.subarray(at * 255, (at + 1) * 255), (byte) => {
       if (byte < 0x20 || byte > 0x7e) return `\\${String(byte).padStart(3, "0")}`
-      return String.fromCharCode(byte).replace(/[\\"]/, "\\$&")
+      return String.fromCharCode(byte).replace(/[\\"]/g, "\\$&")
     }).join("")
   )
   return strings.map((string) => `"${string}"`).join(" ")

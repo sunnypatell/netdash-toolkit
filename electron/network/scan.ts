@@ -13,7 +13,9 @@ export const connectTimeout = (platform: string, asked: number): number =>
 
 export function stateOf(error: unknown): PortState {
   const codes = errnosOf(error)
-  if (codes.some((code) => code === "ECONNREFUSED" || code === "ECONNRESET")) return "closed"
+  // a refusal is always ECONNREFUSED; linux reports a reset here when the port took the connection first
+  if (codes.includes("ECONNRESET")) return "open"
+  if (codes.includes("ECONNREFUSED")) return "closed"
   if (codes.some((code) => /^E(?:HOST|NET)(?:UNREACH|DOWN)$|^EADDRNOTAVAIL$/.test(code))) {
     return "unreachable"
   }
@@ -67,13 +69,17 @@ export function tryPort(
     const stop = () => finish({ port, state: "filtered" })
     const timer = setTimeout(stop, timeoutMs)
     signal.addEventListener("abort", stop, { once: true })
-    const failed = (error: Error) => finish({ port, state: stateOf(error) })
+    const elapsed = () => performance.now() - started
+    const failed = (error: Error) => {
+      const state = stateOf(error)
+      finish({ port, state, ...(state === "open" ? { ms: elapsed() } : {}) })
+    }
     socket.on("error", failed)
     socket.on("connect", () => {
       clearTimeout(timer)
       // a service that accepts and then hangs up is still an open port
       socket.off("error", failed).on("error", () => {})
-      const ms = performance.now() - started
+      const ms = elapsed()
       const open = (banner?: string) =>
         finish({ port, state: "open", ms, ...(banner ? { banner } : {}) })
       if (!banners) return open()

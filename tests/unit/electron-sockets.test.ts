@@ -93,7 +93,9 @@ describe("http", () => {
   })
 
   it("says when the port speaks something else", async () => {
-    const port = await open(createServer((socket) => socket.end("SSH-2.0-test\r\n")))
+    const port = await open(
+      createServer((socket) => socket.on("error", () => {}).write("SSH-2.0-test\r\n"))
+    )
     const url = new URL(`http://127.0.0.1:${port}/`)
     await expect(http({ ...args, url, follow: 0 }, context())).rejects.toMatchObject({
       code: "failed",
