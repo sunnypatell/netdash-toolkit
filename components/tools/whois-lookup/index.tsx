@@ -1,315 +1,55 @@
 "use client"
 
-import { Suspense, lazy, useState, type FormEvent } from "react"
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Suspense, lazy } from "react"
+import { parseAsString, useQueryStates } from "nuqs"
+import { Search } from "lucide-react"
+import { LoadingRows } from "@/components/net/run-status"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle, Download, ExternalLink, Globe, Loader2, Search } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { useAsyncAction } from "@/components/tools/shared/use-async-action"
-import { dateStamp, downloadTextFile } from "@/lib/download"
-import {
-  cleanQuery,
-  detectQueryType,
-  fetchRdap,
-  flattenEntities,
-  type LookupType,
-  type RDAPASNResponse,
-  type RDAPDomainResponse,
-  type RDAPIPResponse,
-} from "@/lib/rdap"
+import LookupPanel from "./lookup"
 
-// one chunk per domain panel
-const IPResult = lazy(() => import("./network-results").then((m) => ({ default: m.IPResult })))
-const ASNResult = lazy(() => import("./network-results").then((m) => ({ default: m.ASNResult })))
-const InfoPanel = lazy(() => import("./info"))
-const ContactsPanel = lazy(() => import("./contacts"))
-const NameserversPanel = lazy(() => import("./nameservers"))
-
-const TABS = ["info", "contacts", "nameservers"] as const
-
-type LookupStatus = "idle" | "success" | "error"
-
-function PanelFallback() {
-  return (
-    <p data-panel-fallback role="status" className="text-muted-foreground p-4 text-sm">
-      Loading...
-    </p>
-  )
-}
+const BulkPanel = lazy(() => import("./bulk"))
 
 export function WhoisLookup() {
-  // the query goes in the url, but rdap is third-party so it needs a button press
-  const [urlState, setUrlState] = useQueryStates(
+  const [query, setQuery] = useQueryStates(
     {
       q: parseAsString.withDefault(""),
-      tab: parseAsStringLiteral(TABS).withDefault("info"),
+      // older links name the panels of a single result here, and those all open the lookup
+      tab: parseAsString.withDefault("lookup"),
+      list: parseAsString.withDefault(""),
     },
     { history: "replace" }
   )
-  const { q: query, tab } = urlState
-
-  const [lookupType, setLookupType] = useState<LookupType>("domain")
-  // what was asked, not what the box says now: editing must not relabel the answer on screen
-  const [lookedUp, setLookedUp] = useState("")
-  const [status, setStatus] = useState<LookupStatus>("idle")
-  const [error, setError] = useState<string | null>(null)
-  const [authoritativeUrl, setAuthoritativeUrl] = useState<string | undefined>()
-  const [domainResult, setDomainResult] = useState<RDAPDomainResponse | null>(null)
-  const [ipResult, setIPResult] = useState<RDAPIPResponse | null>(null)
-  const [asnResult, setASNResult] = useState<RDAPASNResponse | null>(null)
-
-  const lookup = useAsyncAction(
-    async (_signal, type: LookupType, cleaned: string) => ({
-      type,
-      ...(await fetchRdap<unknown>(type, cleaned)),
-    }),
-    {
-      onSuccess: ({ type, data, authoritativeUrl: self }) => {
-        if (type === "domain") setDomainResult(data as RDAPDomainResponse)
-        else if (type === "ip") setIPResult(data as RDAPIPResponse)
-        else setASNResult(data as RDAPASNResponse)
-        setAuthoritativeUrl(self)
-        setStatus("success")
-      },
-      onError: (err) => {
-        setError(err.message || "Lookup failed")
-        setStatus("error")
-      },
-    }
-  )
-
-  const performLookup = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (lookup.busy) return
-    if (!query.trim()) {
-      setError("Enter a domain, IP address, or ASN")
-      setStatus("error")
-      return
-    }
-
-    const type = detectQueryType(query)
-    const cleaned = cleanQuery(query, type)
-    setLookupType(type)
-    setLookedUp(cleaned)
-    setStatus("idle")
-    setError(null)
-    setAuthoritativeUrl(undefined)
-    setDomainResult(null)
-    setIPResult(null)
-    setASNResult(null)
-    void lookup.run(type, cleaned)
-  }
-
-  // the rdap response is the answer, so the export is that object verbatim
-  const answer = domainResult ?? ipResult ?? asnResult
-  const exportAnswer = () => {
-    if (!answer) return
-    downloadTextFile(
-      JSON.stringify({ query: lookedUp, authoritativeUrl, answer }, null, 2),
-      `whois-${lookupType}-${dateStamp()}.json`,
-      "application/json"
-    )
-  }
-
-  const exampleQueries = [
-    { label: "example.com", type: "Domain" },
-    { label: "8.8.8.8", type: "IP" },
-    { label: "AS15169", type: "ASN" },
-    { label: "iana.org", type: "Domain" },
-    { label: "192.0.2.0/24", type: "IP" },
-  ]
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Search}
         title="WHOIS Lookup"
-        description="Look up domain registration, IP block ownership, and ASN information via RDAP"
+        description="Who holds a domain, IP address or AS number, and when a domain expires"
       />
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" />
-            Query
-          </CardTitle>
-          <CardDescription>Enter a domain name, IP address, or ASN (e.g., AS15169)</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="text-muted-foreground space-y-1 text-xs">
-            <p>
-              <strong>rdap.org</strong> reads the RFC 9224 bootstrap registries and redirects your
-              browser to whichever registry or RIR is authoritative for the query. Both that
-              redirector and the registry that answers see the query and your IP address.
-            </p>
-          </div>
-
-          <form onSubmit={performLookup} className="flex flex-col gap-4 sm:flex-row">
-            <div className="flex-1">
-              <Label htmlFor="whois-query" className="sr-only">
-                Query
-              </Label>
-              <Input
-                id="whois-query"
-                placeholder="example.com, 8.8.8.8, or AS15169"
-                value={query}
-                onChange={(e) => void setUrlState({ q: e.target.value })}
-                aria-invalid={status === "error"}
-                aria-describedby={error ? "whois-lookup-error" : undefined}
-              />
-            </div>
-            <Button type="submit" disabled={lookup.busy}>
-              {lookup.busy ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Looking up...
-                </>
-              ) : (
-                <>
-                  <Search className="mr-2 h-4 w-4" />
-                  Lookup
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="flex flex-wrap gap-2">
-            {exampleQueries.map((ex) => (
-              <Button
-                key={ex.label}
-                variant="outline"
-                size="sm"
-                onClick={() => void setUrlState({ q: ex.label })}
-              >
-                <Badge variant="outline" className="mr-2 text-xs">
-                  {ex.type}
-                </Badge>
-                {ex.label}
-              </Button>
-            ))}
-          </div>
-
-          {error && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription id="whois-lookup-error">{error}</AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* live region: the rdap response arrives asynchronously */}
-      <div aria-live="polite" aria-busy={lookup.busy} className="space-y-4 sm:space-y-6">
-        {status === "success" && answer && (
-          <div className="flex justify-end">
-            <Button variant="outline" size="sm" onClick={exportAnswer}>
-              <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-              Export
-            </Button>
-          </div>
-        )}
-
-        {status !== "success" && (
-          <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-            Enter a domain, IP address or ASN and press Lookup - registration data appears here.
-          </p>
-        )}
-
-        {domainResult && status === "success" && lookupType === "domain" && (
-          <Tabs
-            value={tab}
-            onValueChange={(value) => void setUrlState({ tab: value as (typeof TABS)[number] })}
-            className="space-y-4"
-          >
-            <TabsList>
-              <TabsTrigger value="info">Domain Info</TabsTrigger>
-              <TabsTrigger value="contacts">
-                Contacts ({flattenEntities(domainResult.entities).length})
-              </TabsTrigger>
-              <TabsTrigger value="nameservers">
-                Nameservers ({domainResult.nameservers?.length ?? 0})
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="info" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <InfoPanel domain={domainResult} authoritativeUrl={authoritativeUrl} />
-              </Suspense>
-            </TabsContent>
-
-            <TabsContent value="contacts" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <ContactsPanel domain={domainResult} />
-              </Suspense>
-            </TabsContent>
-
-            <TabsContent value="nameservers" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <NameserversPanel domain={domainResult} />
-              </Suspense>
-            </TabsContent>
-          </Tabs>
-        )}
-
-        {ipResult && status === "success" && (
-          <Suspense fallback={<PanelFallback />}>
-            <IPResult result={ipResult} authoritativeUrl={authoritativeUrl} />
+      <Tabs
+        value={query.tab === "bulk" ? "bulk" : "lookup"}
+        onValueChange={(tab) => void setQuery({ tab })}
+        className="gap-5"
+      >
+        <TabsList>
+          <TabsTrigger value="lookup">Lookup</TabsTrigger>
+          <TabsTrigger value="bulk">Expiry check</TabsTrigger>
+        </TabsList>
+        <TabsContent value="lookup">
+          <LookupPanel
+            query={query.q}
+            onQueryChange={(q) => void setQuery({ q: q || null })}
+            onList={(list) => void setQuery({ tab: "bulk", list })}
+          />
+        </TabsContent>
+        <TabsContent value="bulk">
+          <Suspense fallback={<LoadingRows />}>
+            <BulkPanel list={query.list} onListChange={(list) => void setQuery({ list })} />
           </Suspense>
-        )}
-
-        {asnResult && status === "success" && (
-          <Suspense fallback={<PanelFallback />}>
-            <ASNResult result={asnResult} authoritativeUrl={authoritativeUrl} />
-          </Suspense>
-        )}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>About WHOIS/RDAP</CardTitle>
-        </CardHeader>
-        <CardContent className="text-muted-foreground space-y-3 text-sm">
-          <p>
-            This tool uses{" "}
-            <a
-              href="https://www.icann.org/rdap"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              RDAP (Registration Data Access Protocol) <ExternalLink className="inline h-3 w-3" />
-            </a>
-            , the modern replacement for port-43 WHOIS. It is JSON over HTTPS with CORS, which is
-            why a browser can read it at all - classic WHOIS runs on TCP 43 and is unreachable from
-            a web page.
-          </p>
-          <div className="space-y-2">
-            <p className="text-foreground font-medium">Supported lookups:</p>
-            <ul className="list-inside list-disc space-y-1">
-              <li>
-                <strong>Domains</strong> - registration events, status, nameservers, contacts
-              </li>
-              <li>
-                <strong>IP addresses</strong> - block ownership, network name, organization
-              </li>
-              <li>
-                <strong>ASN</strong> - autonomous system information and operator
-              </li>
-            </ul>
-          </div>
-          <p>
-            Not every TLD runs an RDAP service. Where one does not exist, the bootstrap has nothing
-            to redirect to and the lookup fails with a 404 that means &quot;no service&quot;, not
-            &quot;not registered&quot;.
-          </p>
-        </CardContent>
-      </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

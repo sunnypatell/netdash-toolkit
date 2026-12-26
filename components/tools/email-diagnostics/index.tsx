@@ -1,302 +1,174 @@
 "use client"
 
-import { Suspense, lazy, useState, type FormEvent } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Suspense, lazy, useState } from "react"
+import { parseAsString, useQueryStates } from "nuqs"
+import { Mail } from "lucide-react"
+import { EmptyResult, LoadingRows, RunError } from "@/components/net/run-status"
+import { TargetForm } from "@/components/net/target-form"
+import { useRun } from "@/components/net/use-run"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle, Download, ExternalLink, Loader2, Mail, Server } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { useAsyncAction } from "@/components/tools/shared/use-async-action"
-import { dateStamp, downloadTextFile } from "@/lib/download"
-import {
-  COMMON_DKIM_SELECTORS,
-  cleanDomain,
-  looksLikeDomain,
-  runEmailDiagnostics,
-  type EmailDiagnosticResult,
-} from "@/lib/email-auth"
-// result panels only exist after a successful run, so they load on demand
-const ScoreCard = lazy(() => import("./score-card").then((m) => ({ default: m.ScoreCard })))
-const MXPanel = lazy(() => import("./mx").then((m) => ({ default: m.MXPanel })))
-const SPFPanel = lazy(() => import("./spf").then((m) => ({ default: m.SPFPanel })))
-const DKIMPanel = lazy(() => import("./dkim").then((m) => ({ default: m.DKIMPanel })))
-const DMARCPanel = lazy(() => import("./dmarc").then((m) => ({ default: m.DMARCPanel })))
+import { toCsv } from "@/lib/csv"
+import { VERDICT_WORD, findingsOf, verdictOf } from "@/lib/email/findings"
+import { diagnoseEmail, type EmailReport } from "@/lib/email/report"
+import { readEmailTarget, readSelectors } from "@/lib/email/target"
+import { SEVERITY_LABEL, findingsToMarkdown } from "@/lib/findings"
 
-type DiagnosticStatus = "idle" | "success" | "error"
+const Report = lazy(() => import("./report"))
 
-const EXAMPLE_DOMAINS = ["gmail.com", "microsoft.com", "proton.me", "fastmail.com"]
-
-const PanelFallback = () => (
-  <p role="status" className="text-muted-foreground text-sm" data-panel-fallback>
-    Loading panel...
-  </p>
-)
+const EXAMPLES = ["github.com", "protonmail.com", "example.com"]
 
 export function EmailDiagnostics() {
-  const [domain, setDomain] = useState("")
-  const [customSelector, setCustomSelector] = useState("")
-  const [status, setStatus] = useState<DiagnosticStatus>("idle")
-  const [error, setError] = useState<string | null>(null)
-  // the banner carries validation and lookup failures; only the first marks the field invalid
-  const [domainInvalid, setDomainInvalid] = useState(false)
-  const [result, setResult] = useState<EmailDiagnosticResult | null>(null)
-  const [progress, setProgress] = useState("")
-
-  const exportResults = () => {
-    if (!result) return
-    downloadTextFile(
-      JSON.stringify(result, null, 2),
-      `email-diagnostics-${result.domain}-${dateStamp()}.json`,
-      "application/json"
-    )
-  }
-
-  const diagnose = useAsyncAction(
-    (signal, cleanedDomain: string, selectors: string[]) =>
-      runEmailDiagnostics(cleanedDomain, {
-        selectors,
-        onProgress: (message) => {
-          if (!signal.aborted) setProgress(message)
-        },
-        // the signal rides the existing fetch seam, so leaving the page stops the remaining queries
-        fetchImpl: (input, init) => fetch(input, { ...init, signal }),
-      }),
+  const [query, setQuery] = useQueryStates(
     {
-      onSuccess: (diagnostics) => {
-        setResult(diagnostics)
-        setStatus("success")
-        setProgress("")
-      },
-      onError: (err) => {
-        setError(err.message || "Diagnostics failed")
-        setStatus("error")
-        setProgress("")
-      },
-    }
+      q: parseAsString.withDefault(""),
+      domain: parseAsString.withDefault(""),
+      selector: parseAsString.withDefault(""),
+    },
+    { history: "replace" }
+  )
+  const text = query.q || query.domain
+  const [invalid, setInvalid] = useState<string | null>(null)
+  const check = useRun<[string, string[]], EmailReport>(({ signal, update }, domain, selectors) =>
+    diagnoseEmail(domain, { signal, selectors, onUpdate: update })
   )
 
-  const performDiagnostics = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (diagnose.busy) return
-    const cleanedDomain = cleanDomain(domain)
-    if (!cleanedDomain) {
-      setDomainInvalid(true)
-      setError("Enter a domain name")
-      return
+  const start = (value: string) => {
+    const target = readEmailTarget(value)
+    if (!target) {
+      return setInvalid(
+        value.trim()
+          ? `${value.trim()} is not a valid domain. Enter one such as example.com, or a mail address.`
+          : "Enter a domain such as example.com, or a mail address."
+      )
     }
-    if (!looksLikeDomain(cleanedDomain)) {
-      setDomainInvalid(true)
-      setError(`"${cleanedDomain}" is not a valid domain name`)
-      return
+    const { selectors, invalid: rejected } = readSelectors(query.selector)
+    if (rejected.length > 0) {
+      return setInvalid(`${rejected[0]} is not a DKIM selector. It looks like google or s1.`)
     }
-
-    setStatus("idle")
-    setDomainInvalid(false)
-    setError(null)
-    setResult(null)
-    void diagnose.run(
-      cleanedDomain,
-      customSelector ? [customSelector.trim(), ...COMMON_DKIM_SELECTORS] : COMMON_DKIM_SELECTORS
-    )
+    setInvalid(null)
+    // a pasted mailbox or url leaves only its domain in the link
+    void setQuery({
+      q: target.domain,
+      domain: null,
+      selector: target.selector || query.selector || null,
+    })
+    check.run(target.domain, [...selectors, ...(target.selector ? [target.selector] : [])])
   }
+
+  const data = check.busy ? check.data : settled(check.data)
+  const verdict = data && verdictOf(data)
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Mail}
         title="Email Diagnostics"
-        description="Check MX records, SPF, DKIM, and DMARC configuration for any domain"
+        description="See whether a domain can be spoofed, and get the exact records that stop it"
         actions={
-          result &&
-          status === "success" && (
-            <Button variant="outline" size="sm" onClick={exportResults}>
-              <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-              Export
-            </Button>
-          )
+          <ExportMenu
+            name={`email-${data?.domain ?? "report"}`}
+            disabled={!data || check.busy}
+            formats={[
+              {
+                label: "Markdown report",
+                extension: "md",
+                mime: "text/plain",
+                build: () => toMarkdown(data!),
+              },
+              csvFormat(() =>
+                toCsv(
+                  ["Severity", "Finding", "Evidence", "Record name", "Record value"],
+                  findingsOf(data!).map((finding) => [
+                    SEVERITY_LABEL[finding.severity],
+                    finding.title,
+                    finding.evidence,
+                    finding.record?.name,
+                    finding.record?.value,
+                  ])
+                )
+              ),
+              jsonFormat(() => ({
+                ...data,
+                verdict: verdictOf(data!),
+                findings: findingsOf(data!),
+              })),
+            ]}
+          />
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Server className="h-5 w-5" aria-hidden="true" />
-            Domain Check
-          </CardTitle>
-          <CardDescription>
-            Enter a domain name or email address to analyze email authentication. Records are read
-            over DNS-over-HTTPS from Cloudflare, falling back to Google.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form onSubmit={performDiagnostics} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="domain">Domain</Label>
-                <Input
-                  id="domain"
-                  placeholder="example.com or user@example.com"
-                  value={domain}
-                  onChange={(e) => setDomain(e.target.value)}
-                  aria-invalid={domainInvalid}
-                  aria-describedby={error ? "email-diagnostics-error" : undefined}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="selector">Custom DKIM Selector (optional)</Label>
-                <Input
-                  id="selector"
-                  placeholder="e.g., google, selector1"
-                  value={customSelector}
-                  onChange={(e) => setCustomSelector(e.target.value)}
-                />
-              </div>
-            </div>
+      <TargetForm
+        label="Domain"
+        value={text}
+        onChange={(value) => {
+          void setQuery({ q: value || null, domain: null })
+          setInvalid(null)
+        }}
+        onRun={start}
+        onStop={check.stop}
+        busy={check.busy}
+        runLabel="Check"
+        placeholder="example.com"
+        error={invalid}
+        examples={EXAMPLES}
+      >
+        <Input
+          value={query.selector}
+          onChange={(event) => {
+            void setQuery({ selector: event.target.value || null })
+            setInvalid(null)
+          }}
+          aria-label="DKIM selector, optional"
+          placeholder="DKIM selector, optional"
+          autoCapitalize="none"
+          autoComplete="off"
+          spellCheck={false}
+          className="h-10 w-full font-mono sm:w-60 md:text-sm"
+        />
+      </TargetForm>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" disabled={diagnose.busy}>
-                {diagnose.busy ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                    {progress || "Analyzing..."}
-                  </>
-                ) : (
-                  <>
-                    <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-                    Run Diagnostics
-                  </>
-                )}
-              </Button>
-              {EXAMPLE_DOMAINS.map((example) => (
-                <Button
-                  key={example}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setDomain(example)}
-                >
-                  {example}
-                </Button>
-              ))}
-            </div>
-          </form>
+      {/* always mounted, because a live region that arrives with its text is often not read */}
+      <p role="status" className="sr-only">
+        {verdict
+          ? `${VERDICT_WORD[verdict.answer]} ${verdict.reason}`
+          : check.busy && "Reading the records"}
+      </p>
 
-          {error && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              <AlertDescription id="email-diagnostics-error">{error}</AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
+      {check.error !== null && <RunError error={check.error} onRetry={() => start(text)} />}
 
-      {/* the score is the headline, so it is what gets announced. the tab panels
-          below stay outside, or every tab switch re-reads the whole result. */}
-      <div role="status" aria-busy={diagnose.busy} className="space-y-4">
-        {status === "idle" && !diagnose.busy && (
-          <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-            The authentication score, MX records, SPF, DKIM and DMARC appear here. Nothing is looked
-            up until you run the diagnostics.
-          </p>
-        )}
-        {result && status === "success" && (
-          <>
-            {result.incomplete && (
-              <Alert>
-                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                <AlertDescription>
-                  At least one DNS lookup failed, so a missing record here may just be an unanswered
-                  query. The score is based on incomplete data.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <Suspense fallback={<PanelFallback />}>
-              <ScoreCard result={result} />
-            </Suspense>
-          </>
-        )}
-      </div>
-
-      {result && status === "success" && (
-        <>
-          <Tabs defaultValue="mx" className="space-y-4">
-            <TabsList>
-              <TabsTrigger value="mx">MX Records</TabsTrigger>
-              <TabsTrigger value="spf">SPF</TabsTrigger>
-              <TabsTrigger value="dkim">DKIM</TabsTrigger>
-              <TabsTrigger value="dmarc">DMARC</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="mx" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <MXPanel domain={result.domain} result={result.mx} />
-              </Suspense>
-            </TabsContent>
-
-            <TabsContent value="spf" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <SPFPanel result={result.spf} />
-              </Suspense>
-            </TabsContent>
-
-            <TabsContent value="dkim" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <DKIMPanel results={result.dkim} />
-              </Suspense>
-            </TabsContent>
-
-            <TabsContent value="dmarc" className="space-y-4">
-              <Suspense fallback={<PanelFallback />}>
-                <DMARCPanel domain={result.domain} result={result.dmarc} />
-              </Suspense>
-            </TabsContent>
-          </Tabs>
-        </>
+      {!data && !check.busy && check.error === null && (
+        <EmptyResult>
+          One run reads MX, SPF, DKIM, DMARC, MTA-STS, TLS reports, DANE and BIMI, and says what to
+          publish.
+        </EmptyResult>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>About Email Authentication</CardTitle>
-        </CardHeader>
-        <CardContent className="text-muted-foreground space-y-3 text-sm">
-          <div className="space-y-2">
-            <p className="text-foreground font-medium">What is checked:</p>
-            <ul className="list-inside list-disc space-y-1">
-              <li>
-                <strong>MX Records</strong> - Mail servers that receive email for the domain (RFC
-                5321), including the null MX of RFC 7505
-              </li>
-              <li>
-                <strong>SPF</strong> - Which servers may send for the domain, its qualifier, and the
-                10 DNS-lookup limit of RFC 7208
-              </li>
-              <li>
-                <strong>DKIM</strong> - Public keys published per selector (RFC 6376); only the
-                selectors listed above are probed
-              </li>
-              <li>
-                <strong>DMARC</strong> - Policy, subdomain policy, pct, alignment, and report
-                addresses (RFC 7489)
-              </li>
-            </ul>
-          </div>
-          <p>
-            Learn more about email authentication at{" "}
-            <a
-              href="https://dmarc.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              dmarc.org <ExternalLink className="inline h-3 w-3" aria-hidden="true" />
-            </a>
-          </p>
-        </CardContent>
-      </Card>
+      {!data && check.busy && <LoadingRows rows={6} label="Reading the records" />}
+
+      {data && (
+        <Suspense fallback={<LoadingRows rows={6} />}>
+          <Report report={data} />
+        </Suspense>
+      )}
     </div>
   )
+}
+
+// stopped halfway, the policy file is unread rather than still on its way
+function settled(report: EmailReport | null): EmailReport | null {
+  if (report?.mtaSts.policy?.state !== "pending") return report
+  const error = new Error("The check was stopped before it arrived")
+  return { ...report, mtaSts: { ...report.mtaSts, policy: { state: "failed", error } } }
+}
+
+function toMarkdown(report: EmailReport): string {
+  const { answer, reason } = verdictOf(report)
+  const findings = findingsOf(report).map(({ record, ...finding }) => ({
+    ...finding,
+    fix: record ? `${record.name} ${record.type} ${record.value}` : finding.fix,
+  }))
+  const list = findingsToMarkdown(`Email report for ${report.domain}`, findings)
+  return list.replace("\n\n", `\n\nCan it be spoofed? ${VERDICT_WORD[answer]} ${reason}\n\n`)
 }

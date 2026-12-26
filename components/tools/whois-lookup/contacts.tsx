@@ -1,90 +1,112 @@
-"use client"
+import type { ReactNode } from "react"
+import { CopyButton } from "@/components/ui/copy-button"
+import { distinctContacts, type ParsedContact } from "@/lib/rdap"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Building2, Info, Mail, MapPin, Phone, User } from "lucide-react"
-import { flattenEntities, redactedFieldNames, type RDAPDomainResponse } from "@/lib/rdap"
+const ROLE: Record<string, string> = {
+  registrant: "Holder",
+  registrar: "Registrar",
+  administrative: "Administrative",
+  technical: "Technical",
+  abuse: "Abuse",
+  billing: "Billing",
+  noc: "Network operations",
+  reseller: "Reseller",
+  routing: "Routing",
+  dnssec: "DNSSEC",
+}
 
-export default function ContactsPanel({ domain }: { domain: RDAPDomainResponse }) {
-  // rfc 9083 5.1: entities nest, so a flat pass dropped the abuse contact under the registrar
-  const contacts = flattenEntities(domain.entities)
-  const redacted = redactedFieldNames(domain)
+const roleName = (role: string) => ROLE[role] ?? `${role.charAt(0).toUpperCase()}${role.slice(1)}`
 
+const linkClass =
+  "text-link focus-visible:ring-ring rounded-sm break-all underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+
+function EmailLink({ email }: { email: string }) {
   return (
-    <div className="grid gap-4">
-      {redacted.length > 0 && (
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertDescription className="text-sm">
-            This registry declared {redacted.length} redacted field
-            {redacted.length === 1 ? "" : "s"} (RFC 9537): {redacted.join(", ")}. Those values exist
-            and are withheld from public RDAP - they are not missing from the registration.
-          </AlertDescription>
-        </Alert>
-      )}
+    <span className="inline-flex max-w-full items-center gap-1">
+      <a href={`mailto:${email}`} className={`${linkClass} font-mono`}>
+        {email}
+      </a>
+      <CopyButton value={email} label={email} />
+    </span>
+  )
+}
 
-      {contacts.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center">
-            <p className="text-muted-foreground">
-              No contact entities in the response. Most gTLD registries publish none at all since
-              GDPR, so this usually means &quot;not published&quot; rather than &quot;not
-              recorded&quot;.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        contacts.map((contact, index) => (
-          <Card key={`${contact.handle ?? "entity"}-${index}`}>
-            <CardHeader>
-              <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-                <User className="h-4 w-4" aria-hidden="true" />
-                {contact.name || contact.organization || contact.handle || "Contact"}
-                {contact.roles.map((role, i) => (
-                  <Badge key={i} variant="outline" className="text-xs capitalize">
-                    {role.replace(/_/g, " ")}
-                  </Badge>
-                ))}
-                {contact.depth > 0 && (
-                  <Badge variant="secondary" className="text-xs font-normal">
-                    nested contact
-                  </Badge>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-3 text-sm sm:grid-cols-2">
-                {contact.organization && (
-                  <div className="flex items-center gap-2">
-                    <Building2 className="text-muted-foreground h-4 w-4" aria-hidden="true" />
-                    <span>{contact.organization}</span>
-                  </div>
-                )}
-                {contact.emails.map((email, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <Mail className="text-muted-foreground h-4 w-4" aria-hidden="true" />
-                    <a href={`mailto:${email}`} className="text-primary break-all hover:underline">
-                      {email}
-                    </a>
-                  </div>
-                ))}
-                {contact.phones.map((phone, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <Phone className="text-muted-foreground h-4 w-4" aria-hidden="true" />
-                    <span>{phone}</span>
-                  </div>
-                ))}
-                {contact.address && (
-                  <div className="flex items-start gap-2 sm:col-span-2">
-                    <MapPin className="text-muted-foreground mt-0.5 h-4 w-4" aria-hidden="true" />
-                    <span>{contact.address}</span>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))
+export function AbuseLine({ emails }: { emails: readonly string[] }) {
+  if (emails.length === 0) return null
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 text-sm">
+      <span className="text-muted-foreground">Report abuse to</span>
+      {emails.map((email) => (
+        <EmailLink key={email} email={email} />
+      ))}
+    </p>
+  )
+}
+
+export function WebLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  )
+}
+
+export function Contacts({
+  contacts,
+  withheld,
+}: {
+  contacts: readonly ParsedContact[]
+  withheld: readonly string[]
+}) {
+  const shown = distinctContacts(contacts)
+  return (
+    <div className="space-y-3 text-sm">
+      {shown.length > 0 && (
+        <ul className="divide-y">
+          {shown.map((contact, index) => {
+            const lines = [contact.organization, contact.name].filter(Boolean)
+            return (
+              <li
+                key={index}
+                className="grid gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[10rem_1fr]"
+              >
+                <p className="text-muted-foreground">{contact.roles.map(roleName).join(", ")}</p>
+                <div className="min-w-0 space-y-1">
+                  {[...new Set(lines)].map((line, row) => (
+                    <p key={line} className={row === 0 ? "font-medium" : undefined}>
+                      {line}
+                    </p>
+                  ))}
+                  {contact.emails.map((email) => (
+                    <p key={email}>
+                      <EmailLink email={email} />
+                    </p>
+                  ))}
+                  {contact.phones.map((phone) => (
+                    <p key={phone} className="tabular font-mono">
+                      {phone}
+                    </p>
+                  ))}
+                  {contact.url && /^https?:/i.test(contact.url) && (
+                    <p>
+                      <WebLink href={contact.url}>Contact form</WebLink>
+                    </p>
+                  )}
+                  {contact.address && <p className="text-muted-foreground">{contact.address}</p>}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {withheld.length > 0 && (
+        <p className="text-muted-foreground max-w-prose text-pretty">
+          Held back by the registry or registrar: {withheld.join(", ")}.
+        </p>
+      )}
+      {shown.length === 0 && withheld.length === 0 && (
+        <p className="text-muted-foreground">The record names no contacts.</p>
       )}
     </div>
   )
