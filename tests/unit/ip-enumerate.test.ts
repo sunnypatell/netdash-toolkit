@@ -1,154 +1,225 @@
 import { describe, expect, it } from "vitest"
-import { enumerateAddresses, selectableCount, summarizeRange } from "@/lib/ip-enumerate"
+import {
+  EVERYTHING,
+  buildListFile,
+  fillLine,
+  hasEnds,
+  pageOf,
+  parseNumbers,
+  prefixesFor,
+  readRanges,
+  repeats,
+  selectAddresses,
+  type ListOptions,
+} from "@/lib/ip-enumerate"
+import { writeList } from "@/lib/list-format"
+import { bigIntToAddress } from "@/lib/net/cidr"
 
-describe("range summary boundaries", () => {
-  it("treats a /31 as a point-to-point link per rfc 3021", () => {
-    const summary = summarizeRange("192.0.2.10/31")
-    expect(summary.networkAddress).toBe("192.0.2.10")
-    // a /31 reserves nothing, so there is no broadcast address to report
-    expect(summary.broadcastAddress).toBeNull()
-    expect(summary.hasNetworkAndBroadcast).toBe(false)
-    expect(summary.firstUsable).toBe("192.0.2.10")
-    expect(summary.lastUsable).toBe("192.0.2.11")
-    expect(summary.totalAddresses).toBe(2)
-    expect(summary.usableHosts).toBe(2)
+const HOSTS: ListOptions = { ...EVERYTHING, includeNetwork: false, includeBroadcast: false }
+
+const entriesOf = (text: string) => {
+  const { entries, problems } = readRanges(text)
+  expect(problems, text).toEqual([])
+  return entries
+}
+
+function list(text: string, options: Partial<ListOptions> = {}, limit = 5000): string[] {
+  const selection = selectAddresses(entriesOf(text), { ...HOSTS, ...options })
+  return Array.from({ length: Math.min(limit, Number(selection.count)) }, (_, index) => {
+    const { value, version } = selection.at(BigInt(index))
+    return bigIntToAddress(value, version)
+  })
+}
+
+const countOf = (text: string, options: Partial<ListOptions> = {}) =>
+  selectAddresses(entriesOf(text), { ...HOSTS, ...options }).count
+
+describe("what people paste", () => {
+  it.each([
+    ["192.168.1.200/24", 254n, "192.168.1.1"],
+    ["10.0.0.0 255.255.252.0", 1022n, "10.0.0.1"],
+    ["10.0.0.5 - 10.0.0.9", 5n, "10.0.0.5"],
+    ["10.0.0.5-10.0.0.9", 5n, "10.0.0.5"],
+    ["10.0.0.5 to 10.0.0.9", 5n, "10.0.0.5"],
+    ["10.0.0.5-9", 5n, "10.0.0.5"],
+    ["10.0.*.*", 65534n, "10.0.0.1"],
+    ["10.0.*", 65534n, "10.0.0.1"],
+    ["10[.]0[.]0[.]0/30", 2n, "10.0.0.1"],
+    ["2001:db8::/126", 4n, "2001:db8::"],
+    ["2001:db8::a-2001:db8::f", 6n, "2001:db8::a"],
+  ])("%s", (text, count, first) => {
+    expect(countOf(text)).toBe(count)
+    expect(list(text)[0]).toBe(first)
   })
 
-  it("treats a /32 as a host route", () => {
-    const summary = summarizeRange("203.0.113.7/32")
-    expect(summary.broadcastAddress).toBeNull()
-    expect(summary.firstUsable).toBe("203.0.113.7")
-    expect(summary.lastUsable).toBe("203.0.113.7")
-    expect(summary.totalAddresses).toBe(1)
-    expect(summary.usableHosts).toBe(1)
-  })
-
-  it("keeps network and broadcast for /30 and shorter", () => {
-    const summary = summarizeRange("10.1.2.4/30")
-    expect(summary.networkAddress).toBe("10.1.2.4")
-    expect(summary.broadcastAddress).toBe("10.1.2.7")
-    expect(summary.firstUsable).toBe("10.1.2.5")
-    expect(summary.lastUsable).toBe("10.1.2.6")
-    expect(summary.usableHosts).toBe(2)
-  })
-
-  it("normalises a host address onto its network", () => {
-    expect(summarizeRange("192.168.1.200/24").cidr).toBe("192.168.1.0/24")
-    expect(summarizeRange("192.168.1.200/24").networkAddress).toBe("192.168.1.0")
-  })
-
-  it("survives the top of the address space", () => {
-    const summary = summarizeRange("255.255.255.255/32")
-    expect(summary.networkAddress).toBe("255.255.255.255")
-    expect(summary.lastUsable).toBe("255.255.255.255")
-
-    const slash31 = summarizeRange("255.255.255.254/31")
-    expect(slash31.lastUsable).toBe("255.255.255.255")
-    expect(enumerateAddresses(slash31, { limit: 10 })).toEqual([
-      "255.255.255.254",
-      "255.255.255.255",
+  it("walks each octet of a pattern on its own", () => {
+    expect(list("10.0.1-2.1,10.0.0.254-255")).toEqual([
+      "10.0.1.1",
+      "10.0.2.1",
+      "10.0.0.254",
+      "10.0.0.255",
     ])
+    expect(countOf("10.1-3.*.1")).toBe(768n)
+    expect(list("10.1-3.*.1").at(-1)).toBe("10.3.255.1")
+  })
 
-    const slash30 = summarizeRange("255.255.255.252/30")
-    expect(slash30.broadcastAddress).toBe("255.255.255.255")
-    expect(enumerateAddresses(slash30, { limit: 10, includeBroadcast: true })).toEqual([
+  it("joins several entries in the order they were written", () => {
+    expect(list("10.0.1.0/30\n10.0.0.0/30")).toEqual([
+      "10.0.1.1",
+      "10.0.1.2",
+      "10.0.0.1",
+      "10.0.0.2",
+    ])
+    expect(repeats(entriesOf("10.0.0.0/24 10.0.0.128/25"))).toBe(1)
+    expect(repeats(entriesOf("10.0.0.0/25 10.0.0.128/25"))).toBe(0)
+  })
+
+  it.each(["192.168.1.0/33", "not-an-ip/24", "192.168.1.256/24", "10.0.0.9-5", "10.0.300.*"])(
+    "refuses %s with a reason",
+    (text) => {
+      const { entries, problems } = readRanges(text)
+      expect(entries).toEqual([])
+      expect(problems[0].reason.length).toBeGreaterThan(10)
+    }
+  )
+})
+
+describe("network and broadcast addresses", () => {
+  it("leaves both out of a /28 and puts either back", () => {
+    expect(list("192.168.1.0/28")).toHaveLength(14)
+    expect(list("192.168.1.0/28", { includeNetwork: true })[0]).toBe("192.168.1.0")
+    expect(list("192.168.1.0/28", { includeBroadcast: true }).at(-1)).toBe("192.168.1.15")
+  })
+
+  it("has none to leave out of a /31, a /32, a range or ipv6", () => {
+    // rfc 3021: both ends of a /31 are usable
+    expect(list("192.0.2.10/31")).toEqual(["192.0.2.10", "192.0.2.11"])
+    expect(list("203.0.113.7/32")).toEqual(["203.0.113.7"])
+    expect(list("10.0.0.0-10.0.0.2")).toEqual(["10.0.0.0", "10.0.0.1", "10.0.0.2"])
+    for (const text of ["192.0.2.10/31", "10.0.0.0-10.0.0.2", "2001:db8::/126"])
+      expect(hasEnds(entriesOf(text)[0]), text).toBe(false)
+  })
+
+  it("treats a range or a wildcard that is a whole prefix as that prefix", () => {
+    expect(countOf("10.0.0.0-10.0.0.255")).toBe(254n)
+    expect(countOf("10.0.0.*")).toBe(254n)
+  })
+
+  it("survives both edges of the address space", () => {
+    expect(list("255.255.255.252/30", { includeBroadcast: true })).toEqual([
       "255.255.255.253",
       "255.255.255.254",
       "255.255.255.255",
     ])
-  })
-
-  it("handles a default route without overflowing", () => {
-    const summary = summarizeRange("0.0.0.0/0")
-    expect(summary.totalAddresses).toBe(4294967296)
-    expect(summary.usableHosts).toBe(4294967294)
-    expect(summary.firstUsable).toBe("0.0.0.1")
-    expect(summary.lastUsable).toBe("255.255.255.254")
-    expect(enumerateAddresses(summary, { limit: 3 })).toEqual(["0.0.0.1", "0.0.0.2", "0.0.0.3"])
-    expect(enumerateAddresses(summary, { limit: 2, order: "desc" })).toEqual([
+    expect(countOf("0.0.0.0/0")).toBe(4294967294n)
+    expect(list("0.0.0.0/0", {}, 2)).toEqual(["0.0.0.1", "0.0.0.2"])
+    expect(list("0.0.0.0/0", { descending: true }, 2)).toEqual([
       "255.255.255.254",
       "255.255.255.253",
     ])
+    expect(countOf("::/0")).toBe(1n << 128n)
   })
 })
 
-describe("enumeration never duplicates an address", () => {
-  const cidrs = [
-    "192.168.1.0/24",
-    "192.168.1.0/28",
-    "10.0.0.0/30",
-    "10.0.0.0/31",
-    "10.0.0.1/32",
-    "255.255.255.255/32",
-  ]
-
-  for (const includeNetwork of [false, true]) {
-    for (const includeBroadcast of [false, true]) {
-      it.each(cidrs)(
-        `${includeNetwork ? "with" : "without"} network, ${
-          includeBroadcast ? "with" : "without"
-        } broadcast: %s is duplicate free`,
-        (cidr) => {
-          const summary = summarizeRange(cidr)
-          const options = { includeNetwork, includeBroadcast, limit: 300 }
-          const list = enumerateAddresses(summary, options)
-          expect(new Set(list).size).toBe(list.length)
-          expect(list.length).toBe(Math.min(selectableCount(summary, options), 300))
-        }
-      )
+describe("filters", () => {
+  it("agrees with walking the whole range", () => {
+    const texts = ["10.0.0.0/22", "10.0.0.7-10.0.2.200", "10.0.1-3.5-90", "0.0.0.0/23"]
+    const wanted = [
+      { lastOctets: [1, 2, 3, 254] },
+      { lastOctets: [0, 255] },
+      { lastOctets: [100], every: 2 },
+      { every: 7 },
+      { every: 7, descending: true },
+    ]
+    for (const text of texts) {
+      for (const filter of wanted) {
+        const { lastOctets = null, every = 1, descending = false } = filter as Partial<ListOptions>
+        const all = list(text).filter(
+          (ip) => !lastOctets || lastOctets.includes(Number(ip.split(".")[3]))
+        )
+        const slow = all.filter((_, index) => index % every === 0)
+        if (descending) slow.reverse()
+        expect(list(text, filter), `${text} ${JSON.stringify(filter)}`).toEqual(slow)
+      }
     }
-  }
-
-  it("excludes network and broadcast by default on a /28", () => {
-    const summary = summarizeRange("192.168.1.0/28")
-    const list = enumerateAddresses(summary, { limit: 100 })
-    expect(list[0]).toBe("192.168.1.1")
-    expect(list.at(-1)).toBe("192.168.1.14")
-    expect(list).toHaveLength(14)
-    expect(list).not.toContain("192.168.1.0")
-    expect(list).not.toContain("192.168.1.15")
   })
 
-  it("includes both ends when asked", () => {
-    const list = enumerateAddresses(summarizeRange("192.168.1.0/29"), {
-      includeNetwork: true,
-      includeBroadcast: true,
-      limit: 100,
+  it("answers for a /8 without walking it", () => {
+    expect(countOf("10.0.0.0/8", { lastOctets: [1] })).toBe(65536n)
+    expect(list("10.0.0.0/8", { lastOctets: [1], descending: true }, 1)).toEqual(["10.255.255.1"])
+  })
+
+  it("reads lists of numbers strictly", () => {
+    expect(parseNumbers("1-3, 254 10", 0, 255)).toEqual([1, 2, 3, 10, 254])
+    expect(parseNumbers("1 - 3", 0, 255)).toEqual([1, 2, 3])
+    for (const text of ["", "3-1", "256", "1-", "a", "1.5"])
+      expect(parseNumbers(text, 0, 255), text).toBeNull()
+  })
+})
+
+describe("output", () => {
+  it("fills in a line", () => {
+    const [address] = [selectAddresses(entriesOf("10.0.0.0/24"), HOSTS).at(4n)]
+    expect(fillLine("{ip}", address, 4n)).toBe("10.0.0.5")
+    expect(fillLine("host-{n} {ip}/{prefix} {ptr} {other}", address, 4n)).toBe(
+      "host-5 10.0.0.5/24 5.0.0.10.in-addr.arpa {other}"
+    )
+    // a range has no prefix of its own, so each address is a host
+    const single = selectAddresses(entriesOf("10.0.0.1-10.0.0.9"), HOSTS).at(0n)
+    expect(fillLine("{ip}/{prefix}", single, 0n)).toBe("10.0.0.1/32")
+  })
+
+  it("writes each format as the tool that reads it expects", () => {
+    expect(writeList(["10.0.0.1", "10.0.0.2"], "lines")).toBe("10.0.0.1\n10.0.0.2\n")
+    expect(writeList(["10.0.0.1", "10.0.0.2"], "comma")).toBe("10.0.0.1,10.0.0.2\n")
+    expect(JSON.parse(writeList(["10.0.0.1", 'a"b'], "json"))).toEqual(["10.0.0.1", 'a"b'])
+    expect(writeList(["10.0.0.1", "it's"], "powershell")).toBe("@(\n  '10.0.0.1',\n  'it''s'\n)\n")
+    expect(writeList([], "json")).toBe("")
+  })
+
+  it("puts every address in the file, not the page on screen", async () => {
+    const selection = selectAddresses(entriesOf("10.0.0.0/17"), HOSTS)
+    expect(pageOf(selection, 0n, "{ip}")).toHaveLength(256)
+    expect(pageOf(selection, 127n, "{ip}")).toHaveLength(254)
+
+    const progress: number[] = []
+    const options = { line: "{ip}", signal: new AbortController().signal }
+    const file = await buildListFile(selection, {
+      ...options,
+      format: "json",
+      onProgress: (done) => progress.push(done),
     })
-    expect(list).toEqual([
-      "192.168.1.0",
-      "192.168.1.1",
-      "192.168.1.2",
-      "192.168.1.3",
-      "192.168.1.4",
-      "192.168.1.5",
-      "192.168.1.6",
-      "192.168.1.7",
-    ])
+    const addresses: string[] = JSON.parse(await file.text())
+    expect(addresses).toHaveLength(32766)
+    expect(new Set(addresses).size).toBe(32766)
+    expect(addresses.at(-1)).toBe("10.0.127.254")
+    expect(progress.at(-1)).toBe(1)
+    const lines = await buildListFile(selection, {
+      ...options,
+      format: "lines",
+      onProgress: () => {},
+    })
+    expect((await lines.text()).split("\n")).toHaveLength(32767)
   })
 
-  it("cannot exclude a /31 endpoint, because neither end is reserved", () => {
-    const summary = summarizeRange("10.0.0.0/31")
-    expect(enumerateAddresses(summary, { limit: 10 })).toEqual(["10.0.0.0", "10.0.0.1"])
-    expect(enumerateAddresses(summary, { limit: 10, includeNetwork: true })).toEqual([
-      "10.0.0.0",
-      "10.0.0.1",
-    ])
+  it("stops when it is told to", async () => {
+    const controller = new AbortController()
+    const selection = selectAddresses(entriesOf("10.0.0.0/8"), HOSTS)
+    const file = buildListFile(selection, {
+      format: "lines",
+      line: "{ip}",
+      signal: controller.signal,
+      onProgress: () => controller.abort(),
+    })
+    await expect(file).rejects.toThrow()
   })
 
-  it("descending returns the top of the range, not a reversed page", () => {
-    const summary = summarizeRange("192.168.1.0/24")
-    expect(enumerateAddresses(summary, { limit: 3, order: "desc" })).toEqual([
-      "192.168.1.254",
-      "192.168.1.253",
-      "192.168.1.252",
+  it("gives the prefixes that cover a range", () => {
+    expect(prefixesFor(entriesOf("10.0.0.5-10.0.0.8")[0])).toEqual([
+      "10.0.0.5/32",
+      "10.0.0.6/31",
+      "10.0.0.8/32",
     ])
-  })
-
-  it("rejects malformed input", () => {
-    expect(() => summarizeRange("192.168.1.0/33")).toThrow()
-    expect(() => summarizeRange("192.168.1.0")).toThrow()
-    expect(() => summarizeRange("not-an-ip/24")).toThrow()
-    expect(() => summarizeRange("192.168.1.256/24")).toThrow()
+    expect(prefixesFor(entriesOf("10.0.0.0/24")[0])).toBeNull()
   })
 })

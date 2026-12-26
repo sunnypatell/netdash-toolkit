@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest"
 import {
   buildCharset,
+  characterClasses,
   CHARS,
-  entropyBits,
+  crackTime,
   EmptyCharsetError,
+  generatePassphrase,
   generatePassword,
+  generatePin,
+  isCommonPin,
+  passphraseBits,
+  passwordBits,
   strengthOf,
   uniformIndex,
   type PasswordOptions,
 } from "@/lib/password-gen"
+import { EFF_WORDS } from "@/lib/eff-words"
 
 const base: PasswordOptions = {
   length: 16,
@@ -79,29 +86,127 @@ describe("empty charset is an error, not silent fallback", () => {
   })
 
   it("entropy is 0, never -Infinity", () => {
-    const strength = strengthOf(0, 16)
-    expect(strength.entropy).toBe(0)
-    expect(Number.isFinite(strength.entropy)).toBe(true)
-    expect(strengthOf(1, 16).entropy).toBe(0)
+    const none = { ...base, uppercase: false, lowercase: false, numbers: false, symbols: false }
+    expect(passwordBits(none)).toBe(0)
   })
 })
 
-describe("entropy reflects the charset actually used", () => {
-  it("shrinks when exclusions shrink the charset", () => {
-    const full = buildCharset(base).length
-    const trimmed = buildCharset({ ...base, excludeSimilar: true, excludeAmbiguous: true }).length
-    expect(trimmed).toBeLessThan(full)
-    expect(entropyBits(trimmed, 16)).toBeLessThan(entropyBits(full, 16))
+describe("entropy counts the passwords that can really come out", () => {
+  it("is length times log2 of the set when only one class is used", () => {
+    const digits = { ...base, uppercase: false, lowercase: false, symbols: false, length: 10 }
+    expect(passwordBits(digits)).toBeCloseTo(10 * Math.log2(10), 10)
   })
 
-  it("stays finite for the maximum length", () => {
-    const bits = entropyBits(buildCharset(base).length, 128)
-    expect(Number.isFinite(bits)).toBe(true)
-    expect(bits).toBeGreaterThan(700)
+  it("matches a brute force count when every class has to appear", () => {
+    // ten digits and two symbols: all of them, less the ones with no symbol or no digit
+    const small: PasswordOptions = {
+      ...base,
+      length: 3,
+      uppercase: false,
+      lowercase: false,
+      symbolSet: "!?",
+    }
+    expect(characterClasses(small)).toEqual([CHARS.numbers, "!?"])
+    expect(passwordBits(small)).toBeCloseTo(Math.log2(12 ** 3 - 10 ** 3 - 2 ** 3), 10)
   })
 
-  it("matches length * log2(size)", () => {
-    expect(entropyBits(64, 10)).toBeCloseTo(60, 10)
+  it("shrinks when exclusions shrink the set, and stays finite at the longest", () => {
+    expect(passwordBits({ ...base, excludeSimilar: true })).toBeLessThan(passwordBits(base))
+    const long = passwordBits({ ...base, length: 128 })
+    expect(long).toBeGreaterThan(820)
+    expect(long).toBeLessThan(128 * Math.log2(88))
+  })
+})
+
+describe("every ticked class is in the password", () => {
+  it("even at the shortest length", () => {
+    for (let i = 0; i < 300; i++) {
+      const password = generatePassword({ ...base, length: 4 })
+      expect(password).toMatch(/[A-Z]/)
+      expect(password).toMatch(/[a-z]/)
+      expect(password).toMatch(/\d/)
+      expect(password).toMatch(/[^A-Za-z0-9]/)
+      expect(password).toHaveLength(4)
+    }
+  })
+
+  it("draws only from the symbols that were allowed", () => {
+    const options: PasswordOptions = { ...base, symbolSet: "-_ aé-" }
+    expect(characterClasses(options)[3]).toBe("-_")
+    for (let i = 0; i < 50; i++) expect(generatePassword(options)).toMatch(/^[\w-]+$/)
+  })
+})
+
+describe("passphrases", () => {
+  const words = EFF_WORDS.split(" ")
+
+  it("uses the whole eff list: 7776 different words", () => {
+    expect(words).toHaveLength(7776)
+    expect(new Set(words).size).toBe(7776)
+    expect(words[0]).toBe("abacus")
+    expect(words.at(-1)).toBe("zoom")
+  })
+
+  it("draws words, capitals, a digit and a separator", () => {
+    const phrase = generatePassphrase(words, {
+      words: 5,
+      separator: ".",
+      capitalize: true,
+      digit: true,
+    })
+    const parts = phrase.split(".")
+    expect(parts).toHaveLength(5)
+    expect(parts.filter((part) => /\d$/.test(part))).toHaveLength(1)
+    for (const part of parts) {
+      expect(part).toMatch(/^[A-Z]/)
+      expect(words).toContain(part.replace(/\d$/, "").toLowerCase())
+    }
+  })
+
+  it("counts entropy per word, and the digit by its value and place", () => {
+    const plain = { words: 6, separator: "-", capitalize: true, digit: false }
+    expect(passphraseBits(7776, plain)).toBeCloseTo(77.55, 2)
+    expect(passphraseBits(7776, { ...plain, digit: true })).toBeCloseTo(77.55 + Math.log2(60), 2)
+  })
+})
+
+describe("pins", () => {
+  it("skips the ones people try first", () => {
+    for (const pin of [
+      "0000",
+      "1212",
+      "1234",
+      "9876",
+      "1987",
+      "2024",
+      "2580",
+      "111111",
+      "123456",
+    ]) {
+      expect(isCommonPin(pin), pin).toBe(true)
+    }
+    for (const pin of ["4071", "8391", "120394"]) expect(isCommonPin(pin), pin).toBe(false)
+    for (let i = 0; i < 200; i++) {
+      const pin = generatePin(4)
+      expect(pin).toMatch(/^\d{4}$/)
+      expect(isCommonPin(pin)).toBe(false)
+    }
+  })
+})
+
+describe("time to guess", () => {
+  it("is half the space divided by the rate, in words", () => {
+    expect(crackTime(1, 1)).toBe("1 second")
+    expect(crackTime(13.3, 10)).toBe("8 minutes")
+    expect(crackTime(40, 2e12)).toBe("less than a second")
+    expect(crackTime(77.55, 2e12)).toBe("1,800 years")
+    expect(crackTime(100, 2e12)).toBe("10 billion years")
+    expect(crackTime(300, 10)).toMatch(/longer than the universe/)
+  })
+
+  it("does not call a short password strong", () => {
+    expect(strengthOf(passwordBits({ ...base, length: 6 })).label).toBe("Weak")
+    expect(strengthOf(passwordBits({ ...base, length: 16 })).label).toBe("Strong")
   })
 })
 

@@ -65,7 +65,7 @@ const CASES: Case[] = [
     slug: "mac-formatter",
     load: async () => (await import("@/components/tools/mac-formatter")).MACFormatter,
     search: "?mac=zzz",
-    field: { id: "mac" },
+    field: { label: /^MAC addresses$/ },
     says: /12 hex digits/i,
   },
   {
@@ -73,8 +73,22 @@ const CASES: Case[] = [
     load: async () =>
       (await import("@/components/tools/subnet-mask-converter")).SubnetMaskConverter,
     search: "?mask=999.999.999.999",
-    field: { id: "mask" },
-    says: /\w{4,}/,
+    field: { label: /^Subnet mask$/ },
+    says: /999 is above 255/i,
+  },
+  {
+    slug: "vlsm-planner",
+    load: async () => (await import("@/components/tools/vlsm-planner")).VLSMPlanner,
+    search: "?network=192.168.0.0&prefix=2e1",
+    field: { label: /^Parent network$/ },
+    says: /prefix length must be a whole number from 0 to 32/i,
+  },
+  {
+    slug: "cidr-workbench",
+    load: async () => (await import("@/components/tools/cidr-workbench")).CIDRWorkbench,
+    search: "?a=10.0.0.300/24",
+    field: { label: /^Your list$/ },
+    says: /300 is above 255/i,
   },
   {
     slug: "uptime-calculator",
@@ -87,14 +101,14 @@ const CASES: Case[] = [
     slug: "ip-converter",
     load: async () => (await import("@/components/tools/ip-converter")).IPConverter,
     search: "?value=notanip",
-    field: { id: "ip-input" },
+    field: { label: /^IP address or list$/ },
     says: /not a valid/i,
   },
   {
     slug: "ip-enumerator",
     load: async () => (await import("@/components/tools/ip-enumerator")).IPEnumerator,
     search: "?cidr=notacidr",
-    field: { id: "cidr" },
+    field: { label: /^Prefix, range or wildcard$/ },
     says: /\w{4,}/,
   },
   {

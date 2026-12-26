@@ -1,20 +1,16 @@
 // @vitest-environment happy-dom
 import { createElement } from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import axe from "axe-core"
-import { CIDRPanel } from "@/components/tools/reference-hub/cidr-panel"
-import { IPv4RangesPanel } from "@/components/tools/reference-hub/ipv4-ranges-panel"
-import { IPv6RangesPanel } from "@/components/tools/reference-hub/ipv6-ranges-panel"
-import { PortsPanel } from "@/components/tools/reference-hub/ports-panel"
-import { ProtocolsPanel } from "@/components/tools/reference-hub/protocols-panel"
-import { SubnetsPanel } from "@/components/tools/reference-hub/subnets-panel"
-import { DNSPanel } from "@/components/tools/network-tester/dns-panel"
-import { IPv6Panel } from "@/components/tools/network-tester/ipv6-panel"
-import { MTUPanel } from "@/components/tools/network-tester/mtu-panel"
-import { OUIPanel } from "@/components/tools/network-tester/oui-panel"
-import { RTTPanel } from "@/components/tools/network-tester/rtt-panel"
-import { ThroughputPanel } from "@/components/tools/network-tester/throughput-panel"
+import { EntryTable } from "@/components/tools/shared/entry-table"
+import { ReferenceTable } from "@/components/tools/shared/reference-table"
+import { Results } from "@/components/tools/reference-hub/results"
+import { ENTRIES } from "@/lib/reference/all"
+import { TABLE_IDS, tableInfo, type TableId } from "@/lib/reference/entry"
+
+// links prefetch through the router, which only exists inside next
+vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
 
 // each panel mounted alone, no parent and no provider; the tool level suites see only tab one
 
@@ -51,136 +47,101 @@ async function violationsOf(container: HTMLElement) {
   }))
 }
 
-const panels = [
-  ["ports", () => createElement(PortsPanel, { searchTerm: "" })],
-  ["ipv4 ranges", () => createElement(IPv4RangesPanel, { searchTerm: "" })],
-  ["ipv6 ranges", () => createElement(IPv6RangesPanel, { searchTerm: "" })],
-  ["cidr", () => createElement(CIDRPanel, { searchTerm: "" })],
-  ["protocols", () => createElement(ProtocolsPanel, { searchTerm: "" })],
-  ["subnets", () => createElement(SubnetsPanel, { searchTerm: "" })],
-  ["rtt", () => createElement(RTTPanel, { isNative: false })],
-  ["rtt (desktop)", () => createElement(RTTPanel, { isNative: true })],
-  ["throughput", () => createElement(ThroughputPanel, {})],
-  ["dns", () => createElement(DNSPanel, {})],
-  ["mtu", () => createElement(MTUPanel, {})],
-  ["oui", () => createElement(OUIPanel, {})],
-  ["ipv6 tools", () => createElement(IPv6Panel, {})],
-] as const
+const noop = () => {}
+const rowsOf = (table: TableId) => ENTRIES.filter((entry) => entry.table === table)
+const results = (q: string, table: TableId | null = null) =>
+  createElement(Results, { q, table, onTable: noop, onBrowse: noop, onShown: noop })
 
 afterEach(cleanup)
 
-describe("panels render standalone", () => {
-  it.each(panels)("%s mounts on its own with no axe violations", async (name, element) => {
-    const { container } = render(element())
-    expect(container.textContent?.trim().length ?? 0, `${name} rendered nothing`).toBeGreaterThan(0)
+describe("every bundled table renders standalone", () => {
+  it.each(TABLE_IDS)("%s mounts on its own with no axe violations", async (table) => {
+    const { container } = render(
+      createElement(EntryTable, { table, entries: rowsOf(table).slice(0, 40), term: "" })
+    )
+    expect(screen.getByRole("table", { name: tableInfo(table).label })).toBeTruthy()
     const violations = await violationsOf(container)
-    expect(violations, `${name}:\n${JSON.stringify(violations, null, 2)}`).toEqual([])
+    expect(violations, `${table}:\n${JSON.stringify(violations, null, 2)}`).toEqual([])
   })
 })
 
-describe("reference panels filter and copy", () => {
-  it("filters rows from the searchTerm prop alone", () => {
-    render(createElement(PortsPanel, { searchTerm: "3389" }))
+describe("reference table", () => {
+  const rows = [
+    { port: "22", name: "SSH" },
+    { port: "3389", name: "RDP" },
+  ]
+  const table = (props: { term?: string; keywords?: (row: { name: string }) => string }) =>
+    createElement(ReferenceTable<(typeof rows)[number]>, {
+      title: "Ports",
+      rows,
+      rowKey: (row) => row.port,
+      columns: [
+        {
+          key: "port",
+          header: "Port",
+          text: (row) => row.port,
+          copyLabel: (row) => `port ${row.port}`,
+        },
+        { key: "name", header: "Service", text: (row) => row.name },
+      ],
+      ...props,
+    })
+
+  it("filters rows on what they show and on their keywords", () => {
+    const { rerender } = render(table({ term: "3389" }))
     expect(screen.getByText("RDP")).toBeTruthy()
     expect(screen.queryByText("SSH")).toBeNull()
-    expect(screen.getByText(/1 shown/)).toBeTruthy()
+    expect(screen.getByText("1 of 2")).toBeTruthy()
+    rerender(
+      table({
+        term: "remote desktop",
+        keywords: ({ name }) => (name === "RDP" ? "remote desktop" : ""),
+      })
+    )
+    expect(screen.getByText("RDP")).toBeTruthy()
   })
 
   it("says so instead of showing an empty table when nothing matches", () => {
-    render(createElement(ProtocolsPanel, { searchTerm: "zzzz" }))
+    render(table({ term: "zzzz" }))
     expect(screen.getByText(/No rows match your search/)).toBeTruthy()
   })
 
   it("keeps a per-row accessible name on every icon-only copy button", () => {
-    render(createElement(CIDRPanel, { searchTerm: "/24" }))
-    expect(screen.getByRole("button", { name: "Copy subnet mask 255.255.255.0" })).toBeTruthy()
-    expect(screen.getByRole("button", { name: "Copy wildcard mask 0.0.0.255" })).toBeTruthy()
-  })
-
-  it("shows the registered iana name next to the everyday one", () => {
-    render(createElement(PortsPanel, { searchTerm: "8443" }))
-    expect(screen.getByText("pcsync-https")).toBeTruthy()
+    render(table({}))
+    expect(screen.getByRole("button", { name: "Copy port 22" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Copy port 3389" })).toBeTruthy()
   })
 })
 
-describe("network tester panels are honest about what they measure", () => {
-  it("tells a browser user the rtt is an https round trip, not a ping", () => {
-    render(createElement(RTTPanel, { isNative: false }))
-    expect(screen.getByText(/Not a ping/)).toBeTruthy()
-    expect(screen.getByText(/HTTPS request round trips/)).toBeTruthy()
-    expect(screen.getByText(/Real ICMP needs the desktop app/)).toBeTruthy()
+describe("reference hub results", () => {
+  it("answers with the thing itself and names what else it could be", async () => {
+    const { container } = render(results("53"))
+    expect(screen.getByText("Port 53: DNS")).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Other meanings of 53" })).toBeTruthy()
+    const violations = await violationsOf(container)
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([])
   })
 
-  it("points a desktop user at the icmp option instead of claiming it is already on", () => {
-    render(createElement(RTTPanel, { isNative: true }))
-    // the default method is still HEAD, so the https caveat has to stay put
-    expect(screen.getByText(/Not a ping/)).toBeTruthy()
-    expect(screen.getByText(/This build has real ICMP/)).toBeTruthy()
+  it("puts an address in the range that holds it", () => {
+    render(results("169.254.10.4"))
+    expect(screen.getByText(/^169\.254\.10\.4 is in 169\.254\.0\.0\/16/)).toBeTruthy()
   })
 
-  it("does not sell the throughput number as a speed test", () => {
-    const { container } = render(createElement(ThroughputPanel, {}))
-    expect(screen.getByText(/Not a speed test/)).toBeTruthy()
-    // the old panel rendered a hardcoded 50% progress bar during the fetch
-    expect(container.querySelector('[role="progressbar"]')).toBeNull()
+  it("does not call an ordinary public address reserved", () => {
+    render(results("8.8.8.8"))
+    expect(screen.getAllByText(/ordinary public address/).length).toBeGreaterThan(0)
+    expect(screen.getByRole("link", { name: "See who runs it" }).getAttribute("href")).toMatch(
+      /^\/tools\/whois-lookup\/?\?q=8\.8\.8\.8$/
+    )
   })
 
-  it("names the resolver that will see the query", () => {
-    render(createElement(DNSPanel, {}))
-    expect(screen.getByText("cloudflare-dns.com")).toBeTruthy()
+  it("falls back to the full iana list for a port no short table has", async () => {
+    render(results("1352"))
+    expect(await screen.findByText(/lotusnote/i)).toBeTruthy()
   })
 
-  it("keeps a polite live region on every async result area", () => {
-    for (const element of [
-      () => createElement(RTTPanel, { isNative: false }),
-      () => createElement(ThroughputPanel, {}),
-      () => createElement(DNSPanel, {}),
-    ]) {
-      const { container } = render(element())
-      const live = container.querySelector('[aria-live="polite"]')
-      expect(live).toBeTruthy()
-      expect(live?.getAttribute("aria-busy")).toBe("false")
-      cleanup()
-    }
-  })
-})
-
-describe("offline panels work standalone", () => {
-  it("calculates a payload mtu from the default stack", () => {
-    render(createElement(MTUPanel, {}))
-    fireEvent.click(screen.getByRole("button", { name: /Calculate MTU/ }))
-    // 1500 - 14 ethernet - 20 ipv4 - 20 tcp
-    expect(screen.getByText("1446")).toBeTruthy()
-    expect(screen.getByText("54")).toBeTruthy()
-  })
-
-  it("resolves a bundled oui and admits when a prefix is missing", () => {
-    render(createElement(OUIPanel, {}))
-    const input = screen.getByLabelText("MAC Address")
-    fireEvent.change(input, { target: { value: "00:0C:29:11:22:33" } })
-    fireEvent.click(screen.getByRole("button", { name: "Lookup" }))
-    expect(screen.getByText("VMware")).toBeTruthy()
-
-    fireEvent.change(input, { target: { value: "12:34:56:78:9A:BC" } })
-    fireEvent.click(screen.getByRole("button", { name: "Lookup" }))
-    expect(screen.getByText("Not in the bundled OUI list")).toBeTruthy()
-  })
-
-  it("derives a solicited-node multicast address and an eui-64", () => {
-    render(createElement(IPv6Panel, {}))
-    fireEvent.click(screen.getByRole("button", { name: "Generate" }))
-    // rfc 5952 4.1: no leading zeros, so not ff02::1:ff00:0001
-    expect(screen.getByText("ff02::1:ff00:1")).toBeTruthy()
-
-    fireEvent.click(screen.getByRole("button", { name: "Generate EUI-64" }))
-    expect(screen.getByText("2001:db8::211:22ff:fe33:4455")).toBeTruthy()
-  })
-
-  it("reports invalid ipv6 input inline instead of through an alert dialog", () => {
-    render(createElement(IPv6Panel, {}))
-    fireEvent.change(screen.getByLabelText("IPv6 Address"), { target: { value: "nope" } })
-    fireEvent.click(screen.getByRole("button", { name: "Generate" }))
-    expect(screen.getByText(/Invalid IPv6 address/)).toBeTruthy()
-    expect(screen.getByLabelText("IPv6 Address").getAttribute("aria-invalid")).toBe("true")
+  it("points at the other tables when the chosen one has no match", () => {
+    render(results("nxdomain", "ports"))
+    expect(screen.getByRole("button", { name: "Search all tables" })).toBeTruthy()
   })
 })

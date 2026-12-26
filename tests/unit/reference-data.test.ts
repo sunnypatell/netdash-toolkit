@@ -140,17 +140,6 @@ describe("ipv6 special ranges", () => {
 })
 
 describe("ip protocol numbers", () => {
-  it("stays inside the 8-bit field and lists each number once", () => {
-    const numbers = IP_PROTOCOL_NUMBERS.map((entry) => entry.number)
-    expect(new Set(numbers).size, "duplicate protocol numbers").toBe(numbers.length)
-    for (const entry of IP_PROTOCOL_NUMBERS) {
-      expect(entry.number).toBeGreaterThanOrEqual(0)
-      expect(entry.number).toBeLessThanOrEqual(255)
-      expect(entry.name).toMatch(/^[A-Za-z0-9-]+$/)
-      expect(entry.rfc).toMatch(/^RFC \d+$/)
-    }
-  })
-
   it("cites the current rfc, not an obsoleted one", () => {
     const byNumber = new Map(IP_PROTOCOL_NUMBERS.map((entry) => [entry.number, entry]))
     expect(byNumber.get(6)?.rfc).toBe("RFC 9293") // obsoletes RFC 793

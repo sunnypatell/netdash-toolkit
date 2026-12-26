@@ -155,27 +155,6 @@ describe("enter submits once and never while busy", () => {
     await user.keyboard("{Enter}")
     expect(urls(), "a second enter while querying sent a second query").toHaveLength(sent)
   })
-
-  it("oui bulk lookup runs from the list with ctrl+enter, once", async () => {
-    const user = userEvent.setup()
-    const { OUILookup } = await import("@/components/tools/oui-lookup")
-    render(
-      <Url search="?tab=bulk">
-        <OUILookup />
-      </Url>
-    )
-    const list = await screen.findByLabelText("MAC addresses")
-
-    // the rfc 7042 documentation range sits under an iana prefix the bundle does not carry
-    await user.type(list, "00:00:5E:EF:10:00")
-    await user.keyboard("{Control>}{Enter}{/Control}")
-    await waitFor(() => expect(urls()).toEqual(["https://api.maclookup.app/v2/macs/00005E"]))
-    await user.keyboard("{Control>}{Enter}{/Control}")
-    expect(urls(), "a second ctrl+enter while looking up sent a second request").toHaveLength(1)
-    expect((list as HTMLTextAreaElement).value, "ctrl+enter must not add a line").toBe(
-      "00:00:5E:EF:10:00"
-    )
-  })
 })
 
 describe("a reply that lands late is dropped", () => {

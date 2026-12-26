@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { maskInfo, parseMaskInput, usableHostsFor } from "@/lib/mask-convert"
+import { explainWildcard, maskInfo, readMask, usableHostsFor } from "@/lib/mask-convert"
+import { ipv4ToInt } from "@/lib/network-utils"
 import { SUBNET_MASKS } from "@/lib/reference/subnet-masks"
 
 const ALL_PREFIXES = Array.from({ length: 33 }, (_, index) => index)
+
+const prefixOf = (text: string) => {
+  const read = readMask(text)
+  return read?.kind === "mask" ? read.prefix : read?.kind
+}
 
 describe("prefix to mask to wildcard, across the whole range", () => {
   it("agrees with the reference table for every prefix 0 to 32", () => {
@@ -19,96 +25,137 @@ describe("prefix to mask to wildcard, across the whole range", () => {
   it("makes mask and wildcard exact complements", () => {
     for (const prefix of ALL_PREFIXES) {
       const info = maskInfo(prefix)
-      const pairs = info.netmask.split(".").map((octet, index) => {
-        const wildcardOctet = info.wildcard.split(".")[index]
-        return Number(octet) + Number(wildcardOctet)
-      })
-      expect(pairs, `/${prefix}`).toEqual([255, 255, 255, 255])
+      const wildcard = info.wildcard.split(".")
+      const sums = info.netmask.split(".").map((octet, i) => Number(octet) + Number(wildcard[i]))
+      expect(sums, `/${prefix}`).toEqual([255, 255, 255, 255])
     }
   })
 
   it("puts exactly `prefix` one bits at the top of the binary form", () => {
     for (const prefix of ALL_PREFIXES) {
       const bits = maskInfo(prefix).binary.replace(/\./g, "")
-      expect(bits.length).toBe(32)
       expect(bits).toBe("1".repeat(prefix) + "0".repeat(32 - prefix))
     }
   })
 
-  it("counts total addresses as 2^(32-prefix)", () => {
+  it("counts addresses, and blocks of a size tile the whole space", () => {
     for (const prefix of ALL_PREFIXES) {
-      expect(maskInfo(prefix).totalAddresses).toBe(2 ** (32 - prefix))
+      const info = maskInfo(prefix)
+      expect(info.totalAddresses).toBe(2 ** (32 - prefix))
+      expect(info.blocksInIPv4Space * info.totalAddresses).toBe(2 ** 32)
     }
   })
 
-  it("round-trips every mask back to its prefix through all three notations", () => {
+  it("reads every form it writes back to the same prefix", () => {
     for (const prefix of ALL_PREFIXES) {
       const info = maskInfo(prefix)
-      expect(parseMaskInput(`/${prefix}`), `/${prefix}`).toBe(prefix)
-      expect(parseMaskInput(String(prefix)), `${prefix}`).toBe(prefix)
-      expect(parseMaskInput(info.netmask), info.netmask).toBe(prefix)
+      for (const text of [
+        `/${prefix}`,
+        String(prefix),
+        info.netmask,
+        info.hex,
+        info.hex.slice(2).match(/../g)!.join(":"),
+        info.binary,
+        info.binary.replace(/\./g, ""),
+      ]) {
+        expect(prefixOf(text), `${text} for /${prefix}`).toBe(prefix)
+      }
+      if (prefix > 0) expect(prefixOf(String(info.decimal))).toBe(prefix)
+      // 0.0.0.0 and 255.255.255.255 read as masks, everything between is unambiguous
+      if (prefix > 0 && prefix < 32) expect(prefixOf(info.wildcard)).toBe(prefix)
     }
   })
 })
 
 describe("RFC 3021 /31 and /32 edge cases", () => {
-  it("gives a /31 two usable addresses, not zero", () => {
-    // rfc 3021: both addresses of a /31 are usable on a point to point link
-    expect(usableHostsFor(31)).toBe(2)
-    expect(maskInfo(31).netmask).toBe("255.255.255.254")
-    expect(maskInfo(31).wildcard).toBe("0.0.0.1")
-  })
-
-  it("gives a /32 one address", () => {
+  it("counts usable addresses at the boundaries", () => {
     expect(usableHostsFor(32)).toBe(1)
-    expect(maskInfo(32).netmask).toBe("255.255.255.255")
-    expect(maskInfo(32).wildcard).toBe("0.0.0.0")
-  })
-
-  it("still subtracts network and broadcast for a /30", () => {
+    expect(usableHostsFor(31)).toBe(2)
     expect(usableHostsFor(30)).toBe(2)
     expect(usableHostsFor(29)).toBe(6)
-  })
-
-  it("handles the default route at /0", () => {
-    expect(maskInfo(0).netmask).toBe("0.0.0.0")
-    expect(maskInfo(0).wildcard).toBe("255.255.255.255")
     expect(usableHostsFor(0)).toBe(4294967294)
   })
 })
 
-describe("parsing", () => {
-  it("accepts a wildcard mask and returns the matching prefix", () => {
-    expect(parseMaskInput("0.0.0.255")).toBe(24)
-    expect(parseMaskInput("0.0.0.1")).toBe(31)
-    expect(parseMaskInput("0.255.255.255")).toBe(8)
+describe("reading", () => {
+  it.each([
+    ["500 hosts", 23],
+    ["500", 23],
+    ["1,000", 22],
+    ["254", 24],
+    ["255", 23],
+    ["2 hosts", 31],
+    ["1 host", 32],
+    ["24 hosts", 27],
+  ])("sizes %j", (text, prefix) => {
+    expect(readMask(text)).toMatchObject({ kind: "mask", form: "hosts", prefix })
   })
 
-  it("rejects non-contiguous masks", () => {
-    for (const bad of ["255.0.255.0", "255.255.0.255", "0.255.0.255", "255.254.255.0"]) {
-      expect(parseMaskInput(bad), bad).toBeNull()
+  it.each([
+    ["10.1.2.3/22", 22],
+    ["ip address 10.0.0.1 255.255.255.128", 25],
+    ["permit 10.0.0.0 0.0.3.255", 22],
+    ["10.0.0.0 255.255.0.0 192.0.2.1", 16],
+    ["ff.ff.ff.80", 25],
+    ["FFFFFF00", 24],
+    ["10.0.0.0/255.255.252.0", 22],
+    ["netmask 255.255.255.0", 24],
+    ["inet 10.0.0.5 netmask 0xffffff80", 25],
+    ["0b11111111111111111111111100000000", 24],
+  ])("finds the mask in %j", (text, prefix) => {
+    expect(prefixOf(text)).toBe(prefix)
+  })
+
+  it("names the form it read", () => {
+    const form = (text: string) => {
+      const read = readMask(text)
+      return read?.kind === "mask" ? read.form : null
+    }
+    expect(["/24", "255.255.255.0", "0.0.0.255", "0xffffff00", "4294967040"].map(form)).toEqual([
+      "prefix",
+      "netmask",
+      "wildcard",
+      "hex",
+      "decimal",
+    ])
+  })
+
+  it("does not call a mask with gaps a mask", () => {
+    for (const text of ["255.0.255.0", "255.255.0.255", "0.255.0.255", "255.254.255.0"]) {
+      expect(readMask(text), text).toEqual({ kind: "gaps", value: ipv4ToInt(text) })
     }
   })
 
-  it("rejects out of range prefixes and junk", () => {
-    for (const bad of ["/33", "33", "-1", "", "   ", "abc", "255.255.255.256", "1.2.3", "24.5"]) {
-      expect(parseMaskInput(bad), bad).toBeNull()
-    }
+  it.each([
+    ["/33", /run from \/0 to \/32/],
+    ["255.255.255.256", /256 is above 255/],
+    ["1.2.3", /four numbers/],
+    ["24.5", /four numbers/],
+    ["192.168.1.1", /looks like an address/],
+    ["1111111111111111", /has 16/],
+    ["0 hosts", /between 1 and/],
+    ["5000000000", /between 1 and/],
+    ["-1", /Not a mask/],
+    ["abc", /Not a mask/],
+  ])("explains %j", (text, message) => {
+    expect(readMask(text)).toMatchObject({ kind: "error", message: expect.stringMatching(message) })
   })
 
-  it("resolves the ambiguous all-zero and all-one inputs as masks", () => {
-    expect(parseMaskInput("0.0.0.0")).toBe(0)
-    expect(parseMaskInput("255.255.255.255")).toBe(32)
+  it("has nothing to say about an empty field", () => {
+    expect(readMask("")).toBeNull()
+    expect(readMask("   ")).toBeNull()
   })
 })
 
-describe("no classful language", () => {
-  it("describes blocks by prefix, since RFC 1519 and RFC 4632 removed classes", () => {
-    for (const prefix of ALL_PREFIXES) {
-      const info = maskInfo(prefix)
-      expect(JSON.stringify(info), `/${prefix}`).not.toMatch(/Class [ABC]/)
-      // every block of this size tiles the space exactly
-      expect(info.blocksInIPv4Space * info.totalAddresses).toBe(2 ** 32)
-    }
+describe("a wildcard with gaps", () => {
+  it("says what each octet compares", () => {
+    const read = explainWildcard(ipv4ToInt("0.0.254.255"))
+    expect(read).toMatchObject({ comparedBits: 17, matches: 32768 })
+    expect(read.octets.map((octet) => octet.meaning)).toEqual([
+      "Must match the address",
+      "Must match the address",
+      "128 values: with 0 in the address, 0, 2, 4, 6 and so on up to 254",
+      "Can be anything",
+    ])
   })
 })

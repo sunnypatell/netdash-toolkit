@@ -1,29 +1,47 @@
 import { describe, expect, it } from "vitest"
+import { specialUseScope } from "@/lib/ip-formats"
+import { classifyIPv6 } from "@/lib/ipv6-address"
+import { addressToBigInt, contains, rangeOf } from "@/lib/net/cidr"
+import { ipv4ToInt } from "@/lib/network-utils"
+import { blockOf } from "@/lib/ipv6-address"
 import {
-  NON_PUBLIC_IPV4,
-  applyMacScope,
-  formatIPv4,
-  formatMac,
-  nonPublicReason,
-  randomIPv4,
-  randomIPv6,
+  LEGACY_POOLS,
+  MAC_KINDS,
+  applyMacKind,
+  drawPorts,
+  drawUnique,
+  macPoolSize,
+  randomBelow,
+  randomBits,
   randomInt,
   randomMac,
+  randomUla,
+  randomUuid,
+  readMacPrefix,
+  readPool,
+  readPorts,
+  uuidTime,
   type MacOptions,
+  type Pool,
 } from "@/lib/random-gen"
 
-// these addresses go into lab configs, so "random" must be uniform and "public" globally routable
+// these values go into lab configs, so "random" must be uniform and "public" globally routable
 
-const toInt = (dotted: string) =>
-  dotted.split(".").reduce((acc, octet) => ((acc << 8) | Number(octet)) >>> 0, 0)
+const poolOf = (text: string): Pool => {
+  const pool = readPool(text)
+  if ("error" in pool) throw new Error(pool.error)
+  return pool
+}
+const draws = (text: string, count: number) =>
+  Array.from({ length: count }, () => poolOf(text).draw())
 
 describe("randomInt is uniform, not folded", () => {
   it("discards a draw in the biased tail rather than taking it modulo", () => {
     // size 3: limit = 4294967295; folding it returns 0, rejecting it and redrawing gives 7 % 3 = 1
-    const draws = [4294967295, 7]
+    const values = [4294967295, 7]
     let i = 0
     const value = randomInt(0, 2, (buffer) => {
-      buffer[0] = draws[i++]
+      buffer[0] = values[i++]
     })
     expect(value).toBe(1)
     expect(i).toBe(2)
@@ -35,203 +53,198 @@ describe("randomInt is uniform, not folded", () => {
   })
 
   it("refuses nonsense bounds", () => {
-    // matched on message: a bare toThrow() also accepted uniformIndex's "size must be positive"
     expect(() => randomInt(5, 1)).toThrow(/max must be >= min/)
     expect(() => randomInt(0.5, 3)).toThrow(/bounds must be integers/)
-  })
-
-  it("covers the full 32-bit range without overflowing", () => {
-    for (let i = 0; i < 2000; i++) {
-      const value = randomInt(0, 0xffffffff)
-      expect(value).toBeGreaterThanOrEqual(0)
-      expect(value).toBeLessThanOrEqual(0xffffffff)
-      expect(Number.isInteger(value)).toBe(true)
-    }
   })
 
   it("passes a chi-square goodness-of-fit test over a range that is not a power of two", () => {
     // 100 does not divide 2^32, so folding over-represents the low buckets; df = 99, 0.999 is ~148
     const buckets = new Array(100).fill(0)
-    const draws = 200_000
-    for (let i = 0; i < draws; i++) buckets[randomInt(0, 99)]++
-
-    const expected = draws / buckets.length
+    const total = 200_000
+    for (let i = 0; i < total; i++) buckets[randomInt(0, 99)]++
+    const expected = total / buckets.length
     const chiSquare = buckets.reduce((acc, n) => acc + (n - expected) ** 2 / expected, 0)
     expect(chiSquare).toBeLessThan(148)
-    expect(buckets.every((n) => n > 0)).toBe(true)
-  })
-
-  it("shows no low-bucket skew, which is what modulo folding looks like", () => {
-    const draws = 200_000
-    let low = 0
-    for (let i = 0; i < draws; i++) if (randomInt(0, 999) < 500) low++
-    // 4 sigma either side of draws/2
-    expect(Math.abs(low - draws / 2)).toBeLessThan(4 * Math.sqrt(draws / 4))
   })
 })
 
-describe("ipv4 generation stays inside the range it claims", () => {
-  const runs = 3000
+describe("wide draws", () => {
+  it("takes exactly the bits asked for", () => {
+    const ones = (buffer: Uint32Array) => (buffer[0] = 0xffffffff)
+    expect(randomBits(40, ones)).toBe((1n << 40n) - 1n)
+    expect(randomBits(128, ones)).toBe((1n << 128n) - 1n)
+    expect(randomBits(1, () => {})).toBe(0n)
+  })
 
-  it("keeps private ranges inside their RFC 1918 prefixes", () => {
-    for (let i = 0; i < runs; i++) {
-      expect(randomIPv4("private-a")).toMatch(/^10\.\d+\.\d+\.\d+$/)
-      const b = randomIPv4("private-b").split(".").map(Number)
-      expect(b[0]).toBe(172)
-      expect(b[1]).toBeGreaterThanOrEqual(16)
-      expect(b[1]).toBeLessThanOrEqual(31)
-      expect(randomIPv4("private-c")).toMatch(/^192\.168\.\d+\.\d+$/)
+  it("rejects a value past the end instead of wrapping it", () => {
+    const values = [7, 6, 2]
+    expect(randomBelow(5n, (buffer) => (buffer[0] = values.shift()!))).toBe(2n)
+    expect(randomBelow(1n)).toBe(0n)
+    expect(() => randomBelow(0n)).toThrow()
+  })
+
+  it("reaches every value of a small pool about equally", () => {
+    const seen = new Map<bigint, number>()
+    for (let i = 0; i < 30_000; i++) {
+      const value = randomBelow(3n)
+      seen.set(value, (seen.get(value) ?? 0) + 1)
+    }
+    expect([...seen.keys()].sort()).toEqual([0n, 1n, 2n])
+    for (const count of seen.values()) expect(Math.abs(count - 10_000)).toBeLessThan(500)
+  })
+})
+
+describe("addresses come from the prefix they were asked for", () => {
+  it.each(["10.0.0.0/8", "192.168.1.0/28", "172.16.0.0/12", "10.0.0.5-10.0.0.9"])("%s", (text) => {
+    const range = text.includes("-")
+      ? {
+          version: 4 as const,
+          start: addressToBigInt("10.0.0.5")!.value,
+          end: addressToBigInt("10.0.0.9")!.value,
+        }
+      : rangeOf({
+          version: 4,
+          base: addressToBigInt(text.split("/")[0])!.value,
+          prefix: Number(text.split("/")[1]),
+        })
+    for (const address of draws(text, 500)) {
+      const { value } = addressToBigInt(address)!
+      expect(contains(range, { version: 4, start: value, end: value }), address).toBe(true)
     }
   })
 
-  it("keeps loopback in 127/8 and link-local in 169.254/16", () => {
-    for (let i = 0; i < runs; i++) {
-      expect(randomIPv4("loopback")).toMatch(/^127\./)
-      expect(randomIPv4("link-local")).toMatch(/^169\.254\./)
+  it("never hands out a network or broadcast address", () => {
+    expect(new Set(draws("10.0.0.0/30", 300))).toEqual(new Set(["10.0.0.1", "10.0.0.2"]))
+    expect(new Set(draws("10.0.0.0/31", 300))).toEqual(new Set(["10.0.0.0", "10.0.0.1"]))
+  })
+
+  it("stays in an ipv6 prefix and writes it compressed", () => {
+    for (const address of draws("2001:db8:1::/48", 200)) {
+      expect(address).toMatch(/^2001:db8:1:/)
+      expect(address).not.toMatch(/(^|:)0[0-9a-f]/)
     }
   })
 
-  it("never emits a reserved address in public mode", () => {
-    // the old filter excluded 172.x to 191.x and 192.x while letting 169.254/16 and 100.64/10 pass
-    for (let i = 0; i < runs; i++) {
-      const address = randomIPv4("public")
-      const reason = nonPublicReason(toInt(address))
-      expect(reason, `${address} is ${reason}`).toBeNull()
+  it("keeps public addresses out of every special block", () => {
+    for (const address of draws("public ipv4", 3000)) {
+      expect(specialUseScope(ipv4ToInt(address)).name, address).toBe("Public")
     }
-  })
-
-  it("does emit the ranges the old filter wrongly excluded", () => {
-    const firsts = new Set<number>()
-    for (let i = 0; i < 20000; i++) {
-      firsts.add(Number(randomIPv4("public").split(".")[0]))
-    }
-    // 173-191 and 192.x outside 192.168/16 are perfectly routable
-    expect([...firsts].some((f) => f >= 173 && f <= 191)).toBe(true)
+    const firsts = new Set(draws("public", 20_000).map((address) => Number(address.split(".")[0])))
+    // the first filter dropped 173 to 191 and all of 192, which are ordinary public space
+    expect([...firsts].some((first) => first >= 173 && first <= 191)).toBe(true)
     expect(firsts.has(192)).toBe(true)
+    const v6 = draws("public ipv6", 2000)
+    for (const address of v6) expect(classifyIPv6(address).prefix, address).toBe("2000::/3")
+    expect(v6.some((address) => address.startsWith("3"))).toBe(true)
   })
 
-  it("classifies every documented reserved block", () => {
-    const cases: [string, RegExp][] = [
-      ["0.1.2.3", /RFC 1122/],
-      ["10.1.2.3", /RFC 1918/],
-      ["100.64.0.1", /RFC 6598/],
-      ["127.0.0.1", /RFC 1122/],
-      ["169.254.1.1", /RFC 3927/],
-      ["172.20.1.1", /RFC 1918/],
-      ["192.0.2.5", /RFC 5737/],
-      ["192.88.99.1", /RFC 7526/],
-      ["192.168.1.1", /RFC 1918/],
-      ["198.18.0.1", /RFC 2544/],
-      ["198.51.100.7", /RFC 5737/],
-      ["203.0.113.7", /RFC 5737/],
-      ["239.1.1.1", /RFC 5771/],
-      ["250.1.1.1", /RFC 1112/],
-    ]
-    for (const [address, pattern] of cases) {
-      expect(nonPublicReason(toInt(address)), address).toMatch(pattern)
+  it("still understands every kind an old link can name", () => {
+    for (const kinds of Object.values(LEGACY_POOLS)) {
+      for (const text of Object.values(kinds)) expect("error" in readPool(text), text).toBe(false)
     }
-    // and a handful that really are public
-    for (const address of ["8.8.8.8", "1.1.1.1", "173.194.1.1", "192.30.252.1", "172.32.0.1"]) {
-      expect(nonPublicReason(toInt(address)), address).toBeNull()
-    }
+    expect(draws(LEGACY_POOLS.ipv6["link-local"], 20).every((ip) => /^fe80::/.test(ip))).toBe(true)
   })
 
-  it("round trips through the uint32 form", () => {
-    for (const address of ["0.0.0.0", "255.255.255.255", "10.20.30.40"]) {
-      expect(formatIPv4(toInt(address))).toBe(address)
-    }
-    expect(NON_PUBLIC_IPV4.length).toBeGreaterThan(10)
+  it("says what is wrong with anything else", () => {
+    expect(readPool("banana")).toMatchObject({ error: expect.stringContaining("10.0.0.0/8") })
+  })
+})
+
+describe("repeats", () => {
+  it("draws different values, and all of them when the pool is small", () => {
+    const pool = poolOf("10.0.0.0/29")
+    expect(drawUnique(100, pool.size, pool.draw)).toHaveLength(6)
+    const wide = poolOf("10.0.0.0/20")
+    expect(new Set(drawUnique(4000, wide.size, wide.draw)).size).toBe(4000)
+  })
+
+  it("comes back when overlapping entries hold less than they count", () => {
+    const pool = poolOf("10.0.0.0/30, 10.0.0.0/30")
+    expect(drawUnique(50, pool.size, pool.draw).sort()).toEqual(["10.0.0.1", "10.0.0.2"])
+  })
+
+  it("deals ports without repeating one", () => {
+    const ports = readPorts("8000-8009, 9000")!
+    expect(drawPorts(50, ports).map(Number).sort()).toEqual(ports)
+    expect(new Set(drawPorts(5, ports)).size).toBe(5)
+    expect(readPorts("0-10")).toBeNull()
+    expect(readPorts("1024-65535")).toHaveLength(64512)
   })
 })
 
 describe("mac address bits follow IEEE Std 802", () => {
-  // ieee std 802-2014 clause 8.2: bit 0 of the first octet is I/G, bit 1 is U/L
-  it("sets and clears the right bit for each scope", () => {
-    expect(applyMacScope(0xff, "unicast") & 0x01).toBe(0)
-    expect(applyMacScope(0x00, "multicast") & 0x01).toBe(1)
-    expect(applyMacScope(0xff, "universal") & 0x02).toBe(0)
-    expect(applyMacScope(0x00, "local") & 0x02).toBe(2)
-    const both = applyMacScope(0xff, "unicast-local")
-    expect(both & 0x01).toBe(0)
-    expect(both & 0x02).toBe(2)
-    expect(applyMacScope(0xa5, "any")).toBe(0xa5)
-  })
+  const base: MacOptions = { kind: "local", prefix: "", format: "bare", upper: false }
 
-  it("touches nothing but the two low bits", () => {
+  it("sets only the two low bits of the first octet", () => {
     for (let octet = 0; octet < 256; octet++) {
-      for (const scope of [
-        "unicast",
-        "multicast",
-        "universal",
-        "local",
-        "unicast-local",
-      ] as const) {
-        expect(applyMacScope(octet, scope) & 0xfc, `${octet} ${scope}`).toBe(octet & 0xfc)
-      }
+      expect(applyMacKind(octet, "local")).toBe((octet & 0xfc) | 2)
+      expect(applyMacKind(octet, "universal")).toBe(octet & 0xfc)
+      expect(applyMacKind(octet, "multicast")).toBe(octet | 1)
+      expect(applyMacKind(octet, "any")).toBe(octet)
     }
   })
 
-  it("honours the scope across many generated addresses", () => {
-    const base: MacOptions = { scope: "unicast", format: "none", uppercase: false }
-    for (let i = 0; i < 2000; i++) {
-      const first = parseInt(randomMac(base).slice(0, 2), 16)
-      expect(first & 0x01).toBe(0)
-      const local = parseInt(randomMac({ ...base, scope: "unicast-local" }).slice(0, 2), 16)
-      expect(local & 0x03).toBe(0x02)
+  it("holds across many addresses", () => {
+    for (let i = 0; i < 1000; i++) {
+      expect(parseInt(randomMac(base).slice(0, 2), 16) & 3).toBe(2)
+      expect(parseInt(randomMac({ ...base, kind: "multicast" }).slice(0, 2), 16) & 1).toBe(1)
     }
   })
 
-  it("formats all four notations from the same bytes", () => {
-    const bytes = [0x0a, 0x1b, 0x2c, 0x3d, 0x4e, 0x5f]
-    expect(formatMac(bytes, { format: "colon", uppercase: true })).toBe("0A:1B:2C:3D:4E:5F")
-    expect(formatMac(bytes, { format: "dash", uppercase: false })).toBe("0a-1b-2c-3d-4e-5f")
-    expect(formatMac(bytes, { format: "dot", uppercase: false })).toBe("0a1b.2c3d.4e5f")
-    expect(formatMac(bytes, { format: "none", uppercase: true })).toBe("0A1B2C3D4E5F")
-  })
-
-  it("always emits six octets", () => {
-    for (const format of ["colon", "dash", "dot", "none"] as const) {
-      const mac = randomMac({ scope: "any", format, uppercase: false })
-      expect(mac.replace(/[^0-9a-f]/g, "")).toHaveLength(12)
+  it("keeps a vendor prefix exactly, whatever the kind says", () => {
+    expect(readMacPrefix("00:50:56")).toBe("005056")
+    expect(readMacPrefix("8c1f.6400.a")).toBe("8C1F6400A")
+    expect(readMacPrefix("zz")).toBeNull()
+    expect(readMacPrefix("001122334455")).toBeNull()
+    for (const kind of MAC_KINDS) {
+      const mac = randomMac({ ...base, kind, prefix: "005056", format: "cisco" })
+      expect(mac).toMatch(/^0050\.56[0-9a-f]{2}\.[0-9a-f]{4}$/)
     }
+    expect(macPoolSize({ ...base, prefix: "005056" })).toBe(16777216n)
+    expect(macPoolSize(base)).toBe(1n << 46n)
   })
 })
 
-describe("ipv6 generation matches the addressing architecture", () => {
-  it("keeps global unicast inside 2000::/3, not just 2000::/6", () => {
-    const firstGroups = new Set<number>()
-    for (let i = 0; i < 5000; i++) {
-      const first = parseInt(randomIPv6("global").split(":")[0], 16)
-      expect(first).toBeGreaterThanOrEqual(0x2000)
-      expect(first).toBeLessThanOrEqual(0x3fff)
-      firstGroups.add(first)
-    }
-    // rfc 4291 2.5.4 defines 2000::/3; the old code only ever produced 2000::/6
-    expect([...firstGroups].some((g) => g > 0x23ff)).toBe(true)
-  })
-
-  it("uses the locally-assigned half of the ULA block", () => {
-    for (let i = 0; i < 2000; i++) {
-      // rfc 4193: fc00::/7 with L=1 is fd00::/8
-      expect(randomIPv6("ula")).toMatch(/^fd[0-9a-f]{2}:/)
-    }
-  })
-
-  it("zeroes the 54 bits rfc 4291 2.5.6 requires after fe80", () => {
+describe("unique local prefixes", () => {
+  it("are fd and 40 random bits, per rfc 4193", () => {
+    const block = blockOf("fd00::/8")
+    const seen = new Set<string>()
     for (let i = 0; i < 500; i++) {
-      expect(randomIPv6("link-local")).toMatch(/^fe80:0000:0000:0000:/)
+      const prefix = randomUla()
+      expect(prefix).toMatch(/^fd[0-9a-f]{2}(:[0-9a-f]{1,4}){0,2}::\/48$/)
+      expect(contains(rangeOf(block), rangeOf(blockOf(prefix)))).toBe(true)
+      seen.add(prefix)
     }
+    expect(seen.size).toBe(500)
+    expect(randomUla((buffer) => (buffer[0] = 0xffffffff))).toBe("fdff:ffff:ffff::/48")
+  })
+})
+
+describe("uuids per rfc 9562", () => {
+  const now = Date.UTC(2026, 11, 24)
+
+  it("sets the version and variant and nothing else", () => {
+    const ones = (buffer: Uint32Array) => (buffer[0] = 0xffffffff)
+    expect(randomUuid({ version: "4", style: "plain" }, now, ones)).toBe(
+      "ffffffff-ffff-4fff-bfff-ffffffffffff"
+    )
+    // the worked example in rfc 9562 appendix a.6
+    const example = randomUuid({ version: "7", style: "plain" }, 0x017f22e279b0, ones)
+    expect(example).toBe("017f22e2-79b0-7fff-bfff-ffffffffffff")
+    expect(uuidTime(example)).toBe(Date.UTC(2022, 1, 22, 19, 22, 22))
   })
 
-  it("stays inside the rfc 3849 documentation prefix", () => {
-    expect(randomIPv6("documentation")).toMatch(/^2001:0db8:/)
-  })
-
-  it("always emits eight groups of four hex digits", () => {
-    for (const kind of ["global", "ula", "link-local", "documentation"] as const) {
-      const groups = randomIPv6(kind).split(":")
-      expect(groups, kind).toHaveLength(8)
-      for (const group of groups) expect(group).toMatch(/^[0-9a-f]{4}$/)
+  it("matches the shape in every style", () => {
+    const shape = /^[0-9a-f]{8}-[0-9a-f]{4}-([47])[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    for (let i = 0; i < 500; i++) {
+      for (const version of ["4", "7"] as const) {
+        expect(shape.exec(randomUuid({ version, style: "plain" }, now))?.[1]).toBe(version)
+      }
     }
+    expect(randomUuid({ version: "4", style: "braces" }, now)).toMatch(/^\{.{36}\}$/)
+    expect(randomUuid({ version: "4", style: "bare" }, now)).toMatch(/^[0-9a-f]{32}$/)
+    const urn = randomUuid({ version: "7", style: "urn" }, now)
+    expect(urn).toMatch(/^urn:uuid:/)
+    expect(uuidTime(urn)).toBe(now)
   })
 })

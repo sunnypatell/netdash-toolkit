@@ -1,721 +1,1190 @@
 import { describe, expect, it } from "vitest"
+import { formatBlock } from "@/lib/net/cidr"
+import { administrativeDistances, DISTANCES, DISTANCE_VENDORS } from "@/lib/routing"
+import { buildEigrp, EIGRP_DEFAULTS } from "@/lib/routing/eigrp"
+import { parseIgpLines, routerIdError } from "@/lib/routing/igp"
+import { holdsKey } from "@/lib/net/config-keys"
+import { explain, hopText, lookupRoute, resolveHop, tablesFor } from "@/lib/routing/lookup"
 import {
-  administrativeDistances,
-  buildEigrpConfig,
-  buildOspfConfig,
-  buildStaticRoutesConfig,
-  defaultEigrpConfig,
-  defaultOspfConfig,
-  emptyStaticRoute,
-  evaluateNetworkStatement,
-  evaluateStaticRoute,
-  isInterfaceName,
-  longestPrefixMatch,
-  parseRoutingTable,
-  summarizePrefixList,
-  validateAreaId,
-  validateOspfProcessId,
-  validateRouterId,
-  type OSPFArea,
-  type StaticRoute,
-} from "@/lib/routing"
+  DEFAULT_K,
+  ospfCost,
+  readKValues,
+  readPaths,
+  readSpeeds,
+  suggestReference,
+} from "@/lib/routing/metrics"
+import { OSPF_PLATFORMS, readAreaTypes, writeAreaTypes, type OspfPlan } from "@/lib/routing/ospf"
+import { planEigrp, planLookup, planOspf, planStatic, planSummary } from "@/lib/routing/plan"
+import { readSavedRouting, ROUTING_TABS } from "@/lib/routing/saved"
+import { parseStaticRoutes, reviewStatic } from "@/lib/routing/static"
+import { foreignNames, STATIC_PLATFORMS, staticPlatform } from "@/lib/routing/static-platforms"
+import { announceConfig, summarise } from "@/lib/routing/summary"
+import { parseRouteTable, type RouteEntry } from "@/lib/routing/table"
 
-const route = (overrides: Partial<StaticRoute> = {}): StaticRoute => ({
-  ...emptyStaticRoute,
-  ...overrides,
-})
+const text = (...lines: string[]) => `${lines.join("\n")}\n`
+const prefixes = (routes: readonly RouteEntry[]) => routes.map((route) => formatBlock(route.block))
 
-describe("ospf and eigrp network statements", () => {
-  it("turns a prefix into the wildcard mask the network command wants", () => {
-    const result = evaluateNetworkStatement("192.168.1.0/24")
-    expect(result).toMatchObject({ isValid: true, network: "192.168.1.0", wildcard: "0.0.0.255" })
-  })
+function answer(table: string, address: string, vrf = "") {
+  const { routes, problems } = parseRouteTable(table)
+  const lookup = lookupRoute(routes, address, vrf)!
+  return { lookup, routes, problems, ...explain(lookup, problems.length) }
+}
 
-  it("normalises a host address onto its network and says so", () => {
-    const result = evaluateNetworkStatement("10.1.1.37/24")
-    expect(result.network).toBe("10.1.1.0")
-    expect(result.warnings).toContain("Normalized network to 10.1.1.0/24")
-  })
-
-  it("accepts a wildcard mask directly", () => {
-    expect(evaluateNetworkStatement("172.16.0.0", "0.0.255.255")).toMatchObject({
-      isValid: true,
-      network: "172.16.0.0",
-      wildcard: "0.0.255.255",
-    })
-  })
-
-  it("rejects a wildcard that is not a contiguous run of bits", () => {
-    const result = evaluateNetworkStatement("10.0.0.0", "0.255.0.255")
-    expect(result.isValid).toBe(false)
-    // pinned to the message: netmaskToPrefix throws, and the branch below it is unreachable
-    expect(result.error).toBe("Subnet mask must have contiguous 1 bits")
-  })
-
-  it("warns when no wildcard is given rather than guessing silently", () => {
-    const result = evaluateNetworkStatement("10.0.0.0")
-    expect(result.wildcard).toBe("0.0.0.0")
-    expect(result.warnings.join(" ")).toMatch(/host-specific/)
-  })
-
-  it("rejects junk", () => {
-    expect(evaluateNetworkStatement("").isValid).toBe(false)
-    expect(evaluateNetworkStatement("not-an-ip").isValid).toBe(false)
-    expect(evaluateNetworkStatement("10.0.0.0/33").isValid).toBe(false)
-  })
-})
-
-describe("static route validation", () => {
-  it("accepts a dotted mask, a prefix, and CIDR in the destination", () => {
-    expect(
-      evaluateStaticRoute(
-        route({ destination: "10.0.0.0", mask: "255.0.0.0", nextHop: "192.168.1.1" })
-      )
-    ).toMatchObject({
-      isValid: true,
-      destination: "10.0.0.0",
-      mask: "255.0.0.0",
-    })
-    expect(
-      evaluateStaticRoute(route({ destination: "10.0.0.0", mask: "8", nextHop: "192.168.1.1" }))
-        .mask
-    ).toBe("255.0.0.0")
-    expect(
-      evaluateStaticRoute(route({ destination: "10.0.0.0/8", nextHop: "192.168.1.1" })).mask
-    ).toBe("255.0.0.0")
-  })
-
-  it("requires a next hop or an exit interface", () => {
-    const result = evaluateStaticRoute(route({ destination: "10.0.0.0", mask: "255.0.0.0" }))
-    expect(result.isValid).toBe(false)
-    expect(result.error).toMatch(/next hop or exit interface/)
-  })
-
-  it("warns when the next hop is inside the destination prefix", () => {
-    // a route whose next hop can only be resolved by itself never resolves
-    const result = evaluateStaticRoute(
-      route({ destination: "10.0.0.0", mask: "255.0.0.0", nextHop: "10.0.0.1" })
-    )
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.join(" ")).toMatch(/recurses through itself/)
-  })
-
-  it("does not warn about recursion on a default route", () => {
-    const result = evaluateStaticRoute(
-      route({ destination: "0.0.0.0", mask: "0.0.0.0", nextHop: "192.168.1.1" })
-    )
-    expect(result.warnings.join(" ")).not.toMatch(/recurses/)
-  })
-
-  it("warns that permanent and track cannot both apply", () => {
-    const result = evaluateStaticRoute(
-      route({
-        destination: "10.0.0.0",
-        mask: "255.0.0.0",
-        nextHop: "192.168.1.1",
-        permanent: true,
-        track: "100",
-      })
-    )
-    expect(result.warnings.join(" ")).toMatch(/mutually exclusive/)
-  })
-
-  it("rejects a bad next hop and a bad mask", () => {
-    expect(
-      evaluateStaticRoute(
-        route({ destination: "10.0.0.0", mask: "255.0.0.0", nextHop: "999.1.1.1" })
-      ).isValid
-    ).toBe(false)
-    expect(
-      evaluateStaticRoute(
-        route({ destination: "10.0.0.0", mask: "255.0.255.0", nextHop: "1.1.1.1" })
-      ).isValid
-    ).toBe(false)
-  })
-})
-
-describe("ip route command generation", () => {
-  const generate = (routes: StaticRoute[]) =>
-    buildStaticRoutesConfig(routes, routes.map(evaluateStaticRoute))
-
-  it("puts the exit interface before the next hop, per the ip route syntax", () => {
-    const config = generate([
-      route({
-        destination: "10.0.0.0",
-        mask: "255.0.0.0",
-        interface: "GigabitEthernet0/0",
-        nextHop: "192.168.1.1",
-      }),
-    ])
-    expect(config).toContain("ip route 10.0.0.0 255.0.0.0 GigabitEthernet0/0 192.168.1.1")
-  })
-
-  it("omits the default administrative distance and writes any other", () => {
-    expect(
-      generate([route({ destination: "10.0.0.0", mask: "255.0.0.0", nextHop: "1.1.1.1" })])
-    ).toContain("ip route 10.0.0.0 255.0.0.0 1.1.1.1\n")
-    expect(
-      generate([
-        route({
-          destination: "10.0.0.0",
-          mask: "255.0.0.0",
-          nextHop: "1.1.1.1",
-          adminDistance: "5",
-        }),
-      ])
-    ).toContain("ip route 10.0.0.0 255.0.0.0 1.1.1.1 5")
-  })
-
-  it("never emits permanent and track on the same line", () => {
-    const config = generate([
-      route({
-        destination: "10.0.0.0",
-        mask: "255.0.0.0",
-        nextHop: "1.1.1.1",
-        permanent: true,
-        track: "100",
-      }),
-    ])
-    const command = config.split("\n").find((line) => line.startsWith("ip route"))
-    expect(command).toContain("track 100")
-    expect(command).not.toContain("permanent")
-  })
-
-  it("still writes permanent on its own", () => {
-    expect(
-      generate([
-        route({ destination: "10.0.0.0", mask: "255.0.0.0", nextHop: "1.1.1.1", permanent: true }),
-      ])
-    ).toContain("ip route 10.0.0.0 255.0.0.0 1.1.1.1 permanent")
-  })
-
-  it("comments out an invalid route instead of emitting a broken command", () => {
-    const config = generate([route({ destination: "10.0.0.0", mask: "255.0.0.0" })])
-    expect(config).toMatch(/^! Skipped static route 10\.0\.0\.0/m)
-    expect(config).not.toMatch(/^ip route/m)
-  })
-})
-
-describe("ospf config generation", () => {
-  it("writes area authentication for the backbone too", () => {
-    // every area statement was skipped when the id was 0, so area 0 authentication produced nothing
-    const config = buildOspfConfig(
-      {
-        ...defaultOspfConfig,
-        areas: [{ id: "0", type: "standard", authentication: true }],
-        networks: [],
-      },
-      []
-    )
-    expect(config).toContain("area 0 authentication")
-  })
-
-  it("never makes the backbone a stub, which ospf forbids", () => {
-    const config = buildOspfConfig(
-      {
-        ...defaultOspfConfig,
-        areas: [{ id: "0", type: "stub", authentication: false }],
-        networks: [],
-      },
-      []
-    )
-    expect(config).not.toContain("area 0 stub")
-  })
-
-  it("writes stub, totally stub and nssa for non-backbone areas", () => {
-    const config = buildOspfConfig(
-      {
-        ...defaultOspfConfig,
-        networks: [],
-        areas: [
-          { id: "1", type: "stub", authentication: false },
-          { id: "2", type: "totally-stub", authentication: false },
-          { id: "3", type: "nssa", authentication: false },
-        ],
-      },
-      []
-    )
-    expect(config).toContain("area 1 stub\n")
-    expect(config).toContain("area 2 stub no-summary")
-    expect(config).toContain("area 3 nssa")
-  })
-
-  it("refuses to emit router ospf with no process id", () => {
-    const config = buildOspfConfig({ ...defaultOspfConfig, processId: "" }, [])
-    expect(config).not.toMatch(/^router ospf\s*$/m)
-    expect(config).toMatch(/Process ID is required/)
-  })
-
-  it("emits validated network statements and comments the rest", () => {
-    const networks = [
-      { address: "192.168.1.0/24", wildcardMask: "", area: "0" },
-      { address: "nope", wildcardMask: "", area: "1" },
-    ]
-    const config = buildOspfConfig(
-      { ...defaultOspfConfig, networks },
-      networks.map((n) => evaluateNetworkStatement(n.address, n.wildcardMask))
-    )
-    expect(config).toContain(" network 192.168.1.0 0.0.0.255 area 0")
-    expect(config).toMatch(/^! Skipped network nope/m)
-  })
-})
-
-describe("ospf identity is validated before it is written", () => {
-  const build = (overrides: Partial<typeof defaultOspfConfig>) =>
-    buildOspfConfig({ ...defaultOspfConfig, networks: [], ...overrides }, [])
-
-  it("never writes a router-id that is not an ipv4-format value", () => {
-    for (const routerId of ["not-an-ip", "192.0.2", "192.0.2.256", "192.0.2.1; router bgp 1"]) {
-      const config = build({ routerId })
-      expect({ routerId, emitted: /^ router-id/m.test(config) }).toEqual({
-        routerId,
-        emitted: false,
-      })
-      expect(config).toContain(`! Skipped router-id "${routerId}"`)
-    }
-  })
-
-  it("refuses router-id 0.0.0.0, which ios reserves", () => {
-    const config = build({ routerId: "0.0.0.0" })
-    expect(config).not.toMatch(/^ router-id/m)
-    expect(config).toMatch(/0\.0\.0\.0 is reserved/)
-  })
-
-  it("still writes a valid router-id, trimmed", () => {
-    expect(build({ routerId: " 192.0.2.1 " })).toContain(" router-id 192.0.2.1\n")
-  })
-
-  it("never writes router ospf with a process id outside 1-65535", () => {
-    for (const processId of ["0", "65536", "abc", "1.5", "-1", "1 vrf x"]) {
-      const config = build({ processId })
-      expect({ processId, emitted: /^router ospf/m.test(config) }).toEqual({
-        processId,
-        emitted: false,
-      })
-      expect(config).toMatch(/Process ID must be a whole number from 1 to 65535/)
-    }
-    expect(build({ processId: "65535" })).toMatch(/^router ospf 65535$/m)
-  })
-
-  it("comments out a network statement whose area id is not an ospf area", () => {
-    const networks = [{ address: "192.0.2.0/24", wildcardMask: "", area: "backbone" }]
-    const config = buildOspfConfig(
-      { ...defaultOspfConfig, networks },
-      networks.map((n) => evaluateNetworkStatement(n.address, n.wildcardMask))
-    )
-    expect(config).not.toMatch(/area backbone/)
-    expect(config).toMatch(/^! Skipped network 192\.0\.2\.0\/24: area "backbone"/m)
-  })
-})
-
-describe("ospf area authentication writes the keys it depends on", () => {
-  const build = (areas: OSPFArea[]) =>
-    buildOspfConfig({ ...defaultOspfConfig, networks: [], areas }, [])
-
-  it("puts the simple password on every listed interface", () => {
-    const config = build([
-      {
-        id: "0",
-        type: "standard",
-        authentication: true,
-        authMode: "simple",
-        authKey: "s3cret",
-        authInterfaces: "GigabitEthernet0/0, GigabitEthernet0/1",
-      },
-    ])
-    expect(config).toContain("interface GigabitEthernet0/0\n ip ospf authentication-key s3cret\n!")
-    expect(config).toContain("interface GigabitEthernet0/1\n ip ospf authentication-key s3cret\n!")
-    expect(config).toContain(" area 0 authentication\n")
-  })
-
-  it("writes message-digest on the area and the md5 key on the interface", () => {
-    const config = build([
-      {
-        id: "10",
-        type: "standard",
-        authentication: true,
-        authMode: "message-digest",
-        authKey: "k3y-md5",
-        authKeyId: "7",
-        authInterfaces: "Serial0/0/0",
-      },
-    ])
-    expect(config).toContain(" area 10 authentication message-digest\n")
-    expect(config).toContain("interface Serial0/0/0\n ip ospf message-digest-key 7 md5 k3y-md5\n!")
-  })
-
-  it("rejects keys ios would truncate or refuse, and says which limit", () => {
-    const simple = build([
-      {
-        id: "0",
-        type: "standard",
-        authentication: true,
-        authMode: "simple",
-        authKey: "nine-char",
-        authInterfaces: "GigabitEthernet0/0",
-      },
-    ])
-    expect(simple).not.toMatch(/^ ip ospf authentication-key/m)
-    expect(simple).toMatch(/up to 8 characters/)
-
-    const md5 = build([
-      {
-        id: "0",
-        type: "standard",
-        authentication: true,
-        authMode: "message-digest",
-        authKey: "fine",
-        authKeyId: "256",
-        authInterfaces: "GigabitEthernet0/0",
-      },
-    ])
-    expect(md5).not.toMatch(/^ ip ospf message-digest-key/m)
-    expect(md5).toMatch(/key ID must be 1-255/)
-  })
-
-  it("says what is missing instead of writing a lone area authentication", () => {
-    const noKey = build([{ id: "0", type: "standard", authentication: true }])
-    expect(noKey).toContain(" area 0 authentication\n")
-    expect(noKey).toMatch(/no key is set/)
-
-    const noInterfaces = build([
-      { id: "0", type: "standard", authentication: true, authMode: "simple", authKey: "s3cret" },
-    ])
-    expect(noInterfaces).toMatch(
-      /ip ospf authentication-key s3cret" under every interface in area 0/
-    )
-  })
-
-  it("skips interface names that are not interface names", () => {
-    const config = build([
-      {
-        id: "0",
-        type: "standard",
-        authentication: true,
-        authMode: "simple",
-        authKey: "s3cret",
-        authInterfaces: "GigabitEthernet0/0, not an interface!",
-      },
-    ])
-    expect(config).toContain("interface GigabitEthernet0/0\n")
-    expect(config).toMatch(/Skipped interface "not an interface!"/)
-  })
-})
-
-describe("ospf area types and passive interfaces", () => {
-  it("treats 0.0.0.0 as the backbone too, and says why it will not stub it", () => {
-    const config = buildOspfConfig(
-      {
-        ...defaultOspfConfig,
-        networks: [],
-        areas: [{ id: "0.0.0.0", type: "nssa", authentication: false }],
-      },
-      []
-    )
-    expect(config).not.toMatch(/area 0\.0\.0\.0 nssa/)
-    expect(config).toMatch(/backbone cannot be a stub or NSSA/)
-  })
-
-  it("accepts dotted-decimal area ids and rejects junk ones", () => {
-    const config = buildOspfConfig(
-      {
-        ...defaultOspfConfig,
-        networks: [],
-        areas: [
-          { id: "0.0.0.1", type: "stub", authentication: false },
-          { id: "4294967296", type: "stub", authentication: false },
-        ],
-      },
-      []
-    )
-    expect(config).toContain(" area 0.0.0.1 stub\n")
-    expect(config).not.toMatch(/area 4294967296 stub/)
-    expect(config).toMatch(/Skipped area "4294967296"/)
-  })
-
-  it("writes passive-interface per valid name, including default", () => {
-    const config = buildOspfConfig(
-      {
-        ...defaultOspfConfig,
-        networks: [],
-        passiveInterfaces: ["default", "Loopback0, Vlan10", "", "bogus name!"],
-      },
-      []
-    )
-    expect(config).toContain(" passive-interface default\n")
-    expect(config).toContain(" passive-interface Loopback0\n")
-    expect(config).toContain(" passive-interface Vlan10\n")
-    expect(config).not.toMatch(/passive-interface bogus/)
-    expect(config).toMatch(/Skipped passive-interface "bogus name!"/)
-  })
-
-  it("validates the pieces on their own for the form", () => {
-    expect(validateRouterId("")).toBeNull()
-    expect(validateRouterId("192.0.2.1")).toBeNull()
-    expect(validateRouterId("192.0.2.300")).toMatch(/IPv4-format/)
-    expect(validateOspfProcessId("1")).toBeNull()
-    expect(validateOspfProcessId("")).toMatch(/required/)
-    expect(validateAreaId("0")).toBeNull()
-    expect(validateAreaId("4294967295")).toBeNull()
-    expect(validateAreaId("area1")).toMatch(/decimal/)
-    expect(isInterfaceName("GigabitEthernet 0/0")).toBe(true)
-    expect(isInterfaceName("Port-channel1.100")).toBe(true)
-    expect(isInterfaceName("Serial0/0/0:0")).toBe(true)
-    expect(isInterfaceName("Gi0/0\nrouter bgp 1")).toBe(false)
-  })
-})
-
-describe("eigrp config generation", () => {
-  it("refuses to emit router eigrp with no autonomous system number", () => {
-    const config = buildEigrpConfig(defaultEigrpConfig, [])
-    expect(config).not.toMatch(/^router eigrp\s*$/m)
-    expect(config).toMatch(/Autonomous system number is required/)
-  })
-
-  it("turns auto-summary off by default and leaves the defaults unwritten", () => {
-    const config = buildEigrpConfig({ ...defaultEigrpConfig, asNumber: "100", networks: [] }, [])
-    expect(config).toContain("router eigrp 100")
-    expect(config).toContain(" no auto-summary")
-    expect(config).not.toContain("variance")
-    expect(config).not.toContain("maximum-paths")
-  })
-
-  it("refuses an as number outside 1 to 65535 instead of writing it", () => {
-    for (const as of ["0", "65536", "10.5", "abc"]) {
-      const config = buildEigrpConfig({ ...defaultEigrpConfig, asNumber: as, networks: [] }, [])
-      expect(config, as).not.toMatch(/^router eigrp/m)
-      expect(config, as).toMatch(/1 to 65535/)
-    }
-    expect(buildEigrpConfig({ ...defaultEigrpConfig, asNumber: " 65535 " }, [])).toContain(
-      "router eigrp 65535\n"
-    )
-  })
-
-  it("skips a router id ios would reject, 255.255.255.255 included", () => {
-    for (const id of ["0.0.0.0", "255.255.255.255", "192.0.2"]) {
-      const config = buildEigrpConfig(
-        { ...defaultEigrpConfig, asNumber: "100", routerId: id, networks: [] },
-        []
-      )
-      expect(config, id).not.toMatch(/^ eigrp router-id/m)
-      expect(config, id).toMatch(/^! Skipped eigrp router-id/m)
-    }
-    expect(
-      buildEigrpConfig(
-        { ...defaultEigrpConfig, asNumber: "100", routerId: "192.0.2.1", networks: [] },
-        []
-      )
-    ).toContain(" eigrp router-id 192.0.2.1\n")
-  })
-
-  it("writes only real interface names as passive", () => {
-    const config = buildEigrpConfig(
-      {
-        ...defaultEigrpConfig,
-        asNumber: "100",
-        networks: [],
-        passiveInterfaces: ["Loopback0, Vlan10", "exit", ""],
-      },
-      []
-    )
-    expect(config).toContain(" passive-interface Loopback0\n passive-interface Vlan10\n")
-    expect(config).toMatch(/^! Skipped passive-interface "exit"/m)
-  })
-
-  it("writes variance and maximum-paths when they differ from the ios defaults", () => {
-    const config = buildEigrpConfig(
-      { ...defaultEigrpConfig, asNumber: "100", networks: [], variance: "2", maximumPaths: "8" },
-      []
-    )
-    expect(config).toContain(" variance 2")
-    expect(config).toContain(" maximum-paths 8")
-  })
-})
-
-describe("summarise", () => {
-  it("returns the minimal covering set for adjacent and overlapping prefixes", () => {
-    const result = summarizePrefixList(
-      "192.0.2.0/26\n192.0.2.64/26, 192.0.2.128/25\n192.0.2.10/32\n198.51.100.0/24"
-    )
-    expect(result.summary).toEqual(["192.0.2.0/24", "198.51.100.0/24"])
-    expect(result.addresses).toBe(512)
-    expect(result.invalid).toEqual([])
-  })
-
-  it("keeps blocks that cannot merge apart instead of over-covering them", () => {
-    // 192.0.2.0/24 and 198.51.100.0/24 are not siblings, so no single /n covers only them
-    expect(summarizePrefixList("192.0.2.0/24 198.51.100.0/24").summary).toHaveLength(2)
-    expect(summarizePrefixList("192.0.2.0/25 192.0.2.192/26").summary).toEqual([
-      "192.0.2.0/25",
-      "192.0.2.192/26",
-    ])
-  })
-
-  it("reads a bare address as a /32 and normalises host bits with a warning", () => {
-    const result = summarizePrefixList("203.0.113.7 203.0.113.9/24")
-    expect(result.prefixes).toEqual(["203.0.113.7/32", "203.0.113.0/24"])
-    expect(result.warnings).toEqual(["203.0.113.9/24 has host bits set; read as 203.0.113.0/24"])
-    expect(result.summary).toEqual(["203.0.113.0/24"])
-  })
-
-  it("names every token it could not use, and why", () => {
-    const result = summarizePrefixList("192.0.2.0/33, 2001:db8::/32, router, 192.0.2.0/24")
-    expect(result.invalid.map((i) => i.token)).toEqual(["192.0.2.0/33", "2001:db8::/32", "router"])
-    expect(result.invalid[1].reason).toMatch(/IPv4 only/)
-    expect(result.summary).toEqual(["192.0.2.0/24"])
-  })
-})
-
-const SHOW_IP_ROUTE = `R1#show ip route
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+const TABLES: Record<
+  string,
+  { table: string; to: string; via: string; by: string; count: number; source: string }
+> = {
+  "cisco ios": {
+    table: `Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
        D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
-       + - replicated route, % - next hop override
+Gateway of last resort is 192.0.2.1 to network 0.0.0.0
 
-Gateway of last resort is 198.51.100.1 to network 0.0.0.0
+S*    0.0.0.0/0 [1/0] via 192.0.2.1
+      10.0.0.0/8 is variably subnetted, 5 subnets, 3 masks
+O IA     10.1.0.0/16 [110/20] via 192.0.2.5, 00:12:13, GigabitEthernet0/1
+                     [110/20] via 192.0.2.9, 00:12:13, GigabitEthernet0/2
+D EX     10.2.0.0/16 [170/3072] via 192.0.2.13, 1d02h, GigabitEthernet0/3
+C        10.0.0.0/24 is directly connected, Vlan10
+      172.16.0.0/24 is subnetted, 2 subnets
+B        172.16.4.0 [200/0] via 10.255.0.4, 3d01h`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on GigabitEthernet0/1 and 192.0.2.9 on GigabitEthernet0/2",
+    by: "10.1.0.0/16",
+    count: 5,
+    source: "OSPF inter-area",
+  },
+  "cisco ios ipv6": {
+    table: `IPv6 Routing Table - default - 5 entries
+Codes: C - Connected, L - Local, S - Static
+S   ::/0 [1/0]
+     via 2001:DB8::1
+O   2001:DB8:2::/48 [110/2]
+     via FE80::5, GigabitEthernet0/1
+C   2001:DB8::/64 [0/0]
+     via GigabitEthernet0/9, directly connected`,
+    to: "2001:db8:2::9",
+    via: "fe80::5 on GigabitEthernet0/1",
+    by: "2001:db8:2::/48",
+    count: 3,
+    source: "OSPF",
+  },
+  "cisco nx-os": {
+    table: `IP Route Table for VRF "default"
+'*' denotes best ucast next-hop
+0.0.0.0/0, ubest/mbest: 1/0
+    *via 192.0.2.1, [1/0], 5w1d, static
+10.1.0.0/16, ubest/mbest: 2/0
+    *via 192.0.2.5, Eth1/1, [110/20], 1d02h, ospf-1, intra
+    *via 192.0.2.9, Eth1/2, [110/20], 1d02h, ospf-1, intra`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on Eth1/1 and 192.0.2.9 on Eth1/2",
+    by: "10.1.0.0/16",
+    count: 2,
+    source: "OSPF",
+  },
+  "cisco asa": {
+    table: `S*       0.0.0.0 0.0.0.0 [1/0] via 203.0.113.1, outside
+C        10.1.1.0 255.255.255.0 is directly connected, inside
+O        10.2.0.0 255.255.0.0 [110/20] via 10.1.1.2, 00:12:13, inside`,
+    to: "10.2.3.4",
+    via: "10.1.1.2 on inside",
+    by: "10.2.0.0/16",
+    count: 3,
+    source: "OSPF",
+  },
+  "arista eos": {
+    table: `VRF: default
+Gateway of last resort:
+ S        0.0.0.0/0 [1/0]
+           via 192.0.2.1, Ethernet1
+ B E      10.2.0.0/16 [200/0]
+           via 192.0.2.13, Ethernet4
+ C        10.0.0.0/24
+           directly connected, Vlan10`,
+    to: "10.2.0.7",
+    via: "192.0.2.13 on Ethernet4",
+    by: "10.2.0.0/16",
+    count: 3,
+    source: "BGP",
+  },
+  junos: {
+    table: `inet.0: 6 destinations, 7 routes (6 active, 0 holddown, 0 hidden)
++ = Active Route, - = Last Active, * = Both
 
-S*    0.0.0.0/0 [1/0] via 198.51.100.1
-      192.0.2.0/24 is variably subnetted, 3 subnets, 3 masks
-O IA     192.0.2.0/24 [110/20] via 198.51.100.2, 00:01:12, GigabitEthernet0/1
-                      [110/20] via 198.51.100.6, 00:01:12, GigabitEthernet0/2
-C        192.0.2.64/26 is directly connected, GigabitEthernet0/0
-L        192.0.2.65/32 is directly connected, GigabitEthernet0/0
-      203.0.113.0/27 is subnetted, 2 subnets
-D        203.0.113.0 [90/3072] via 198.51.100.2, 1w2d, GigabitEthernet0/1
-D EX     203.0.113.32 [170/3328] via 198.51.100.2, 1w2d, GigabitEthernet0/1`
+0.0.0.0/0          *[Static/5] 1w0d 02:11:10
+                    >  to 192.0.2.1 via ge-0/0/0.0
+10.1.0.0/16        *[OSPF/10] 3d 01:02:03, metric 20
+                    >  to 192.0.2.5 via ge-0/0/1.0
+                       to 192.0.2.9 via ge-0/0/2.0
+                    [BGP/170] 2d 01:01:01, localpref 100, from 10.255.0.1
+                      AS path: 65001 I, validation-state: unverified
+                    >  to 192.0.2.13 via ge-0/0/3.0`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on ge-0/0/1.0 and 192.0.2.9 on ge-0/0/2.0",
+    by: "10.1.0.0/16",
+    count: 3,
+    source: "OSPF",
+  },
+  "junos terse": {
+    table: `A V Destination        P Prf   Metric 1   Metric 2  Next hop        AS path
+* ? 0.0.0.0/0          S   5                       >192.0.2.1
+* ? 10.1.0.0/16        B 170        100            >192.0.2.13      65001 I
+  ?                    O 200         20            >192.0.2.5`,
+    to: "10.1.2.3",
+    via: "192.0.2.13",
+    by: "10.1.0.0/16",
+    count: 3,
+    source: "BGP",
+  },
+  "frr and vyos": {
+    table: `S>* 0.0.0.0/0 [1/0] via 192.0.2.1, eth0, weight 1, 01:02:03
+O>* 10.1.0.0/16 [110/20] via 192.0.2.5, eth1, weight 1, 00:12:34
+S   10.1.0.0/16 [200/0] via 192.0.2.77, eth0, weight 1, 00:12:34`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on eth1",
+    by: "10.1.0.0/16",
+    count: 3,
+    source: "OSPF",
+  },
+  fortios: {
+    table: `Routing table for VRF=0
+S*      0.0.0.0/0 [10/0] via 203.0.113.1, wan1, [1/0]
+O       10.1.0.0/16 [110/20] via 192.0.2.5, port2, 01:01:01, [1/0]
+C       10.0.0.0/24 is directly connected, port3`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on port2",
+    by: "10.1.0.0/16",
+    count: 3,
+    source: "OSPF",
+  },
+  routeros: {
+    table: `Flags: D - DYNAMIC; A - ACTIVE; c - CONNECT, s - STATIC, o - OSPF
+Columns: DST-ADDRESS, GATEWAY, DISTANCE
+#     DST-ADDRESS      GATEWAY       DISTANCE
+0  As 0.0.0.0/0        192.0.2.1            1
+  DAo 10.1.0.0/16      192.0.2.5%ether2   110
+1  Is 10.1.0.0/16      192.0.2.9          200`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on ether2",
+    by: "10.1.0.0/16",
+    count: 3,
+    source: "OSPF",
+  },
+  huawei: {
+    table: `Destination/Mask    Proto   Pre  Cost      Flags NextHop         Interface
 
-describe("routing table parsing", () => {
-  it("reads show ip route output and ignores the legend, gateway line and headers", () => {
-    const { routes, skipped } = parseRoutingTable(SHOW_IP_ROUTE)
-    expect(routes.map((r) => r.prefix)).toEqual([
-      "0.0.0.0/0",
-      "192.0.2.0/24",
-      "192.0.2.64/26",
-      "192.0.2.65/32",
-      "203.0.113.0/27",
-      "203.0.113.32/27",
-    ])
-    expect(skipped).toEqual([])
+        0.0.0.0/0   Static  60   0          RD   192.0.2.1       GigabitEthernet0/0/0
+       10.1.0.0/16  OSPF    10   2           D   192.0.2.5       GigabitEthernet0/0/1`,
+    to: "10.1.2.3",
+    via: "192.0.2.5 on GigabitEthernet0/0/1",
+    by: "10.1.0.0/16",
+    count: 2,
+    source: "OSPF",
+  },
+  "a bgp table": {
+    table: `Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  0.0.0.0          192.0.2.1                              0 65000 i
+ *>i 10.1.0.0/16      10.255.0.1               0    100      0 65001 i
+ *                    192.0.2.13                             0 65002 65001 i`,
+    to: "10.1.2.3",
+    via: "10.255.0.1",
+    by: "10.1.0.0/16",
+    count: 3,
+    source: "BGP",
+  },
+  "ip route on linux": {
+    table: `default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.10 metric 100
+default via 192.168.2.1 dev wlan0 proto dhcp src 192.168.2.10 metric 600
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown`,
+    to: "8.8.8.8",
+    via: "192.168.1.1 on eth0",
+    by: "0.0.0.0/0",
+    count: 3,
+    source: "DHCP",
+  },
+  "route -n on linux": {
+    table: `Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         192.168.1.1     0.0.0.0         UG    100    0        0 eth0
+10.8.0.0        192.168.1.9     255.255.255.0   UG    0      0        0 eth0`,
+    to: "10.8.0.5",
+    via: "192.168.1.9 on eth0",
+    by: "10.8.0.0/24",
+    count: 2,
+    source: "",
+  },
+  "netstat on macos": {
+    table: `Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+default            192.168.1.1        UGScg                 en0
+172.20.10/28       192.168.1.2        UGSc                  en0`,
+    to: "172.20.10.9",
+    via: "192.168.1.2 on en0",
+    by: "172.20.10.0/28",
+    count: 2,
+    source: "",
+  },
+  "route print on windows": {
+    table: `Active Routes:
+Network Destination        Netmask          Gateway       Interface  Metric
+          0.0.0.0          0.0.0.0      192.168.1.1     192.168.1.10     25
+      192.168.1.0    255.255.255.0         On-link      192.168.1.10    281
+===========================================================================
+Persistent Routes:
+  Network Address          Netmask  Gateway Address  Metric
+         10.0.0.0        255.0.0.0       10.99.99.1       1`,
+    to: "10.4.4.4",
+    via: "192.168.1.1 on 192.168.1.10",
+    by: "0.0.0.0/0",
+    count: 2,
+    source: "",
+  },
+  "ip route commands": {
+    table: `ip route 0.0.0.0 0.0.0.0 192.0.2.1
+ip route 10.0.0.0 255.0.0.0 192.0.2.5 200
+ip route 10.0.0.0 255.0.0.0 192.0.2.9 name MAIN`,
+    to: "10.2.3.4",
+    via: "192.0.2.9",
+    by: "10.0.0.0/8",
+    count: 3,
+    source: "Static",
+  },
+  "a plain list": {
+    table: "10.0.0.0/8 192.0.2.1\n10.1.0.0/16 192.0.2.5",
+    to: "10.1.2.3",
+    via: "192.0.2.5",
+    by: "10.1.0.0/16",
+    count: 2,
+    source: "",
+  },
+}
+
+describe("reading a routing table", () => {
+  it.each(Object.entries(TABLES))("reads %s and picks the route", (_, expected) => {
+    const read = answer(expected.table, expected.to)
+    expect(read.problems).toEqual([])
+    expect(read.routes).toHaveLength(expected.count)
+    const [route] = read.lookup.chosen
+    expect(formatBlock(route.block)).toBe(expected.by)
+    expect(route.protocol).toBe(expected.source)
+    expect(read.answer).toContain(`goes to ${expected.via}, by ${expected.by}`)
   })
 
-  it("keeps the protocol code, distance and every equal-cost next hop", () => {
-    const { routes } = parseRoutingTable(SHOW_IP_ROUTE)
-    const oia = routes.find((r) => r.prefix === "192.0.2.0/24")!
-    expect(oia.source).toBe("O IA")
-    expect(oia.preference).toBe("[110/20]")
-    expect(oia.nextHops).toEqual([
-      "198.51.100.2, GigabitEthernet0/1",
-      "198.51.100.6, GigabitEthernet0/2",
+  it("keeps the code, distance, metric and every equal next hop of a route", () => {
+    const [, ospf, eigrp, , bgp] = parseRouteTable(TABLES["cisco ios"].table).routes
+    expect(ospf).toMatchObject({ code: "O IA", distance: 110, metric: 20 })
+    expect(ospf.hops.map(hopText)).toEqual([
+      "192.0.2.5 on GigabitEthernet0/1",
+      "192.0.2.9 on GigabitEthernet0/2",
     ])
-    expect(routes.find((r) => r.prefix === "192.0.2.64/26")!.nextHops).toEqual([
-      "directly connected, GigabitEthernet0/0",
-    ])
-    expect(routes.find((r) => r.prefix === "203.0.113.32/27")!.source).toBe("D EX")
+    expect(eigrp).toMatchObject({ protocol: "EIGRP external", distance: 170, metric: 3072 })
+    // the length comes from "172.16.0.0/24 is subnetted" above it
+    expect(formatBlock(bgp.block)).toBe("172.16.4.0/24")
   })
 
-  it("reads plain prefix lines, ip route lines and show ipv6 route's two-line entries", () => {
-    const { routes, skipped } = parseRoutingTable(
-      [
-        "192.0.2.0/24 198.51.100.1",
-        "ip route 198.51.100.0 255.255.255.0 GigabitEthernet0/0",
-        "203.0.113.5/24",
-        "S   2001:DB8:1::/48 [1/0]",
-        "     via 2001:DB8::1",
-        "192.0.2.300/24 nonsense",
-      ].join("\n")
+  it("names the lines it cannot read, and counts them in the reason", () => {
+    const read = answer(
+      "10.0.0.0/8 192.0.2.1\n192.0.2.999/24 198.51.100.1\n10.4.0.0/40 192.0.2.1\nhello",
+      "10.1.2.3"
     )
-    expect(routes.map((r) => [r.prefix, r.source, r.nextHops])).toEqual([
-      ["192.0.2.0/24", null, ["198.51.100.1"]],
-      ["198.51.100.0/24", "ip route", ["GigabitEthernet0/0"]],
-      ["203.0.113.0/24", null, []],
-      ["2001:db8:1::/48", "S", ["2001:DB8::1"]],
+    expect(read.problems.map((problem) => problem.text)).toEqual([
+      "192.0.2.999/24 198.51.100.1",
+      "10.4.0.0/40 192.0.2.1",
     ])
-    expect(skipped).toEqual([{ line: 6, text: "192.0.2.300/24 nonsense" }])
+    expect(read.reason).toMatch(/2 lines could not be read/)
+  })
+
+  it.each([
+    [
+      "an ipv6 bgp table in capitals",
+      `     Network          Next Hop            Metric LocPrf Weight Path
+ *>  10.1.0.0/16      192.0.2.5                0             0 65001 i
+ *>  2001:DB8:1::/48  2001:DB8::1              0             0 65001 i`,
+      "10.1.1.1",
+      /goes to 192\.0\.2\.5/,
+    ],
+    [
+      "the router's own address on nx-os",
+      `10.1.1.0/24, ubest/mbest: 1/0, attached
+    *via 10.1.1.1, Vlan10, [0/0], 1d02h, direct`,
+      "10.1.1.77",
+      /directly connected network, 10\.1\.1\.0\/24 on Vlan10/,
+    ],
+    [
+      "the age ios xr prints before the interface",
+      "C    192.0.2.0/30 is directly connected, 1d02h, GigabitEthernet0/0/0/0",
+      "192.0.2.1",
+      /on GigabitEthernet0\/0\/0\/0/,
+    ],
+    [
+      "a recursive next hop and the one it resolves to",
+      `B>  10.2.0.0/16 [200/0] via 10.0.9.1 (recursive), weight 1, 00:01:00
+  *                      via 10.0.0.2, eth0, weight 1, 00:01:00`,
+      "10.2.1.1",
+      /goes to 10\.0\.0\.2 on eth0, by/,
+    ],
+    [
+      "a pan-os table",
+      `destination      nexthop      metric flags      age   interface          next-AS
+0.0.0.0/0        192.0.2.1    10     A S              ethernet1/1
+10.5.0.0/16      10.0.0.9     20     A Oi       3051  ethernet1/2`,
+      "10.5.1.1",
+      /goes to 10\.0\.0\.9 on ethernet1\/2, by 10\.5\.0\.0\/16 \(OSPF\)/,
+    ],
+    [
+      "macos, where another interface has a scoped default",
+      `default            192.168.1.1        UGScg             en0
+default            10.8.0.1           UGScIg          utun4`,
+      "192.0.2.1",
+      /goes to 192\.168\.1\.1 on en0, by/,
+    ],
+    [
+      "a second path on huawei",
+      `Destination/Mask    Proto   Pre  Cost      Flags NextHop         Interface
+      10.1.0.0/16  OSPF    10   3           D   10.0.0.2        Vlanif10
+                    OSPF    10   3           D   10.0.0.3        Vlanif10`,
+      "10.1.1.1",
+      /10\.0\.0\.2 on Vlanif10 and 10\.0\.0\.3 on Vlanif10/,
+    ],
+  ])("reads %s", (_, table, to, expected) => {
+    const result = answer(table, to)
+    expect(result.problems).toEqual([])
+    expect(result.answer).toMatch(expected)
+  })
+
+  it("does not mix a linux policy table into main", () => {
+    const { answer: said, routes } = answer(
+      "default via 10.0.0.1 dev eth0\n10.8.0.0/24 via 10.0.0.9 dev eth0 table 100",
+      "10.8.0.1"
+    )
+    expect(said).toMatch(/goes to 10\.0\.0\.1/)
+    expect(tablesFor(routes, 4)).toEqual(["", "100"])
+  })
+
+  it("keeps vrfs apart", () => {
+    const table = `IP Route Table for VRF "default"
+10.1.0.0/16, ubest/mbest: 1/0
+    *via 192.0.2.5, Eth1/1, [110/20], 1d02h, ospf-1, intra
+IP Route Table for VRF "BLUE"
+10.1.0.0/16, ubest/mbest: 1/0
+    *via 198.51.100.1, Eth1/9, [20/0], 1d02h, bgp-65001, external, tag 65002`
+    const { routes } = parseRouteTable(table)
+    expect(tablesFor(routes, 4)).toHaveLength(2)
+    expect(answer(table, "10.1.2.3", "BLUE").answer).toContain("198.51.100.1 on Eth1/9")
+    expect(answer(table, "10.1.2.3").answer).toContain("192.0.2.5 on Eth1/1")
   })
 })
 
 describe("longest prefix match", () => {
-  const { routes } = parseRoutingTable(SHOW_IP_ROUTE)
-  const match = (address: string) => {
-    const result = longestPrefixMatch(routes, address)
-    if ("error" in result) throw new Error(result.error)
-    return result
-  }
+  const table = `S* 0.0.0.0/0 [1/0] via 192.0.2.1
+S 10.0.0.0/8 [250/0] via 192.0.2.1
+O 10.1.0.0/16 [110/20] via 192.0.2.5, 1d, GigabitEthernet0/1
+S 10.9.0.0/16 is directly connected, Null0
+C 192.0.2.0/30 is directly connected, GigabitEthernet0/0`
 
-  it("picks the most specific route and lists every candidate by length", () => {
-    const result = match("192.0.2.70")
-    expect(result.best.map((r) => r.prefix)).toEqual(["192.0.2.64/26"])
-    expect(result.candidates.map((r) => r.prefix)).toEqual([
-      "192.0.2.64/26",
-      "192.0.2.0/24",
+  it("prefers length over distance and lists every route that contains the address", () => {
+    const { lookup, reason } = answer(table, "10.1.2.3")
+    expect(prefixes(lookup.candidates.map((candidate) => candidate.route))).toEqual([
+      "10.1.0.0/16",
+      "10.0.0.0/8",
       "0.0.0.0/0",
     ])
-    expect(result.explanation).toMatch(/192\.0\.2\.64\/26 is the longest prefix/)
-    expect(result.explanation).toMatch(/shorter: 192\.0\.2\.0\/24, 0\.0\.0\.0\/0/)
+    expect(lookup.candidates.map((candidate) => candidate.verdict)).toEqual([
+      "Used",
+      "Shorter, /8 against /16",
+      "Shorter, /0 against /16",
+    ])
+    expect(reason).toMatch(/most specific of the 3 routes/)
   })
 
-  it("prefers the /32 local route for the router's own address", () => {
-    expect(match("192.0.2.65").best[0].prefix).toBe("192.0.2.65/32")
+  it("says when a route throws the traffic away, and when there is no route", () => {
+    expect(answer(table, "10.9.1.1")).toMatchObject({ drops: true })
+    const none = answer("10.0.0.0/8 192.0.2.1", "203.0.113.1")
+    expect(none.lookup.chosen).toEqual([])
+    expect(none.answer).toMatch(/No route|no route/)
   })
 
-  it("falls back to the default route, and says when there is none", () => {
-    expect(match("203.0.113.200").best[0].prefix).toBe("0.0.0.0/0")
-    const { routes: noDefault } = parseRoutingTable("192.0.2.0/24 198.51.100.1")
-    const result = longestPrefixMatch(noDefault, "203.0.113.1")
-    expect("error" in result).toBe(false)
-    if (!("error" in result)) {
-      expect(result.best).toEqual([])
-      expect(result.explanation).toMatch(/no default route \(0\.0\.0\.0\/0\)/)
+  it("lets the lowest distance win between equal lengths", () => {
+    const { lookup } = answer(TABLES["ip route commands"].table, "10.2.3.4")
+    expect(lookup.chosen.map((route) => route.line)).toEqual([3])
+  })
+
+  it("never matches ipv4 against ipv6 routes", () => {
+    const mixed = "::/0 2001:db8::1\n10.0.0.0/8 192.0.2.1"
+    expect(answer(mixed, "192.0.2.77").lookup.candidates).toEqual([])
+    expect(answer(mixed, "2001:db8:5::1").lookup.candidates).toHaveLength(1)
+    expect(lookupRoute(parseRouteTable(mixed).routes, "300.1.1.1", "")).toBeNull()
+  })
+
+  it("follows a next hop through the table, but not onto the default route", () => {
+    const routes = parseRouteTable(table).routes
+    const steps = resolveHop(routes, routes[1])
+    expect(steps.map((step) => formatBlock(step.route.block))).toEqual(["192.0.2.0/30"])
+    const lost = parseRouteTable(
+      "S* 0.0.0.0/0 [1/0] via 192.0.2.1, eth0\nS 10.0.0.0/8 [1/0] via 198.51.100.1\nC 192.0.2.0/30 is directly connected, eth0"
+    ).routes
+    expect(resolveHop(lost, lost[1])).toEqual([])
+  })
+
+  it("explains a bad destination instead of guessing", () => {
+    expect(planLookup({ table, to: "10.1.0.0/16" }).toError).toMatch(/prefix.*10\.1\.0\.1/)
+    expect(planLookup({ table, to: "10.1.0" }).toError).toMatch(/not an address/)
+    expect(planLookup({ table, to: "10.1.2.3/32" }).toError).toBeNull()
+  })
+})
+
+const ROUTES = parseStaticRoutes(`0.0.0.0/0 via 192.0.2.1 dev PORT # main uplink
+0.0.0.0/0 via 198.51.100.1 dev PORT distance 200
+10.9.5.1/16 discard
+2001:db8:10::/48 via 2001:db8::1 dev PORT distance 150`)
+
+const STATIC_CONFIG: Record<string, string> = {
+  "cisco-ios": text(
+    "ip route 0.0.0.0 0.0.0.0 PORT 192.0.2.1 name main-uplink",
+    "ip route 0.0.0.0 0.0.0.0 PORT 198.51.100.1 200",
+    "ip route 10.9.0.0 255.255.0.0 Null0",
+    "ipv6 route 2001:db8:10::/48 PORT 2001:db8::1 150"
+  ),
+  "cisco-iosxr": text(
+    "router static",
+    " address-family ipv4 unicast",
+    "  0.0.0.0/0 PORT 192.0.2.1 description main-uplink",
+    "  0.0.0.0/0 PORT 198.51.100.1 200",
+    "  10.9.0.0/16 Null0",
+    " !",
+    " address-family ipv6 unicast",
+    "  2001:db8:10::/48 PORT 2001:db8::1 150",
+    " !",
+    "!"
+  ),
+  "cisco-nxos": text(
+    "ip route 0.0.0.0/0 PORT 192.0.2.1 name main-uplink",
+    "ip route 0.0.0.0/0 PORT 198.51.100.1 200",
+    "ip route 10.9.0.0/16 Null0",
+    "ipv6 route 2001:db8:10::/48 PORT 2001:db8::1 150"
+  ),
+  "cisco-asa": text(
+    "route PORT 0.0.0.0 0.0.0.0 192.0.2.1",
+    "route PORT 0.0.0.0 0.0.0.0 198.51.100.1 200",
+    "route Null0 10.9.0.0 255.255.0.0",
+    "ipv6 route PORT 2001:db8:10::/48 2001:db8::1 150"
+  ),
+  "arista-eos": text(
+    "ip route 0.0.0.0/0 PORT 192.0.2.1 name main-uplink",
+    "ip route 0.0.0.0/0 PORT 198.51.100.1 200",
+    "ip route 10.9.0.0/16 Null0",
+    "ipv6 route 2001:db8:10::/48 PORT 2001:db8::1 150"
+  ),
+  "juniper-junos": text(
+    "set routing-options static route 0.0.0.0/0 next-hop 192.0.2.1",
+    "set routing-options static route 0.0.0.0/0 qualified-next-hop 198.51.100.1 preference 200",
+    "set routing-options static route 10.9.0.0/16 discard",
+    "set routing-options rib inet6.0 static route 2001:db8:10::/48 next-hop 2001:db8::1",
+    "set routing-options rib inet6.0 static route 2001:db8:10::/48 preference 150"
+  ),
+  "aruba-cx": text(
+    "ip route 0.0.0.0/0 192.0.2.1",
+    "ip route 0.0.0.0/0 198.51.100.1 distance 200",
+    "ip route 10.9.0.0/16 nullroute",
+    "ipv6 route 2001:db8:10::/48 2001:db8::1 distance 150"
+  ),
+  "fortinet-fortios": text(
+    "config router static",
+    "    edit 0",
+    "        set dst 0.0.0.0 0.0.0.0",
+    "        set gateway 192.0.2.1",
+    '        set device "PORT"',
+    '        set comment "main uplink"',
+    "    next",
+    "    edit 0",
+    "        set dst 0.0.0.0 0.0.0.0",
+    "        set gateway 198.51.100.1",
+    '        set device "PORT"',
+    "        set distance 200",
+    "    next",
+    "    edit 0",
+    "        set dst 10.9.0.0 255.255.0.0",
+    "        set blackhole enable",
+    "    next",
+    "end",
+    "config router static6",
+    "    edit 0",
+    "        set dst 2001:db8:10::/48",
+    "        set gateway 2001:db8::1",
+    '        set device "PORT"',
+    "        set distance 150",
+    "    next",
+    "end"
+  ),
+  "paloalto-panos": text(
+    ...[
+      "ip static-route main-uplink destination 0.0.0.0/0",
+      "ip static-route main-uplink nexthop ip-address 192.0.2.1",
+      "ip static-route main-uplink interface PORT",
+      "ip static-route route-2 destination 0.0.0.0/0",
+      "ip static-route route-2 nexthop ip-address 198.51.100.1",
+      "ip static-route route-2 interface PORT",
+      "ip static-route route-2 admin-dist 200",
+      "ip static-route route-3 destination 10.9.0.0/16",
+      "ip static-route route-3 nexthop discard",
+      "ipv6 static-route route-4 destination 2001:db8:10::/48",
+      "ipv6 static-route route-4 nexthop ipv6-address 2001:db8::1",
+      "ipv6 static-route route-4 interface PORT",
+      "ipv6 static-route route-4 admin-dist 150",
+    ].map((line) => `set network virtual-router default routing-table ${line}`)
+  ),
+  "mikrotik-routeros": text(
+    "/ip route",
+    'add comment="main uplink" dst-address=0.0.0.0/0 gateway=192.0.2.1%PORT',
+    "add distance=200 dst-address=0.0.0.0/0 gateway=198.51.100.1%PORT",
+    "add blackhole dst-address=10.9.0.0/16",
+    "/ipv6 route",
+    "add distance=150 dst-address=2001:db8:10::/48 gateway=2001:db8::1%PORT"
+  ),
+  vyos: text(
+    "set protocols static route 0.0.0.0/0 next-hop 192.0.2.1 interface PORT",
+    "set protocols static route 0.0.0.0/0 next-hop 198.51.100.1 interface PORT",
+    "set protocols static route 0.0.0.0/0 next-hop 198.51.100.1 distance 200",
+    "set protocols static route 10.9.0.0/16 blackhole",
+    "set protocols static route6 2001:db8:10::/48 next-hop 2001:db8::1 interface PORT",
+    "set protocols static route6 2001:db8:10::/48 next-hop 2001:db8::1 distance 150"
+  ),
+  frr: text(
+    "ip route 0.0.0.0/0 192.0.2.1 PORT",
+    "ip route 0.0.0.0/0 198.51.100.1 PORT 200",
+    "ip route 10.9.0.0/16 blackhole",
+    "ipv6 route 2001:db8:10::/48 2001:db8::1 PORT 150"
+  ),
+  "linux-iproute2": text(
+    "ip route add default via 192.0.2.1 dev PORT",
+    "ip route add default via 198.51.100.1 dev PORT metric 200",
+    "ip route add blackhole 10.9.0.0/16",
+    "ip -6 route add 2001:db8:10::/48 via 2001:db8::1 dev PORT metric 150"
+  ),
+  netplan: text(
+    "network:",
+    "  version: 2",
+    "  ethernets:",
+    "    PORT:",
+    "      routes:",
+    "        - to: 0.0.0.0/0",
+    "          via: 192.0.2.1",
+    "        - to: 0.0.0.0/0",
+    "          via: 198.51.100.1",
+    "          metric: 200",
+    "        - to: 10.9.0.0/16",
+    "          type: blackhole",
+    "        - to: 2001:db8:10::/48",
+    "          via: 2001:db8::1",
+    "          metric: 150"
+  ),
+  windows: text(
+    'New-NetRoute -DestinationPrefix "0.0.0.0/0" -InterfaceAlias "PORT" -NextHop "192.0.2.1" -RouteMetric 1',
+    'New-NetRoute -DestinationPrefix "0.0.0.0/0" -InterfaceAlias "PORT" -NextHop "198.51.100.1" -RouteMetric 200',
+    'New-NetRoute -DestinationPrefix "2001:db8:10::/48" -InterfaceAlias "PORT" -NextHop "2001:db8::1" -RouteMetric 150'
+  ),
+}
+
+describe("static routes", () => {
+  it("has a config for every platform here", () => {
+    expect(STATIC_PLATFORMS.map((platform) => platform.id).sort()).toEqual(
+      Object.keys(STATIC_CONFIG).sort()
+    )
+    expect(ROUTES.problems).toEqual([])
+  })
+
+  it.each(STATIC_PLATFORMS.map((platform) => [platform.label, platform] as const))(
+    "writes %s",
+    (_, platform) => {
+      const routes = ROUTES.routes.map((route) => ({
+        ...route,
+        iface: route.iface && platform.example,
+      }))
+      const { text: config, problems } = platform.build(routes)
+      expect(config).toBe(STATIC_CONFIG[platform.id].replaceAll("PORT", platform.example))
+      expect(problems.map((problem) => problem.line)).toEqual(platform.id === "windows" ? [3] : [])
+      expect(
+        foreignNames(
+          routes.map((route) => route.iface),
+          platform
+        )
+      ).toBeNull()
+    }
+  )
+
+  it.each([
+    ["ip route 10.0.0.0 255.0.0.0 GigabitEthernet 0/2 192.0.2.5 200 name CORE track 10"],
+    ["route outside 10.0.0.0 255.0.0.0 192.0.2.5 200 track 10"],
+    ["ip route-static 10.0.0.0 255.0.0.0 192.0.2.5 preference 200"],
+    ["set routing-options static route 10.0.0.0/8 qualified-next-hop 192.0.2.5 preference 200"],
+    ["set protocols static route 10.0.0.0/8 next-hop 192.0.2.5 distance 200"],
+    ["/ip route add dst-address=10.0.0.0/8 gateway=192.0.2.5 distance=200"],
+    ["route -p add 10.0.0.0 mask 255.0.0.0 192.0.2.5 metric 200"],
+    ["ip route add 10.0.0.0/8 via 192.0.2.5 dev eth0 metric 200"],
+    ["10.0.0.0/8 via 192.0.2.5 distance 200"],
+    ["10.0.0.0/8 via 192.0.2.5 dev 1/1/1 distance 200"],
+    ["ip route-static 10.0.0.0 8 GigabitEthernet0/0/1 192.0.2.5 preference 200"],
+    ["sudo ip route add 10.0.0.0/8 via 192.0.2.5 metric 200"],
+    ['New-NetRoute -DestinationPrefix "10.0.0.0/8" -NextHop "192.0.2.5" -RouteMetric 200'],
+  ])("reads %s", (line) => {
+    const { routes, problems } = parseStaticRoutes(line)
+    expect(problems).toEqual([])
+    expect(formatBlock(routes[0].block)).toBe("10.0.0.0/8")
+    expect(routes[0]).toMatchObject({ hop: "192.0.2.5", distance: 200 })
+  })
+
+  it.each([
+    ["10.0.0.0/8", /No next hop/],
+    ["10.0.0.0 192.0.2.1", /needs a length/],
+    ["10.0.0.0/33 via 192.0.2.1", /not a prefix/],
+    ["10.0.0.0/8 via 192.0.2.999", /not a next hop/],
+    ["10.0.0.0/8 via 192.0.2.1 distance 300", /not a distance/],
+    ["10.0.0.0 0.255.255.255 192.0.2.1", /wildcard/],
+    ["2001:db8::/32 via 192.0.2.1", /not IPv6/],
+    ["10.0.0.0/8 via 192.0.2.1 track abc", /not a track number/],
+    ["10.0.0.0/8 via 192.0.2.1; reload", /./],
+    ["no ip route 10.0.0.0 255.0.0.0 192.0.2.1", /removes a route/],
+  ])("refuses %s and says why", (line, reason) => {
+    const { routes, problems } = parseStaticRoutes(line)
+    expect(routes).toEqual([])
+    expect(problems[0].reason).toMatch(reason)
+  })
+
+  it.each([["route outside 0 0 192.0.2.1 1"], ["/ip route add gateway=192.0.2.1"]])(
+    "reads the short default route %s",
+    (line) => {
+      const { routes, problems } = parseStaticRoutes(line)
+      expect(problems).toEqual([])
+      expect(formatBlock(routes[0].block)).toBe("0.0.0.0/0")
+    }
+  )
+
+  it("shares one junos line between its next hops", () => {
+    const { routes, problems } = parseStaticRoutes(
+      "set routing-options static route 10.0.0.0/8 next-hop [ 192.0.2.1 192.0.2.5 ]"
+    )
+    expect(problems).toEqual([])
+    expect(routes.map((route) => route.hop)).toEqual(["192.0.2.1", "192.0.2.5"])
+    expect(reviewStatic(routes).at(-1)?.title).toMatch(/Line 1 names more than one next hop/)
+  })
+
+  it.each(STATIC_PLATFORMS.filter(({ id }) => id !== "netplan").map(({ id }) => [id]))(
+    "reads back what it writes for %s",
+    (id) => {
+      const platform = staticPlatform(id)
+      const { routes } = parseStaticRoutes(`0.0.0.0/0 via 192.0.2.1 dev ${platform.example}
+0.0.0.0/0 via 198.51.100.1 dev ${platform.example} distance 200
+10.20.0.0/16 via 10.0.0.2 dev ${platform.example} distance 50`)
+      expect(routes).toHaveLength(3)
+      const again = parseStaticRoutes(platform.build(routes).text)
+      expect(again.problems).toEqual([])
+      const plain = (list: typeof routes) =>
+        list.map(({ block, hop, distance }) => [formatBlock(block), hop, distance ?? 1])
+      expect(plain(again.routes)).toEqual(plain(routes))
+    }
+  )
+
+  it("keeps the main route ahead of its backup where the default distance differs", () => {
+    const { routes } = parseStaticRoutes(`2001:db8::/32 via fe80::1 dev eth0
+2001:db8::/32 via fe80::2 dev eth1 distance 20
+10.0.0.0/8 via 192.0.2.1 dev eth0
+10.0.0.0/8 via 192.0.2.2 dev eth1 distance 5`)
+    const built = (id: string) => staticPlatform(id).build(routes).text
+    expect(built("linux-iproute2")).toContain("via fe80::1 dev eth0 metric 1\n")
+    expect(built("linux-iproute2")).toContain("ip route add 10.0.0.0/8 via 192.0.2.1 dev eth0\n")
+    expect(built("windows")).toMatch(/"192\.0\.2\.1" -RouteMetric 1\n/)
+    expect(built("fortinet-fortios")).toMatch(/192\.0\.2\.1\n.*"eth0"\n +set distance 1\n/)
+    expect(built("cisco-ios")).toContain("ip route 10.0.0.0 255.0.0.0 eth0 192.0.2.1\n")
+    const junos = parseStaticRoutes(`set routing-options static route 10.0.0.0/8 next-hop 192.0.2.1
+set routing-options static route 10.0.0.0/8 qualified-next-hop 192.0.2.2 preference 3`)
+    expect(staticPlatform("cisco-ios").build(junos.routes).text).toBe(
+      text("ip route 10.0.0.0 255.0.0.0 192.0.2.1 5", "ip route 10.0.0.0 255.0.0.0 192.0.2.2 3")
+    )
+  })
+
+  it("says so when a platform has no room below the backup", () => {
+    const { routes } = parseStaticRoutes(
+      "10.0.0.0/8 via 192.0.2.1\n10.0.0.0/8 via 192.0.2.2 distance 10"
+    )
+    const { problems, text: config } = staticPlatform("paloalto-panos").build(routes)
+    expect(problems[0]).toMatchObject({ line: 1 })
+    expect(problems[0].reason).toMatch(/Raise it to 11/)
+    expect(config).not.toContain("192.0.2.1\n")
+  })
+
+  it("says what a platform cannot carry instead of dropping it silently", () => {
+    const { routes } = parseStaticRoutes(
+      "10.0.0.0/8 via 192.0.2.1 dev Gi0/1 track 10 tag 5 vrf BLUE"
+    )
+    const asa = staticPlatform("cisco-asa").build(routes)
+    expect(asa.text).toBe("")
+    expect(asa.problems[0].reason).toMatch(/VRF BLUE/)
+    expect(staticPlatform("arista-eos").build(routes).notes[0]).toBe(
+      "The track you gave is left out of this config."
+    )
+    expect(foreignNames(["Gi0/1"], staticPlatform("juniper-junos"))).toMatch(/ge-0\/0\/1\.0/)
+  })
+
+  it("points out risky routes", () => {
+    const { routes } = parseStaticRoutes(`10.0.0.0/8 via 10.1.1.1
+0.0.0.0/0 via 192.0.2.1
+0.0.0.0/0 via 192.0.2.2
+2001:db8::/32 via fe80::1
+10.5.0.0/16 dev Gi0/1
+10.6.0.0/16 via 192.0.2.1 distance 255`)
+    expect(reviewStatic(routes).map((finding) => finding.id)).toEqual([
+      "recursive-1",
+      "link-local-4",
+      "interface-only-5",
+      "unusable-6",
+      "equal-3",
+    ])
+  })
+})
+
+const plan = (lines: string, extra: Partial<OspfPlan> = {}): OspfPlan => ({
+  process: 1,
+  routerId: "",
+  referenceMbps: 100,
+  lines: parseIgpLines(lines, "ospf").lines,
+  areas: new Map(),
+  originate: false,
+  redistributeStatic: false,
+  redistributeConnected: false,
+  ...extra,
+})
+const ospf = (id: string) => OSPF_PLATFORMS.find((platform) => platform.id === id)!
+
+describe("ospf config", () => {
+  it("writes ios, with keys on the interface and stub types on the router", () => {
+    const lines = `default passive
+10.0.10.0/24 area 0
+Gi0/1 area 0 cost 10 p2p md5 5 k3y
+Gi0/2 area 2 password s3cret`
+    const { text: config, problems } = ospf("cisco-ios").build(
+      plan(lines, {
+        routerId: "192.0.2.1",
+        referenceMbps: 100000,
+        areas: readAreaTypes("0:stub,1:totally-stub,2:nssa"),
+        originate: true,
+      })
+    )
+    expect(problems).toEqual([])
+    expect(config).toBe(
+      text(
+        "router ospf 1",
+        " router-id 192.0.2.1",
+        " auto-cost reference-bandwidth 100000",
+        " area 2 nssa",
+        " passive-interface default",
+        " no passive-interface Gi0/1",
+        " no passive-interface Gi0/2",
+        " network 10.0.10.0 0.0.0.255 area 0",
+        " default-information originate",
+        "!",
+        "interface Gi0/1",
+        " ip ospf 1 area 0",
+        " ip ospf cost 10",
+        " ip ospf network point-to-point",
+        " ip ospf authentication message-digest",
+        " ip ospf message-digest-key 5 md5 k3y",
+        "!",
+        "interface Gi0/2",
+        " ip ospf 1 area 2",
+        " ip ospf authentication",
+        " ip ospf authentication-key s3cret",
+        "!"
+      )
+    )
+  })
+
+  it("writes nx-os per interface and names the network lines it cannot use", () => {
+    const { text: config, problems } = ospf("cisco-nxos").build(
+      plan("10.0.0.0/8 area 0\nEthernet1/1 area 1 cost 10", { redistributeStatic: true })
+    )
+    expect(config).toContain("feature ospf\n")
+    expect(config).toContain("route-map OSPF-REDIST permit 10\nrouter ospf 1\n")
+    expect(config).toContain("  redistribute static route-map OSPF-REDIST\n")
+    expect(config).toContain("interface Ethernet1/1\n  ip router ospf 1 area 0.0.0.1\n")
+    expect(problems.map((problem) => problem.line)).toEqual([1])
+  })
+
+  it("writes eos with prefixes and dotted areas", () => {
+    expect(ospf("arista-eos").build(plan("10.0.0.0/8 area 1\nVlan10 passive")).text).toBe(
+      text("router ospf 1", "   passive-interface Vlan10", "   network 10.0.0.0/8 area 0.0.0.1")
+    )
+  })
+
+  it("writes junos per interface, with its units and an export policy", () => {
+    const { text: config } = ospf("juniper-junos").build(
+      plan("ge-0/0/1.0 area 0 cost 10 md5 5 k3y\nlo0.0 area 0 passive", {
+        areas: readAreaTypes("1:stub"),
+        redistributeStatic: true,
+      })
+    )
+    expect(config).toContain("set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 metric 10\n")
+    expect(config).toContain(
+      'set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 authentication md5 5 key "k3y"\n'
+    )
+    expect(config).toContain("set protocols ospf area 0.0.0.0 interface lo0.0 passive\n")
+    expect(config).toContain("set protocols ospf export OSPF-EXPORT\n")
+  })
+
+  it("does not mix network lines with interface areas on frr, which refuses that", () => {
+    const { text: config, problems } = ospf("frr").build(
+      plan("10.0.0.0/8 area 0\neth1 area 0\neth2 passive")
+    )
+    expect(config).toContain(" network 10.0.0.0/8 area 0\n")
+    expect(config).not.toContain("interface eth1")
+    expect(problems.map((problem) => problem.line)).toEqual([2])
+    expect(ospf("frr").build(plan("eth1 area 0")).text).toContain("interface eth1\n ip ospf area 0")
+  })
+
+  it.each([
+    ["10.0.10.0/24", /area/],
+    ["10.0.10.0/24 area abc", /area/],
+    ["Gi0/1 area 0 cost 0", /cost/i],
+    ["Gi0/1 area 0 md5 300 key", /key/i],
+    ["two words here", /./],
+  ])("refuses %s and says why", (line, reason) => {
+    const { lines, problems } = parseIgpLines(line, "ospf")
+    expect(lines).toEqual([])
+    expect(problems[0].reason).toMatch(reason)
+  })
+
+  it("reads the network command and a mask as the same thing", () => {
+    const read = (line: string) => {
+      const [first] = parseIgpLines(line, "ospf").lines
+      return first.kind === "network" ? formatBlock(first.block) : null
+    }
+    for (const line of [
+      "network 10.0.10.0 0.0.0.255 area 0",
+      "10.0.10.0 255.255.255.0 area 0",
+      "10.0.10.7/24 area 0",
+    ]) {
+      expect(read(line)).toBe("10.0.10.0/24")
     }
   })
 
-  it("reports a tie at the same length instead of picking one silently", () => {
-    const { routes: tied } = parseRoutingTable(
-      "192.0.2.0/24 198.51.100.1\n192.0.2.0/24 198.51.100.5"
+  it("never makes the backbone a stub, and round-trips the area types", () => {
+    const types = readAreaTypes("1:stub,2:nssa,3:nope")
+    expect([...types]).toEqual([
+      [1, "stub"],
+      [2, "nssa"],
+    ])
+    expect(readAreaTypes(writeAreaTypes(types))).toEqual(types)
+    const { text: config } = ospf("cisco-ios").build(
+      plan("10.0.0.0/8 area 0", { areas: readAreaTypes("0:stub") })
     )
-    const result = longestPrefixMatch(tied, "192.0.2.1")
-    if ("error" in result) throw new Error(result.error)
-    expect(result.best).toHaveLength(2)
-    expect(result.explanation).toMatch(/2 entries share \/24/)
+    expect(config).not.toMatch(/area 0 stub/)
   })
 
-  it("matches ipv6 against ipv6 routes only", () => {
-    const { routes: mixed } = parseRoutingTable(
-      "2001:db8::/32 2001:db8::1\n2001:db8:1::/48 2001:db8::2\n0.0.0.0/0 192.0.2.1"
-    )
-    const result = longestPrefixMatch(mixed, "2001:db8:1::10")
-    if ("error" in result) throw new Error(result.error)
-    expect(result.candidates.map((r) => r.prefix)).toEqual(["2001:db8:1::/48", "2001:db8::/32"])
+  it("holds the config back until the identity is valid", () => {
+    expect(planOspf({ ospf: "10.0.0.0/8 area 0", process: "70000" })).toMatchObject({ config: "" })
+    expect(planOspf({ ospf: "10.0.0.0/8 area 0", rid: "192.0.2" }).config).toBe("")
+    expect(routerIdError("0.0.0.0")).not.toBeNull()
+    expect(routerIdError("192.0.2.1")).toBeNull()
+    expect(routerIdError("")).toBeNull()
   })
 
-  it("rejects an address it cannot read", () => {
-    expect(longestPrefixMatch(routes, "192.0.2.0/24")).toEqual({
-      error: "Enter one IPv4 or IPv6 address, such as 192.0.2.10 or 2001:db8::10",
+  it("knows a line that holds a key", () => {
+    expect(holdsKey("Gi0/1 area 0 md5 1 k3y")).toBe(true)
+    expect(holdsKey("Gi0/1 area 0 password s3cret")).toBe(true)
+    expect(holdsKey(" ip ospf authentication-key S3cret")).toBe(true)
+    expect(holdsKey("interface ge-0/0/0.0 authentication simple-password S3cret")).toBe(true)
+    expect(holdsKey("enable secret 5 $1$abc")).toBe(true)
+    expect(holdsKey("Gi0/1 area 0 cost 10")).toBe(false)
+    expect(holdsKey("10.0.0.0/8 via 192.0.2.1 name secrets")).toBe(false)
+  })
+})
+
+describe("eigrp config", () => {
+  const eigrp = (lines: string, extra: Partial<Parameters<typeof buildEigrp>[0]> = {}) =>
+    buildEigrp({
+      mode: "classic",
+      name: "CAMPUS",
+      as: 100,
+      routerId: "",
+      lines: parseIgpLines(lines, "eigrp").lines,
+      ...EIGRP_DEFAULTS,
+      redistributeStatic: false,
+      redistributeConnected: false,
+      ...extra,
     })
+
+  it("writes classic mode and leaves the defaults out", () => {
+    expect(eigrp("10.0.0.0/8\nGi0/2 passive")).toBe(
+      text(
+        "router eigrp 100",
+        " network 10.0.0.0 0.255.255.255",
+        " passive-interface Gi0/2",
+        " no auto-summary",
+        "!"
+      )
+    )
+    expect(eigrp("10.0.0.0/8", { variance: 2, maximumPaths: 6 })).toContain(
+      " variance 2\n maximum-paths 6\n"
+    )
+  })
+
+  it("writes named mode with each command where it belongs", () => {
+    expect(
+      eigrp("10.0.0.0/8\ndefault passive\nGi0/1", {
+        mode: "named",
+        routerId: "192.0.2.1",
+        variance: 2,
+        redistributeStatic: true,
+      })
+    ).toBe(
+      text(
+        "router eigrp CAMPUS",
+        " address-family ipv4 unicast autonomous-system 100",
+        "  af-interface default",
+        "   passive-interface",
+        "  exit-af-interface",
+        "  af-interface Gi0/1",
+        "   no passive-interface",
+        "  exit-af-interface",
+        "  topology base",
+        "   variance 2",
+        "   redistribute static",
+        "  exit-af-topology",
+        "  network 10.0.0.0 0.255.255.255",
+        "  eigrp router-id 192.0.2.1",
+        " exit-address-family",
+        "!"
+      )
+    )
+  })
+
+  it("holds the config back for a bad number and says which", () => {
+    expect(planEigrp({ as: "70000" })).toMatchObject({ config: "" })
+    expect(planEigrp({ as: "70000" }).asError).toMatch(/1 to 65535/)
+    expect(planEigrp({ var: "129" }).varianceError).toMatch(/1 to 128/)
+    expect(planEigrp({ max: "33" }).maximumError).toMatch(/1 to 32/)
+  })
+})
+
+describe("ospf cost", () => {
+  it.each([
+    [1544, 100, 64],
+    [10_000, 100, 10],
+    [100_000, 100, 1],
+    [10_000_000, 100, 1],
+    [1_000_000, 100_000, 100],
+    [64, 100_000, 65535],
+  ])("%d kbps with a %d mbps reference costs %d", (kbps, reference, cost) => {
+    expect(ospfCost(kbps, reference)).toBe(cost)
+  })
+
+  it("reads speeds the way people write them", () => {
+    const { links, bad } = readSpeeds("10G, 1 Gbps 100 Mb/s T1 2.5G 1000")
+    expect(bad).toBeNull()
+    expect(links.map((link) => link.kbps)).toEqual([
+      10_000_000, 1_000_000, 100_000, 1544, 2_500_000, 1_000_000,
+    ])
+    expect(readSpeeds("10G fast").bad).toBe("fast")
+    expect(suggestReference(links)).toBeGreaterThanOrEqual(10_000)
+  })
+})
+
+describe("eigrp metric", () => {
+  const usual = { k: DEFAULT_K, load: 1, reliability: 255 }
+  const metric = (path: string, conditions = usual) =>
+    readPaths(path, conditions, "classic").paths[0].metric
+
+  it.each([
+    ["1G", 2816n],
+    ["100M", 28160n],
+    ["T1", 2169856n],
+    ["10G", 512n],
+    ["1G 10\n100M 100", 28416n],
+    ["MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec,", 2816n],
+  ])("gives %s the metric ios shows", (path, classic) => {
+    expect(metric(path).classic).toBe(classic)
+  })
+
+  it("gives the wide metric and what the routing table shows of it", () => {
+    expect(metric("1G")).toMatchObject({ wide: 1310720n, rib: 10240n })
+  })
+
+  it("counts load and reliability only with their k values", () => {
+    const busy = { ...usual, load: 255, reliability: 1 }
+    expect(metric("1G", busy).classic).toBe(2816n)
+    expect(metric("1G", { ...busy, k: readKValues("1 1 1 0 0")! }).classic).toBeGreaterThan(2816n)
+    expect(readKValues("1 0 1 0")).toBeNull()
+    expect(readKValues("1 0 1 0 256")).toBeNull()
+  })
+
+  it("keeps only a neighbour that is closer as a backup", () => {
+    const { paths } = readPaths(
+      "1G 10\n1G 10\n\n100M 100\n1G 10\n\n1G 10\n100M 100",
+      usual,
+      "classic"
+    )
+    expect(paths.map((path) => path.verdict)).toEqual(["best", "backup", "refused"])
+    const backup = paths[1]
+    expect(backup.metric.classic).toBeLessThan(paths[0].metric.classic * BigInt(backup.variance))
+    expect(backup.metric.classic).toBeGreaterThanOrEqual(
+      paths[0].metric.classic * BigInt(backup.variance - 1)
+    )
+  })
+
+  it("names the line it cannot read", () => {
+    expect(readPaths("1G 10\nfast", usual, "classic").problem).toMatch(/Line 2/)
+  })
+})
+
+describe("route summary", () => {
+  it("covers exactly what was listed, and says what one route would add", () => {
+    const { blocks, single } = summarise("10.0.0.0/24, 10.0.1.0/24\n10.0.3.0/24")
+    expect(blocks.map(formatBlock)).toEqual(["10.0.0.0/23", "10.0.3.0/24"])
+    expect(single.map(({ block, extra }) => [formatBlock(block), extra])).toEqual([
+      ["10.0.0.0/22", 256n],
+    ])
+    expect(summarise("10.0.0.0/24 10.0.1.0/24").single).toEqual([])
+  })
+
+  it("keeps ipv4 and ipv6 apart and names what it could not read", () => {
+    const { blocks, list } = summarise(
+      "192.0.2.0/25 192.0.2.128/25 2001:db8::/33 2001:db8:8000::/33"
+    )
+    expect(blocks.map(formatBlock)).toEqual(["192.0.2.0/24", "2001:db8::/32"])
+    expect(list.problems).toEqual([])
+    expect(summarise("10.0.0.0/24\n10.0.0.0/99").list.problems).toHaveLength(1)
+  })
+
+  it("writes the announcement for each protocol", () => {
+    const { blocks } = summarise("10.0.0.0/24 10.0.1.0/24 2001:db8::/32")
+    expect(announceConfig(blocks, "bgp")).toContain(
+      "aggregate-address 10.0.0.0 255.255.254.0 summary-only"
+    )
+    expect(planSummary({ announce: "nope" }).announce).toBe("bgp")
+  })
+})
+
+describe("saved items", () => {
+  it("reads what the tool saves now", () => {
+    expect(
+      readSavedRouting({ tab: "static", inputs: { routes: "10.0.0.0/8 via 192.0.2.1" } })
+    ).toEqual({ tab: "static", values: { routes: "10.0.0.0/8 via 192.0.2.1" } })
+    expect(ROUTING_TABS).toEqual(["lpm", "summarize", "static", "ospf", "eigrp", "admin-distance"])
+  })
+
+  it("still opens an ospf design saved by the old form", () => {
+    const saved = readSavedRouting({
+      protocol: "ospf",
+      config: {
+        processId: "10",
+        routerId: "192.0.2.1",
+        networks: [{ address: "10.0.0.0", wildcardMask: "0.0.0.255", area: "0" }],
+        areas: [
+          {
+            id: "0",
+            type: "standard",
+            authentication: true,
+            authMode: "message-digest",
+            authKey: "k3y",
+            authKeyId: "5",
+            authInterfaces: "GigabitEthernet 0/0",
+          },
+          { id: "0.0.0.1", type: "totally-stub", authentication: false },
+        ],
+        redistributeStatic: true,
+        passiveInterfaces: ["Lo0"],
+      },
+    })!
+    expect(saved.tab).toBe("ospf")
+    const { config, blocked, unread } = planOspf(saved.values)
+    expect(blocked).toBeNull()
+    expect(unread).toEqual([])
+    expect(config).toContain("router ospf 10\n router-id 192.0.2.1\n")
+    expect(config).toContain(" network 10.0.0.0 0.0.0.255 area 0\n")
+    expect(config).toContain(" ip ospf message-digest-key 5 md5 k3y\n")
+    expect(config).toContain(" passive-interface Lo0\n")
+    expect(config).toContain(" redistribute static subnets\n")
+  })
+
+  it("still opens eigrp and static routes saved by the old form", () => {
+    const eigrp = readSavedRouting({
+      protocol: "eigrp",
+      config: {
+        asNumber: "65010",
+        routerId: "",
+        networks: [{ address: "10.0.0.0", wildcardMask: "0.255.255.255" }],
+        passiveInterfaces: ["Vlan10"],
+      },
+    })!
+    expect(planEigrp(eigrp.values).config).toContain(
+      "router eigrp 65010\n network 10.0.0.0 0.255.255.255\n"
+    )
+    const fixed = readSavedRouting({
+      protocol: "static",
+      routes: [
+        {
+          destination: "10.0.0.0",
+          mask: "255.0.0.0",
+          nextHop: "192.0.2.1",
+          interface: "",
+          adminDistance: "5",
+          description: "core",
+          permanent: false,
+          track: "",
+        },
+      ],
+    })!
+    expect(planStatic(fixed.values).output.text).toBe(
+      "ip route 10.0.0.0 255.0.0.0 192.0.2.1 5 name core\n"
+    )
+  })
+
+  it("ignores something that is not a routing item", () => {
+    expect(readSavedRouting({})).toBeNull()
+    expect(readSavedRouting({ tab: "static", inputs: null })).not.toBeUndefined()
+    expect(readSavedRouting({ protocol: "bgp" })).toBeNull()
   })
 })
 
 describe("administrative distances", () => {
-  it("matches the cisco defaults", () => {
-    const byProtocol = new Map(administrativeDistances.map((d) => [d.protocol, d.distance]))
-    expect(byProtocol.get("Connected Interface")).toBe(0)
-    expect(byProtocol.get("Static Route")).toBe(1)
-    expect(byProtocol.get("EIGRP Summary")).toBe(5)
-    expect(byProtocol.get("External BGP")).toBe(20)
-    expect(byProtocol.get("Internal EIGRP")).toBe(90)
-    expect(byProtocol.get("IGRP")).toBe(100)
-    expect(byProtocol.get("OSPF")).toBe(110)
-    expect(byProtocol.get("IS-IS")).toBe(115)
-    expect(byProtocol.get("RIP")).toBe(120)
-    expect(byProtocol.get("EGP")).toBe(140)
-    expect(byProtocol.get("ODR")).toBe(160)
-    expect(byProtocol.get("External EIGRP")).toBe(170)
-    expect(byProtocol.get("Internal BGP")).toBe(200)
-    expect(byProtocol.get("Unknown")).toBe(255)
+  it("matches the cisco defaults, nhrp and dhcp included", () => {
+    const by = Object.fromEntries(
+      administrativeDistances.map((row) => [row.protocol, row.distance])
+    )
+    expect(by).toMatchObject({
+      "Connected Interface": 0,
+      "Static Route": 1,
+      "EIGRP Summary": 5,
+      "External BGP": 20,
+      "Internal EIGRP": 90,
+      OSPF: 110,
+      "IS-IS": 115,
+      RIP: 120,
+      "External EIGRP": 170,
+      "Internal BGP": 200,
+      NHRP: 250,
+      DHCP: 254,
+    })
   })
 
-  it("is listed most preferred first with no duplicate values", () => {
-    const values = administrativeDistances.map((d) => d.distance)
+  it("is listed most preferred first, with no value twice", () => {
+    const values = administrativeDistances.map((row) => row.distance)
     expect(values).toEqual([...values].sort((a, b) => a - b))
     expect(new Set(values).size).toBe(values.length)
+  })
+
+  it("has one value per vendor, and the ones that differ from cisco", () => {
+    for (const row of DISTANCES) expect(row.values).toHaveLength(DISTANCE_VENDORS.length)
+    const of = (source: string, vendor: (typeof DISTANCE_VENDORS)[number]) =>
+      DISTANCES.find((row) => row.source === source)?.values[DISTANCE_VENDORS.indexOf(vendor)]
+    expect(of("Static", "Junos")).toBe(5)
+    expect(of("OSPF internal", "Junos")).toBe(10)
+    expect(of("External BGP", "Arista EOS")).toBe(200)
+    expect(of("Static", "FortiOS")).toBe(10)
+    expect(of("Static", "Huawei VRP")).toBe(60)
+    expect(of("NHRP (DMVPN)", "Cisco IOS")).toBe(250)
+    expect(of("Default route from DHCP", "Cisco IOS")).toBe(254)
   })
 })

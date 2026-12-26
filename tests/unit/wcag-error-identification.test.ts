@@ -175,6 +175,11 @@ function errorSurfaces(): Surface[] {
 // matched on a distinctive substring so it survives lines moving, and a dead substring fails below
 const NOT_AN_INPUT_ERROR: { file: string; contains: string; why: string }[] = [
   {
+    file: join(TOOLS, "password-generator.tsx"),
+    contains: "The word list did not arrive",
+    why: "the word list failed to download; the message names what to press, and no field is wrong",
+  },
+  {
     file: join(TOOLS, "hash-generator", "index.tsx"),
     contains: "AVAILABILITY_MESSAGE[availability]",
     why: "web crypto is unavailable in this browser or on this origin, which no input can fix",
