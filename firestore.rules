@@ -1,95 +1,173 @@
 rules_version = '2';
 
-// NetDash Toolkit Firestore Security Rules
-// Deploy via Firebase Console: Firestore > Rules > Publish
-// Or via CLI: firebase deploy --only firestore:rules
+// deployed with: firebase deploy --only firestore:rules
+// covered by tests/rules (pnpm test:rules)
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper functions
-    function isAuthenticated() {
+    function signedIn() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
     }
 
-    // User profiles - users can read any profile (for sharing UI), write only their own
-    match /users/{userId} {
-      allow read: if isAuthenticated();
-      allow write: if isOwner(userId);
+    function tokenEmail() {
+      return request.auth.token.get('email', '').lower();
+    }
 
-      // Projects subcollection - supports sharing
+    // mirrors normalizeEmail in lib/sharing.ts
+    function emailKey() {
+      return tokenEmail().replace('[.#$\\[\\]/]', '_');
+    }
+
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function optionalString(data, key, max) {
+      return data.get(key, null) == null || (data[key] is string && data[key].size() <= max);
+    }
+
+    function validPermission(value) {
+      return value in ['view', 'edit', 'admin'];
+    }
+
+    function validProfile(data) {
+      return data.get('email', '').lower() == tokenEmail()
+        && optionalString(data, 'displayName', 200)
+        && optionalString(data, 'photoURL', 2048);
+    }
+
+    match /users/{uid} {
+      allow get, delete: if isUser(uid);
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'photoURL'])
+        && validProfile(request.resource.data);
+      // affected keys, not all keys: older documents still carry fields the app has stopped writing
+      allow update: if isUser(uid)
+        && changed().hasOnly(['email', 'displayName', 'photoURL'])
+        && validProfile(request.resource.data);
+
       match /projects/{projectId} {
-        // Read: owner OR user is in sharedWith map
-        allow read: if isOwner(userId) ||
-          (isAuthenticated() &&
-           resource.data.sharedWith != null &&
-           request.auth.uid in resource.data.sharedWith);
+        function validContent(data) {
+          return data.name is string && data.name.size() <= 300
+            && optionalString(data, 'description', 10000)
+            && data.get('items', []) is list && data.get('items', []).size() <= 5000
+            && data.get('tags', []) is list && data.get('tags', []).size() <= 100
+            && data.updatedAt is number;
+        }
 
-        // Create: only owner, must set ownerId
-        allow create: if isOwner(userId) &&
-          request.resource.data.ownerId == userId;
+        // a project saved before sharing existed has no ownerId
+        function validOwnership(data) {
+          return data.get('ownerId', uid) == uid
+            && data.get('sharedWith', {}) is map
+            && data.get('sharedWith', {}).size() <= 50
+            && !(uid in data.get('sharedWith', {}));
+        }
 
-        // Update: owner can do anything, shared users with edit/admin can update (but not sharing settings)
-        allow update: if isOwner(userId) ||
-          (isAuthenticated() &&
-           resource.data.sharedWith != null &&
-           request.auth.uid in resource.data.sharedWith &&
-           resource.data.sharedWith[request.auth.uid].permission in ['edit', 'admin'] &&
-           // Collaborators cannot modify ownership or sharing settings
-           request.resource.data.ownerId == resource.data.ownerId &&
-           request.resource.data.sharedWith == resource.data.sharedWith &&
-           request.resource.data.ownerEmail == resource.data.ownerEmail &&
-           request.resource.data.isShared == resource.data.isShared);
+        function isCollaborator() {
+          return signedIn() && request.auth.uid in resource.data.get('sharedWith', {});
+        }
 
-        // Delete: only owner
-        allow delete: if isOwner(userId);
+        function canEdit() {
+          return isCollaborator()
+            && resource.data.sharedWith[request.auth.uid].permission in ['edit', 'admin'];
+        }
+
+        // a collaborator may take themselves off a project, and touch nothing else while doing it
+        function isLeaving() {
+          let shares = request.resource.data.get('sharedWith', {}).diff(resource.data.get('sharedWith', {}));
+          return isCollaborator()
+            && changed().hasOnly(['sharedWith'])
+            && shares.affectedKeys().hasOnly([request.auth.uid])
+            && !(request.auth.uid in request.resource.data.get('sharedWith', {}));
+        }
+
+        allow get: if isUser(uid) || isCollaborator();
+        allow list, delete: if isUser(uid);
+        allow create: if isUser(uid)
+          && request.resource.data.ownerId == uid
+          && validContent(request.resource.data)
+          && validOwnership(request.resource.data);
+        allow update: if (isUser(uid)
+            && validContent(request.resource.data)
+            && validOwnership(request.resource.data))
+          || (canEdit()
+            && changed().hasOnly(['name', 'description', 'items', 'tags', 'updatedAt'])
+            && validContent(request.resource.data))
+          || isLeaving();
       }
     }
 
-    // Project shares collection - for querying "shared with me"
+    // a flat copy of each share, since "shared with me" cannot query every owner's projects
     match /projectShares/{shareId} {
-      // Read: the recipient, and the owner. the owner half is not optional:
-      // unshareProject and updateSharePermission both query this collection by
-      // sharedWithUserId, and without it firestore denies the whole query.
-      allow read: if isAuthenticated() &&
-        (resource.data.sharedWithUserId == request.auth.uid ||
-         resource.data.ownerId == request.auth.uid);
+      // the copy must agree with the project it points at, in the same commit
+      function matchesProject(share) {
+        let project = getAfter(/databases/$(database)/documents/users/$(request.auth.uid)/projects/$(share.projectId));
+        return project != null
+          && share.sharedWithUserId in project.data.get('sharedWith', {})
+          && project.data.sharedWith[share.sharedWithUserId].permission == share.permission;
+      }
 
-      // Create: only project owner can create shares
-      allow create: if isAuthenticated() &&
-        request.resource.data.ownerId == request.auth.uid;
+      allow read: if signedIn()
+        && (resource.data.sharedWithUserId == request.auth.uid
+          || resource.data.ownerId == request.auth.uid);
 
-      // Update: only project owner can update shares
-      allow update: if isAuthenticated() &&
-        resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'projectId', 'projectPath', 'ownerId', 'ownerEmail', 'sharedWithUserId',
+          'sharedWithEmail', 'permission', 'projectName', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerEmail.lower() == tokenEmail()
+        && request.resource.data.sharedWithUserId != request.auth.uid
+        && request.resource.data.projectId is string
+        && request.resource.data.projectPath
+          == 'users/' + request.auth.uid + '/projects/' + request.resource.data.projectId
+        && request.resource.data.projectName is string
+        && request.resource.data.projectName.size() <= 300
+        && optionalString(request.resource.data, 'sharedWithEmail', 320)
+        && validPermission(request.resource.data.permission)
+        && matchesProject(request.resource.data);
 
-      // Delete: project owner OR the shared user (to remove their own access)
-      allow delete: if isAuthenticated() &&
-        (resource.data.ownerId == request.auth.uid ||
-         resource.data.sharedWithUserId == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && changed().hasOnly(['permission', 'projectName', 'updatedAt'])
+        && request.resource.data.projectName is string
+        && request.resource.data.projectName.size() <= 300
+        && validPermission(request.resource.data.permission)
+        && matchesProject(request.resource.data);
+
+      allow delete: if signedIn()
+        && (resource.data.ownerId == request.auth.uid
+          || resource.data.sharedWithUserId == request.auth.uid);
     }
 
-    // User index collection - for email-to-uid lookups
-    match /userIndex/{emailHash} {
-      // Anyone authenticated can read (for user search when sharing)
-      allow read: if isAuthenticated();
+    // email to uid, so a share can be addressed by email. get only: a list would hand out every address
+    match /userIndex/{emailId} {
+      allow get: if signedIn();
+      // verified, or anyone could sign up with someone else's address and collect their shares
+      function isOwnAddress(emailId) {
+        return signedIn()
+          && request.auth.token.email_verified == true
+          && emailId == emailKey()
+          && request.resource.data.uid == request.auth.uid
+          && validProfile(request.resource.data);
+      }
 
-      // Users can only write their own index entry
-      allow create: if isAuthenticated() &&
-        request.resource.data.uid == request.auth.uid;
-
-      allow update: if isAuthenticated() &&
-        resource.data.uid == request.auth.uid &&
-        request.resource.data.uid == request.auth.uid;
-
-      allow delete: if isAuthenticated() &&
-        resource.data.uid == request.auth.uid;
+      // verified, or anyone could sign up with someone else's address and collect their shares
+      allow create: if isOwnAddress(emailId)
+        && request.resource.data.keys().hasOnly(['email', 'uid', 'displayName', 'photoURL', 'createdAt']);
+      // two addresses can normalise to one key, so an entry only changes hands within one address
+      allow update: if isOwnAddress(emailId)
+        && changed().hasOnly(['email', 'uid', 'displayName', 'photoURL', 'createdAt'])
+        && (resource.data.uid == request.auth.uid
+          || resource.data.get('email', '').lower() == tokenEmail());
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
-    // Block all other access by default
     match /{document=**} {
       allow read, write: if false;
     }
