@@ -1,35 +1,38 @@
 import type { MetadataRoute } from "next"
-import { tools } from "@/lib/tool-registry"
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site"
+import { SITE_NAME, SITE_TAGLINE, THEME_COLORS } from "@/lib/site"
+import { getToolBySlug, tools, type ToolDefinition } from "@/lib/tool-registry"
 
 export const dynamic = "force-static"
 
-export default function manifest(): MetadataRoute.Manifest {
-  // shortcuts come from the registry's popularity flag rather than a hand-kept list that would rot
-  const shortcuts = tools
-    .filter((tool) => tool.popular)
-    .slice(0, 4)
-    .map((tool) => ({
-      name: tool.title,
-      short_name: tool.label,
-      description: tool.description,
-      url: `/tools/${tool.slug}/`,
-    }))
+// launchers show four at most
+const SHORTCUTS = ["my-connection", "subnet-calculator", "dns-tools", "ping-traceroute"]
 
+export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    short_name: SITE_NAME,
+    short_name: "NetDash",
     description: `${tools.length} network engineering tools. Free, no account required, and most of them never send your input anywhere.`,
     start_url: "/",
+    scope: "/",
     display: "standalone",
-    // matches --background in app/globals.css for both themes
-    background_color: "#0b0d10",
-    theme_color: "#086f7b",
+    background_color: THEME_COLORS.light,
+    theme_color: THEME_COLORS.light,
     categories: ["utilities", "developer", "productivity"],
     icons: [
-      { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
     ],
-    shortcuts,
+    shortcuts: SHORTCUTS.map(getToolBySlug)
+      .filter((tool): tool is ToolDefinition => Boolean(tool))
+      .map((tool) => ({
+        name: tool.title,
+        short_name: tool.label,
+        description: tool.description,
+        url: `/tools/${tool.slug}/`,
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+      })),
   }
 }
