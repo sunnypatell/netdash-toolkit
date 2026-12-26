@@ -67,7 +67,12 @@ export function LookalikeDomains() {
   )
   const [invalid, setInvalid] = useState<string | null>(null)
   const [filter, setFilter] = useState("all")
-  const scan = useRun<[DomainParts], ScanReport>(scanLookalikes)
+  const asIs = readInput(query)
+  const scan = useRun<[DomainParts], ScanReport>(scanLookalikes, {
+    name: "lookalike-domains/scan",
+    input: asIs.ok ? [asIs.parts] : null,
+    worth: ({ trouble, checked, unclear }) => trouble === null && checked > unclear.length,
+  })
 
   // an error means no name was ever answered, so there is nothing partial worth showing
   const data = scan.error === null ? scan.data : null

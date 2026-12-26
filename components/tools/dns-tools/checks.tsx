@@ -137,18 +137,27 @@ function OnDemand({
   )
 }
 
-export function CompareSection({ lookup }: { lookup: Lookup }) {
+// at: when the lookup ended, so what is kept here never sits under a newer one
+export function CompareSection({ lookup, at }: { lookup: Lookup; at: number | null }) {
   const { type, query } = lookup
-  const compare = useRun<[], Comparison[]>(({ signal }) => {
-    const found = COMMON_TYPES.filter(
-      (each) => each !== "SOA" && (resultOf(lookup, each)?.reply?.records.length ?? 0) > 0
-    )
-    return compareResolvers(
-      query.name,
-      type === ALL ? (found.length > 0 ? found : ["A"]) : [type],
-      signal
-    )
-  })
+  const compare = useRun<[], Comparison[]>(
+    ({ signal }) => {
+      const found = COMMON_TYPES.filter(
+        (each) => each !== "SOA" && (resultOf(lookup, each)?.reply?.records.length ?? 0) > 0
+      )
+      return compareResolvers(
+        query.name,
+        type === ALL ? (found.length > 0 ? found : ["A"]) : [type],
+        signal
+      )
+    },
+    {
+      name: "dns-tools/compare",
+      input: [],
+      by: () => at && [query.name, at],
+      worth: (rows) => rows.some((row) => row.groups.length > 0),
+    }
+  )
   const verdict = compare.data && comparisonSentence(compare.data)
   return (
     <OnDemand
@@ -237,28 +246,39 @@ interface TraceResult {
   delegation: DelegationCheck | null
 }
 
-export function TraceSection({ lookup, desktop }: { lookup: Lookup; desktop: boolean }) {
+export function TraceSection({
+  lookup,
+  at,
+  desktop,
+}: {
+  lookup: Lookup
+  at: number | null
+  desktop: boolean
+}) {
   const { query, zone, server } = lookup
   const type = lookup.type === ALL ? "A" : desktop ? lookup.type : asGlobalpingType(lookup.type)
-  const run = useRun<[], TraceResult>(async ({ signal, update }) => {
-    const trace = await (desktop ? traceFromDesktop : traceFromProbe)(query, type, signal)
-    update({ trace, delegation: null })
-    if (!zone) return { trace, delegation: null }
-    const listed =
-      zone === query.name && resultOf(lookup, "NS")?.reply?.records.length
-        ? resultOf(lookup, "NS")!.reply!.records
-        : await askServer(server, zone, "NS", { signal }).then(
-            (reply) => reply.records,
-            () => []
-          )
-    return {
-      trace,
-      delegation: checkDelegation(trace.steps, {
-        zone,
-        servers: listed.map((record) => stripDot(record.data)),
-      }),
-    }
-  })
+  const run = useRun<[], TraceResult>(
+    async ({ signal, update }) => {
+      const trace = await (desktop ? traceFromDesktop : traceFromProbe)(query, type, signal)
+      update({ trace, delegation: null })
+      if (!zone) return { trace, delegation: null }
+      const listed =
+        zone === query.name && resultOf(lookup, "NS")?.reply?.records.length
+          ? resultOf(lookup, "NS")!.reply!.records
+          : await askServer(server, zone, "NS", { signal }).then(
+              (reply) => reply.records,
+              () => []
+            )
+      return {
+        trace,
+        delegation: checkDelegation(trace.steps, {
+          zone,
+          servers: listed.map((record) => stripDot(record.data)),
+        }),
+      }
+    },
+    { name: "dns-tools/trace", input: [], by: () => at && [query.name, at] }
+  )
   const trace = run.data?.trace
   return (
     <OnDemand

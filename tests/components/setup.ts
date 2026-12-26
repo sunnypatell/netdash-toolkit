@@ -1,8 +1,12 @@
 import { configure } from "@testing-library/react"
-import { vi } from "vitest"
+import { afterEach, vi } from "vitest"
+import { forgetRuns } from "@/components/net/use-run"
 
 // a panel that loads on demand is compiled first, which takes over a second on a busy machine
 configure({ asyncUtilTimeout: 8000 })
+
+// answers outlive the page that asked, and must not outlive the test
+afterEach(() => forgetRuns(""))
 
 // happy-dom lacks the browser apis tools touch on mount, so a crash for any other reason still fails
 

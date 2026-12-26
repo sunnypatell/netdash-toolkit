@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useId, useMemo, useState } from "react"
+import { useCallback, useId, useMemo, useRef, useState } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { Network } from "lucide-react"
 import { EmptyResult, LoadingRows, RunError } from "@/components/net/run-status"
@@ -21,7 +21,7 @@ import {
 import { parseTarget } from "@/lib/net/target"
 import { NamesTable } from "./names-table"
 import { Sources, type SourceReport } from "./sources"
-import { useHostChecks, type Checks } from "./use-host-checks"
+import { useHostChecks, type CheckLog, type Checks } from "./use-host-checks"
 
 interface Answer {
   report: SourceReport
@@ -31,6 +31,7 @@ interface Answer {
 interface Found {
   domain: string
   answers: Answer[]
+  checks: CheckLog
 }
 
 const NO_CHECKS: Checks = new Map()
@@ -46,7 +47,8 @@ async function askAll(
   domain: string,
   sources: readonly SubdomainSource[],
   // answers from an earlier run that stay on the page
-  kept: readonly Answer[]
+  kept: readonly Answer[],
+  checks: CheckLog
 ): Promise<Found> {
   const answers = new Map<SubdomainSourceId, Answer>(
     kept.map((answer) => [answer.report.id, answer])
@@ -57,6 +59,7 @@ async function askAll(
   const current = () => ({
     domain,
     answers: ORDER.flatMap((id) => answers.get(id) ?? []),
+    checks,
   })
   update(current())
   await Promise.all(
@@ -120,6 +123,9 @@ function summarize(
   return `${total}${state}${unsure}${wildcard}${broken}${busy ? "" : partial}`
 }
 
+// the www of a site is one of its subdomains, not the place to look for them
+const withoutWww = (host: string) => host.replace(/^www\.(?=.+\.)/, "")
+
 export function SubdomainFinder() {
   const [query, setQuery] = useQueryStates(
     { domain: parseAsString.withDefault("") },
@@ -128,9 +134,19 @@ export function SubdomainFinder() {
   const [invalid, setInvalid] = useState<string | null>(null)
   const [slow, setSlow] = useState(false)
   const slowId = useId()
-  const { checks, checkingAll, checkPage, checkAll, stop: stopChecks, reset } = useHostChecks()
 
-  const search = useRun<[string, readonly SubdomainSource[], readonly Answer[]], Found>(askAll)
+  const asIs = parseTarget(query.domain)
+  const search = useRun<[string, readonly SubdomainSource[], readonly Answer[], CheckLog], Found>(
+    askAll,
+    {
+      name: "subdomain-finder/search",
+      input: asIs?.kind === "domain" ? [withoutWww(asIs.host), FIRST, [], new Map()] : null,
+      by: (name) => name,
+      worth: ({ answers }) => answers.some(({ report }) => report.state === "ok"),
+    }
+  )
+  const log = search.data?.checks
+  const { checks, checkingAll, checkPage, checkAll, stop: stopChecks, reset } = useHostChecks(log)
 
   const start = (value: string) => {
     const target = parseTarget(value)
@@ -142,9 +158,7 @@ export function SubdomainFinder() {
     reset()
     // a pasted link can carry a login or a token, which has no place in the address bar
     if (/[/@?#]/.test(value)) void setQuery({ domain: target.host })
-    // the www of a site is one of its subdomains, not the place to look for them
-    const wanted = target.host.replace(/^www\.(?=.+\.)/, "")
-    search.run(wanted, slow ? SUBDOMAIN_SOURCES : FIRST, [])
+    search.run(withoutWww(target.host), slow ? SUBDOMAIN_SOURCES : FIRST, [], new Map())
   }
 
   const { busy } = search
@@ -170,22 +184,28 @@ export function SubdomainFinder() {
   )
   const reports = answers.map((answer) => answer.report)
   const ask = (sources: readonly SubdomainSource[]) => {
-    if (!domain) return
+    if (!domain || !log) return
     const again = new Set(sources.map((source) => source.id))
     search.run(
       domain,
       sources,
-      answers.filter(({ report }) => !again.has(report.id))
+      answers.filter(({ report }) => !again.has(report.id)),
+      log
     )
   }
   // the counts move with every dns answer, so only the settled ones are read out
   const settled = names.length > 0 && names.every((row) => checks.has(row.name))
 
+  const { restored } = search
+  const opened = useRef<CheckLog | undefined>(undefined)
   const checkVisible = useCallback(
     (list: readonly string[]) => {
-      if (domain) checkPage(domain, list)
+      if (!domain) return
+      // a search brought back sends nothing until other rows come into view
+      if (restored && opened.current !== log) opened.current = log
+      else checkPage(domain, list)
     },
-    [domain, checkPage]
+    [domain, log, restored, checkPage]
   )
 
   return (

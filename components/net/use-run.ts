@@ -11,34 +11,119 @@ export interface RunContext<T> {
 export interface Run<Args extends unknown[], T> {
   // starts, replacing whatever was still running
   run: (...args: Args) => void
+  // shows the kept answer to the same question, and asks only when there is none
+  open: (...args: Args) => void
   stop: () => void
+  // clears the page and forgets the answer that was on it
   reset: () => void
   busy: boolean
   data: T | null
   error: unknown
   // epoch ms of the last answer
   at: number | null
+  // what the answer on the page, or the one on its way, was asked with
+  asked: Args | null
+  // it was kept from before, so nothing was sent for it
+  restored: boolean
 }
 
-interface State<T> {
-  busy: boolean
-  data: T | null
-  error: unknown
-  at: number | null
+export interface Keep<Args extends unknown[], T> {
+  // the slug of the tool, by which its reset finds them, and which of its runs this is
+  name: `${string}/${string}`
+  // what the page would ask as it stands, or null when that is nothing
+  input: Args | null
+  // what tells two questions apart, if not every argument does; null is never kept
+  by?: (...args: Args) => unknown
+  // false for a finished answer that is only made of failures
+  worth?: (data: T) => boolean
 }
 
-const IDLE = { busy: false, data: null, error: null, at: null }
+type State<Args extends unknown[], T> = Pick<
+  Run<Args, T>,
+  "busy" | "data" | "error" | "at" | "asked" | "restored"
+>
+
+interface Kept {
+  asked: unknown[]
+  data: unknown
+  at: number
+  scroll: number
+}
+
+const IDLE = { busy: false, data: null, error: null, at: null, asked: null, restored: false }
+
+const LIMIT = 20
+// lives as long as the page does and is never written to storage
+const kept = new Map<string, Kept>()
+
+export const runKey = (name: string, input: unknown) => `${name} ${JSON.stringify(input)}`
+
+export function forgetRuns(start: string) {
+  for (const key of kept.keys()) if (key.startsWith(start)) kept.delete(key)
+}
+
+function keyOf<Args extends unknown[], T>(
+  keep: Keep<Args, T> | undefined,
+  args: Args | null
+): string | null {
+  if (!keep || !args) return null
+  const input = keep.by ? keep.by(...args) : args
+  return input === null ? null : runKey(keep.name, input)
+}
+
+function recall<Args extends unknown[], T>(key: string | null): State<Args, T> | null {
+  const found = key === null ? undefined : kept.get(key)
+  if (!found) return null
+  const { data, at, asked } = found
+  return { ...IDLE, data: data as T, at, asked: asked as Args, restored: true }
+}
+
+// typing replaces the entry it is in, while back, forward and links move to another one
+const historyEntry = () => window.navigation?.currentEntry?.key
+
+// the shell scrolls inside itself, which no browser puts back
+const scroller = () => document.getElementById("main-content")?.parentElement
 
 // one lifecycle for anything that asks the network and shows an answer
 export function useRun<Args extends unknown[], T>(
-  action: (context: RunContext<T>, ...args: Args) => Promise<T>
+  action: (context: RunContext<T>, ...args: Args) => Promise<T>,
+  keep?: Keep<Args, T>
 ): Run<Args, T> {
-  const [state, setState] = useState<State<T>>(IDLE)
+  const key = keyOf(keep, keep?.input ?? null)
+  const [state, setState] = useState<State<Args, T>>(() => recall(key) ?? IDLE)
   const current = useRef<AbortController | null>(null)
-  const latest = useRef(action)
+  const latest = useRef({ action, keep })
+  // the key of the answer on the page, and the history entry it was asked in
+  const shown = useRef(state.restored ? key : null)
+  const home = useRef<string | undefined>(undefined)
+  const last = useRef(key)
+
+  const show = useCallback((key: string | null) => {
+    current.current?.abort()
+    const found = recall<Args, T>(key)
+    shown.current = found ? key : null
+    home.current = historyEntry()
+    setState(found ?? IDLE)
+    return found !== null
+  }, [])
 
   useLayoutEffect(() => {
-    latest.current = action
+    home.current = historyEntry()
+    const pane = scroller()
+    const found = kept.get(shown.current ?? "")
+    if (pane && found) pane.scrollTop = found.scroll
+    return () => {
+      const left = kept.get(shown.current ?? "")
+      if (pane && left) left.scroll = pane.scrollTop
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    latest.current = { action, keep }
+    const changed = key !== last.current && key !== shown.current
+    last.current = key
+    // the page moved to another input, and what stands here is about the one before
+    if (changed && historyEntry() !== home.current) show(key)
   })
 
   useEffect(() => () => current.current?.abort(), [])
@@ -47,22 +132,45 @@ export function useRun<Args extends unknown[], T>(
     current.current?.abort()
     const controller = new AbortController()
     const { signal } = controller
+    const { action, keep } = latest.current
+    const key = keyOf(keep, args)
     current.current = controller
-    setState({ busy: true, data: null, error: null, at: null })
+    shown.current = key
+    home.current = historyEntry()
+    setState({ ...IDLE, busy: true, asked: args })
 
     const update = (data: T) => {
       if (!signal.aborted) setState((prev) => ({ ...prev, data }))
     }
-    latest.current({ signal, update }, ...args).then(
+    action({ signal, update }, ...args).then(
       (data) => {
-        if (!signal.aborted) setState({ busy: false, data, error: null, at: Date.now() })
+        if (signal.aborted) return
+        const at = Date.now()
+        if (key !== null) {
+          kept.delete(key)
+          if (keep?.worth?.(data) ?? true) kept.set(key, { asked: args, data, at, scroll: 0 })
+          if (kept.size > LIMIT) kept.delete(kept.keys().next().value as string)
+        }
+        setState({ ...IDLE, data, at, asked: args })
       },
       (error: unknown) => {
+        if (signal.aborted) return
+        // the newest thing known is that it failed
+        if (key !== null) kept.delete(key)
         // a partial answer is still an answer, so it stays beside the error
-        if (!signal.aborted) setState((prev) => ({ ...prev, busy: false, error }))
+        setState((prev) => ({ ...prev, busy: false, error }))
       }
     )
   }, [])
+
+  const open = useCallback(
+    (...args: Args) => {
+      const key = keyOf(latest.current.keep, args)
+      const live = key !== null && key === shown.current && !current.current?.signal.aborted
+      if (!live && !show(key)) run(...args)
+    },
+    [run, show]
+  )
 
   const stop = useCallback(() => {
     current.current?.abort()
@@ -71,8 +179,10 @@ export function useRun<Args extends unknown[], T>(
 
   const reset = useCallback(() => {
     current.current?.abort()
+    if (shown.current !== null) kept.delete(shown.current)
+    shown.current = null
     setState(IDLE)
   }, [])
 
-  return { run, stop, reset, ...state }
+  return { run, open, stop, reset, ...state }
 }

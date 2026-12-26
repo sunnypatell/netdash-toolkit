@@ -79,8 +79,16 @@ export function DNSPropagation() {
   const type = GLOBALPING_TYPES.find((each) => each === params.type.toUpperCase()) ?? "A"
   const [invalid, setInvalid] = useState<string | null>(null)
 
-  const check = useRun<[DnsQuery, DnsQueryType], Propagation>((context, query, wanted) =>
-    runPropagation(query, wanted, codes, context, desktop)
+  const asIs = parseDnsQuery(params.name)
+  const typeAsIs = GLOBALPING_TYPES.find((each) => each === (asIs?.type ?? type))
+  const check = useRun<[DnsQuery, DnsQueryType], Propagation>(
+    (context, query, wanted) => runPropagation(query, wanted, codes, context, desktop),
+    {
+      name: "dns-propagation/check",
+      input: asIs && typeAsIs ? [asIs, typeAsIs] : null,
+      by: (query, wanted) => [query.name, wanted, codes],
+      worth: ({ votes }) => votes.some((vote) => vote.answer !== null),
+    }
   )
 
   const start = (text: string) => {

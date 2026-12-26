@@ -102,25 +102,34 @@ export default function ExpiryPanel({
   const { targets, rejected } = parseTargetList(hosts, desktop)
   const chosen = targets.slice(0, LIMIT)
 
-  const check = useRun<[TlsTarget[]], Row[]>(async ({ signal, update }, list) => {
-    const rows: Row[] = list.map((target) => ({ target }))
-    update([...rows])
-    const queue = rows.keys()
-    const worker = async () => {
-      for (const index of queue) {
-        const { target } = rows[index]
-        try {
-          rows[index] = { target, check: await checkTls(target, desktop ? "here" : "one", signal) }
-        } catch (error) {
-          signal.throwIfAborted()
-          rows[index] = { target, error }
+  const check = useRun<[TlsTarget[]], Row[]>(
+    async ({ signal, update }, list) => {
+      const rows: Row[] = list.map((target) => ({ target }))
+      update([...rows])
+      const queue = rows.keys()
+      const worker = async () => {
+        for (const index of queue) {
+          const { target } = rows[index]
+          try {
+            const check = await checkTls(target, desktop ? "here" : "one", signal)
+            rows[index] = { target, check }
+          } catch (error) {
+            signal.throwIfAborted()
+            rows[index] = { target, error }
+          }
+          update([...rows])
         }
-        update([...rows])
       }
+      await Promise.all(Array.from({ length: AT_ONCE }, worker))
+      return rows
+    },
+    {
+      name: "ssl-checker/expiry",
+      input: chosen.length > 0 ? [chosen] : null,
+      by: (list) => list.map(targetLabel),
+      worth: (rows) => rows.some((row) => row.check),
     }
-    await Promise.all(Array.from({ length: AT_ONCE }, worker))
-    return rows
-  })
+  )
 
   const start = () => {
     if (chosen.length === 0) {

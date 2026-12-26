@@ -7,7 +7,7 @@ import { useRun } from "@/components/net/use-run"
 import { CertificateDetails } from "@/components/tools/certificate-decoder/details"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
-import { fullCertificate, type TlsTarget } from "@/lib/net/providers/tls"
+import { fullCertificate, targetLabel, type TlsTarget } from "@/lib/net/providers/tls"
 import type { Certificate } from "@/lib/x509/certificate"
 import { certificatePem, decodeText } from "@/lib/x509/decode"
 import { fingerprintsOf, type Fingerprints } from "@/lib/x509/verify"
@@ -22,21 +22,31 @@ export default function FullCertificate({
   target,
   sha256,
   pem,
+  at,
 }: {
   target: TlsTarget
   sha256: string
   pem?: string
+  // when the check above ended, so what is kept here never sits under a newer one
+  at: number | null
 }) {
-  const load = useRun<[], Loaded>(async ({ signal }) => {
-    const known = pem ? decodeText(pem).find((item) => item.kind === "certificate") : undefined
-    const certificate = known ?? (await fullCertificate(target, signal))
-    return { certificate, prints: await fingerprintsOf(certificate) }
-  })
-  const { run } = load
+  const load = useRun<[], Loaded>(
+    async ({ signal }) => {
+      const known = pem ? decodeText(pem).find((item) => item.kind === "certificate") : undefined
+      const certificate = known ?? (await fullCertificate(target, signal))
+      return { certificate, prints: await fingerprintsOf(certificate) }
+    },
+    {
+      name: "ssl-checker/certificate",
+      input: [],
+      by: () => at && [targetLabel(target), sha256, at],
+    }
+  )
+  const { run, open } = load
 
   useEffect(() => {
-    if (pem) run()
-  }, [pem, run])
+    if (pem) open()
+  }, [pem, open])
 
   const { data } = load
   return (

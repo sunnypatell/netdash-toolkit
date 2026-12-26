@@ -58,18 +58,29 @@ export default function TraceroutePanel({
 }) {
   const desktop = useIsElectron()
   const [picked, setPicked] = useState<string | null>(null)
-  const from = picked ?? (desktop ? HERE : "US")
-  const [protocol, setProtocol] = useState<PingProtocol>("icmp")
+  const [chosen, setChosen] = useState<PingProtocol | null>(null)
   const [invalid, setInvalid] = useState<string | null>(null)
 
-  const trace = useRun<[string], Trace>(async ({ signal, update }, target) => {
-    const named = (report: PathReport) => ({ ...report, host: target })
-    return named(
-      from === HERE
-        ? await traceFromHere(target, signal, (report) => update(named(report)))
-        : await traceFromPlace(target, from, protocol, signal)
-    )
-  })
+  const asIs = readPingTarget(host)
+  const trace = useRun<[target: string, from: string, protocol: PingProtocol], Trace>(
+    async ({ signal, update }, target, from, protocol) => {
+      const named = (report: PathReport) => ({ ...report, host: target })
+      return named(
+        from === HERE
+          ? await traceFromHere(target, signal, (report) => update(named(report)))
+          : await traceFromPlace(target, from, protocol, signal)
+      )
+    },
+    {
+      name: "ping-traceroute/traceroute",
+      input: asIs && [asIs.host, HERE, "icmp"],
+      // the rest is not in the address, so the pickers take it from the answer
+      by: (target) => target,
+      worth: ({ hops }) => hops.length > 0,
+    }
+  )
+  const from = picked ?? trace.asked?.[1] ?? (desktop ? HERE : "US")
+  const protocol = chosen ?? trace.asked?.[2] ?? "icmp"
 
   const start = (value: string) => {
     const target = readPingTarget(value)
@@ -82,7 +93,7 @@ export default function TraceroutePanel({
       )
     }
     setInvalid(null)
-    trace.run(target.host)
+    trace.run(target.host, from, protocol)
   }
 
   const { data } = trace
@@ -120,7 +131,7 @@ export default function TraceroutePanel({
           </SelectContent>
         </Select>
         {from !== HERE && (
-          <Select value={protocol} onValueChange={(value) => setProtocol(value as PingProtocol)}>
+          <Select value={protocol} onValueChange={(value) => setChosen(value as PingProtocol)}>
             <SelectTrigger className="h-10 w-auto" aria-label="Protocol">
               <SelectValue />
             </SelectTrigger>

@@ -98,21 +98,29 @@ function DesktopTest({
   onUse,
 }: Pick<PathTestProps, "host" | "onHostChange" | "onUse">) {
   const [invalid, setInvalid] = useState<string | null>(null)
-  const test = useRun<[string], PathMtu>(async ({ signal, update }, name) => {
-    const tried: PathMtu["tried"] = []
-    const { ip, mtu } = await runDesktop(
-      "mtu",
-      { host: name },
-      {
-        signal,
-        onEvent: (event) => {
-          tried.push(event)
-          update({ ip: null, mtu: null, tried: [...tried] })
-        },
-      }
-    )
-    return { ip, mtu, tried }
-  })
+  const asIs = parseHost(host)
+  const test = useRun<[string], PathMtu>(
+    async ({ signal, update }, name) => {
+      const tried: PathMtu["tried"] = []
+      const { ip, mtu } = await runDesktop(
+        "mtu",
+        { host: name },
+        {
+          signal,
+          onEvent: (event) => {
+            tried.push(event)
+            update({ ip: null, mtu: null, tried: [...tried] })
+          },
+        }
+      )
+      return { ip, mtu, tried }
+    },
+    {
+      name: "mtu-calculator/path",
+      input: asIs && [targetText(asIs)],
+      worth: ({ mtu }) => mtu !== null,
+    }
+  )
 
   const start = (value: string) => {
     const target = parseHost(value)

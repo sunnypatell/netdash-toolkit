@@ -28,7 +28,13 @@ async function ask(url: string, { from, fresh, signal, update }: AskContext<Http
 }
 
 export function RedirectChecker() {
-  const tool = useHttpTool({ scheme: "http", ask, read: traceFromPaste })
+  const tool = useHttpTool({
+    slug: "redirect-checker",
+    scheme: "http",
+    ask,
+    read: traceFromPaste,
+    traceOf: (trace) => trace,
+  })
   const { data: trace, busy, text, isPaste } = tool
   const wrapped = useMemo(() => {
     const input = isPaste ? null : readUrl(text, "http")
