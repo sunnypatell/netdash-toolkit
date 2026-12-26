@@ -13,6 +13,7 @@ import {
   type Firestore,
 } from "firebase/firestore/lite"
 import type { FirebaseError } from "firebase/app"
+import { confirmSession } from "@/lib/firebase"
 import { sharesOf } from "@/lib/sharing"
 import { mergeProject, sameContent } from "./merge"
 import { CLOUD_MAX, cloudContent, cloudSize, normalizeProject, type Project } from "./model"
@@ -57,7 +58,9 @@ export type CloudProblem = "connection" | "quota" | "refused"
 export function cloudProblem(error: unknown): CloudProblem {
   const code = String((error as FirebaseError | undefined)?.code ?? "").replace("firestore/", "")
   if (code === "resource-exhausted") return "quota"
-  return CONNECTION.has(code) || error instanceof TypeError ? "connection" : "refused"
+  // no new token: either offline, or the session is over and signing out follows
+  if (CONNECTION.has(code) || code.startsWith("auth/")) return "connection"
+  return error instanceof TypeError ? "connection" : "refused"
 }
 
 const projectsOf = (db: Firestore, uid: string) => collection(db, "users", uid, "projects")
@@ -117,7 +120,8 @@ export async function pushProject(
   db: Firestore,
   account: Account,
   store: ProjectStore,
-  project: Project
+  project: Project,
+  confirm = () => confirmSession(account.uid)
 ): Promise<void> {
   const { uid, email } = account
   if (cloudSize(project) > CLOUD_MAX) throw new Error(TOO_BIG)
@@ -129,6 +133,8 @@ export async function pushProject(
       const snap = await tx.get(ref)
       const remote = snap.exists() ? normalizeProject(snap.data(), project.id) : null
       if (!remote) {
+        // or a browser left open would fill an account that was just deleted
+        await confirm()
         const { sharedWith: _shared, ...rest } = project
         const fresh: Project = { ...rest, ownerId: uid, ownerEmail: email ?? undefined }
         tx.set(ref, {
@@ -196,6 +202,8 @@ export async function syncAccount(
   const restored = await pushDeletes(db, uid, store)
   if (options.pull || restored > 0) await pull(db, uid, store)
 
+  let confirmed: Promise<void> | undefined
+  const confirm = () => (confirmed ??= confirmSession(uid))
   for (const { id, updatedAt } of unsynced(store.getSnapshot(), uid)) {
     // unchanged since the account turned it down
     if (options.skip?.get(id) === updatedAt) continue
@@ -203,7 +211,7 @@ export async function syncAccount(
     const project = store.getSnapshot().projects.find((p) => p.id === id)
     if (!project) continue
     try {
-      await pushProject(db, account, store, project)
+      await pushProject(db, account, store, project, confirm)
     } catch (error) {
       if (cloudProblem(error) !== "refused") throw error
       refused.set(id, { at: project.updatedAt, reason: refusal(error) })

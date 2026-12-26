@@ -241,6 +241,25 @@ describe("merging two copies of one project", () => {
     expect(merged.items.find((i) => i.id === "a")?.name).toBe("later")
   })
 
+  it("keeps a rename, notes and tags that a later save elsewhere never saw", () => {
+    const edited = { ...start, updatedAt: 2000, name: "Renamed", description: "Circuit 4471" }
+    const saved = project({ updatedAt: 3000, tags: ["branch"], items: [...start.items, item("c")] })
+    for (const merged of [mergeProject(saved, edited, base), mergeProject(edited, saved, base)]) {
+      expect(merged).toMatchObject({
+        name: "Renamed",
+        description: "Circuit 4471",
+        tags: ["branch"],
+      })
+      expect(ids(merged)).toEqual(["a", "b", "c"])
+    }
+  })
+
+  it("takes the later name when both sides renamed it", () => {
+    const local = project({ updatedAt: 2000, name: "Mine" })
+    const remote = project({ updatedAt: 3000, name: "Theirs" })
+    expect(mergeProject(local, remote, base).name).toBe("Theirs")
+  })
+
   it("never loses an item when nothing is known about the last common copy", () => {
     const local = project({ updatedAt: 2000, items: [item("a")] })
     const remote = project({ updatedAt: 3000, items: [item("b")] })

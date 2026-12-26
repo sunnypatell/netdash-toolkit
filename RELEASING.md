@@ -1,6 +1,6 @@
 # Releasing NetDash Toolkit
 
-a release is a `v*` tag. [release.yml](.github/workflows/release.yml) turns it into installers for windows, macos and linux (x64 and arm64), checksums, provenance, an sbom, release notes and a homebrew update. nothing here needs a secret or a paid account.
+a release is a `v*` tag. [release.yml](.github/workflows/release.yml) turns it into installers for windows, macos and linux (x64 and arm64), checksums, provenance, an sbom, release notes and a homebrew update. nothing here needs a secret or a paid account. the `NEXT_PUBLIC_FIREBASE_*` repository variables hold the same public settings the website serves, and without them the desktop app has no sign-in.
 
 ## 1. prepare
 

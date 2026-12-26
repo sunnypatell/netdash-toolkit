@@ -39,7 +39,7 @@ const SENDS = [
   ],
   [
     "Ping, traceroute, port, header, redirect and certificate checks",
-    "The host you name, to Globalping, whose volunteers' machines run the test. Globalping treats what you test and the results as public, and may publish them. If it cannot do the job, a similar service named on the page receives the host or address instead.",
+    "The host you name, to Globalping, whose volunteers' machines run the test. A header, security or redirect check sends the full web address, so do not check a private link. Globalping treats what you test and the results as public, and may publish them. If it cannot do the job, a similar service named on the page receives the same instead.",
   ],
   [
     "Tests of your own connection",
@@ -52,7 +52,7 @@ const IN_BROWSER = [
   ["Tools you used", "The last six with what you last typed in them, and the ones you pinned."],
   [
     "Speed test history and settings",
-    "Past speed test results, test locations you picked, the theme and the menu layout.",
+    "Past speed test results, test locations you picked, the project you last saved to, the theme, the menu layout and whether the / shortcut is on.",
   ],
   [
     "Pages you opened",
@@ -335,9 +335,10 @@ export default function PrivacyPage() {
           directly. <ToolLink slug="dns-tools" /> can also ask your own resolver, Quad9, OpenDNS,
           AdGuard or a server you name, and its trace asks the root servers and each name server
           after them. <ToolLink slug="blocklist-check" /> can ask your own resolver, and{" "}
-          <ToolLink slug="my-connection" /> traces the first steps to Cloudflare&apos;s 1.1.1.1. A
-          traceroute asks Team Cymru, through your DNS server, which network each public router
-          belongs to.
+          <ToolLink slug="my-connection" /> traces the first steps to Cloudflare&apos;s 1.1.1.1.{" "}
+          <ToolLink slug="whois-lookup" /> can ask IANA&apos;s WHOIS server, then the registry and
+          registrar it leads to. A traceroute asks Team Cymru, through your DNS server, which
+          network each public router belongs to.
         </p>
         <p>
           Signing in also contacts Google: the sign-in script and window, the services that hold

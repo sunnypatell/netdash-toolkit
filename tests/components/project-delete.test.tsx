@@ -13,6 +13,7 @@ vi.mock("@/lib/firebase", () => ({
   isFirebaseConfigured: () => true,
   ensureAuth: async () => ({ auth: {}, googleProvider: {} }),
   ensureFirestore: async () => ({}),
+  confirmSession: async () => {},
   hasStoredSession: async () => true,
   writeSessionHint: () => {},
 }))

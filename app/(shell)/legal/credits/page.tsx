@@ -83,6 +83,14 @@ const NOTICES: [string, ReactNode][] = [
     </>,
   ],
   [
+    "StopForumSpam",
+    <>
+      Spam reports from <TextLink href="https://www.stopforumspam.com">StopForumSpam</TextLink>,
+      under <TextLink href="https://www.stopforumspam.com/license">its own licence</TextLink>, which
+      is based on CC BY-NC-ND 3.0. Do not resell them.
+    </>,
+  ],
+  [
     "Tranco",
     <>
       The ranking combines Cisco Umbrella, Majestic (
@@ -220,11 +228,10 @@ export default function CreditsPage() {
           </li>
           <li>
             It is built with Next.js, React, Radix UI, Tailwind CSS, Lucide icons, Electron,
-            Firebase and other open source packages. Each keeps its own licence.{" "}
-            <TextLink href={`${REPO_URL}/blob/main/package.json`}>package.json</TextLink> names the
-            direct ones, and the{" "}
-            <TextLink href={`${REPO_URL}/releases/latest`}>latest release</TextLink> has a full list
-            of what is in it (a CycloneDX SBOM).
+            Firebase and other open source packages. Each keeps its own licence, and{" "}
+            <TextLink href="/third-party-notices.txt">third-party-notices.txt</TextLink> has them
+            all. The <TextLink href={`${REPO_URL}/releases/latest`}>latest release</TextLink> also
+            has a full list of its parts (a CycloneDX SBOM).
           </li>
           <li>
             Ping, traceroute and similar tests on the website run on machines that volunteers lend

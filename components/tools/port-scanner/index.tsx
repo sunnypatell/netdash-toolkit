@@ -47,7 +47,8 @@ const DeviceResult = lazy(() => import("./device"))
 const LocalCommands = lazy(() => import("./local-commands"))
 
 const FROM = ["device", "internet"] as const
-const EXAMPLES = ["github.com:22", "one.one.one.one"]
+// the one public host that invites everyone to test its ports
+const EXAMPLES = ["scanme.nmap.org:22", "scanme.nmap.org"]
 const COMMON = [22, 80, 443, 3389, 8080, 25565, 32400]
 const SETS = [
   { label: "Top 100", value: "top100" },

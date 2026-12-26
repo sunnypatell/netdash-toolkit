@@ -209,7 +209,7 @@ export const TOOL_SEARCH_COPY: Record<string, { title: string; description: stri
   "dhcp-options": {
     title: "DHCP option 43, 82 and 121 encoder",
     description:
-      "Encode DHCP options 43, 119, 121 and more for nine servers, and decode any option, relay option 82 included.",
+      "Encode DHCP options 43, 119, 121 and more for eight servers, and decode any option, relay option 82 included.",
   },
   "dns-record-builder": {
     title: "SPF, DMARC and DNS record generator",

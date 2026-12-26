@@ -286,7 +286,7 @@ export const designTools: ToolDefinition[] = [
       "Option 43, 82, 119, 121 and more in the format your DHCP server takes, and any option hex decoded",
     icon: Router,
     category: "design",
-    features: ["Option 43 for each vendor", "Config for nine servers", "Decode hex"],
+    features: ["Option 43 for each vendor", "Config for eight servers", "Decode hex"],
     projectItemType: "report",
     keywords: [
       "dhcp",
