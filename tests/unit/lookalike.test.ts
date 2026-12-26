@@ -53,6 +53,7 @@ describe("decodeLabel", () => {
     ["münchen", "xn--mnchen-3ya"],
     ["аррӏе", "xn--80ak6aa92e"],
     ["例え", "xn--r8jz45g"],
+    ["他们为什么不说中文", "xn--ihqwcrb4cv8a8dqg056pqjye"],
     ["façade-café", "xn--faade-caf-r3a3a"],
   ])("undoes what the url parser did to %s", (unicode, ascii) => {
     expect(new URL(`http://${unicode}.com/`).hostname).toBe(`${ascii}.com`)

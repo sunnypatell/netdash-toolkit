@@ -10,8 +10,8 @@ import {
   hiddenLinks,
   joinUrl,
   removeParams,
+  searchHoldsSecret,
   takeApart,
-  unicodeHost,
   urlFromBuilder,
   URL_ENCODING_REFERENCE,
   URL_MODE_HELP,
@@ -212,11 +212,8 @@ describe("taking a url apart", () => {
   )
 
   it("shows what a punycode host reads as", () => {
-    // from rfc 3492 and the idna test suite
-    expect(unicodeHost("xn--mnchen-3ya.de")).toBe("münchen.de")
-    expect(unicodeHost("xn--ihqwcrb4cv8a8dqg056pqjye.com")).toBe("他们为什么不说中文.com")
-    expect(unicodeHost("xn--80ak6aa92e.com")).toBe("аррӏе.com")
     expect(apart("https://xn--80ak6aa92e.com/").hostUnicode).toBe("аррӏе.com")
+    expect(apart("https://example.com/").hostUnicode).toBeNull()
   })
 
   it("points at a value that was encoded twice, or that does not decode", () => {
@@ -355,6 +352,24 @@ describe("what may be kept in the page address", () => {
   it("lets an ordinary link through", () => {
     expect(carriesSecret(apart("https://example.com/search?q=token&page=2#top"))).toBe(false)
     expect(carriesSecret(apart("https://example.com/?country_code=CA&sort_key=name"))).toBe(false)
+  })
+})
+
+describe("what the page address of a tool may hold", () => {
+  const search = (value: string) => `?${new URLSearchParams({ tab: "x", q: value })}`
+
+  it.each([
+    "https://example.com/reset?token=abc",
+    "https://a.example/\nhttps://user:pw@b.example/",
+    "curl -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc' https://example.com",
+    "Gi0/1 area 0 md5 1 k3y",
+  ])("finds the secret in %j", (value) => {
+    expect(searchHoldsSecret(search(value))).toBe(true)
+  })
+
+  it("does not take the names of our own parameters for one", () => {
+    expect(searchHoldsSecret("")).toBe(false)
+    expect(searchHoldsSecret("?code=43&key=10.0.0.0/8&q=https://example.com/?page=2")).toBe(false)
   })
 })
 

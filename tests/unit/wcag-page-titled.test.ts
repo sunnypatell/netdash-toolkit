@@ -4,7 +4,7 @@ import { MODE_TITLES } from "@/app/auth/action/titles"
 
 // /auth/action is a client component: the title comes from a sibling layout, narrowed per ?mode=
 
-const MODES = ["resetPassword", "verifyEmail", "recoverEmail"] as const
+const MODES = ["resetPassword", "verifyEmail", "recoverEmail", "verifyAndChangeEmail"] as const
 
 describe("2.4.2 page titled: /auth/action", () => {
   it("the layout supplies a title, since the page cannot", () => {

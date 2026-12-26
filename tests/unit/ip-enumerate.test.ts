@@ -35,6 +35,14 @@ const countOf = (text: string, options: Partial<ListOptions> = {}) =>
   selectAddresses(entriesOf(text), { ...HOSTS, ...options }).count
 
 describe("what people paste", () => {
+  it("counts what it left out or widened, over every line", () => {
+    const read = readRanges(
+      "ip route 10.9.0.0 255.255.0.0 192.0.2.1\npermit ip 10.0.1.5 0.0.0.255 any\n10.0.2-3.1"
+    )
+    expect(read).toMatchObject({ problems: [], hostBits: 1, anyLines: 1, asides: 1 })
+    expect(read.entries).toHaveLength(3)
+  })
+
   it.each([
     ["192.168.1.200/24", 254n, "192.168.1.1"],
     ["10.0.0.0 255.255.252.0", 1022n, "10.0.0.1"],

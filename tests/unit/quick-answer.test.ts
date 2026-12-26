@@ -175,9 +175,17 @@ describe("the instant fact", () => {
   })
 
   it("knows which as numbers are nobody's", () => {
-    expect(fact("AS64512", "Scope")).toBe("Private use")
-    expect(fact("AS4200000001", "Scope")).toBe("Private use")
+    expect(fact("AS64512", "Scope")).toMatch(/^Private/)
+    expect(fact("AS4200000001", "Scope")).toMatch(/^Private/)
+    expect(fact("AS65540", "Scope")).toMatch(/documentation/)
     expect(fact("AS15169", "Scope")).toBe("Public")
+  })
+
+  it("says why a name has no place in public dns, and asks nobody about it", () => {
+    expect(fact("printer.lan", "Scope")).toMatch(/only works inside a network/)
+    expect(fact("nas.home.arpa", "Scope")).toMatch(/only works inside a network/)
+    expect(fact("shop.example", "Scope")).toBe("Set aside for documentation")
+    expect(ask("nas.home.arpa").actions.map(({ slug }) => slug)).toEqual(["dns-tools"])
   })
 
   it("dates a unix time and does not mistake an address for one", () => {

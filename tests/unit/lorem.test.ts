@@ -3,8 +3,6 @@ import {
   CLASSIC_OPENING,
   LOREM_MAX,
   WORDS,
-  countParagraphs,
-  countSentences,
   countWords,
   generateLorem,
   loremWords,
@@ -28,6 +26,9 @@ function seeded(seed = 1): () => number {
     return state / 2147483648
   }
 }
+
+const sentences = (text: string) => text.match(/\./g)?.length
+const paragraphs = (text: string) => text.split("\n\n").length
 
 describe("the requested count is what you get", () => {
   it("returns exactly n words", () => {
@@ -54,14 +55,14 @@ describe("the requested count is what you get", () => {
   it("returns exactly n sentences", () => {
     for (const n of [1, 3, 10, 25]) {
       const text = generateLorem({ mode: "sentences", count: n, startWithLorem: true }, seeded())
-      expect(countSentences(text), `${n} sentences`).toBe(n)
+      expect(sentences(text), `${n} sentences`).toBe(n)
     }
   })
 
   it("returns exactly n paragraphs", () => {
     for (const n of [1, 3, 5, 20]) {
       const text = generateLorem({ mode: "paragraphs", count: n, startWithLorem: true }, seeded())
-      expect(countParagraphs(text), `${n} paragraphs`).toBe(n)
+      expect(paragraphs(text), `${n} paragraphs`).toBe(n)
     }
   })
 
@@ -74,8 +75,8 @@ describe("the requested count is what you get", () => {
       const under = generateLorem({ mode, count: 0, startWithLorem: false }, seeded())
       expect(under.trim().length).toBeGreaterThan(0)
       if (mode === "words") expect(countWords(over)).toBe(LOREM_MAX.words)
-      if (mode === "sentences") expect(countSentences(over)).toBe(LOREM_MAX.sentences)
-      if (mode === "paragraphs") expect(countParagraphs(over)).toBe(LOREM_MAX.paragraphs)
+      if (mode === "sentences") expect(sentences(over)).toBe(LOREM_MAX.sentences)
+      if (mode === "paragraphs") expect(paragraphs(over)).toBe(LOREM_MAX.paragraphs)
     }
   })
 })
@@ -113,14 +114,9 @@ describe("shape of the text", () => {
   })
 })
 
-describe("counters", () => {
-  it("counts words, sentences and paragraphs the way a user would", () => {
-    expect(countWords("  one   two three ")).toBe(3)
-    expect(countWords("")).toBe(0)
-    expect(countSentences("One. Two. Three.")).toBe(3)
-    expect(countParagraphs("a\n\nb\n\nc")).toBe(3)
-    expect(countParagraphs("")).toBe(0)
-  })
+it("counts words the way a user would", () => {
+  expect(countWords("  one   two three ")).toBe(3)
+  expect(countWords("")).toBe(0)
 })
 
 describe("network sample data", () => {

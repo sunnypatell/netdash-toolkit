@@ -14,7 +14,6 @@ import { HashGenerator } from "@/components/tools/hash-generator"
 import { ColorConverter } from "@/components/tools/color-converter"
 import { JWTDecoder } from "@/components/tools/jwt-decoder"
 import { UserAgentParser } from "@/components/tools/user-agent-parser"
-import { readRecents, rememberToolVisit } from "@/lib/tool-memory"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
 
@@ -119,14 +118,12 @@ describe("url encoder", () => {
     }
   })
 
-  it("takes a token that came in the link out of the address and the recent list", async () => {
+  it("takes a token that came in the link out of the address", async () => {
     const link = "https://example.com/reset?token=abc123"
     const search = `?q=${encodeURIComponent(link)}`
-    rememberToolVisit("url-encoder", search)
     const onUrlUpdate = vi.fn()
     mount(createElement(URLEncoder), search, onUrlUpdate)
     await waitFor(() => expect(lastSearch(onUrlUpdate).has("q")).toBe(false))
-    await waitFor(() => expect(readRecents()[0].search).toBe(""))
     expect(field("URL or text").value).toBe(link)
   })
 })

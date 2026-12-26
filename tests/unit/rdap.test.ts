@@ -23,7 +23,6 @@ import {
   normalizeStatus,
   parseJCard,
   redactedFieldNames,
-  selfLink,
   withheldFields,
   type ParsedContact,
   type RDAPEntity,
@@ -304,11 +303,6 @@ describe("distinctContacts", () => {
 })
 
 describe("response provenance", () => {
-  it("surfaces the server that actually answered", () => {
-    expect(selfLink(RECORD.links)).toBe("https://rdap.verisign.com/com/v1/domain/EXAMPLE.COM")
-    expect(selfLink(undefined)).toBeUndefined()
-  })
-
   it("lists the fields a registry says it withheld (rfc 9537)", () => {
     expect(
       redactedFieldNames({

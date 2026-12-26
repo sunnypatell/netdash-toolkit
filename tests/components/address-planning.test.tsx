@@ -97,6 +97,50 @@ describe("vlsm planner", () => {
     expect(screen.getByText(/each gets a \/64/)).toBeTruthy()
     expect(screen.getByText("2001:db8::1")).toBeTruthy()
   })
+
+  it("opens a plan saved by an older version with the same subnets", async () => {
+    const now = "2026-01-01T00:00:00.000Z"
+    localStorage.setItem(
+      "netdash-projects",
+      JSON.stringify([
+        {
+          id: "p1",
+          name: "Head office",
+          description: "",
+          tags: [],
+          createdAt: now,
+          updatedAt: now,
+          items: [
+            {
+              id: "i1",
+              type: "vlsm",
+              name: "VLSM 172.16.0.0/24",
+              toolSource: "VLSM Planner",
+              createdAt: now,
+              data: {
+                baseNetwork: "172.16.0.0",
+                basePrefix: 24,
+                requirements: [
+                  { id: "a", name: "Users", hostsRequired: 126, description: "all floors" },
+                  { id: "b", name: "Link", hostsRequired: 2 },
+                ],
+              },
+            },
+          ],
+        },
+      ])
+    )
+    mount(VLSMPlanner)
+    fireEvent.click(await screen.findByRole("button", { name: "Load from project" }))
+    const dialog = await screen.findByRole("dialog")
+    fireEvent.click(within(dialog).getByRole("button", { name: /VLSM 172\.16\.0\.0\/24/ }))
+    // no gateway was reserved then, so 126 hosts still fill a /25
+    expect(await screen.findByRole("link", { name: "172.16.0.0/25" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: "172.16.0.128/31" })).toBeTruthy()
+    expect((screen.getByLabelText("Subnets you need") as HTMLTextAreaElement).value).toBe(
+      "Users 126 # all floors\nLink 2"
+    )
+  })
 })
 
 describe("cidr reference", () => {

@@ -2,6 +2,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
 
 // enter submits a networked tool's form once, and a second enter while it is in flight sends nothing
 
@@ -24,7 +26,9 @@ function json(body: unknown) {
 function Url({ children, search = "" }: { children: React.ReactNode; search?: string }) {
   return (
     <NuqsTestingAdapter searchParams={search} hasMemory>
-      {children}
+      <AuthProvider>
+        <ProjectProvider>{children}</ProjectProvider>
+      </AuthProvider>
     </NuqsTestingAdapter>
   )
 }

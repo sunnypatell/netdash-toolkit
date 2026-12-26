@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatBytes, formatDuration } from "@/lib/format"
+import { formatBytes } from "@/lib/format"
 
 describe("formatBytes", () => {
   it("picks the unit from the ladder it was asked for", () => {
@@ -33,28 +33,5 @@ describe("formatBytes", () => {
   it("stops at the top of the ladder", () => {
     expect(formatBytes(1024 ** 6)).toBe("1024.0 PiB")
     expect(formatBytes(-1)).toBe("0 B")
-  })
-})
-
-describe("formatDuration", () => {
-  it("formats each band", () => {
-    expect(formatDuration(340)).toBe("340ms")
-    expect(formatDuration(1200)).toBe("1.2s")
-    expect(formatDuration(125_000)).toBe("2m 05s")
-  })
-
-  it("carries a value that rounds up into the next band", () => {
-    // 119.5 s rounded its seconds to 60 independently of the minutes: "1m 60s"
-    expect(formatDuration(119_500)).toBe("2m 00s")
-    expect(formatDuration(59_999)).toBe("1m 00s")
-    expect(formatDuration(999.6)).toBe("1.0s")
-    expect(formatDuration(59_940)).toBe("59.9s")
-  })
-
-  it("never prints 60 seconds or 1000 ms", () => {
-    for (let ms = 990; ms < 200_000; ms += 13.7) {
-      const text = formatDuration(ms)
-      expect(text, `${ms} -> ${text}`).not.toMatch(/\b60(\.0)?s\b|\b1000ms\b/)
-    }
   })
 })

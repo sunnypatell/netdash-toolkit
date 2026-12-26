@@ -2,6 +2,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { MyConnection } from "@/components/tools/my-connection"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
 import { clearCache } from "@/lib/net/cache"
 
 const META = {
@@ -47,9 +49,18 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const show = () =>
+  render(
+    <AuthProvider>
+      <ProjectProvider>
+        <MyConnection />
+      </ProjectProvider>
+    </AuthProvider>
+  )
+
 describe("what is my ip", () => {
   it("shows the address, the provider and a missing ipv6 without being asked", async () => {
-    render(<MyConnection />)
+    show()
     expect(await screen.findByText("203.0.113.7")).toBeTruthy()
     expect(await screen.findByText("No IPv6")).toBeTruthy()
     expect(screen.getByRole("button", { name: "Copy IPv4 address" })).toBeTruthy()
@@ -66,13 +77,13 @@ describe("what is my ip", () => {
 
   it("still finds the address when a blocker stops ipify and icanhazip", async () => {
     delete answers["api.ipify.org/"]
-    render(<MyConnection />)
+    show()
     expect(await screen.findByText("203.0.113.7")).toBeTruthy()
   })
 
   it("does not say no vpn when nothing could be checked", async () => {
     for (const key of Object.keys(answers)) if (key !== "api.ipify.org/") delete answers[key]
-    render(<MyConnection />)
+    show()
     expect(await screen.findByText("203.0.113.7")).toBeTruthy()
     expect(await screen.findByText(/Could not check, because the services/)).toBeTruthy()
     expect(screen.queryByText(/No sign of a VPN/)).toBeNull()
@@ -94,7 +105,7 @@ describe("what is my ip", () => {
     vi.stubGlobal("RTCPeerConnection", Peer)
     const user = userEvent.setup()
     answers["api.ipify.org/"] = () => new Response("8.8.4.4")
-    render(<MyConnection />)
+    show()
     expect(await screen.findByText("8.8.4.4")).toBeTruthy()
 
     // a vpn comes up between the page load and the test
@@ -109,7 +120,7 @@ describe("what is my ip", () => {
 
   it("offers another try when nothing answers", async () => {
     answers = {}
-    render(<MyConnection />)
+    show()
     expect(await screen.findByRole("alert")).toBeTruthy()
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy()
     expect(screen.queryByText("No IPv6")).toBeNull()

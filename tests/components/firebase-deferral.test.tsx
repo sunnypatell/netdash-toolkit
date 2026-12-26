@@ -8,7 +8,11 @@ vi.unmock("@/lib/firebase")
 
 const h = vi.hoisted(() => {
   const good = () => ({
-    getAuth: () => ({ kind: "auth" }),
+    initializeAuth: (_app: unknown, options: object) => ({ kind: "auth", options }),
+    indexedDBLocalPersistence: "indexeddb",
+    browserLocalPersistence: "local",
+    browserSessionPersistence: "session",
+    browserPopupRedirectResolver: "resolver",
     GoogleAuthProvider: class {
       setCustomParameters() {}
     },
@@ -122,6 +126,47 @@ describe("loading the sdk", () => {
     await expect(ensureAuth()).resolves.not.toBeNull()
     h.authImport.fn = h.good
   })
+
+  it.each([
+    ["1", undefined],
+    ["0", "resolver"],
+  ])("with the session hint at %s, passes %s as the popup resolver", async (hint, resolver) => {
+    localStorage.setItem("netdash-auth-session", hint)
+    const { ensureAuth } = await import("@/lib/firebase")
+    const services = await ensureAuth()
+    // with a resolver, phones and safari load google's script at once, which only signing in needs
+    expect(services?.auth).toEqual({
+      kind: "auth",
+      options: {
+        persistence: ["indexeddb", "local", "session"],
+        popupRedirectResolver: resolver,
+      },
+    })
+  })
+})
+
+describe("an address verified on another device", () => {
+  const user = (verified: boolean, claim: boolean) => {
+    const renewed: unknown[] = []
+    return {
+      renewed,
+      emailVerified: verified,
+      getIdTokenResult: async () => ({ claims: { email_verified: claim } }),
+      getIdToken: async (force: boolean) => void renewed.push(force),
+    }
+  }
+
+  it("renews the token that still says otherwise, and only that one", async () => {
+    const { renewStaleToken } = await import("@/lib/firebase")
+    const renewedFor = async (verified: boolean, claim: boolean) => {
+      const stub = user(verified, claim)
+      await renewStaleToken(stub as unknown as Parameters<typeof renewStaleToken>[0])
+      return stub.renewed
+    }
+    expect(await renewedFor(true, false)).toEqual([true])
+    expect(await renewedFor(true, true)).toEqual([])
+    expect(await renewedFor(false, false)).toEqual([])
+  })
 })
 
 describe("the auth provider's loading flag", () => {
@@ -194,5 +239,9 @@ describe("the auth provider's loading flag", () => {
       await Promise.resolve()
     })
     expect(loaded, "a signed-out visitor must not pay for the sdk").toBe(false)
+    expect(
+      document.querySelector('script[src*="google"]'),
+      "google hears of a visitor only once they open the sign-in dialog"
+    ).toBeNull()
   })
 })

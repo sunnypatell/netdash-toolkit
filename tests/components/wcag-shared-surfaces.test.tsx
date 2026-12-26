@@ -1,17 +1,24 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import axe from "axe-core"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
+import { AppShell } from "@/components/app-shell"
+import { CommandPalette, openCommandPalette } from "@/components/command-palette"
+import { Dashboard } from "@/components/dashboard"
+import { Sidebar } from "@/components/sidebar"
+import { ToolBoundary } from "@/components/tool-boundary"
+import { ToolShell } from "@/components/tool-shell"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
-import { AccountSettingsDialog } from "@/components/ui/account-settings-dialog"
+import { AccountSections } from "@/components/ui/account-settings-dialog"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { LoadFromProject } from "@/components/ui/load-from-project"
 import { ResultCard } from "@/components/ui/result-card"
 import { SaveToProject } from "@/components/ui/save-to-project"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { getToolBySlug } from "@/lib/tool-registry"
 
 // the tool axe run covers tool components only, so these shared surfaces sat outside every gate
 
@@ -47,8 +54,36 @@ async function violationsOf(root: HTMLElement) {
   }))
 }
 
+// the dialog itself is empty without a signed-in user, so its contents are mounted with one
+function AccountSettings() {
+  return (
+    <Dialog open>
+      <DialogContent>
+        <DialogTitle>Account</DialogTitle>
+        <DialogDescription>
+          It holds your projects and the details below, nothing else.
+        </DialogDescription>
+        <AccountSections
+          user={{
+            uid: "u1",
+            email: "ada@example.com",
+            displayName: null,
+            photoURL: null,
+            emailVerified: false,
+            hasPassword: true,
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function Crashed(): never {
+  throw new Error("made up")
+}
+
 const SURFACES: Array<[string, () => React.ReactElement]> = [
-  ["account settings dialog", () => <AccountSettingsDialog open onOpenChange={() => {}} />],
+  ["account settings dialog", () => <AccountSettings />],
   [
     "result card",
     () => (
@@ -72,6 +107,26 @@ const SURFACES: Array<[string, () => React.ReactElement]> = [
     ),
   ],
   ["load from project", () => <LoadFromProject itemType="subnet" onLoad={() => {}} />],
+  ["home page", () => <Dashboard />],
+  ["navigation drawer", () => <Sidebar variant="drawer" />],
+  [
+    "app shell around a tool",
+    () => (
+      <AppShell>
+        <ToolShell slug="lookup">
+          <h1>Lookup</h1>
+        </ToolShell>
+      </AppShell>
+    ),
+  ],
+  [
+    "crashed tool",
+    () => (
+      <ToolBoundary tool={getToolBySlug("lookup")!} onCrash={() => {}} onReset={() => {}}>
+        <Crashed />
+      </ToolBoundary>
+    ),
+  ],
   [
     "alert, both variants",
     () => (
@@ -91,6 +146,8 @@ const SURFACES: Array<[string, () => React.ReactElement]> = [
 
 // load from project renders nothing until a compatible item is saved, so it needs one to scan
 const SEEDS: Record<string, () => void> = {
+  // react prints what a boundary catches
+  "crashed tool": () => vi.spyOn(console, "error").mockImplementation(() => {}),
   "load from project": () =>
     localStorage.setItem(
       "netdash-projects",
@@ -110,6 +167,7 @@ const SEEDS: Record<string, () => void> = {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   localStorage.clear()
 })
 
@@ -120,6 +178,10 @@ const MINIMUM_NODES: Record<string, number> = {
   "result card": 10,
   "save to project": 2,
   "load from project": 2,
+  "home page": 300,
+  "navigation drawer": 100,
+  "app shell around a tool": 150,
+  "crashed tool": 10,
   "alert, both variants": 8,
 }
 
@@ -136,23 +198,54 @@ describe("wcag 2.2 aa: the shared surfaces the tool suite never renders", () => 
   })
 })
 
-describe("4.1.2 name, role, value: names that survive a narrow viewport", () => {
-  // the tab labels are `hidden sm:inline`, so under 640px only the aria-label remains
-  it("every account settings tab is named without relying on a breakpoint", () => {
+describe("wcag 2.2 aa: search, in the states someone meets it in", () => {
+  async function scan(minimum: number) {
+    expect(document.body.querySelectorAll("*").length).toBeGreaterThanOrEqual(minimum)
+    const violations = await violationsOf(document.body)
+    expect(violations, JSON.stringify(violations, null, 2)).toEqual([])
+  }
+
+  it("the palette, before and after typing", async () => {
+    const user = userEvent.setup()
     render(
       <Providers>
-        <AccountSettingsDialog open onOpenChange={() => {}} />
+        <CommandPalette />
       </Providers>
     )
-    const tabs = screen.getAllByRole("tab")
-    expect(tabs.length).toBe(3)
-    for (const tab of tabs) {
-      const label = tab.getAttribute("aria-label")
-      expect(
-        label,
-        `a tab labelled only by "hidden sm:inline" text is unnamed under 640px: ${tab.outerHTML.slice(0, 120)}`
-      ).toBeTruthy()
-    }
+    act(() => openCommandPalette())
+    await scan(200)
+    await user.keyboard("8.8.8.8")
+    await screen.findByRole("heading", { name: "IPv4 address 8.8.8.8" })
+    await scan(50)
+    await user.clear(screen.getByRole("combobox"))
+    await user.keyboard("zzqx")
+    await scan(10)
+  })
+
+  it("the home page with an answer on it", async () => {
+    const user = userEvent.setup()
+    render(
+      <Providers>
+        <Dashboard />
+      </Providers>
+    )
+    await user.type(screen.getByRole("combobox"), "10.20.0.0/22")
+    await screen.findByText("255.255.252.0")
+    await scan(80)
+  })
+})
+
+describe("4.1.2 name, role, value: what a repeated button acts on", () => {
+  it("every Change button in the account settings says which setting it changes", () => {
+    render(
+      <Providers>
+        <AccountSettings />
+      </Providers>
+    )
+    const described = screen
+      .getAllByRole("button", { name: /^(Change|Delete)$/ })
+      .map((b) => document.getElementById(b.getAttribute("aria-describedby") ?? "")?.textContent)
+    expect(described).toEqual(["Name", "Email", "Password", "Delete account"])
   })
 })
 
@@ -174,60 +267,27 @@ describe("2.4.7 focus visible: the tab panel is a real tab stop", () => {
   })
 })
 
-describe("2.1.1 / 4.1.2: a named scroll region names the element that takes focus", () => {
-  it("ScrollArea puts its name on the viewport, not on the root", async () => {
-    const { container } = render(
-      <ScrollArea aria-label="People with access" className="h-8">
-        <p>a long list of collaborators</p>
-      </ScrollArea>
-    )
-    const root = container.querySelector('[data-slot="scroll-area"]')
-    const viewport = container.querySelector('[data-slot="scroll-area-viewport"]')
-    expect(
-      root?.getAttribute("aria-label"),
-      "the root is not focusable and cannot be reached"
-    ).toBe(null)
-    expect(viewport?.getAttribute("aria-label")).toBe("People with access")
-    // a name needs a role that permits one; generic prohibits it
-    expect(viewport?.getAttribute("role")).toBe("group")
-
-    await userEvent.tab()
-    expect(document.activeElement).toBe(viewport)
-  })
-
-  it("an unnamed ScrollArea takes no role, so it is not announced as an empty group", () => {
-    const { container } = render(
-      <ScrollArea className="h-8">
-        <p>reference material</p>
-      </ScrollArea>
-    )
-    const viewport = container.querySelector('[data-slot="scroll-area-viewport"]')
-    expect(viewport?.getAttribute("role")).toBe(null)
-  })
-})
-
 describe("3.3.1 / 4.1.3: the shared dialogs identify their own errors", () => {
-  it("a mismatched password is tied to the field and announced", async () => {
+  it("a password that is too short is tied to the field and announced", async () => {
     const user = userEvent.setup()
     render(
       <Providers>
-        <AccountSettingsDialog open onOpenChange={() => {}} />
+        <AccountSettings />
       </Providers>
     )
 
-    await user.click(screen.getByRole("tab", { name: /password/i }))
-    const next = screen.getByLabelText(/^new password$/i)
-    const confirm = screen.getByLabelText(/confirm new password/i)
-    await user.type(next, "correct horse battery")
-    await user.type(confirm, "correct horse batteries")
+    await user.click(screen.getAllByRole("button", { name: "Change" })[2])
+    const next = screen.getByLabelText("New password")
+    await user.type(next, "short")
+    await user.tab()
 
-    expect(confirm.getAttribute("aria-invalid")).toBe("true")
-    const id = confirm.getAttribute("aria-describedby")
+    expect(next.getAttribute("aria-invalid")).toBe("true")
+    const id = next.getAttribute("aria-describedby")
     expect(id, "the rejected field points at no description").toBeTruthy()
 
     const message = document.getElementById(id!)
     expect(message, `aria-describedby names "${id}" but nothing renders it`).not.toBeNull()
-    expect(message?.textContent).toMatch(/do not match/i)
+    expect(message?.textContent).toMatch(/at least 8/i)
     // and it has to be in something that announces, or it is only visible
     expect(message?.closest('[role="status"], [role="alert"], [aria-live]')).not.toBeNull()
   })

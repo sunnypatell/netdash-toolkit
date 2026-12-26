@@ -47,6 +47,19 @@ describe("jwt signature verification", () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  it("explains a mismatch and points the key field at the reason", async () => {
+    mount()
+    paste("Token", await hs256())
+    paste("Key", "a-different-secret-also-32-bytes!")
+    expect((await screen.findAllByText("Signature does not match")).length).toBeGreaterThan(0)
+
+    const key = screen.getByLabelText("Key")
+    const reason = document.getElementById(key.getAttribute("aria-describedby")!)
+    expect(reason?.textContent).toMatch(/signature does not match/i)
+    // a mismatch is not proof the key is malformed, so the field is not marked invalid
+    expect(key.getAttribute("aria-invalid")).toBeNull()
+  })
+
   it("marks the key invalid when it is the wrong kind for the alg", async () => {
     const { publicKey } = await generateKeyPair("RS256", { extractable: true })
     mount()
@@ -56,6 +69,16 @@ describe("jwt signature verification", () => {
     await waitFor(() => expect(key.getAttribute("aria-invalid")).toBe("true"))
     const reason = document.getElementById(key.getAttribute("aria-describedby")!)
     expect(reason?.textContent).toMatch(/HMAC/)
+  })
+
+  it("drops a stale verdict the moment the key changes", async () => {
+    mount()
+    paste("Token", await hs256())
+    paste("Key", SECRET)
+    await screen.findAllByText("Signature verified")
+    paste("Key", `${SECRET}x`)
+    expect(screen.queryAllByText("Signature verified")).toEqual([])
+    expect(await screen.findAllByText("Signature does not match")).not.toEqual([])
   })
 
   it("tells ordinary clock difference from a token issued in the future", async () => {
