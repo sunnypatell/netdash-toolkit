@@ -276,7 +276,7 @@ export function Base64Encoder() {
                 onClick={() => void setQuery({ as: inside === "data-url" ? "base64" : inside })}
               />
             ) : TOKEN.test(settled) ? (
-              <Elsewhere text="This looks like a sign-in token." href="/tools/jwt-decoder">
+              <Elsewhere text="This looks like a sign-in token." href="/tools/jwt-decoder/">
                 Read it in the JWT decoder
               </Elsewhere>
             ) : near ? (
@@ -485,7 +485,7 @@ function DecodedBytes({ bytes, from, mime, onEncode, onAgain }: DecodedBytesProp
           />
         )}
         {kind?.extension === "der" && (
-          <Elsewhere text="For the names and dates in it," href="/tools/certificate-decoder">
+          <Elsewhere text="For the names and dates in it," href="/tools/certificate-decoder/">
             open the certificate decoder
           </Elsewhere>
         )}

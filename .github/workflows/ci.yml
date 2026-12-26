@@ -100,6 +100,14 @@ jobs:
       - name: Build web application
         run: pnpm build
 
+      # hosting is billed by request, and an option next renames would bring back 25 scripts a page unnoticed
+      - name: Check scripts per page
+        run: |
+          most=$(grep -roE --include=index.html --exclude-dir=docs '<script src="/_next/[^"]+"' out |
+            sort -u | cut -d: -f1 | uniq -c | sort -n | tail -1)
+          echo "most scripts on a page: $most"
+          test "$(echo "$most" | awk '{ print $1 }')" -le 8
+
       - name: Restore Electron downloads
         if: steps.scope.outputs.desktop == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

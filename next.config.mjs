@@ -8,7 +8,6 @@ process.env.NETDASH_BUILD ??= deployment || Date.now().toString(36)
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   agentRules: false,
-  experimental: { agentUpgrade: false },
   output: "export",
   generateBuildId: () => process.env.NETDASH_BUILD,
   // ci runs `pnpm typecheck` as its own step
@@ -19,6 +18,15 @@ const nextConfig = {
     unoptimized: true,
   },
   trailingSlash: true,
+  experimental: {
+    agentUpgrade: false,
+    // the free plan counts requests, so a page gets one file per layout and not two dozen shared ones
+    turbopackChunking: {
+      minChunkSize: 400_000,
+      maxMergeChunkSize: 1_200_000,
+      maxChunkSize: 1_200_000,
+    },
+  },
 }
 
 export default nextConfig

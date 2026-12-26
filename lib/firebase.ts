@@ -58,7 +58,7 @@ export function ensureAuth(): Promise<FirebaseAuthServices | null> {
 async function loadAuth(): Promise<FirebaseAuthServices> {
   const [app, mod, signedIn] = await Promise.all([
     ensureApp(),
-    import("firebase/auth"),
+    import("@/lib/account"),
     hasStoredSession(),
   ])
   const googleProvider = new mod.GoogleAuthProvider()
@@ -95,7 +95,7 @@ export function ensureFirestore(): Promise<Firestore | null> {
 async function loadFirestore(): Promise<Firestore> {
   const [app, { initializeFirestore }] = await Promise.all([
     ensureApp(),
-    import("firebase/firestore/lite"),
+    import("@/lib/projects/sync"),
   ])
   // firestore throws on undefined, which any unset optional field would be
   return initializeFirestore(app, { ignoreUndefinedProperties: true })

@@ -12,6 +12,7 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { SITE_NAME, SITE_URL, THEME_COLORS, pageMetadata } from "@/lib/site"
 import { offlineToolCount, tools } from "@/lib/tool-registry"
+import "./common"
 import "./globals.css"
 
 // drawn to keep 0/O and 1/l/I apart, which is the whole job of a typeface in an address

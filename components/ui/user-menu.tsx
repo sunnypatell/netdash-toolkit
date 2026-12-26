@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { FolderOpen, Loader2, LogOut, Settings } from "lucide-react"
 import { toast } from "sonner"
@@ -17,7 +17,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,10 +29,6 @@ import { useAuth, type AuthUser } from "@/contexts/auth-context"
 import { useProjects } from "@/contexts/project-context"
 import { count } from "@/lib/projects/format"
 
-const SignInDialog = dynamic(
-  () => import("@/components/ui/sign-in-dialog").then((m) => m.SignInDialog),
-  { ssr: false }
-)
 const AccountSettingsDialog = dynamic(
   () => import("@/components/ui/account-settings-dialog").then((m) => m.AccountSettingsDialog),
   { ssr: false }
@@ -49,37 +44,7 @@ function initialsOf(user: AuthUser): string {
   return user.email?.[0]?.toUpperCase() ?? "?"
 }
 
-export function UserMenu() {
-  const { user, loading, isConfigured, signInOpen, setSignInOpen } = useAuth()
-  const signIn = useRef<HTMLButtonElement>(null)
-  const before = useRef(user)
-
-  // the account menu takes the focus with it when its account goes
-  useEffect(() => {
-    if (before.current && !user && document.activeElement === document.body) signIn.current?.focus()
-    before.current = user
-  }, [user])
-
-  if (!isConfigured) return null
-  if (user) return <AccountMenu user={user} />
-  return (
-    <>
-      <Button
-        ref={signIn}
-        variant="outline"
-        size="sm"
-        disabled={loading}
-        onClick={() => setSignInOpen(true)}
-        className="h-9"
-      >
-        Sign in
-      </Button>
-      {signInOpen && <SignInDialog />}
-    </>
-  )
-}
-
-function AccountMenu({ user }: { user: AuthUser }) {
+export function AccountMenu({ user }: { user: AuthUser }) {
   const { signOut } = useAuth()
   const { projects, sync, signedOut } = useProjects()
   const [settingsOpen, setSettingsOpen] = useState(false)

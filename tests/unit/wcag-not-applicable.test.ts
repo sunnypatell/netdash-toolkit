@@ -53,8 +53,12 @@ describe("criteria claimed Not Applicable", () => {
   it("2.5.1 and 2.5.4: no multipoint, path-based, or device-motion input", () => {
     const gestures = hits(
       /devicemotion|deviceorientation|DeviceMotionEvent|DeviceOrientationEvent|onTouchMove|touchmove|onPointerMove|pointermove/gi
-      // the speed chart reads out the point under the pointer, which is hover and not a path
-    ).filter((hit) => !hit.startsWith(join("components", "tools", "speed-test", "charts.tsx")))
+      // the speed chart reads out the point under the pointer and a link waits for it to rest: hover, not a path
+    ).filter(
+      (hit) =>
+        !hit.startsWith(join("components", "tools", "speed-test", "charts.tsx")) &&
+        !hit.startsWith(join("components", "app-link.tsx"))
+    )
     expect(gestures, gestures.join("\n")).toEqual([])
   })
 

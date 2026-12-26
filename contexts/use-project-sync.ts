@@ -67,20 +67,16 @@ const SAY = {
 export async function openCloud() {
   let parts
   try {
-    parts = await Promise.all([
-      ensureFirestore(),
-      import("@/lib/projects/sync"),
-      import("@/lib/sharing"),
-    ])
+    parts = await Promise.all([ensureFirestore(), import("@/lib/projects/sync")])
   } catch {
     throw new Error(SAY.connection)
   }
-  const [db, sync, sharing] = parts
+  const [db, sync] = parts
   if (!db) throw new Error("Accounts are not set up on this copy of the app.")
   return {
     db,
     sync,
-    sharing,
+    sharing: sync.sharing,
     locked,
     // for an action someone is waiting on: an error they can read
     run: async <T>(work: () => Promise<T>): Promise<T> => {

@@ -18,6 +18,10 @@ import { mergeProject, sameContent } from "./merge"
 import { CLOUD_MAX, cloudContent, cloudSize, normalizeProject, type Project } from "./model"
 import { NO_ACCOUNT, pendingDeletes, unsynced, type ProjectStore } from "./store"
 
+// everything that needs firestore loads this file, or each importer would download its own copy
+export { initializeFirestore } from "firebase/firestore/lite"
+export * as sharing from "@/lib/sharing"
+
 export interface Account {
   uid: string
   email: string | null
