@@ -78,7 +78,7 @@ export function planJson(plan: Plan) {
 export function planMarkdown(plan: Plan): string {
   const { blocks, rest } = freeBlocks(plan)
   const free = [...blocks.map(formatBlock), ...(rest ? [`the rest of ${rest}`] : [])]
-  const cell = (value: string) => value.replace(/\|/g, "\\|")
+  const cell = (value: string) => value.replace(/[\\|]/g, "\\$&")
   const row = (cells: string[]) => `| ${cells.map(cell).join(" | ")} |`
   return lines([
     `## Subnets of ${formatBlock(plan.parent)}`,

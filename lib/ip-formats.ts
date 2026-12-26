@@ -273,7 +273,7 @@ export function readAddress(input: string): Reading | null {
 
   const [, user, rawHost] = HOST.exec(text) ?? []
   if (!rawHost) return null
-  const host = rawHost.replace(/^\[|\]$/g, "").replace(/%25/, "%")
+  const host = rawHost.replace(/^\[|\]$/g, "").replace(/%25/g, "%")
   const inUrl = candidates(host)
   if (inUrl.length > 0) {
     const notes =
