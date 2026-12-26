@@ -3,7 +3,7 @@ title: Address math, walked through
 description: Prefix-to-mask conversion and the two ways a 32-bit shift loses information, the RFC 5952 compression rule, modified EUI-64, solicited-node multicast, RFC 3021 point-to-point subnets, and MTU and MSS arithmetic, each worked with real numbers against the code that implements it.
 ---
 
-The 39 offline tools are all arithmetic, which means every answer they give is checkable by hand. This page walks the pieces that are easy to get subtly wrong, with the rule, the code, and a worked example.
+The 40 offline tools are all arithmetic, which means every answer they give is checkable by hand. This page walks the pieces that are easy to get subtly wrong, with the rule, the code, and a worked example.
 
 Every number in the worked examples below was produced by calling the function it illustrates and reading the result, not by doing the arithmetic in prose. If one of them is wrong, the code is wrong too, which is the point.
 

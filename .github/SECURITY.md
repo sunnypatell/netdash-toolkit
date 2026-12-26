@@ -155,19 +155,23 @@ what it does not stop, stated with the reason rather than left implied:
 
 ### What the App Contacts
 
-beyond the host a user types into those tools, the app contacts 11 fixed third-party hosts, each of them also declared per tool in the UI before the tool runs.
+beyond the host a user types into those tools, the app contacts 15 fixed third-party hosts, each of them also declared per tool in the UI before the tool runs.
 
 <!-- egress:app:start -->
 
 | host                              | what it is                    | reached from                                       |
 | --------------------------------- | ----------------------------- | -------------------------------------------------- |
-| `cloudflare-dns.com`              | DNS over HTTPS                | `lib/network-testing.ts`, `lib/email-auth.ts`      |
-| `dns.google`                      | DNS over HTTPS                | `lib/network-testing.ts`, `lib/email-auth.ts`      |
+| `cloudflare-dns.com`              | DNS over HTTPS                | `lib/network-testing.ts`, `lib/net/doh.ts`         |
+| `dns.google`                      | DNS over HTTPS                | `lib/network-testing.ts`, `lib/net/doh.ts`         |
 | `dns.quad9.net`                   | DNS over HTTPS                | `lib/network-testing.ts`                           |
 | `doh.opendns.com`                 | DNS over HTTPS                | `lib/network-testing.ts`                           |
 | `dns.adguard-dns.com`             | DNS over HTTPS                | `lib/network-testing.ts`                           |
+| `doh.dns.sb`                      | DNS.SB                        | the name and record type you look up               |
+| `freedns.controld.com`            | Control D                     | the name and record type you look up               |
+| `unfiltered.joindns4.eu`          | DNS4EU                        | the name and record type you look up               |
+| `public.dns.iij.jp`               | IIJ Public DNS                | the name and record type you look up               |
 | `rdap.org`                        | whois bootstrap redirector    | `lib/rdap.ts`, `components/tools/whois-lookup.tsx` |
-| `api.maclookup.app`               | MAC vendor lookup             | `lib/oui-vendors.ts`                               |
+| `api.maclookup.app`               | MAC vendor lookup             | `lib/oui-remote.ts`                                |
 | `api.certspotter.com`             | certificate transparency logs | `lib/cert-transparency.ts`                         |
 | `observatory-api.mdn.mozilla.net` | Mozilla's header scan         | `components/tools/security-headers/`               |
 | `api.hackertarget.com`            | header relay, unaffiliated    | `lib/http-relay.ts`                                |
