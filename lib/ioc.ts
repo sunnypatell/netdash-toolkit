@@ -1,8 +1,10 @@
 import { bigIntToAddress, blockAt, addressToBigInt } from "@/lib/net/cidr"
+import { asnScope, isLocalEnding } from "@/lib/net/special-use"
 import { nonPublicReason } from "@/lib/net/target"
 import { compressIPv6, isValidIPv4, isValidIPv6 } from "@/lib/network-utils"
 import {
   EMPTY_HASHES,
+  EXAMPLE_NAME,
   RESOLVERS,
   hostNoise,
   looksLikeVersion,
@@ -11,6 +13,7 @@ import {
 } from "@/lib/ioc-noise"
 import { asciiHost } from "@/lib/punycode"
 import { TLDS } from "@/lib/tlds"
+import { openWrapper, unfoldLink } from "@/lib/url-links"
 import { ethereumChecksum, isBitcoinAddress, isMoneroAddress } from "@/lib/wallet-checksum"
 
 export const IOC_TYPES = [
@@ -329,10 +332,6 @@ function asciiName(name: string): string | null {
   return asciiHost(name)
 }
 
-const INTERNAL_ENDINGS = new Set(["local", "lan", "corp", "internal", "localdomain", "home"])
-// rfc 2606 and 6761: no such name can be registered, but reports use them in examples
-const EXAMPLE_ENDINGS = new Set(["example", "test", "invalid", "localhost"])
-
 type HostKind =
   | { kind: "ip"; ip: string; version: 4 | 6; note?: string }
   | { kind: "domain"; name: string; note?: string }
@@ -353,11 +352,11 @@ function readHost(written: string): HostKind | null {
   const name = asciiName(host)
   if (!name || !/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/.test(name)) return null
   const ending = name.slice(name.lastIndexOf(".") + 1)
-  if (!name.includes(".") || INTERNAL_ENDINGS.has(ending) || name.endsWith(".home.arpa")) {
+  if (!name.includes(".") || isLocalEnding(ending) || name.endsWith(".home.arpa")) {
     return { kind: "internal", name }
   }
   if (ending === "onion") return { kind: "domain", name, note: "Tor service" }
-  if (!TLDS.has(ending) && !EXAMPLE_ENDINGS.has(ending)) return null
+  if (!TLDS.has(ending) && !EXAMPLE_NAME.test(name)) return null
   return {
     kind: "domain",
     name,
@@ -365,50 +364,13 @@ function readHost(written: string): HostKind | null {
   }
 }
 
-const safeDecode = (text: string) => {
-  try {
-    return decodeURIComponent(text)
-  } catch {
-    return text
-  }
-}
-
-const RUN_LENGTHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-
-// proofpoint swaps characters out of the link and keeps them, base64 encoded, after the last "__;"
-function proofpointV3(url: string): string | null {
-  const match = /\/v3\/__(.+?)__;(.*?)!/.exec(url)
-  if (!match) return null
-  let kept: string[]
-  try {
-    const binary = atob(match[2].replaceAll("-", "+").replaceAll("_", "/"))
-    kept = [...new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)))]
-  } catch {
-    return null
-  }
-  let at = 0
-  const take = (count: number) => kept.slice(at, (at += count)).join("")
-  return safeDecode(match[1])
-    .replace(/\*(?:\*(.))?/g, (_, run?: string) => take(run ? RUN_LENGTHS.indexOf(run) + 2 : 1))
-    .replace(/^([a-z0-9+.-]+:\/)(?=[^/])/i, "$1/")
-}
-
 // the link a wrapper, redirector or archive carries inside itself
 export function innerUrl(url: string): string | null {
-  const { host } = splitUrl(url)
-  if (/^urldefense\.com$/i.test(host)) return proofpointV3(url)
-  if (/^urldefense\.proofpoint\.com$/i.test(host)) {
-    const value = /[?&]u=([^&]+)/.exec(url)?.[1]
-    if (value && url.includes("/v2/")) {
-      return safeDecode(value.replaceAll("-", "%").replaceAll("_", "/"))
-    }
-    return value ? safeDecode(value) : null
-  }
+  const wrapped = openWrapper(splitUrl(url).scheme ? url : `https://${url}`)
+  // a space would cut the link in two in every list and rule it goes to
+  if (wrapped) return wrapped.url.replaceAll(" ", "%20")
   const encoded = /https?%(?:25)?3a%(?:25)?2f%(?:25)?2f[^&\s]+/i.exec(url)?.[0]
-  if (encoded) {
-    const once = safeDecode(encoded)
-    return /^https?%3a/i.test(once) ? safeDecode(once) : once
-  }
+  if (encoded) return unfoldLink(encoded)
   const plain = /(.)(https?:\/\/.+)$/i.exec(url.slice(8))
   if (!plain || !/[=/?*]/.test(plain[1])) return null
   return plain[1] === "=" ? plain[2].replace(/&.*$/, "") : plain[2]
@@ -580,9 +542,7 @@ function scan(text: string, emit: (hit: Hit) => void) {
 
     if (groups.url) return urlHit(raw, start)
     if (groups.encoded) {
-      const once = safeDecode(raw)
-      const url = /^https?%3a/i.test(once) ? safeDecode(once) : once
-      return urlHit(url, start, 1, "decoded from percent-encoding") ? raw.length : 0
+      return urlHit(unfoldLink(raw), start, 1, "decoded from percent-encoding") ? raw.length : 0
     }
     if (groups.email) {
       const at = raw.lastIndexOf("@")
@@ -684,13 +644,7 @@ function scan(text: string, emit: (hit: Hit) => void) {
     if (groups.asn) {
       const asn = Number(/\d+$/.exec(raw)![0])
       if (!/^(?:AS\d|ASN)/i.test(raw) || !/^AS/.test(raw) || asn < 1 || asn > 4294967295) return 0
-      const reserved =
-        (asn >= 64512 && asn <= 65534) || (asn >= 4200000000 && asn <= 4294967294)
-          ? "private use"
-          : asn === 23456 || asn === 65535 || (asn >= 64496 && asn <= 64511)
-            ? "reserved"
-            : undefined
-      emit({ type: "asn", value: `AS${asn}`, scope: reserved, ...span })
+      emit({ type: "asn", value: `AS${asn}`, scope: asnScope(asn), ...span })
       return raw.length
     }
     if (groups.mac) {

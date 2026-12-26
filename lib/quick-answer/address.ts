@@ -11,6 +11,7 @@ import {
   parsePrefix,
   type Block,
 } from "@/lib/net/cidr"
+import { specialAsnUse } from "@/lib/net/special-use"
 import { nonPublicReason, parseTarget, refang, reverseName } from "@/lib/net/target"
 import {
   calculateIPv4Subnet,
@@ -251,16 +252,6 @@ export function readRange(text: string): QuickAnswer | null {
   }
 }
 
-const inRange = (asn: number, [from, to]: readonly [number, number]) => asn >= from && asn <= to
-
-function asnScope(asn: number): string {
-  if (asn === 23456) return "AS_TRANS, stands in for a 32-bit number"
-  if (inRange(asn, [64496, 64511]) || inRange(asn, [65536, 65551])) return "Documentation only"
-  if (inRange(asn, [64512, 65534]) || inRange(asn, [4200000000, 4294967294])) return "Private use"
-  if (asn === 65535 || asn === 4294967295 || inRange(asn, [65552, 131071])) return "Reserved"
-  return "Public"
-}
-
 // AS65000.10 is how some routers write a 32-bit number
 const fromDotted = (text: string) =>
   text.replace(
@@ -274,7 +265,7 @@ export function readAsn(text: string): QuickAnswer | null {
   if (target?.kind !== "asn") return null
   const { asn } = target
   const facts = [
-    { label: "Scope", value: asnScope(asn) },
+    { label: "Scope", value: sentence(specialAsnUse(asn) ?? "public") },
     { label: "Size", value: asn > 65535 ? "32-bit" : "16-bit" },
   ]
   if (asn > 65535)

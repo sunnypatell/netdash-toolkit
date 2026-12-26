@@ -1,24 +1,24 @@
+import { hiddenReason, specialUse } from "@/lib/net/special-use"
 import { refang, parseTarget, type Target } from "@/lib/net/target"
+import { unicodeHost } from "@/lib/punycode"
 import { portEntry, riskOf } from "@/lib/reference/service-ports"
 import { TLDS } from "@/lib/tlds"
-import { unicodeHost } from "@/lib/url-encode"
 import { isShortener, stripTracking, unwrapLink } from "@/lib/url-links"
 import { addressTools, readAddress } from "./address"
-import { clip, open, type QuickAction, type QuickAnswer, type QuickFact } from "./shared"
+import { clip, open, sentence, type QuickAction, type QuickAnswer, type QuickFact } from "./shared"
 
 type Host = Extract<Target, { kind: "domain" | "ip" }>
 
-// names that only work inside one network, or nowhere
-const INSIDE = new Set(
-  "local lan localdomain home internal intranet corp private localhost test example invalid onion alt".split(
-    " "
-  )
-)
-
 const topLevel = (host: string) => host.slice(host.lastIndexOf(".") + 1)
 
-export const isKnownName = (host: string) =>
-  TLDS.has(topLevel(host).toLowerCase()) || INSIDE.has(topLevel(host).toLowerCase())
+// why a name has no place in public dns
+function insideReason(host: string): string | null {
+  const use = specialUse(topLevel(host))
+  if (use) return sentence(use)
+  return hiddenReason(host) ? "Not a public name, only works inside a network" : null
+}
+
+export const isKnownName = (host: string) => TLDS.has(topLevel(host)) || insideReason(host) !== null
 
 const USER = /^((?:[a-z][a-z0-9+.-]*:)?\/\/)?[^/?#@\s]*@/i
 
@@ -44,15 +44,13 @@ function nameFacts(host: string): QuickFact[] {
       { label: "In DNS", value: host },
       { label: "Letters", value: "Not all plain Latin. Check it is the name you expect" }
     )
-  if (host.endsWith(".onion"))
-    facts.push({ label: "Scope", value: "Tor service, only reachable through Tor" })
-  else if (INSIDE.has(topLevel(host)))
-    facts.push({ label: "Scope", value: "Not a public name, only works inside a network" })
+  const inside = insideReason(host)
+  if (inside) facts.push({ label: "Scope", value: inside })
   return facts
 }
 
 function domain(host: string): QuickAnswer {
-  const inside = INSIDE.has(topLevel(host))
+  const inside = insideReason(host) !== null
   return {
     kind: "domain",
     title: `Domain ${unicodeHost(host)}`,
@@ -118,7 +116,8 @@ function url(typed: string, target: Host): QuickAnswer {
       { label: "Real address", value: clip(real, 160) }
     )
   }
-  facts.push({ label: "Host", value: host }, ...nameFacts(host))
+  facts.push({ label: "Host", value: host })
+  if (shown.kind === "domain") facts.push(...nameFacts(host))
   if (real !== whole)
     facts.push({ label: "Before the @", value: "A sign-in name, not the site. Left out here" })
   if (shown.port) facts.push({ label: "Port", value: String(shown.port) })

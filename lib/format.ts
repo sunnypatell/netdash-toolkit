@@ -18,25 +18,3 @@ export function formatBytes(
   if (exp < units.length - 1 && Number((bytes / base ** exp).toFixed(decimals)) >= base) exp++
   return `${(bytes / base ** exp).toFixed(decimals)} ${units[exp]}`
 }
-
-// 1234567 -> "1.2M"; used for host counts and reference tables
-export function formatCompactNumber(value: number): string {
-  if (!Number.isFinite(value)) return "0"
-  if (Math.abs(value) >= 1e9) return `${(value / 1e9).toFixed(1)}B`
-  if (Math.abs(value) >= 1e6) return `${(value / 1e6).toFixed(1)}M`
-  if (Math.abs(value) >= 1e3) return `${(value / 1e3).toFixed(1)}K`
-  return value.toString()
-}
-
-// milliseconds -> "1.2s" / "340ms" / "2m 05s"; shared by dns + network tester
-export function formatDuration(ms: number): string {
-  if (!Number.isFinite(ms) || ms < 0) return "0ms"
-  // each band is chosen on the rounded value, so 999.6ms and 59.96s carry upward
-  if (Math.round(ms) < 1000) return `${Math.round(ms)}ms`
-  const tenths = Math.round(ms / 100)
-  if (tenths < 600) return `${(tenths / 10).toFixed(1)}s`
-  const total = Math.round(ms / 1000)
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${minutes}m ${seconds.toString().padStart(2, "0")}s`
-}

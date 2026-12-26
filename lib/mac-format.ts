@@ -142,11 +142,6 @@ export function parseMac(input: string): MacInfo | null {
   return format ? macInfo(toHex(text), format) : null
 }
 
-export function formatMac(info: MacInfo, format: MacFormat): string {
-  if (format === "bare") return info.bare
-  return format === "colon" || format === "hyphen" ? info[format] : writeMac(info.hex, format)
-}
-
 export interface MacMatch {
   hex: string
   // as it was written, with its place in the text

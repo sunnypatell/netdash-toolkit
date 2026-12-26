@@ -97,12 +97,3 @@ export function generateLorem(options: LoremOptions, rng: Rng = Math.random): st
 export function countWords(text: string): number {
   return text.split(/\s+/).filter(Boolean).length
 }
-
-export function countSentences(text: string): number {
-  return text.split(/[.!?]+/).filter((s) => s.trim().length > 0).length
-}
-
-export function countParagraphs(text: string): number {
-  if (text.trim() === "") return 0
-  return text.split(/\n{2,}/).filter((p) => p.trim().length > 0).length
-}

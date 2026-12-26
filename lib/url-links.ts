@@ -162,9 +162,9 @@ const WRAPPERS: Wrapper[] = [
 ]
 
 // a link that was wrapped or forwarded twice arrives encoded once more
-function unfold(link: string): string {
+export function unfoldLink(link: string): string {
   const next = /^(?:https?|ftp)%/i.test(link) ? decodeLoose(link) : link
-  return next === link ? link : unfold(next)
+  return next === link ? link : unfoldLink(next)
 }
 
 // the target of one wrapper, written as the wrapper has it
@@ -172,7 +172,7 @@ export function openWrapper(href: string): { by: string; url: string } | null {
   try {
     const outer = new URL(href)
     const wrapper = WRAPPERS.find((entry) => entry.matches(outer))
-    const url = unfold(wrapper?.open(outer) ?? "")
+    const url = unfoldLink(wrapper?.open(outer) ?? "")
     return wrapper && /^(?:https?|ftp):$/.test(new URL(url).protocol)
       ? { by: wrapper.name, url }
       : null

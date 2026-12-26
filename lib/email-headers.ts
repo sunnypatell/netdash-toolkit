@@ -1,6 +1,7 @@
 import { nonPublicReason } from "@/lib/net/target"
 import { compressIPv6, isValidIPv4, isValidIPv6 } from "@/lib/network-utils"
 import { filterOperator, isMailboxProvider, operatorOf, orgDomain, sameOrg } from "@/lib/mail-names"
+import { asciiHost } from "@/lib/punycode"
 
 // ---- rfc 5322: fields, folding, encoded words, addresses
 
@@ -227,14 +228,8 @@ function domainOf(address: string): string | null {
   return address.includes("@") && domain ? asciiDomain(domain) : null
 }
 
-function asciiDomain(domain: string): string {
-  if (/^[\x21-\x7e]+$/.test(domain)) return domain
-  try {
-    return new URL(`http://${domain}/`).hostname
-  } catch {
-    return domain
-  }
-}
+const asciiDomain = (domain: string): string =>
+  /^[\x21-\x7e]+$/.test(domain) ? domain : (asciiHost(domain) ?? domain)
 
 // ---- dates
 

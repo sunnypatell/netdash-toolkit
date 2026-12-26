@@ -1,8 +1,7 @@
+import { holdsKey } from "@/lib/net/config-keys"
 import { refang } from "@/lib/net/target"
 import { unicodeHost } from "@/lib/punycode"
 import { openWrapper, trackerOf } from "@/lib/url-links"
-
-export { unicodeHost }
 
 // four things called "url encoding" that are not interchangeable
 export type UrlEncodeMode = "component" | "uri" | "form" | "rfc3986"
@@ -374,6 +373,12 @@ export function holdsSecret(text: string): boolean {
   const parts = takeApart(text)
   return parts ? carriesSecret(parts) : TOKEN.test(text)
 }
+
+// a tool page keeps its input in the address, so any parameter can be a sign-in link or a config
+export const searchHoldsSecret = (search: string): boolean =>
+  [...new URLSearchParams(search).values()].some(
+    (value) => holdsKey(value) || value.split(/\s+/).some(holdsSecret)
+  )
 
 export interface UrlReferenceRow extends Record<UrlEncodeMode, string> {
   char: string

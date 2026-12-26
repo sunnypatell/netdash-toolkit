@@ -386,53 +386,6 @@ export function cidrToRange(cidr: string): CIDRRange {
   }
 }
 
-// minimal set of aligned cidrs; the old version emitted an impossible /33 and dropped ranges
-export function summarizeCIDRs(cidrs: string[]): string[] {
-  if (cidrs.length === 0) return []
-
-  const ranges = cidrs.map(cidrToRange).sort((a, b) => a.start - b.start)
-
-  // merge overlapping or adjacent ranges
-  const merged: Array<{ start: number; end: number }> = []
-  let current = { start: ranges[0].start, end: ranges[0].end }
-  for (let i = 1; i < ranges.length; i++) {
-    const next = ranges[i]
-    // "adjacent" means next.start === current.end + 1; written without the
-    // subtraction so next.start === 0 can't underflow the comparison
-    if (next.start <= current.end + 1) {
-      current.end = Math.max(current.end, next.end)
-    } else {
-      merged.push(current)
-      current = { start: next.start, end: next.end }
-    }
-  }
-  merged.push(current)
-
-  // greedy largest-aligned-block cover; 2**k arithmetic instead of shifts
-  // because 1 << 31 is negative in js
-  const result: string[] = []
-  for (const range of merged) {
-    let start = range.start
-    while (start <= range.end) {
-      let prefix = 32
-      // grow while the doubled block stays aligned at start and inside range
-      while (prefix > 0) {
-        const doubled = 2 ** (32 - prefix + 1)
-        if (start % doubled === 0 && start + doubled - 1 <= range.end) {
-          prefix--
-        } else {
-          break
-        }
-      }
-      result.push(`${intToIpv4(start)}/${prefix}`)
-      start += 2 ** (32 - prefix)
-      if (prefix === 0) break // /0 covers everything; avoid wrap-around loop
-    }
-  }
-
-  return result
-}
-
 export function isValidIPv4(ip: string): boolean {
   if (!ip || typeof ip !== "string") return false
 
@@ -469,25 +422,4 @@ export function isValidIPv6(ip: string): boolean {
   } catch {
     return false
   }
-}
-
-export function isValidCIDR(cidr: string): boolean {
-  if (!cidr || typeof cidr !== "string") return false
-
-  const parts = cidr.split("/")
-  if (parts.length !== 2) return false
-
-  const [ip, prefixStr] = parts
-  const prefix = parsePrefixText(prefixStr, 128)
-  if (prefix === null) return false
-
-  if (isValidIPv4(ip)) {
-    return prefix <= 32
-  }
-  // a zone id scopes a single interface address, never a prefix
-  if (!ip.includes("%") && isValidIPv6(ip)) {
-    return true
-  }
-
-  return false
 }

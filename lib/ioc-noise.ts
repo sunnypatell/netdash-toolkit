@@ -73,9 +73,12 @@ export const EMPTY_HASHES = words(`
   cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e
 `)
 
+// the special-use endings reports write; ".alt" in a text is a property of an image
+export const EXAMPLE_NAME = /\.(?:example|invalid|test)$/
+
 export function hostNoise(host: string): string | null {
   if (DOCUMENTATION.has(host)) return "documentation name"
-  if (/\.(?:example|test|invalid|localhost)$/.test(host)) return "reserved for examples and tests"
+  if (EXAMPLE_NAME.test(host)) return "reserved for examples and tests"
   if (FORMAT_HOSTS.has(host)) return "used by file formats and certificates"
   if (host.endsWith(".in-addr.arpa") || host.endsWith(".ip6.arpa")) return "reverse DNS name"
   if (WRAPPERS.has(host)) return "link protection wrapper"

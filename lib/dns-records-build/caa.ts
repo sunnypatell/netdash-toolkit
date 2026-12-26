@@ -9,8 +9,6 @@ export const CAA_TAGS = [
   { id: "iodef", label: "Report refused requests to" },
 ] as const
 
-export type CaaTag = (typeof CAA_TAGS)[number]["id"]
-
 export const AUTHORITIES = [
   { name: "Let's Encrypt", domain: "letsencrypt.org" },
   { name: "Google Trust Services", domain: "pki.goog" },

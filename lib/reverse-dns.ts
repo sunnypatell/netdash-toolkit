@@ -11,21 +11,6 @@ export function reverseDnsName(input: string): string | null {
   return reverseName(expandIPv6(address)).toLowerCase()
 }
 
-export function looksLikeIpAddress(input: string): boolean {
-  const address = input.trim()
-  return isValidIPv4(address) || isValidIPv6(address)
-}
-
-// what to ask the resolver, plus what it was rewritten from, so the ui can say what was asked
-export function resolveQueryName(
-  input: string,
-  recordType: string
-): { name: string; rewrittenFrom?: string } {
-  const name = input.trim()
-  const reverse = recordType.toUpperCase() === "PTR" ? reverseDnsName(name) : null
-  return reverse ? { name: reverse, rewrittenFrom: name } : { name }
-}
-
 export interface PtrName {
   name: string
   // the name resolves back to the address; null when that could not be checked

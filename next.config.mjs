@@ -8,6 +8,7 @@ process.env.NETDASH_BUILD ??= deployment || Date.now().toString(36)
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   output: "export",
   generateBuildId: () => process.env.NETDASH_BUILD,
   // ci runs `pnpm typecheck` as its own step

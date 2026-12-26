@@ -445,9 +445,6 @@ export const formsOf = (reading: Reading): Form[] =>
     ? [...ipv4Forms(Number(reading.value)), ...ipv4Relatives(Number(reading.value))]
     : ipv6Forms(reading.value)
 
-export const FORMAT_HINTS = ["dotted", "decimal", "binary", "hex", "octal"] as const
-export type FormatHint = (typeof FORMAT_HINTS)[number]
-
 // old links kept the base in a second parameter; this writes it into the number itself
 export function withFormat(value: string, format: string | null): string {
   const text = value.trim()
