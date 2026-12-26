@@ -1,17 +1,20 @@
 // @vitest-environment happy-dom
-import { createElement, type ReactElement } from "react"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import { createElement, type ComponentType } from "react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import axe from "axe-core"
 
-import { TextPanel } from "@/components/tools/hash-generator/text"
-import { FilePanel } from "@/components/tools/hash-generator/file"
-import { EncodePanel } from "@/components/tools/url-encoder/encode"
-import { DecodePanel } from "@/components/tools/url-encoder/decode"
-import { BuildPanel } from "@/components/tools/url-encoder/build"
+import { Base64Encoder } from "@/components/tools/base64-encoder"
+import { HashGenerator } from "@/components/tools/hash-generator"
+import { JSONFormatter } from "@/components/tools/json-formatter"
+import { JWTDecoder } from "@/components/tools/jwt-decoder"
+import { PasswordGenerator } from "@/components/tools/password-generator"
+import { URLEncoder } from "@/components/tools/url-encoder"
 
-// each panel takes props now, so it mounts with no provider, no router and no shared state
+vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
+
+// the shared gates see these pages empty; this file sees them with something in them
 
 const AXE_OPTIONS: axe.RunOptions = {
   runOnly: {
@@ -22,137 +25,181 @@ const AXE_OPTIONS: axe.RunOptions = {
   rules: { "color-contrast": { enabled: false } },
 }
 
-async function violationsOf(container: HTMLElement) {
-  const results = await axe.run(container, AXE_OPTIONS)
-  return results.violations.map((v) => ({ id: v.id, help: v.help }))
+const mount = (Tool: ComponentType, searchParams = "") =>
+  render(
+    createElement(NuqsTestingAdapter, {
+      searchParams,
+      hasMemory: true,
+      children: createElement(Tool),
+    })
+  )
+
+const fill = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label, { selector: "input, textarea" }), {
+    target: { value },
+  })
+
+const valueOf = (label: string | RegExp) =>
+  screen.getByLabelText<HTMLTextAreaElement>(label, { selector: "input, textarea" }).value
+
+function addFiles(container: HTMLElement, files: File[]) {
+  const picker = container.querySelector<HTMLInputElement>('input[type="file"]')!
+  fireEvent.change(picker, { target: { files } })
 }
 
 afterEach(cleanup)
 
-describe("hash generator panels render standalone", () => {
-  it("text panel shows the value it is given and reports edits", async () => {
-    const onChange = vi.fn()
-    render(createElement(TextPanel, { value: "abc", onChange }))
+const LINK =
+  "https://ex.com/p?q=red%20shoes&utm_source=mail&next=https%3A%2F%2Fgo.example%2F&x=a%252Fb"
 
-    const textarea = screen.getByLabelText(/text to hash/i) as HTMLTextAreaElement
-    expect(textarea.value).toBe("abc")
-    await userEvent.type(textarea, "d")
-    expect(onChange).toHaveBeenCalledWith("abcd")
-  })
-
-  it("text panel counts utf-8 bytes, not just characters", () => {
-    render(createElement(TextPanel, { value: "café", onChange: vi.fn() }))
-    expect(screen.getByText("4 chars")).toBeTruthy()
-    // c a f + 2 bytes for the e-acute
-    expect(screen.getByText(/5 B UTF-8/)).toBeTruthy()
-  })
-
-  it("file panel renders empty and with a file, without the text panel", () => {
-    const onSelect = vi.fn()
-    const view = render(createElement(FilePanel, { file: null, onSelect }))
-    expect(screen.getByLabelText(/file to hash/i)).toBeTruthy()
-    expect(screen.queryByLabelText(/text to hash/i)).toBeNull()
-    view.unmount()
-
-    const file = new File(["hello"], "notes.txt", { type: "text/plain" })
-    render(createElement(FilePanel, { file, onSelect }))
-    expect(screen.getByText("notes.txt")).toBeTruthy()
-    expect(screen.getByRole("button", { name: /remove notes\.txt/i })).toBeTruthy()
-  })
-
-  it.each([
-    ["text", () => createElement(TextPanel, { value: "abc", onChange: vi.fn() })],
-    ["file", () => createElement(FilePanel, { file: null, onSelect: vi.fn() })],
-  ])("%s panel has no accessibility violations on its own", async (_name, build) => {
-    const { container } = render(build() as ReactElement)
-    expect(await violationsOf(container)).toEqual([])
+describe("no accessibility violations once there is a result", () => {
+  it.each<[string, ComponentType, () => void, RegExp]>([
+    [
+      "hash",
+      HashGenerator,
+      () => {
+        fill("Text", "abc")
+        fill("Compare with", "900150983cd24fb0d6963f7d28e17f72")
+      },
+      /This text matches the checksum \(MD5\)\./,
+    ],
+    ["password", PasswordGenerator, () => {}, /Strong/],
+    ["base64 encode", Base64Encoder, () => fill(/^Text to encode/, "café"), /encoded\./],
+    [
+      "base64 decode",
+      Base64Encoder,
+      () => fill(/^Text to encode/, "SGVsbG8sIFdvcmxkIQ=="),
+      /^Hello, World!$/,
+    ],
+    ["url", URLEncoder, () => fill("URL or text", LINK), /4 parameters, 1 of them tracking/],
+    ["json", JSONFormatter, () => fill("JSON", '{"a":[1,2]}'), /An object with 1 key/],
+    ["json with a mistake", JSONFormatter, () => fill("JSON", "{a: 1}"), /What it would change/],
+    [
+      "jwt",
+      JWTDecoder,
+      () => fireEvent.click(screen.getByRole("button", { name: "an expired token" })),
+      /^Expired .* ago\.$/,
+    ],
+  ])("%s", async (_name, Tool, act, settled) => {
+    const { container } = mount(Tool)
+    act()
+    expect((await screen.findAllByText(settled)).length).toBeGreaterThan(0)
+    const { violations } = await axe.run(container, AXE_OPTIONS)
+    expect(violations.map(({ id, help }) => ({ id, help }))).toEqual([])
   })
 })
 
-describe("url encoder panels render standalone", () => {
-  const encodingProps = { encoding: "component" as const, onEncodingChange: vi.fn() }
-
-  it("encode panel transforms without any parent", async () => {
-    render(createElement(EncodePanel, { ...encodingProps, text: "a b/c", onTextChange: vi.fn() }))
-    await waitFor(() =>
-      expect((screen.getByLabelText(/url encoded/i) as HTMLTextAreaElement).value).toBe("a%20b%2Fc")
-    )
+describe("hashing files", () => {
+  it("checks each file against the list dropped with it", async () => {
+    const { container } = mount(HashGenerator)
+    addFiles(container, [
+      new File(["abc"], "good.bin"),
+      new File(["abd"], "bad.bin"),
+      new File(
+        [
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  good.bin\n",
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  bad.bin\n",
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  gone.bin\n",
+        ],
+        "SHA256SUMS"
+      ),
+    ])
+    expect(await screen.findByText("Matches (SHA-256)")).toBeTruthy()
+    expect(await screen.findByText("Does not match (SHA-256)")).toBeTruthy()
+    expect((await screen.findAllByText(/^bad\.bin does not match the checksum/)).length).toBe(1)
+    expect(screen.getByText(/1 file in the list was not added: gone\.bin/)).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Remove bad.bin" }))
+    expect((await screen.findAllByText("good.bin matches the checksum.")).length).toBeGreaterThan(0)
   })
 
-  it("decode panel is the inverse and exposes the builder hand-off", async () => {
-    const onParseIntoBuilder = vi.fn()
-    render(
-      createElement(DecodePanel, {
-        ...encodingProps,
-        text: "a%20b%2Fc",
-        onTextChange: vi.fn(),
-        onParseIntoBuilder,
-      })
-    )
-    expect((screen.getByLabelText(/plain text/i) as HTMLTextAreaElement).value).toBe("a b/c")
-    await userEvent.click(screen.getByRole("button", { name: /parse url into builder/i }))
-    expect(onParseIntoBuilder).toHaveBeenCalled()
+  it("does not vouch for a file the list leaves out", async () => {
+    const { container } = mount(HashGenerator)
+    addFiles(container, [
+      new File(["abc"], "good.bin"),
+      new File(["abd"], "extra.bin"),
+      new File(
+        ["ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"],
+        "good.bin.sha256"
+      ),
+    ])
+    const verdict = "good.bin matches the checksum. The other file is not in the checksum list."
+    expect((await screen.findAllByText(verdict)).length).toBeGreaterThan(0)
   })
 
-  it("encode panel reports the encoding the user picks", async () => {
-    const onEncodingChange = vi.fn()
-    render(
-      createElement(EncodePanel, {
-        encoding: "component",
-        onEncodingChange,
-        text: "x",
-        onTextChange: vi.fn(),
-      })
+  it("finds the text whose line ending was lost", async () => {
+    mount(HashGenerator)
+    fill("Text", "hello")
+    fill("Compare with", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")
+    expect(
+      (await screen.findAllByText(/with a newline at the end, which is what echo adds/)).length
+    ).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole("button", { name: "Use that text" }))
+    expect((await screen.findAllByText(/^This text matches the checksum/)).length).toBeGreaterThan(
+      0
     )
-    await userEvent.click(screen.getByLabelText("form-urlencoded"))
-    expect(onEncodingChange).toHaveBeenCalledWith("form")
+  })
+})
+
+describe("editing a url", () => {
+  it("rewrites the text, and only the part that was edited", () => {
+    mount(URLEncoder)
+    fill("URL or text", LINK)
+    fill("Value of q", "a&b")
+    expect(valueOf("URL or text")).toBe(LINK.replace("red%20shoes", "a%26b"))
+    fireEvent.click(screen.getByRole("button", { name: "Encode it once" }))
+    expect(valueOf("Value of x")).toBe("a/b")
+    fireEvent.click(screen.getByRole("button", { name: "Remove tracking" }))
+    expect(valueOf("URL or text")).not.toContain("utm_source")
+    fireEvent.click(screen.getByRole("button", { name: "Put it back" }))
+    expect(valueOf("URL or text")).toContain("utm_source=mail")
   })
 
-  it("build panel assembles a url from the params it is handed", () => {
-    render(
-      createElement(BuildPanel, {
-        base: "https://ex.com/p",
-        onBaseChange: vi.fn(),
-        params: [{ key: "q", value: "hello world" }],
-        onParamsChange: vi.fn(),
-      })
-    )
-    expect(screen.getByText("https://ex.com/p?q=hello+world")).toBeTruthy()
+  it("keeps focus on the list when a parameter removes its own row", () => {
+    mount(URLEncoder)
+    fill("URL or text", LINK)
+    const remove = screen.getByRole("button", { name: "Remove q" })
+    remove.focus()
+    fireEvent.click(remove)
+    expect(document.activeElement?.tagName).toBe("UL")
+  })
+})
+
+describe("reading json", () => {
+  it("repairs on request, says what changed, and can go back", async () => {
+    mount(JSONFormatter)
+    fill("JSON", "{name: 'web', ports: [80,]}")
+    fireEvent.click(await screen.findByRole("button", { name: "Repair it" }))
+    expect(await screen.findByText("What changed")).toBeTruthy()
+    expect(JSON.parse(valueOf("JSON"))).toEqual({ name: "web", ports: [80] })
+    fireEvent.click(screen.getByRole("button", { name: "Undo the change" }))
+    expect(valueOf("JSON")).toBe("{name: 'web', ports: [80,]}")
   })
 
-  it("build panel surfaces a relative base as an error", () => {
-    render(
-      createElement(BuildPanel, {
-        base: "ex.com/p",
-        onBaseChange: vi.fn(),
-        params: [{ key: "", value: "" }],
-        onParamsChange: vi.fn(),
-      })
-    )
-    expect(screen.getByText(/scheme/i)).toBeTruthy()
+  it("opens the tree one level at a time", async () => {
+    mount(JSONFormatter, "?output=tree")
+    fill("JSON", '{"hosts":[{"ip":"192.0.2.1"}]}')
+    fireEvent.click(await screen.findByRole("button", { name: /hosts\s+list, 1/ }))
+    fireEvent.click(await screen.findByRole("button", { name: /0\s+object, 1/ }))
+    expect(await screen.findByText(/"192\.0\.2\.1"/)).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Copy path $.hosts[0].ip" })).toBeTruthy()
+  })
+})
+
+describe("decoding base64", () => {
+  it("names the character that does not belong and selects it", async () => {
+    mount(Base64Encoder, "?as=base64")
+    fill(/^Text to encode/, "SGVs\nbG*8s")
+    const field = screen.getByLabelText<HTMLTextAreaElement>(/^Text to encode/)
+    await waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("true"))
+    expect(screen.getByText(/It is at line 2, character 3/)).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Show the character" }))
+    expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe("*")
   })
 
-  it.each([
-    [
-      "encode",
-      () => createElement(EncodePanel, { ...encodingProps, text: "a b", onTextChange: vi.fn() }),
-    ],
-    [
-      "decode",
-      () => createElement(DecodePanel, { ...encodingProps, text: "a%20b", onTextChange: vi.fn() }),
-    ],
-    [
-      "build",
-      () =>
-        createElement(BuildPanel, {
-          base: "https://ex.com",
-          onBaseChange: vi.fn(),
-          params: [{ key: "a", value: "1" }],
-          onParamsChange: vi.fn(),
-        }),
-    ],
-  ])("%s panel has no accessibility violations on its own", async (_name, build) => {
-    const { container } = render(build() as ReactElement)
-    expect(await violationsOf(container)).toEqual([])
+  it("shows a picture from a data url", async () => {
+    const { container } = mount(Base64Encoder)
+    fireEvent.click(screen.getByRole("button", { name: "Image" }))
+    const picture = await within(container).findByAltText("The decoded picture")
+    expect(picture.getAttribute("src")).toMatch(/^data:image\/svg\+xml;base64,/)
   })
 })

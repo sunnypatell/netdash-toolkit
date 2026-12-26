@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest"
 import {
   SLA_LEVELS,
   UPTIME_PERIODS,
-  analyzeUptime,
   availabilityFor,
   downtimeSeconds,
+  errorBudget,
+  formatAvailability,
   formatDowntime,
   ninesOf,
+  parseAvailability,
+  parseOutages,
+  periodOf,
+  serviceChain,
   slaLevelFor,
+  withSpare,
 } from "@/lib/uptime"
 
 // derived from the period length each label states, not copied out of the implementation
@@ -130,18 +136,160 @@ describe("duration formatting carries between units", () => {
   })
 })
 
-describe("analyzeUptime", () => {
-  it("reports every period at once", () => {
-    const result = analyzeUptime(99.9)!
-    expect(result.byPeriod).toHaveLength(UPTIME_PERIODS.length)
-    expect(result.byPeriod.find((p) => p.period.id === "year")!.seconds).toBeCloseTo(31536, 3)
-    expect(result.level?.nines).toBe("3")
-    expect(result.nines).toBeCloseTo(3, 9)
+describe("one field, both directions", () => {
+  const percent = (text: string) => {
+    const parsed = parseAvailability(text, "month")
+    if (!parsed.ok) throw new Error(parsed.error)
+    return parsed.percent
+  }
+
+  it.each([
+    ["99.9", 99.9],
+    ["99.9%", 99.9],
+    ["99,95 %", 99.95],
+    ["99.9% uptime", 99.9],
+    ["four nines", 99.99],
+    ["3 nines", 99.9],
+    ["three and a half nines", 99.95],
+    ["3.5 nines", 99.95],
+    ["0", 0],
+    ["100%", 100],
+  ])("reads %s as an availability", (text, expected) => {
+    expect(percent(text)).toBe(expected)
   })
 
-  it("refuses percentages that are not percentages", () => {
-    expect(analyzeUptime(-1)).toBeNull()
-    expect(analyzeUptime(100.1)).toBeNull()
-    expect(analyzeUptime(NaN)).toBeNull()
+  it.each([
+    ["43m 12s a month", 99.9],
+    ["43m 12s", 99.9],
+    ["8h 45m 36s per year", 99.9],
+    ["8.64 s/day", 99.99],
+    ["10 min 4.8s weekly", 99.9],
+    ["30 minutes of downtime a day", 97.9166667],
+    ["an hour a day", 95.8333333],
+  ])("turns %s of downtime into an availability", (text, expected) => {
+    expect(percent(text)).toBeCloseTo(expected, 6)
+  })
+
+  it.each([
+    ["500", /between 0 and 100/],
+    ["often", /between 0 and 100/],
+    ["2 days a day", /more downtime than a day has/],
+    ["-1", /between 0 and 100/],
+  ])("refuses %s with a reason", (text, reason) => {
+    const parsed = parseAvailability(text, "month")
+    expect(parsed.ok ? "" : parsed.error).toMatch(reason)
+  })
+
+  it("never rounds an availability up into a better one", () => {
+    expect(formatAvailability(99.988426)).toBe("99.9884%")
+    expect(formatAvailability(99.99999)).toBe("99.99999%")
+    expect(formatAvailability(99.9)).toBe("99.9%")
+    expect(formatAvailability(99.95)).toBe("99.95%")
+    expect(formatAvailability(50)).toBe("50%")
+    expect(formatAvailability(100)).toBe("100%")
+    for (const { percentage } of SLA_LEVELS) {
+      expect(formatAvailability(percentage)).toBe(`${percentage}%`)
+    }
+  })
+})
+
+describe("error budget", () => {
+  const month = periodOf("month")
+
+  it("counts outages against what the target allows", () => {
+    const budget = errorBudget(99.9, month, 1296, null)
+    expect(budget.allowed).toBeCloseTo(2592, 6)
+    expect(budget.usedShare).toBeCloseTo(0.5, 9)
+    expect(budget.left).toBeCloseTo(1296, 6)
+    expect(budget.reached).toBeCloseTo(99.95, 9)
+  })
+
+  it("says when the budget runs out at this pace", () => {
+    // half gone after a third of the month: 1.5 times the even pace, so day 20
+    const budget = errorBudget(99.9, month, 1296, 10)
+    expect(budget.burnRate).toBeCloseTo(1.5, 9)
+    expect(budget.runsOutOnDay).toBe(20)
+    expect(errorBudget(99.9, month, 1296, 20).runsOutOnDay).toBeNull()
+  })
+
+  it("handles a spent budget and a target with none", () => {
+    expect(errorBudget(99.9, month, 9999, 10)).toMatchObject({ left: 0, runsOutOnDay: null })
+    expect(errorBudget(100, month, 1, null).usedShare).toBe(Infinity)
+    expect(errorBudget(100, month, 0, null).usedShare).toBe(0)
+  })
+
+  it("adds up a list of outages, bare numbers as minutes", () => {
+    expect(parseOutages("12m, 3m 20s")).toBe(920)
+    expect(parseOutages("5\n10; 1h")).toBe(4500)
+    expect(parseOutages("")).toBe(0)
+    expect(parseOutages("12m, lots")).toBeNull()
+  })
+})
+
+describe("services that depend on each other", () => {
+  it("multiplies services in a row", () => {
+    const chain = serviceChain("Web 99.9\nDatabase 99.95")
+    expect(chain.percent).toBeCloseTo(99.9 * 0.9995, 9)
+    expect(chain.services[0].share).toBeCloseTo(2 / 3, 6)
+  })
+
+  it("needs every copy down at once for a redundant service", () => {
+    expect(serviceChain("Web 99 x2").percent).toBeCloseTo(99.99, 9)
+    expect(serviceChain("ISP A 99.5 | ISP B 99").percent).toBeCloseTo(100 - 0.5 * 0.01, 9)
+    expect(serviceChain("ISP A 99.5 | ISP B 99").services[0].name).toBe("ISP A or ISP B")
+  })
+
+  it("reads names that end in a number, and values without a name", () => {
+    const { services } = serviceChain("Web server 2 99.9%\ndb1: 99,95\n99.5")
+    expect(services.map(({ name, copies }) => [name, copies[0]])).toEqual([
+      ["Web server 2", 99.9],
+      ["db1", 99.95],
+      ["Service 3", 99.5],
+    ])
+  })
+
+  it("splits a list on commas without breaking names or decimal commas", () => {
+    const read = (text: string) =>
+      serviceChain(text).services.map(({ name, copies }) => [name, ...copies])
+    expect(read("99.9,99.95,99.99")).toEqual([
+      ["Service 1", 99.9],
+      ["Service 2", 99.95],
+      ["Service 3", 99.99],
+    ])
+    expect(read("Web 99.9 x2, Database 99,95; Queue 98")).toEqual([
+      ["Web", 99.9, 99.9],
+      ["Database", 99.95],
+      ["Queue", 98],
+    ])
+    expect(read("Web server 2, 99.9")).toEqual([["Web server 2", 99.9]])
+    expect(read("ISP A 99.5 | ISP B 99, DNS 99.99")).toEqual([
+      ["ISP A or ISP B", 99.5, 99],
+      ["DNS", 99.99],
+    ])
+  })
+
+  it("refuses two values in one entry rather than calling the first one a name", () => {
+    for (const text of ["99.9 99.95", "Web 99.9 Database 99.95", "Web 50% Database 99"]) {
+      expect(serviceChain(text), text).toMatchObject({
+        services: [],
+        problems: [{ line: 1, text }],
+      })
+    }
+  })
+
+  it("points at the line it could not read instead of skipping it in silence", () => {
+    const chain = serviceChain("Web 99.9\nS3\nQueue 120")
+    expect(chain.problems).toEqual([
+      { line: 2, text: "S3" },
+      { line: 3, text: "Queue 120" },
+    ])
+    expect(chain.services).toHaveLength(1)
+  })
+
+  it("shows what a second copy of the weakest service buys", () => {
+    const chain = serviceChain("Web 99\nDatabase 99.95")
+    const spare = withSpare(chain)!
+    expect(spare.name).toBe("Web")
+    expect(spare.percent).toBeCloseTo(serviceChain("Web 99 x2\nDatabase 99.95").percent, 9)
   })
 })

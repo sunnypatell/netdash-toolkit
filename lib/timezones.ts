@@ -50,7 +50,18 @@ export function listTimeZones(): string[] {
   return ordered
 }
 
-interface ZoneParts {
+// a zone from a shared link can be anything, and Intl throws on one it does not know
+export function isTimeZone(zone: string): boolean {
+  if (!zone) return false
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export interface ZoneParts {
   year: number
   month: number
   day: number
@@ -59,21 +70,31 @@ interface ZoneParts {
   second: number
 }
 
-function zonedParts(utcMs: number, timeZone: string): ZoneParts {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(utcMs))
+const clocks = new Map<string, Intl.DateTimeFormat>()
 
+// building a formatter costs far more than using one, and a dst scan asks hundreds of times
+function clockFor(timeZone: string): Intl.DateTimeFormat {
+  let clock = clocks.get(timeZone)
+  if (!clock) {
+    clock = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+    clocks.set(timeZone, clock)
+  }
+  return clock
+}
+
+/** the wall clock in `timeZone` at an instant */
+export function zonedParts(utcMs: number, timeZone: string): ZoneParts {
   const bag: Record<string, string> = {}
-  for (const part of parts) bag[part.type] = part.value
-
+  for (const part of clockFor(timeZone).formatToParts(new Date(utcMs))) bag[part.type] = part.value
   return {
     year: Number(bag.year),
     month: Number(bag.month),
@@ -84,10 +105,16 @@ function zonedParts(utcMs: number, timeZone: string): ZoneParts {
   }
 }
 
+// Date.UTC reads the years 0 to 99 as 1900 to 1999
+function utcOf(year: number, month: number, day: number, h: number, m: number, s: number): number {
+  if (year >= 100) return Date.UTC(year, month - 1, day, h, m, s)
+  return new Date(Date.UTC(2000, month - 1, day, h, m, s)).setUTCFullYear(year, month - 1, day)
+}
+
 /** offset of `timeZone` at the given instant, in ms east of UTC */
 export function zoneOffsetMs(utcMs: number, timeZone: string): number {
   const p = zonedParts(utcMs, timeZone)
-  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
+  const asUtc = utcOf(p.year, p.month, p.day, p.hour, p.minute, p.second)
   return asUtc - Math.floor(utcMs / 1000) * 1000
 }
 
@@ -105,9 +132,9 @@ export function zonedTimeToEpochMs(
   },
   timeZone: string
 ): number {
-  const guess = Date.UTC(
+  const guess = utcOf(
     fields.year,
-    fields.month - 1,
+    fields.month,
     fields.day,
     fields.hour ?? 0,
     fields.minute ?? 0,
@@ -129,6 +156,38 @@ export function zonedTimeToEpochMs(
   return guess - before
 }
 
+export interface ZoneChange {
+  // the first instant with the new offset
+  at: number
+  beforeMs: number
+  afterMs: number
+}
+
+/** every clock change in a zone between two instants, at most `limit` of them */
+export function zoneChanges(fromMs: number, toMs: number, timeZone: string, limit = 4) {
+  const found: ZoneChange[] = []
+  const end = Math.ceil(toMs / 1000) * 1000
+  let left = Math.floor(fromMs / 1000) * 1000
+  let leftOffset = zoneOffsetMs(left, timeZone)
+  while (left < end && found.length < limit) {
+    const right = Math.min(left + DAY_MS, end)
+    const rightOffset = zoneOffsetMs(right, timeZone)
+    if (rightOffset !== leftOffset) {
+      let low = left
+      let high = right
+      while (high - low > 1000) {
+        const middle = Math.floor((low + high) / 2000) * 1000
+        if (zoneOffsetMs(middle, timeZone) === leftOffset) low = middle
+        else high = middle
+      }
+      found.push({ at: high, beforeMs: leftOffset, afterMs: rightOffset })
+    }
+    left = right
+    leftOffset = rightOffset
+  }
+  return found
+}
+
 export function formatOffset(offsetMs: number): string {
   const sign = offsetMs < 0 ? "-" : "+"
   const total = Math.abs(Math.round(offsetMs / 60000))
@@ -137,27 +196,16 @@ export function formatOffset(offsetMs: number): string {
   return `UTC${sign}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
 }
 
-/** full date + time + offset name in a specific zone. dateStyle/timeStyle cannot carry timeZoneName. */
-export function formatInZone(
-  date: Date,
-  timeZone: string,
-  options: { seconds?: boolean; weekday?: boolean; offsetName?: boolean } = {}
-): string {
-  const { seconds = true, weekday = true, offsetName = true } = options
-  try {
-    return new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hourCycle: "h23",
-      weekday: weekday ? "short" : undefined,
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: seconds ? "2-digit" : undefined,
-      timeZoneName: offsetName ? "longOffset" : undefined,
-    }).format(date)
-  } catch {
-    return date.toISOString()
-  }
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+const MONTHS =
+  "January February March April May June July August September October November December".split(" ")
+
+export const pad = (value: number, width = 2) => String(value).padStart(width, "0")
+
+/** "Tuesday 14 November 2023, 22:13:20", spelled the same in every browser */
+export function sayInZone(utcMs: number, timeZone: string, seconds = true): string {
+  const p = zonedParts(utcMs, timeZone)
+  const weekday = WEEKDAYS[new Date(utcOf(p.year, p.month, p.day, 0, 0, 0)).getUTCDay()]
+  const time = `${pad(p.hour)}:${pad(p.minute)}${seconds ? `:${pad(p.second)}` : ""}`
+  return `${weekday} ${p.day} ${MONTHS[p.month - 1]} ${p.year}, ${time}`
 }

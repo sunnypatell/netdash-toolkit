@@ -1,171 +1,205 @@
 "use client"
 
-import { Suspense, lazy } from "react"
-import {
-  parseAsBoolean,
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-  useQueryStates,
-} from "nuqs"
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
+import { Radio } from "lucide-react"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Wifi } from "lucide-react"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { defaultWirelessConfig, type ChannelWidth, type WirelessConfig } from "@/lib/wireless"
-import type { CapacitySettings } from "./capacity-calculator"
+import { toCsv } from "@/lib/csv"
+import {
+  BANDS,
+  REGIONS,
+  STANDARDS,
+  carriersFor,
+  linkBudget,
+  parsePower,
+  parseSnr,
+  rateTable,
+  widthsIn,
+  type ChannelWidth,
+  type WirelessBand,
+} from "@/lib/wireless"
+import { ChannelsTab } from "./channels"
+import { LINK_DEFAULTS, LinkTab, readLink, type LinkText } from "./link"
+import { PowerTab } from "./power"
+import { RatesTab, fitRate, type RateText } from "./rates"
 
-// one chunk per tab: opening the tool no longer downloads all four panels
-const ChannelPlanningPanel = lazy(() =>
-  import("./channel-planning").then((m) => ({ default: m.ChannelPlanningPanel }))
-)
-const CapacityCalculatorPanel = lazy(() =>
-  import("./capacity-calculator").then((m) => ({ default: m.CapacityCalculatorPanel }))
-)
-const WifiConfigPanel = lazy(() =>
-  import("./wifi-config").then((m) => ({ default: m.WifiConfigPanel }))
-)
-const SecurityGuidePanel = lazy(() =>
-  import("./security-guide").then((m) => ({ default: m.SecurityGuidePanel }))
-)
+const TABS = ["channels", "link", "rates", "power"] as const
+type Tab = (typeof TABS)[number]
+// names from before these tabs were rebuilt
+const OLD_TABS: Record<string, Tab> = { "capacity-calculator": "rates" }
 
-function PanelFallback() {
-  return (
-    <p
-      data-panel-fallback
-      className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm"
-    >
-      Loading panel...
-    </p>
-  )
-}
+const USUAL_WIDTH: Record<WirelessBand, ChannelWidth> = { "2.4": 20, "5": 80, "6": 160 }
 
-const TABS = ["channel-planning", "capacity-calculator", "wifi-config", "security"] as const
-const BANDS = ["2.4", "5", "6"] as const
-const WIDTHS = ["20", "40", "80", "160", "320"] as const
-const STANDARDS = ["802.11n", "802.11ac", "802.11ax", "802.11be"] as const
-const SECURITY = ["open", "wep", "wpa", "wpa2", "wpa3", "wpa2-enterprise"] as const
+type Row = Record<string, string | number>
 
 export function WirelessTools() {
-  // every input lives in the query string, so any plan or config is a shareable link
   const [query, setQuery] = useQueryStates(
     {
-      tab: parseAsStringLiteral(TABS).withDefault("channel-planning"),
-      band: parseAsStringLiteral(BANDS).withDefault(defaultWirelessConfig.band),
-      width: parseAsStringLiteral(WIDTHS).withDefault(defaultWirelessConfig.bandwidth),
-      std: parseAsStringLiteral(STANDARDS).withDefault(defaultWirelessConfig.mode),
+      tab: parseAsString.withDefault("channels"),
+      band: parseAsStringLiteral(BANDS).withDefault("5"),
+      width: parseAsStringLiteral(["20", "40", "80", "160", "320"]),
+      region: parseAsStringLiteral(REGIONS).withDefault("us"),
+      ch: parseAsString.withDefault("auto"),
+      std: parseAsStringLiteral(STANDARDS),
       streams: parseAsInteger.withDefault(2),
-      clients: parseAsString.withDefault(defaultWirelessConfig.maxClients),
-      ssid: parseAsString.withDefault(defaultWirelessConfig.ssid),
-      sec: parseAsStringLiteral(SECURITY).withDefault(defaultWirelessConfig.security),
-      ch: parseAsString.withDefault(defaultWirelessConfig.channel),
-      power: parseAsString.withDefault(defaultWirelessConfig.power),
-      hidden: parseAsBoolean.withDefault(defaultWirelessConfig.hidden),
-      beacon: parseAsString.withDefault(defaultWirelessConfig.beaconInterval),
-      dtim: parseAsString.withDefault(defaultWirelessConfig.dtimPeriod),
+      clients: parseAsString,
+      snr: parseAsString.withDefault(""),
+      level: parseAsString.withDefault("-67 dBm"),
+      dist: parseAsString.withDefault(LINK_DEFAULTS.dist),
+      freq: parseAsString.withDefault(LINK_DEFAULTS.freq),
+      txp: parseAsString.withDefault(LINK_DEFAULTS.txp),
+      txg: parseAsString.withDefault(LINK_DEFAULTS.txg),
+      txl: parseAsString.withDefault(LINK_DEFAULTS.txl),
+      rxg: parseAsString.withDefault(LINK_DEFAULTS.rxg),
+      rxl: parseAsString.withDefault(LINK_DEFAULTS.rxl),
+      rxs: parseAsString.withDefault(LINK_DEFAULTS.rxs),
+      loss: parseAsString.withDefault(LINK_DEFAULTS.loss),
     },
-    // typing should not fill the back button with one entry per keystroke
     { history: "replace" }
   )
 
-  const config: WirelessConfig = {
-    ssid: query.ssid,
-    security: query.sec,
-    channel: query.ch,
-    bandwidth: query.width,
-    power: query.power,
-    band: query.band,
-    mode: query.std,
-    hidden: query.hidden,
-    maxClients: query.clients,
-    beaconInterval: query.beacon,
-    dtimPeriod: query.dtim,
+  const old = OLD_TABS[query.tab]
+  const tab = old ?? TABS.find((id) => id === query.tab) ?? "channels"
+  const { band, region } = query
+
+  const asked = query.width === null ? null : (Number(query.width) as ChannelWidth)
+  const width = asked !== null && widthsIn(band).includes(asked) ? asked : USUAL_WIDTH[band]
+  const channels = carriersFor(band, 20, region)
+  const channel = channels.find((item) => String(item.channel) === query.ch)?.channel ?? null
+
+  const rates: RateText = {
+    // links from the old capacity tab left its defaults unsaid
+    std: query.std ?? (old ? "802.11ac" : "802.11ax"),
+    band,
+    width: asked ?? USUAL_WIDTH[band],
+    streams: query.streams,
+    clients: query.clients ?? (old ? "50" : "1"),
+    snr: query.snr,
+  }
+  const link: LinkText = {
+    dist: query.dist,
+    freq: query.freq,
+    txp: query.txp,
+    txg: query.txg,
+    txl: query.txl,
+    rxg: query.rxg,
+    rxl: query.rxl,
+    rxs: query.rxs,
+    loss: query.loss,
   }
 
-  const setConfig = (next: WirelessConfig) =>
-    void setQuery({
-      ssid: next.ssid,
-      sec: next.security,
-      ch: next.channel,
-      width: next.bandwidth,
-      power: next.power,
-      band: next.band,
-      std: next.mode,
-      hidden: next.hidden,
-      clients: next.maxClients,
-      beacon: next.beaconInterval,
-      dtim: next.dtimPeriod,
-    })
+  const setWidth = (next: ChannelWidth) => String(next) as "20" | "40" | "80" | "160" | "320"
 
-  const capacity: CapacitySettings = {
-    standard: config.mode,
-    band: config.band,
-    width: Number.parseInt(config.bandwidth, 10) as ChannelWidth,
-    maxClients: config.maxClients,
-    spatialStreams: query.streams,
+  const rows = (): Row[] => {
+    if (tab === "channels") {
+      return carriersFor(band, width, region).map((item) => ({
+        channel: item.channel,
+        width: item.width,
+        from: item.low,
+        to: item.high,
+        members: item.members.join(" "),
+        allowed: item.allowed ? "yes" : "no",
+        dfs: item.dfs ? "yes" : "no",
+        limitDbm: item.eirp ?? "",
+        notes: item.notes.join(" "),
+      }))
+    }
+    if (tab === "rates") {
+      const snr = parseSnr(query.snr)
+      const input = fitRate(rates, snr.ok ? snr.snr : null)
+      return (input ? rateTable(input) : []).map((row) => ({
+        mcs: row.index,
+        modulation: row.modulation,
+        coding: row.coding,
+        snr: row.snr,
+        mbps: row.mbps,
+        reachable: row.reachable ? "yes" : "no",
+      }))
+    }
+    if (tab === "link") {
+      const { input } = readLink(link)
+      return input ? [{ ...input, ...linkBudget(input) }] : []
+    }
+    const power = parsePower(query.level)
+    return power.ok ? [{ dbm: power.dbm, mw: 10 ** (power.dbm / 10) }] : []
   }
-
-  const applyCapacity = (next: CapacitySettings) =>
-    void setQuery({
-      std: next.standard,
-      band: next.band,
-      width: next.width.toString() as (typeof WIDTHS)[number],
-      clients: next.maxClients,
-      streams: next.spatialStreams,
-    })
 
   return (
     <div className="tool-container">
       <ToolHeader
-        icon={Wifi}
+        icon={Radio}
         title="Wireless Tools"
-        description="Plan wireless channels, calculate capacity, and generate WiFi configurations"
+        description="Channels by country, link budgets, data rates and signal levels for Wi-Fi 4 to 7"
+        actions={
+          <ExportMenu
+            name={`wireless-${tab}`}
+            disabled={rows().length === 0}
+            formats={[
+              csvFormat(() => {
+                const data = rows()
+                return toCsv(
+                  Object.keys(data[0]),
+                  data.map((row) => Object.values(row))
+                )
+              }),
+              jsonFormat(rows),
+            ]}
+          />
+        }
       />
 
       <Tabs
-        value={query.tab}
-        onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
-        className="space-y-4"
+        value={tab}
+        onValueChange={(next) => void setQuery({ tab: next })}
+        className="space-y-6"
       >
         <TabsList>
-          <TabsTrigger value="channel-planning">Channel Planning</TabsTrigger>
-          <TabsTrigger value="capacity-calculator">Capacity</TabsTrigger>
-          <TabsTrigger value="wifi-config">WiFi Config</TabsTrigger>
-          <TabsTrigger value="security">Security Guide</TabsTrigger>
+          <TabsTrigger value="channels">Channels</TabsTrigger>
+          <TabsTrigger value="link">Link budget</TabsTrigger>
+          <TabsTrigger value="rates">Data rate</TabsTrigger>
+          <TabsTrigger value="power">dBm and mW</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="channel-planning" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <ChannelPlanningPanel
-              band={config.band}
-              width={capacity.width}
-              onBandChange={(band) => void setQuery({ band, ch: "auto" })}
-              onWidthChange={(width) =>
-                void setQuery({ width: width.toString() as (typeof WIDTHS)[number] })
-              }
-            />
-          </Suspense>
+        <TabsContent value="channels">
+          <ChannelsTab
+            band={band}
+            width={width}
+            region={region}
+            channel={channel}
+            onBand={(next) => void setQuery({ band: next, width: null, ch: null })}
+            onWidth={(next) => void setQuery({ width: setWidth(next) })}
+            onRegion={(next) => void setQuery({ region: next })}
+            onChannel={(next) => void setQuery({ ch: next === null ? null : String(next) })}
+          />
         </TabsContent>
-
-        <TabsContent value="capacity-calculator" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <CapacityCalculatorPanel value={capacity} onChange={applyCapacity} />
-          </Suspense>
+        <TabsContent value="link">
+          <LinkTab
+            text={link}
+            region={region}
+            onText={(next) => void setQuery(next)}
+            onRegion={(next) => void setQuery({ region: next })}
+          />
         </TabsContent>
-
-        <TabsContent value="wifi-config" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <WifiConfigPanel config={config} onConfigChange={setConfig} />
-          </Suspense>
+        <TabsContent value="rates">
+          <RatesTab
+            text={rates}
+            onText={(next) =>
+              void setQuery({
+                ...next,
+                tab: "rates",
+                std: next.std ?? rates.std,
+                clients: next.clients ?? rates.clients,
+                width: next.width ? setWidth(next.width) : query.width,
+                ...(next.band ? { ch: null } : {}),
+              })
+            }
+          />
         </TabsContent>
-
-        <TabsContent value="security" className="space-y-4">
-          <Suspense fallback={<PanelFallback />}>
-            <SecurityGuidePanel />
-          </Suspense>
+        <TabsContent value="power">
+          <PowerTab text={query.level} onText={(level) => void setQuery({ level })} />
         </TabsContent>
       </Tabs>
     </div>
   )
 }
-
-export default WirelessTools

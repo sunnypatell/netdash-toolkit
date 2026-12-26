@@ -8,11 +8,15 @@ export interface RegexMatchRequest {
   input: string
   /** how many matches to keep in full detail; the rest are counted only */
   maxMatches: number
+  /** set to preview what replacing the matches would leave */
+  replacement?: string
 }
 
 export interface RegexGroup {
   key: string
   value: string | null
+  /** where the group starts, known only with the d flag */
+  start?: number
 }
 
 export interface RegexMatchItem {
@@ -33,6 +37,8 @@ export interface RegexMatchResult {
   scanMs: number
   /** the scan loop gave up on its own clock (a single exec() cannot be interrupted) */
   deadlineHit: boolean
+  /** the text with every match replaced, when a replacement was asked for */
+  replaced: string | null
 }
 
 // no imports or module-scope closure on purpose: this ships via toString() into a worker
@@ -46,6 +52,7 @@ export function runRegexMatch(request: RegexMatchRequest, deadlineMs: number): R
     truncated: false,
     scanMs: 0,
     deadlineHit: false,
+    replaced: null,
   }
 
   if (!request.pattern) {
@@ -85,8 +92,15 @@ export function runRegexMatch(request: RegexMatchRequest, deadlineMs: number): R
       return
     }
     const groups: RegexGroup[] = []
+    const places = match.indices
     for (let i = 1; i < match.length; i++) {
-      groups.push({ key: "$" + String(i), value: match[i] === undefined ? null : match[i] })
+      const group: RegexGroup = {
+        key: "$" + String(i),
+        value: match[i] === undefined ? null : match[i],
+      }
+      const place = places && places[i]
+      if (place) group.start = place[0]
+      groups.push(group)
     }
     const named: RegexGroup[] = []
     if (match.groups) {
@@ -116,6 +130,10 @@ export function runRegexMatch(request: RegexMatchRequest, deadlineMs: number): R
         match = re.exec(input)
       }
     }
+    if (typeof request.replacement === "string" && !result.deadlineHit) {
+      re.lastIndex = 0
+      result.replaced = input.replace(re, request.replacement)
+    }
   } catch (err) {
     result.error = err instanceof Error ? err.message : String(err)
   }
@@ -134,7 +152,7 @@ export function buildRegexWorkerSource(deadlineMs: number): string {
     "  try {",
     "    result = __ndRegexRun(request, " + String(deadlineMs) + ");",
     "  } catch (err) {",
-    "    result = { error: String(err), matches: [], total: 0, truncated: false, scanMs: 0, deadlineHit: false };",
+    "    result = { error: String(err), matches: [], total: 0, truncated: false, scanMs: 0, deadlineHit: false, replaced: null };",
     "  }",
     "  result.id = request.id;",
     "  self.postMessage(result);",
@@ -163,13 +181,13 @@ export function createRegexWorker(deadlineMs: number): { worker: Worker; url: st
   }
 }
 
-export const REGEX_FLAGS: Array<{ key: string; label: string; desc: string }> = [
-  { key: "g", label: "g", desc: "global - find every match" },
-  { key: "i", label: "i", desc: "case insensitive" },
-  { key: "m", label: "m", desc: "multiline - ^ and $ match line breaks" },
-  { key: "s", label: "s", desc: "dotall - . matches newlines" },
-  { key: "u", label: "u", desc: "unicode - enables \\p{...} and \\u{...}" },
-  { key: "v", label: "v", desc: "unicode sets - \\p{...} with set notation (replaces u)" },
-  { key: "y", label: "y", desc: "sticky - match only at lastIndex" },
-  { key: "d", label: "d", desc: "indices - record match start/end offsets" },
+export const REGEX_FLAGS: Array<{ key: string; label: string }> = [
+  { key: "g", label: "every match" },
+  { key: "i", label: "ignore case" },
+  { key: "m", label: "^ and $ at each line" },
+  { key: "s", label: ". matches line breaks" },
+  { key: "u", label: "Unicode" },
+  { key: "v", label: "Unicode sets" },
+  { key: "y", label: "no gaps between matches" },
+  { key: "d", label: "group positions" },
 ]

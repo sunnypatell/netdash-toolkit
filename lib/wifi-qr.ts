@@ -10,19 +10,19 @@ export interface WifiConfig {
   hidden: boolean
 }
 
-/** T: values. SAE is what Android uses for WPA3-Personal. */
+// the wi-fi alliance wpa3 spec keeps T:WPA for every generation and marks wpa3-only with R:1
 export const SECURITY_TOKENS: Record<WifiSecurity, string> = {
   wpa2: "WPA",
-  wpa3: "SAE",
+  wpa3: "WPA",
   wep: "WEP",
   open: "nopass",
 }
 
 export const SECURITY_LABELS: Record<WifiSecurity, string> = {
-  wpa2: "WPA2-Personal",
-  wpa3: "WPA3-Personal (SAE)",
-  wep: "WEP (deprecated)",
-  open: "Open (no password)",
+  wpa2: "WPA2, or WPA2 and WPA3 mixed",
+  wpa3: "WPA3 only",
+  open: "None (open network)",
+  wep: "WEP (obsolete)",
 }
 
 // backslash first, or the ones added by the later replacements get escaped a second time
@@ -40,7 +40,7 @@ export function looksLikeHex(value: string): boolean {
   return value.length >= 2 && value.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(value)
 }
 
-/** escaped, and quoted when it would otherwise be read as hex */
+// escaped, and quoted when it would otherwise be read as hex
 export function encodeWifiValue(value: string): string {
   const escaped = escapeWifiValue(value)
   return looksLikeHex(value) ? `"${escaped}"` : escaped
@@ -50,7 +50,7 @@ const isPrintableAscii = (value: string) => /^[\x20-\x7e]*$/.test(value)
 const isHexKey = (value: string, digits: number) =>
   value.length === digits && /^[0-9a-fA-F]+$/.test(value)
 
-/** a 64-digit WPA PSK or a 10/26-digit WEP key; sae takes only a password, so it has none */
+// a 64-digit WPA PSK or a 10/26-digit WEP key; sae takes only a password, so it has none
 export function isRawHexKey(security: WifiSecurity, password: string): boolean {
   if (security === "wpa2") return isHexKey(password, 64)
   if (security === "wep") return isHexKey(password, 10) || isHexKey(password, 26)
@@ -59,7 +59,8 @@ export function isRawHexKey(security: WifiSecurity, password: string): boolean {
 
 export function buildWifiUri(config: WifiConfig): string {
   const token = SECURITY_TOKENS[config.security]
-  let uri = `WIFI:T:${token};S:${encodeWifiValue(config.ssid)};`
+  const only = config.security === "wpa3" ? "R:1;" : ""
+  let uri = `WIFI:T:${token};${only}S:${encodeWifiValue(config.ssid)};`
   if (config.security !== "open" && config.password) {
     // hex digits need no escaping, and quoting would turn the key into a passphrase
     const password = isRawHexKey(config.security, config.password)
@@ -77,77 +78,88 @@ export function utf8Length(value: string): number {
 }
 
 export interface WifiValidation {
-  /** blocking problems: no QR code should be produced */
-  errors: string[]
-  /** things worth saying out loud that still produce a scannable code */
+  // per field; any of these means no code is drawn
+  errors: { ssid?: string; password?: string }
+  // worth saying, but the code still works
   warnings: string[]
 }
 
-// SSID is 0-32 octets, not characters (802.11-2020 9.4.2.2). WPA is 8-63 ascii or a 64-digit
-// hex PSK (Annex J.4.1); WEP is 5 or 13 ascii, or 10 or 26 hex digits.
+function passwordError(security: WifiSecurity, password: string): string | undefined {
+  if (security === "open") return undefined
+  if (password === "") return "Enter the password for this network."
+  if (security === "wep") {
+    const text = [5, 13].includes(password.length) && isPrintableAscii(password)
+    return text || isRawHexKey("wep", password)
+      ? undefined
+      : "A WEP key is 5 or 13 characters, or 10 or 26 hex digits."
+  }
+  if (isRawHexKey(security, password)) return undefined
+  if (password.length < 8 || password.length > 63) {
+    return `A Wi-Fi password is 8 to 63 characters. This one is ${password.length}.`
+  }
+  return undefined
+}
+
+// the ssid limit is 32 octets, not characters (802.11-2020 9.4.2.2); passwords follow annex j.4.1
 export function validateWifiConfig(config: WifiConfig): WifiValidation {
-  const errors: string[] = []
+  const errors: WifiValidation["errors"] = {}
   const warnings: string[] = []
 
   const ssidBytes = utf8Length(config.ssid)
-  if (config.ssid.trim() === "") errors.push("Network name (SSID) is required")
-  if (ssidBytes > 32) {
-    errors.push(`SSID is ${ssidBytes} bytes; IEEE 802.11 allows at most 32 (9.4.2.2)`)
-  }
-  if (config.ssid !== "" && ssidBytes !== config.ssid.length) {
-    warnings.push(
-      `SSID uses ${ssidBytes} bytes for ${config.ssid.length} characters - the 32 byte limit counts bytes`
-    )
-  }
-  if (looksLikeHex(config.ssid)) {
-    warnings.push("SSID is all hex digits, so it is quoted in the URI to keep it literal")
+  if (config.ssid.trim() === "") errors.ssid = "Enter the network name."
+  else if (ssidBytes > 32) {
+    errors.ssid = `This name is ${ssidBytes} bytes long, and the limit is 32. Accents and emoji take more than one.`
+  } else if (config.ssid !== config.ssid.trim()) {
+    warnings.push("The network name starts or ends with a space. Check that the real one does too.")
   }
 
-  if (config.security === "open") {
-    if (config.password !== "") {
-      warnings.push("Open networks carry no password; the passphrase field is ignored")
-    }
-    return { errors, warnings }
-  }
-
-  if (config.password === "") {
-    errors.push("A passphrase is required for a secured network")
-    return { errors, warnings }
-  }
+  const password = passwordError(config.security, config.password)
+  if (password) errors.password = password
 
   if (config.security === "wep") {
-    const ok =
-      (config.password.length === 5 || config.password.length === 13) &&
-      isPrintableAscii(config.password)
-    const hex = isHexKey(config.password, 10) || isHexKey(config.password, 26)
-    if (!ok && !hex) {
-      errors.push("WEP key must be 5 or 13 ASCII characters, or 10 or 26 hex digits")
-    }
-    warnings.push("WEP is broken and deprecated; use WPA2 or WPA3 where the hardware allows it")
-    return { errors, warnings }
-  }
-
-  if (isHexKey(config.password, 64)) return { errors, warnings }
-
-  if (config.password.length < 8 || config.password.length > 63) {
-    errors.push(
-      `WPA passphrase must be 8-63 characters (or a 64 digit hex PSK); this one is ${config.password.length}`
-    )
-  }
-  if (!isPrintableAscii(config.password)) {
+    warnings.push("WEP can be broken in minutes. Move this network to WPA2 or WPA3.")
+  } else if (config.security !== "open" && !isPrintableAscii(config.password)) {
     warnings.push(
-      "Passphrase contains non-ASCII characters; IEEE 802.11 Annex J.4.1 defines the mapping for ASCII 32-126 only, so some devices will derive a different key"
+      "The password has characters outside plain ASCII. Some devices turn those into a different key."
     )
   }
-  if (looksLikeHex(config.password)) {
-    warnings.push("Passphrase is all hex digits, so it is quoted in the URI to keep it literal")
-  }
-
   return { errors, warnings }
 }
 
-/** filename-safe stem for a downloaded QR image; never leaks the passphrase */
+export const isReady = ({ errors }: WifiValidation): boolean => !errors.ssid && !errors.password
+
+// filename-safe stem for a downloaded image; it never carries the password
 export function qrFileStem(ssid: string): string {
   const cleaned = ssid.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "")
   return `wifi-qr-${cleaned || "network"}`
+}
+
+export interface QrModules {
+  size: number
+  data: ArrayLike<number | boolean>
+}
+
+// the standard asks for four blank modules on every side
+export const QUIET_ZONE = 4
+
+// every run of dark modules in a row becomes one rectangle
+export function qrPath({ size, data }: QrModules): string {
+  let path = ""
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      if (!data[row * size + column]) continue
+      const start = column
+      while (column < size && data[row * size + column]) column++
+      path += `M${start + QUIET_ZONE} ${row + QUIET_ZONE}h${column - start}v1h${start - column}z`
+    }
+  }
+  return path
+}
+
+export function qrSvg(modules: QrModules): string {
+  const side = modules.size + QUIET_ZONE * 2
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}" width="1024" height="1024" shape-rendering="crispEdges">` +
+    `<path fill="white" d="M0 0h${side}v${side}H0z"/><path fill="black" d="${qrPath(modules)}"/></svg>`
+  )
 }

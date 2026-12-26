@@ -43,7 +43,7 @@
 
 ## What is NetDash?
 
-**NetDash Toolkit** is a browser-based network engineering workbench that consolidates **50 networking tools** into a single interface. Built for network engineers, system administrators, and IT professionals who need these utilities without installing an application for each one. The tool list, its categories, and the network disclosure below are all read out of [`lib/tool-registry.ts`](lib/tool-registry.ts), so they cannot drift from what ships.
+**NetDash Toolkit** is a browser-based network engineering workbench that consolidates **53 networking tools** into a single interface. Built for network engineers, system administrators, and IT professionals who need these utilities without installing an application for each one. The tool list, its categories, and the network disclosure below are all read out of [`lib/tool-registry.ts`](lib/tool-registry.ts), so they cannot drift from what ships.
 
 <br />
 
@@ -54,7 +54,7 @@
 
 ### No backend
 
-39 of the 50 tools make no network request at all. The 11 networked tools name the exact hosts they contact before they contact them.
+40 of the 53 tools make no network request at all. The 13 networked tools name the exact hosts they contact before they contact them.
 
 </td>
 <td align="center" width="25%">
@@ -97,7 +97,7 @@ WCAG 2.2 AA, held by axe-core over every tool plus a contrast test that parses t
 |  **Calculators**   |   8   |     Subnet, VLSM, MTU, Bandwidth, Cable, Uptime      | IPv4/IPv6 subnetting with RFC 3021 `/31` support, MTU and TCP MSS with cited per-layer overhead, TIA fiber and copper loss. All offline                               |
 |    **IP Tools**    |   6   | IP Converter, Enumerator, IPv6 Tools, Conflict Check | Base conversion, range expansion, modified EUI-64, ARP and DHCP correlation. Offline; the conflict checker's only I/O is the desktop build reading your own ARP cache |
 | **Network Config** |   4   | VLAN Manager, Routing Tools, ACL Generator, Wireless | Cisco IOS and Aruba CX VLANs, OSPF/EIGRP/static routes, ACLs for Cisco IOS, Juniper JunOS and Palo Alto PAN-OS. All offline                                           |
-|  **Diagnostics**   |  11   |  Ping & Traceroute, DNS, SSL, WHOIS, Email, Headers  | DoH lookups, Certificate Transparency history, RDAP, SPF/DKIM/DMARC, header and redirect audit. Ten of the eleven networked tools are here                            |
+|  **Diagnostics**   |  11   |  Ping & Traceroute, DNS, SSL, WHOIS, Email, Headers  | DoH lookups, Certificate Transparency history, RDAP, SPF/DKIM/DMARC, header and redirect audit. Ten of the thirteen networked tools are here                          |
 |   **Generators**   |   2   |              Random Generator, WiFi QR               | Random IPv4/IPv6/MAC from `crypto.getRandomValues` with rejection sampling, WPA2/WPA3 QR payloads. Offline                                                            |
 |   **Reference**    |   6   |   Reference Hub, OUI, Ports, CIDR, Protocols, IPv6   | Searchable port and protocol tables, CIDR cheat sheet, MAC vendor prefixes. Offline, except an optional remote OUI lookup                                             |
 |   **Dev Tools**    |  11   |    JSON, Regex, JWT, Hash, Base64, Cron, Password    | Formatting, decoding, SHA-1/256/384/512 digests (Web Crypto registers no MD5), cron and timestamp parsing. All offline                                                |
@@ -164,7 +164,7 @@ Full documentation lives at **[netdash-toolkit.vercel.app/docs](https://netdash-
 | Guide                                                                                                 | What it covers                                                                               |
 | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [Getting started](https://netdash-toolkit.vercel.app/docs/getting-started/introduction/)              | what the project is, the browser vs desktop split, quick start                               |
-| [Tools](https://netdash-toolkit.vercel.app/docs/tools/)                                               | all 50 tools by category, generated from `lib/tool-registry.ts`                              |
+| [Tools](https://netdash-toolkit.vercel.app/docs/tools/)                                               | all 53 tools by category, generated from `lib/tool-registry.ts`                              |
 | [How the diagnostics work](https://netdash-toolkit.vercel.app/docs/diagnostics/browser-limits/)       | why browser "ping" is an HTTPS round trip, what CORS hides, what DoH does and does not prove |
 | [Privacy and data handling](https://netdash-toolkit.vercel.app/docs/privacy/what-leaves-your-device/) | every outbound request, per capability                                                       |
 | [Self-hosting and desktop](https://netdash-toolkit.vercel.app/docs/self-hosting/releases/)            | local dev, the Electron build, and how to verify a download                                  |
@@ -420,7 +420,7 @@ netdash-toolkit/
 │   ├── ui/                # shadcn/ui primitives plus ip-input, tool-header, result-card
 │   └── tools/             # one file per simple tool, one directory per multi-panel tool
 ├── lib/                    # every piece of logic worth testing lives here
-│   ├── tool-registry.ts   # the single source of truth: 50 tools, categories, runtime disclosure
+│   ├── tool-registry.ts   # the single source of truth: 53 tools, categories, runtime disclosure
 │   ├── firebase.ts        # no static SDK import: auth and firestore load on demand
 │   ├── browser-limits.ts  # CORS safelist, the fetch standard's blocked ports, mixed-content
 │   ├── network-utils.ts   # IPv4/IPv6 address math

@@ -66,13 +66,13 @@ describe("1.4.11 state indicators", () => {
 
   // the same family one level down, and harder because --sidebar is not white
   it("the light theme sidebar highlight clears 3:1", () => {
-    const r = ratio(hex("light", "sidebar-accent"), hex("light", "sidebar"))
-    expect(r, `--sidebar-accent on --sidebar is ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(3)
+    const r = ratio(hex("light", "accent"), hex("light", "sidebar"))
+    expect(r, `--accent on --sidebar is ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(3)
   })
 
   it("the dark theme sidebar highlight clears 3:1", () => {
-    const r = ratio(hex("dark", "sidebar-accent"), hex("dark", "sidebar"))
-    expect(r, `--sidebar-accent on --sidebar is ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(3)
+    const r = ratio(hex("dark", "accent"), hex("dark", "sidebar"))
+    expect(r, `--accent on --sidebar is ${r.toFixed(2)}:1`).toBeGreaterThanOrEqual(3)
   })
 
   // this ring was 20% alpha, composited to ~1.2:1; opaque now, so the token itself has to pass

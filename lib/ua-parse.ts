@@ -9,6 +9,8 @@ export interface UaClientHints {
   model?: string
   mobile?: boolean
   architecture?: string
+  bitness?: string
+  brands?: { brand: string; version: string }[]
   fullVersionList?: { brand: string; version: string }[]
 }
 
@@ -23,7 +25,7 @@ export interface UaReport {
   isMobile: boolean
   isTablet: boolean
   isDesktop: boolean
-  /** webview / in-app / headless / reduced-UA observations */
+  /** what else the string gives away, or leaves out */
   notes: string[]
   /** true when the OS version cannot be pinned down from this input alone */
   osVersionAmbiguous: boolean
@@ -83,7 +85,15 @@ const BOT_NAMES = [
   "anthropic-ai",
   "perplexitybot",
   "perplexity-user",
-  "google-extended",
+  "googleother",
+  "google-cloudvertexbot",
+  "meta-externalfetcher",
+  "duckassistbot",
+  "mistralai-user",
+  "archive.org_bot",
+  "censysinspect",
+  "internetmeasurement",
+  "expanse",
   "ccbot",
   "bytespider",
   "amazonbot",
@@ -317,14 +327,27 @@ export function parseUa(ua: string, hints?: UaClientHints): UaReport {
       report.os.version = "10 or 11"
       report.osVersionAmbiguous = true
       report.precisionNote =
-        "Windows NT 10.0 is sent by both Windows 10 and Windows 11 - the UA string cannot tell them apart."
+        "Windows NT 10.0 is sent by both Windows 10 and Windows 11, so the string alone cannot tell them apart."
     }
-  } else if (report.os.name === "macOS" && /10[._]15[._]7/.test(trimmed)) {
+  } else if (report.os.name === "macOS" && /10[._]15(?:[._]7|; rv:)/.test(trimmed)) {
+    report.os.version = "10.15 or later"
     report.osVersionAmbiguous = true
     report.precisionNote =
-      "Safari and Chrome freeze macOS at 10.15.7, so any macOS 11 or newer reports this value."
+      "Browsers stopped counting at macOS 10.15, so every later version sends the same number."
+    if (report.browser.name === "Safari")
+      report.notes.push("An iPad sends the same string, unless its owner asks for mobile sites.")
+  } else if (/\(Linux; Android 10; K\)/.test(trimmed)) {
+    report.os.version = ""
+    report.osVersionAmbiguous = true
+    report.precisionNote =
+      "Chrome sends Android 10 and the model K from every phone and tablet, so neither is real."
   } else if (report.os.name === "Android" && !report.os.version) {
     report.precisionNote = "This Android UA omits the OS version."
+  } else if (report.os.name === "iOS" && /iPhone OS 18_[67]\b.*Version\/2[6-9]/.test(trimmed)) {
+    report.os.version = "26 or later"
+    report.osVersionAmbiguous = true
+    report.precisionNote =
+      "From version 26 on, Safari sends iOS 18 here. The number after Version is the one to trust."
   }
 
   // device model - bowser only names Apple hardware
@@ -341,22 +364,24 @@ export function parseUa(ua: string, hints?: UaClientHints): UaReport {
 
   // webview / in-app / automation notes
   if (/;\s*wv\)/i.test(trimmed) || (/Version\/4\.0/.test(trimmed) && /Android/i.test(trimmed))) {
-    report.notes.push("Android WebView (embedded, not the standalone browser)")
+    report.notes.push("Android WebView: a page shown inside an app, not in the browser itself.")
   }
   if (/\bHeadlessChrome\b/i.test(trimmed)) {
-    report.notes.push("Headless Chrome (automation)")
+    report.notes.push("Headless Chrome: a browser with no window, driven by a script.")
   }
   if (/\bElectron\//i.test(trimmed)) {
-    report.notes.push("Electron desktop app shell")
+    report.notes.push("Electron: a desktop app built on Chrome.")
   }
   for (const { re, label } of IN_APP) {
     if (re.test(trimmed)) {
-      report.notes.push(label)
+      report.notes.push(`${label}: a page opened inside the app.`)
       break
     }
   }
   if (/Chrome\/\d+\.0\.0\.0/.test(trimmed)) {
-    report.notes.push("Reduced UA - Chrome freezes the minor version; use Client Hints for detail")
+    report.notes.push(
+      "Reduced UA: the browser sends zeros after the main version. The full version is only in client hints."
+    )
   }
 
   // bowser's bot rules include bare vendor names like /yahoo/i, which flags a real iPhone
@@ -416,25 +441,26 @@ export function applyClientHints(report: UaReport, hints: UaClientHints): UaRepo
       if (resolved) {
         next.os = { name: "Windows", version: resolved }
         next.osVersionAmbiguous = false
-        next.precisionNote = `Resolved from Client Hints platformVersion ${platformVersion}.`
+        next.precisionNote = `The system version comes from client hints (${platformVersion}), not from the user agent.`
       }
     } else if (/macos/i.test(platform) || next.os.name === "macOS") {
       next.os = { name: "macOS", version: platformVersion.replace(/(\.0)+$/, "") }
       next.osVersionAmbiguous = false
-      next.precisionNote = `Resolved from Client Hints platformVersion ${platformVersion}.`
+      next.precisionNote = `The system version comes from client hints (${platformVersion}), not from the user agent.`
     } else if (platform) {
       next.os = { name: platform, version: platformVersion.replace(/(\.0)+$/, "") }
       next.osVersionAmbiguous = false
-      next.precisionNote = `Resolved from Client Hints platformVersion ${platformVersion}.`
+      next.precisionNote = `The system version comes from client hints (${platformVersion}), not from the user agent.`
     }
   }
 
   if (hints.model) {
     next.device.model = hints.model
   }
+  const brands = hints.fullVersionList ?? hints.brands
 
   // fullVersionList carries the real build; the UA only has xxx.0.0.0
-  const real = (hints.fullVersionList ?? []).filter((b) => !/not.a.brand/i.test(b.brand))
+  const real = (brands ?? []).filter((b) => !/not.a.brand/i.test(b.brand))
   // UA-CH sends marketing names ("Google Chrome"), so an exact match on bowser's name never
   // hit and the Chromium fallback relabelled every Chrome user
   const brand = real.find((b) => sameBrand(b.brand, next.browser.name))
@@ -446,7 +472,7 @@ export function applyClientHints(report: UaReport, hints: UaClientHints): UaRepo
       name: next.browser.name === "Unknown" ? chosen.brand : next.browser.name,
       version: chosen.version,
     }
-    next.notes = next.notes.filter((n) => !n.startsWith("Reduced UA"))
+    if (hints.fullVersionList) next.notes = next.notes.filter((n) => !n.startsWith("Reduced UA"))
   }
 
   if (hints.mobile !== undefined && !next.isBot) {
@@ -467,7 +493,7 @@ export function applyClientHints(report: UaReport, hints: UaClientHints): UaRepo
 export function deviceLabel(report: UaReport): string {
   switch (report.device.type) {
     case "bot":
-      return "Bot / Crawler"
+      return "Automated"
     case "mobile":
       return "Mobile"
     case "tablet":
@@ -492,7 +518,13 @@ export async function readClientHints(): Promise<UaClientHints | null> {
   ).userAgentData
   if (!data || typeof data.getHighEntropyValues !== "function") return null
   try {
-    return await data.getHighEntropyValues(["platformVersion", "fullVersionList", "model"])
+    return await data.getHighEntropyValues([
+      "platformVersion",
+      "fullVersionList",
+      "model",
+      "architecture",
+      "bitness",
+    ])
   } catch {
     return null
   }

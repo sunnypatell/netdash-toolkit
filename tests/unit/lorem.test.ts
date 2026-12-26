@@ -9,6 +9,16 @@ import {
   generateLorem,
   loremWords,
 } from "@/lib/lorem"
+import { REGEX_PRESETS } from "@/lib/regex-presets"
+import {
+  TEXT_KINDS,
+  describeText,
+  isProse,
+  makeText,
+  sampleLines,
+  seededRng,
+  type TextKind,
+} from "@/lib/sample-data"
 
 // deterministic so the counts can be asserted exactly; placeholder prose is the one decoration case
 function seeded(seed = 1): () => number {
@@ -110,5 +120,64 @@ describe("counters", () => {
     expect(countSentences("One. Two. Three.")).toBe(3)
     expect(countParagraphs("a\n\nb\n\nc")).toBe(3)
     expect(countParagraphs("")).toBe(0)
+  })
+})
+
+describe("network sample data", () => {
+  const lines = (kind: Exclude<TextKind, "paragraphs" | "sentences" | "words">, count = 200) =>
+    sampleLines(kind, count, seededRng(7))
+
+  it("gives the same text for the same seed, and other text for another", () => {
+    for (const kind of Object.keys(TEXT_KINDS) as TextKind[]) {
+      expect(makeText(kind, 5, 42, false), kind).toBe(makeText(kind, 5, 42, false))
+      expect(makeText(kind, 5, 42, false), kind).not.toBe(makeText(kind, 5, 43, false))
+    }
+  })
+
+  it("gives the count it was asked for, up to the limit", () => {
+    for (const [kind, { max }] of Object.entries(TEXT_KINDS) as Array<
+      [TextKind, { max: number }]
+    >) {
+      if (isProse(kind)) continue
+      expect(new Set(makeText(kind, max, 3, false).split("\n")).size, kind).toBe(max)
+    }
+  })
+
+  it("only uses names and addresses kept for examples", () => {
+    for (const name of lines("hostnames"))
+      expect(name).toMatch(/^[a-z]+-\d\d\.([a-z\d]+\.)?example\.com$/)
+    for (const ip of lines("ipv4"))
+      expect(ip).toMatch(/^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/)
+    for (const ip of lines("ipv6")) expect(ip).toMatch(/^2001:db8:/)
+    for (const mac of lines("mac")) expect(mac).toMatch(/^00:00:5E:00:53:[\dA-F]{2}$/)
+    for (const kind of ["access-log", "ssh-log", "firewall-log"] as const) {
+      const found =
+        lines(kind)
+          .join("\n")
+          .match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g) ?? []
+      for (const ip of found)
+        if (!/^\d+\.0\.0\.0$/.test(ip))
+          expect(ip).toMatch(/^(192\.0\.2|198\.51\.100|203\.0\.113)\./)
+    }
+  })
+
+  it("writes logs that the matching patterns read", () => {
+    const reads = (label: string, text: string) => {
+      const { pattern, flags } = REGEX_PRESETS.find((preset) => preset.label === label)!
+      return text.match(new RegExp(pattern, flags))?.length ?? 0
+    }
+    expect(reads("Web server access log", lines("access-log").join("\n"))).toBe(200)
+    expect(reads("Linux firewall log", lines("firewall-log").join("\n"))).toBe(200)
+    const ssh = lines("ssh-log")
+    expect(reads("SSH failed login", ssh.join("\n"))).toBe(
+      ssh.filter((line) => line.includes("Failed")).length
+    )
+  })
+
+  it("counts in words that match the number", () => {
+    expect(describeText("paragraphs", 1, "One two. Three.")).toBe(
+      "1 paragraph, 3 words, 15 characters"
+    )
+    expect(describeText("access-log", 2, "a\nb")).toBe("2 log lines, 3 characters")
   })
 })

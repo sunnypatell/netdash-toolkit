@@ -1,192 +1,371 @@
 "use client"
 
-import { Suspense, lazy, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Link2 } from "lucide-react"
+import { CornerUpLeft, Link2, Scissors, X } from "lucide-react"
+import { Entity } from "@/components/net/entity"
+import { EmptyResult } from "@/components/net/run-status"
+import { Facts, Section, type Fact } from "@/components/net/section"
+import { OutputRows, type OutputRow } from "@/components/tools/shared/output-rows"
+import { Answer } from "@/components/ui/answer"
+import { Button } from "@/components/ui/button"
+import { CopyButton } from "@/components/ui/copy-button"
+import { Examples } from "@/components/ui/examples"
+import { ExportMenu, csvFormat, jsonFormat } from "@/components/ui/export-menu"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/textarea"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { toCsv } from "@/lib/csv"
+import { rememberToolVisit } from "@/lib/tool-memory"
 import {
-  URL_ENCODING_REFERENCE,
-  deserializeParams,
-  serializeParams,
-  splitUrl,
+  URL_MODE_HELP,
+  URL_MODE_LABELS,
+  decodeLayers,
+  decodeUrlText,
+  encodeUrlText,
+  encodedTwice,
+  hasPercent,
+  hiddenLinks,
+  holdsSecret,
+  removeParams,
+  takeApart,
+  urlFromBuilder,
   type UrlEncodeMode,
+  type UrlParts,
 } from "@/lib/url-encode"
+import { Parameters } from "./parameters"
+import { EncodingReference } from "./reference"
 
-// one chunk per tab: the builder is not downloaded to encode a single string
-const EncodePanel = lazy(() => import("./encode").then((m) => ({ default: m.EncodePanel })))
-const DecodePanel = lazy(() => import("./decode").then((m) => ({ default: m.DecodePanel })))
-const BuildPanel = lazy(() => import("./build").then((m) => ({ default: m.BuildPanel })))
+const ENCODINGS = ["component", "form", "uri", "rfc3986"] as const
+const EXAMPLES = [
+  "https://shop.example/find?q=red%20shoes&utm_source=mail&next=%2Fcart%3Fid%3D7",
+  "50% off & free",
+  "caf%C3%A9+menu",
+]
+// browsers and servers start to cut addresses off not far past this
+const MAX_SHARED = 1_500
 
-const MODES = ["encode", "decode", "build"] as const
-const ENCODINGS = ["component", "uri", "form", "rfc3986"] as const
-type Mode = (typeof MODES)[number]
-
-function PanelFallback() {
-  return (
-    <p
-      data-panel-fallback
-      className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm"
-    >
-      Loading...
-    </p>
-  )
-}
+const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`
 
 export function URLEncoder() {
-  // a url is short and never a secret, so unlike base64 and json it goes in the query string
   const [query, setQuery] = useQueryStates(
     {
-      mode: parseAsStringLiteral(MODES).withDefault("encode"),
+      q: parseAsString,
+      // links made when encoding, decoding and building were three tabs
+      mode: parseAsStringLiteral(["encode", "decode", "build"] as const),
       enc: parseAsStringLiteral(ENCODINGS).withDefault("component"),
-      q: parseAsString.withDefault(""),
-      base: parseAsString.withDefault("https://example.com/path"),
-      params: parseAsString.withDefault("search=hello+world&page=1"),
+      base: parseAsString,
+      params: parseAsString,
     },
     { history: "replace" }
   )
+  // text that must not reach the address bar lives here instead
+  const [local, setLocal] = useState<string | null>(null)
+  const [before, setBefore] = useState<string | null>(null)
 
-  const { mode, enc, q, base, params: serializedParams } = query
-  const params = useMemo(() => {
-    const parsed = deserializeParams(serializedParams)
-    return parsed.length > 0 ? parsed : [{ key: "", value: "" }]
-  }, [serializedParams])
+  const { q, mode, enc, base, params } = query
+  const built = mode === "build" || (q === null && (base !== null || params !== null))
+  const text =
+    local ??
+    (built
+      ? urlFromBuilder(base ?? "https://example.com/path", params ?? "search=hello+world&page=1")
+      : (q ?? ""))
 
-  const setEncoding = (encoding: UrlEncodeMode) => void setQuery({ enc: encoding })
-  const setText = (text: string) => void setQuery({ q: text })
-
-  const parseIntoBuilder = () => {
-    const split = splitUrl(q)
-    if (!split) return
-    void setQuery({
-      mode: "build",
-      base: split.base,
-      params: serializeParams(split.params.length > 0 ? split.params : [{ key: "", value: "" }]),
-    })
+  const change = (next: string, undo: string | null = null) => {
+    const keep = next.length > MAX_SHARED || holdsSecret(next)
+    setLocal(keep ? next : null)
+    setBefore(undo)
+    return setQuery({ q: keep || !next ? null : next, mode: null, base: null, params: null })
   }
+
+  const parts = useMemo(() => takeApart(text), [text])
+  const secret = useMemo(() => holdsSecret(text), [text])
+  // a link made before this was checked can still arrive with one
+  const exposed = secret && local === null
+  useEffect(() => {
+    if (!exposed) return
+    // the shell has already noted the address for the recent list, secret and all
+    void change(text).then(() => rememberToolVisit("url-encoder"))
+  })
+  const encodedText = hasPercent(text)
+  const decoding =
+    !parts && (mode === "decode" || (mode === null && (encodedText || /^\S+\+\S+$/.test(text))))
+  const decoded = decodeUrlText(text, enc)
+
+  const rows = useMemo(() => encodedRows(text, enc), [text, enc])
+  const read = useMemo(() => decodedRows(text, enc), [text, enc])
+  const error =
+    decoding && decoded.error
+      ? decoded.error
+      : !parts && /^[a-z][a-z0-9+.-]*:\/\//i.test(text.trim())
+        ? "Not a complete URL, so it is treated as text. A URL looks like https://example.com/path?q=1 with no spaces."
+        : null
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Link2}
-        title="URL Encoder/Decoder"
-        description="Percent-encode, decode and build URLs, with the right encoding for each job"
+        title="URL Encoder and Decoder"
+        description="Take a URL apart, change its parameters, remove tracking, and encode or decode any text"
+        actions={
+          parts && (
+            <ExportMenu
+              name="url-parameters"
+              disabled={parts.params.length === 0}
+              formats={[
+                csvFormat(() =>
+                  toCsv(
+                    ["Name", "Value", "Tracking"],
+                    parts.params.map(({ key, value, tracker }) => [key, value, tracker ?? ""])
+                  )
+                ),
+                jsonFormat(() => parts.params.map(({ key, value }) => ({ name: key, value }))),
+              ]}
+            />
+          )
+        }
       />
 
-      <Tabs value={mode} onValueChange={(value) => setQuery({ mode: value as Mode })}>
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <CardTitle>URL Tool</CardTitle>
-                <CardDescription>Encode, decode or assemble a URL</CardDescription>
-              </div>
-              <TabsList aria-label="URL tool mode">
-                <TabsTrigger value="encode">Encode</TabsTrigger>
-                <TabsTrigger value="decode">Decode</TabsTrigger>
-                <TabsTrigger value="build">Build URL</TabsTrigger>
-              </TabsList>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <TabsContent value="encode">
-              <Suspense fallback={<PanelFallback />}>
-                <EncodePanel
-                  encoding={enc}
-                  onEncodingChange={setEncoding}
-                  text={q}
-                  onTextChange={setText}
-                />
-              </Suspense>
-            </TabsContent>
+      <div className="space-y-2">
+        <Field
+          label="URL or text"
+          error={error}
+          hint={
+            secret
+              ? "This may carry a password or token, so it is kept out of the address of this page."
+              : "A whole URL is taken apart. Anything else is encoded and decoded."
+          }
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              value={text}
+              onChange={(event) => void change(event.target.value)}
+              placeholder="https://example.com/search?q=red%20shoes"
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="scrollbar-slim max-h-56 min-h-20 overflow-y-auto font-mono break-all md:text-sm"
+            />
+          )}
+        </Field>
+        <div className="flex flex-wrap items-center gap-2">
+          {text ? (
+            <>
+              <CopyButton value={text} label="the URL or text" variant="outline" size="default">
+                Copy
+              </CopyButton>
+              <Button type="button" variant="ghost" onClick={() => void change("")}>
+                <X aria-hidden="true" />
+                Clear
+              </Button>
+              {before !== null && (
+                <Button type="button" variant="ghost" onClick={() => void change(before)}>
+                  <CornerUpLeft aria-hidden="true" />
+                  Put it back
+                </Button>
+              )}
+            </>
+          ) : (
+            <Examples values={EXAMPLES} onPick={change} className="[&_button]:break-all" />
+          )}
+        </div>
+      </div>
 
-            <TabsContent value="decode">
-              <Suspense fallback={<PanelFallback />}>
-                <DecodePanel
-                  encoding={enc}
-                  onEncodingChange={setEncoding}
-                  text={q}
-                  onTextChange={setText}
-                  onParseIntoBuilder={parseIntoBuilder}
-                />
-              </Suspense>
-            </TabsContent>
+      {!text ? (
+        <EmptyResult>
+          The host, path and every parameter of a URL, ready to edit. Text comes out encoded for a
+          value, a form or a whole URL.
+        </EmptyResult>
+      ) : (
+        <div className="space-y-8">
+          {parts ? (
+            <TakenApart parts={parts} onChange={change} />
+          ) : (
+            !error && (
+              <TextAnswer
+                value={decoding ? decoded.output : encodeUrlText(text, enc).output}
+                decoding={decoding}
+                enc={enc}
+              />
+            )
+          )}
+          {decoding && read.length > 0 && <Decoded rows={read} />}
+          <Section
+            title="Encoded"
+            description={
+              encodedText &&
+              "This already has percent codes, so encoding it again turns each % into %25."
+            }
+          >
+            <OutputRows rows={rows} />
+          </Section>
+          {!decoding && read.length > 0 && <Decoded rows={read} />}
+        </div>
+      )}
 
-            <TabsContent value="build">
-              <Suspense fallback={<PanelFallback />}>
-                <BuildPanel
-                  base={base}
-                  onBaseChange={(value) => setQuery({ base: value })}
-                  params={params}
-                  onParamsChange={(value) => setQuery({ params: serializeParams(value) })}
-                />
-              </Suspense>
-            </TabsContent>
-          </CardContent>
-        </Card>
-      </Tabs>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>URL Encoding Reference</CardTitle>
-          <CardDescription>
-            Generated by running each character through the encoders themselves, so it cannot drift
-            from what the tool does
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <caption className="sr-only">
-                How each character is encoded by encodeURIComponent, encodeURI, form-urlencoded and
-                strict RFC 3986
-              </caption>
-              <thead>
-                <tr className="border-b text-left">
-                  <th scope="col" className="p-2 font-semibold">
-                    Char
-                  </th>
-                  <th scope="col" className="p-2 font-semibold">
-                    encodeURIComponent
-                  </th>
-                  <th scope="col" className="p-2 font-semibold">
-                    encodeURI
-                  </th>
-                  <th scope="col" className="p-2 font-semibold">
-                    form-urlencoded
-                  </th>
-                  <th scope="col" className="p-2 font-semibold">
-                    RFC 3986
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {URL_ENCODING_REFERENCE.map((row) => (
-                  <tr key={row.char} className="border-b last:border-0">
-                    <th scope="row" className="p-2 text-left font-mono font-normal">
-                      {row.char === " " ? (
-                        <span className="text-muted-foreground">space</span>
-                      ) : (
-                        row.char
-                      )}
-                    </th>
-                    <td className="p-2 font-mono text-xs">{row.component}</td>
-                    <td className="p-2 font-mono text-xs">{row.uri}</td>
-                    <td className="p-2 font-mono text-xs">{row.form}</td>
-                    <td className="p-2 font-mono text-xs">{row.rfc3986}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-muted-foreground mt-3 text-xs">
-            encodeURIComponent leaves <code className="font-mono">! &apos; ( ) *</code> unescaped
-            even though RFC 3986 2.2 reserves them as sub-delims. That is the one difference between
-            the first and last columns.
-          </p>
-        </CardContent>
-      </Card>
+      <EncodingReference />
     </div>
   )
+}
+
+function encodedRows(text: string, first: UrlEncodeMode): OutputRow[] {
+  const order = [first, ...ENCODINGS.filter((mode) => mode !== first)]
+  return order.map((mode) => {
+    const { output, error } = encodeUrlText(text, mode)
+    return { label: URL_MODE_LABELS[mode], value: output, note: error ?? URL_MODE_HELP[mode] }
+  })
+}
+
+function decodedRows(text: string, first: UrlEncodeMode): OutputRow[] {
+  if (!hasPercent(text) && !text.includes("+")) return []
+  const value = decodeUrlText(text, "component")
+  const form = decodeUrlText(text, "form")
+  if (value.error !== null || form.error !== null) return []
+  const layers = decodeLayers(text)
+  const plain: OutputRow = { label: "As a value", value: value.output }
+  const spaced: OutputRow = {
+    label: "As form data",
+    value: form.output,
+    note: "Every + is read as a space.",
+  }
+  const both = value.output === form.output ? [plain] : [plain, spaced]
+  return [
+    ...(first === "form" ? both.reverse() : both),
+    ...layers.slice(1).map((layer, i) => ({
+      label: `Decoded ${i + 2} times`,
+      value: layer,
+      note:
+        i > 0
+          ? undefined
+          : encodedTwice(layers[0]) === null
+            ? "This also decodes the parts inside it, which have codes of their own."
+            : "It was encoded more than once.",
+    })),
+  ].filter((row) => row.value !== text)
+}
+
+function Decoded({ rows }: { rows: readonly OutputRow[] }) {
+  return (
+    <Section title="Decoded">
+      <OutputRows rows={rows} />
+    </Section>
+  )
+}
+
+interface TextAnswerProps {
+  value: string
+  decoding: boolean
+  enc: UrlEncodeMode
+}
+
+function TextAnswer({ value, decoding, enc }: TextAnswerProps) {
+  const label = decoding ? "decoded text" : "encoded text"
+  const shown = value.length > 400 ? `${value.slice(0, 400)}...` : value
+  return (
+    <Answer spoken={`${decoding ? "Decoded" : "Encoded"}: ${shown}`}>
+      <span className="font-mono text-base break-all whitespace-pre-wrap">{shown}</span>{" "}
+      <CopyButton value={value} label={label} />
+      <span className="text-muted-foreground block text-sm">
+        {decoding ? "Decoded as" : "Encoded as"} {URL_MODE_LABELS[enc].toLowerCase()}.
+      </span>
+    </Answer>
+  )
+}
+
+interface TakenApartProps {
+  parts: UrlParts
+  onChange: (text: string, undo?: string) => void
+}
+
+function TakenApart({ parts, onChange }: TakenApartProps) {
+  const tracking = parts.params.filter((param) => param.tracker).length
+  const links = useMemo(() => hiddenLinks(parts), [parts])
+  const sentence = describe(parts, tracking)
+  const facts: Fact[] = [
+    { label: "Scheme", value: parts.scheme, mono: true },
+    { label: "Host", value: parts.host && <Entity value={parts.host} /> },
+    { label: "Host in its own letters", value: parts.hostUnicode },
+    { label: "Port", value: parts.port, mono: true },
+    { label: "User name", value: parts.username, mono: true },
+    { label: "Password", value: parts.password, mono: true },
+    { label: parts.scheme === "mailto" ? "Address" : "Path", value: parts.path, mono: true },
+    {
+      label: "Fragment, never sent to the server",
+      value: parts.fragment && (decodeLayers(parts.fragment)[0] ?? parts.fragment),
+      mono: true,
+    },
+  ].filter((fact) => fact.value)
+
+  return (
+    <>
+      <Answer
+        spoken={
+          sentence + links.map((link) => ` It leads on to ${takeApart(link.url)?.host}.`).join("")
+        }
+      >
+        <span className="break-words">{sentence}</span>
+        {tracking > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="align-middle max-sm:mt-2 max-sm:flex sm:ml-3"
+            onClick={() =>
+              onChange(
+                removeParams(parts, (param) => param.tracker !== null),
+                parts.text
+              )
+            }
+          >
+            <Scissors aria-hidden="true" />
+            Remove tracking
+          </Button>
+        )}
+        {links.map((link) => (
+          <span key={link.from} className="mt-2 flex flex-wrap items-center gap-2 text-base">
+            <span className="min-w-0 break-all">
+              It leads on to <span className="font-mono">{link.url}</span> ({link.from}).
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onChange(link.url, parts.text)}
+            >
+              Take that apart
+            </Button>
+          </span>
+        ))}
+      </Answer>
+      <Parameters parts={parts} onChange={onChange} />
+      {facts.length > 0 && (
+        <Section title="Parts">
+          <Facts items={facts} />
+        </Section>
+      )}
+    </>
+  )
+}
+
+function describe(parts: UrlParts, tracking: number): string {
+  const { length } = parts.params
+  const what =
+    parts.kind === "url"
+      ? parts.host
+        ? `A link to ${parts.hostUnicode ?? parts.host}`
+        : `A ${parts.scheme} link${parts.path && ` to ${parts.path}`}`
+      : parts.kind === "path"
+        ? "A path on some site"
+        : "A query with no address"
+  const count = length === 0 ? "no parameters" : plural(length, "parameter")
+  const tracked =
+    tracking === 0
+      ? ""
+      : tracking === length
+        ? `, ${length === 1 ? "and it is" : "all of them"} tracking`
+        : `, ${tracking} of them tracking`
+  const assumed = parts.assumed ? ` No scheme was given, so ${parts.scheme} is assumed.` : ""
+  return `${what} with ${count}${tracked}.${assumed}`
 }

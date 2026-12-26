@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { formatBlock } from "@/lib/net/cidr"
+import { holdsKey } from "@/lib/net/config-keys"
 import { administrativeDistances, DISTANCES, DISTANCE_VENDORS } from "@/lib/routing"
 import { buildEigrp, EIGRP_DEFAULTS } from "@/lib/routing/eigrp"
 import { parseIgpLines, routerIdError } from "@/lib/routing/igp"
-import { holdsKey } from "@/lib/net/config-keys"
 import { explain, hopText, lookupRoute, resolveHop, tablesFor } from "@/lib/routing/lookup"
 import {
   DEFAULT_K,
@@ -1055,6 +1055,12 @@ describe("route summary", () => {
     expect(blocks.map(formatBlock)).toEqual(["192.0.2.0/24", "2001:db8::/32"])
     expect(list.problems).toEqual([])
     expect(summarise("10.0.0.0/24\n10.0.0.0/99").list.problems).toHaveLength(1)
+  })
+
+  it("leaves a prefix that merged with nothing out of the announcement", () => {
+    const untouched = (text: string) => summarise(text).untouched.map(formatBlock)
+    expect(untouched("10.0.0.0/24 10.0.1.0/24 10.0.4.0/23")).toEqual(["10.0.4.0/23"])
+    expect(untouched("10.0.0.0/24 10.0.4.0/23")).toEqual([])
   })
 
   it("writes the announcement for each protocol", () => {

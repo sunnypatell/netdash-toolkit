@@ -328,6 +328,7 @@ export type ApiErrorType =
   | "not_found"
   | "api_error"
 export interface ApiErrorBody {
-  error: { type: ApiErrorType; message: string; params?: Record<string, string> }
+  // a proxy in between can answer with json of its own
+  error?: { type: ApiErrorType; message: string; params?: Record<string, string> }
   links?: { documentation?: string }
 }

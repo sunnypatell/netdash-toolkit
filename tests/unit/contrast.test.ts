@@ -80,10 +80,9 @@ const TEXT_PAIRS: Array<[string, string]> = [
       ["muted-foreground", `${s}-surface`],
     ]
   ),
-  // the sidebar carries its own token family and needs the same floor
-  ["sidebar-foreground", "sidebar"],
-  ["sidebar-primary-foreground", "sidebar-primary"],
-  ["sidebar-accent-foreground", "sidebar-accent"],
+  // the sidebar has a surface of its own and needs the same floor
+  ["foreground", "sidebar"],
+  ["muted-foreground", "sidebar"],
 ]
 
 // --border is deliberately absent: it draws decorative separators, which 1.4.11 does not bind
@@ -92,7 +91,7 @@ const UI_PAIRS: Array<[string, string]> = [
   ["ring", "background"],
   ["ring", "card"],
   ["primary", "background"],
-  ["sidebar-ring", "sidebar"],
+  ["ring", "sidebar"],
 ]
 
 describe.each(["light", "dark"] as const)("%s theme", (theme) => {

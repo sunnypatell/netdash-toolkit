@@ -15,7 +15,6 @@ import {
   modeOklab,
   modeOklch,
   modeP3,
-  converter,
   formatCss,
   formatHex,
   formatHex8,
@@ -24,7 +23,6 @@ import {
   differenceCiede2000,
   colorsNamed,
   nearest,
-  inGamut,
   clampChroma,
 } from "culori/fn"
 import type { Color, Rgb, Hsl, Oklch } from "culori/fn"
@@ -74,7 +72,6 @@ export interface ContrastCheck {
 
 const NAMED = Object.keys(colorsNamed)
 const nearestNamed = nearest(NAMED, differenceCiede2000())
-const ciede2000 = differenceCiede2000()
 
 function roundTo(value: number, precision: number): number {
   const factor = Math.pow(10, precision)
@@ -91,17 +88,47 @@ function hue(value: number | undefined): number {
   return value === undefined ? 0 : value
 }
 
-/** accepts any css colour: hex 3/4/6/8, named, rgb(), hsl(), hwb(), lab(), lch(), oklab(), oklch(), color(display-p3 ...) */
+const percent = (text: string) => {
+  const value = parseFloat(text)
+  // css writes ink as 0 to 1, print software as 0 to 100
+  return text.endsWith("%") || value > 1 ? value : value * 100
+}
+
+/** any css colour, plus cmyk(), 0xRRGGBB, a bare hex or rgb triple, and a whole declaration */
 export function parseColor(input: string): Color | null {
-  const trimmed = input.trim()
-  if (!trimmed) return null
-  // bare hex without the "#" is what people paste out of design tools
-  const candidate = /^[0-9a-f]{3,8}$/i.test(trimmed) ? `#${trimmed}` : trimmed
-  return parse(candidate) ?? null
+  const text = input
+    .trim()
+    .replace(/^--?[\w-]+\s*:|^[a-z-]+\s*:/i, "")
+    .replace(/(?:\s*!important)?\s*;?$/i, "")
+    .trim()
+  if (!text) return null
+  if (/^[0-9a-f]{3,8}$/i.test(text)) return parse(`#${text}`) ?? null
+
+  const code = /^0x(?:([0-9a-f]{2}))?([0-9a-f]{6})$/i.exec(text)
+  // android and flutter put the opacity first
+  if (code) return parse(`#${code[2]}${code[1] ?? ""}`) ?? null
+
+  const triple = /^(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})$/.exec(text)
+  if (triple)
+    return triple.slice(1).every((part) => Number(part) <= 255)
+      ? (parse(`rgb(${triple.slice(1).join(" ")})`) ?? null)
+      : null
+
+  const ink =
+    /^(?:device-)?cmyk\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)(?:\s*\/\s*([\d.]+)(%?))?\s*\)$/i.exec(
+      text
+    )
+  if (ink) {
+    const [c, m, y, k] = ink.slice(1, 5).map(percent)
+    if (Math.max(c, m, y, k) > 100) return null
+    const alpha = ink[5] ? Math.min(1, Number(ink[5]) / (ink[6] ? 100 : 1)) : 1
+    return cmykToRgb({ c, m, y, k }, alpha)
+  }
+  return parse(text) ?? null
 }
 
 export function rgbToCmyk(color: Color): Cmyk {
-  const { r, g, b } = toRgb(color) as Rgb
+  const { r, g, b } = srgbTriple(color)
   const k = 1 - Math.max(r, g, b)
   const denom = 1 - k
   return {
@@ -127,18 +154,9 @@ export function cmykToRgb(cmyk: Cmyk, alpha = 1): Rgb {
 }
 
 export function rgb255(color: Color): { r: number; g: number; b: number } {
-  const c = toRgb(color) as Rgb
-  const clamp = (n: number) => Math.min(255, Math.max(0, Math.round(n * 255)))
-  return { r: clamp(c.r), g: clamp(c.g), b: clamp(c.b) }
-}
-
-export function hslDisplay(color: Color): { h: number; s: number; l: number } {
-  const c = toHsl(color) as Hsl
-  return {
-    h: Math.round(hue(c.h)),
-    s: Math.round(c.s * 100),
-    l: Math.round(c.l * 100),
-  }
+  const { r, g, b } = srgbTriple(color)
+  const byte = (n: number) => Math.round(n * 255)
+  return { r: byte(r), g: byte(g), b: byte(b) }
 }
 
 export function oklchDisplay(color: Color): { l: number; c: number; h: number } {
@@ -150,18 +168,21 @@ export function oklchDisplay(color: Color): { l: number; c: number; h: number } 
   }
 }
 
+/** srgb notations describe the nearest srgb colour, the others the colour itself */
 export function toStrings(color: Color): ColorStrings {
   const a = alphaOf(color)
+  const srgb = srgbFallback(color)
+  const painted: Rgb = { mode: "rgb", ...srgbTriple(color), alpha: a }
   const { r, g, b } = rgb255(color)
   // 2dp, not the integers the sliders show: an integer hsl() string re-parses up
   // to 5/255 away from the colour it was copied from
-  const hslRaw = toHsl(color) as Hsl
+  const hslRaw = toHsl(srgb) as Hsl
   const hsl = {
     h: roundTo(hue(hslRaw.h), 2),
     s: roundTo(hslRaw.s * 100, 2),
     l: roundTo(hslRaw.l * 100, 2),
   }
-  const hwb = toHwb(color)
+  const hwb = toHwb(srgb)
   const lab = toLab(color)
   const lch = toLch(color)
   const oklab = toOklab(color)
@@ -171,8 +192,8 @@ export function toStrings(color: Color): ColorStrings {
   const suffix = a < 1 ? ` / ${roundTo(a, 3)}` : ""
 
   return {
-    hex: formatHex(toRgb(color)) ?? "#000000",
-    hex8: formatHex8(toRgb(color)) ?? "#000000ff",
+    hex: formatHex(painted) ?? "#000000",
+    hex8: formatHex8(painted) ?? "#000000ff",
     rgb: a < 1 ? `rgb(${r} ${g} ${b} / ${roundTo(a, 3)})` : `rgb(${r} ${g} ${b})`,
     hsl: `hsl(${hsl.h} ${hsl.s}% ${hsl.l}%${suffix})`,
     hwb: `hwb(${roundTo(hue(hwb.h), 2)} ${roundTo(hwb.w * 100, 2)}% ${roundTo(hwb.b * 100, 2)}%${suffix})`,
@@ -245,13 +266,17 @@ export function contrastCheck(
 
 /** closest css named colour plus whether it is an exact match */
 export function nearestNamedColor(color: Color): { name: string; exact: boolean } {
-  const hex = formatHex(toRgb(color)) ?? "#000000"
+  const hex = toStrings(color).hex
   const name = nearestNamed(hex)[0] ?? "black"
-  return { name, exact: ciede2000(hex, name) < 0.5 }
+  return { name, exact: isInSrgbGamut(color) && formatHex(name) === hex }
 }
 
+// half an 8-bit step, so a colour that only rounds past the edge still counts as inside
+const SLACK = 0.5 / 255
+
 export function isInSrgbGamut(color: Color): boolean {
-  return inGamut("rgb")(color)
+  const { r, g, b } = toRgb(color) as Rgb
+  return [r, g, b].every((channel) => channel >= -SLACK && channel <= 1 + SLACK)
 }
 
 /** oklch/lab can describe colours sRGB cannot; this is the sRGB-safe stand-in */
@@ -262,9 +287,56 @@ export function srgbFallback(color: Color): Color {
 // css needs a concrete value for style props; formatCss on a wide-gamut mode
 // would hand the browser something older engines drop entirely
 export function cssPreview(color: Color): string {
-  const { r, g, b } = rgb255(srgbFallback(color))
+  const { r, g, b } = rgb255(color)
   const a = alphaOf(color)
   return a < 1 ? `rgba(${r}, ${g}, ${b}, ${roundTo(a, 3)})` : `rgb(${r}, ${g}, ${b})`
 }
 
-export { formatCss, converter }
+const oklchHex = (l: number, c: number, h: number) =>
+  toStrings({ mode: "oklch", l: Math.min(1, Math.max(0, l)), c, h }).hex
+
+/** the closest shade of the same colour that reaches a contrast ratio, or null if none does */
+export function nearestPassing(color: Color, background: Color, ratio = 4.5): string | null {
+  const { l, c, h } = oklchDisplay(color)
+  for (let step = 0.005; step <= 1; step += 0.005) {
+    for (const next of [l - step, l + step]) {
+      if (next < 0 || next > 1) continue
+      const hex = oklchHex(next, c, h)
+      if (contrastCheck(hex, background).ratio >= ratio) return hex
+    }
+  }
+  return null
+}
+
+export const PALETTE_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+// how light each step is, and how much of the strongest colour it keeps
+const LIGHTNESS = [0.975, 0.94, 0.885, 0.81, 0.71, 0.63, 0.55, 0.485, 0.42, 0.37, 0.27]
+const STRENGTH = [0.07, 0.15, 0.28, 0.48, 0.75, 0.93, 1, 0.97, 0.83, 0.68, 0.45]
+
+export interface PaletteStep {
+  step: number
+  hex: string
+  // the colour the palette was made from
+  own: boolean
+}
+
+/** eleven steps from light to dark that pass through the colour itself */
+export function paletteOf(color: Color): PaletteStep[] {
+  const { l, c, h } = oklchDisplay(srgbFallback(color))
+  const own = LIGHTNESS.reduce(
+    (best, value, i) => (Math.abs(value - l) < Math.abs(LIGHTNESS[best] - l) ? i : best),
+    0
+  )
+  const last = LIGHTNESS.length - 1
+  return PALETTE_STEPS.map((step, i) => {
+    if (i === own) return { step, hex: toStrings(color).hex, own: true }
+    // stretch the light side or the dark side so the steps stay in order
+    const end = i < own ? 0 : last
+    const limit = i < own ? Math.max(LIGHTNESS[0], (l + 1) / 2) : Math.min(LIGHTNESS[last], l / 2)
+    const along = (LIGHTNESS[i] - LIGHTNESS[own]) / (LIGHTNESS[end] - LIGHTNESS[own])
+    const strength = (c * STRENGTH[i]) / STRENGTH[own]
+    return { step, hex: oklchHex(l + (limit - l) * along, Math.min(strength, 0.37), h), own: false }
+  })
+}
+
+export { formatCss }

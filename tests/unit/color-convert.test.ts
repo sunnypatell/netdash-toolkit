@@ -5,10 +5,11 @@ import {
   cmykToRgb,
   contrastCheck,
   cssPreview,
-  hslDisplay,
   isInSrgbGamut,
   nearestNamedColor,
+  nearestPassing,
   oklchDisplay,
+  paletteOf,
   parseColor,
   rgb255,
   rgbToCmyk,
@@ -66,29 +67,47 @@ describe("parsing accepts every css colour form", () => {
   })
 })
 
+describe("colours as people paste them", () => {
+  it.each([
+    ["0x3b82f6", "#3b82f6ff"],
+    ["0x803B82F6", "#3b82f680"],
+    ["59, 130, 246", "#3b82f6ff"],
+    ["59 130 246", "#3b82f6ff"],
+    ["color: #3b82f6;", "#3b82f6ff"],
+    ["--brand: rgb(59 130 246 / 0.5) !important;", "#3b82f680"],
+    ["background-color:tomato", "#ff6347ff"],
+    ["cmyk(0%, 100%, 100%, 0%)", "#ff0000ff"],
+    ["cmyk(0, 100, 100, 0)", "#ff0000ff"],
+    ["device-cmyk(0 1 1 0 / 50%)", "#ff000080"],
+  ])("reads %s", (input, hex8) => {
+    expect(toStrings(parsed(input)).hex8).toBe(hex8)
+  })
+
+  it("rejects numbers that are out of range", () => {
+    for (const input of ["300, 0, 0", "cmyk(120%, 0%, 0%, 0%)", "0x3b82f", "1 2"]) {
+      expect(parseColor(input), input).toBeNull()
+    }
+  })
+
+  it("reads back its own cmyk", () => {
+    const [start, back] = [parsed("#3b82f6"), parsed(toStrings(parsed("#3b82f6")).cmyk)]
+    expect(Math.abs(rgb255(start).r - rgb255(back).r)).toBeLessThanOrEqual(3)
+  })
+})
+
 describe("hue survives extremes when hsl is authoritative", () => {
+  // the round-trip bug: hsl -> rounded rgb -> hsl loses hue whenever s=0
   it("keeps hue at zero saturation", () => {
-    // the round-trip bug: hsl -> rounded rgb -> hsl loses hue whenever s=0
-    const grey: Color = { mode: "hsl", h: 217, s: 0, l: 0.5 }
-    expect(hslDisplay(grey)).toEqual({ h: 217, s: 0, l: 50 })
+    expect(toStrings({ mode: "hsl", h: 217, s: 0, l: 0.5 }).hsl).toBe("hsl(217 0% 50%)")
   })
 
   it("keeps hue at l=0 and l=100", () => {
-    expect(hslDisplay({ mode: "hsl", h: 300, s: 0.9, l: 0 })).toEqual({ h: 300, s: 90, l: 0 })
-    expect(hslDisplay({ mode: "hsl", h: 300, s: 0.9, l: 1 })).toEqual({ h: 300, s: 90, l: 100 })
-  })
-
-  it("loses nothing when only saturation then hue is changed", () => {
-    // simulates the slider path: state stays in hsl mode across edits
-    let state: Color = { mode: "hsl", h: 0, s: 0, l: 0.5 }
-    state = { mode: "hsl", h: 217, s: hslDisplay(state).s / 100, l: hslDisplay(state).l / 100 }
-    expect(hslDisplay(state).h).toBe(217)
-    state = { mode: "hsl", h: hslDisplay(state).h, s: 0.9, l: hslDisplay(state).l / 100 }
-    expect(hslDisplay(state)).toEqual({ h: 217, s: 90, l: 50 })
+    expect(toStrings({ mode: "hsl", h: 300, s: 0.9, l: 0 }).hsl).toBe("hsl(300 90% 0%)")
+    expect(toStrings({ mode: "hsl", h: 300, s: 0.9, l: 1 }).hsl).toBe("hsl(300 90% 100%)")
   })
 
   it("reports hue 0 rather than NaN for an achromatic rgb colour", () => {
-    expect(hslDisplay(parsed("#808080"))).toEqual({ h: 0, s: 0, l: 50 })
+    expect(toStrings(parsed("#808080")).hsl).toBe("hsl(0 0% 50.2%)")
     expect(oklchDisplay(parsed("#808080")).h).toBe(0)
   })
 })
@@ -300,5 +319,64 @@ describe("gamut and naming", () => {
     const near = nearestNamedColor(parsed("#3b82f6"))
     expect(near.exact).toBe(false)
     expect(near.name).toBe("dodgerblue")
+  })
+
+  it("does not call a wide-gamut colour by an srgb name", () => {
+    const red = parsed("color(display-p3 1 0 0)")
+    expect(isInSrgbGamut(red)).toBe(false)
+    expect(nearestNamedColor(red).exact).toBe(false)
+    expect(nearestNamedColor(parsed("#fffffe")).exact).toBe(false)
+  })
+
+  it("gives every srgb notation the same gamut-mapped colour", () => {
+    const strings = toStrings(parsed("oklch(0.7 0.35 150)"))
+    for (const value of [strings.rgb, strings.hsl, strings.hwb]) {
+      const { r, g, b } = rgb255(parsed(value))
+      const own = rgb255(parsed(strings.hex))
+      expect(Math.max(Math.abs(r - own.r), Math.abs(g - own.g), Math.abs(b - own.b))).toBeLessThan(
+        2
+      )
+    }
+    // clipping the channels instead would give a brighter, different green
+    expect(strings.hsl).not.toMatch(/ -|1\d\d\.\d+%/)
+    expect(strings.oklch).toBe("oklch(0.7 0.35 150)")
+  })
+
+  it("treats a colour that only rounds past the edge as inside", () => {
+    for (const hex of ["#ff0000", "#00ff00", "#0000ff", "#ffff00"]) {
+      expect(isInSrgbGamut(parsed(toStrings(parsed(hex)).oklch)), hex).toBe(true)
+    }
+  })
+})
+
+describe("a shade that can be read", () => {
+  it("suggests a nearby shade that passes", () => {
+    for (const [color, background] of [
+      ["#3b82f6", "#ffffff"],
+      ["#eab308", "#ffffff"],
+      ["#1e3a8a", "#000000"],
+      ["#6b7280", "#0f172a"],
+    ]) {
+      const hex = nearestPassing(parsed(color), parsed(background))
+      expect(contrastCheck(hex!, background).ratio, color).toBeGreaterThanOrEqual(4.5)
+      expect(contrastCheck(hex!, background).ratio, color).toBeLessThan(5)
+    }
+  })
+
+  it("says so when no shade can", () => {
+    expect(nearestPassing(parsed("#808080"), parsed("#777777"), 7)).toBeNull()
+  })
+})
+
+describe("palette", () => {
+  it("passes through the colour and only gets darker", () => {
+    for (const hex of ["#3b82f6", "#fde047", "#ffffff", "#000000", "#14532d", "#808080"]) {
+      const steps = paletteOf(parsed(hex))
+      expect(steps).toHaveLength(11)
+      expect(steps.filter((step) => step.own).map((step) => step.hex)).toEqual([hex])
+      const light = steps.map((step) => oklchDisplay(parsed(step.hex)).l)
+      for (let i = 1; i < light.length; i++)
+        expect(light[i], `${hex} ${i}`).toBeLessThanOrEqual(light[i - 1])
+    }
   })
 })

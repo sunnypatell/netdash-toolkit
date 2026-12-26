@@ -64,17 +64,17 @@ export function getToken(): string | null {
   }
 }
 
-export function setToken(token: string | null) {
+function writeToken(token: string | null) {
   try {
     if (token) localStorage.setItem(TOKEN_KEY, token)
     else localStorage.removeItem(TOKEN_KEY)
   } catch {
     // storage blocked: the token simply does not persist
   }
+  listeners.forEach((listener) => listener())
 }
 
-function authorization(): Record<string, string> {
-  const token = getToken()
+function authorization(token = getToken()): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
@@ -109,9 +109,9 @@ function friendlyMessage(type: string, message: string, params: Record<string, s
 
 async function toError(res: Response): Promise<GlobalpingError> {
   const body = (await res.json().catch(() => null)) as ApiErrorBody | null
-  const type = body?.error.type ?? "api_error"
-  const params = body?.error.params ?? {}
-  const message = friendlyMessage(type, body?.error.message ?? res.statusText, params)
+  const type = body?.error?.type ?? "api_error"
+  const params = body?.error?.params ?? {}
+  const message = friendlyMessage(type, body?.error?.message ?? res.statusText, params)
   const retryAfter =
     numberHeader(res.headers, "x-ratelimit-reset") ??
     numberHeader(res.headers, "retry-after") ??
@@ -160,17 +160,29 @@ export async function measure<R extends MeasurementRequest>(
   }
 }
 
-// free to call, so the note can show what is left before the first run
-export async function refreshQuota(signal?: AbortSignal): Promise<Quota | null> {
-  const res = await requestRaw(`${GLOBALPING_API}/limits`, { headers: authorization(), signal })
-  if (!res.ok) return quota
+// free to call, so a token can be tried without spending a test
+async function askQuota(token: string | null) {
+  const res = await requestRaw(`${GLOBALPING_API}/limits`, { headers: authorization(token) })
+  if (!res.ok) throw await toError(res)
   const { create } = ((await res.json()) as RateLimits).rateLimit.measurements
   setQuota({
     limit: create.limit,
     remaining: create.remaining,
     resetsAt: Date.now() + create.reset * 1000,
   })
-  return quota
+}
+
+// kept only once globalping has accepted it. false when this browser blocks storage
+export async function saveToken(token: string): Promise<boolean> {
+  await askQuota(token)
+  writeToken(token)
+  return getToken() === token
+}
+
+export function forgetToken() {
+  writeToken(null)
+  // the count belongs to the address again; a failure only leaves the old number up
+  askQuota(null).catch(() => {})
 }
 
 // globalping wants a token for custom http paths from 2027-02-22; these stay open to everyone

@@ -1,666 +1,489 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { Key, Pause, Play, ShieldCheck, ShieldQuestion, ShieldX, X } from "lucide-react"
+import { FindingList } from "@/components/net/findings"
+import { RawOutput } from "@/components/net/raw-output"
+import { EmptyResult } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { OpenFiles, useFileDrop } from "@/components/tools/shared/files"
+import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
-import {
-  Key,
-  XCircle,
-  AlertTriangle,
-  Clock,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldQuestion,
-  ShieldX,
-  Pause,
-  Play,
-  Lock,
-} from "lucide-react"
-import { ToolHeader } from "@/components/ui/tool-header"
 import { CopyButton } from "@/components/ui/copy-button"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Examples } from "@/components/ui/examples"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/textarea"
+import { ToolHeader } from "@/components/ui/tool-header"
 import {
+  KEY_KIND_LABELS,
   classifyKey,
-  clockFindings,
-  DEFAULT_LEEWAY_SECONDS,
+  formatTokenLifetime,
+  guessSecret,
   inspectJwt,
   isHmacAlg,
-  KEY_KIND_LABELS,
-  parseLeeway,
+  jwtFindings,
+  normalizeTokenInput,
+  readKeyFile,
   timeClaimLabel,
   verifyJwtSignature,
   type DecodedJwt,
+  type JwtClaim,
   type VerifyOutcome,
 } from "@/lib/jwt-decode"
+import { formatBytes } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-const REGISTERED_CLAIMS = ["iss", "sub", "aud", "exp", "nbf", "iat", "jti"]
-
-function formatDate(date: Date) {
-  return date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "medium" })
+const SAMPLES: Record<string, { token: string; key: string }> = {
+  "an expired token": {
+    token:
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lkLmV4YW1wbGUuY29tIiwic3ViIjoidXNlci00MiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwic2NvcGUiOiJyZWFkIHdyaXRlIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE3MDAwMDM2MDB9.m9ii4aJfoVLud2MQC5BD-kFmF2azGrDQAjA-5ZrVQrg",
+    key: "",
+  },
+  "one with its public key": {
+    token:
+      "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjIwMjYtMDEifQ.eyJpc3MiOiJodHRwczovL2lkLmV4YW1wbGUuY29tIiwic3ViIjoidXNlci00MiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwic2NvcGUiOiJyZWFkIHdyaXRlIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.THhT_-0a5OmouNkuIaT0YguJ_MxjgPJhElMDwcWyGsY2zJyzyjzWsrwY2vIIkhyHya-YRgomd6WmXrhTPsNGJw",
+    key: '{"keys":[{"kty":"EC","x":"it2voVl9qwzYOjJh0zjg5tlfF18Pd5xfcqHuMIeUENU","y":"tBhJMAYsGrGuHSJbpaIsFRNNgeD-4sq6IOMfW7hOXOM","crv":"P-256","kid":"2026-01","alg":"ES256","use":"sig"}]}',
+  },
+  "a whole curl command": {
+    token:
+      "curl https://api.example.com/me -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lkLmV4YW1wbGUuY29tIiwic3ViIjoidXNlci00MiIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.RAbm_tR3-rnnxaQ8t2pMtA5gna626t4b3NdTkklBNoA'",
+    key: "",
+  },
+  "an unsigned one": {
+    token: "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1c2VyLTQyIiwiYWRtaW4iOnRydWV9.",
+    key: "",
+  },
 }
 
-function timeToneClasses(state: DecodedJwt["time"]["state"]) {
-  switch (state) {
-    case "expired":
-      return {
-        box: "bg-destructive-surface",
-        icon: "text-destructive",
-        text: "text-destructive",
-      }
-    case "not-yet-valid":
-      return {
-        box: "bg-warning-surface",
-        icon: "text-warning",
-        text: "text-warning",
-      }
-    case "active":
-      return {
-        box: "bg-success-surface",
-        icon: "text-success",
-        text: "text-success",
-      }
-    default:
-      return {
-        box: "bg-muted/50",
-        icon: "text-muted-foreground",
-        text: "text-muted-foreground",
-      }
-  }
-}
+// a capture or a saved request is searched for its token, so it can be far larger than one
+const MAX_TOKEN_FILE = 20 * 1024 * 1024
+const MAX_KEY_FILE = 1024 * 1024
 
-// the verdict is async and the key is typed, so speech waits for the result to settle
-function useSettledText(text: string, delayMs = 700): string {
-  const [settled, setSettled] = useState("")
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => setSettled(text), delayMs)
-    return () => {
-      if (timer.current) clearTimeout(timer.current)
-    }
-  }, [text, delayMs])
-  return settled
-}
+const tooLarge = (file: File, limit: number) =>
+  `${file.name} is ${formatBytes(file.size)}. The limit here is ${formatBytes(limit)}.`
 
 export function JWTDecoder() {
+  // the token and the key stay in this component: neither may reach the url or storage
   const [token, setToken] = useState("")
-  // ticks the countdown; without it the remaining time froze at paste time
-  const [now, setNow] = useState(() => Date.now())
-
-  // the key, like the token, stays in component state: nothing secret goes into the url
   const [keyText, setKeyText] = useState("")
-  const [secretIsBase64, setSecretIsBase64] = useState(false)
-  const [leewayText, setLeewayText] = useState(String(DEFAULT_LEEWAY_SECONDS))
-  const [verification, setVerification] = useState<{
-    input: string
-    outcome: VerifyOutcome
-  } | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const [paused, setPaused] = useState(false)
+  const [fileError, setFileError] = useState<string | null>(null)
 
   const result = useMemo(() => inspectJwt(token, now), [token, now])
-  const decoded = result.ok ? result.jwt : null
-  const error = !result.ok && result.error.code !== "empty" ? result.error : null
-  const hasTimeClaim = decoded !== null && decoded.time.state !== "no-time-claims"
-
-  // sc 2.2.2: the countdown updates indefinitely, so it needs a stop
-  const [paused, setPaused] = useState(false)
+  const jwt = result.ok ? result.jwt : null
+  const error = !result.ok && result.error.code !== "empty" ? result.error.message : null
+  const ticks = jwt !== null && jwt.time.state !== "no-time-claims"
 
   useEffect(() => {
-    if (!hasTimeClaim || paused) return
+    if (!ticks || paused) return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
-  }, [hasTimeClaim, paused])
+  }, [ticks, paused])
 
-  // decoded is rebuilt every tick, so the verify effect keys on these strings instead
-  const verifyToken = decoded?.token ?? ""
-  const verifyAlg = decoded?.alg ?? null
-  const verifyKid = decoded?.kid ?? null
-  const keyKind = classifyKey(keyText)
-  const verifyInput =
-    verifyToken && keyKind !== "none" ? JSON.stringify([verifyToken, keyText, secretIsBase64]) : ""
+  const outcome = useVerification(jwt, keyText)
+  const guessed = useGuessedSecret(jwt)
 
-  useEffect(() => {
-    if (!verifyInput) return
-    let cancelled = false
-    const id = setTimeout(() => {
-      void verifyJwtSignature({ token: verifyToken, alg: verifyAlg, kid: verifyKid }, keyText, {
-        secretEncoding: secretIsBase64 ? "base64" : "utf8",
-      }).then((outcome) => {
-        if (!cancelled) setVerification({ input: verifyInput, outcome })
-      })
-    }, 250)
-    return () => {
-      cancelled = true
-      clearTimeout(id)
-    }
-  }, [verifyInput, verifyToken, verifyAlg, verifyKid, keyText, secretIsBase64])
-
-  // an answer for an earlier token or key is never shown as the answer for this one
-  const outcome = verification && verification.input === verifyInput ? verification.outcome : null
-  const checking = verifyInput !== "" && outcome === null
-  const failed = outcome?.status === "invalid"
-  const reason = outcome?.status === "invalid" ? outcome.reason : null
-
-  const leeway = parseLeeway(leewayText)
-  const leewayError = "error" in leeway ? leeway.error : null
-  const findings =
-    decoded && "seconds" in leeway ? clockFindings(decoded.payload, now, leeway.seconds) : []
-  const skewWarnings = findings.filter((f) => f.beyondLeeway)
-  const skewNotes = findings.filter((f) => !f.beyondLeeway)
-
-  const announcement = useSettledText(
-    outcome === null
-      ? ""
-      : outcome.status === "valid"
-        ? `Signature verified with the pasted ${KEY_KIND_LABELS[outcome.keyKind]}. ${outcome.warnings.join(" ")}`
-        : `Verification failed. ${outcome.reason}`
-  )
-
-  const keyDescribedBy = ["jwt-key-hint", failed ? "jwt-verify-reason" : null]
-    .filter(Boolean)
-    .join(" ")
-
-  const loadSample = () => {
+  const change = (next: string) => {
     setNow(Date.now())
-    setToken(
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE3MDAwMDAwMDAsInJvbGUiOiJhZG1pbiIsImVtYWlsIjoiam9obkBleGFtcGxlLmNvbSJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
-    )
+    setFileError(null)
+    setToken(next)
   }
 
-  const customClaims = decoded
-    ? Object.keys(decoded.payload).filter((k) => !REGISTERED_CLAIMS.includes(k))
-    : []
-
-  const tone = decoded ? timeToneClasses(decoded.time.state) : null
-  const algLabel = decoded?.alg ?? "this token's alg"
+  const open = async ([file]: File[]) => {
+    if (!file) return
+    if (file.size > MAX_TOKEN_FILE) return setFileError(tooLarge(file, MAX_TOKEN_FILE))
+    try {
+      const found = normalizeTokenInput(await file.text()).token
+      if (found.split(".").length >= 3 && !/\s/.test(found)) change(found)
+      else setFileError(`${file.name} has no token in it. One starts with eyJ and has two dots.`)
+    } catch {
+      setFileError(`${file.name} could not be read. Try again, or paste the token.`)
+    }
+  }
+  const drop = useFileDrop((files) => void open(files))
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Key}
         title="JWT Decoder"
-        description="Decode a JSON Web Token, inspect its claims, and verify its signature locally with a secret, a PEM public key or a JWKS"
+        description="Read what a token says and when it runs out, and check its signature, all in this page"
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <CardTitle>JWT Token</CardTitle>
-                  <CardDescription>
-                    Paste a compact JWS, with or without its &quot;Bearer&quot; prefix
-                  </CardDescription>
-                </div>
-                {decoded && (
-                  <div className="flex flex-col items-end gap-1">
-                    {outcome?.status === "valid" ? (
-                      <Badge variant="success" className="gap-1">
-                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                        Signature verified
-                      </Badge>
-                    ) : failed ? (
-                      <Badge variant="destructive" className="gap-1">
-                        <ShieldX className="h-3 w-3" aria-hidden="true" />
-                        Verification failed
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="gap-1">
-                        <ShieldQuestion className="h-3 w-3" aria-hidden="true" />
-                        {checking ? "Checking signature" : "Signature not verified"}
-                      </Badge>
-                    )}
-                    <Badge
-                      variant={
-                        decoded.time.state === "expired"
-                          ? "destructive"
-                          : decoded.time.state === "active"
-                            ? "success"
-                            : "secondary"
-                      }
-                    >
-                      {decoded.time.state === "expired"
-                        ? "Expired"
-                        : decoded.time.state === "not-yet-valid"
-                          ? "Not yet valid"
-                          : decoded.time.state === "active"
-                            ? "Within time window"
-                            : "No time claims"}
-                    </Badge>
-                  </div>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Textarea
-                value={token}
-                onChange={(e) => {
-                  setNow(Date.now())
-                  setToken(e.target.value)
-                }}
-                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                className="h-32 resize-none font-mono text-sm"
-                aria-label="JWT token"
-                spellCheck={false}
-                aria-invalid={error !== null}
-                aria-describedby={error ? "jwt-token-error" : undefined}
-              />
-
-              {error && (
-                <Alert variant="destructive">
-                  <XCircle className="h-4 w-4" />
-                  <AlertDescription id="jwt-token-error">{error.message}</AlertDescription>
-                </Alert>
+      <div className="space-y-2" {...drop.target}>
+        <Field
+          label="Token"
+          error={fileError ?? error}
+          hint={
+            jwt?.strippedPrefix
+              ? `Removed the "${jwt.strippedPrefix}" prefix.`
+              : jwt?.extracted
+                ? jwt.others > 0
+                  ? `This is the first of ${jwt.others + 1} tokens in the text. To read another, paste it on its own.`
+                  : "The token was taken out of the rest of the text."
+                : "A bare token, an Authorization header, a cookie or a whole curl command. It is never sent or saved."
+          }
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              value={token}
+              onChange={(event) => change(event.target.value)}
+              placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className={cn(
+                "scrollbar-slim max-h-56 min-h-24 overflow-y-auto font-mono break-all md:text-sm",
+                drop.over && "border-ring"
               )}
-
-              {decoded?.strippedPrefix && (
-                <p className="text-muted-foreground text-xs">
-                  Removed the &quot;{decoded.strippedPrefix}&quot; prefix and decoded the token
-                  after it.
-                </p>
-              )}
-
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={loadSample}>
-                  Load Sample
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => setToken("")}>
-                  Clear
-                </Button>
-              </div>
-
-              {decoded && tone && (
-                <div className={`rounded-lg p-3 ${tone.box}`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Clock className={`h-4 w-4 ${tone.icon}`} />
-                      <span className={`text-sm font-medium ${tone.text}`}>
-                        {timeClaimLabel(decoded.time)}
-                      </span>
-                    </div>
-                    {hasTimeClaim && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setPaused((v) => !v)}
-                        aria-pressed={paused}
-                      >
-                        {paused ? (
-                          <Play className="mr-1 h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Pause className="mr-1 h-4 w-4" aria-hidden="true" />
-                        )}
-                        {paused ? "Resume countdown" : "Pause countdown"}
-                      </Button>
-                    )}
-                  </div>
-                  <div className="text-muted-foreground mt-1 space-y-0.5 text-xs">
-                    {decoded.time.notBefore && (
-                      <p>Not before (nbf): {formatDate(decoded.time.notBefore)}</p>
-                    )}
-                    {decoded.time.expiresAt && (
-                      <p>Expires (exp): {formatDate(decoded.time.expiresAt)}</p>
-                    )}
-                    {decoded.time.issuedAt && (
-                      <p>Issued at (iat): {formatDate(decoded.time.issuedAt)}</p>
-                    )}
-                    {skewNotes.map((finding) => (
-                      <p key={finding.claim}>{finding.message}</p>
-                    ))}
-                    {decoded.time.state === "no-time-claims" && (
-                      <p>
-                        This token carries no exp and no nbf, so it never expires on its own. Only
-                        the issuer can revoke it.
-                      </p>
-                    )}
-                  </div>
-                  {decoded.time.malformed.length > 0 && (
-                    <p className="text-warning mt-1 text-xs">
-                      Ignored non-numeric time claim(s): {decoded.time.malformed.join(", ")}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {skewWarnings.length > 0 && (
-                <Alert variant="warning">
-                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                  <AlertDescription className="text-foreground space-y-1">
-                    {skewWarnings.map((finding) => (
-                      <p key={finding.claim}>{finding.message}</p>
-                    ))}
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              {decoded?.algIsNone && (
-                <Alert variant="destructive">
-                  <ShieldAlert className="h-4 w-4" />
-                  <AlertDescription>
-                    <strong>alg: &quot;none&quot;</strong> - this token is unsigned. Anyone can
-                    forge one. Servers must reject &quot;none&quot; outright rather than treat it as
-                    a valid algorithm.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lock className="h-4 w-4" aria-hidden="true" />
-                Verify Signature
-              </CardTitle>
-              <CardDescription>
-                Runs in this tab with Web Crypto. The key is never sent anywhere, saved, or written
-                to the URL, and a JWKS URL is never fetched: paste the JSON it returns instead.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="jwt-verify-key">Verification key</Label>
-                <Textarea
-                  id="jwt-verify-key"
-                  value={keyText}
-                  onChange={(e) => setKeyText(e.target.value)}
-                  placeholder={
-                    decoded && !isHmacAlg(decoded.alg)
-                      ? '-----BEGIN PUBLIC KEY-----, a JWK, or {"keys": [...]}'
-                      : "The shared secret, a PEM public key, a JWK or a JWKS"
-                  }
-                  className="h-28 resize-y font-mono text-xs"
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-invalid={outcome?.status === "invalid" && outcome.keyProblem}
-                  aria-describedby={keyDescribedBy}
-                />
-                <p id="jwt-key-hint" className="text-muted-foreground text-xs">
-                  {keyKind === "none"
-                    ? decoded && isHmacAlg(decoded.alg)
-                      ? `${algLabel} is an HMAC: paste the shared secret it was signed with.`
-                      : decoded
-                        ? `${algLabel}: paste the issuer's public key as PEM, a JWK, or the JWKS JSON.`
-                        : "HS256/384/512 take the shared secret; RS, PS, ES and EdDSA take a PEM public key, a JWK or a JWKS."
-                    : `Read as: ${KEY_KIND_LABELS[keyKind]}.`}
-                </p>
-              </div>
-
-              {keyKind === "secret" && (
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="jwt-secret-base64"
-                    checked={secretIsBase64}
-                    onCheckedChange={(checked) => setSecretIsBase64(checked === true)}
-                  />
-                  <Label htmlFor="jwt-secret-base64" className="text-sm font-normal">
-                    The secret is base64 or base64url encoded
-                  </Label>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="jwt-leeway">Clock-skew leeway (seconds)</Label>
-                <Input
-                  id="jwt-leeway"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={86400}
-                  className="w-32 font-mono"
-                  value={leewayText}
-                  onChange={(e) => setLeewayText(e.target.value)}
-                  aria-invalid={leewayError !== null}
-                  aria-describedby={
-                    leewayError ? "jwt-leeway-error jwt-leeway-hint" : "jwt-leeway-hint"
-                  }
-                />
-                <p id="jwt-leeway-hint" className="text-muted-foreground text-xs">
-                  How far iat and nbf may run ahead of this device&apos;s clock before they are
-                  flagged. exp is still read strictly.
-                </p>
-                {leewayError && (
-                  <p id="jwt-leeway-error" className="text-destructive text-sm">
-                    {leewayError}
-                  </p>
-                )}
-              </div>
-
-              {decoded && outcome?.status === "valid" && (
-                <div className="space-y-1">
-                  <Badge variant="success" className="gap-1">
-                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                    Signature verified
-                  </Badge>
-                  <p className="text-muted-foreground text-sm">
-                    Checked as {outcome.alg} against the pasted {KEY_KIND_LABELS[outcome.keyKind]}.
-                  </p>
-                  {outcome.warnings.map((warning) => (
-                    <p key={warning} className="text-warning text-sm">
-                      {warning}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              {decoded && failed && (
-                <div className="space-y-1">
-                  <Badge variant="destructive" className="gap-1">
-                    <ShieldX className="h-3 w-3" aria-hidden="true" />
-                    Verification failed
-                  </Badge>
-                  {reason && (
-                    <p id="jwt-verify-reason" className="text-destructive text-sm">
-                      {reason}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {decoded && checking && (
-                <p className="text-muted-foreground text-sm">Checking the signature...</p>
-              )}
-
-              {/* the badges above are not live; this speaks the verdict once it settles */}
-              <span role="status" className="sr-only">
-                {announcement}
-              </span>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-4">
-          {decoded ? (
-            <>
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle>Header</CardTitle>
-                    <CopyButton
-                      value={JSON.stringify(decoded.header, null, 2)}
-                      label="header json"
-                      size="sm"
-                    />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-muted/50 rounded-lg p-3">
-                    <pre className="overflow-x-auto font-mono text-sm">
-                      {JSON.stringify(decoded.header, null, 2)}
-                    </pre>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Badge variant={decoded.algIsNone ? "destructive" : "secondary"}>
-                      alg: {decoded.alg ?? "missing"}
-                    </Badge>
-                    <Badge variant="secondary">typ: {decoded.typ ?? "absent"}</Badge>
-                    {decoded.kid && <Badge variant="outline">kid: {decoded.kid}</Badge>}
-                    {decoded.crit && (
-                      <Badge variant="outline">crit: {decoded.crit.join(", ")}</Badge>
-                    )}
-                  </div>
-                  {decoded.alg === null && (
-                    <p className="text-muted-foreground mt-2 text-xs">
-                      No alg in the header. A compliant JWS always declares one.
-                    </p>
-                  )}
-                  {(decoded.kid || decoded.crit) && (
-                    <p className="text-muted-foreground mt-2 text-xs">
-                      {decoded.kid && `kid selects which key of the issuer's set signed this. `}
-                      {decoded.crit &&
-                        `crit lists extensions a verifier must understand or reject. `}
-                      Both are only meaningful against alg {decoded.alg ?? "(missing)"}.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle>Payload</CardTitle>
-                    <CopyButton
-                      value={JSON.stringify(decoded.payload, null, 2)}
-                      label="payload json"
-                      size="sm"
-                    />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-muted/50 rounded-lg p-3">
-                    <pre className="overflow-x-auto font-mono text-sm">
-                      {JSON.stringify(decoded.payload, null, 2)}
-                    </pre>
-                  </div>
-
-                  <div className="mt-3 space-y-2">
-                    {typeof decoded.payload.iss === "string" && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Issuer (iss):</span>{" "}
-                        <span className="font-mono">{decoded.payload.iss}</span>
-                      </div>
-                    )}
-                    {typeof decoded.payload.sub === "string" && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Subject (sub):</span>{" "}
-                        <span className="font-mono">{decoded.payload.sub}</span>
-                      </div>
-                    )}
-                    {decoded.audience.length > 0 && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Audience (aud):</span>{" "}
-                        <span className="font-mono">{decoded.audience.join(", ")}</span>
-                      </div>
-                    )}
-                    {decoded.jwtId && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">JWT ID (jti):</span>{" "}
-                        <span className="font-mono">{decoded.jwtId}</span>
-                      </div>
-                    )}
-                    {decoded.time.issuedAt && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Issued At (iat):</span>{" "}
-                        <span className="font-mono">{formatDate(decoded.time.issuedAt)}</span>
-                      </div>
-                    )}
-                    {decoded.time.notBefore && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Not Before (nbf):</span>{" "}
-                        <span className="font-mono">{formatDate(decoded.time.notBefore)}</span>
-                      </div>
-                    )}
-                    {decoded.time.expiresAt && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Expires (exp):</span>{" "}
-                        <span className="font-mono">{formatDate(decoded.time.expiresAt)}</span>
-                      </div>
-                    )}
-                    {customClaims.length > 0 && (
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Custom claims:</span>{" "}
-                        <span className="font-mono">{customClaims.join(", ")}</span>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle>Signature</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-muted/50 rounded-lg p-3">
-                    <p className="font-mono text-sm break-all">
-                      {decoded.signature || "(empty - unsigned token)"}
-                    </p>
-                  </div>
-                  {/* not an Alert: its role would speak on every verdict change, twice with the status above */}
-                  <div className="mt-3 flex items-start gap-3 rounded-lg border p-3 text-sm">
-                    <AlertTriangle
-                      className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <p className="text-muted-foreground">
-                      {outcome?.status === "valid"
-                        ? "The signature matches the pasted key: the header and payload are exactly what that key's holder signed. That says nothing about exp, nbf or aud, which a verifier checks separately."
-                        : failed
-                          ? "This signature did not verify against the pasted key. The reason is under Verify Signature."
-                          : "Nothing here has checked this signature yet. Paste the shared secret or the issuer's public key under Verify Signature; until then a decoded token proves nothing."}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </>
-          ) : (
-            <Card>
-              <CardContent className="flex h-64 items-center justify-center">
-                <div className="text-center">
-                  <Key className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
-                  <p className="text-muted-foreground">Paste a JWT token to decode it</p>
-                </div>
-              </CardContent>
-            </Card>
+            />
+          )}
+        </Field>
+        <div className="flex flex-wrap items-center gap-2">
+          <OpenFiles label="Open a file" onFiles={(files) => void open(files)} />
+          {token && (
+            <Button type="button" variant="ghost" onClick={() => change("")}>
+              <X aria-hidden="true" />
+              Clear
+            </Button>
+          )}
+          {!jwt && (
+            <Examples
+              values={Object.keys(SAMPLES)}
+              onPick={(name) => {
+                change(SAMPLES[name].token)
+                setKeyText(SAMPLES[name].key)
+              }}
+            />
           )}
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Common JWT Claims</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              { claim: "iss", name: "Issuer", desc: "Who created the token" },
-              { claim: "sub", name: "Subject", desc: "The user the token represents" },
-              { claim: "aud", name: "Audience", desc: "Intended recipient(s)" },
-              { claim: "exp", name: "Expiration", desc: "When the token expires" },
-              { claim: "nbf", name: "Not Before", desc: "Token not valid before this time" },
-              { claim: "iat", name: "Issued At", desc: "When the token was created" },
-              { claim: "jti", name: "JWT ID", desc: "Unique identifier for the token" },
-              { claim: "alg", name: "Algorithm", desc: "Header: how the token was signed" },
-              { claim: "kid", name: "Key ID", desc: "Header: which signing key was used" },
-            ].map((item) => (
-              <div key={item.claim} className="rounded-lg border p-3">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="font-mono">
-                    {item.claim}
-                  </Badge>
-                  <span className="text-sm font-medium">{item.name}</span>
-                </div>
-                <p className="text-muted-foreground mt-1 text-xs">{item.desc}</p>
+      {!token.trim() && (
+        <EmptyResult>
+          Who the token is for, when it runs out, what each claim means, and whether anything about
+          it is unsafe.
+        </EmptyResult>
+      )}
+
+      {jwt && (
+        <div className="space-y-8">
+          <Verdict jwt={jwt} outcome={outcome} checking={keyText.trim() !== "" && !outcome}>
+            {ticks && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={paused}
+                onClick={() => {
+                  setPaused(!paused)
+                  setNow(Date.now())
+                }}
+              >
+                {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                {paused ? "Resume clock" : "Pause clock"}
+              </Button>
+            )}
+          </Verdict>
+
+          <Section title="Checks">
+            <FindingList
+              findings={jwtFindings(jwt, now, guessed)}
+              empty="Nothing unsafe in the header or the times."
+            />
+          </Section>
+
+          <Section
+            title="Claims"
+            aside={<CopyButton value={jwt.payloadText} label="payload as JSON" />}
+          >
+            <Claims claims={jwt.claims} now={now} />
+          </Section>
+
+          <VerifySection jwt={jwt} keyText={keyText} onKey={setKeyText} outcome={outcome} />
+
+          <Section title="Header">
+            <Claims claims={jwt.headerClaims} now={now} />
+          </Section>
+
+          <div className="space-y-2">
+            <RawOutput text={jwt.payloadText} label="Payload as JSON" />
+            <RawOutput text={jwt.headerText} label="Header as JSON" />
+            <RawOutput text={jwt.signature} label="Signature" />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// an answer for an earlier token or key is never shown as the answer for this one
+function useVerification(jwt: DecodedJwt | null, keyText: string): VerifyOutcome | null {
+  const [settled, setSettled] = useState<{ input: string; outcome: VerifyOutcome } | null>(null)
+  const token = jwt?.token ?? ""
+  const alg = jwt?.alg ?? null
+  const kid = jwt?.kid ?? null
+  const input = token && keyText.trim() ? `${token}\n${keyText}` : ""
+
+  useEffect(() => {
+    if (!input) return
+    let current = true
+    const timer = setTimeout(() => {
+      void verifyJwtSignature({ token, alg, kid }, keyText).then((outcome) => {
+        if (current) setSettled({ input, outcome })
+      })
+    }, 250)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [input, token, alg, kid, keyText])
+
+  return settled && settled.input === input ? settled.outcome : null
+}
+
+function useGuessedSecret(jwt: DecodedJwt | null): string | null | undefined {
+  const [found, setFound] = useState<{ token: string; secret?: string | null } | null>(null)
+  const token = jwt?.token ?? ""
+  const alg = jwt?.alg ?? null
+  const signature = jwt?.signature ?? ""
+
+  useEffect(() => {
+    if (!token) return
+    let current = true
+    void guessSecret({ token, alg, signature }).then((secret) => {
+      if (current) setFound({ token, secret })
+    })
+    return () => {
+      current = false
+    }
+  }, [token, alg, signature])
+
+  return found?.token === token ? found.secret : undefined
+}
+
+function about({ payload, audience }: DecodedJwt): string {
+  const named = (value: unknown) => (typeof value === "string" && value ? value : null)
+  const issuer = named(payload.iss)
+  const subject = named(payload.sub)
+  const parts = [
+    issuer && `issued by ${issuer}`,
+    subject && `for ${subject}`,
+    audience.length > 0 && `to be used at ${audience.join(", ")}`,
+  ].filter(Boolean)
+  if (parts.length === 0) return "It names no issuer, subject or audience."
+  const sentence = parts.join(", ")
+  return `${sentence[0].toUpperCase()}${sentence.slice(1)}.`
+}
+
+const SPOKEN: Record<DecodedJwt["time"]["state"], string> = {
+  expired: "Expired.",
+  "not-yet-valid": "Not valid yet.",
+  active: "Not expired.",
+  "no-time-claims": "Never expires.",
+}
+
+interface VerdictProps {
+  jwt: DecodedJwt
+  outcome: VerifyOutcome | null
+  checking: boolean
+  children: ReactNode
+}
+
+function Verdict({ jwt, outcome, checking, children }: VerdictProps) {
+  const { state } = jwt.time
+  const badExpiry = [...jwt.time.milliseconds, ...jwt.time.malformed].includes("exp")
+  const unchecked = outcome?.status === "invalid" && !outcome.mismatch
+  const signature =
+    outcome?.status === "valid"
+      ? { Icon: ShieldCheck, tone: "text-success", text: "Signature verified" }
+      : outcome && !unchecked
+        ? { Icon: ShieldX, tone: "text-destructive", text: "Signature does not match" }
+        : {
+            Icon: ShieldQuestion,
+            tone: "text-muted-foreground",
+            text: checking
+              ? "Checking the signature"
+              : unchecked
+                ? "Signature could not be checked"
+                : "Signature not verified",
+          }
+  const timeTone =
+    state === "expired"
+      ? "text-destructive"
+      : state === "active" && jwt.time.msUntilExpiry !== null
+        ? // green is a promise the signature has not made yet
+          outcome?.status === "valid" && "text-success"
+        : "text-warning"
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Answer
+          spoken={`${badExpiry ? `${timeClaimLabel(jwt.time)}.` : SPOKEN[state]} ${about(jwt)} ${signature.text}.`}
+          className="min-w-0"
+        >
+          <span className={cn("tabular font-semibold", timeTone)}>{timeClaimLabel(jwt.time)}.</span>{" "}
+          <span className="break-words">{about(jwt)}</span>
+        </Answer>
+        {children}
+      </div>
+      <p className="flex flex-wrap items-center gap-x-2 text-sm">
+        <signature.Icon className={cn("size-4", signature.tone)} aria-hidden="true" />
+        <span className={cn("font-medium", signature.tone)}>{signature.text}</span>
+        {!outcome && !checking && (
+          <span className="text-muted-foreground">
+            Until then a decoded token proves nothing: anyone can write one.
+          </span>
+        )}
+        {unchecked && (
+          <span className="text-muted-foreground">The reason is under Verify the signature.</span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+function Claims({ claims, now }: { claims: readonly JwtClaim[]; now: number }) {
+  if (claims.length === 0) return <p className="text-muted-foreground text-sm">Empty.</p>
+  return (
+    <dl className="divide-y">
+      {claims.map((claim, index) => {
+        const when = claim.date && !Number.isNaN(claim.date.getTime()) ? claim.date : null
+        return (
+          <div
+            key={index}
+            className="grid grid-cols-1 gap-x-4 py-2 sm:grid-cols-[14rem_1fr] sm:items-start"
+          >
+            <dt className="min-w-0 text-sm">
+              <span className="font-mono font-medium break-all">{claim.name}</span>
+              {claim.meaning && (
+                <span className="text-muted-foreground block text-xs">{claim.meaning}</span>
+              )}
+            </dt>
+            <dd className="flex min-w-0 items-start justify-between gap-3">
+              <div className="min-w-0 py-1 text-sm">
+                {when ? (
+                  <>
+                    <p>
+                      {when.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" })}
+                      <span className="text-muted-foreground tabular">
+                        , {relative(when.getTime() - now)}
+                      </span>
+                    </p>
+                    <p className="text-muted-foreground font-mono text-xs break-words">
+                      {when.toISOString().replace(".000Z", "Z")}, in the token as {claim.text}
+                    </p>
+                  </>
+                ) : (
+                  <p className="scrollbar-slim max-h-48 overflow-y-auto font-mono text-[0.8125rem] leading-5 break-all whitespace-pre-wrap">
+                    {claim.text}
+                  </p>
+                )}
               </div>
+              <CopyButton value={claim.text} label={claim.name} />
+            </dd>
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
+const relative = (ms: number) =>
+  ms >= 0 ? `in ${formatTokenLifetime(ms)}` : `${formatTokenLifetime(ms)} ago`
+
+interface VerifySectionProps {
+  jwt: DecodedJwt
+  keyText: string
+  onKey: (text: string) => void
+  outcome: VerifyOutcome | null
+}
+
+function VerifySection({ jwt, keyText, onKey, outcome }: VerifySectionProps) {
+  const kind = classifyKey(keyText)
+  const [fileError, setFileError] = useState<string | null>(null)
+  const failure = outcome?.status === "invalid" ? outcome : null
+  const shared = isHmacAlg(jwt.alg)
+
+  const change = (text: string) => {
+    setFileError(null)
+    onKey(text)
+  }
+  const open = async ([file]: File[]) => {
+    if (!file) return
+    if (file.size > MAX_KEY_FILE) return setFileError(tooLarge(file, MAX_KEY_FILE))
+    try {
+      change(readKeyFile(new Uint8Array(await file.arrayBuffer())))
+    } catch {
+      setFileError(`${file.name} could not be read. Try again, or paste the key.`)
+    }
+  }
+  const drop = useFileDrop((files) => void open(files))
+
+  return (
+    <Section title="Verify the signature">
+      <div className="space-y-3" {...drop.target}>
+        <Field
+          label="Key"
+          error={fileError ?? failure?.reason}
+          hint={
+            kind !== "none"
+              ? `Read as: ${KEY_KIND_LABELS[kind]}. It stays in this page.`
+              : shared
+                ? `${jwt.alg} is checked with the shared secret it was signed with, as text, hex or Base64. It stays in this page.`
+                : "The issuer's public key as PEM, a certificate, a JWK, or everything at its jwks_uri address. It stays in this page."
+          }
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              // a signature that does not match says nothing about whether the key is well formed
+              aria-invalid={fileError || failure?.keyProblem ? true : undefined}
+              value={keyText}
+              onChange={(event) => change(event.target.value)}
+              placeholder={shared ? "The shared secret" : "-----BEGIN PUBLIC KEY-----"}
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className={cn(
+                "scrollbar-slim max-h-56 min-h-20 overflow-y-auto font-mono break-all md:text-xs",
+                drop.over && "border-ring"
+              )}
+            />
+          )}
+        </Field>
+        <div className="flex flex-wrap items-center gap-2">
+          <OpenFiles
+            label="Open a key file"
+            accept=".pem,.pub,.crt,.cer,.der,.json,.jwk,.jwks,.key,.txt"
+            onFiles={(files) => void open(files)}
+          />
+          {keyText && (
+            <Button type="button" variant="ghost" onClick={() => change("")}>
+              <X aria-hidden="true" />
+              Clear key
+            </Button>
+          )}
+        </div>
+        {outcome?.status === "valid" && (
+          <div className="space-y-1 text-sm">
+            <p className="text-success font-medium">
+              The signature is good: {outcome.alg}, checked with the pasted{" "}
+              {outcome.keyKind === "secret" ? "shared secret" : KEY_KIND_LABELS[outcome.keyKind]}.
+            </p>
+            {outcome.warnings.map((warning) => (
+              <p key={warning} className="text-muted-foreground">
+                {warning}
+              </p>
             ))}
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+      </div>
+    </Section>
   )
 }

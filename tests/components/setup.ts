@@ -20,6 +20,9 @@ vi.mock("@/lib/firebase", () => ({
   writeSessionHint: () => {},
 }))
 
+// a tool that asks on arrival must not reach a real service; suites that need an answer stub their own
+globalThis.fetch = () => Promise.reject(new TypeError("Failed to fetch"))
+
 if (!window.matchMedia) {
   window.matchMedia = ((query: string) => ({
     matches: false,

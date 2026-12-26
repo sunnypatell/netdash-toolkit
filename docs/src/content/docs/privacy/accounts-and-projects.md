@@ -3,7 +3,7 @@ title: Accounts and saved projects
 description: How the optional Firebase account works in NetDash Toolkit, why the SDK is not on the critical path, exactly what Firestore stores, and why a deleted project is tombstoned in localStorage rather than trusted to a resolved delete.
 ---
 
-Signing in is optional and buys exactly one thing: saved projects that sync across devices. Every one of the 50 tools works signed out, and 11 of them can save output to a project, which lives in this browser's storage until you sign in and sync it.
+Signing in is optional and buys exactly one thing: saved projects that sync across devices. Every one of the 53 tools works signed out, and 11 of them can save output to a project, which lives in this browser's storage until you sign in and sync it.
 
 ## Firebase is optional, and the code proves it
 
@@ -26,7 +26,7 @@ Every consumer null-checks rather than assuming:
 | [`lib/sharing.ts`](https://github.com/sunnypatell/netdash-toolkit/blob/main/lib/sharing.ts)                             | `if (!db) return` at the top of every exported function                                                |
 | [`tests/components/setup.ts`](https://github.com/sunnypatell/netdash-toolkit/blob/main/tests/components/setup.ts)       | mocks `@/lib/firebase` to `null` services, so the whole component suite runs in the unconfigured state |
 
-That last row is the useful one. The 50-tool render suite and the axe suite both execute with Firebase unconfigured, so the signed-out path is not a theory; it is the path every component test takes.
+That last row is the useful one. The 53-tool render suite and the axe suite both execute with Firebase unconfigured, so the signed-out path is not a theory; it is the path every component test takes.
 
 The `syncEnabled` guard in the first row lost a clause recently, and the comment records why: it used to also require an already-initialised `db`, which became circular the moment Firestore started loading on demand, because nothing would ever give it a reason to load.
 

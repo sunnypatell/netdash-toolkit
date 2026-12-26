@@ -5,11 +5,15 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
+import { MTUCalculator } from "@/components/tools/mtu-calculator"
 import { SubnetMaskConverter } from "@/components/tools/subnet-mask-converter"
 import { MACFormatter } from "@/components/tools/mac-formatter"
 import { PortReference } from "@/components/tools/port-reference"
+import { BandwidthCalculator } from "@/components/tools/bandwidth-calculator"
+import { NetworkCalculator } from "@/components/tools/network-calculator"
 import { ProtocolReference } from "@/components/tools/protocol-reference"
 import { VLSMPlanner } from "@/components/tools/vlsm-planner"
+import { VLANManager } from "@/components/tools/vlan-manager"
 
 // links prefetch through the router, which only exists inside next
 vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
@@ -64,10 +68,54 @@ function mount(
 }
 
 /** every value any url update carried, so a leak cannot hide in one call */
+function allUrlValues(onUrlUpdate: ReturnType<typeof vi.fn>): string[] {
+  return onUrlUpdate.mock.calls.flatMap((call) => [...call[0].searchParams.values()] as string[])
+}
 
 afterEach(cleanup)
 
 describe("results arrive from the link, with no Calculate button", () => {
+  it("bandwidth calculator answers an old transfer link with its own overhead", () => {
+    // 1 GB over 100 Mbit/s with the old default of 10% overhead is 88.9 s
+    mount(BandwidthCalculator, "?size=1&sizeUnit=GB&speed=100&speedUnit=Mbps")
+    expect(screen.getByText("1m 28s", { selector: "strong" })).toBeTruthy()
+    cleanup()
+
+    // 1 GiB is 1073741824 bytes, so it takes 8.59 s and not 8 s
+    mount(BandwidthCalculator, "?size=1&sizeUnit=GiB&speed=1&speedUnit=Gbps&overhead=0")
+    expect(screen.getByText("8.59s", { selector: "strong" })).toBeTruthy()
+  })
+
+  it("bandwidth calculator solves for the field left empty", () => {
+    mount(BandwidthCalculator, "?tab=download-size")
+    // 100 Mbit/s for an hour is 45e9 bytes, which is 41.91 GiB
+    expect(screen.getByText("45 GB", { selector: "strong" })).toBeTruthy()
+    expect(screen.getByText(/^41\.91 GiB/)).toBeTruthy()
+    cleanup()
+
+    mount(BandwidthCalculator, "?size=1+GB&speed=&time=80+s&overhead=0")
+    expect(screen.getByText("100 Mbps", { selector: "strong" })).toBeTruthy()
+  })
+
+  it("mtu calculator derives MSS on arrival", async () => {
+    mount(MTUCalculator, "?mtu=1500&ip=ipv4&transport=tcp")
+    expect(await screen.findByText("1460", { selector: "strong" })).toBeTruthy()
+    expect(screen.getByText("1440", { selector: "strong" })).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /^calculate$/i })).toBeNull()
+  })
+
+  it("mtu calculator applies encapsulation from an old link", async () => {
+    mount(MTUCalculator, "?mtu=1500&ip=ipv4&transport=tcp&encap=gre")
+    // 1500 - 24 = 1476, so the mss is 1436
+    expect(await screen.findByText("1476", { selector: "strong" })).toBeTruthy()
+    expect(screen.getByText("1436", { selector: "strong" })).toBeTruthy()
+  })
+
+  it("mtu calculator flags an RFC 8200 violation from the link alone", async () => {
+    mount(MTUCalculator, "?mtu=1300&ip=ipv6&transport=tcp&encap=gre")
+    expect(await screen.findByText(/needs links that carry 1280 bytes \(RFC 8200\)/)).toBeTruthy()
+  })
+
   it("subnet mask converter converts on arrival", async () => {
     mount(SubnetMaskConverter, "?mask=26")
     expect(await screen.findByText("11111111.11111111.11111111.11000000")).toBeTruthy()
@@ -88,6 +136,21 @@ describe("results arrive from the link, with no Calculate button", () => {
     expect(await screen.findByText("021a:2bff:fe3c:4d5e")).toBeTruthy()
     expect(screen.getByText("001a-2b3c-4d5e")).toBeTruthy()
     expect(screen.getByText("00000000 00011010 00101011 00111100 01001101 01011110")).toBeTruthy()
+  })
+
+  it("network calculator answers an old ip math link and says where it went", () => {
+    mount(NetworkCalculator, "?tab=ipmath&ip1=10.0.0.5&ip2=10.0.3.200")
+    const href = screen.getByRole("link", { name: "10.0.0.0/22" }).getAttribute("href")
+    expect(href).toMatch(/^\/tools\/subnet-calculator\/?\?q=10\.0\.0\.0%2F22$/)
+    expect(screen.getByRole("link", { name: "CIDR Workbench" })).toBeTruthy()
+  })
+
+  it("network calculator names what limits an old throughput link", () => {
+    mount(NetworkCalculator, "?tab=throughput&bandwidth=1000&rtt=50&window=65535")
+    // 65535 bytes every 50 ms, against the 6.25 MB the path holds
+    expect(screen.getByText("10.49 Mbps", { selector: "strong" })).toBeTruthy()
+    expect(screen.getByText(/window is the limit/, { selector: "div" })).toBeTruthy()
+    expect(screen.getByText(/^6,250,000 bytes/)).toBeTruthy()
   })
 
   it("port reference filters by category from the link", async () => {
@@ -149,6 +212,13 @@ describe("results arrive from the link, with no Calculate button", () => {
     expect(await screen.findByRole("button", { name: "Copy plan as Markdown table" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "Copy free blocks" })).toBeTruthy()
   })
+
+  it("vlan manager writes the vendor an old config link names", () => {
+    mount(VLANManager, "?tab=config&vendor=aruba-cx")
+    const config = screen.getByLabelText("Aruba AOS-CX VLAN and port config").textContent
+    expect(config).toMatch(/no routing/)
+    expect(config).not.toMatch(/switchport/)
+  })
 })
 
 describe("edits are written back to the query string", () => {
@@ -160,6 +230,29 @@ describe("edits are written back to the query string", () => {
 
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
     expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("mask")).toBe("30")
+  })
+
+  it("mtu calculator rewrites mtu as you type", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(MTUCalculator, "?mtu=1500", onUrlUpdate)
+
+    fireEvent.change(screen.getByLabelText("Link MTU"), { target: { value: "9000" } })
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("mtu")).toBe("9000")
+  })
+
+  it("bandwidth calculator drops the old unit parameters once a field is edited", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(BandwidthCalculator, "?size=1&sizeUnit=TB&overhead=0", onUrlUpdate)
+
+    fireEvent.change(screen.getByLabelText("Move this much"), { target: { value: "5 GiB" } })
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    const params = onUrlUpdate.mock.calls.at(-1)?.[0].searchParams
+    expect(params.get("size")).toBe("5 GiB")
+    expect(params.get("overhead")).toBe("0")
+    expect(params.has("sizeUnit")).toBe(false)
   })
 
   it("port reference rewrites the search term", async () => {
@@ -176,6 +269,15 @@ describe("edits are written back to the query string", () => {
 })
 
 describe("no stale result beside invalid input", () => {
+  it("bandwidth calculator clears the time when the speed goes away", async () => {
+    mount(BandwidthCalculator, "?size=1+GB&speed=100+Mbps&overhead=0")
+    expect(screen.getByText("1m 20s", { selector: "strong" })).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText("Over a line of"), { target: { value: "" } })
+
+    await waitFor(() => expect(screen.queryByText("1m 20s", { selector: "strong" })).toBeNull())
+  })
+
   it("subnet mask converter clears the conversions when the mask goes bad", async () => {
     mount(SubnetMaskConverter, "?mask=24")
     expect(await screen.findByText("0xffffff00")).toBeTruthy()
@@ -219,6 +321,23 @@ describe("unbounded lists stay out of the url", () => {
     // blank, not absent: an absent list would open the example as if it were yours
     await waitFor(() => expect(need()).toBe(""))
     expect((list as HTMLTextAreaElement).value).toBe(long)
+    expect(screen.getByText(/too long for the link/)).toBeTruthy()
+  })
+
+  it("keeps a vlan list in the link until it is too long for one", async () => {
+    const onUrlUpdate = vi.fn()
+    mount(VLANManager, "?vendor=cisco-ios", onUrlUpdate)
+    const list = screen.getByLabelText("VLANs")
+
+    fireEvent.change(list, { target: { value: "77 Warehouse" } })
+    await waitFor(() => expect(allUrlValues(onUrlUpdate)).toContain("77 Warehouse"))
+
+    const long = Array.from({ length: 200 }, (_, i) => `${i + 100} Floor-${i}`).join("\n")
+    onUrlUpdate.mockClear()
+    fireEvent.change(list, { target: { value: long } })
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    expect(allUrlValues(onUrlUpdate).join("")).not.toContain("Floor")
+    expect(list).toHaveProperty("value", long)
     expect(screen.getByText(/too long for the link/)).toBeTruthy()
   })
 })

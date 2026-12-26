@@ -44,11 +44,11 @@ const CLOCKS: Clock[] = [
     }),
     arm: (container) => {
       const sample = [...container.querySelectorAll("button")].find(
-        (b) => b.textContent?.trim() === "Load Sample"
+        (b) => b.textContent?.trim() === "an expired token"
       )
       expect(
         sample,
-        "jwt-decoder no longer has a Load Sample button to arm the countdown"
+        "jwt-decoder no longer has an example token to arm the countdown"
       ).toBeDefined()
       fireEvent.click(sample as HTMLButtonElement)
     },

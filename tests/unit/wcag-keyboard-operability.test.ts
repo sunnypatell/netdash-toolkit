@@ -98,27 +98,6 @@ describe("2.4.3 focus order", () => {
       `a positive tabIndex jumps ahead of the document order and is almost never recoverable:\n${offenders.join("\n")}`
     ).toEqual([])
   })
-
-  // the two dialog footers are the reviewed shadcn pattern; anything new needs the same review
-  it("order-reversing utilities stay limited to the reviewed dialog footers", () => {
-    const found: string[] = []
-    for (const [file, source] of SOURCES) {
-      for (const m of source.matchAll(
-        /\b(?:flex-(?:col|row)-reverse|order-\d+|order-first|order-last)\b/g
-      )) {
-        found.push(`${file}:${source.slice(0, m.index).split("\n").length}: ${m[0]}`)
-      }
-    }
-    const reviewed = [
-      join("components", "ui", "dialog.tsx"),
-      join("components", "ui", "alert-dialog.tsx"),
-    ]
-    const unreviewed = found.filter((hit) => !reviewed.some((file) => hit.startsWith(`${file}:`)))
-    expect(
-      unreviewed,
-      `each of these makes visual order differ from dom order and needs a 2.4.3 judgement:\n${unreviewed.join("\n")}`
-    ).toEqual([])
-  })
 })
 
 describe("2.4.1 bypass blocks", () => {

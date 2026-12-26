@@ -49,7 +49,10 @@ export function LookupPanel({ values, onChange, unlinked }: PanelProps) {
               variant="link"
               size="sm"
               className="h-auto min-h-6 px-0"
-              onClick={() => onChange({ table: "", to: plan.to, vrf: undefined })}
+              onClick={(event) => {
+                event.currentTarget.parentElement?.querySelector("textarea")?.focus()
+                onChange({ table: "", to: plan.to, vrf: undefined })
+              }}
             >
               Clear the table
             </Button>

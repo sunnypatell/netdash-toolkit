@@ -5,7 +5,7 @@ import {
 } from "@dnsquery/dns-packet/types.js"
 import { compressIPv6, solicitedNodeMulticast } from "@/lib/network-utils"
 import { eui64Address } from "@/lib/ipv6-address"
-import { lookupLocal, parseMacInput } from "@/lib/oui-vendors"
+import { lookupLocal, parseMacInput } from "@/lib/oui-remote"
 
 // DNS Cache implementation with TTL support
 interface DNSCacheEntry {

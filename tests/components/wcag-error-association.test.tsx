@@ -37,29 +37,29 @@ const CASES: Case[] = [
     slug: "cron-parser",
     load: async () => (await import("@/components/tools/cron-parser")).CronParser,
     search: "?cron=not+a+cron+expression",
-    field: { id: "cron" },
+    field: { label: /^Cron expression$/ },
     says: /field|macro|expression/i,
   },
   {
     slug: "timestamp-converter",
     load: async () => (await import("@/components/tools/timestamp-converter")).TimestampConverter,
     search: "?ts=zzzz",
-    field: { id: "timestamp" },
+    field: { label: /^Time, date or ID$/ },
     says: /\w{4,}/,
   },
   {
     slug: "color-converter",
     load: async () => (await import("@/components/tools/color-converter")).ColorConverter,
     search: "?c=notacolour",
-    field: { id: "color-input" },
+    field: { label: /^Color$/ },
     says: /\w{4,}/,
   },
   {
     slug: "color-converter background",
     load: async () => (await import("@/components/tools/color-converter")).ColorConverter,
     search: "?bg=notacolour",
-    field: { id: "bg-input" },
-    says: /unrecognised background/i,
+    field: { label: /^Background$/ },
+    says: /this background is not a color/i,
   },
   {
     slug: "mac-formatter",
@@ -94,7 +94,7 @@ const CASES: Case[] = [
     slug: "uptime-calculator",
     load: async () => (await import("@/components/tools/uptime-calculator")).UptimeCalculator,
     search: "?uptime=500",
-    field: { id: "uptime" },
+    field: { label: /^Availability or allowed downtime$/ },
     says: /between 0 and 100/i,
   },
   {
@@ -115,7 +115,7 @@ const CASES: Case[] = [
     slug: "data-unit-converter",
     load: async () => (await import("@/components/tools/data-unit-converter")).DataUnitConverter,
     search: "?value=-5",
-    field: { id: "data-value" },
+    field: { label: /^Size or speed$/ },
     says: /zero or more/i,
   },
   {
@@ -128,16 +128,16 @@ const CASES: Case[] = [
   {
     slug: "jwt-decoder",
     load: async () => (await import("@/components/tools/jwt-decoder")).JWTDecoder,
-    type: { label: /jwt token/i, value: "not.a.jwt" },
-    field: { label: /jwt token/i },
+    type: { label: /^Token$/, value: "not.a.jwt" },
+    field: { label: /^Token$/ },
     says: /\w{4,}/,
   },
   {
     slug: "json-formatter",
     load: async () => (await import("@/components/tools/json-formatter")).JSONFormatter,
     // user-event reads braces and brackets as key syntax, so the invalid value avoids both
-    type: { label: /^JSON input$/, value: "not json" },
-    field: { id: "json-input" },
+    type: { label: /^JSON$/, value: "not json" },
+    field: { label: /^JSON$/ },
     says: /\w{4,}/,
   },
 ]
