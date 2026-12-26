@@ -1,36 +1,63 @@
-import { expandIPv6, isValidIPv4, isValidIPv6 } from "./network-utils"
+import { resolveDns } from "@/lib/net/doh"
+import { NetError } from "@/lib/net/request"
+import { reverseName } from "@/lib/net/target"
+import { compressIPv6, expandIPv6, isValidIPv4, isValidIPv6 } from "@/lib/network-utils"
 
-// PTR lives under IN-ADDR.ARPA with reversed octets (rfc 1035 3.5) or IP6.ARPA with reversed
-// nibbles (rfc 3596 2.5); querying "8.8.8.8" verbatim just returns NXDOMAIN
+// the PTR owner name of an address, null for anything else
 export function reverseDnsName(input: string): string | null {
   const address = input.trim()
-  if (isValidIPv4(address)) {
-    return `${address.split(".").reverse().join(".")}.in-addr.arpa`
-  }
-  if (isValidIPv6(address)) {
-    const nibbles = expandIPv6(address).replace(/:/g, "").toLowerCase()
-    if (nibbles.length !== 32) return null
-    return `${nibbles.split("").reverse().join(".")}.ip6.arpa`
-  }
-  return null
+  if (isValidIPv4(address)) return reverseName(address)
+  if (!isValidIPv6(address) || address.includes("%")) return null
+  return reverseName(expandIPv6(address)).toLowerCase()
 }
 
-// true when the user typed an address rather than a name, so a PTR query needs
-// rewriting before it is sent
 export function looksLikeIpAddress(input: string): boolean {
   const address = input.trim()
   return isValidIPv4(address) || isValidIPv6(address)
 }
 
-// the name actually sent to the resolver for a given query, plus whether it was
-// rewritten, so the ui can show what was asked rather than what was typed
+// what to ask the resolver, plus what it was rewritten from, so the ui can say what was asked
 export function resolveQueryName(
   input: string,
   recordType: string
 ): { name: string; rewrittenFrom?: string } {
-  const trimmed = input.trim()
-  if (recordType.toUpperCase() !== "PTR") return { name: trimmed }
-  const reverse = reverseDnsName(trimmed)
-  if (!reverse || reverse === trimmed) return { name: trimmed }
-  return { name: reverse, rewrittenFrom: trimmed }
+  const name = input.trim()
+  const reverse = recordType.toUpperCase() === "PTR" ? reverseDnsName(name) : null
+  return reverse ? { name: reverse, rewrittenFrom: name } : { name }
+}
+
+export interface PtrName {
+  name: string
+  // the name resolves back to the address; null when that could not be checked
+  confirmed: boolean | null
+}
+
+const MAX_NAMES = 8
+
+const canonical = (ip: string) => (ip.includes(":") ? compressIPv6(ip) : ip)
+
+// anyone can put any name on their own address, so each one is looked up again the other way
+export async function reverseNames(ip: string, signal?: AbortSignal): Promise<PtrName[]> {
+  const answer = await resolveDns(reverseDnsName(ip) ?? ip, "PTR", { signal })
+  if (answer.status !== "NOERROR" && answer.status !== "NXDOMAIN") {
+    throw new NetError(
+      "bad-response",
+      answer.resolver,
+      `The reverse zone of ${ip} answered ${answer.status}`
+    )
+  }
+  const names = [...new Set(answer.records.map((record) => record.data.replace(/\.$/, "")))]
+  return Promise.all(
+    names.slice(0, MAX_NAMES).map(async (name) => {
+      try {
+        const forward = await resolveDns(name, ip.includes(":") ? "AAAA" : "A", { signal })
+        const answered = forward.status === "NOERROR" || forward.status === "NXDOMAIN"
+        const matches = forward.records.some((record) => canonical(record.data) === canonical(ip))
+        return { name, confirmed: answered ? matches : null }
+      } catch {
+        signal?.throwIfAborted()
+        return { name, confirmed: null }
+      }
+    })
+  )
 }

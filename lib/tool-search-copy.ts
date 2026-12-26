@@ -1,6 +1,106 @@
 // the words people type into a search engine, which are not always the tool's own name.
 // a slug missing here falls back to the registry's title and description
 export const TOOL_SEARCH_COPY: Record<string, { title: string; description: string }> = {
+  lookup: {
+    title: "IP, domain and ASN lookup",
+    description:
+      "Look up an IP address, domain, prefix or AS number: owner, location, DNS, hosting, routing and reputation from public sources, on one page.",
+  },
+  "dns-tools": {
+    title: "DNS lookup, all records at once",
+    description:
+      "Look up A, AAAA, MX, TXT, NS, CNAME and other DNS records in one go, with a DNSSEC check, a resolver comparison and a trace from the root.",
+  },
+  "whois-lookup": {
+    title: "WHOIS lookup for domains and IPs",
+    description:
+      "See who holds a domain, IP address or AS number, the registrar and status codes, and when the domain expires. Checks up to 20 domains at once.",
+  },
+  "ssl-checker": {
+    title: "SSL certificate checker",
+    description:
+      "Check the certificate a site really sends: who issued it, which names it covers, the chain and the days left, and how to fix what is wrong.",
+  },
+  "email-diagnostics": {
+    title: "SPF, DKIM and DMARC checker",
+    description:
+      "Check SPF, DKIM, DMARC, MTA-STS, DANE and BIMI for a domain, see whether it can be spoofed, and copy the records that stop it.",
+  },
+  "subdomain-finder": {
+    title: "Subdomain finder",
+    description:
+      "Find the subdomains of a domain from public records, see which ones still resolve, and spot aliases that point at nothing.",
+  },
+  "lookalike-domains": {
+    title: "Lookalike domain checker",
+    description:
+      "Find registered domains that imitate yours through typos, swapped letters or lookalike characters, and see which of them accept mail.",
+  },
+  "blocklist-check": {
+    title: "IP and domain blacklist check",
+    description:
+      "See whether an IP address or domain is on the mail and abuse blocklists, what each listing means, and where to ask for removal.",
+  },
+  "cve-lookup": {
+    title: "CVE lookup",
+    description:
+      "Look up a CVE: how severe it is, whether attackers already use it, how likely an attack is, and which products and versions are affected.",
+  },
+  "ioc-extractor": {
+    title: "IOC extractor and defanger",
+    description:
+      "Paste any text to pull out IP addresses, domains, links, hashes and CVEs, then defang them or export CSV, JSON or STIX 2.1.",
+  },
+  "email-header-analyzer": {
+    title: "Email header analyzer",
+    description:
+      "Paste raw email headers to see who really sent a message, every hop and its delay, and whether SPF, DKIM, DMARC and ARC passed.",
+  },
+  "ping-traceroute": {
+    title: "Online ping and traceroute",
+    description:
+      "Ping or traceroute a host from cities around the world, and see the latency, the packet loss and the path the packets take.",
+  },
+  "dns-propagation": {
+    title: "DNS propagation checker",
+    description:
+      "See whether a DNS change has reached resolvers around the world, who still has the old answer, and how long until it clears.",
+  },
+  "my-connection": {
+    title: "What is my IP address?",
+    description:
+      "See your public IPv4 and IPv6 address, your provider and rough location, a WebRTC leak test, and what a website learns when you visit.",
+  },
+  "speed-test": {
+    title: "Internet speed test",
+    description:
+      "Measure download, upload and latency, get a bufferbloat grade, and see what your connection is good for. Nothing to install.",
+  },
+  "port-scanner": {
+    title: "Open port checker",
+    description:
+      "Check whether a port is open, closed or filtered from the internet, test port forwarding, and see the open ports Shodan last recorded.",
+  },
+  "network-tester": {
+    title: "Is it my internet or the website?",
+    description:
+      "Checks DNS, IPv4, IPv6 and the site you cannot reach, step by step, then says in plain words what is down and what to do next.",
+  },
+  "http-headers": {
+    title: "HTTP header checker",
+    description:
+      "Read the response headers of any address in plain words: the server, caching, cookies, compression and timing. You can paste raw headers too.",
+  },
+  "security-headers": {
+    title: "Security headers checker",
+    description:
+      "Grade a site's security headers the way MDN Observatory does, review its Content Security Policy, and copy the lines your server needs.",
+  },
+  "redirect-checker": {
+    title: "Redirect checker",
+    description:
+      "See where a short or suspicious link really ends, and every redirect on the way, without opening it. Finds loops and HTTPS downgrades.",
+  },
   "subnet-calculator": {
     title: "Subnet calculator for IPv4 and IPv6",
     description:

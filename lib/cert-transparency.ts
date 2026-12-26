@@ -1,102 +1,80 @@
-// certspotter sends access-control-allow-origin: *, so it is the one source a page can read.
-// CT logs say what was issued for a name, not what the server presents now.
+import { cached } from "@/lib/net/cache"
+import { NetError, getJson } from "@/lib/net/request"
+import type { IssuedCertificate, IssuedList } from "@/lib/x509/live"
+
+// ct logs say what was issued for a name, not what the server presents now
 const CERTSPOTTER_ENDPOINT = "https://api.certspotter.com/v1/issuances"
 
-export const CT_SOURCE_HOST = "api.certspotter.com"
+const SOURCE_HOST = "api.certspotter.com"
+const FULL_PAGE = 100
+const MAX_PAGES = 5
+const FIELDS = ["dns_names", "issuer", "issuer.caa_domains", "revoked"]
 
-export interface CtIssuance {
+interface Issuance {
   id: string
-  cert_sha256?: string
+  cert_sha256?: string | null
   dns_names?: string[]
-  issuer?: { name?: string; friendly_name?: string }
-  not_before?: string
-  not_after?: string
-  revoked?: boolean
+  not_before: string
+  not_after: string
+  revoked?: boolean | null
+  issuer?: { name?: string; friendly_name?: string; caa_domains?: string[] | null }
 }
 
-export interface TrustProbe {
-  ok: boolean
-  ms: number
-}
+const toIssued = (row: Issuance): IssuedCertificate => ({
+  id: row.id,
+  sha256: row.cert_sha256 ?? null,
+  names: row.dns_names ?? [],
+  issuer: row.issuer?.friendly_name ?? row.issuer?.name ?? "Unknown issuer",
+  caaDomains: row.issuer?.caa_domains ?? [],
+  validFrom: Date.parse(row.not_before),
+  validTo: Date.parse(row.not_after),
+  revoked: row.revoked === true,
+})
 
-export function cleanHostname(input: string): string {
-  let clean = input.trim().toLowerCase()
-  clean = clean.replace(/^[a-z]+:\/\//, "")
-  clean = clean.split("/")[0]
-  clean = clean.split("?")[0]
-  clean = clean.split(":")[0]
-  return clean
-}
-
-// rfc 9110 4.3.4 defers name matching to rfc 6125 6.4.3: a wildcard covers exactly
-// one label, so *.a.com covers b.a.com but not c.b.a.com and not a.com itself
-export function coversHost(names: string[] | undefined, host: string): boolean {
-  if (!names) return false
-  return names.some((raw) => {
-    const name = raw.trim().toLowerCase()
-    if (name === host) return true
-    if (name.startsWith("*.")) {
-      const suffix = name.slice(1)
-      if (!host.endsWith(suffix)) return false
-      return !host.slice(0, host.length - suffix.length).includes(".")
-    }
-    return false
-  })
-}
-
-export function daysUntil(iso: string | undefined, now = Date.now()): number | null {
-  if (!iso) return null
-  const ts = Date.parse(iso)
-  if (Number.isNaN(ts)) return null
-  return Math.floor((ts - now) / 86400000)
-}
-
-export function formatCertDate(iso: string | undefined): string {
-  if (!iso) return "unknown"
-  const ts = Date.parse(iso)
-  if (Number.isNaN(ts)) return iso
-  return new Date(ts).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  })
-}
-
-export function sortIssuancesByExpiry(issuances: CtIssuance[]): CtIssuance[] {
-  return [...issuances].sort(
-    (a, b) => Date.parse(b.not_after ?? "") - Date.parse(a.not_after ?? "")
+// cached page by page, so a list that was cut short carries on where it stopped
+function issuedPage(query: URLSearchParams, signal: AbortSignal): Promise<IssuedCertificate[]> {
+  const url = `${CERTSPOTTER_ENDPOINT}?${query}`
+  return cached(
+    url,
+    { ttlMs: 30 * 60_000, persist: true },
+    async (inner) => {
+      const rows = await getJson<Issuance[]>(url, { signal: inner, timeoutMs: 20_000 })
+      if (!Array.isArray(rows)) {
+        throw new NetError("bad-response", SOURCE_HOST, `${SOURCE_HOST} sent no list`)
+      }
+      return rows.map(toIssued)
+    },
+    signal
   )
 }
 
-// an opaque fetch still fails when the chain does not validate, but that is indistinguishable
-// from dns or network failure, so a failure must not be presented as a certificate problem
-export async function probeBrowserTrust(host: string): Promise<TrustProbe> {
-  const start = Date.now()
-  try {
-    await fetch(`https://${host}/`, { mode: "no-cors", cache: "no-store" })
-    return { ok: true, ms: Date.now() - start }
-  } catch {
-    return { ok: false, ms: Date.now() - start }
-  }
-}
-
-export async function fetchIssuances(host: string): Promise<CtIssuance[]> {
-  const params = new URLSearchParams({ domain: host, include_subdomains: "false" })
-  for (const field of ["dns_names", "issuer", "cert_sha256", "not_before", "not_after"]) {
-    params.append("expand", field)
-  }
-  const res = await fetch(`${CERTSPOTTER_ENDPOINT}?${params.toString()}`)
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`
+// unexpired certificates, newest first: the ones for a host, wildcards included, or for a whole domain
+export async function issuedCertificates(
+  domain: string,
+  signal: AbortSignal,
+  wholeDomain = false
+): Promise<IssuedList & { error?: unknown }> {
+  const query = new URLSearchParams({
+    domain,
+    [wholeDomain ? "include_subdomains" : "match_wildcards"]: "true",
+  })
+  for (const field of FIELDS) query.append("expand", field)
+  const certificates: IssuedCertificate[] = []
+  let complete = false
+  let error: unknown
+  // the oldest come first, so stopping after one page would hide the newest
+  for (let page = 0; page < MAX_PAGES && !complete; page++) {
     try {
-      const body = await res.json()
-      if (body?.message) detail = String(body.message)
-    } catch {
-      // non-json error body, keep the status
+      const batch = await issuedPage(query, signal)
+      certificates.push(...batch)
+      // a short page is the last one, and the empty page behind it would cost another request
+      complete = batch.length < FULL_PAGE
+      if (!complete) query.set("after", batch.at(-1)!.id)
+    } catch (caught) {
+      if (page === 0 || signal.aborted) throw caught
+      error = caught
+      break
     }
-    throw new Error(`Certificate transparency lookup failed: ${detail}`)
   }
-  const data = await res.json()
-  if (!Array.isArray(data)) throw new Error("Certificate transparency lookup returned no list")
-  return sortIssuancesByExpiry(data as CtIssuance[])
+  return { certificates: certificates.sort((a, b) => b.validFrom - a.validFrom), complete, error }
 }
