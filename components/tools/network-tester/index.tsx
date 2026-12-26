@@ -96,7 +96,9 @@ export function NetworkTester() {
     {
       name: "network-tester/checkup",
       input: asIs || !value.trim() ? [asIs] : null,
-      by: (site) => (site ? siteText(site) : ""),
+      // how the connection does is about now, and only what probes say of a site keeps a while
+      by: (site) => (site ? siteText(site) : null),
+      worth: ({ site }) => Boolean(site?.places?.length),
     }
   )
 

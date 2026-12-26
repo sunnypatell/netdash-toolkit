@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
 import { Sidebar } from "@/components/sidebar"
+import { useJumpLinks } from "@/components/use-jump-links"
 import { useNavHandover, useNavState } from "@/components/use-nav-state"
 import { setNavHidden } from "@/lib/nav-state"
 import { cn } from "@/lib/utils"
@@ -26,6 +27,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   )
   const { hidden } = useNavState()
   useNavHandover()
+  useJumpLinks()
   const [drawerOpen, setDrawerOpen] = useState(false)
   // radix restores focus to its own trigger and this dialog has none
   const openedFrom = useRef<HTMLElement | null>(null)

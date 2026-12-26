@@ -37,7 +37,7 @@ describe("an answer that outlives its page", () => {
   it("is there from the first render, with the time it was given and nothing sent", async () => {
     vi.useFakeTimers({ now: 1_000_000, toFake: ["Date"] })
     await finish("a.example")
-    vi.setSystemTime(9_000_000)
+    vi.setSystemTime(1_800_000)
 
     const seen: (string | null)[] = []
     const { result } = renderHook(() => {
@@ -47,8 +47,22 @@ describe("an answer that outlives its page", () => {
     })
     expect(new Set(seen)).toEqual(new Set(["a.example answered"]))
     expect(result.current).toMatchObject({ at: 1_000_000, busy: false, asked: ["a.example"] })
-    expect(result.current.restored).toBe(true)
     expect(answer).toHaveBeenCalledTimes(1)
+  })
+
+  it("lasts from when it was left, however long somebody read it, and not for long", async () => {
+    const minutes = (count: number) => vi.setSystemTime(count * 60_000)
+    vi.useFakeTimers({ now: 0, toFake: ["Date"] })
+    const { result, unmount } = page("a.example")
+    await act(async () => result.current.run("a.example"))
+    minutes(60)
+    unmount()
+    minutes(70)
+    const back = page("a.example")
+    expect(back.result.current.data).toBe("a.example answered")
+    back.unmount()
+    minutes(90)
+    expect(page("a.example").result.current.data).toBeNull()
   })
 
   it("never shows under another input, another run or a run that keeps nothing", async () => {
@@ -151,7 +165,6 @@ describe("open", () => {
     // run is the button, which always asks
     await act(async () => back.result.current.run("a.example"))
     expect(answer).toHaveBeenCalledTimes(2)
-    expect(back.result.current.restored).toBe(false)
   })
 })
 
@@ -174,7 +187,7 @@ describe("moving through the history without leaving the page", () => {
 
     goTo("first")
     rerender({ input: "a.example" })
-    expect(result.current).toMatchObject({ data: "a.example answered", restored: true })
+    expect(result.current).toMatchObject({ data: "a.example answered", busy: false })
     expect(answer).toHaveBeenCalledTimes(2)
   })
 
@@ -184,7 +197,14 @@ describe("moving through the history without leaving the page", () => {
     await act(async () => result.current.run("a.example"))
     rerender({ input: "a.example.or" })
     goTo("jumped")
+    act(() => {
+      const [oldURL, newURL] = ["https://a.example/?q=1", "https://a.example/?q=1#there"]
+      window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL }))
+    })
     rerender({ input: "a.example.or" })
+    expect(result.current.data).toBe("a.example answered")
+    // and typing goes on in the entry the jump made
+    rerender({ input: "a.example.org" })
     expect(result.current.data).toBe("a.example answered")
   })
 
