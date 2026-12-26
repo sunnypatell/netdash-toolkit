@@ -13,6 +13,7 @@ import { LIST_HEADING_ID, ProjectList, optionId } from "@/components/projects/pr
 import { syncText } from "@/components/projects/sync-status"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useStoredHere } from "@/components/use-is-electron"
 import { useAuth } from "@/contexts/auth-context"
 import { useProjects } from "@/contexts/project-context"
 import { dateStamp, downloadTextFile } from "@/lib/download"
@@ -40,6 +41,7 @@ const reason = (error: unknown) =>
   error instanceof Error ? error.message : "Try again in a moment."
 
 export function ProjectManager() {
+  const storedHere = useStoredHere()
   const {
     projects,
     sharedProjects,
@@ -150,7 +152,7 @@ export function ProjectManager() {
     <div className="space-y-6">
       <Heading>
         {!isConfigured ? (
-          <p className="text-muted-foreground text-sm">Saved in this browser only</p>
+          <p className="text-muted-foreground text-sm">Saved {storedHere} only</p>
         ) : user ? (
           <div key="account" className="flex items-center gap-1">
             <p className="text-muted-foreground text-sm">{syncText(sync)}</p>
@@ -168,7 +170,7 @@ export function ProjectManager() {
           </div>
         ) : (
           <div key="sign-in" className="flex flex-wrap items-center gap-3">
-            <p className="text-muted-foreground text-sm">Saved in this browser only</p>
+            <p className="text-muted-foreground text-sm">Saved {storedHere} only</p>
             <Button
               type="button"
               size="sm"
@@ -184,8 +186,8 @@ export function ProjectManager() {
 
       {!persisted && (
         <p role="alert" className="text-destructive text-sm">
-          This browser refused to store the last change, most likely because its storage is full.
-          Export your projects before you close this tab.
+          The last change could not be stored {storedHere}, most likely because the storage is full.
+          Export your projects before you leave.
         </p>
       )}
       {strayProjects.length > 0 && (

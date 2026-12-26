@@ -17,7 +17,7 @@ import {
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useIsElectron } from "@/components/use-is-electron"
+import { useIsElectron, useStoredHere } from "@/components/use-is-electron"
 import { useAuth, type AuthUser, type Outcome } from "@/contexts/auth-context"
 import { useProjects } from "@/contexts/project-context"
 import { count } from "@/lib/projects/format"
@@ -333,6 +333,7 @@ function DeleteForm({ user }: { user: AuthUser }) {
   const { projects, deleteAccount } = useProjects()
   const [password, setPassword] = useState("")
   const [keep, setKeep] = useState(false)
+  const storedHere = useStoredHere()
   const id = useId()
   const own = projects.filter((p) => p.ownerId === user.uid).length
 
@@ -348,7 +349,7 @@ function DeleteForm({ user }: { user: AuthUser }) {
         keep
       )
       toast.success("Account deleted", {
-        description: `${count(removed, "project")} removed from our servers.${keep ? " The copies in this browser are still here." : ""}`,
+        description: `${count(removed, "project")} removed from our servers.${keep ? ` The copies ${storedHere} are still here.` : ""}`,
       })
       return null
     } catch (error) {
@@ -370,7 +371,7 @@ function DeleteForm({ user }: { user: AuthUser }) {
           className="mt-0.5"
         />
         <Label htmlFor={`${id}-keep`} className="leading-snug font-normal">
-          Keep a copy of my projects in this browser
+          Keep a copy of my projects {storedHere}
         </Label>
       </div>
       {user.hasPassword ? (

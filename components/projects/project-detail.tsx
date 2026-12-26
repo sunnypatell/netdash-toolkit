@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useStoredHere } from "@/components/use-is-electron"
 import { canEditProject, type Project, type SharedProject } from "@/contexts/project-context"
 import { copyText } from "@/lib/clipboard"
 import { dateStamp, downloadTextFile } from "@/lib/download"
@@ -78,6 +79,7 @@ export function ProjectDetail({
   className,
 }: ProjectDetailProps) {
   const [ending, setEnding] = useState(false)
+  const storedHere = useStoredHere()
   const ended = useRef(false)
   const menu = useRef<HTMLButtonElement>(null)
 
@@ -108,13 +110,13 @@ export function ProjectDetail({
   const ends = incoming
     ? "You lose access until its owner shares it again. What you added stays in it."
     : reach === "this-copy"
-      ? "Only the copy in this browser is deleted. The account it belongs to keeps its own."
+      ? `Only the copy ${storedHere} is deleted. The account it belongs to keeps its own.`
       : [
           `Its ${count(items.length, "item")} ${items.length === 1 ? "is" : "are"} deleted for good`,
           people > 0 && `, and ${people === 1 ? "1 person loses" : `${people} people lose`} access`,
           ".",
           reach === "account-later" &&
-            " It leaves your account too, the next time you sign in on this browser.",
+            " It leaves your account too, the next time you sign in here.",
         ]
           .filter(Boolean)
           .join("")

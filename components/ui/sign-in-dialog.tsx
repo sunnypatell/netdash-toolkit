@@ -30,7 +30,7 @@ const COPY: Record<View, { title: string; description: string; submit: string }>
   },
   signup: {
     title: "Create an account",
-    description: "Projects already in this browser move into it.",
+    description: "Projects already saved here move into it.",
     submit: "Create account",
   },
   reset: {

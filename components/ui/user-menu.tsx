@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useStoredHere } from "@/components/use-is-electron"
 import { useAuth, type AuthUser } from "@/contexts/auth-context"
 import { useProjects } from "@/contexts/project-context"
 import { count } from "@/lib/projects/format"
@@ -46,6 +47,7 @@ function initialsOf(user: AuthUser): string {
 
 export function AccountMenu({ user }: { user: AuthUser }) {
   const { signOut } = useAuth()
+  const storedHere = useStoredHere()
   const { projects, sync, signedOut } = useProjects()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -66,8 +68,8 @@ export function AccountMenu({ user }: { user: AuthUser }) {
         own.length === 0
           ? undefined
           : keep
-            ? "Your projects are still in this browser."
-            : "Your projects are in your account, not in this browser.",
+            ? `Your projects are still ${storedHere}.`
+            : `Your projects are in your account, not ${storedHere}.`,
     })
   }
 
@@ -132,7 +134,7 @@ export function AccountMenu({ user }: { user: AuthUser }) {
       <AlertDialog open={leaving} onOpenChange={setLeaving}>
         <AlertDialogContent onCloseAutoFocus={returnFocus}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Keep your projects in this browser?</AlertDialogTitle>
+            <AlertDialogTitle>Keep your projects {storedHere}?</AlertDialogTitle>
             <AlertDialogDescription>
               {unsaved > 0
                 ? `${count(unsaved, "change")} made here ${unsaved === 1 ? "has" : "have"} not reached your account, and removing the copies loses ${unsaved === 1 ? "it" : "them"}.`

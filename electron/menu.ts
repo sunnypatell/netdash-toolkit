@@ -47,6 +47,18 @@ export function showContextMenu(window: BrowserWindow, target: ContextMenuParams
   if (items.length > 0) Menu.buildFromTemplate(items).popup({ window })
 }
 
+const hiddenKey = (
+  role: "zoomIn" | "zoomOut",
+  accelerator: string
+): MenuItemConstructorOptions => ({
+  role,
+  accelerator,
+  visible: false,
+  acceleratorWorksWhenHidden: true,
+})
+
+const OPEN_SEARCH = 'document.dispatchEvent(new CustomEvent("netdash:open-command-palette"))'
+
 export function createMenu(current: () => BrowserWindow | null, origin: string): void {
   const isMac = process.platform === "darwin"
   const updates: MenuItemConstructorOptions = {
@@ -97,6 +109,10 @@ export function createMenu(current: () => BrowserWindow | null, origin: string):
         { role: "resetZoom" },
         { role: "zoomIn" },
         { role: "zoomOut" },
+        // electron only knows ctrl and shift with "=", and nothing on the number pad
+        hiddenKey("zoomIn", "CmdOrCtrl+="),
+        hiddenKey("zoomIn", "CmdOrCtrl+numadd"),
+        hiddenKey("zoomOut", "CmdOrCtrl+numsub"),
         { type: "separator" },
         { role: "togglefullscreen" },
       ],
@@ -115,9 +131,10 @@ export function createMenu(current: () => BrowserWindow | null, origin: string):
           // the page handles the keystroke itself; registering it here would swallow it
           registerAccelerator: false,
           click: () => {
-            void current()?.webContents.executeJavaScript(
-              'document.dispatchEvent(new CustomEvent("netdash:open-command-palette"))'
-            )
+            const page = current()?.webContents
+            // the docs have no tool search, and the home page is one
+            if (page && new URL(page.getURL()).pathname.startsWith("/docs/")) open("/")()
+            else void page?.executeJavaScript(OPEN_SEARCH)
           },
         },
       ],
