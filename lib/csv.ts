@@ -12,3 +12,19 @@ function cell(value: unknown): string {
 export function toCsv(headers: readonly string[], rows: ReadonlyArray<readonly unknown[]>): string {
   return [headers, ...rows].map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n"
 }
+
+const CELL = /(?:"([^"]*(?:""[^"]*)*)"|([^,\r\n]*))(,|\r?\n|$)/g
+
+// reads back what toCsv wrote, without the quote its guard put in front
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = []
+  let row: string[] = []
+  for (const [, quoted, bare, end] of text.replace(/\r?\n$/, "").matchAll(CELL)) {
+    row.push((quoted?.replaceAll('""', '"') ?? bare).replace(/^'(?=[=+\-@\t\r])/, ""))
+    if (end === ",") continue
+    rows.push(row)
+    row = []
+    if (end === "") break
+  }
+  return rows
+}

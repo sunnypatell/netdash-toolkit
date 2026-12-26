@@ -26,6 +26,8 @@ export type ProjectItemType =
   | "ssl-check"
   | "whois"
   | "email-diag"
+  // a dated copy of a result. many tools save one and none loads it back
+  | "report"
   | "other"
 
 // a test derives this from the source, so it cannot drift from what a tool really does
@@ -55,7 +57,7 @@ export interface ToolDefinition {
   category: ToolCategory
   features: string[]
   popular?: boolean
-  // set only when the component actually renders SaveToProject; the registry
+  // set only when the component actually renders SaveToProject or SaveReport; the registry
   // must not promise persistence the tool doesn't implement
   projectItemType?: ProjectItemType
   keywords: string[] // drives search

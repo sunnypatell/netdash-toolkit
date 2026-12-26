@@ -45,6 +45,8 @@ export type ItemPatch = Partial<
 export const NAME_MAX = 300
 export const DESCRIPTION_MAX = 10_000
 export const PEOPLE_MAX = 50
+// bytes, under firestore's 1 MiB per document with room for field names and indexes
+export const CLOUD_MAX = 1_000_000
 const ITEMS_MAX = 5000
 const TAGS_MAX = 100
 const TAG_MAX = 50
@@ -240,11 +242,25 @@ export function applyPatch(project: Project, patch: Partial<NewProject>): Projec
   }
 }
 
+// one large item would end syncing for everything saved beside it
+function withinCloud(before: Project, after: Project): Project {
+  if (before.items.length > 0 && cloudSize(after) > CLOUD_MAX && cloudSize(before) <= CLOUD_MAX) {
+    throw new Error(
+      `This would take ${before.name} over 1 MB, the most an account can hold for one project. Choose another project, or start a new one.`
+    )
+  }
+  return after
+}
+
 export function withItem(project: Project, item: ProjectItem): Project {
   if (project.items.length >= ITEMS_MAX) {
     throw new Error(`A project holds up to ${ITEMS_MAX} items. Start a new one.`)
   }
-  return { ...project, items: [...project.items, item], updatedAt: touch(project.updatedAt) }
+  return withinCloud(project, {
+    ...project,
+    items: [...project.items, item],
+    updatedAt: touch(project.updatedAt),
+  })
 }
 
 export function withItemPatch(project: Project, itemId: string, patch: ItemPatch): Project {
@@ -252,7 +268,7 @@ export function withItemPatch(project: Project, itemId: string, patch: ItemPatch
   if (!project.items.some((item) => item.id === itemId)) {
     throw new Error("That saved item was deleted from the project.")
   }
-  return {
+  return withinCloud(project, {
     ...project,
     items: project.items.map((item) => {
       if (item.id !== itemId) return item
@@ -271,7 +287,7 @@ export function withItemPatch(project: Project, itemId: string, patch: ItemPatch
       }
     }),
     updatedAt: touch(project.updatedAt),
-  }
+  })
 }
 
 export function withoutItem(project: Project, itemId: string): Project {
@@ -291,6 +307,10 @@ export function cloudContent(project: Omit<Project, "id">) {
     tags: project.tags,
     updatedAt: project.updatedAt,
   }
+}
+
+export function cloudSize(project: Omit<Project, "id">): number {
+  return new TextEncoder().encode(JSON.stringify(cloudContent(project))).length
 }
 
 export function collaborators(project: Project): Array<[string, ShareEntry]> {

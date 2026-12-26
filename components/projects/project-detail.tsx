@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, type Ref } from "react"
-import { ChevronLeft, Download, FileText, FolderOpen, Pencil, Share2, Trash2 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { useRef, useState } from "react"
+import { ChevronLeft, Copy, MoreHorizontal, Pencil, Plus, Users } from "lucide-react"
+import { toast } from "sonner"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,277 +12,310 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import type { Project, SharedProject } from "@/contexts/project-context"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { canEditProject, type Project, type SharedProject } from "@/contexts/project-context"
+import { copyText } from "@/lib/clipboard"
+import { dateStamp, downloadTextFile } from "@/lib/download"
+import { count, formatDate } from "@/lib/projects/format"
+import { collaborators, type NewProject } from "@/lib/projects/model"
+import { projectReport } from "@/lib/projects/report"
+import { matchingItems } from "@/lib/projects/search"
+import { exportJson, fileSlug } from "@/lib/projects/transfer"
 import { cn } from "@/lib/utils"
-import { AddItemDialog, type NewItem } from "./add-item-dialog"
+import { ItemFormDialog, type ItemFormValues } from "./item-form-dialog"
 import { ItemRow } from "./item-row"
-import { itemBreakdown } from "./item-kind"
-import { PERMISSION } from "./project-list"
-import { ProjectFormDialog, type ProjectFormValues } from "./project-form-dialog"
-import { count, formatDate, text } from "./format"
+import { ProjectFormDialog } from "./project-form-dialog"
+import { HEADING_FOCUS } from "./project-list"
 
 export const DETAIL_HEADING_ID = "project-detail-heading"
 export const ITEMS_HEADING_ID = "project-items-heading"
 
-const HEADING_FOCUS =
-  "focus-visible:ring-ring focus-visible:ring-offset-background rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-
 interface ProjectDetailProps {
   project: Project | SharedProject
-  canEdit: boolean
-  // owner-only controls: export, delete, and editing the name and tags
-  isOwner: boolean
-  canShare: boolean
+  // why the account will not take this project, when it will not
+  refused?: string
+  // the item a link led to
+  wanted: string | null
+  query: string
+  onQuery: (query: string) => void
   onBack: () => void
-  onUpdate: (values: ProjectFormValues) => Promise<void>
-  onExport: () => void
+  onUpdate: (values: NewProject) => Promise<boolean>
+  // absent while signed out, or on a project someone else shared
+  onShare?: () => void
+  // how far a delete goes; unset when it is simply gone
+  reach?: "this-copy" | "account-later"
   onDelete: () => void
-  onShare: () => void
-  shareButtonRef: Ref<HTMLButtonElement>
-  onAddItem: (item: NewItem) => Promise<boolean>
+  onLeave: () => void
+  onAddNote: (values: ItemFormValues) => Promise<boolean>
+  onEditItem: (itemId: string, values: ItemFormValues) => Promise<boolean>
   onRemoveItem: (itemId: string) => void
-  onItemRemoved: () => void
   className?: string
 }
 
 export function ProjectDetail({
   project,
-  canEdit,
-  isOwner,
-  canShare,
+  refused,
+  wanted,
+  query,
+  onQuery,
   onBack,
   onUpdate,
-  onExport,
-  onDelete,
   onShare,
-  shareButtonRef,
-  onAddItem,
+  reach,
+  onDelete,
+  onLeave,
+  onAddNote,
+  onEditItem,
   onRemoveItem,
-  onItemRemoved,
   className,
 }: ProjectDetailProps) {
-  const [editOpen, setEditOpen] = useState(false)
-  const items = Array.isArray(project.items) ? project.items : []
-  const tags = Array.isArray(project.tags) ? project.tags.filter((t) => typeof t === "string") : []
-  const name = text(project.name, "Untitled project")
-  const description = text(project.description)
-  const permission = "permission" in project ? PERMISSION[project.permission] : undefined
-  const PermissionIcon = permission?.icon
-  const breakdown = itemBreakdown(items.map((i) => ({ type: text(i.type, "other") })))
+  const [ending, setEnding] = useState(false)
+  const ended = useRef(false)
+  const menu = useRef<HTMLButtonElement>(null)
+
+  const incoming = "permission" in project
+  const editable = canEditProject(project)
+  const people = collaborators(project).length
+  const { name, description, tags, items } = project
+  const matches = matchingItems(project, query)
+  const shown = [...(matches ?? items)].reverse()
+
+  const copyReport = async () => {
+    if (await copyText(projectReport(project))) {
+      toast.success("Report copied", { description: "Markdown, ready to paste into a ticket." })
+    } else {
+      toast.error("Could not copy the report", {
+        description: "Download it from the menu next to the button instead.",
+      })
+    }
+  }
+
+  const download = (kind: "md" | "json") =>
+    downloadTextFile(
+      kind === "md" ? projectReport(project) : exportJson([project]),
+      `${fileSlug(name)}-${dateStamp()}.${kind}`,
+      kind === "md" ? "text/plain" : "application/json"
+    )
+
+  const ends = incoming
+    ? "You lose access until its owner shares it again. What you added stays in it."
+    : reach === "this-copy"
+      ? "Only the copy in this browser is deleted. The account it belongs to keeps its own."
+      : [
+          `Its ${count(items.length, "item")} ${items.length === 1 ? "is" : "are"} deleted for good`,
+          people > 0 && `, and ${people === 1 ? "1 person loses" : `${people} people lose`} access`,
+          ".",
+          reach === "account-later" &&
+            " It leaves your account too, the next time you sign in on this browser.",
+        ]
+          .filter(Boolean)
+          .join("")
+
+  const facts = [
+    count(items.length, "item"),
+    `changed ${formatDate(project.updatedAt)}`,
+    incoming
+      ? `shared by ${project.ownerEmail || "someone"}, you ${editable ? "can edit" : "can view"}`
+      : people > 0 && `shared with ${people === 1 ? "1 person" : `${people} people`}`,
+  ].filter(Boolean)
 
   return (
     <section
       aria-labelledby={DETAIL_HEADING_ID}
-      className={cn("flex min-w-0 flex-col gap-6 lg:border-l lg:pl-6", className)}
+      className={cn("flex min-w-0 flex-col gap-6 lg:border-l lg:pl-8", className)}
     >
-      <Button variant="ghost" size="sm" className="-ml-2 self-start lg:hidden" onClick={onBack}>
+      <Button
+        type="button"
+        variant="ghost"
+        className="-mb-2 -ml-3 self-start lg:hidden"
+        onClick={onBack}
+      >
         <ChevronLeft aria-hidden="true" />
         Back to projects
       </Button>
 
       <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-1">
-            <h2
-              id={DETAIL_HEADING_ID}
-              tabIndex={-1}
-              className={cn("text-xl font-semibold break-words", HEADING_FOCUS)}
-            >
-              {name}
-            </h2>
-            {description && <p className="text-muted-foreground text-sm">{description}</p>}
-            {/* was a separate "project info" tab holding three facts */}
-            <p className="text-muted-foreground flex flex-wrap gap-x-1.5 text-xs">
-              <span className="tabular">{count(items.length, "item")}</span>
-              <span aria-hidden="true">·</span>
-              <span>updated {formatDate(project.updatedAt)}</span>
-              <span aria-hidden="true">·</span>
-              <span>created {formatDate(project.createdAt)}</span>
-              {"permission" in project && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>shared by {text(project.ownerEmail)}</span>
-                </>
-              )}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {canShare && (
-              <Button
-                ref={shareButtonRef}
-                size="sm"
-                variant="outline"
-                aria-label="Share project"
-                onClick={onShare}
-              >
-                <Share2 aria-hidden="true" />
-                <span className="hidden sm:inline">Share</span>
-              </Button>
-            )}
-            {isOwner && canEdit && (
-              <ProjectFormDialog
-                mode="edit"
-                open={editOpen}
-                onOpenChange={setEditOpen}
-                initial={{ name, description, tags }}
-                onSubmit={async (values) => {
-                  await onUpdate(values)
-                  setEditOpen(false)
-                }}
-              >
-                <Button size="sm" variant="outline" aria-label="Edit project">
-                  <Pencil aria-hidden="true" />
-                  <span className="hidden sm:inline">Edit</span>
-                </Button>
-              </ProjectFormDialog>
-            )}
-            {isOwner && (
-              <Button size="sm" variant="outline" aria-label="Export project" onClick={onExport}>
-                <Download aria-hidden="true" />
-                <span className="hidden sm:inline">Export</span>
-              </Button>
-            )}
-            {isOwner && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-destructive hover:text-destructive"
-                    aria-label="Delete project"
-                  >
-                    <Trash2 aria-hidden="true" />
-                    <span className="hidden sm:inline">Delete</span>
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete this project?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      &quot;{name}&quot; and its {count(items.length, "item")} will be deleted for
-                      good.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive"
-                      onClick={onDelete}
-                    >
-                      Delete
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
-          </div>
+        <div className="space-y-1">
+          <h2
+            id={DETAIL_HEADING_ID}
+            tabIndex={-1}
+            className={cn("text-xl font-semibold break-words", HEADING_FOCUS)}
+          >
+            {name}
+          </h2>
+          <p className="text-muted-foreground text-sm">{facts.join(" · ")}</p>
         </div>
-
-        {(permission || tags.length > 0) && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {permission && PermissionIcon && (
-              <Badge variant="info">
-                <PermissionIcon aria-hidden="true" />
-                {permission.label}
-              </Badge>
-            )}
-            {tags.length > 0 && (
-              <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
-                {tags.map((tag, i) => (
-                  <li key={`${i}-${tag}`}>
-                    <Badge variant="secondary">{tag}</Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        {description && (
+          <p className="max-w-3xl text-sm break-words whitespace-pre-wrap">{description}</p>
         )}
-
-        {breakdown.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Items by tool">
-            {breakdown.map((kind) => {
-              const Icon = kind.icon
-              return (
-                <li key={kind.type}>
-                  <Badge variant="outline" className="gap-1.5 font-normal">
-                    <Icon aria-hidden="true" className="text-muted-foreground" />
-                    {kind.label}
-                    <span className="tabular text-muted-foreground">{kind.count}</span>
-                  </Badge>
-                </li>
-              )
-            })}
+        {tags.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Tags">
+            {tags.map((tag) => (
+              <li key={tag}>
+                <button
+                  type="button"
+                  aria-label={`Find projects tagged ${tag}`}
+                  onClick={() => onQuery(tag)}
+                  className="bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring min-h-7 cursor-pointer rounded-md px-2 text-xs outline-none focus-visible:ring-2"
+                >
+                  {tag}
+                </button>
+              </li>
+            ))}
           </ul>
         )}
+        {refused && (
+          <p role="status" className="text-warning text-sm">
+            Not synced. {refused}
+          </p>
+        )}
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Button
+            type="button"
+            size="sm"
+            disabled={items.length === 0}
+            onClick={() => void copyReport()}
+          >
+            <Copy aria-hidden="true" />
+            Copy report
+          </Button>
+          {onShare && (
+            <Button type="button" size="sm" variant="outline" onClick={onShare}>
+              <Users aria-hidden="true" />
+              Share
+            </Button>
+          )}
+          {editable && (
+            <ProjectFormDialog
+              mode="edit"
+              initial={{ name, description, tags }}
+              onSubmit={onUpdate}
+            >
+              <Button type="button" size="sm" variant="outline">
+                <Pencil aria-hidden="true" />
+                Edit
+              </Button>
+            </ProjectFormDialog>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                ref={menu}
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="More for this project"
+              >
+                <MoreHorizontal aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => download("md")}>Download report</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => download("json")}>Export as JSON</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setEnding(true)}>
+                {incoming ? "Leave project" : "Delete project"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </header>
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
+      <div>
+        <div className="flex items-center justify-between gap-2 border-b pb-2">
           <h3
             id={ITEMS_HEADING_ID}
             tabIndex={-1}
-            className={cn("text-sm font-semibold", HEADING_FOCUS)}
+            className={cn("text-base font-semibold", HEADING_FOCUS)}
           >
             Saved items
           </h3>
-          {canEdit && <AddItemDialog onAdd={onAddItem} />}
+          {editable && (
+            <ItemFormDialog mode="add" onSubmit={onAddNote}>
+              <Button type="button" size="sm" variant="ghost">
+                <Plus aria-hidden="true" />
+                Add a note
+              </Button>
+            </ItemFormDialog>
+          )}
         </div>
 
+        {matches && (
+          <p className="pt-3 text-sm">
+            {matches.length} of {items.length} items match.{" "}
+            <button
+              type="button"
+              className="text-link focus-visible:ring-ring rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2"
+              onClick={() => onQuery("")}
+            >
+              Show all
+            </button>
+          </p>
+        )}
+
         {items.length === 0 ? (
-          <div className="text-muted-foreground flex flex-col items-center rounded-lg border border-dashed px-4 py-10 text-center">
-            <FileText className="mb-2 size-8 opacity-60" aria-hidden="true" />
-            <p className="text-foreground text-sm font-medium">Nothing saved here yet</p>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed">
-              Use Save to project in a tool and pick this project
-              {canEdit ? ", or add an item by hand." : "."}
-            </p>
-          </div>
+          <p className="text-muted-foreground py-4 text-sm">
+            {editable
+              ? "Empty. Press Save to project in a tool and choose this project."
+              : "Nothing saved here yet."}
+          </p>
         ) : (
-          <ul className="space-y-3" aria-labelledby={ITEMS_HEADING_ID}>
-            {items.map((item) => (
+          <ul className="divide-y" aria-labelledby={ITEMS_HEADING_ID}>
+            {shown.map((item) => (
               <ItemRow
                 key={item.id}
                 item={item}
+                projectId={project.id}
                 projectName={name}
-                canEdit={canEdit}
+                canEdit={editable}
+                wanted={item.id === wanted}
+                onEdit={onEditItem}
                 onRemove={onRemoveItem}
-                onRemoved={onItemRemoved}
+                onRemoved={() => document.getElementById(ITEMS_HEADING_ID)?.focus()}
               />
             ))}
           </ul>
         )}
       </div>
-    </section>
-  )
-}
 
-export function ProjectDetailEmpty({
-  hasProjects,
-  className,
-}: {
-  hasProjects: boolean
-  className?: string
-}) {
-  return (
-    <section
-      aria-labelledby={DETAIL_HEADING_ID}
-      className={cn(
-        "text-muted-foreground flex min-h-64 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-12 text-center",
-        className
-      )}
-    >
-      <FolderOpen className="size-10 opacity-60" aria-hidden="true" />
-      <h2 id={DETAIL_HEADING_ID} className="text-foreground text-base font-medium">
-        No project open
-      </h2>
-      <p className="max-w-sm text-sm">
-        {hasProjects
-          ? "Pick a project from the list to see what is saved in it."
-          : "Create a project, or save a result from a tool and it will appear here."}
-      </p>
+      <AlertDialog open={ending} onOpenChange={setEnding}>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            // once it is gone the page decides, because this view goes with it
+            if (!ended.current) menu.current?.focus()
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle className="break-words">
+              {incoming ? `Leave ${name}?` : `Delete ${name}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{ends}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive"
+              onClick={() => {
+                ended.current = !incoming
+                if (incoming) onLeave()
+                else onDelete()
+              }}
+            >
+              {incoming ? "Leave" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   )
 }
