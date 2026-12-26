@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useId, useMemo, useState } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { Network } from "lucide-react"
 import { EmptyResult, LoadingRows, RunError } from "@/components/net/run-status"
@@ -196,16 +196,11 @@ export function SubdomainFinder() {
   // the counts move with every dns answer, so only the settled ones are read out
   const settled = names.length > 0 && names.every((row) => checks.has(row.name))
 
-  const { restored } = search
-  const opened = useRef<CheckLog | undefined>(undefined)
   const checkVisible = useCallback(
     (list: readonly string[]) => {
-      if (!domain) return
-      // a search brought back sends nothing until other rows come into view
-      if (restored && opened.current !== log) opened.current = log
-      else checkPage(domain, list)
+      if (domain) checkPage(domain, list)
     },
-    [domain, log, restored, checkPage]
+    [domain, checkPage]
   )
 
   return (
