@@ -12,7 +12,7 @@ cask "netdash" do
   end
 
   name "NetDash Toolkit"
-  desc "Professional network engineering toolkit with 40+ networking tools"
+  desc "Network and OSINT tools with native ping, traceroute and port scanning"
   homepage "https://github.com/sunnypatell/netdash-toolkit"
 
   livecheck do
@@ -20,17 +20,20 @@ cask "netdash" do
     strategy :github_latest
   end
 
-  app "NetDash Toolkit.app"
+  depends_on macos: :ventura
 
-  caveats <<~CAVEATS
-    this app is ad-hoc signed (not notarized). install with
-    --no-quarantine, or clear the quarantine flag after install:
-      xattr -cr "/Applications/NetDash Toolkit.app"
-  CAVEATS
+  app "NetDash Toolkit.app"
 
   zap trash: [
     "~/Library/Application Support/netdash-toolkit",
     "~/Library/Preferences/com.sunnypatell.netdash-toolkit.plist",
     "~/Library/Saved Application State/com.sunnypatell.netdash-toolkit.savedState",
   ]
+
+  caveats <<~CAVEATS
+    #{token} is not notarized, because Apple charges for that. macOS blocks the
+    first launch until you allow it. Either open System Settings > Privacy &
+    Security and choose Open Anyway, or run:
+      xattr -cr "#{appdir}/NetDash Toolkit.app"
+  CAVEATS
 end

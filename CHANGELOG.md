@@ -7,58 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+## [4.0.0] - 2026-12-26
 
-- **dns answers that read as `[object Object]`.** quad9 and opendns answer in wire format, and sshfp and rrsig records were stringified as objects. rrsig rows come back on any signed zone because queries set the do bit, so this reached ordinary lookups too.
-- **routing configs that ios rejects.** ospf router-id and process id, and eigrp as number and router-id, were written unchecked, and ospf area authentication left out the interface keys it depends on. the limits now come from the cisco command references.
-- **acl translations that permitted more than the rules said** on junos and pan-os.
-- **inputs that parsed loosely.** `24abc` read as a /24 in the subnet, ipv6 and vlsm tools; cron day-of-month and day-of-week are now ANDed when either starts with `*`, as cronie does; windows and csv dhcp rows were dropped or doubled, and a mac in free-form arp output lost its last octet; rounded sizes and durations now carry into the next unit instead of printing `1024.0 KiB` or `1m 60s`.
-- **network checks** submit once per enter, and a stale reply can no longer overwrite a newer one.
-- **networking math that returned confident wrong answers.** `/0` produced netmask `255.255.255.255` (js shift counts are mod 32), so every default route generated as a host route and the classic `network 0.0.0.0 255.255.255.255` ospf statement was rejected. `summarizeCIDRs` emitted an impossible `/33` and dropped merged ranges. `ipv4ToInt` accepted `a.b.c.d`. addresses were classified from the network address, so `192.168.1.5/8` read as public.
-- **five vendor parsers matched zero lines of real cli output.** aruba, juniper, fortigate, hp and mikrotik all had the wrong column order or mac format; juniper and fortigate shared a byte-identical regex that produced duplicate entries with conflicting interfaces.
-- **ping and port scan were dead on the deployed site.** a bare hostname defaulted to `http://`, which an https page blocks as mixed content before the request leaves the browser. it worked on localhost (http), which is why it survived. bare hosts now adopt the page's scheme.
-- **three tools invented their results.** the port scanner reported `Math.random() > 0.8` as "open"; traceroute returned five hardcoded hops with random jitter added to look measured; the mtu calculator subtracted the ethernet header from the link mtu and reported 1446 where the answer is 1460.
-- **every toast in the app was silent.** two toast systems shipped, neither was mounted, so 51 "copied"/"saved"/"failed" messages rendered nothing.
-- **conflict detection fabricated conflicts** when one host appeared in two sources, and **generated switch configs did not paste** (`description` is not valid in ios vlan context; aos-cx ports need `no routing`).
-- **a deleted project came back after a refresh**, through two independent defects. `deleteFromCloud` treated a null `user` as proof there was no cloud copy and reported success, but auth resolves asynchronously, so a delete issued before it resolved removed the project locally and left the firestore document untouched. and the snapshot merge classified the just-deleted project as "local only" and re-uploaded it. deletions are now tombstoned in `localStorage` under `netdash-deleted-projects`, written before the request so a reload mid-delete cannot resurrect it, and retired only by a snapshot confirming the cloud copy is gone rather than by `deleteDoc` resolving. `tests/components/project-delete.test.tsx` covers both defects, including replaying an in-flight snapshot that still carries the deleted project.
-- **`prefixToMaskInt` accepted a fractional prefix and returned the wrong mask.** the guard checked the range but not integrality, and js truncates the shift count to an int32, so `prefixToNetmask(24.5)` shifted by 7 and returned a `/25` mask, and `23.1` returned a `/24`. every fractional input silently rounded the prefix up. it now throws, and the ipv6 sibling's `Number.isInteger` guard is the one it was missing.
+nearly every tool was rebuilt. the ones that used to say "desktop only" now work in the browser, and every answer says where it came from.
 
 ### Added
 
-- **answers from pasted input.** paste a cidr, address, mac, port, epoch, cron line or domain into the home search and the answer shows inline, offline, with the owning tool one enter away
-- **pins, resumable recents, copy link and reset** on every tool. search matches every word, command-line names such as `dig`, `mtr` and `ipcalc`, and one typo
-- **dns record types** caa, ds, dnskey, https, svcb, tlsa, naptr and sshfp, read field by field and copyable as dig lines
-- **local jwt signature verification** with `jose`, from a secret, pem, jwk or jwks, with no network request
-- **routing:** ospf area types, area authentication and passive interfaces, eigrp passive interfaces, and summarise and longest-prefix-match modes
-- **a desktop go menu** with back, forward, home and find a tool
-- **a route per tool** at `/tools/<slug>`, so tools are deep-linkable and the back button works
-- **1,250+ unit tests** across 76 files in `tests/unit/`, over the address math, the vendor parsers, the electron output parsers and the csp/egress invariants, with fixtures captured from real `ping`/`traceroute`/`arp` output, plus a component suite in `tests/components/` that mounts every tool and runs axe against the wcag 2.2 aa tag set
-- **registry invariant tests** that fail when the registry and the code disagree
-- **dashboard search** over the tool keywords that were already in the registry and unused
-- **a documentation site** at `/docs`, built with astro starlight from its own pnpm project, copied into `public/docs/` by `pnpm build:docs` and therefore served offline by the desktop app. the per-tool pages are generated from `lib/tool-registry.ts` on every build, and `docs/scripts/check-counts.mjs` fails the build when a hand-written page states a tool count the registry no longer supports
-- **a content-security-policy on both builds**, held in `electron/csp.ts` as data; `tests/unit/csp.test.ts` asserts the desktop policy serialises identically to the one in `vercel.json`, and derives the third-party egress list from the source tree so a new outbound host fails ci rather than a user
-- **a wcag 2.2 aa gate**: axe-core against every tool scoped to the 2.2 aa tag set, a token-contrast test that parses `app/globals.css` directly, and dedicated suites for the criteria axe cannot see (target size, focus indicators, keyboard operability, reflow and text spacing)
-- **url state on every tool**, so a result is a shareable link
-- `RELEASING.md`
+- **15 new tools:** lookup, dns propagation, what is my ip, speed test, subdomain finder, lookalike domains, blocklist check, cve lookup, ioc extractor, email header analyzer, certificate decoder, cidr workbench, dhcp options, dns record builder and packet decoder
+- **real network tests in the browser.** ping, traceroute, port checks, live certificates and raw response headers now run from probes around the world, through [globalping](https://globalping.io). results are public to anyone with the link, and each page says so before you run anything
+- **one search for everything.** paste an address, domain, network, hash, token, certificate, mail header or packet and get an answer in place, or ask in plain words, like "is this website safe". ctrl k opens it anywhere
+- **native networking on the desktop:** icmp ping, an mtr-style traceroute, tcp scans with banners, dns to any server, tls with starttls, whois, path mtu, and this machine's interfaces, router and open ports
+- **what each tool sends, on the tool itself.** it names every service it asks and when, and the ones that send nothing say that too
+- **why mail lands in spam:** email diagnostics reads spf, dkim and dmarc together and says which one to fix first
+- **reminders before a certificate runs out,** as a calendar file
+- **dns record types** caa, ds, dnskey, https, svcb, tlsa, naptr and sshfp, read field by field
+- **pins, recent tools, copy link and reset** on every tool, with the inputs kept in the link. secrets never are
+- **terms, privacy, acceptable use and credits** pages, and a documentation site at `/docs`
+- **use without a connection:** pages you have opened keep working offline
+- **sign-in on the desktop,** with an email address, so projects sync there too
+- **linux arm64 and windows arm64 builds**
 
 ### Changed
 
-- **a graphite and teal design system** with success, warning and info tokens. every tool is off raw tailwind palette classes, `tests/unit/palette-classes.test.ts` keeps it that way, and `tests/unit/contrast.test.ts` measures composited overlays as well as token pairs
-- **saved project items reopen their tool** at the link they were saved from, and an untrusted href is refused
-- **result cards are spec sheets**: a definition list with a named copy per row and a copy all
-- **the registry is the single source of truth.** the 51-case switch, the sidebar's duplicated lists, about.tsx's 16 hand-written tool entries, and a second copy of the `ProjectItemType` union are gone.
-- **dashboard first load js: 530 kB -> 131 kB**, since tools are per-route chunks instead of 49 eager imports
-- shared `lib/clipboard`, `lib/download` and `lib/format` replace 21 hand-rolled clipboard handlers, 19 blob-download blocks, and two conflicting byte-unit ladders
-- **every multi-tool file split into a directory with the logic extracted to `lib/`**. 20 tool components became directories of panels, and roughly 30 new `lib/` modules came out of them, including `browser-limits` (the cors safelist and the fetch standard's blocked-port table), `port-probe`, `browser-ping`, `hash`, `mtu`, `security-header-grade` and `http-relay`. the point was testability: logic in a component can only be tested by mounting it
-- **the firebase sdk is no longer on the critical path.** `lib/firebase.ts` holds type-only imports and three dynamic `import()` calls; `auth`, `db` and `googleProvider` are live bindings filled by `ensureAuth()` and `ensureFirestore()`. whether a visitor has a session is answered from a `netdash-auth-session` hint in `localStorage`, falling back to probing `indexedDB.databases()` for firebase auth's own store, so a signed-out visitor does not load the sdk to be told they are signed out. one gap remains: `components/ui/user-menu.tsx` imports the account-settings dialog statically and that dialog imports `firebase/auth` as values, so the auth chunk is still fetched on client mount, off the critical path
-- **one ui vocabulary across the 48 tools.** copy is silent everywhere and runs through `lib/clipboard`; export labels are bare `Export` for a single export and name the format only where formats sit side by side; validation errors that reject a malformed value read `Invalid X` with no trailing period; and privacy sentences duplicated in individual tools were deleted where `ToolShell`'s shared `RuntimeDisclosure` already states them. json export added to whois lookup, network tester, security headers, redirect checker, email diagnostics and dns tools, with the security-header and redirect payloads carrying `verified: false` when the result came through the relay
-- **`pnpm build` now builds the docs first**, so a docs failure fails the app build rather than shipping a stale or missing `/docs`
-- **the docs count gate is anchored to the noun it counts.** `docs/scripts/check-counts.mjs` no longer treats a bare `the other N` as a networked-tool count, because it fired on "the other 9 are not input errors" in the accessibility conformance record; the four prose sites now spell it `N networked tools`
-- next 15.5.21 plus patched transitives; **runtime dependencies 54 -> 37**
+- **a new design**, built on black and white with colour kept for data, in light and dark, and usable with a keyboard, a screen reader or a phone
+- **each answer comes first**, in one sentence, with the evidence under it and the next step after that
+- **every tool has its own page** at `/tools/<slug>/`. old links redirect
+- **projects** keep a result from most tools. planners open it again with the same inputs, and lookups, scans and tests keep a dated report. projects export and import as one file
+- **the desktop app is sandboxed** and serves its pages from its own `app://` address in place of a local port. projects saved on this device move over on the first start
+- **results stay** for a while when you go back to a tool, and when you switch between its tabs
+- **faster pages:** a first visit needs a third of the requests, and a link fetches its page only when you mean to click it
+- next.js 16, react 19.3 and electron 45
+
+### Fixed
+
+- **projects that lost work.** a deleted project could come back, a save made on a second device could be overwritten, and items could be lost when two edits crossed
+- **results that were made up.** the port scanner guessed, traceroute showed five fixed hops, and the mtu calculator subtracted the wrong header
+- **wrong answers in address math:** the mask of a /0, summaries that dropped ranges, fractional prefixes, and addresses classed by their network
+- **configs that routers rejected** in the ospf, eigrp, vlan and access list generators, and access lists that permitted more than the rules said
+- **vendor output that did not parse** from aruba, juniper, fortigate, hp and mikrotik
+- **messages that never appeared** after copying, saving or a failure
 
 ### Removed
 
-- the unreachable `network-analyzer` tool (809 lines, metrics were `Math.random()`) and the unused `responsive-tabs` component
+- the network analyzer, whose numbers were random
+- the cors proxies that lookups used to pass through. requests now go straight to the service that answers
+
+### Security
+
+- shared projects are checked by the database rules, field by field, and nobody can list accounts
+- a content security policy on the site and in the desktop app, and a test that fails when a tool asks a service the privacy page does not name
 
 ## [3.0.1] - 2026-06-11
 
@@ -195,7 +192,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Responsive design for mobile and tablet devices
 - calculations run client-side with no backend; the tools that must query the network name their upstream host before sending
 
-[Unreleased]: https://github.com/sunnypatell/netdash-toolkit/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/sunnypatell/netdash-toolkit/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/sunnypatell/netdash-toolkit/compare/v3.0.1...v4.0.0
 [3.0.1]: https://github.com/sunnypatell/netdash-toolkit/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/sunnypatell/netdash-toolkit/compare/v2.7.0...v3.0.0
 [2.7.0]: https://github.com/sunnypatell/netdash-toolkit/compare/v2.6.0...v2.7.0
