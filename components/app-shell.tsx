@@ -1,35 +1,33 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useRef, useState, useSyncExternalStore } from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { Sidebar } from "@/components/sidebar"
-import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { Header } from "@/components/header"
+import { Sidebar } from "@/components/sidebar"
+import { useNavHandover, useNavState } from "@/components/use-nav-state"
+import { setNavHidden } from "@/lib/nav-state"
 import { cn } from "@/lib/utils"
 
-// a mount decision, not a css one: a css-hidden radix dialog still traps focus and locks body scroll
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false)
+const DESKTOP = "(min-width: 1024px)"
 
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)")
-    const sync = () => setIsDesktop(mq.matches)
-    sync()
-    mq.addEventListener("change", sync)
-    return () => mq.removeEventListener("change", sync)
-  }, [])
-
-  return isDesktop
+function subscribeWidth(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
 }
 
-const NAV_KEY = "netdash-nav-hidden"
-
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const isDesktop = useIsDesktop()
+  // a mount decision, not a css one: a css-hidden radix dialog still traps focus and locks body scroll
+  const isDesktop = useSyncExternalStore(
+    subscribeWidth,
+    () => window.matchMedia(DESKTOP).matches,
+    () => false
+  )
+  const { hidden } = useNavState()
+  useNavHandover()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // rendered open in the static html, so the common case never shifts on hydration
-  const [navHidden, setNavHidden] = useState(false)
-  // radix restores focus to its own Trigger and this dialog has none, so remember what opened the drawer
+  // radix restores focus to its own trigger and this dialog has none
   const openedFrom = useRef<HTMLElement | null>(null)
 
   const setDrawer = useCallback((open: boolean) => {
@@ -37,27 +35,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setDrawerOpen(open)
   }, [])
 
-  useEffect(() => {
-    try {
-      setNavHidden(localStorage.getItem(NAV_KEY) === "1")
-    } catch {
-      // blocked storage just means the navigation starts visible
-    }
-  }, [])
-
-  const toggleNav = useCallback(() => {
-    if (!isDesktop) {
-      setDrawer(!drawerOpen)
-      return
-    }
-    const next = !navHidden
-    setNavHidden(next)
-    try {
-      localStorage.setItem(NAV_KEY, next ? "1" : "0")
-    } catch {
-      // persistence is a nicety; never let it break the click
-    }
-  }, [isDesktop, drawerOpen, navHidden, setDrawer])
+  const toggleNav = () => {
+    if (isDesktop) setNavHidden(!hidden)
+    else setDrawer(!drawerOpen)
+  }
 
   return (
     <div className="bg-background flex h-dvh">
@@ -69,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Skip to main content
       </a>
 
-      <div className={cn("hidden shrink-0", !navHidden && "lg:block")}>
+      <div data-nav="desktop" className={cn("hidden shrink-0", !hidden && "lg:block")}>
         <Sidebar />
       </div>
 
@@ -97,14 +78,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header
           onToggleNav={toggleNav}
-          navOpen={isDesktop ? !navHidden : drawerOpen}
-          showBrand={navHidden}
+          navOpen={isDesktop ? !hidden : drawerOpen}
+          showBrand={hidden}
         />
         {/* the scroll container is the wrapper, not <main>: a <footer> nested in <main> gets no contentinfo landmark */}
-        <div className="scrollbar-slim flex flex-1 flex-col overflow-auto">
+        <div className="scrollbar-slim relative flex flex-1 flex-col overflow-auto">
           <main
             id="main-content"
-            className="mx-auto w-full max-w-300 flex-1 px-4 py-6 sm:px-6 lg:px-8"
+            className="mx-auto w-full max-w-300 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8"
             tabIndex={-1}
           >
             {children}
