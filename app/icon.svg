@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title" fill="none">
-  <title id="title">NetDash</title>
-  <rect width="64" height="64" rx="14" fill="#16181b" />
-  <path d="M14 46 27 28l10 10 13-19" stroke="#eceef0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="14" cy="46" r="5" fill="#eceef0" />
-  <circle cx="27" cy="28" r="4" fill="#eceef0" />
-  <circle cx="37" cy="38" r="4" fill="#eceef0" />
-  <circle cx="50" cy="19" r="7" fill="#4fce8a" />
-</svg>

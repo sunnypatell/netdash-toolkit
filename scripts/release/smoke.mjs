@@ -33,7 +33,8 @@ function freePort() {
 
 // runs in the app's window; interfaces is the one operation that needs no network
 const CHECK = `(async () => {
-  if (document.readyState !== "complete") return null
+  // a new window lists its address while it still shows about:blank, which has no bridge
+  if (location.protocol !== "app:" || document.readyState !== "complete") return null
   const outcome = await window.netdash?.run("interfaces", {}).done
   return { title: document.title, bridge: Boolean(window.netdash), outcome }
 })()`

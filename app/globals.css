@@ -46,69 +46,70 @@
   --chart-5: #565c65;
   --radius: 0.5rem;
   --sidebar: #fafaf8;
-  --sidebar-foreground: #16181b;
-  --sidebar-primary: #16181b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #16181b;
-  --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #e1e2de;
-  --sidebar-ring: #1a57c7;
 }
 
-.dark {
-  --background: #0d0e10;
-  --foreground: #eceef0;
-  --card: #131518;
-  --card-foreground: #eceef0;
-  --popover: #191c20;
-  --popover-foreground: #eceef0;
-  --primary: #eceef0;
-  --primary-foreground: #0d0e10;
-  --secondary: #212429;
-  --secondary-foreground: #eceef0;
-  --muted: #1b1e22;
-  --muted-foreground: #9aa0a9;
-  --accent: #eceef0;
-  --accent-foreground: #0d0e10;
-  --destructive: #f2716a;
-  --destructive-foreground: #1c0605;
-  --destructive-surface: #2a1515;
-  --success: #3dbd7d;
-  --success-foreground: #03170c;
-  --success-surface: #10231a;
-  --warning: #e3a43c;
-  --warning-foreground: #1c1200;
-  --warning-surface: #281f10;
-  --info: #6ea6ff;
-  --info-foreground: #06142b;
-  --info-surface: #111d33;
-  --link: #7fb2ff;
-  --map-dot: #30343a;
-  --ramp-1: #3d62a6;
-  --ramp-2: #5e90e6;
-  --ramp-3: #9cc0ff;
-  --ramp-4: #e2edff;
-  --border: #272a2f;
-  --input: #6f7680;
-  --ring: #7fb2ff;
-  --chart-1: #7fb2ff;
-  --chart-2: #46c2b3;
-  --chart-3: #e3a43c;
-  --chart-4: #cf8fe6;
-  --chart-5: #9aa0a9;
-  --sidebar: #0d0e10;
-  --sidebar-foreground: #eceef0;
-  --sidebar-primary: #eceef0;
-  --sidebar-primary-foreground: #0d0e10;
-  --sidebar-accent: #eceef0;
-  --sidebar-accent-foreground: #0d0e10;
-  --sidebar-border: #272a2f;
-  --sidebar-ring: #7fb2ff;
+/* paper is white, so a printed page always uses the light tokens */
+@media not print {
+  .dark {
+    --background: #0d0e10;
+    --foreground: #eceef0;
+    --card: #131518;
+    --card-foreground: #eceef0;
+    --popover: #191c20;
+    --popover-foreground: #eceef0;
+    --primary: #eceef0;
+    --primary-foreground: #0d0e10;
+    --secondary: #212429;
+    --secondary-foreground: #eceef0;
+    --muted: #1b1e22;
+    --muted-foreground: #9aa0a9;
+    --accent: #eceef0;
+    --accent-foreground: #0d0e10;
+    --destructive: #f2716a;
+    --destructive-foreground: #1c0605;
+    --destructive-surface: #2a1515;
+    --success: #3dbd7d;
+    --success-foreground: #03170c;
+    --success-surface: #10231a;
+    --warning: #e3a43c;
+    --warning-foreground: #1c1200;
+    --warning-surface: #281f10;
+    --info: #6ea6ff;
+    --info-foreground: #06142b;
+    --info-surface: #111d33;
+    --link: #7fb2ff;
+    --map-dot: #30343a;
+    --ramp-1: #3d62a6;
+    --ramp-2: #5e90e6;
+    --ramp-3: #9cc0ff;
+    --ramp-4: #e2edff;
+    --border: #272a2f;
+    --input: #6f7680;
+    --ring: #7fb2ff;
+    --chart-1: #7fb2ff;
+    --chart-2: #46c2b3;
+    --chart-3: #e3a43c;
+    --chart-4: #cf8fe6;
+    --chart-5: #9aa0a9;
+    --sidebar: #0d0e10;
+    --sidebar-border: #272a2f;
+  }
+}
+
+/* system monospace faces stretched to the width of the one that is loading, so no column moves */
+@font-face {
+  font-family: "Data Fallback";
+  src: local("Menlo"), local("Courier New"), local("Roboto Mono"), local("DejaVu Sans Mono");
+  size-adjust: 105.3%;
+  ascent-override: 93.4%;
+  descent-override: 30%;
+  line-gap-override: 0%;
 }
 
 @theme inline {
   --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-data), ui-monospace, monospace;
+  --font-mono: var(--font-data), "Data Fallback", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -159,13 +160,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -174,8 +169,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
   /* headings tighten as they grow, so a 36px h1 does not read as loose as a 14px label */
   h1,
@@ -191,7 +184,8 @@
 @layer components {
   /* overflow-x-auto, not hidden: hidden silently clipped wide children on mobile instead of letting them scroll */
   .tool-container {
-    @apply space-y-4 overflow-x-auto sm:space-y-6;
+    /* the padding leaves room for a focus ring, which a scrolling box would cut off */
+    @apply -m-1 space-y-4 overflow-x-auto p-1 sm:space-y-6;
   }
 
   /* numeric readouts opt into fixed-width figures so a changing digit does not reflow its neighbours */
@@ -208,17 +202,6 @@
   .stat {
     @apply font-mono text-2xl font-medium tracking-tight;
     font-variant-numeric: tabular-nums;
-  }
-
-  /* drawn from --border so it re-tints per theme, and masked so it fades instead of ending on a seam */
-  .grid-backdrop {
-    background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size: 32px 32px;
-    -webkit-mask-image: radial-gradient(120% 100% at 0% 0%, #000 0%, transparent 72%);
-    mask-image: radial-gradient(120% 100% at 0% 0%, #000 0%, transparent 72%);
-    opacity: 0.5;
   }
 }
 
@@ -241,7 +224,7 @@
   }
 }
 
-/* wcag 2.3.3: global rather than 40+ motion-safe call sites. collapsed to instant, not removed, so :hover still resolves. */
+/* collapsed to instant, not removed, so a component waiting for the end of an animation still gets it */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -251,9 +234,71 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .grid-backdrop {
-    -webkit-mask-image: none;
-    mask-image: none;
-    opacity: 0.35;
+}
+
+/* focus rings are shadows and data marks are fills, and this mode drops both */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  [data-slot="button"] {
+    border: 1px solid ButtonBorder;
+  }
+  [data-highlighted],
+  [data-selected="true"],
+  [aria-pressed="true"],
+  [role="tab"][data-state="active"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  main :is([class*="bg-ramp-"], [class*="bg-chart-"], [role="progressbar"] > *),
+  main :is(.bg-success, .bg-warning, .bg-destructive, .bg-info, .bg-link, .bg-foreground) {
+    forced-color-adjust: none;
+  }
+}
+
+/* the answer and its evidence, without the app around them */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :has(#main-content) {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  :has(#main-content) > :not(#main-content, :has(#main-content)),
+  #main-content
+    :is(
+      [data-slot="button"],
+      [aria-haspopup="menu"],
+      [aria-haspopup="dialog"],
+      [role="tab"]:not([data-state="active"]),
+      [aria-label="Breadcrumb"],
+      p:has(> button + button),
+      [aria-labelledby="related-tools"]
+    ) {
+    display: none;
+  }
+  #main-content {
+    max-width: none;
+    padding: 0;
+    print-color-adjust: exact;
+  }
+  #main-content :is([class*="overflow-"], [class*="max-h-"]) {
+    max-height: none;
+    overflow: visible;
+  }
+  tr,
+  svg,
+  figure {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
   }
 }

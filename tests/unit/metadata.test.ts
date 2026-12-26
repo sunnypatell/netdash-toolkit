@@ -1,6 +1,12 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { tools } from "@/lib/tool-registry"
-import { SITE_URL, canonical } from "@/lib/site"
+import { SITE_URL, THEME_COLORS, canonical, pageMetadata } from "@/lib/site"
+import { structuredData } from "@/lib/structured-data"
+import { toolMetadata } from "@/lib/tool-metadata"
+import { TOOL_SEARCH_COPY } from "@/lib/tool-search-copy"
+import { generateStaticParams } from "@/app/og/[name]/route"
 import sitemap from "@/app/sitemap"
 import robots from "@/app/robots"
 import manifest from "@/app/manifest"
@@ -45,6 +51,10 @@ describe("sitemap", () => {
     expect(urls).not.toContain("/auth")
   })
 
+  it("dates pages by the last release, not by the build", () => {
+    for (const entry of entries) expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
   it("does not give every page the same priority", () => {
     // uniform priorities carry no information for a crawler
     expect(new Set(entries.map((e) => e.priority)).size).toBeGreaterThan(1)
@@ -79,9 +89,23 @@ describe("manifest", () => {
     }
   })
 
-  it("uses colours that exist in the stylesheet", () => {
-    expect(result.theme_color).toMatch(/^#[0-9a-f]{6}$/)
-    expect(result.background_color).toMatch(/^#[0-9a-f]{6}$/)
+  it("uses the page background of each theme, since neither can read a css variable", () => {
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8")
+    const backgrounds = [...css.matchAll(/--background: (#[0-9a-f]{6});/g)].map((m) => m[1])
+    expect(backgrounds).toEqual([THEME_COLORS.light, THEME_COLORS.dark])
+    expect(result.theme_color).toBe(THEME_COLORS.light)
+  })
+
+  it("points at icons that are in public/", () => {
+    const icons = [
+      ...(result.icons ?? []),
+      ...(result.shortcuts ?? []).flatMap((s) => s.icons ?? []),
+    ]
+    expect(icons.some((icon) => icon.purpose === "maskable")).toBe(true)
+    for (const { src } of icons) expect(existsSync(join("public", src)), src).toBe(true)
+    // asked for by name, whether or not a page links them
+    for (const name of ["favicon.ico", "apple-touch-icon.png"])
+      expect(existsSync(join("public", name)), name).toBe(true)
   })
 })
 
@@ -127,5 +151,94 @@ describe("registry copy quality, since it drives every title and card", () => {
     for (const tool of tools) {
       expect(tool.keywords.length, `${tool.slug} has no keywords`).toBeGreaterThan(0)
     }
+  })
+})
+
+describe("what a search result and a shared link show", () => {
+  it("covers every tool, and only tools that exist", () => {
+    const slugs = tools.map((tool) => tool.slug)
+    expect(slugs.filter((slug) => !TOOL_SEARCH_COPY[slug])).toEqual([])
+    expect(Object.keys(TOOL_SEARCH_COPY).filter((slug) => !slugs.includes(slug))).toEqual([])
+  })
+
+  it("fits, and is different on every page", () => {
+    const copy = Object.entries(TOOL_SEARCH_COPY)
+    for (const [slug, { title, description }] of copy) {
+      // the template adds 18 more
+      expect(title.length, `${slug} title`).toBeLessThanOrEqual(45)
+      expect(description.length, `${slug} description`).toBeGreaterThanOrEqual(90)
+      expect(description.length, `${slug} description`).toBeLessThanOrEqual(160)
+      expect(`${title} ${description}`, slug).not.toMatch(/[—–!]|--/)
+    }
+    expect(new Set(copy.map(([, c]) => c.title)).size).toBe(copy.length)
+    expect(new Set(copy.map(([, c]) => c.description)).size).toBe(copy.length)
+  })
+
+  it("gives each tool its own image, and the build renders all of them", () => {
+    const rendered = new Set(generateStaticParams().map(({ name }) => `/og/${name}`))
+    for (const { slug } of tools) {
+      const images = toolMetadata(slug).openGraph?.images as Array<{ url: string }>
+      expect(images[0].url).toBe(`/og/${slug}.png`)
+      expect(rendered.has(images[0].url), slug).toBe(true)
+    }
+    expect(rendered.has("/og/home.png")).toBe(true)
+  })
+
+  it("states the whole card on every page, because it replaces the layout's", () => {
+    const page = pageMetadata({ title: "About", description: "What it is", path: "/about" })
+    expect(page.openGraph).toMatchObject({ type: "website", siteName: "NetDash Toolkit" })
+    expect(page.twitter).toMatchObject({ card: "summary_large_image", title: "About" })
+    expect(page.alternates?.canonical).toBe(canonical("/about"))
+  })
+})
+
+describe("structured data", () => {
+  const graph = (path: string) =>
+    (structuredData(path)?.["@graph"] ?? []) as Array<Record<string, unknown>>
+
+  it("describes each tool and where it sits", () => {
+    for (const { slug } of tools) {
+      const [app, trail] = graph(`/tools/${slug}/`)
+      expect(app["@type"]).toBe("WebApplication")
+      expect(app.url).toBe(canonical(`/tools/${slug}`))
+      expect(trail["@type"]).toBe("BreadcrumbList")
+      expect(trail.itemListElement).toHaveLength(3)
+    }
+  })
+
+  it("claims no ratings, and says nothing on other pages", () => {
+    expect(JSON.stringify(graph("/"))).not.toMatch(/aggregateRating|"review/i)
+    expect(structuredData("/about/")).toBeNull()
+    expect(structuredData("/tools/nope/")).toBeNull()
+  })
+})
+
+describe("cache rules in vercel.json", () => {
+  const { headers } = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+    headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>
+  }
+  const cacheFor = (path: string) =>
+    headers
+      .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
+      .flatMap((rule) => rule.headers)
+      .findLast((header) => header.key === "Cache-Control")?.value
+
+  it.each([
+    "/_next/static/chunks/a.js",
+    "/docs/_astro/print.C9ey.css",
+    "/data/oui/2026-12-24/00.txt",
+  ])("keeps %s for a year, because its name changes with its content", (path) => {
+    expect(cacheFor(path)).toContain("immutable")
+  })
+
+  it.each(["/", "/tools/dns-tools/", "/tools/dns-tools/index.txt", "/docs/"])(
+    "never keeps %s, which names files the next deploy removes",
+    (path) => {
+      expect(cacheFor(path)).toBeUndefined()
+    }
+  )
+
+  it("lets a removed or fixed service worker reach everyone within a day", () => {
+    expect(cacheFor("/sw.js")).toBe("public, max-age=86400")
   })
 })

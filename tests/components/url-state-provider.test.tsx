@@ -1,3 +1,4 @@
+import { useInsertionEffect } from "react"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { parseAsString, useQueryStates } from "nuqs"
@@ -43,6 +44,18 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe("the query a tool reads from the address", () => {
+  it("is never the one the previous page had", async () => {
+    const { rerender } = render(app())
+    await settle()
+    expect(shown()).toBe("first")
+    seen.length = 0
+    await navigate(rerender, "/tools/b/")
+    expect([...new Set(seen)]).toEqual([""])
+    seen.length = 0
+    await navigate(rerender, "/tools/c/?q=third")
+    expect([...new Set(seen)]).toEqual(["third"])
+  })
+
   it("follows a link to the same tool, and goes where the tool writes it", async () => {
     render(app())
     await act(async () => history.pushState({}, "", "/tools/a/?q=second"))
@@ -63,5 +76,20 @@ describe("the query a tool reads from the address", () => {
     await navigate(rerender, "/tools/b/")
     expect(location.pathname + location.search).toBe("/tools/b/")
     expect(shown()).toBe("")
+  })
+
+  it("takes an address written from an insertion effect, which is where next writes it", async () => {
+    const complaint = vi.spyOn(console, "error").mockImplementation(() => {})
+    function Router({ href }: { href: string }) {
+      useInsertionEffect(() => history.pushState({}, "", href), [href])
+      return app()
+    }
+    const { rerender } = render(<Router href="/tools/a/?q=first" />)
+    await settle()
+    rerender(<Router href="/tools/a/?q=later" />)
+    await settle()
+    expect(shown()).toBe("later")
+    expect(complaint).not.toHaveBeenCalled()
+    complaint.mockRestore()
   })
 })

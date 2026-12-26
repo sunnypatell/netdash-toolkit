@@ -1,23 +1,34 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import type { MetadataRoute } from "next"
-import { tools } from "@/lib/tool-registry"
 import { canonical } from "@/lib/site"
+import { tools } from "@/lib/tool-registry"
 
-// generated from the registry, so newly promoted tool routes appear without anyone remembering
 export const dynamic = "force-static"
 
+// the last dated release: a deploy date would claim every page changed on every push
+function lastRelease(): string | undefined {
+  const changelog = readFileSync(join(process.cwd(), "CHANGELOG.md"), "utf8")
+  return /^## \[[\d.]+\] - (\d{4}-\d{2}-\d{2})/m.exec(changelog)?.[1]
+}
+
+// the docs are a separate build with their own sitemap; robots.ts names both
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: canonical("/"), changeFrequency: "weekly", priority: 1 },
-    { url: canonical("/about"), changeFrequency: "monthly", priority: 0.4 },
-    // /projects is behind sign-in and has nothing crawlable
+  const lastModified = lastRelease()
+  return [
+    { url: canonical("/"), lastModified, changeFrequency: "weekly", priority: 1 },
+    { url: canonical("/about"), lastModified, changeFrequency: "monthly", priority: 0.4 },
+    ...["", "/terms", "/privacy", "/acceptable-use", "/credits"].map((page) => ({
+      url: canonical(`/legal${page}`),
+      lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
+    ...tools.map((tool) => ({
+      url: canonical(`/tools/${tool.slug}`),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: tool.popular ? 0.9 : 0.7,
+    })),
   ]
-
-  const toolPages: MetadataRoute.Sitemap = tools.map((tool) => ({
-    url: canonical(`/tools/${tool.slug}`),
-    changeFrequency: "monthly",
-    // popular tools are the entry points people actually search for
-    priority: tool.popular ? 0.9 : 0.7,
-  }))
-
-  return [...staticPages, ...toolPages]
 }
