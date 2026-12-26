@@ -51,8 +51,12 @@ const drained = (body: Readable) =>
     for (const ending of ["end", "error", "close"]) body.on(ending, () => resolve())
   })
 
+const notHttp = () =>
+  new Failure("failed", "The port answers, but the answer does not match the HTTP protocol.")
+
 function overHttp1(url: URL, method: Method, socket: Socket): Promise<Exchange> {
   return new Promise((resolve, reject) => {
+    const sent = socket.bytesWritten
     const request = requestHttp({
       method,
       path: url.pathname + url.search,
@@ -61,7 +65,10 @@ function overHttp1(url: URL, method: Method, socket: Socket): Promise<Exchange> 
       // servers do send broken headers, and showing them is the point
       insecureHTTPParser: true,
     })
-    request.on("error", reject)
+    // node refuses a socket the server spoke on first, and calls that a hang-up
+    request.on("error", (error) =>
+      reject(error.message === "socket hang up" && socket.bytesWritten === sent ? notHttp() : error)
+    )
     request.on("response", (response) =>
       resolve({
         firstByteAt: performance.now(),
@@ -184,10 +191,7 @@ async function fetchHop(
       error instanceof Error &&
       /^(?:HPE|ERR_HTTP2)_/.test((error as { code?: string }).code ?? "")
     )
-      throw new Failure(
-        "failed",
-        "The port answers, but the answer does not match the HTTP protocol."
-      )
+      throw notHttp()
     throw toFailure(error)
   } finally {
     socket.on("error", () => {})
