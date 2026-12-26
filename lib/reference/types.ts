@@ -45,8 +45,13 @@ export interface ProtocolNumberEntry {
   // iana keyword for the protocol
   name: string
   description: string
-  rfc: string
+  // absent when iana lists only a contact person
+  rfc?: string
+  // what it means for a firewall rule or a capture
+  check?: string
   ipv6ExtensionHeader?: boolean
+  // assigned long ago and unlikely in a capture today
+  seldom?: boolean
 }
 
 export interface CommonSubnetEntry {
