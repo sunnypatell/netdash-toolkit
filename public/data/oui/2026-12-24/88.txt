@@ -1,0 +1,115 @@
+ADB Broadband Italia	IT	748B
+ANDRA Sp. z o. o.	PL	1C791
+ASKEY COMPUTER CORP	TW	3871
+Accriva	US	1C79C
+Airsmart System Co.,Ltd	CN	1C792
+Akarui Networks Pvt Ltd	IN	90A91
+Anhui Xiangyao New Energy Technology Co., Ltd.	CN	A05E
+Apple, Inc.	US	0065 14E6 38A4 786D 84E1 A808 ACFD D00C FC27
+Beats Electronics LLC	US	04E2
+Beijing Ereneben Information Technology Limited Shenzhen Branch	CN	40E0
+Beijing Jinhong Xi-Dian Information Technology Corp.	CN	1857
+Beijing Raycores Technology Co.,Ltd	CN	1C79D
+Beijing Strongleader Science & Technology Co., Ltd.	CN	706BB
+Beijing Xiaomi Mobile Software Co., Ltd	CN	5011
+Bitfinder Inc	US	706B1
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	74A8
+CDR Sp. z o.o. Sp. k.	PL	788A
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	B8E3
+CRESTRON ELECTRONICS, INC.	US	9435
+CVnet	KR	706B2
+Cable Matters Inc.	US	706B8
+Camco Technologies NV	BE	44CB
+Chengdu Ophylink Communication Technology Ltd.	CN	706B5
+Church & Dwight Co., Inc.	US	706B6
+Cisco Meraki	US	8C81
+Cisco Systems, Inc	US	3418 4416 54DE 74BB 9055 A473
+Daruma Telecomunicações e Informática S.A.	BR	100F
+Dell Inc.	US	2010
+Eifelwerk Butler Systeme GmbH	DE	048C
+Eolos IT Corp	US	1C796
+Espressif Inc.	VG	98E0
+EthoSwitch LLC	US	481E
+Extreme Networks, Inc.	US	402F
+FN-LINK TECHNOLOGY Ltd.	CN	7C99
+Fiberhome Telecommunication Technologies Co.,LTD	CN	10CE 9CAD
+Frog Innovations Limited	IN	0C2F
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	C040
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	A8CE
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	8432
+HDPRO CO., LTD.	KR	D43F
+HORI CO., LTD.	JP	706B4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	045F 10D3 381E 742A D466 D863
+Hangzhou Hollysys Automation Co., Ltd	CN	90A93
+Hewlett Packard Enterprise	US	CCC7
+Huawei Device Co., Ltd.	CN	4C9E 986C A09D
+IEEE Registration Authority	US	90A9
+IONICS TECHNOLOGY ME LTDA	BR	90A2
+ITEL MOBILE LIMITED	HK	DCA1
+ITW-FEG	US	1C79A
+Infinique Worldwide Inc	CA	9415
+Intel Corporate	MY	6C14 A069 A0B4
+JAPAN RADIO CO., LTD.	JP	704D
+LG Innotek	KR	CC26
+Logitech Far East	TW	345D
+MAX4G, Inc.	US	706BC
+ManTechnology Inc.	KR	4803
+Mellanox Technologies, Inc.	US	A0C2
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	48CA
+Motorola Mobility LLC, a Lenovo Company	US	4005 EC92
+NC&C	KR	00BA
+Nanjing Boswell Industrial Communication Technology Co., Ltd	CN	90A99
+Newps co.,ltd	KR	1C790
+Ningbo Dooya Mechanic & Electronic Technology Co., Ltd	CN	BCC3
+Nokia Solutions and Networks India Private Limited	IN	0C32
+Orion Labs inc	US	1C79E
+PetroCloud LLC	US	9C24
+Private		6C5F
+REMOWIRELESS COMMUNICATION INTERNATIONAL CO.,LIMITED	HK	90A9D
+RF Technology Pty Ltd	AU	D8CE
+RHXTune Technology Co.,Ltd	CN	706BA
+Rikom Technologies Sdn Bhd	MY	90A9C
+Rockwell Automation	US	5C16
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	540E
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	A81F
+SHENZHENFREELINK ELECTRONIC CO.,LTD	CN	1C795
+Samsung Electronics Co.,Ltd	KR	C4E5 D490
+Samway Electronic SRL	RO	90A98
+Securosys SA	CH	C06D
+Sensys Networks, Inc.	US	1C797
+Shanghai Imilab Technology Co.Ltd	CN	B880
+Shenzhen Coolhear Information Technology Co., Ltd.	CN	706B9
+Shenzhen SC Technologies Co.,LTD	CN	E86C
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	1C0C AC66
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	4899
+Shenzhen Xiaoxi Technology Co., Ltd.	CN	1C793
+Shortcut Labs AB	SE	90A95
+Sichuan AI-Link Technology Co., Ltd.	CN	3041
+Sichuan Changhong Electric Ltd.	CN	64FF
+Simac Techniek NV	NL	9C88
+Skysolid Information Security Systems(Shenzhen) Co., Ltd	CN	90A96
+SnD Tech Co., Ltd.	KR	C05B
+Strata Worldwide	US	B007
+Surfilter Network Technology Co., Ltd.	CN	945E
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	EC8F
+Taicang T&W Electronics	CN	50C7
+TeeJet Technologies	DK	90A9E
+Texas Instruments	US	44BE 9454
+Toshiba Toko Meter Systems Co., LTD.	JP	1C798
+UXV Technologies ApS	DK	90A9B
+Ultraflux	FR	1C794
+Universal Electronics, Inc.	US	68A1
+VILLBAU Ltd.	HU	BC93
+Vantiva USA LLC	US	E05D
+Veracity UK Ltd	GB	706B0
+Wingtech Mobile Communications Co.,Ltd.	CN	90A97
+Xiaomi Communications Co Ltd	CN	E843
+Xiaoniu network technology (Shanghai) Co., Ltd.	CN	54FE
+Xingtera China Ltd	CN	1C799
+Yi Tunnel(beijing) Technology Co.,Ltd	CN	90A9A
+asmote ltd.	CN	90A94
+gekartel AG	DE	1C79B
+shenzhen lensun Communication Technology LTD	CN	2494
+shenzhen zovoton electronic co.,ltd	CN	90A90
+zte corporation	CN	54D5 8000
+合肥乾盾智能科技有限公司	CN	90A92

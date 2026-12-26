@@ -1,0 +1,117 @@
+4D Photonics GmbH	DE	E02DA
+ADVA Optical Networking Ltd.	GB	B8EF
+ALPSALPINE CO,.LTD	JP	600E
+ANNAX Anzeigesysteme GmbH	DE	7489
+ASE Group Chung-Li	TW	502F
+Advantage Controls	US	E4F2
+Annapurna labs	IL	E02D1 E02D3
+Anysafe	CN	E02DE
+Apple, Inc.	US	8435 F880
+Arista Networks	US	38A6
+Auhui Taoyun Technology Co., Ltd	CN	48B6
+Avaya Inc	US	70EE
+Beijing Cgprintech Technology Co.,Ltd	CN	E02D0
+Belkin International Inc.	US	60E0
+CANON INC.	JP	74B7
+CAP-TECH INTERNATIONAL CO., LTD.	TW	1864
+CONSPIN SOLUTION	KR	18AE
+Changzhou Tiannengbo System Co. Ltd.	CN	90DF
+China Grand Communications Co.,Ltd.	CN	FCC4
+China Unicom Online Information Technology Co.,Ltd	CN	04DC
+Cisco Systems, Inc	US	00DF 9C18 B861 E0B0 E47E
+Commscope	US	4CD8
+ConnectQuest, llc	US	3C88
+Cumulus Networks, inc	US	4439
+Digital Products Limited	CA	E48C
+EFM Networks	KR	B06C
+EM Microelectronic	CH	44F3
+EYESON SOLUTION CO.,Ltd	KR	68E3
+Ericsson AB	SE	9009
+Espressif Inc.	VG	900C
+FLEXTRONICS	MX	285C
+Famar Fueguina S.A.	AR	E02D7
+Fanvil Technology Co., Ltd.	CN	0C3E
+Fibercentury Network Technology Co.,Ltd.	CN	80D4
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6C45
+Forum Communication Systems, Inc	US	FC76
+Funkwerk plettac electronic GmbH	DE	08A5
+Gen2wave	KR	28CF
+HUAWEI TECHNOLOGIES CO.,LTD	CN	80BC A428 B436 CCE1 EC8F
+HUMAX Co., Ltd.	KR	34B7
+Hewlett Packard Enterprise	US	B865
+Hon Hai Precision Ind. Co.,Ltd.	CN	C096
+Hong Kong AMobile Intelligent Corp. Limited Taiwan Branch	TW	0869
+Huawei Device Co., Ltd.	CN	3C1F 4871 F4C1
+IEEE Registration Authority	US	E02D
+ITRONIC TECHNOLOGY CO . , LTD .	CN	987D
+Infinix mobility limited	HK	FC82
+Inlab Networks GmbH	DE	34AF
+Intel Corporate	MY	44E8 80FB BC98
+JWCNETWORKS	KR	BC65
+Juniper Networks	US	DCE1 EC73
+KEPLER COMMUNICATIONS INC.	CA	E02DD
+Kaloom inc	CA	AAC7
+Kyokko Tsushin System CO.,LTD	JP	B8CA
+LG Electronics	KR	F869
+LeapFrog Enterprises, Inc.	US	80FD
+Lenovo Mobile Communication Technology Ltd.		AC70
+Low Tech Solutions	US	70B4
+MITAC COMPUTING TECHNOLOGY CORPORATION	TW	4CD5
+Marking System Technology Co., Ltd.	JP	6C38
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	08E6
+Motorola Mobility LLC, a Lenovo Company	US	14FA
+NEC Platforms, Ltd.	JP	3439
+Nanjing CAS-ZDC IOT SYSTEM CO.,LTD	CN	B050
+New H3C Technologies Co., Ltd	CN	F88D
+Nintendo Co.,Ltd	JP	A4CC
+Nokia	CA	C484
+Nokia Corporation	FI	3055
+Nokia Danmark A/S	DK	C0F9
+OURA Health Oy	FI	A0F8
+Onda TLC Italia S.r.l.	IT	B093
+PROFIBUS Nutzerorganisation e.V.	DE	7A4E
+PROVE	HK	50AB
+Palo Alto Networks	US	CCD0
+Pandachip Limited	HK	BCD2
+Plastic Logic	US	A4FC
+Qingdao Unovo Technologies Co., Ltd	CN	E02D4
+RF elements s.r.o.	SK	A431
+RICOH COMPANY, LTD.	JP	5879
+Real Time Logic	US	7C6C
+Ruckus Wireless	US	D8FC
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	8438
+SERCOMM PHILIPPINES INC	PH	E02DB
+SHARP Corporation	JP	8096
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	58DC
+SHENZHEN IP-COM Network Co.,Ltd	CN	D80D
+Samsung Electronics Co.,Ltd	KR	7CAD C870
+Scopus International Pvt. Ltd.	IN	0455
+Shanghai Howell Electronic Co.,Ltd	CN	F414
+Shanghai Super Electronics Technology Co.,LTD	CN	5CE0
+Shenzhen Hi-Link Electronic CO.,Ltd.	CN	E419
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	FC6A
+Shenzhen iTest Technology Co.,Ltd	CN	E02D8
+SiLAND Chengdu Technology Co., Ltd	CN	E02DC
+Sichuan AI-Link Technology Co., Ltd.	CN	101F
+Siemens Mobility Limited	GB	7011
+Silicon Laboratories	US	4002
+Siliconware Precision Industries Co., Ltd.	TW	B029
+Sonos, Inc.	US	C475
+Sony Corporation	JP	3CF4 D49C
+Sumitomo Electric Industries, Ltd	JP	448C
+TAGATEC CO.,LTD	KR	C4D3
+Technology Innovation Institute	AE	94AA
+Texas Instruments	US	7C66
+UNION MAN TECHNOLOGY CO.,LTD	CN	D444
+Ubee Interactive Co., Limited	HK	6CA1
+Ubiquiti Inc	US	E483
+Velvac Incorporated	US	E02D9
+Vizio, Inc	US	E8A0
+Wanan Hongsheng Electronic Co.Ltd	CN	B0E2
+Weishi Intelligent Information Technology (Guangzhou) Co., LTD	CN	E02D5
+Wuhan Lingjiu High-tech Co.,Ltd.	CN	1825
+Xi'an Xiangxun Technology Co., Ltd.	CN	E02D2
+Xiaomi Communications Co Ltd	CN	3C24 7422
+iTracxing	TW	E02D6
+vivo Mobile Communication Co., Ltd.	CN	384B
+zte corporation	CN	E03F

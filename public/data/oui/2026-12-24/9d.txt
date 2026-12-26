@@ -1,0 +1,88 @@
+2Wire Inc	US	74DC
+ACES Co.,Ltd	CN	4C22
+ASIX Electronics Corporation	TW	B8E5
+ASUSTek COMPUTER INC.	TW	0C92
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	A086
+Allied-telesisK.K.	JP	8898
+Apple, Inc.	US	0405 1499 4476 A022 FCD2
+Axion Technologies Inc.	KR	B4B4
+BQ	ES	B40B
+Beijing TongTongYiLian Science and Technology Ltd.	CN	FCD8
+Beijing Xiaomi Mobile Software Co., Ltd	CN	9C7E
+BlackBerry RTS	CA	4824
+CARDIAC RECORDERS, INC.	GB	008E 028E
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	14B0
+Calix Inc.	US	DA49
+Centera Photonics Inc.	TW	84C5
+China Dragon Technology Limited	CN	A0C1
+China Mobile Group Device Co.,Ltd.	CN	9839
+Cisco Systems, Inc	US	A821
+Commscope	US	907D
+Consort Controls Ltd	GB	0C56
+Control Technology Inc.	US	F80D
+DASCOM Europe GmbH	DE	BCA5
+EM Microelectronic	CH	109C
+Edgecore Networks Corporation	TW	E473
+Eltex Enterprise Ltd.	RU	CCA2
+EnerAccess inc	CA	5485
+Espressif Inc.	CN	4831
+Espressif Inc.	VG	1CC2 54EA 68D2
+FN-LINK TECHNOLOGY Ltd.	CN	8065 9C07
+FS COM INC	US	6499
+Fantasia Trading LLC	US	F48A
+Flaircomm Microelectronics,Inc.	CN	2C5A
+Flashbay Limited	GB	4818
+GOIP Global Services Pvt. Ltd.	IN	98B2
+Global Reach Technology	GB	6AA4
+Google, Inc.	US	6438
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1409 2C1E 3C56 748F
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	98E5
+Heinzmann GmbH & CO. KG	DE	3490
+Hewlett Packard	US	D867
+Hivesystem	KR	04FE
+Huawei Device Co., Ltd.	CN	107A C408 C818
+ITEL MOBILE LIMITED	HK	C86D
+Infinix mobility limited	HK	90AC
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	1C3E
+Intel Corporate	MY	08F4 E031
+Ketra, Inc.	US	A449
+LINKCOM	FR	D00A
+Lavelle Networks Private Limited	IN	2C4B
+LinkData Technology (Tianjin) Co., LTD		242A
+MIWA LOCK CO.,LTD.	JP	9840
+Mellanox Technologies, Inc.	US	2C90 E073
+Micro-Star INTL CO., LTD.	TW	FC05
+Microsoft Corporation	US	C4ED
+Murata Manufacturing Co., Ltd.	JP	006B
+Newland Design + Assoc. Inc.	US	90E0
+PLANEX COMMUNICATIONS INC.	US	E0B8
+Panasonic do Brasil Limitada	BR	9457
+Private		F4A7
+Raden Inc	US	9C5D
+Raycon	US	5844
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	BC42
+SHENZHEN TECNO TECHNOLOGY	CN	A4B8
+SMC Corporation	JP	8464
+Samsung Electronics Co.,Ltd	KR	48D1 A4DD B402 D4C0 D813 DCED E013
+Seiko Epson Corporation	JP	3892
+Sercomm Corporation.	TW	7479
+Shanghai DareGlobal Technologies Co.,Ltd	CN	A8D2
+Shanghai MXCHIP Information Technology Co., Ltd.	CN	84C2
+Shenzhen Boomtech Industrial Corporation	CN	844B
+Shenzhen Goodocom lnformation Technology Co.,Ltd.	CN	D49D
+Shenzhen MinewSemi Co.,LTD.	CN	F89D
+Shenzhen SDMC Technology CO.,Ltd.	CN	B4FD
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	BC4E
+Sigmastar Technology Ltd.	CN	0085
+Silicon Laboratories	US	E8EA
+SoundBridge	KR	A091
+TCT mobile ltd	CN	D0AB
+Telink Micro LLC	US	BC37
+Tintri	US	F8BB
+Topicon HK Lmd.	US	C026
+Toshiba	JP	E887
+Vantiva USA LLC	US	1C72 985D
+Wanan Hongsheng Electronic Co.Ltd	CN	E0FA
+eMegatech International Corp.	TW	D8B9
+vivo Mobile Communication Co., Ltd.	CN	2C65 B46B
+zte corporation	CN	E01E

@@ -1,0 +1,132 @@
+AD HOC DEVELOPMENTS S.L	ES	B0533
+ALPHA Corporation	JP	84866
+Aina Computers ,Inc.	US	207F2
+Anhui comhigher tech co.,ltd	CN	6C50
+Annapurna labs	IL	207F9 84862
+Apple, Inc.	US	0062 1CC9 2439 4095 40FA 7006 9879 C401 C449 D024 F0EC
+B810 SPA	IT	207F0
+Beijing Geekplus Technology Co.,Ltd.	CN	B053C
+Blake UK	GB	B0530
+Bowei Technology Company Limited	CN	106F
+CJSC NORSI-TRANS	RU	3046
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	D82F
+COBHAM	US	84864
+Chiyoda Electronics Co.,Ltd.	JP	40CD
+Cisco Systems, Inc	US	10C6 10D5 10D6 7017 7C53 BC0E C46A
+Cisco-Linksys, LLC	US	C873
+Comigo Ltd.	IL	C039
+Commscope	US	AC13
+DEREK (SHAOGUAN) LIMITED	CN	B8DC
+Dell Inc.	US	141F
+Digitron da Amazonia S/A	BR	5063
+Dongguan Amsamotion Automation Technology Co.,Ltd.	CN	8486D
+EGSTON Power Electronics GmbH	AT	207FC
+EK INC.	CN	74EA
+Elber Srl	IT	60C4
+Elo touch solutions	US	78CE
+Enterasys	US	2099
+Espressif Inc.	CN	E423 F8B7
+Espressif Inc.	VG	9039
+FOTILE GROUP NINGBO FOTILE KITCHENWARE Co.,Ltd	CN	84867
+FUJITSU ISOTEC LIMITED	JP	CCF8
+Fiberhome Telecommunication Technologies Co.,LTD	CN	E8EF
+Fusus	US	84865
+Genmark Automation	US	28AB
+Gigaset Digital Technology (Shenzhen) Co., Ltd.	CN	1470
+HANMECIPS CO.	KR	B0539
+HONGKONG RAGENTEK COMMUNICATION TECHNOLOGY CO.,LIMITED	CN	BC08
+HTC Corporation	TW	D877
+HUAWEI TECHNOLOGIES CO.,LTD	CN	3454 5C95 ACB5
+HUMAX Co., Ltd.	KR	B0AD
+Hangzhou Hikrobot Technology Co., Ltd.	CN	B0536
+Hewlett Packard	US	A0CC
+HomePlug Powerline Alliance, Inc.	US	8ADA
+Honeywell Environmental & Combustion Controls (Tianjin) Co., Ltd.	CN	DCB4
+Honor Device Co., Ltd.	CN	2C01
+Huawei Device Co., Ltd.	CN	08D6 38F7 44C5 98EF
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	94F7
+Human, Incorporated	US	5CF6
+IEEE Registration Authority	US	207F 70D5 8486 B053
+IPvideo Corporation	US	B053D
+Idesco Oy	FI	4813
+Innotas Elektronik GmbH	DE	B0534
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	400E
+Intel Corporate	MY	A039 E418 F401 FCAA FCBC
+JSC SDO Chromatec	RU	A46A
+Jiangsu Viscore Technologies Co.,Ltd		6479
+Juniper Networks	US	14A1
+Kawasaki Thermal Engineering Co.,Ltd.	JP	207FE
+Kinexon GmbH	DE	841B
+Kitchen Armor	US	207F6
+Kontron Asia Pacific Design Sdn. Bhd	MY	0038
+Kuang-chi Institute of Advanced Technology	CN	4482
+LLC NTC Rotek	RU	C0C8
+Leapmotor (Jinhua) New Energy Vehicle Parts Technology Co., Ltd.	CN	FC87
+Ledger	FR	B053A
+Logital Co. Limited	HK	40FC
+Luxedo	US	207F7
+MacroSAN Technologies Co., Ltd.	CN	0042
+Meta Platforms, Inc.	US	D0C2
+NINGBO XINSUAN TECHNOLOGY CO.,LTD	CN	8486E
+Nan Jing WZX Technology Limited	CN	84860
+Nanjing Yining Intelligent Technology Co., Ltd.	CN	B053E
+Netlogic AB	SE	18BA
+NetworX	US	84868
+New H3C Technologies Co., Ltd	CN	588F
+Nokia Shanghai Bell Co., Ltd.	CN	8862
+OTP CO.,LTD.	JP	207F4
+Palomar Products Inc	US	8486C
+Phonesuite	US	84863
+Pixelent Inc.	KR	E8EE
+PowerComm Solutions LLC	US	6470
+QT medical inc	US	207F3
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	7C7B
+Qualynxus Inc	US	28AF
+Rizhao SUNWAM International Co., Ltd.	CN	B0532
+Ruckus Wireless	US	2871 944F
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	789F
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	DC47
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	EC13
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	58FC
+Samsung Electronics Co.,Ltd	KR	0C19 6410
+Seamap (UK) Ltd	GB	04B6
+ShangHai sunup lighting CO.,LTD	CN	78B9
+SharkNinja Operating LLC	US	6C4D
+ShenZhen C&D Electronics CO.Ltd.	CN	207FA
+ShenZhen Figigantic Electronic Co.,Ltd	CN	B484
+Shenzhen Furuilian Electronic Co.,Ltd.	CN	50B4
+Shenzhen HantangFengyun Technology Co.,Ltd	CN	207F5
+Shenzhen Heguang Measurement & Control Technology Co.,Ltd	CN	30A2
+Shenzhen Hengbang Xinchuang Technology Co.,Ltd	CN	207FB
+Shenzhen Lianrui Electronics Co.,Ltd	CN	6C11
+Shenzhen Neostra Technology Co.Ltd	CN	685E
+Shenzhen SDMC Technology CO.,Ltd.	CN	B069
+Shenzhen TINNO Mobile Technology Corp.	CN	D03F
+Shenzhen Xiaoqi Intelligent Technology Co., Ltd.	CN	0C4F
+Shenzhen Zhongke United Communication Technology	CN	1CE9
+Sichuan Huakun Zhenyu Intelligent Technology Co., Ltd	CN	84861
+Silicon Laboratories	US	F4B1
+Sineng electric CO., Ltd	CN	8486B
+Slican Sp. z o.o.	PL	B02B
+Sprocomm Technologies CO.,LTD.	CN	B0531
+Synergics Technologies GmbH	AT	6087
+TDK-Lambda UK	GB	207F1
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	442D
+UK Grid Solutions Ltd	GB	802A
+Ubiquiti Inc	US	D870
+Universal Electronics, Inc.	US	401E F01E
+VOXISCOM	FR	B0538
+Velocio Networks, Inc.	US	8486A
+WNC Corporation	TW	04C9
+WUUK LABS CORP.	US	B0537
+Weiss Robotics GmbH & Co. KG	DE	84869
+WindowMaster A/S	DK	F481
+Xconnect LLP	KZ	207F8
+Xiaomi Communications Co Ltd	CN	0839
+Xunmu Information Technology (Shanghai) Co., Ltd.	CN	207FD
+Yoshiki Electronics Industry Ltd.	JP	C057
+Zenlayer	US	B0535
+Zoox	US	B053B
+shenzhen Biocare Bio-Medical Equipment Co.,Ltd.	CN	CCAB
+vivo Mobile Communication Co., Ltd.	CN	08AF
+zte corporation	CN	7C0A B462

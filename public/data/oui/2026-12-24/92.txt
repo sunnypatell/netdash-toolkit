@@ -1,0 +1,74 @@
+ASUSTek COMPUTER INC.	TW	0426
+Apple, Inc.	US	0035 401A 6017 809F 9C4F B000 BC6B D082 E05C
+Arcontia International AB	SE	E818
+Arista Network, Inc.	US	B4FE
+Arista Networks	US	6CF6
+ArrayComm	CN	382E
+Aus.Linx Technology Co., Ltd.	TW	8C36
+BG T&A	KR	B81D
+Beijing Xiaomi Mobile Software Co., Ltd	CN	506A
+Broadcom Limited	US	6CCF
+Changzhi City Zhouyi Hengtong Information Security Co.,Ltd.	CN	902C
+China Electronics Cloud Computing Technology Co., Ltd	CN	F058
+Ciena Corporation	US	18A4
+Commscope	US	60F5
+DBG HOLDINGS LIMITED	HK	E42A
+Dell Inc.	US	0804
+Diehl BGT Defence GmbH & Co. KG	DE	90B4
+Earda Technologies co Ltd	CN	14AA
+Eddyfi NDT Inc	CA	EC33
+Espressif Inc.	CN	0872
+Feitian Technologies Co., Ltd	CN	E0A7
+FiRa Consortium	US	D000
+Fiberhome Telecommunication Technologies Co.,LTD	CN	D0FA
+Ficosa Internationa(Taicang) C0.,Ltd.	CN	007D
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	546A
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	4CD2
+Gridlink Tech. Co.,Ltd.	CN	E4E7
+HUAWEI TECHNOLOGIES CO.,LTD	CN	5409 84E5 AC32
+Hewlett Packard	US	284A F01C
+IEIT SYSTEMS Co., Ltd.	CN	6CBF
+Intel Corporate	MY	2800 789C 8465
+KCF Technologies, Inc.	US	94D2
+KEISOKUKI CENTER CO.,LTD.	JP	C44C
+Kinetic Avionics Limited	GB	580D
+Kishu Giken Kogyou Company Ltd,.	JP	2C2C
+LG Electronics (Mobile Communications)	KR	A82C E8A4
+LG Innotek	KR	00A5
+Microsoft Corporation	FI	D09E
+Motorola Mobility LLC, a Lenovo Company	US	6868
+Movesense Ltd	FI	74BA
+NEC Corporation	JP	D434
+Nokia	CA	A4CB
+Nokia Corporation	FI	783E FC3B
+OHSUNG	KR	48C1
+ORION NOVA, S.L.	ES	D4B9
+Octopod Technology Co. Ltd.	CN	3CDC
+Oerlikon Textile Gmbh&Co.KG	CN	8C46
+Powertek Limited	AD	D088
+Renesas Electronics (Penang) Sdn. Bhd.	MY	FC57
+Rice Lake Weighing Systems	US	0C4E
+Roku, Inc	US	60C8
+Ruckus Wireless	US	6834
+SHANGHAI SUNMON COMMUNICATION TECHNOGY CO.,LTD	CN	30F6
+SHENZHEN WISKY TECHNOLOGY CO.,LTD	CN	00FA
+SYNTECH(HK) TECHNOLOGY LIMITED	HK	94BC
+Sagemcom Broadband SAS	FR	B04A DC72
+Samsung Electronics Co.,Ltd	KR	1066 240E 50B9 54BE E482 E4FB
+Shanghai Baud Data Communication Co.,Ltd.	CN	4049
+Sichuan AI-Link Technology Co., Ltd.	CN	14F9
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	F0B4
+Silicon Laboratories	US	EC0E
+Square Route Co., Ltd.	JP	34C2
+TECNO MOBILE LIMITED	HK	3831
+Texas Instruments	US	E08F
+Tianyi Telecom Terminals Company Limited	CN	3801
+Tonly Technology Co. Ltd	CN	88CC
+Tuya Smart Inc.	US	A008
+Ubiquiti Inc	US	F4BF
+Valeo Interior Controls (Shenzhen) Co.,Ltd	CN	80A5
+Vantiva Technologies Belgium	BE	D45E
+Virtual Instruments	US	182C
+Zioncom Electronics (Shenzhen) Ltd.	CN	5C5E
+iway AG	CH	04EE
+zte corporation	CN	5804 C096 C4D9

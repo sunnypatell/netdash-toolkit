@@ -1,0 +1,101 @@
+ALE International	CN	3CA6
+ASUSTek COMPUTER INC.	TW	CCAA
+ATN International Limited	HK	34F0
+AUMOVIO Czech Republic s.r.o.	CZ	9CBF
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	E06D
+AirTies Wireless Networks	TR	1861
+AltoBeam Inc.	CN	887D
+Amazon Technologies Inc.	US	8459
+Apple, Inc.	US	1476 3440 9CB3 ECD3
+Audix	US	A033D
+BBK EDUCATIONAL ELECTRONICS CORP.,LTD.	CN	2C2D
+Beijing Gctech Technology Co.,LTD	CN	2456
+Beijing Xiaomi Electronics Co., Ltd.	CN	C832
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	F49D
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	98A6
+Cisco Systems, Inc	US	C097 C8E5
+Cots Technology	KR	E8D5
+Dejai	AU	68BA
+Discovery Technology,LTD..	CN	9C40
+E-Prime Co., Ltd.	KR	B4F1
+Eltex Enterprise Ltd.	RU	E8C1
+Embedded Intellect Pty Ltd	AU	C42D
+Firm INFORMTEST Ltd.	RU	A0334
+FlexLink AB	SE	A033B
+Fujian Netcom Technology Co., LTD	CN	38EA
+Futecho Solutions Private Limited	IN	B475
+GERSYS GmbH	DE	A0330
+Garmin International	US	A084
+General Electric Consumer and Industrial	US	D8C9
+Google, Inc.	US	3C6D 707D
+HAKKO Corporation	JP	DC34
+HG Genuine	CN	DAEC
+HMD Global Oy	FI	A0ED
+HUAWEI TECHNOLOGIES CO.,LTD	CN	203E 88B3 9CEF E061 F8C9
+HZHY TECHNOLOGY	CN	A0338
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	24FD
+Hangzhou Ruiying technology co., LTD	CN	2CB7
+Hewlett Packard Enterprise	US	1CAF 68CF
+Honor Device Co., Ltd.	CN	C00B
+Huawei Device Co., Ltd.	CN	5073 7469 E88D
+IEEE Registration Authority	US	A033
+IMESHX CORPORATION LIMITED	CN	A0339
+Intel Corporate	MY	00F8 504A B402
+Inventec(Chongqing) Corporation	CN	5C86
+JGR Optics Inc	CA	A0335
+JUHUA Technology Inc.	CN	B05B
+Jiangsu fulian Communication Technology Co., Ltd.	CN	44A3
+Juniper Networks	US	3465 88FB
+Kalray S.A.	FR	A033C
+Kryptus Information Security S/A	BR	A0337
+Kyung In Electronics	KR	3444
+Liteon Technology Corporation	TW	F819
+Logitech, Inc	US	C08D
+MIDICOM ELECTRONICS CO.LTD	KR	1482
+MMPC Inc.	KR	F433
+Mayfield Robotics	US	7457
+Medical Evolution Kft	HU	A033A
+Mellanox Technologies, Inc.	US	74AE
+Morion Inc.	US	1031
+New H3C Technologies Co., Ltd	CN	942E
+NextBIT Computing Pvt. Ltd.	IN	BC46
+Ordercube GmbH	DE	A0331
+Parker Hannifin Manufacturing (UK) Ltd	GB	B88B
+Pivotal Optics	US	E405
+Prama India Private Limited	IN	E4A4
+Precision Planting, LLC.	US	A033E
+RFI Engineering	NL	4014
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	7004
+Realme Chongqing MobileTelecommunications Corp Ltd	CN	D0BA
+Rowley Associates Limited	GB	BCD6
+SALZ Automation GmbH	DE	1034
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	84D6
+SHANGHAI XUNTAI INFORMATION TECHNOLOGY CO.,LTD.	CN	A0333
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	0802
+SPECTO PAINEIS ELETRONICOS LTDA	BR	F496
+Saffron Solutions Inc	US	845A
+Samsung Electronics Co.,Ltd	KR	708B
+Semptian Co., Ltd.	CN	009F
+Shanghai Nohmi Secom Fire Protection Equipment Co.,Ltd.	CN	A0332
+Shenzhen Jingxun Technology Co., Ltd.	CN	1074
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	E0B1
+Sonos, Inc.	US	78CA
+Sonova AG	CH	803C
+Sony Interactive Entertainment Inc.	JP	686C
+TCT mobile ltd	CN	D4D5
+TMY Co., Ltd.	JP	E877
+TP-Link Systems Inc.	US	E00A
+Vehere Technologies	IN	BC9B
+Visionscape Co,. Ltd.	KR	20BC
+Vubiq Networks, Inc.	US	68F6
+Wuhan Yangtze Optical Technology CO.,Ltd.	CN	90F6
+Xiamen Caimore Communication Technology Co.,Ltd.	CN	A0336
+Xiaomi Communications Co Ltd	CN	9CF7
+Yangtze Memory Technologies Co., Ltd.	CN	A4B7
+Zioncom Electronics (Shenzhen) Ltd.	CN	F453
+Zyxel Communications Corporation	TW	285D
+e-Smart Systems Pvt. Ltd	IN	BC2C
+ioBridge, Inc.	US	D4B2
+nFore Technology Co., Ltd.	TW	6C13
+zhejiang Dusun Electron Co.,Ltd	CN	988B
+zte corporation	CN	3835 482F 946F

@@ -1,0 +1,108 @@
+ALPSALPINE CO,.LTD	JP	BC36
+ALPSALPINE CO,.LTD	US	E00A
+AUTOSAR	DE	1AFB
+After Technologies	NO	F828D
+Ajax Systems DMCC	AE	9C6E
+Amazon Technologies Inc.	US	7448
+Ampt, LLC	US	00E1
+Anaren Microwave, Inc.	US	0C6C
+Annapurna labs	IL	F8284
+Apple, Inc.	US	783E
+Arcadyan Corporation	TW	64DA E4DC
+Avaya Inc	US	34C7
+Aventura Technologies, Inc.	US	A8E2
+BAIRY KOREA Co.,Ltd.	KR	444CB
+BEIJING GEHUA CATV NETWORK CO.,LTD	CN	0C23
+Beijing Broadwit Technology Co., Ltd.	CN	BC96
+Beijing Jingling Information System Technology Co., Ltd.	CN	E0AA
+Belkin International Inc.	US	B40E
+BoxLock, Inc.	US	A0EA
+Brown Bear Technologies, LLC.	US	444C6
+CICOR ROMANIA SRL	RO	444C4
+CJSC RTSoft	RU	5821
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	1C08
+CSST	CN	04F5
+China Dragon Technology Limited	CN	E026
+China Mobile Group Device Co.,Ltd.	CN	5CC6 C8F4
+Cirrus Logic International Semiconductor Ltd	GB	A066
+Cisco Systems, Inc	US	0CBD 54D0 8856
+Citrix Systems, Inc.	US	ECED
+Commscope	US	3C4A 50F1 CCE2
+D-Link International	SG	FC16
+Duke Manufacturing	US	7463
+ELMAX Srl	IT	14E5
+EM Microelectronic	CH	9896
+Espressif Inc.	VG	4C25
+FIRS Technologies(Shenzhen) Co., Ltd	CN	E87F
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	28D8
+Fasetto, Inc	US	444C1
+Fitbit, Inc.	US	5CAF
+FreeTek International Co., Ltd.	HK	A8D6
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	243A 24B3 3CDE
+Getinge Sterilization AB	SE	E41E
+Guangzhou Felicity Solar Technology Co., Ltd	CN	444C0
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0403 AC1D BC74 C4EA EC3E F888
+Handreamnet	KR	FCE6
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	0CD2
+Huawei Device Co., Ltd.	CN	981A B82E
+IEEE Registration Authority	US	444C F828
+Ingersoll-Rand	US	F828E
+Integrated Engineering BV	NL	0032
+Intel Corporate	MY	145B C4AB
+Intellion AG	CH	4883
+Juniper Networks	US	A86A
+KUNSHAN WONDERTEK TECHNOLOGY CO.,LTD.	CN	F8286
+LCFC(Hefei) Electronics Technology co., ltd	CN	F8A4
+LG Electronics	KR	606C
+LG Electronics NV	CN	C8DD
+Lyte AI	US	F8282
+Motorola Mobility LLC, a Lenovo Company	US	E07D
+Myers Emergency Power Systems	US	F8288
+NORBIT ASA	NO	F8285
+Nanjing Jingyi Power New Energy Co.,Ltd	CN	444CD
+Nexlawn Intelligent Technology (Suzhou) Co., Ltd.	CN	A84E
+Nokia	CA	B04D
+Nokia Corporation	FI	D833
+Nokia Shanghai Bell Co., Ltd.	CN	90BC
+Novitec Co., Ltd.	KR	2CCB
+Nuance Hearing Ltd.	IL	444C5
+Obelux Oy	FI	0872
+Origin Acoustics, LLC	US	F828C
+Oy Halton Group Ltd.	FI	444CE
+PANASONIC AUTOMOTIVE SYSTEM MALAYSIA	MY	F8287
+PayPal, Inc.	US	B8C0
+QA Cafe	US	B00C
+QinetiQ North America	US	946E
+Quantify Technology Pty. Ltd.	AU	C85B
+Qube Cinema Technologies Pvt Ltd	IN	F8280
+RLS d.o.o.	SI	F8289
+Reno A&E	US	D0BE
+SGSG Science&Technology Co., Ltd. Zhuhai	CN	F8283
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	3463
+SHENZHEN WISEWING INTERNET TECHNOLOGY CO.,LTD	CN	F828B
+SKY UK LIMITED	GB	801F
+SMOAD Networks Private Limited	IN	444CA
+Samsung Electronics Co.,Ltd	KR	7C2D 80BF 8898 A091 A4B9
+Shanghai Dongzhou-Lawton Communication Technology Co. Ltd.	CN	2C0F
+Shenzhen Kunlun TongTai Technology Co.,Ltd.	CN	0C12
+Shenzhen RimeLynx Technology Co., Ltd.	CN	444C8
+Shenzhen Simap Electronic Technology Co., Ltd.	CN	444C7
+Shenzhen Xiaohu Xingtong Technology Co., Ltd.	CN	444C9
+Siact Hinton (Beijing) Intelligent Control Technology Co., Ltd.	CN	F828A
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	1832
+Sony Corporation	JP	3012
+TECLINK	FR	74DF
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1490 5495
+TP-Link Systems Inc.	US	EC0C
+Taicang T&W Electronics	CN	04F9
+Triorail Bahnfunk GmbH	DE	444C3
+Vantiva USA LLC	US	40C3
+Wayties, Inc.	KR	5C45
+WiFiSONG	CN	6C0D
+Wildix srl	IT	9C14
+Witine Limited	GB	444CC
+Wuhan Xingtuxinke ELectronic Co.,Ltd	CN	F8281
+Xiaomi Communications Co Ltd	CN	9852
+Zebra Technologies Inc.	US	90DE
+Zenali Innovative Technologies Private Limted	IN	444C2
+zte corporation	CN	24FC 6420 B0D5

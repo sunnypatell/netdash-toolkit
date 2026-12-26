@@ -1,0 +1,135 @@
+ALPSALPINE CO,.LTD	JP	2883
+AMPAK Technology, Inc.	TW	94A2
+ASRock Incorporation	TW	A859
+ASSA ABLOY Korea Co., Ltd Unilock	KR	14BF
+AWare, Inc	US	3483
+Advidia	US	7883
+Akubela Co., Ltd.	CN	046F4
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	E4E6
+Alio, Inc	US	C40EE
+Amazon Technologies Inc.	US	2071 EC38 FC83
+Amina Distribution AS	NO	240DD
+Annapurna labs	IL	046F8
+Apple, Inc.	US	10DA 440E 4895 5C2E 7CAE 8434 F4A6
+Arista Networks	US	B8B8
+Avantel Limited	IN	240D5
+Ayla Networks (Shenzhen) Co., Ltd.	CN	C40E8
+BARTEC PIXAVI AS	NO	C40E1
+BLiNQ Networks Inc.	CA	0C38
+Beijing Splendidtel Communication Technology Co,. Ltd	CN	9037
+Broadband International	US	046FC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	0836
+China Mobile Group Device Co.,Ltd.	CN	14DF
+Chongqing Jinmei Automotive Electronics co.,Ltd.	CN	046F9
+Chroma-Q	CA	046FB
+Cisco Systems, Inc	US	4870 ECCC
+Clinton Electronics Corporation	US	C40EB
+Commscope	US	2486 2C7D
+Connectlab SRL	IT	C40ED
+Consolinno Energy GmbH	DE	C40E3
+Crypto4A Technologies	CA	046F3
+Cyon Drones	US	240D7
+DISTRIBUCIONES CANTILEVER	MX	2A47
+DJI BAIWANG TECHNOLOGY CO LTD	CN	C862
+DLI Taiwan Branch office	TW	A030
+DOM Security	FR	046F5
+Detroit Defense Inc.	US	240DA
+Dongguan Taijie Electronics Technology Co.,Ltd	CN	240D4
+EM Microelectronic	CH	487A
+ETEK TECHNOLOGY (SHENZHEN) CO.,LTD	CN	28EB
+EmbedWay Technologies	CN	5CE0
+Ericsson AB	SE	A4C2
+Espressif Inc.	VG	2460
+Extreme Networks, Inc.	US	E029
+FUJIKURA RUBBER LTD.	JP	103B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	3076
+Focus-on	NL	C40EC
+GERP Solution	BR	2892
+GN ReSound A/S	DK	7C5D
+GY-FX SAS	FR	046F6
+GajShield Infotech India Pvt. Ltd.	IN	046FE
+Goertek Inc.	CN	240D6
+Google, Inc.	US	DA19
+Guangzhou South Satellite Navigation Instrument Co., Ltd.	CN	C40E7
+Gönnheimer Elektronic GmbH	DE	240DE
+HPRO	US	60FE
+HUAWEI TECHNOLOGIES CO.,LTD	CN	30FA 3437 3C61 4491 7C77 D448 ECD1
+HYOSUNG Heavy Industries Corporation	KR	C40E0
+Hainan World Electronic Science and Techology Co.,Ltd	CN	C40E6
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	0889
+Harbour Cross Technology Ltd	HK	C40E4
+Honghao Mingchuan Technology (Beijing) CO.,Ltd.	CN	68B7
+Honor Device Co., Ltd.	CN	84B7
+Huawei Device Co., Ltd.	CN	50F3 6498 9C18 B40A C4AE F457
+IEEE Registration Authority	US	046F 240D C40E
+Innotube, Inc.	KR	A4E4
+Intel Corporate	MY	6C00
+Intellisis	US	80AB
+Jiangsu Perceive World Technology Co.,Ltd.	CN	C40EA
+LED Roadway Lighting	CA	F888
+LG Electronics	KR	0059
+Lobaro GmbH	DE	240D0
+Luxvisions lnnovation TechnologyCorp.Limited	CN	240D8
+MarqMetrix	US	C0A2
+Marquardt Electronics Technology (Shanghai) Co.Ltd	CN	F47F
+Meta Platforms, Inc.	US	CC74
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	4008
+Motorola Mobility LLC, a Lenovo Company	US	C8DC
+NDW Rollers B.V.	NL	046F7
+NETGEAR	US	0451
+NOJA Power Switchgear Pty Ltd	AU	E098
+Nanjing dianyan electric power automation co. LTD	CN	A479
+Neul Ltd	GB	C8BA
+New H3C Technologies Co., Ltd	CN	783E
+Nike, Inc.	US	9C34
+Nokia	CA	DC20
+O-NET Industrial Technologies (Shenzhen) Limited	CN	C40E5
+OPTOWL Co.,Ltd	JP	5404
+PNetworks Electronics Information	TR	90BA
+POINTGUARD, LLC	US	2A39
+Pivotal Systems Corporation	US	B00A
+Private		240DB
+Private	CN	9096
+Quectel Wireless Solutions Co.,Ltd.	CN	984A
+REVUPTECH PRIVATE LIMITED	IN	240DC
+Rain Bird Corporation	US	4C61
+Raisecom Technology CO., LTD	CN	B84A
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	B087
+Rhymebus corporation	TW	240D3
+Roku, Inc.	US	B875
+SCLE SFE	FR	9C0A
+SFR	FR	E0D7
+Sagemcom Broadband SAS	FR	84D1
+Samsung Electronics Co.,Ltd	KR	3C0D 600A FC3E
+Shanghai DareGlobal Technologies Co.,Ltd	CN	80D7
+Shanghai Kanghai Information System CO.,LTD.	CN	046F0
+ShenZhen EZL Technology Co., Ltd	CN	082B
+ShenZhen ShiHua Technology CO.,LTD	CN	00DE
+Shenzhen Longway Technologies Co., Ltd	CN	C8B6
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	5032
+Shenzhen Star Instrument Co., Ltd.	CN	240D1
+ShenzhenEnjoyTechnologyCo.,Ltd	CN	78D8
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	5C76 C451
+Sony Honda Mobility Inc.	JP	240D2
+Suzhou Lianshichuangzhi Technology Co.,Ltd	CN	046F2
+Syslane, Co., Ltd.	KR	D805
+SystemX Co.,Ltd.	KR	CC50
+TCL King Electrical Appliances (Huizhou) Co., Ltd	CN	CC2B
+TCT mobile ltd	CN	A898
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	7806
+TableTop Media (dba Ziosk)	US	5C78
+Tecnojest SrL	IT	240D9
+Texas Instruments	US	585F
+Trendsetter Medical, LLC	US	7091
+UYAR GROUP	TR	046FA
+VusionGroup	AT	BC3A
+Wistron InfoComn (Kunshan) Co., Ltd.	CN	C40E2
+Wuhan Maxsine Electric Co.,Ltd.	CN	601E
+XI'AN YEP TELECOM TECHNOLOGY CO.,LTD	CN	C40E9
+Zettlab Innovation Technology CO.,LTD	CN	046FD
+acromate, Inc.	KR	2C57
+enblink	KR	2886
+iENSO Inc.	CA	046F1
+nexzo india pvt ltd	IN	1045
+u-blox AG	CH	8097
+zte corporation	CN	E0CE E8F8

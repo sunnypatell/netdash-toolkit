@@ -1,0 +1,137 @@
+APEXSHA SMARTTECH PRIVATE LIMITED	IN	4864
+AVLINK INDUSTRIAL CO., LTD	CN	88A7D
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	9865
+Actifio Inc	IN	385F
+Amazon Technologies Inc.	US	40CF
+Amethystum Storage Technology Co., Ltd	CN	442CB
+AndroVideo Inc.	TW	88A7C
+Anhui Zhongxin Electronic Technology Co., Ltd.	CN	442C2
+Annapurna labs	IL	442CE
+Antailiye Technology Co.,Ltd	CN	F068
+Apple, Inc.	US	481C 8097 88B7 9CC5 BC20 DC04 EC07
+Audioengine, Ltd.	US	ACA0
+Avaya Inc	US	B45A
+AzureWave Technology Inc.	TW	085A
+BAODING FORLINX EMBEDDEDTECHNOLOGY CO., LTD	CN	90F78
+Beijing Cyber Cloud Technology Co. ,Ltd.	CN	1032
+Beijing Xiaomi Mobile Software Co., Ltd	CN	A430
+CANON INC.	JP	F497
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	F863
+Cambium Networks Limited	GB	BC93
+Career Technologies USA	US	84EA
+Chi Geng Technology Co., Ltd	TW	90F7A
+China Electronics Corporation Greatwall Shengfeifan information system Co.,ltd. Hu'nan computer R.&D. Center	CN	442C9
+Cisco Systems, Inc	US	6054 7083 9CB8
+Commscope	US	EC40
+Copper Mountain Technologies	US	8CFD
+Cubitech	GR	442CC
+Cyber Trans Japan Co.,Ltd.		8491
+Cyber-Rain, Inc.	US	BCD6
+D&M Holdings Inc.	JP	8C6F
+Dell Inc.	US	189B
+Digiport OU	EE	442CA
+DisplayLink (UK) Ltd	GB	6C36
+EM Microelectronic	CH	D0D3
+Efficient Building Automation Corp.	CA	442C7
+Espressif Inc.	CN	9490
+Everpure, Inc.	US	2437
+F5 Inc.	US	14D0
+FlashForge Corporation	CN	88A79
+GHIA Technology (Shenzhen) LTD	CN	B4FE
+GN A/S	DK	A813
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	ECFA
+GUANGDONG KERUIDE ELECTRICAL TECHNOLOGY CO., LTD.	CN	90F77
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	2CF0 DC56
+Goyoo Networks Inc.	CN	C8FC
+GreenWave Reality Inc	US	D428
+HK DAPU ELECTRONIC TECHNOLOGY CO., LIMITED	HK	38EA
+HMD Global Oy	FI	6C28
+HUAWEI TECHNOLOGIES CO.,LTD	CN	001D 28AE 7481 84C4 8C6D C038 D423 F051
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	EC71
+Hewlett Packard	US	1805 843E
+Home Control Singapore Pte Ltd	SG	54C8
+Honeywell spol. s.r.o. HTS CZ o.z.	CZ	88A72
+Honor Device Co., Ltd.	CN	F4A7
+Huawei Device Co., Ltd.	CN	3098 3C16 6463
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	7C09
+IEEE Registration Authority	US	442C 88A7 90F7
+Impact Distribution	BE	88A7E
+Insensi	US	4C28
+Intel Corporate	MY	3CF4 4C54 8C82 DC71
+JWEntertainment	KR	9035
+Kranze Technology Solutions, Inc.	US	90F7B
+LAB-EL ELEKTRONIKA LABORATORYJNA	PL	90F74
+LCFC(Hefei) Electronics Technology co., ltd	CN	8438
+LEAR	ES	E827
+LG Electronics (Mobile Communications)	KR	F8D0
+LG Innotek	KR	30DE
+Linkflow Co., Ltd.	KR	6465
+Lontium Semiconductor Corporation	CN	C813
+Luma Home	US	5C33
+Luxonis Holding Corporation	US	442C3
+MACANDC	RU	DC89
+MERCURY CORPORATION	KR	B44F
+MIARTECH (SHANGHAI),INC.	CN	FCB0
+MST CORPORATION	GB	14E3
+Merchandising Technologies, Inc	US	60B0
+Microsoft Corporation	FI	209B
+Microsoft Corporation	US	F886
+Mikroelektronika	RS	88A73
+Minibar Systems	US	54D4
+Mist Systems, Inc.	US	0424
+NPP KOMETEH JSC	RU	442CD
+Nebra Ltd	GB	18A6
+NetX Networks a.s.	CZ	442C4
+New H3C Technologies Co., Ltd	CN	0459 381C 982D
+Ningbo joyson new energy automotive technology Co.,Ltd	CN	442C6
+Nintendo Co.,Ltd	JP	3CAB
+Objenious	FR	7C7D
+PROVISION THAI CO., LTD.	TH	1858
+PUISSANCE PLUS	FR	F8DE
+Pivotal Commware, Inc.	US	403F
+Quanta Computer Inc.	TW	B4FC
+Quectel Wireless Solutions Co.,Ltd.	CN	BCD2
+RT-Systemtechnik GmbH	DE	442C8
+Renesas Electronics (Penang) Sdn. Bhd.	MY	FCDC
+Routerboard.com	LV	488A
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	2815
+Shanghai Jiehezhi Technology Co., Ltd.	CN	90F7D
+Shenzhen Chainway Information Technology Co., Ltd	CN	90F71
+Shenzhen DOOGEE Hengtong Technology CO.,LTD	CN	90F75
+Shenzhen Eevin Technology Co.,Ltd	CN	90F76
+Shenzhen Lianfaxun Electronic Technology Co.,Ltd	CN	442C5
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	0C4A
+Shenzhenshi kechuangzhixian technology Co.LTD	CN	88A70
+Sieper Lüdenscheid GmbH & Co. KG	DE	88A76
+SkyLine Limited Technologies Co., Ltd	CN	90F7C
+Smartcom - Bulgaria AD	BG	50DE
+Solaredge LTD.	IL	88A71
+Suzhou Etag-Technology Corporation	CN	90F73
+Suzhou Lingchen Acquisition Computer	CN	90F72
+Symantec Corporation	US	B484
+Syrotech Networks. Ltd.	HK	7C6B
+TCT mobile ltd	CN	200E
+TWK-ELEKTRONIK	DE	88A7B
+Telefield Ltd	CN	6C06
+Texas Instruments	US	94A8 D88B
+The Engineerix Group	US	90F7E
+Thomas & Darden, Inc	US	88A74
+Tozed Kangwei Tech Co., Ltd	CN	9842
+TransPacket AS	NO	6C6F
+TrekStor GmbH	DE	AC19
+Tuya Smart Inc.	US	4C19
+Ubee Interactive Co., Limited	HK	5C31
+Versta	KZ	90F70
+Volterman Inc.	US	88A75
+WNC Corporation	TW	48D2
+XIAMENSHI C-CHIP TECHNOLOGY CO.,LTD	CN	C4B8
+Xiaomi Communications Co Ltd	CN	FCF5
+ZHEJIANG HISING TECHNOLOGY CO.,LTD	CN	442C0
+ZVISION Technologies Co., Ltd	CN	F81F
+Zekler Safety AB	SE	90F79
+Zhejiang Haoteng Electronic Technology Co.,Ltd.	CN	88A7A
+eero inc.	US	18ED
+kimura giken corporation	JP	88A77
+psb intralogistics GmbH	DE	88A78
+uimcom	CN	442C1
+zte corporation	CN	9CE4

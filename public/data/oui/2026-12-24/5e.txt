@@ -1,0 +1,105 @@
+12Sided Technology, LLC	US	A8E4
+ACTIVIO Inc.	JP	A45A
+AIGNEP SPA	IT	480EA
+ASUSTek COMPUTER INC.	TW	A845
+Action Target, Inc.	US	70AA
+Apple, Inc.	US	2448 68DD 78CC A460
+Bamboo Systems Group	GB	1445
+Beijing Xiaomi Electronics Co., Ltd.	CN	D4EC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	CCF8
+Calibre UK LTD	GB	9C73
+Cirrus Data Solutions, Inc	US	3A03
+Cisco Systems, Inc	US	3CC3 6C3B
+Cnergee Technologies Private Limited	IN	480E9
+ConversDigital Co., Ltd.	KR	981B
+Dongguan YEHUO Technology Co.,LTD	CN	480E1
+DragonWave Technologies DMCC	AE	8C4D
+ELOOM SYSTEM	KR	480EE
+Esconet Technologies Limited	IN	40CF
+FINETOOLING TECHNOLOGY(HONG KONG)CO.,LIMITED	CN	78E8C
+FN-LINK TECHNOLOGY LIMITED	CN	804F
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	503A
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	D8D3
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	1469
+GlobalXtreme	ID	480E5
+Google, Inc.	US	E41B
+Guangdong COROS Sports Technology Co., Ltd	CN	78E86
+HMD Global Oy	FI	000C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	14BC 5CBB 6410 9044 AC14 C45C
+Hangzhou ChengFengErLai Digial Technology Co.,Ltd.	CN	34E7
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	BC33
+Honor Device Co., Ltd.	CN	BC91
+Huaqin Technology Co.,Ltd	CN	480ED
+Huawei Device Co., Ltd.	CN	2064 604F 8CBD
+IEEE Registration Authority	US	480E 78E8
+INFOMOBILITY S.R.L.	IT	78E85
+IRay Technology Co., Ltd.	CN	642C
+ITFC	KR	480E8
+Incontrol LLC	RU	78E83
+Infratec Datentechnik GmbH	DE	E853
+Intel Corporate	MY	180F C8A9 E437 F8A0
+Jiangxi guoxuan radio and television technology Co.,Ltd	CN	78E88
+Juniper Networks	US	5CAB E4CC
+Lantern Engineering (Pty) Ltd	ZA	78E8B
+MELPER Co., Ltd.	KR	A06B
+MHE Electronics	ZA	480E4
+MT B?LG? TEKNOLOJ?LER? VE DI? T?C. A.?.	TR	78E87
+Mellanox Technologies, Inc.	US	2CAB 6065
+Motorola Mobility LLC, a Lenovo Company	US	D489
+NCKOREA Co.,Ltd.	KR	88BD
+NL Technologies	CA	54BD
+NXP Semiconductors Taiwan Ltd.	TW	68DF
+Netis Technology Co., Ltd.	CN	04A4
+New H3C Technologies Co., Ltd	CN	10AE
+Nokia	CA	2097
+Nokia Solutions and Network India Private Limited	IN	CCFF
+PIONEER CORPORATION	JP	741C
+Palo Alto Networks	US	CCA5
+Paterson Technology	US	DC36
+PowerRay Co., Ltd.	TW	686B
+PsiKick, Inc.	US	BCA1
+QNAP Systems, Inc.	TW	24BE
+RIKEN KEIKI NARA MFG. Co., Ltd.	JP	78E81
+Razer Inc	US	44CD
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	F80B
+Realme Chongqing MobileTelecommunications Corp Ltd	CN	7055
+Roku, Inc	US	3408
+Routerboard.com	LV	4C0C
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	480E6
+SHENZHEN HUAXUN ARK TECHNOLOGIES CO.,LTD	CN	C079
+SHENZHEN TRANSCHAN TECHNOLOGY LIMITED	CN	040A
+SHENZHEN TWOWING TECHNOLOGIES CO.,LTD.	CN	1CE6
+SHENZHEN ZHIBOTONG ELECTRONICS CO.,LTD	CN	F83C
+SUNITEC TECHNOLOGY CO.,LIMITED	CN	505C
+Samsung Electronics Co.,Ltd	KR	20F7 40F6 5C0A 8854 B87B
+Shanghai B&A automation.net	CN	480E7
+Shanghai Kanghai Information System CO.,LTD.	CN	480E0
+Shenzhen Anycon Electronics Technology Co.,Ltd	CN	480E3
+Shenzhen H&T Intelligent Control Co.,Ltd.	CN	40E1
+Shenzhen Shouchuang Micro Technology Co., Ltd	CN	480E2
+Sunitec Enterprise Co.,Ltd	CN	78A2
+Suzhou Tianping Advanced Digital Technologies Co.Ltd	CN	78E8E
+TECNO MOBILE LIMITED	HK	A8F2
+TOPDON TECHNOLOGY Co.,Ltd.	CN	78E89
+Tachyon Networks	US	78E8D
+Texas Instruments	US	681C F0CD F4AB
+Tonalite Holding B.V.	NL	44F3
+Transom Post OpCo LLC dba Bose Professional	US	480EC
+Ubiquitous Internet Telecom Co., Ltd	KR	6C7A
+Unisyue Technologies Co; LTD.	CN	4CD3
+United Automotive Electronic Systems Co.,Ltd.	CN	24E1
+Utillink	KR	AC8C
+V. Stonkaus firma Kodinis Raktas	LT	C06F
+Vantiva USA LLC	US	B871 F842
+Vega-Absolute	RU	78E82
+Vital Oricraft Flows Technology Co., Ltd.	CN	480EB
+YEALINK(XIAMEN) NETWORK TECHNOLOGY CO.,LTD.	CN	800C 80C0
+YOKOWO CO., LTD.	JP	74B4
+Yahoo! JAPAN	JP	64BE
+Yake (Tianjin) Technology Co.,Ltd.	CN	78E8A
+Youtransactor	FR	78E80
+Zyxel Communications Corporation	TW	4482
+beijing Areospace Hongda optoelectronics technology co.,ltd	CN	78E84
+eero inc.	US	7C98
+shenzhen trolink Technology Co.,Ltd	CN	74A5
+zte corporation	CN	180B 5024

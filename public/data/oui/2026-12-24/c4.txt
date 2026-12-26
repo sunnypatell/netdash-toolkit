@@ -1,0 +1,97 @@
+Apple, Inc.	US	383A
+Arcadyan Corporation	TW	545B
+BEIJING FIBRLINK COMMUNICATIONS CO.,LTD.	CN	581E4
+BUFFALO.INC	JP	50DD
+Beijing Qiangyun Innovation Technology Co.,Ltd	CN	581EE
+Beijing Siling Robot Technology Co.,Ltd	CN	2C4F4
+Beijing Xiaoqu Zhipin Technology Co., Ltd	CN	2C4FC
+CAMS New Energy Technology Co., Ltd.	CN	2C4FB
+ChongQing Camyu Technology Development Co.,Ltd.	CN	40D6
+Cisco Systems, Inc	US	9800 BC93
+Coagent International Enterprise Limited	CN	F447
+Devialet	FR	7CEF
+EM Microelectronic	CH	E001
+EUCAST Co., Ltd.	KR	0C7E
+Elcos srl	IT	2C4FE
+Espressif Systems (Singapore) Pte. Ltd	SG	6CAF
+Fiberhome Telecommunication Technologies Co.,LTD	CN	ACA9 E817
+Fraunhofer IIS	DE	BA85
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	4861 ACBD E483 F8AE F8FA
+GeBE Elektronik und Feinwerktechnik GmbH	DE	581EA
+Google, Inc.	US	0C13
+Guangzhou TeleStar Communication Consulting Service Co., Ltd	CN	581E0
+H&D Wireless	SE	780E
+HM Corporation Ltd.	KR	2C4F6
+HMD Global Oy	FI	6CD5
+HUAWEI TECHNOLOGIES CO.,LTD	CN	5480 A807 BC27 C865 F078
+HUMAX Co., Ltd.	KR	10CA
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	5415
+Hewlett Packard Enterprise	US	6C9F
+Huawei Device Co., Ltd.	CN	F02F
+HwaCom Systems Inc.	TW	581E7
+IEEE Registration Authority	US	2C4F 581E
+IPG Laser GmbH	DE	805D
+Icotera A/S	DK	4C49
+Intel Corporate	MY	A494
+JLZTLink Industry ?Shen Zhen?Co., Ltd.	CN	581E1
+Joyoful	CN	2C4F1
+Kaspersky Lab Middle-East FZ-LLC	AE	2C4F9
+Lemco IKE	GR	581E3
+MOHAN ELECTRONICS AND SYSTEMS (OPTIVISION)	IN	2C4F5
+Meta Platforms, Inc.	US	78FA
+Microsoft Corporation	US	7412
+Motorola Mobility LLC, a Lenovo Company	US	684D
+Munich Electrification GmbH	DE	581ED
+Murata Manufacturing Co., Ltd.	JP	0461 D86A
+N-iTUS CO.,LTD.	KR	408C
+NEXSEC Incorporated	CN	6C1E
+NSK Dental Italy	IT	2C4F7
+NSS Sp. z o.o.	PL	38E8
+NetChain Co.,Ltd.	TW	581E6
+Nintendo Co.,Ltd	JP	EC0D
+Nokia	CA	BC36
+Opticom Communication, LLC	US	44A9
+PQTEL Network Technology Co. , Ltd.	CN	581EC
+PRIMMCON INDUSTRIES INC	TW	B86F
+Philips Lifeline	US	242F
+PowerLayer Microsystems HongKong Limited	CN	94E9
+Pulse Structural Monitoring Ltd	GB	581EB
+Qisda Corporation	TW	C0F9
+Quanta Computer Inc.	TW	D897
+Quectel Wireless Solutions Co.,Ltd.	CN	6403
+Renesas Electronics Operations Services Limited	GB	8029
+SG Armaturen AS	NO	C832
+SUNITEC TECHNOLOGY CO.,LIMITED	CN	2406
+SYGN HOUSE INC.	JP	A0A5
+Samsung Electronics Co.,Ltd	KR	B0E7 D8E9 DC9C
+Senseit	RU	B06C
+Shang Hai Tyd. Electon Technology Ltd.	US	4C52
+Shanghai Fanlian Yunduan Electronic Technology Co.,Ltd	CN	2C4FD
+Shanghai Infinity Wireless Technologies Co.,Ltd.	CN	F8F3
+ShenZhen Heng Yue Industry Co.,Ltd	CN	581E9
+Shenzhen OneThing Technologies Co.,Ltd.	CN	2C4FA
+Shenzhen Runsil Technology Co.,Ltd	CN	78AB
+Shenzhen Syeconmax Technology Co. Ltd	CN	2C4F0
+Shenzhen Trolink Technology Co.,LTD	CN	CCB2
+Shenzhen Xinfa Electronic Co.,ltd	CN	F4D6
+Stone Devices Sdn. Bhd.	MY	5C1D
+Super Micro Computer, Inc.	US	0C7A
+Systembase Limited	GB	DC22
+TPV Display Technology (Xiamen) Co.,Ltd.	CN	6018
+Takaratomy	JP	DA51
+Tamagawa Seiki Co.,Ltd.	US	D02F
+Texas Instruments	US	3459 801B
+Truesense Srl	IT	581E2
+Tucson Embedded Systems	US	1851
+UNEEVIU TECHNOLOGIES INDIA PRIVATE LIMITED	IN	888E
+VXL eTech Pvt Ltd	IN	B44E
+Vecima Networks Inc.	PL	2C4F2
+WAC Lighting	US	A40D
+Wuhan Maritime Communication Research Institute	CN	B476
+Wuxi Yikesen Intelligent Technology Co., Ltd	CN	2C4F8
+Xiaomi Communications Co Ltd	CN	684C B4FC
+Xiaomi EV Technology Co., Ltd.	CN	581E8
+Zhejiang Cainiao Supply Chain Management Co.,Ltd	CN	581E5
+machineQ	US	2C07
+somon	KR	2C4F3
+zte corporation	CN	244A

@@ -1,0 +1,85 @@
+Amazon Technologies Inc.	US	6C8A
+Apple, Inc.	US	0465 8478 CCE0 D4AA
+Aurora Innovation Inc.	US	5CD0
+AzureWave Technology Inc.	TW	F0E3
+AzureWave Technology Inc.	US	1038
+Beward R&D Co., Ltd.	RU	1882
+Braveridge.co.,ltd.	JP	2480
+CHINA DRAGON TECHNOLOGY LIMITED	CN	E8EC
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	B0E6
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	0474
+Cisco Systems, Inc	US	0C03 F8FF
+Commscope	US	A07E
+Comtrend Corporation	TW	640C
+DASAN Network Solutions	KR	641A
+Directed Perception, Inc	US	FC3E
+EITO ELECTRONICS CO., LTD.	JP	08EA
+Edifier International	CN	6476
+Espressif Inc.	CN	E8E7
+Espressif Inc.	VG	CCC7
+FN-LINK TECHNOLOGY Ltd.	CN	7071
+Fiberhome Telecommunication Technologies Co.,LTD	CN	9C65
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	A01C
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	884B E8B1
+Guangdong Seneasy Intelligent Technology Co., Ltd.	CN	6032
+Guangzhou V-Solution Telecommunication Technology Co.,Ltd.	CN	6CA4
+HP Inc.	US	00EB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	28D2 500A 8C3A BCC3 D852 E4A3 E819 F402
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	18CB
+Hangzhou OYE Technology Co. Ltd	CN	B0B6
+Hewlett Packard Enterprise	US	DC0C
+Hon Hai Precision Ind. Co.,Ltd.	CN	3495
+Huawei Device Co., Ltd.	CN	002B 50AC 7CB9 C8DE
+INVENTEC CORPORATION	TW	38DD
+Integrated Corporation	HK	F053
+Intel Corporate	MY	3893 484A 843E
+JUIN COMPANY, LIMITED	KR	44AB
+Japan System Design	JP	08D0
+LG Electronics (Mobile Communications)	KR	103F
+Liteon Technology Corporation	TW	209D
+Motorola Mobility LLC, a Lenovo Company	US	90C3
+NXP Semiconductors Germany GmbH	DE	48C6
+Neoventus Design Group	US	D467
+New H3C Technologies Co., Ltd	CN	088D
+Nintendo Co.,Ltd	JP	B870 DCEB
+Nortek-AS	NO	8C78
+Oakley Inc.	US	A4BC
+Octonion SA	CH	9C5B
+Palo Alto Networks	US	EC81
+Phyplus Microelectronics Limited	CN	E0EE
+Potron Technology Co.,Ltd.,	CN	20AA
+Raybased AB	SE	E06D
+Reach Technology Inc.	US	308C
+Ruckus Wireless	US	D44D
+SUNITEC TECHNOLOGY CO.,LIMITED	CN	7459
+Sagemcom Broadband SAS	FR	587A
+Saijo Denki International Co., Ltd.	TH	7079
+Samsung Electronics Co.,Ltd	KR	2400 24B0 38A4 604E D8A0 D8C3
+Shenzhen ChuangDao & Perpetual Eternal Technology Co.,Ltd	CN	885C
+Shenzhen Qihu Intelligent Technology Company Limited	CN	1C7E
+Shenzhen Shokzhear Co., Ltd	CN	2430
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	C0CC
+Shenzhen Sundray Technologies company Limited	CN	D4BA
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	40F9
+Shenzhen TCL New Technology Co., Ltd	CN	4A8D
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	38BE
+Silicon Laboratories	US	2847
+Silicon Motion, Inc.	TW	4834
+Suzhou HYC technology Co., Ltd.	CN	0C25
+TOTOLINK TECHNOLOGY INT‘L LIMITED	HK	84C8
+TP-Link Systems Inc	US	CCB6
+TP-Link Systems Inc.	US	3093
+Taicang T&W Electronics	CN	F065
+Tecnovideo Srl	IT	3493
+Tempo Australia Pty Ltd	AU	585D
+Teraworks Co., Ltd.	KR	344A
+Texas Instruments	US	34B5
+Thales UK Limited	GB	4026
+UNINET Co.,Ltd.	KR	00FE
+VIASAT, INCORPORATED	US	5861
+VTech Telecommunications Ltd.	HK	C4D0
+VXi Corporation	US	3C16
+Wacom Co.,Ltd.	JP	440C
+YSTen Technology Co.,Ltd	CN	78F7
+eero inc.	US	7829 D027
+zte corporation	CN	186A 8CC8 DC80

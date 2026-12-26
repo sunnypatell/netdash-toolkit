@@ -1,0 +1,79 @@
+2Wire Inc	US	DCA4
+ALT Co., Ltd.	KR	0CEDD
+ASUSTek COMPUTER INC.	TW	C854
+Actiontec Electronics, Inc	US	0028
+Annapurna labs	IL	0CEDA
+Apple, Inc.	US	14CE 388B 5857 AC3E E895
+Barrot Technology Co.,LTD	CN	040E
+Chicony Electronics Co., Ltd.	TW	9061
+Cisco Meraki	US	6C0C
+Cisco Systems, Inc	US	54EE CC75 CC76 D435 F006 F435
+Cisco-Linksys, LLC	US	6874
+CoSyst Control Systems GmbH	DE	FC56
+Commscope	US	0CB2 8C3B
+Comper Technology Investment Limited	CN	8803
+Concept Pro Surveillance	GB	3463
+Connected Home	GB	4477
+Dopple B.V.	NL	D478
+ECCEL CORPORATION SAS	CO	ECC6
+EVIDENCE Network SIA	LV	E088
+Extreme Networks, Inc.	US	AC8D
+FRITZ! Technology GmbH	DE	4880
+FUJITSU LIMITED	JP	E4B2
+Fantasia Trading LLC	US	001D
+Foresight Manufacture (S) Pte Ltd	SG	B45E
+GREATEK	BR	F8A5
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	3010
+GiK mbH	DE	7862
+Glory Star Technics (ShenZhen) Limited	CN	40E0
+Grandway Technology (Shenzhen) Limited	CN	0CED7
+Guangdong Tianshu New Energy Technology Co., Ltd	CN	0CED0
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C2C 243C 5866
+Hewlett Packard Enterprise	US	FCF1
+Huawei Device Co., Ltd.	CN	6C49 BC7B
+IEEE Registration Authority	US	0CED
+INGENICO	FR	5454
+INGRAM MICRO SERVICES	FR	C82B
+INTEC Inc.	JP	4A74
+Infinix mobility limited	HK	707D
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	843D
+Intel Corporate	MY	28CF
+Inventek Systems	US	C451
+Juniper Networks	US	405F 80F8 A41B
+LG Innotek	KR	1467
+Leopold Kostal GmbH &Co. KG	DE	F00C
+NETGEAR	US	B0B9
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	9C64
+Netweb Technologies India Pvt Ltd	IN	0CED6
+Nokia Corporation	FI	4C62
+Ou Wei Technology Co.，Ltd. of Shenzhen City	CN	D0C4
+Purple Mountain ,Inc	CN	0CED4
+Ring LLC	US	1888
+S2M	FR	58C8
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	9C81
+SONAR INDUSTRIAL CO., LTD.	TH	58B7
+Sagemcom Broadband SAS	FR	2420 A08A
+Samsung Electronics Co.,Ltd	KR	60CB D0A0 E86B
+ShenZhen TianGang Micro Technology CO.LTD	CN	0CED5
+Shenzhen Fastrain Technology Co., Ltd.	CN	941D
+Shenzhen MoreSense Technology Co., Ltd.	CN	0CEDC
+Shenzhen ORVIBO Technology Co., Ltd.	CN	0CED9
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	94D8
+Soft dB	CA	0CED3
+TECHBOARD SRL	IT	E053
+TEKTELIC Communications Inc.	CA	64DA
+TELCO systems, s.r.o.	SK	54A8
+TP-Link Systems Inc	HK	68F0
+Tango Networks Inc	US	0CED2
+TelX Systems	AE	0CEDB
+Telechips, Inc.	KR	3C6F 70F2
+Texas Instruments	US	140F
+Toast, Inc.	US	0CED1
+U-tec Group Inc.	US	0CED8
+UNIC Memory Technology Co Ltd	CN	9C57
+Wireless Broadband Alliance, Inc	SG	2A76
+Xiaomi Communications Co Ltd	CN	3C6E BCA4
+environmental systems corporation	CA	0CEDE
+iodyne	US	54BC
+vivo Mobile Communication Co., Ltd.	CN	0898
+zte corporation	CN	88D5 E43C

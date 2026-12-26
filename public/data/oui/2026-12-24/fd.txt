@@ -1,0 +1,153 @@
+3COM EUROPE LTD	GB	20F1
+A&B Technology	KR	1C086
+ACT.CO.LTD	KR	9874
+AMPAK Technology,Inc.	TW	40F3
+ASUSTek COMPUTER INC.	TW	2CA1
+Accel Robotics	US	18CB5
+Acurix Networks Pty Ltd	NZ	F0A0
+Airbus Defence and Space Oy	FI	2880C
+AltoBeam Inc.	CN	FC71
+Apollo Digital (Taiwan) Ltd.	TW	2880A
+Apple, Inc.	US	346A 60A6 7894 9061 ACEC
+Ark Vision Systems GmbH & Co. KG	DE	18CBC
+Armstrong International, Inc.	US	44C8
+BLU Products Inc	US	807A 807B
+Banmak Technogies Co.,Ltd	CN	1C08A
+Beijing Hengxin Rainbow Information Technology Co.,Ltd	CN	1C085
+Blahaj Studio	DE	18CB3
+Blue Calypso, Inc.	US	2C37
+CISTECH Solutions	AU	18CB8
+COMMANDO Networks Pvt Ltd.	IN	3034
+Cabtronix AG	CH	18CB2
+CaptiveAire Systems Inc.	US	38FE5
+CeLa Link Corporation	KR	E8E8
+Charter Communications	US	2A6A
+Cisco Systems, Inc	US	0022 38F8
+Cobham Slip Rings	FR	1C089
+Compupal (Group) Corporation	CN	74A0
+CreyNox GmbH	AT	18CB9
+DMAC Security LLC	US	B00B3
+DNESO TEN Ltd.	JP	B00B6
+DRTECH	KR	C4E6
+Digital Signal Corp	US	28804
+ENERGIE IP	FR	18CB7
+Eagle Acoustics Manufacturing, LLC	US	B00B9
+Edge I&D Co., Ltd.	KR	38FE0
+Espressif Inc.	VG	8C49 A807
+Everynet Oy	FI	B00B7
+Everysight LTD.	IL	44A3
+Extreme Networks, Inc.	US	E48C
+FUBA Automotive Electronics GmbH	DE	38FED
+Fasii Information Technology (Shanghai) Ltd.	CN	B00B4
+Foxtron Vehicle Technologies Co., Ltd.	TW	F0DD
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	7C82
+Galileo, Inc.	JP	28801
+Google, Inc.	US	3038
+Gosuncn Technology Group Co.,LTD.	CN	18CB4
+Grandway Technology (Shenzhen) Limited	CN	2880D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0858 3065 488E 7045 8C18 E4A1
+Habana Labs LTD.	IL	B00BD
+Haltian Products Oy	FI	B00BC
+Hangzhou Xinyun technology Co., Ltd.	CN	585D
+Hewlett Packard Enterprise	US	0045
+HiHi Ltd	GB	1C082
+Huawei Device Co., Ltd.	CN	E835
+IDspire Corporation Ltd.	TW	B00B1
+IEEE Registration Authority	US	18CB 1C08 2880 38FE B00B
+Imagine Marketing Private Limited	IN	8C15
+InSeat Solutions, LLC	US	1C080
+Indra Navia AS	NO	38FE8
+Inspero Inc	CN	38FE6
+Intel Corporate	MY	3470 3CFE 84D1 ACCE E445
+Intelbras	BR	240D
+JINLITONG INTERNATIONAL CO.,LTD	CN	28809
+Jasco Products Company	US	28808
+KWANG YANG MOTOR CO.,LTD	TW	18CBE
+LG Electronics	KR	58B1
+LINEEYE CO., LTD	JP	8815
+Liteon Technology Corporation	TW	2452
+MACROTECH (USA) INC.	US	3011
+MESHBOX FOUNDATION PTE. LTD.	SG	1C08E
+Management Service Corporation	JP	38FEA
+Marelli	BR	1800
+MartinLogan, Ltd.	US	B00BB
+Mellanox Technologies, Inc.	US	40A5
+Millcode	SE	28800
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	2CAB
+NEVATEC	ES	004C
+NUUO, Inc.	TW	28803
+Nanjing Jiahao Technology Co., Ltd.	CN	7088
+New Garden Co., Ltd.	TW	38FEC
+New Telecom Solutions LLC	RU	38FE4
+OOO Group of Industrial Technologies	RU	38FE9
+Poket Hardware GmbH	DE	2880B
+Primax Electronics Ltd.	TW	98B4
+Private		24FA 2880F
+Proware Technologies Co Ltd.	CN	6CB9
+Qualcomm Inc.	US	8CF0
+Rademacher Geraete-Elektronik GmbH	DE	38FE7
+Renesas Electronics (Penang) Sdn. Bhd.	MY	38F5
+Rosenberger Hochfrequenztechnik GmbH & Co. KG	DE	7A44
+Routerboard.com	LV	1874
+Ruckus Wireless	US	68E8
+SABIK Offshore GmbH	DE	1C084
+SHANGHAI LINGUO TECHNOLOGY CO., LTD.	CN	E872
+SJI Industry Company	KR	50D5
+SKA Organisation	GB	18CB6
+SOTHIS CIC TEC (Shanghai) Co., Ltd	CN	18CB1
+SUSE Linux GmbH	DE	0C37
+Sagemcom Broadband SAS	FR	6496 8CDE C06F
+Samsung Electronics Co.,Ltd	KR	080E 7046
+Scheidt & Bachmann GmbH	DE	54BF
+Sercomm Corporation.	TW	18CBA
+Shanghai Freedom-chips Microelectronics Co.,Ltd	CN	80EB
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	E8F8
+Shanghai Uniscope Technologies Co.,Ltd	CN	942E
+Shanghai YottaTech Co Ltd (上海尧它科技有限公司）	CN	1C08C
+ShenZhen DeLippo Technology Co., LTD	CN	1C088
+Shenzhen FEIBIT Electronic Technology Co.,LTD	CN	B00BE
+Shenzhen Huadian Communication Co., Ltd	CN	78F1
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	2CB4
+Shenzhen Phaten Tech. LTD	CN	BC0C
+Shenzhen Rui jiali Electronic Technology Co. Ltd.	CN	18CB0
+Shenzhen SEWO Technology Co.,Ltd.	CN	1C081
+Shenzhen Skyworth Display Technologies Co.,Ltd	CN	E49D
+Shenzhen Taikaida Technology Co., Ltd	CN	58BE
+Siemens AG, DI PA AE	DE	38FE3
+Silicon Laboratories	US	0005 0852 6C22 8427 909F F045
+Smart Solution Technology, Inc	JP	38FE2
+SmartThings, Inc.	US	245B
+StreamLocator	CA	18CBD
+Swedish Adrenaline AB	SE	38FEB
+Systemhouse Solutions AB	SE	5820
+T-Radio AS	NO	2880E
+TAE HYUNG Industrial Electronics Co., Ltd.	KR	B00B0
+TCT mobile ltd	CN	CC17
+TEMCO JAPAN CO., LTD.	JP	B00BA
+TRANSLITE GLOBAL LLC	US	18CBB
+Taian Yuqi Communication Technology Co., Ltd	CN	B00B5
+Technoalpin	IT	04E8
+Texas Instruments	US	C819
+Tianjin Keyvia Electric Co.,Ltd	CN	1C08D
+Tonly Technology Co. Ltd	CN	2CB3
+Turbostor	US	E890
+UNIONMAN TECHNOLOGY CO.,LTD	CN	A0D9
+Umeox Innovations Co.,Ltd	CN	1C083
+University of York	GB	28807
+Vigil Monitoring	NZ	28806
+Vista Manufacturing	US	B00B2
+WAYTONE (BEIIJNG) COMMUNICATIONS CO.,LTD	CN	38FE1
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	AC93
+WOORISYSTEMS CO., Ltd	KR	6056
+WhereWhen Corp	US	941D
+Xiaocong Network Limited	CN	28805
+Xiaomi Communications Co Ltd	CN	48A3 7C6B
+ZOYI Company	KR	F42B
+Zhejiang Dahua Technology Co., Ltd.	CN	6429
+Zhejiang ROICX Microelectronics	CN	B832
+Zhixiang Technology Co., Ltd.	CN	28802
+eSenseLab Ltd.	BG	B00B8
+guangzhou huiqun intelligent technology co. LTD	CN	1C08B
+iSmart electronic technology co.,LTD	CN	38FEE
+sunweit industrial limited	CN	1C087
+zte corporation	CN	9073 C084

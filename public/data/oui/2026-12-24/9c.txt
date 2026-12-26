@@ -1,0 +1,82 @@
+AMPAK Technology,Inc.	TW	D4DD
+ASUSTek COMPUTER INC.	TW	E825
+AcSiP Technology Corp.	TW	685E
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	ACE4
+Alcomp, Inc	US	44B5
+Alps Alpine	JP	B813
+Alta Data Technologies	US	9455
+Apple, Inc.	US	38B2 4028 6870 904A A878 B4DF E467 FCA7
+Arcadyan Corporation	TW	84A6
+Arista Networks	US	18E1 E005
+Arlo Technology	US	FC98
+August Home, Inc.	US	7885
+BMT Medical Technology s.r.o.	CZ	0462
+BTB Korea INC	KR	88A6
+Beijing Huafei Technology Co., Ltd.	CN	BCC5
+Brocade Communications Systems LLC	US	609F
+CHINA DRAGON TECHNOLOGY LIMITED	CN	40A7
+CIG SHANGHAI CO LTD	CN	A019
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	2C58
+COBY	CN	C092
+Cisco Meraki	US	CC3E
+Cisco Systems, Inc	US	185D 68E2 6CED 88AD C81D
+Comcast Cable Corporation	US	D88E
+Commscope	US	1827
+Curvalux	GB	40A6
+Dongguan Huayin Electronic Technology Co., Ltd.	CN	182C
+Druid Software	IE	8402
+Elitegroup Computer Systems Co.,Ltd.	TW	C8DC
+Espressif Inc.	VG	9C1F
+Extreme Networks, Inc.	US	F0E9
+Fiberhome Telecommunication Technologies Co.,LTD	CN	64F3
+Foster Electric Company, Limited	JP	D030
+FreeBSD Foundation	US	58FC
+Furrion Limited	HK	A8A4
+Google, Inc.	US	B0B2
+Guangzhou Blue Cheetah Intelligent Technology Co., Ltd.	CN	F0D7
+HUAWEI TECHNOLOGIES CO.,LTD	CN	7045 94BE 9857 BC31 DC99
+Hewlett Packard	US	0002
+Hewlett Packard Enterprise	US	20B4
+Hextronics	US	0057
+Hon Hai Precision Ind. Co.,Ltd.	CN	D867
+Huizhou Desay SV Automotive Co., Ltd.	CN	7452
+Inspiremobile	KR	C813
+Intel Corporate	MY	3C0F 70D1
+JayBird LLC	US	D428
+Juniper Networks	US	1C8C
+KodaCloud Canada, Inc	CA	74E3
+Micro-Star INTL CO., LTD.	TW	3023
+Mimosa Networks	US	84A4
+NETCRAZE LLC	RU	D453
+Nero AG	DE	708F
+Nimble Storage	US	6CE9
+Nokia Shanghai Bell Co., Ltd.	CN	0886
+Nokia Solutions and Networks India Private Limited	IN	A0C2
+Palo Alto Networks	US	D4F4
+Plasma Cloud Limited	HK	5427
+Prusa Research s.r.o.	CZ	1070
+Qualcomm Inc.	US	6481
+Quectel Wireless Solutions Co.,Ltd.	CN	0017
+RaonThink Inc.	KR	F0BB
+Ruckus Wireless	US	BC8D
+Sapphire Technology Limited.		DC52
+Seakeeper, Inc.	US	E08D
+Shaanxi GuoLian Digital TV Technology Co.,Ltd.	CN	C004
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	286E
+Shanghai Tricheer Technology Co.,Ltd.	CN	E0E5
+Shenzhen Aikede Technology Co., Ltd	CN	78E7
+Shenzhen Bilian Electronic Co.,Ltd	CN	546A
+Shenzhen Taichi Technology Limited	CN	B018
+Shenzhen YOUHUA Technology Co., Ltd	CN	DC9F
+Sichuan AI-Link Technology Co., Ltd.	CN	EC32
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	9C40
+Starkey Labs Inc.	US	9C1D
+Structab AB	SE	F412
+Taicang T&W Electronics	CN	C8BB
+Texas Instruments	US	14EF 648E
+UNIONMAN TECHNOLOGY CO.,LTD	CN	0874
+Ubiquiti Inc	US	A86C
+University of FUKUI	JP	D48E
+Xiaomi Communications Co Ltd	CN	A8ED B063 D07A
+Zoovel Technologies	ES	1C26
+vivo Mobile Communication Co., Ltd.	CN	00C0 D0AE

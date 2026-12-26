@@ -1,0 +1,135 @@
+ADB Broadband Italia		A4A1
+ADVALY SYSTEM Inc.	JP	30A6
+ALPSALPINE CO.,LTD.	JP	A00E
+ARTICONA - Bechtle Logistik & Service GmbH	DE	24FC1
+ASUSTek COMPUTER INC.	TW	D464
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	4835
+Apple, Inc.	US	0853 4C6A B80A
+Arista Networks	US	9882
+Avaya Inc	US	E452
+AzureWave Technology Inc.	TW	4860
+BSH Hausgeräte GmbH	DE	7443
+Beijing Scistor Technologies Co., Ltd	CN	8CB2A
+Beissbarth	DE	3038
+Blue Iris Labs	US	24FC2
+BobjGear LLC	US	189A
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	245B
+Busch-Jaeger Elektro GmbH	DE	D8EF
+CAx soft GmbH	DE	D884
+CHANG YOW TECHNOLOGIES INTERNATIONAL CO.,LTD.	TW	E886
+CPAC Systems	SE	88903
+Cisco Systems, Inc	US	0073 34A8 4C3C DC89
+Cleartex s.r.o.	CZ	8CB27
+Commscope	US	B0D4
+CompanyDeep	GB	24FC0
+ContactProximity Inc	US	24FC5
+CoreTigo	IL	8CB24
+Cosmicnode	NL	24FC8
+Creative Sensor Inc.	TW	88908
+DAIDONG Industrial System Co., Ltd.	KR	88902
+DAYOUPLUS	KR	8CB21
+DIRECTV, Inc.	US	A0E7
+Detlef Fink Elektronik & Softwareentwicklung	DE	E0A6
+Dodge	US	24FCE
+Duracell Powermat	US	F0C8
+Dycon Limited	GB	F089
+EDISTEC	KR	54D9
+EFM Networks	KR	70CC
+Espressif Inc.	VG	C089
+Extreme Networks, Inc.	US	9C12
+F+ Networks	RU	8CB22
+FN-LINK TECHNOLOGY LIMITED	CN	AC5C
+FOSHAN HUAGUO OPTICAL CO.,LTD	CN	88900
+Fiberhome Telecommunication Technologies Co.,LTD	CN	200D 7468
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	2C34
+Gigatech R&D Corp.	TW	88909
+Guandong Yuhang Automation Technology Co.,Ltd	CN	8CB2D
+Guangzhou Lango Electronics Technology Co.,Ltd.	CN	24FC6
+Guangzhou Phimax Electronic Technology Co.,Ltd	CN	8CB28
+HDMI Forum	US	C4D8
+HEXIN Technologies Co., Ltd.	CN	8CB2C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	50AC B8C3 F088
+HUMAX Co., Ltd.	KR	C838
+Hewlett Packard	US	A436
+Hewlett Packard Enterprise	US	B450
+Hexaglobe	FR	8890D
+Hi-Profile Achievement (M) Sdn Bhd	MY	88906
+Hon Hai Precision Ind. Co.,Ltd.	CN	D8E2
+Huawei Device Co., Ltd.	CN	10DC
+Hunan Honestone lntelligence Technology Co.,Ltd	CN	24FCD
+IEEE Registration Authority	US	24FC 8890 8CB2
+ISSENDORFF KG	DE	8CB29
+ITEL MOBILE LIMITED	HK	DC31
+Information System Research Institute,Inc.	JP	CC57
+Intel Corporate	MY	6486 6843
+JTD Consulting	CA	CC78
+JiangSu Newcom Optical&Electrical Communication CO Ltd	CN	5CEC
+Jiangsu Huitong Group Co.,Ltd.	CN	C039
+Juniper Networks	US	2492 E437
+Just Add Power	US	48EB
+Kisi	US	8C54
+LCFC(Hefei) Electronics Technology co., ltd	CN	7422
+LG Electronics	KR	78C8
+LTY LLC	US	24FC7
+Luminate Wireless	US	E86B
+MERCURY CORPORATION	KR	08DD
+Microsoft Corporation	US	6C3A
+Mitubishi Hitachi Power Systems Industries Co., Ltd.	JP	1C80
+N3com	RU	186F
+NADDOD	SG	8CB2B
+NETGEAR	US	4082
+NPP NTT LLC	RU	8CB20
+New H3C Technologies Co., Ltd	CN	907C
+Nokia Corporation	FI	D442
+Nokia Solutions and Networks India Private Limited	IN	94BF
+ONLY	TW	24FCB
+Oy Everon Ab	FI	E05C
+Oy Finnish Electric Vehicle Technologies Ltd	FI	4CCD
+PEGATRON CORPORATION	TW	D4DF
+Pace Americas	US	AC10
+PeopleNet Communication	US	9846
+Premier Merchandises Limited	HK	8890B
+Private		8890F D8FB
+Ruckus Wireless	US	2C93
+Ruijie Networks Co.,LTD	CN	E054
+SFR	FR	E451
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	1434
+SHENZHEN Coolkit Technology CO.,LTD	CN	445E
+Sagemcom Broadband SAS	FR	349E
+Samsung Electronics Co.,Ltd	KR	64F4 C483 E475
+Schmidt & Co.,(H.K.)Ltd.	TW	88907
+Senix	US	24FCC
+ShenZhen Rapoo Technology Co., Ltd.	CN	6C63
+ShenZhen Yuyangsheng technology company LTD	CN	88901
+Shenzhen Hailuck Electronic Technology CO.,LTD	CN	24FC3
+Shenzhen JingHanDa Electronics Co.Ltd	CN	88905
+Shenzhen Lifesense Medical Electronics Co., Ltd.	CN	64D7
+Shenzhen Netcom Electronics Co.,Ltd	CN	84D7
+Shenzhen Speedrun Technologies Co.,Ltd.	CN	8890A
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	48ED 6492 BCA3
+SmartMore Corporation Limited	HK	8CB26
+Sony Corporation	JP	044B
+Surbhi Satcom Pvt Ltd	IN	8CB2E
+Suzhou Jiangzhi electronic technology co., Ltd	CN	24FC4
+TMCT Co., LTD.	TW	A0C1
+TORGOVYY DOM TEHNOLOGIY LLC	RU	24FC9
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	D84C
+TP-Link Systems Inc.	US	D001
+Tata Sky Limited	IN	24FCA
+Texas Instruments	US	98AD E439
+UCI Corporation Co.,Ltd.	TH	8C60
+Unitac Technology Limited	HK	8890E
+Unite Audio	AU	8CB25
+VTC Electronics Corp.	TW	9C95
+Verizon	US	4836
+Wilk Elektronik S.A.	PL	A45E
+Wuhan Strong Electronics Co., Ltd	CN	88904
+Wytek	FR	3410
+Xilinx, Inc	US	0003
+Yuzhou Zhongnan lnformation Technology Co.,Ltd	CN	8CB23
+Zhejiang Tmall Technology Co., Ltd.	CN	3C29
+Zyxel Communications Corporation	TW	CC4E
+camtron industrial inc.	KR	0456
+iRoom GmbH	AT	8890C
+vivo Mobile Communication Co., Ltd.	CN	2047
+zte corporation	CN	507A 88FB

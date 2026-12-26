@@ -1,0 +1,126 @@
+3onedata Technology Co. Ltd.	CN	40E5
+ARG Telecom	IR	3020
+Abbott Point of Care	US	C06D
+Acres Manufacturing	US	68AA
+Amazon Technologies Inc.	US	40DB F025
+Annapurna labs	IL	B4EB5 FCDF5
+Apple, Inc.	US	10D3 20E4 24E1 70B3 905B D85E
+Arcadyan Corporation	TW	0422 A837
+AzureWave Technology Inc.	TW	80FC
+BPL MEDICAL TECHNOLOGIES PRIVATE LIMITED	IN	FCDFA
+Baycity Technologies Ltd	NZ	AC2C
+Beijing KSL Electromechanical Technology Development Co.,Ltd	CN	FCDF9
+Birds Eye Systems Private Limited	IN	844D
+Bots Unlimited LLC	US	74357
+CANON INC.	JP	F86D
+CPSpeed co., ltd.	JP	7435A
+CURRENT WAYS, INC.	US	B4EB9
+Cambium Networks Limited	GB	B45C
+Canaan Creative Co.,Ltd.	CN	B4EB3
+Chengdu Vision-Zenith Tech.Co,.Ltd	CN	48B8
+Cisco SPVTG	US	A44A
+Cisco Systems, Inc	US	0089 00EE 14A0 2CE5 5474 74E6 98C0
+D.SignT GmbH & Co. KG	DE	7C9B
+DCI International, LLC.	US	B4EB1
+DGSQ Co.,Ltd	CN	3C39
+DeepSea Technologies	GR	74352
+Dell Inc.	US	D4CD
+Digisol Systems Limited	IN	5445
+Dongguan Finslink Communication Technology Co.,Ltd.	CN	B4EBE
+EAGLE WORLD DEVELOPMENT CO., LIMITED	HK	F494
+Edgecore Networks Corporation	TW	8035
+Efference	US	74351
+Enterprise Software Solutions Lab Pvt Ltd	IN	7435B
+Espressif Systems (Singapore) Pte. Ltd	SG	AC6A
+Essel-T Co., Ltd	KR	188A
+FN-LINK TECHNOLOGY Ltd.	CN	0C80
+Fiberhome Telecommunication Technologies Co.,LTD	CN	04F3
+Flexmedia ind e com	BR	FCDF7
+Flextronics Technologies India Private Limited	IN	74350
+Fortify Technologies, LLC	US	2CB4
+GHEO SA	CH	90DA
+GOLD3LINK ELECTRONICS CO., LTD	TW	104E
+GPMS	US	A03C
+Guangzhou Yuanyun Network Technology Co.,Ltd	CN	00F5
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2000 34A2 60C6 7C3E 88D7 945D BC31 CC23 D454 FC7E
+Hangzhou Laizhi Technology Co.,Ltd	CN	FCDF4
+Hengkang（Hangzhou）Co.,Ltd	CN	B4EBA
+Hon Hai Precision Ind. Co.,Ltd.	CN	DC66
+Honor Device Co., Ltd.	CN	DC81
+Huawei Device Co., Ltd.	CN	30C2 648A 8C29 8CF5
+IEEE Registration Authority	US	7435 B4EB FCDF
+INAT GmbH	DE	00DA
+Juniper Networks	US	284B 885E E845
+Kemppi Oy	FI	EC9B
+King Slide Technology CO., LTD.	TW	7C37
+Kodofon JSC	RU	48B7
+Kona I	KR	B4EB7
+LG Electronics (Mobile Communications)	KR	58B5
+Lee-Dickens Ltd	GB	20E7
+Liteon Technology Corporation	TW	F8D6
+Lumentum	TH	FCDFB
+M2Motive Technology Inc.	CN	0065
+MBio Diagnostics, Inc.	US	FCDFD
+Mellanox Technologies, Inc.	US	54C2 58E1
+Motorola Mobility LLC, a Lenovo Company	US	B85D
+Neuromod Devices Ltd.	IE	7435D
+New H3C Technologies Co., Ltd	CN	D43D
+Nintendo Co., Ltd.	JP	78A0
+ONX Inc.	US	B4EB2
+OOO Samlight	RU	6432
+Oasis Media Systems LLC	US	C8CE
+OnePlus Technology (Shenzhen) Co., Ltd	CN	64F9
+Orion Power Systems, Inc.	US	FCDFE
+PAVONE SISTEMI SRL	IT	FCDF3
+PDI COMMUNICATION SYSTEMS INC.	US	FCDF2
+PT. Callysta Multi Engineering	ID	FC2A
+Procode Technology Litd	GB	74358
+QKM Technology(Dongguan)Co.,Ltd	CN	B4EB0
+Quantitec GmbH	DE	B4EBB
+RHEWA-WAAGENFABRIK August Freudewald GmbH &amp;Co. KG	DE	F8B4
+Raspberry Pi (Trading) Ltd	GB	889E
+Rebel Systems	US	74359
+Resideo	US	48E6
+SALZBRENNER media GmbH	DE	B4EBD
+SEE Telecom	BE	74353
+SHENZHEN ALONG INVESTMENT CO.,LTD	CN	CC19
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	AC13
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	388C
+SHENZHEN ZHUIFENGMA TECHNOLOGY CO., LTD	CN	B4EB8
+Shanghai Mo xiang Network Technology CO.,ltd	CN	E05A
+Shanghai Shenou Communication Equipment Co., Ltd.	CN	B4EBC
+ShenZhen Lark Acoustics Co., Ltd.	CN	B4EB6
+Shenzhen Hailingwei Electronics Co.,Ltd	CN	905D
+Shenzhen Huaxuchang Telecom Technology Co.,Ltd	CN	482D
+Shenzhen Jointelli Technologies Co.,Ltd	CN	7435E
+Shenzhen Prifox Innovation Technology Co., Ltd.		3043
+Shenzhen Sundray Technologies company Limited	CN	C83B
+Shenzhen TINNO Mobile Technology Corp.	CN	B0E7
+Shenzhen Xhorse3D Technology Co.,LTD.	CN	74355
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	CC60
+Skylight	US	74356
+Softel SA de CV	MX	B4EB4
+Solink Corporation	CA	FCDF0
+SpacemiT	CN	FCDF1
+Starry, Inc.	US	8CFD
+TP-Link Systems Inc	US	9CF4
+Taicang T&W Electronics	CN	ECA0
+Texas Instruments	US	5CA2
+TiGHT AV	SE	FCDFC
+UNIONMAN TECHNOLOGY CO.,LTD	CN	FC3A
+Unisyue Technologies Co;LTD	CN	347D
+United Telecoms Ltd	IN	9010
+Verizon Connect	US	7C36
+Verve Energy Technology	GB	0CF4
+Vitex LLC	US	0A3B
+Wanbang Digital Energy Co.,Ltd	CN	E058
+Wireless Broadband Alliance, Inc	SG	BAD0
+Xiaomi Communications Co Ltd	CN	6400
+YEW ENTERPRISES	IN	7435C
+Zeroport LTD	IL	74354
+abatec group AG	AT	00FF
+boger electronics gmbh	DE	FCDF8
+exlar corp	US	2841
+ruwido austria gmbh	AT	1CB1
+shenzhen zovoton electronic co.,ltd	CN	FCDF6
+vivo Mobile Communication Co., Ltd.	CN	3CC3

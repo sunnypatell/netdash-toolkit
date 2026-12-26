@@ -1,0 +1,112 @@
+1.A Connect GmbH	DE	38EB1
+AMPAK Technology, Inc.	TW	CCA8
+AMPAK Technology,Inc.	TW	9CB4
+AcSiP Technology Corp.	TW	8C64
+Acrosswaves	KR	6A7A
+Act KDE, Inc.	KR	68D9
+Aina Wireless Inc	FI	38EB3
+Ajax Systems Inc	UA	38EBC
+Allis Communications	TW	5CCB
+Amgen U.S.A. Inc.	US	A0F8
+AnB Securite s.a.	BE	CC88
+Apple, Inc.	US	1842 48A3 54DB 5CB7 98E3 A405 BC63
+Becon Technologies Co,.Ltd.	KR	1C57
+Beijing Heweinet Technology Co.,Ltd.	CN	EC70
+Beijing XiaoLu technology co. LTD	CN	8466
+Beijing Xiaomi Electronics Co.,Ltd	CN	68BB
+BitBox Ltd	GB	C0B1
+Bluebank Communication Technology Co.,Ltd.	CN	3CD6
+Bumjin C&L Co., Ltd.	KR	38EB0
+Cambridge Mobile Telematics, Inc.	US	4C2C
+CeeNex Inc	CA	38EB8
+Changwang Technology inc.	CN	A8E0
+Chipsea Technologies (Shenzhen) Corp.	CN	08D0
+Cisco Systems, Inc	US	00B3 3483 8402 F0F7 F421
+Commscope	US	181F
+Crenus Co.,Ltd.	KR	248C
+Cybera, Inc.	US	BC52
+D-Link International	SG	540A
+Dojo-Labs Ltd	IL	38EB5
+Dongguan Koppo Electronic Co.,Ltd	CN	88D0
+EAGLE KINGDOM TECHNOLOGIES LIMITED		CCF1
+Espressif Inc.	VG	0C15 70F6
+Extreme Networks, Inc.	US	001D 9032 DC08
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	5474
+GREE ELECTRIC APPLIANCES, INC. OF ZHUHAI	CN	7CE6
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	E853
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	8863
+HOMEWINS TECHNOLOGY CO.,LTD.	TW	48DE
+HUAWEI TECHNOLOGIES CO.,LTD	CN	74A8 C4B4
+Heights Telecom T ltd	IL	00C2
+Hewlett Packard Enterprise	US	B067 DC7D
+Home Control Singapore Pte Ltd	SG	D4FF
+Hon Hai Precision Ind. Co.,Ltd.	CN	409A
+Honor Device Co., Ltd.	CN	B453
+Huawei Device Co., Ltd.	CN	8899 EC78
+IEEE Registration Authority	US	38EB
+INTER SALES A/S	DK	781A
+IPitomy Communications	US	8C2C
+ImTech Technologies LLC,	US	50A2
+Infinix mobility limited	HK	886F
+Intel Corporate	MY	8C7E 946D B81E C083
+Joyent, Inc.	US	90D0
+Juniper Networks	US	2829
+KRYON TECHNOLOGY PRIVATE LIMITED	IN	309A
+LG Electronics (Mobile Communications)	KR	98BA A86E
+MATRIXSTREAM TECHNOLOGIES, INC.	AM	38EB6
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	84B8
+Motorola Mobility LLC, a Lenovo Company	US	00B6 2068
+Murata Manufacturing Co., Ltd.	JP	7CDA
+NHS Sistemas de Energia	BR	38EB9
+NVIDIA Corporation	US	88F7
+Nanjing Nengrui Auto Equipment CO.,Ltd	CN	B0D5
+Nanjing RISC-V Institute Co., Ltd.	CN	64A5
+Nantworks	US	D8F6
+New platforms LLC	RU	0081
+Nokia	CA	9419
+OSMOZIS	FR	40C2
+Opzoon Technology Co.,Ltd.	CN	24D2
+PENTA Gesellschaft für elektronische Industriedatenverarbeitung mbH	DE	A418
+PEZY Computing K.K.	JP	38EBB
+Private		3C7A
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	802A
+Renesas Electronics (Penang) Sdn. Bhd.	MY	0CE8
+Ruckus Wireless	US	402D
+RuggedCom Inc.	CA	94C5
+Ruijie Networks Co.,LTD	CN	C0E6
+SAM Electronics GmbH	DE	4C1C
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	8C4A
+SECAD SA	FR	38EBA
+SHENZHEN YANRAY TECHNOLOGY CO.,LTD	CN	90E0
+SKY UK LIMITED	GB	046A
+SZ DJI TECHNOLOGY CO.,LTD	CN	5858
+Sagemcom Broadband SAS	FR	202B
+Samsung Electronics Co.,Ltd	KR	183D 5402 6453 98BC
+Shenzhen Phaten Tech. LTD	CN	CC5E
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	F8B4
+Shenzhen YOUHUA Technology Co., Ltd	CN	1437 4CB5
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	784B
+Siemens AG	DE	3051
+Sirin Mobile Technologies	CH	38EB7
+SonicWall	US	2CED
+Sony Corporation	JP	4037
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	8490
+Texa Spa	IT	B459
+Texas Instruments	US	7439 F45E F498
+Thread Group, Inc.	US	EA9B
+Thuh Company	US	B48D
+UMLOGICS	KR	38EB4
+UNIONMAN TECHNOLOGY CO.,LTD	CN	203D
+Uniband Electronic Corp,	TW	AC59
+WNC Corporation	TW	3800
+WT-Consulting SAS	FR	38EBE
+XIAMEN LEELEN TECHNOLOGY CO., LTD	CN	1CBA
+XVISIO TECHNOLOGY（SHANGHAI）CO.,LTD.	CN	1AC1
+Yellowbrick Data, Inc.	US	38EBD
+Yichip Microelectronics (Hangzhou) Co.,Ltd	CN	0010
+Zebra Technologies Inc.	US	78D6
+Zipline International Inc.	US	740F
+barox Kommunikation GmbH	DE	38EB2
+eero inc.	US	C82F
+wi2be Tecnologia S/A	BR	5088
+zte corporation	CN	6C81 F4A7

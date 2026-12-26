@@ -1,0 +1,116 @@
+AMPAK Technology,Inc.	TW	54C9
+ASKEY COMPUTER CORP	TW	8071
+ATsens	KR	78350
+AXING AG	CH	E8296
+Actiontec Electronics, Inc	US	105B
+Airsonics	US	3C73
+Amazon Technologies Inc.	US	485E
+Ambient Life Inc.	US	78357
+Ampner Ltd	FI	E829B
+Annapurna labs	IL	E8294
+Apple, Inc.	US	20CD 20F0 848B A017 A02D B82E CC5F E865 F007 F4AC
+Arista Networks	US	E476
+Arrowhead Alarm Products Ltd	NZ	4C97
+Avaya Inc	US	A486 D456
+BEOVIEW INTERCOM DOO	RS	E8A1
+BLOOM VIEW LIMITED	HK	78359
+Beijing HuaqinWorld Technology Co.,Ltd.	CN	B0F0
+Bernd Walter Computer Technology	DE	E829D
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	1C4B
+Cav. Uff. Giacomo Cimberio S.p.A.	IT	4C72
+China Mobile Iot Limited company	CN	1C4E
+Cisco Systems, Inc	US	0088 541A 84AC A406 C8F7 D49B F016
+D-Link Corporation	TW	C87D
+DBG Communications Technology Co.,Ltd.	CN	7835C
+Dell Inc.	US	7427
+Delta Faucet Company	US	200B
+Dongguan Yiertek Co., Ltd	CN	AAA3
+EHTech (Beijing)Co., Ltd.	CN	78352
+ENQT GmbH	DE	78351
+Electronic Controlled Systems, Inc.	US	E8293
+Elitegroup Computer Systems Co.,Ltd.	TW	10D2
+Espressif Inc.	CN	507D
+FAIOT Co., LTD	CN	E8297
+FLEXTRONICS MANUFACTURING(ZHUHAI)CO.,LTD.	CN	C078
+FairPhone B.V.	NL	E829C
+Fiberhome Telecommunication Technologies Co.,LTD	CN	68A8 D080
+Fortinet, Inc.	US	74A6
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	B039
+Galcon	IL	E8292
+Game Technologies SA	PL	889C
+Gionee Communication Equipment Co.,Ltd.	CN	34D7
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	4003
+HUAWEI TECHNOLOGIES CO.,LTD	CN	3C43 4431 7826
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	485B
+Hanvit SI, Inc.	KR	10CE
+Huawei Device Co., Ltd.	CN	2C0E 50B0 5CF8 C031 C4A2
+IEEE Registration Authority	US	7835 E829
+IMBEL - Industria de Material Belico do Brasil	BR	4075
+IRISS Inc.	US	78355
+Ignition Design Labs	US	00CD
+Innowireless / QUCELL Networks	KR	30C2
+Intel Corporate	MY	8873 9041
+Interdisciplinary Consulting Corporation	US	7447
+Iton Technology Corp.	CN	2C4C
+JVISMall CO.,LTD	KR	E8298
+Jiaxing Cyber Sensor Intelligent Technology Co., Ltd.	CN	78354
+Juniper Networks	US	6CC1 ACD1
+Jurumani Solutions	ZA	7418
+KUHN SA	FR	D8E5
+LOGICOM SA	FR	DC34
+MAICUN Information Technology(Shanghai)Co.,Ltd	CN	78356
+METZ CONNECT GmbH	DE	E829A
+Mist Systems, Inc.	US	C867
+Motorola Mobility LLC, a Lenovo Company	US	406A
+NEOARK Corporation	JP	7835E
+NINGBO SUNVOT TECHNOLOGY CO.,LTD	CN	9406
+NVIDIA Corporation	US	1430
+New H3C Technologies Co., Ltd	CN	E8EE
+Nintendo Co.,Ltd	JP	B826
+Nokia	CA	0039 24EF
+Nokia Solutions and Networks GmbH & Co. KG	DE	2052
+Nortel Networks	MX	684C
+O-Net Communications (Shenzhen) Limited	CN	3477
+Panasonic Entertainment & Communication Co., Ltd.	JP	2423
+Pantech Co., Ltd.	KR	A0BA
+Partow Tamas Novin (Parman)	IR	305C
+Roche Diagnostics GmbH	DE	B879
+Ryu Tech. LTD	TW	E8299
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	D8C9
+SHEN ZHEN SKYSI WISDOM TECHNOLOGY CO.,LTD.	CN	E8295
+SHENZHEN CHUANGWEI ELECTRONIC APPLIANCE TECH CO., LTD.	CN	78353
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	8CD7
+SHENZHEN GIEC DIGITAL CO.,LTD	CN	5485
+Sagemcom Broadband SAS	FR	009E
+Samsung Electronics Co.,Ltd	KR	0808 443E 7C7E
+Shandong Xintong Electronics Co., Ltd	CN	78358
+Shanghai Intchains Technology Co., Ltd.	CN	7835B
+Shanghai MXCHIP Information Technology Co., Ltd.	CN	0463
+Shanghai Winner Information Technology Co.,Inc	CN	E0A3
+Shenzhen Jinkeyi Communication Co., Ltd.	CN	1073
+Shenzhen Jointelli Technologies Co.,Ltd	CN	E8291
+Shenzhen Tencent Computer System Co., Ltd.	CN	1C39
+Silicon Laboratories	US	D8F0
+Skylight	US	7835A
+Solos Technology Limited	HK	E829E
+Sony Corporation	JP	3862
+SoundTalks NV	BE	3ACA
+Suzhou Chena Information Technology Co., Ltd.	CN	7835D
+TCT mobile ltd	CN	9800
+TIANJIN Golden Pentagon Electronics Co., Ltd.	CN	306B
+TP-Link Systems Inc.	US	3C95
+Tanz Security Technology Ltd.	TW	E8290
+Texas Instruments	US	7871 CCAB
+Ubee Interactive Co., Limited	HK	D87F
+Ubiquiti Inc	US	8448
+Unitek A/S	DK	5803
+Vantiva - Connected Home	US	D09A
+Varex Imaging Deutschland AG	DE	140B
+Verizon	US	18D4
+Virgilant Technologies Ltd.	TW	30D3
+WESTUNITIS CO., LTD.	JP	6848
+Wi-NEXT, Inc.	US	B070
+Wyze Labs Inc	US	7CB2
+Xiaomi Communications Co Ltd	CN	90B2
+vivo Mobile Communication Co., Ltd.	CN	708B 74DE
+zte corporation	CN	3439 50B3 54F0

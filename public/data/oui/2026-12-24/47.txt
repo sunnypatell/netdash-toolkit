@@ -1,0 +1,177 @@
+ACCTON TECHNOLOGY CORPORATION	TW	9C11
+ASIX Electronics Corporation	TW	CC92
+AU Optronics Corporation	TW	8C6EA
+AZURE SUMMIT TECHNOLOGY	US	58CAE
+Alban Giacomo S.p.a.	IT	6C80E
+Amazon Technologies Inc.	US	0CC9
+Annapurna labs	IL	0CA92 0CA97 0CA9C 7C7CC 8C6EE B05E4
+Apple, Inc.	US	8015 FCD8
+Areson Technology Corp.	TW	C882
+Astro Gaming	US	406A
+Avaya Inc	US	B45E
+AzureWave Technology Inc.	TW	CC40
+BEIJING ESWIN COMPUTING TECHNOLOGY CO., LTD	CN	94B0
+BGResearch	GB	0CA9E
+Battery Management Technology Corporation	US	6C804
+Beijing MEGA preponderance Science & Technology Co. Ltd	CN	2C59
+Beijing Sensoro Technology Co.,Ltd.	CN	6062
+Beken Corporation	CN	C88C
+Best IT World (India) Pvt Ltd	IN	A0D7
+Birger Engineering, Inc.	US	58CA8
+BlueSmart Technology Corporation	US	7C7C7
+Bright Oceans Inter-Telecom Corporation	CN	B05EB
+BungBungame Inc	TW	7C7C0
+CAF Power and Automation	ES	6C802
+CARDIO SISTEMAS COMERCIAL E INDUSTRIAL LTDA	BR	6C80B
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	183D
+CTHINGS.CO sp. z o.o.	PL	6C806
+Chengdu Quanjing Intelligent Technology Co.,Ltd	CN	34D4
+China Mobile Group Device Co.,Ltd.	CN	903C
+Chipsafer Pte. Ltd.	SG	8C6E0
+Cisco Systems, Inc	US	C809
+Code Construct Pty Ltd	AU	2AC9
+Comtrend Corporation	TW	3463
+DIGITAL TELEMEDIA TECHNOLOGY PRIVATE LIMITED	IN	0CA90
+DIG_LINK	KR	0CA9D
+DRS Sustainment Systems, Inc.	US	B05E6
+DaLian Cheering Tech Co.,Ltd	CN	7C7C9
+Dasan Electron Co., Ltd.	KR	B87A
+Dell Inc.	US	2047 8CBE C00E
+Dspread Technology (Beijing) Inc.	CN	7C7CA
+EM Microelectronic	CH	6824
+Earda Technologies co Ltd	CN	B4F5
+Eaton Bussmann	US	6C803
+Edge Networks Inc	US	8C6EC
+Elma Electronic AG	CH	D0C1
+Ericsson AB	SE	E035
+Espressif Inc.	VG	B435
+Everon Co., Ltd.	KR	0CA95
+EyeLock LLC	US	7C7C3
+FORICS Electronic Technology Co., Ltd.	CN	60D4
+Faravid Communication&Data Analysis	IR	8C6EB
+Feitian Technologies Co., Ltd	CN	64E0
+Fiberhome Telecommunication Technologies Co.,LTD	CN	94EE DCC8
+Fujian Helios Technologies Co., Ltd.	CN	58CA3
+Future Tech Development FZC LLC	AE	58CA4
+GREE ELECTRIC APPLIANCES, INC. OF ZHUHAI	CN	04CA
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	2847
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	142D 349A E490
+Genelec	FI	AC23
+HD HYUNDAI ENERGY SOLUTIONS CO., LTD.	KR	6C801
+HONGKONG STONEOIM TECHNOLOGY LIMITED	HK	0CA93
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1080 38BC 3C11 8465 9488 C43F
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	44CC
+Hangzhou Yiyitaidi Information Technology Co., Ltd.	CN	7C7CB
+Hexagon Metrology Services Ltd.	GB	58CA1
+Hitron Technologies. Inc	TW	0C3D
+Hon Hai Precision Ind. Co.,Ltd.	CN	A84A
+Hon Hai Precision Industry Co.,LTD	CN	E83A
+Honest Networks LLC	US	0CA98
+Huawei Device Co., Ltd.	CN	1C2F 484B AC1B D8BB
+HuiZhou MIKI Communication Equipment Co.,LTD	CN	8C6E2
+Huizhou Jiemeisi Technology Co., Ltd	CN	58CA5
+I-Convergence.com	CN	7C7CE
+IEEE Registration Authority	US	0CA9 58CA 6C80 7C7C 8C6E B05E
+Intel Corporate	MY	68C5 90C2 B0E9 C44E
+IntelliVIX Co. Ltd.	KR	8C6E8
+Intercon Systems Co., Ltd.	KR	CC03
+Iris ID Systems, Inc.	US	E491
+JEL Corporation	JP	6C80D
+KEI SYSTEM Co., Ltd.	JP	6C800
+Kingnuo Intelligent Technology (Jiaxing) Co., Ltd.	CN	58CA9
+LITUM BILGI TEKNOLOJILERI SAN. VE TIC. A.S.	TR	58CA0
+LJU Automatisierungstechnik GmbH	DE	9CF9
+Lanmus Networks Ltd	US	B05E2
+Leading Public Performance Co., Ltd.	TH	F413
+Lens Technology (Xiangtan) Co.,Ltd	CN	0CA9A
+Luxottica Tristar (Dongguan) Optical Co.,Ltd	CN	3812
+MIVO Technology AB	SE	B05E9
+MK Vision Joint Stock Company	VN	B05E7
+Microchip Technology Inc.	US	D88F
+Midwest Microwave Solutions	US	7C7C5
+Monnit Corporation	US	6C805
+NEO.NET Jakub Koperski	PL	B05EE
+NambooSolution	KR	8C7F
+Nanjing Rousing Sci. and Tech. Industrial Co., Ltd	CN	F42A
+Netitest	CN	B05ED
+Nokia	CA	084C 9CF4
+Nokia Corporation	FI	28AA
+Nokia Shanghai Bell Co., Ltd.	CN	08D0 1038
+ONAWHIM (OAW) INC.	US	58CA2
+ONICON	US	6C807
+Omnitech Security	FR	B05E5
+Oxford Nanopore Technologies Ltd.	GB	8C6E6
+POWERLAND LIMITED	CN	7C7C2
+PRACTEK Technology Co., Ltd.	CN	58CAD
+PROCITEC GmbH	DE	A09B
+Packet Design, Inc.	US	8031
+Palo Alto Networks	US	042A
+PentronicAB	SE	240E
+Photosynth Inc.	JP	7C7C1
+Powder Watts, LLC	US	58CAA
+Private		0CA94 6C808 6C809
+Prolink Surveillance Technology Co.Ltd	TW	6C80A
+Qsic Pty Ltd	AU	B05E3
+Quectel Wireless Solutions Co.,Ltd.	CN	5481 E827
+RLC Electronics Systems	US	7C7C4
+RORZE CORPORATION	JP	9016
+Recogni Inc	US	38F2
+Redwire, LLC	US	EC3C
+Rhombus Systems	US	CCBD
+Ring LLC	US	5C5E
+Rochester Network Supply, Inc.	US	6C25
+Ruckus Wireless	US	7077
+SHANGHAI SUNMON COMMUNICATION TECHNOGY CO.,LTD	CN	983C
+SHENZHEN TOPWELL TECHNOLOGY CO., LTD.	CN	FC8D
+SHRI MOHAN JI INTERNATIONAL	IN	B05E8
+SKY UK LIMITED	GB	20ED
+SMS ELECTRIC CO., LTD ZHENGZHOU	CN	58CAC
+Sagemcom Broadband SAS	FR	20B5 2450 54CC BCD6
+Samsung Electronics Co.,Ltd	KR	781D 8086 B0BF BC60
+SanJet Technology Corp.	TW	B8C6
+ScreenBeam, Inc.	US	D45A
+Shanghai BST Electric Co.,ltd	CN	0CA91
+Shanghai Kanghai Information System CO.,LTD.	CN	58CA6 B05E0
+Shanghai Satellite Communication Technology Co.,Ltd	CN	8C6E3
+Shanghai Sigen New Energy Technology Co., Ltd	CN	0CA99
+Shenzhen Boomtech Industrial Corporation	CN	9844
+Shenzhen Eunicum Electric Co.,Ltd.	CN	7C7C8
+Shenzhen Hahappylife Innovations Electronics Technology Co.,Ltd	CN	0CA96
+Shenzhen Hebang Electronic Co., Ltd	CN	0CA9B
+Shenzhen IP3 Century Intelligent Technology CO.,Ltd	CN	8409
+Shenzhen Jointelli Technologies Co.,Ltd	CN	B05EA
+Shenzhen Juding Electronics Co., Ltd.	CN	8C6E4
+Shenzhen Meigao Electronic Equipment Co.,Ltd	CN	58CA7
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	F8E3
+Shenzhen Webridge Technology Co.,Ltd	CN	5804
+Shenzhen YOUHUA Technology Co., Ltd	CN	10E7
+Shenzhen Zenith Intelligent Technology Co., Ltd.	CN	600A
+Sichuan Changhong Electric Ltd.	CN	D810
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	78E3
+Sony Interactive Entertainment Inc.	JP	9048
+Speedifi Inc		7C7CD
+Square Inc.	US	8C6E5
+Sunitec Enterprise Co.,Ltd	CN	6C60
+Suzhou Laisai Intelligence Technology Co.,Ltd	CN	58CAB
+Syng, Inc.	US	8C6E7
+Syrotech Networks. Ltd.	HK	54E8
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	9C82 D832
+TSAT AS	NO	54D3
+TelWare Corporation	US	8C6E1
+Texas Instruments	US	0407 6849
+Theissen Training Systems, Inc.	US	3C9B
+Universal Electronics, Inc.	US	EC0C
+X2gen Digital Corp. Ltd	TW	F82D
+XCHENG HOLDING	CN	5441
+Xertified AB	SE	8C6E9
+Xiaomi Communications Co Ltd	CN	20DA
+ZVK GmbH	DE	6C80C
+Zerosystem LTD.Co	KR	7C7C6
+Zhidao Network Technology(Shenzhen) Co.,Ltd	CN	1CF6
+eero inc.	US	405E
+ikegawa co., Ltd	JP	B05EC
+innolectric AG	DE	8C6ED
+tintech	KR	B05E1
+upscale ai	US	E8F3
+vivo Mobile Communication Co., Ltd.	CN	70E9 C054
+zte corporation	CN	E4B3

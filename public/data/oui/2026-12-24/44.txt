@@ -1,0 +1,100 @@
+Allianz Technology SE	DE	CA3E
+Allwinner Technology Co., Ltd	CN	DC6D
+Apollo Seiko Ltd.	JP	144A
+Apple, Inc.	US	6865 B8D9 C042 CC63
+Arcade Communications Ltd.	GB	2830
+Assa Abloy AB - Yale	SE	B09C
+B+L Industrial Measurements GmbH	DE	18CF
+BND Co., Ltd.	KR	F450
+Belkin International Inc.	US	9452
+Bitdefender SRL	RO	E87E
+CHENGDU XUGUANG TECHNOLOGY CO, LTD	CN	9C3D
+Century Audio, Inc.	US	DC275
+China Mobile (Hangzhou) Information Technology Co., Ltd.	CN	80FD
+Cisco SPVTG	US	4887
+Cisco Systems, Inc	US	8CA5 C4A0 EC76
+Clourney Semiconductor	CN	D033
+Cypress Computer Systems, Inc.	US	CA6C
+DEV Tecnologia Ind Com Man Eq LTDA	BR	D85C
+EK-TEAM Elektronik- u. Kunststoff-Technik GmbH	DE	DC276
+Easy Digital Ltd.	IE	60F5
+EcoGuard AB	SE	DC277
+Edgecore Networks Corporation	TW	148F
+Elastifile	IL	BCB0
+Entertainment Solutions, S.L.	ES	7C4C
+Espressif Inc.	VG	38BE
+Extreme Networks, Inc.	US	E4E5
+FUJITU(HONG KONG) ELECTRONIC Co.,LTD.	CN	7805
+Fiberhome Telecommunication Technologies Co.,LTD	CN	A8AA
+General Microsystems Sdn Bhd	MY	DC273
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1000 2427 40CE 543B 6C2A 8877 98CE A05C C47D
+HUMAX Co., Ltd.	KR	8C4F
+Hefei Radio Communication Technology Co., Ltd	CN	3087
+Hewlett Packard	US	2CFD
+Hilti Corporation	LI	DCB1
+Honor Device Co., Ltd.	CN	28F4
+Huawei Device Co., Ltd.	CN	CC60
+IEEE Registration Authority	US	DC27
+INFRANOR SAS	FR	98B6
+Intel Corporate	MY	4C5B FC82
+Intellics	KR	A066
+LG Innotek	KR	9444
+Motorola Mobility LLC, a Lenovo Company	US	5072
+NETGEAR	US	7401
+Nautilus Infotech CO., Ltd.	TW	DC27B
+Neusoft Corporation	CN	DC279
+New H3C Technologies Co., Ltd	CN	B014
+Nex Technologies PTY LTD	AU	DC274
+Nintendo Co.,Ltd	JP	40F7
+Nokia Corporation	FI	5408 88F6 A881
+OttoQ	US	4450
+PAX Computer Technology(Shenzhen) Ltd.	CN	A0B7
+PLATH Signal Products GmbH & Co. KG	DE	3049
+Private		DC27F
+Pyrexx Technologies GmbH	DE	DC27C
+RafaelMicro	TW	A0F3
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	40FD
+Remote Solution	KR	2041
+Riava Networks, Inc.	JP	1862
+Rohde&Schwarz Topex SA	RO	DC27D
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	8CBB
+SHENZHEN KAIFA TECHNOLOGY CO.,LTD.	CN	701C
+Samsung Electronics Co.,Ltd	KR	2C01 48F7 54A3 BC86 DCB6
+Schneider Electric Asia Pacific Ltd	HK	203A
+ServerU Inc	US	8464
+Shaanxi Hitech Electronic Co., LTD	CN	105A
+Shanghai BroadMobi Communication Technology Co., Ltd.	CN	8C35
+Shanghai Huahong Integrated Circuit Co.,Ltd	CN	DC27A
+Shanghai Nanchao Information Technology	CN	30A1
+Shenzhen Aiwinn information Technology Co., Ltd.	CN	784A
+Shenzhen Sinkna Electronics Co., LTD	CN	C0E3
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	F42C
+Shenzhen TINNO Mobile Technology Corp.	CN	BC34
+Sieb & Meyer AG	DE	1C55
+Silicon Laboratories	US	F0D3 F877
+Skullcandy	US	5C3E
+Skywave Technology Co,.Ltd.	CN	DC272
+Spectrum Medical Limited	US	2C1B
+Suritel	RU	DC270
+Swarco LEA d.o.o.	SI	FC99
+SwiftTest, Inc.	US	9CA6
+TCT mobile ltd	CN	B8AE
+TD Tech	CN	64D5
+TELECON GALICIA,S.A.	ES	04A1
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1C19 78FD
+TP-Link Systems Inc	US	D889
+Taicang T&W Electronics	CN	F8E3
+Tesla,Inc.	US	DC271
+Texas Instruments	US	6806
+Universal Audio, Inc	US	FC63
+VerifEye Technologies	CA	DC27E
+Water-i.d. GmbH	DE	607A
+Wharton Electronics Ltd	GB	DC278
+Wingtech Group (HongKong）Limited	HK	A4D1
+Xiaomi Communications Co Ltd	CN	5898
+YAMAHA CORPORATION	JP	ACF2
+Zappware	BE	6C18
+Zhejiang Tmall Technology Co., Ltd.	CN	84AF
+Zioncom Electronics (Shenzhen) Ltd.	CN	7876
+vivo Mobile Communication Co., Ltd.	CN	647B
+zte corporation	CN	0873 0CC0 18E6 FC9F

@@ -1,0 +1,143 @@
+720?bei jing?Health iTech Co.,Ltd	CN	F0AF3
+7HUGS LABS	FR	38CA
+ADAM Audio GmbH	DE	F0AF4
+AIoTrust	FR	34F58
+ASUSTek COMPUTER INC.	TW	88F6
+Acellent Technologies, Inc.	US	34F55
+Amazon Technologies Inc.	US	FC49
+Ameli s.r.l.	IT	60E36
+Annapurna labs	IL	18931
+Anord Mardix (USA) Inc.	US	F0AF6
+Apple, Inc.	US	0C46 30A1 4805 785F A095 F093
+Arcadyan Corporation	TW	C0AA
+Autel lntelligent Technology Corp.,Ltd	CN	18936
+Avalun	FR	60E30
+Axema Passagekontroll AB	SE	F067
+Axium Technologies, Inc.	US	0CC2
+BAE Systems	GB	BC67
+BLANKOM Antennentechnik GmbH	DE	48FF
+BSH Hausgeräte GmbH	DE	C878
+Barrot Technology Co.,Ltd.	CN	1425
+Beijing Serviatech lnformation Tech Co.,Ltd	CN	F0AF1
+Blacknight Internet Solutions Limited	IE	F0AF2
+Bookeen	FR	904F
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	C4FD
+CONCH ELECTRONIC Co.,Ltd	TW	146E
+CONELCOM GmbH	AT	5053
+Cassel Messtechnik GmbH	DE	34F53
+Catapult Sports Inc	US	34F5E
+China Mobile (Hangzhou) Information Technology Co., Ltd.	CN	BCCE
+Ciena Corporation	US	781A
+Cisco Systems, Inc	US	008F 249C 98E1 D448
+Cisco-Linksys, LLC	US	C819
+Clarity Medical Pvt Ltd	IN	18939
+DEP Company	RU	88BC
+DREAMTECH	KR	34F56
+Dell Inc.	US	4C17
+DongGuan Orient Electronics & Metal Co.,Ltd	CN	18935
+Dongguan Gedi Electrons Techeology Co.,LTD	CN	F0AFD
+Dongguan Huili electroacoustic Industrial Co.,ltd	CN	F0AF5
+EVCO SPA	IT	F0AFB
+EcoG	DE	1893B
+Elap s.r.l.	IT	60E31
+Espressif Inc.	VG	24EB
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6C19
+Freestyle Technology Pty Ltd	AU	7C62
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	1817 6C1F
+Guangzhou V-Solution Telecommunication Technology Co.,Ltd.	CN	4CC8
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4491 5859 6055 6C04 7852 84DE 9033 B07E CC3C D083 D0BE E865 E875
+Hangzhou Linovision Co., Ltd.	CN	B0DE
+Hefei Panyuan Intelligent Technology Co., Ltd	CN	34F5A
+Helmer Scientific	US	4CB6
+Hemisphere GNSS	US	60E34
+Hewlett Packard Enterprise	US	54E3 BCA5
+HindlePower, Inc	US	60E38
+HuBDIC CO.,LTD	KR	60E3E
+Huaqin Technology Co. LTD	CN	7413
+Huawei Device Co., Ltd.	CN	64C0 A0A0 C438 DCA0 F0EE
+Hydrotechnik GmbH	DE	18932
+IBG Industriebeteiligungsgesellschaft mbH &b Co. KG	DE	3437
+ID Tech Japan Co.,Ltd.	JP	F0AF0
+IDS, Inc	US	D823
+IEEE Registration Authority	US	1893 34F5 60E3 F0AF
+Inrico Technologies Co.,Ltd	CN	34F50
+Intel Corporate	MY	006D
+IoTronix Technologies Sdn. Bhd.	MY	6870
+Itron Inc	US	2C48
+JFA Electronics Industry and Commerce EIRELI	BR	18937
+Kraken Technologies Ltd	GB	1893D
+LGS Innovations, LLC	US	F4B2
+Logipix Ltd	HU	B0C5
+LongSung Technology (Shanghai) Co.,Ltd.	CN	60E39
+Lucy Electric Manufacturing and Technologies India Pvt Ltd	IN	34F5C
+MSTAR TECHNOLOGIES,INC	CN	F0AFA
+Motorola Mobility LLC, a Lenovo Company	US	F0AA
+Murata Manufacturing Co., Ltd.	JP	B8AF
+New H3C Technologies Co., Ltd	CN	04A5 B4DB D8F3
+New IT Project LLC	RU	F0AF9
+Nextivity	US	60E3B
+Novo innovations Ltd	GB	60E32
+Optikinetics Ltd	GB	34F59
+Oraya Therapeutics	US	E41D
+Owl Labs	US	BC13
+Panasonic Automotive Systems Co.,Ltd	JP	74CA
+Phase One A/S	DK	60E37
+Posh Mobile Limited	HK	205A
+Private		1893C
+Proximus	BE	5451
+QING DAO HAIER TELECOM CO.,LTD.	CN	C879
+QSR Automations, Inc.	US	8033
+Quantronix, Inc.	US	60E3D
+REV Ritter GmbH	DE	F8BF
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	D4CF F4E4
+Remote Engineer B.V.	NL	18934
+Resnics Technology (Shanghai), lnc.	CN	34F5B
+Revol Technologies inc	CA	60E35
+Rievtech Electronic Co.,Ltd	CN	F0AF7
+Robert Bosch GmbH	DE	447E
+Rohde & Schwarz Networks and Cybersecurity GmbH	DE	2CFF
+Roku, Inc	US	BCD4
+SHEN ZHEN MICHIP TECHNOLOGIES CO.,LTD.	CN	F0AF8
+SK Mtek microelectronics(shenzhen)limited	CN	3CDA
+SKS Automaatio oy	FI	60E33
+SOFTEL	MX	34F57
+Sagemcom Broadband SAS	FR	10B0 AC5B D875
+Samsung Electronics Co.,Ltd	KR	9471 9842 A022 A0F3 C8B0
+Schenker Storen AG	CH	34F5D
+Seiko Epson Corporation	JP	A43C
+Shanghai DareGlobal Technologies Co.,Ltd	CN	9423
+Shanghai Kaixiang Info Tech LTD	CN	D4A9
+ShenZhen C&D Electronics CO.Ltd.	CN	34F51
+ShenZhen XinZhongXin Technology Co.， Ltd	CN	4C3A
+Shenzhen Huchi Technology Co.,Ltd.	CN	34F54
+Shenzhen JieXingTong Technology Co.,LTD	CN	18930
+Shenzhen Linkoh Network Technology Co;Ltd	CN	A4D6
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	342F
+Shenzhen Virtual Clusters Information Technology Co.,Ltd.	CN	F0AFC
+Simm Tronic Limited	GB	F856
+Smartisan Digital Co., Ltd	CN	3412
+Syntronic AB	SE	246B
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	FC33
+Teegarden Applied Science Inc	CA	1893E
+Texas Instruments	US	2078 90EB E0BA
+Torsa Global	ES	18938
+Tributary Systems, Inc.	US	34B4
+Tridonic GmbH & Co KG	AT	B0CC
+Ubiquiti Inc	US	689A
+Vantiva USA LLC	US	4C4A
+Venture Corporation Limited	SG	34F52
+Veratron AG	CH	F858
+Verification & Validation Technology Co.,Ltd	CN	18933
+WIKO Terminal Technology (Dongguan) Co., Ltd.	CN	6CA0
+Wavelab Global Inc.	US	90BE
+Wesine (Wuhan) Technology Co., Ltd.	CN	F0DC
+Wilderness Labs Inc.	US	60E3A
+Wingtech Mobile Communications Co.,Ltd	CN	A495
+WireStar Networks	US	E038
+Wren Associates, LTD	US	F0AFE
+Xiamen Yudian Automation Technology Co., Ltd	CN	3472
+Y&H E&C Co.,LTD.	KR	0483
+Zhejiang Send Intelligent Technology,Ltd	CN	60E3C
+Zhejiang Weilai Jingling Artificial Intelligence Technology Co., Ltd.	CN	C4DC
+eero inc.	US	44B7
+zhejiang Anhong technology co.,ltd	CN	1893A

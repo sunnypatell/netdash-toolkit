@@ -1,0 +1,131 @@
+3NOD MULTIMEDIA(SHENZHEN)CO.,LTD	CN	38F6
+A Paul Software Systems Pvt. Ltd.	IN	08325
+APTIV SERVICES US, LLC	US	28BD
+AVUTEC	NL	A808
+Abeeway	FR	205F
+Advanced Digital Broadcast SA	CH	6859
+Amazon Technologies Inc.	US	7C05 ACBE
+Annapurna labs	IL	10A3E
+Apple, Inc.	US	306B 44B6 88DF B84D C094 D4C0
+Application Solutions (Electronics and Vision) Ltd	GB	4CEB
+Arcadyan Corporation	TW	D4FE
+Arista Networks	US	1852
+Autonics Co., Ltd.	JP	C8141
+BINXIN TECHNOLOGY(ZHEJIANG) LTD.	CN	C069
+BIONIX SUPPLYCHAIN TECHNOLOGIES SLU	ES	34D4
+Becklar, LLC	US	C814C
+Beijing KELIBANG Information technology Co.,LTD	CN	08324
+C-VUE (SHANGHAI) AUDIO TECHNOLOGY CO.,LTD	CN	0832E
+CLOUDWALK TECHNOLOGY CO.,LTD	CN	00DE
+Changsha Sunvote Limited	CN	10A30
+Ciholas, Inc.	US	60F9
+Cisco Meraki	US	C840
+Cisco Systems, Inc	US	088A 5C6C
+Commscope	US	6C9C C8FC F8D9
+D-Link International	SG	604C A87D
+DISPLAIRE CORPORATION	US	A8DF
+Diffon Corporation	KR	F449
+Dynacom Communication	TW	0832A
+Eaton Corporation	US	08320
+Espressif Inc.	VG	1493
+FLAT-PRO LLC	RU	10A3C
+FN-LINK TECHNOLOGY LIMITED	CN	5856
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	E4FE
+Fiberhome Telecommunication Technologies Co.,LTD	CN	387F
+Fortinet, Inc.	US	5CB0
+GANTECH E TECHNOLOGIES PRIVATE LIMITED	IN	10A34
+GRINBI PARTNERS	KR	C8146
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	B892
+Gespant	TR	3C14
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0861 4C1B 5082 5091 88C5 C4C4 F0F9 F41F
+Hella India Automotive Pvt Ltd	IN	6850
+Hewlett Packard	US	38BB
+Hon Hai Precision Ind. Co.,Ltd.	CN	5013
+Huawei Device Co., Ltd.	CN	04D0 2CA1 4845 4CAD 6872 74C2
+Hyundai Autoever Corp.	KR	ECED
+IDTECK	KR	BA12
+IEEE Registration Authority	US	0832 10A3 C814
+ITAB Shop products	SE	10A3A
+Intel Corporate	MY	ECD7 F83F
+Intellithings Ltd.	IL	5CC9
+Inventus Power Eletronica do Brasil LTDA	BR	A4A1
+JABIL CIRCUIT (SHANGHAI) LTD.	CN	1408
+Jacobs Technology, Inc.	US	10A31
+Juniper Networks	US	30EA
+LCFC(Hefei) Electronics Technology co., ltd	CN	4470
+Lianxin (Dalian) Technology Co.,Ltd	CN	10A35
+Liteon Technology Corporation	TW	10C8
+Maxcom S.A.	PL	C8149
+Meiko Maschinenbau GmbH &amp; Co. KG	DE	D04D
+Mellanox Technologies, Inc.	US	9CC0
+Meyer Electronics Limited	HK	C8145
+Microsoft Corporation	FI	84D6
+Morgan Schaffer	CA	10A36
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	D80D
+Motorola Mobility LLC, a Lenovo Company	US	D4C6
+NETGEAR	US	A091
+NRS Co., Ltd.	JP	10A37
+NXP Semiconductor (Tianjin) LTD.	CN	F45A
+Nanjing Maxon O.E. Tech. Co., LTD	CN	F4E7
+Nanjing Signway Technology Co., Ltd	CN	0CFC
+Neatframe AS	NO	C4FB
+Nexite	IL	10A39
+Nextvision Stabilized Systems LTD	US	10A33
+Nokia Solutions and Networks GmbH & Co. KG	DE	B46F
+Nome Oy	FI	04E0
+OBARA KOREA	KR	DC73
+OVT India pvt Ltd	IN	08326
+OpenProducts 237 AB	SE	1CB7
+Optictimes Co.,Ltd	CN	C814A
+ROBOTIS, Co, Ltd	KR	B8BC
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	E801
+SHENZHEN BROADTEL TELECOM CO.,LTD	CN	1CBF
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	104B
+SOFTWARE-AUTOMATION-CONTROL JOINT STOCK COMPANY (CADPRO., JSC)	VN	08327
+Samsung Electronics (UK) Ltd	GB	FAE1
+Samsung Electronics Co.,Ltd	KR	903B 94D1
+Shanghai Kanghai Information System CO.,LTD.	CN	10A38
+Shanghai eCloud Technologies Co.,ltd	CN	08321
+Shen zhen shi shang mei dian zi shang wu you xian gong si	CN	10A3B
+ShenZhen YuanXiang Digital Technology Co., Ltd	CN	0832B
+Shenzhen Dttek Technology Co., Ltd.	CN	D88C
+Shenzhen Lihewei Electronics Co.,Ltd.Hunan Branch	CN	C814B
+Shenzhen Wesion Technology Co., Ltd	CN	C8147
+Shenzhen Zero Zero Infinity Technology Co.，Ltd.	CN	C8144
+Shenzhenshi Xinzhongxin Technology Co.Ltd	CN	3071
+Sichuan AI-Link Technology Co., Ltd.	CN	F847
+Sichuan Puhui Zhida Communication Equipment Co. Ltd.	CN	10A32
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	2C73
+Siemens AG	DE	2836
+SolidRun Ltd.	IL	D0B4
+Sony Corporation	JP	E0E5
+Sony Interactive Entertainment Inc.	JP	C8F1
+Swiftronix AB	SE	0832C
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	5CBF
+TPL SYSTEMES	FR	589A
+TZMedical Inc.	US	08329
+Taylor Dynamometer	US	C814E
+Telematix AG	CH	C814D
+Texas Instruments	US	1C49 A8F2 C080
+Thinci, Inc.	US	C8148
+TrackMan	DK	C8143
+Transcend Communication Beijing Co.,Ltd.	CN	60FD
+Triton Sensors	US	10A3D
+Tymphany Acoustic Technology (Huizhou) Co., Ltd.	CN	C8142
+U-Raku, Inc.	JP	C454
+Ubiquiti Inc	US	6CF8 E0DA
+Umano Medical Inc.	CA	08323
+VSORA	FR	1A3A
+VTS GmbH	DE	74DF
+Vutility Inc.	US	D452
+Western Reserve Controls, Inc.	US	C8140
+Xiaomi Communications Co Ltd	CN	4C71 6406 D875
+Zhejiang Cainiao Supply Chain Management Co., Ltd	CN	30CF
+Zyxel Communications Corporation	TW	44C2
+akYtec GmbH	DE	0832D
+ePBoard Design LLC	US	ECE5
+in.hub GmbH	DE	08328
+innovative specialized security solutions	SA	08322
+securityplatform	KR	1CA5
+vivo Mobile Communication Co., Ltd.	CN	9472 D4DE F4FC
+zte corporation	CN	9C5B 9CED

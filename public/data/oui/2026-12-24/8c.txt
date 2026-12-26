@@ -1,0 +1,85 @@
+ADB Broadband Italia	US	0054
+Alpha Networks Inc.	TW	4878
+Anhui Sunchip semiconductor technology Co;Ltd	CN	44EC
+Apple, Inc.	US	200A 345E 604A 70F2 848D 9043 B075
+Arista Networks	US	1C6E
+AzureWave Technology Inc.	TW	B49D
+Beamtrail-Sole Proprietorship	AE	60DF
+Beijing Flitlink Vientiane Technology Co., LTD	CN	44AB
+Beijing Xiaomi Mobile Software Co., Ltd	CN	AC46
+Black Box Corp.	US	0010
+Brady Corp Asia Pacific Ltd	SG	8819
+China Mobile Group Device Co.,Ltd.	CN	50F5
+Cisco Systems, Inc	US	10CF C060 D4B5 DC37 E03C
+Commscope	US	60E6
+D-Link International	SG	F4EB
+DIRMEIER Schanktechnik GmbH &Co KG	DE	5077
+Discovery Insure	ZA	E40F
+Dropcam	US	30FB
+EM Microelectronic	CH	881B
+Espressif Inc.	CN	8C29
+Espressif Inc.	VG	5881 D449 E0FE
+FN-LINK TECHNOLOGY Ltd.	CN	B0B3
+Fiberhome Telecommunication Technologies Co.,LTD	CN	F0FB
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	B829
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	401F
+GZ Weedong Networks Technology Co. , Ltd	CN	9063
+Gerhard D. Wempe KG	DE	A015
+Google, Inc.	US	D879
+H.K ZONGMU TECHNOLOGY CO., LTD.	CN	9044
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0416 144A 2086 70B6 A0F8 EC9A
+Hangzhou H3C Technologies Co., Limited	CN	3C40
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	5481
+Hanson Technology	CN	602B
+Hewlett Packard	US	A0FD
+Hewlett Packard Enterprise	US	9CD8
+Huawei Device Co., Ltd.	CN	049A 4863
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	94D7
+INVENTEC CORPORATION	TW	00FA
+ITEL MOBILE LIMITED	HK	CC17
+Indyme Solutions, LLC	US	784D
+Intel Corporate	MY	F450
+JLG Industries, Inc.	US	A4C0
+Juniper Networks	US	3C93
+KAISHUN ELECTRONIC TECHNOLOGY CO., LTD. BEIJING	CN	F81C
+KTIS CO., Ltd	KR	4452
+Kamo Technology Limited	CN	0C8F
+Kaon Group Co., Ltd.	KR	8097
+LCFC(Hefei) Electronics Technology co., ltd	CN	8CAA
+LEXMARK INTERNATIONAL, INC.	US	7877
+LG Electronics	KR	3850
+Lenovo	US	A4DB
+Liteon Technology Corporation	TW	54A0
+MIMODISPLAYKOREA	KR	70BB
+Mellanox Technologies, Inc.	US	7C09
+MicroMade Galka i Drozdz sp.j.	PL	A8EE
+Microsoft Corporation	US	A83E FC11
+Motorola Mobility LLC, a Lenovo Company	US	C071
+Otus Technologies Ltd	GB	6CDB
+Ping Communication	CH	7854
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	4400 E473
+Ruckus Wireless	US	ECA2
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	US	BCCD
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	0C24
+Sagemcom Broadband SAS	FR	B82B
+Samsung Electronics Co.,Ltd	KR	082C 38EF 9C6E
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	404C
+Shenzhen Wei Da Intelligent Technology Go.,Ltd	CN	CCDA
+Shenzhen elink smart Co., ltd	CN	0C69
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	98B3
+Silicon Laboratories	US	58CF
+Suunto Oy	FI	0CDC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	F821
+TP-Link Systems Inc	HK	78B5
+TRENDnet, Inc.	US	3CF8
+Taicang T&W Electronics	CN	5C30
+Tenstorrent Inc	CA	2047
+Texas Instruments	US	50B1 64BB CCE3 D0B5
+ThinPAD Technology (Shenzhen)CO.,LTD	CN	0403
+Total Phase	US	9009
+Tuya Smart Inc.	US	CCBF
+UPWIS AB	SE	D0FF
+Xtreme Technologies Corp	CA	A09B
+YINUOLINK CO.,LTD	CN	A0F2
+vivo Mobile Communication Co., Ltd.	CN	DC1B
+zte corporation	CN	28B8 50C9 D873

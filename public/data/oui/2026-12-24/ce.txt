@@ -1,0 +1,97 @@
+1MORE	CN	6C44
+ASKEY COMPUTER CORP	TW	E0C3
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	CC1E
+Amazon Technologies Inc.	US	1002 2433
+Anhui Realloong Automotive Electronics Co.,Ltd	CN	E458
+Annapurna labs	IL	202A0 202A4
+Apple, Inc.	US	0C6B 10E9 C0CD D440 E48F ECD7
+Arcadyan Corporation	TW	A4DA
+Ariston Thermo s.p.a.	IT	202AC
+AzureWave Technology Inc.	TW	1C51
+BLU Products Inc	US	C0A4
+Beijing Huadianzhongxin Tech.Co.,Ltd	CN	202A7
+Broadcom	US	B8ED
+CDYNE Corporation	US	5CAD
+CE LINK LIMITED	CN	A0C8
+CTS Limited	RU	9431
+CVC	TW	A890
+Cisco Systems, Inc	US	3C73 4024 DCC1 EC13
+Cloudtronics Pty Ltd	AU	2C1E
+Cuculus GmbH	DE	202A3
+Danlaw Inc	US	4C2D
+EM Microelectronic	CH	0894
+Enatel LTD	NZ	D4B8
+Espressif Inc.	VG	8C4E
+Express LUCK Industrial Ltd.	CN	0030
+Extreme Networks, Inc.	US	F448
+FE GLOBAL HONG KONG LIMITED	CN	DC41
+Fiberhome Telecommunication Technologies Co.,LTD	CN	A8E7
+Funkwerk Systems GmbH	DE	202AE
+Funshion Online Technologies Co.,Ltd	CN	640C
+Gigafirm.co.LTD	JP	50E3
+Guizhou Fortuneship Technology Co., Ltd	CN	0CF6
+HAN CHANG	KR	D0C9
+HTC Corporation	TW	B4F6
+HUAWEI TECHNOLOGIES CO.,LTD	CN	6041 883F 88FA
+HWA YAO TECHNOLOGIES CO., LTD	TW	AC8F
+Health & Life co., Ltd.	TW	E470
+Hewlett Packard	US	8062 F446
+Hikari Trading Co.,Ltd.	JP	5469
+Huawei Device Co., Ltd.	CN	940F
+IEEE Registration Authority	US	202A
+Intel Corporate	MY	582A F423
+Intelligraphics	US	202A8
+Jabil	US	202A2
+James Czekaj	US	B4FE
+Janteq Corp	US	CC40
+Jiangsu Huacun Electronic Technology Co., Ltd.	CN	443A
+L-3 Communications Infrared Products	US	684E
+LAUDA DR R WOBSER GMBH & CO KG	DE	202AD
+MeLE Technologies(Shenzhen)Co.,Ltd.	CN	0039
+Measy Electronics Co., Ltd.	CN	5075
+Mellanox Technologies, Inc.	US	B8F6
+Mercedes-Benz USA, LLC	US	3C15
+MeshPlusPlus, Inc.	US	202AA
+Miromico AG	CH	1045
+NXP France Semiconductors France	FR	047E
+NXP Semiconductors Germany GmbH	DE	04D8
+New H3C Technologies Co., Ltd	CN	AC92
+Nintendo Co.,Ltd	JP	BC25
+Nokia	CA	441D
+Nokia Solutions and Networks GmbH & Co. KG	DE	3469
+Nordic Semiconductor ASA	NO	F436
+PROMED Soest GmbH	DE	9C22
+Packet Force Technology Limited Company	TW	7456
+Parsec (Pty) Ltd	ZA	3494
+Peraso Technologies	CA	20C4
+Quectel Wireless Solutions Co.,Ltd.	CN	18DF
+Radarxense BV	NL	202A6
+Rugged Monitoring	CA	202A9
+Ruijie Networks Co.,LTD	CN	9C88
+SFR	FR	447D
+Samsung Electronics Co.,Ltd	KR	1894 708C 80B9 B440
+Sercomm Corporation.	TW	6086
+Shanghai Digicube Info&Tech Co.,Ltd.	CN	202A1
+Shenzhen JSR Technology Co.,Ltd.	CN	DCBC
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	0409
+Shenzhen Xinwei Intelligent Co., Ltd	CN	2815
+Shenzhen juduoping Technology Co.,Ltd	CN	3C0D
+Shenzhen zhouhai technology co.,LTD	CN	8CFD
+Sierra Wireless, ULC	CA	646E
+SkyHawke Technologies, LLC.	US	E806
+Sony Corporation	JP	942C
+Swarovski Optik KG	AT	202AB
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	F821
+Texas Instruments	US	10A9 90B8
+The Refined Industry Company Limited	HK	6092
+Theissen Training Systems GmbH	DE	80B1
+Vital link vietnam company limited	VN	78A5
+Wilocity LTD.	US	0414
+Wistron Corporation	TW	F872
+WyreStorm Technologies Ltd	GB	E402
+XIAOMI Electronics,CO.,LTD	CN	3400
+Xiaomi Communications Co Ltd	CN	D0C0 D83A
+ZHEJIANG DAHUA TECHNOLOGYCO.,LTD	CN	F807
+Zaber Technologies Inc.	CA	202A5
+Zhejiang shenghui lighting co.,Ltd	CN	B018
+zte corporation	CN	5482

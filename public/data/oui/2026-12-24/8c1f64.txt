@@ -1,0 +1,2351 @@
+1Finity Inc.	JP	8C64EB4
+37130	DE	8C6481E
+3D perception AS	NO	8C64A81
+3Egreen tech. Co. Ltd.	TW	8C64583
+A&T Corporation	JP	8C64BCB
+A-Best Co.,Lid.	TW	8C642AF
+A.L.S.E.	FR	8C64BCD
+ABB	CH	8C6432A 8C646D0 8C64718 8C64852 8C64B24 8C64FB1
+ABB S.p.A.	IT	8C64CF3
+ACCURATE OPTOELECTRONICS PVT. LTD.	IN	8C64250
+ACD Elektronik GmbH	DE	8C64570
+ACE TECH	KR	8C640DE
+ACOD	RU	8C6456D
+ACROLABS,INC	KR	8C64C0A
+ACS Motion Control	IL	8C6464C 8C64F13
+ACSL Ltd.	JP	8C64A2D
+ACTELSER S.L.	ES	8C643F4
+AD Parts, S.L.	ES	8C6429E
+ADAMCZEWSKI elektronische Messtechnik GmbH	DE	8C64F4E
+ADC Global Technology Sdn Bhd	MY	8C648D6
+ADETEC SAS	FR	8C6456F 8C64835 8C64AE8
+ADITUS GmbH	DE	8C647F7
+ADL Systems	RU	8C64EDB
+ADVANTOR CORPORATION	US	8C64F08
+ADiCo Corporation	JP	8C64D69
+AEM Singapore Pte Ltd	SG	8C647F1
+AEviso Video Solution Co., Ltd.	TW	8C641E4
+AI-BLOX	BE	8C643B7
+AIDirections	AE	8C64702
+AIQuatro	BR	8C64AC0
+AITEC Corporation	JP	8C64E3A
+AK Automation	IN	8C64C48
+AKON Co.,Ltd.	JP	8C64FEA
+AKSE srl	IT	8C64479 8C64F38
+ALGAZIRA TELECOM SOLUTIONS	SD	8C64E4B
+ALISONIC SRL	IT	8C64C16
+ALPHA Corporation	JP	8C648E2
+ALPHI Technology Corporation	US	8C646DF
+ALZAJEL MODERN TELECOMMUNICATION	OM	8C64FE9
+AMC Europe Kft.	HU	8C64A2F
+AMESS	KR	8C64EEA
+AMETEK CTS GMBH	CH	8C64D21
+AMF Medical SA	CH	8C64F52
+AML	US	8C64634
+ANADOLU TRAFİK KONTROL SİS.TAŞ.SAN.VE TİC. LTD.ŞTİ	TR	8C64D14
+ANDA TELECOM PVT LTD	IN	8C64406
+ANDDORO LLC	US	8C646F9
+ANSER-NET CO ., LTD	TW	8C64089
+ANTARA TECHNOLOGIES	IN	8C643F6
+AR Modular RF	US	8C6474B
+ARKRAY,Inc.Kyoto Laboratory	JP	8C64CB7
+ARKTRON ELECTRONICS	IN	8C64D6F
+ARROW (CHINA) ELECTRONICS TRADING CO., LTD.	CN	8C6433D
+AS Strömungstechnik GmbH	DE	8C641D1
+ASAP Electronics GmbH	DE	8C649CF
+ASHIDA Electronics Pvt. Ltd	IN	8C6415A 8C64879
+ASI	FR	8C64B53
+ASML US, LP	US	8C648AB
+ASTER PRO-AUDIO INC.	TW	8C64AE0
+ASTRACOM Co. Ltd	RU	8C6475F
+ASW-ATI Srl	IT	8C64101
+ASYS Corporation	TW	8C6480F
+ASiS Technologies Pte Ltd	SG	8C64BFC
+AT-Automation Technology GmbH	DE	8C642DA 8C6469E 8C647F2
+ATAL s.r.o.	CZ	8C64805
+ATM LLC	RU	8C64782
+ATM SOLUTIONS	IN	8C649BD
+ATON GREEN STORAGE SPA	IT	8C64062
+ATSE LLC	US	8C64DFA
+ATTE POWER	PL	8C644B7
+ATrack Technology Inc.	TW	8C6471E
+AUDIO VISUAL DIGITAL SYSTEMS	IN	8C64E7D
+AUDIOBYTE S.R.L.	RO	8C64474
+AURCORE TECHNOLOGY INC.	US	8C64828
+AUREKA SMART LIVING W.L.L	BH	8C64689
+AUTA COMUNICACIONES SL	ES	8C64900
+AUTOMATIZACION Y CONECTIVIDAD	MX	8C64771
+AUTOMATIZACION Y CONECTIVIDAD SA DE CV	MX	8C64F41
+AVA Monitoring AB	SE	8C6428D
+AVCOMM Technologies Inc	US	8C641F0
+AVD INNOVATION LIMITED	CN	8C640D6
+AVEA Group, Inc.	US	8C64BD4
+AVL DiTEST GmbH	AT	8C64B26
+AW-SOM Technologies LLC	US	8C640F4
+AXID SYSTEM	FR	8C647B0
+AXIS Sp z o.o.	PL	8C648B6
+AZD Praha s.r.o., ZOZ Olomouc	CZ	8C64FA2
+AZTEK SA	LU	8C64D80
+Aaronn Electronic GmbH	DE	8C647E2
+Abacus Peripherals Pvt Ltd	IN	8C64984
+Abbott Diagnostics Technologies AS	NO	8C64300 8C6436E 8C6439E 8C64429 8C644F1 8C645C9 8C6472B 8C647EA 8C647F6 8C6486C 8C648B2 8C648EE 8C64918 8C64921 8C64C0D 8C64C75 8C64CFC 8C64DD9 8C64FB8
+Ability Intelligent Corp.	TW	8C64ADA
+Abiman Engineering	KR	8C64C03
+Abode Systems Inc	US	8C64B13
+Accemic Technologies GmbH	DE	8C6479E
+Accord Communications Ltd	IN	8C64374
+Accumetrics	US	8C6431C
+Action Streamer LLC	US	8C6465D
+Active Optical Systems, LLC	US	8C64A60
+Active Research Limited	GB	8C640C0 8C645C5
+Actronika SAS	FR	8C64EC1
+Acuris Inc	KR	8C6425F
+Adaptiv LTD	US	8C64693
+Adasky Ltd.	IL	8C6471B
+AddSecure Smart Grids	SE	8C64B79
+Adit Innovation Private Limited	IN	8C643BE
+Aditec GmbH	DE	8C64793 8C64B4E
+Advanced Mechatronics GmbH	DE	8C649AF
+Advanced Techne	IT	8C64999
+Advent Diamond	US	8C64D61
+Aegex Technologies LLC Magyarországi Fióktelepe	HU	8C64A9D
+AeroVironment	US	8C64B07
+Aeronautics Ltd.	IL	8C64C8D
+Aether Energy Alliance LLC	US	8C642F6
+Agar Corporation Inc.	US	8C64301
+Agramkow A/S	DK	8C648D5
+Agrico	ZA	8C643E2
+Agrology, PBC	US	8C64A92
+Agrowtek Inc.	US	8C64179
+Agvolution GmbH	DE	8C64098
+AiUnion Co.,Ltd	TW	8C64EEF
+Aidhom	BE	8C64B1E
+Aineas	GR	8C64B89
+AirScan, Inc. dba HemaTechnologies	US	8C64BBE
+AixControl GmbH	DE	8C6408F 8C64105
+Ajeco Oy	FI	8C64C64
+Aksel sp. z o.o.	PL	8C6498D
+Aktiebolag Solask Energi	SE	8C645A9
+Alaire Technologies Inc	US	8C644A6
+Alban Giacomo S.p.a.	IT	8C64797
+Albotronic	DE	8C64F24
+Alfa Proxima d.o.o.	SI	8C64C5D
+Algodue Elettronica Srl	IT	8C647D6 8C6490D 8C64D93
+Alifax S.r.l.	IT	8C64C24
+All Points Broadband	US	8C6438A
+All-Systems Electronics Pty Ltd	AU	8C64B68
+AllLinkX inc	US	8C64DA9
+Alma	FR	8C64E71
+Alpes recherche et développement	FR	8C645CC 8C64C4D 8C64D62
+Alpha Bridge Technologies Private Limited	IN	8C6420E
+Alpha-Omega Technology GmbH & Co. KG	DE	8C646B7
+Alphatek AS	NO	8C64BF3
+Alpine Quantum Technologies GmbH	AT	8C64475
+Altronics Distributors Pty Ltd	AU	8C64137
+Amazon Robotics MTAC Matrix NPI	US	8C64DC4
+Ambarella Inc.	US	8C64C31
+American Edge IP	US	8C64899
+American Energy Storage Innovations	US	8C6475C
+American Fullway Corp.	US	8C64046
+Amiad Water Systems	IL	8C64E33
+Anduril Imaging	US	8C64763
+Andy-L Ltd	BG	8C64B6D
+Anglian Water Business (National) Limited	GB	8C64DF4
+Anhui Chaokun Testing Equipment Co., Ltd	CN	8C64600
+Anhui Wenxiang Technology Co.,Ltd.	CN	8C643CB
+Antai technology Co.,Ltd	CN	8C6472C
+Anteus Kft.	HU	8C64D2A
+Anuvu AB	SE	8C64205
+AnySignal	US	8C6482F
+AooGee Controls Co., LTD.	CN	8C64458
+Apantac LLC	US	8C64471 8C644C9
+Apen Group S.p.A. (VAT IT08767740155)	IT	8C6485E
+AperNet, LLC	US	8C64043
+Applied Electro Magnetics Pvt. Ltd.	IN	8C64993
+Applied Materials	US	8C64D3A
+Aqua Broadcast Ltd	GB	8C64EB2
+Arcopie	KR	8C6428A
+Arctic Instruments Oy	FI	8C64A6C
+Arcus-EDS GmbH	DE	8C64698
+Arcvideo	CN	8C64B56
+Areta AI Inc.	US	8C64F1F
+Argosdyne Co., Ltd	KR	8C646D6
+ArgusEye TECH. INC	TW	8C649BF
+ArgusEye Tech. INC	TW	8C64122
+Arkham Technology	US	8C64FDA
+Arktis Radiation Detectors	CH	8C64979
+Artome Oy	FI	8C64722
+Ascon Tecnologic S.r.l.	IT	8C647C7 8C64A4F 8C64DA2 8C64FF6
+Ashinne Technology Co., Ltd	TW	8C64E7C
+Ashton Bentley Collaboration Spaces	GB	8C648B5
+Asiga Pty Ltd	AU	8C6431A
+Aski Industrie Elektronik GmbH	AT	8C64524
+Aspen Spectra Sdn Bhd	MY	8C6441D
+Asteelflash Design Solutions Hamburg GmbH	DE	8C641EA
+Astro Machine Corporation	US	8C64268
+Astrometric Instruments, Inc.	US	8C6465F
+Atik Cameras Unipessoal, Lda	PT	8C64FDD
+Atlantic Pumps Ltd	GB	8C6485B
+Aton srl	IT	8C6419C
+Atonarp Inc.	JP	8C6442A
+Attack do Brasil Ind Com Apar de Som LTDA	BR	8C64178
+Audio Plus	IN	8C64831
+Audiodo International AB	SE	8C64D1B
+Auditdata	DK	8C6404E
+Aurora Communication Technologies Corp.	CA	8C640BF
+Autark GmbH	DE	8C64943
+Automata GmbH & Co. KG	DE	8C64118 8C6429D 8C6450C 8C6461C 8C646BF 8C64E7F 8C64EFF
+Automata Spa	IT	8C646A4
+Automatic Pty Ltd	AU	8C64A26
+Automation Displays Inc.	US	8C644F2
+Autopharma	NL	8C640E0
+AvMap srlu	IT	8C6484C 8C64A68 8C64BA8
+AvanTimes	NL	8C64030
+Avant Technologies	US	8C64CA9
+Avida, Inc.	US	8C6456B
+AvioNova (Chengdu) Technology Company Limited	CN	8C64861
+Avionica	US	8C64083 8C646A0
+Axcend	US	8C64E62
+Axion Lighting	US	8C645B4
+Azura Technology Co. Ltd.	CN	8C64FC7
+BABTEL	US	8C64A51
+BAE Systems	US	8C64556
+BAOLIHDER CO.,LTD.	TW	8C641CF
+BCMTECH	KR	8C6417F 8C6494C
+BEC TECHNOLOGIES INC.TAIWAN BRANCH	TW	8C64E44
+BEIJING LXTV TECHNOLOGY CO.,LTD	CN	8C64536
+BELIMO Automation AG	CH	8C6490F
+BELLCO TRADING COMPANY (PVT) LTD	PK	8C6450A
+BERKELEY NUCLEONICS CORP	US	8C649B5
+BESO sp. z o.o.	PL	8C644DC 8C64BA2 8C64BCE
+BEST	KR	8C640A2
+BG Systems, Inc.	US	8C64B1C
+BIOTAGE GB LTD	GB	8C64185 8C64EF1
+BITECHNIK GmbH	AT	8C64A00
+BK LAB	KR	8C64F8C
+BLIGHTER SURVEILLANCE SYSTEMS LTD	GB	8C64B22
+BNB	KR	8C640BE
+BOE Smart IoT Technology Co.,Ltd	CN	8C64761
+BORMANN EDV und Zubehoer	DE	8C648F7
+BORNICO	PL	8C64439
+BOTEVO Building Solutions GmbH	DE	8C64D0A
+BOZHON Precision Industry Technology Co.,Ltd	CN	8C648AC
+BR. Voss Ingenjörsfirma AB	SE	8C64264
+BRICKMAKERS GmbH	DE	8C64E5E
+BRS Sistemas Eletrônicos	BR	8C642C8 8C64340 8C643DB 8C64944 8C64C29 8C64CAF 8C64D73 8C64E47
+BRX Sistemas Indústria e Comércio LTDA	BR	8C64386
+BSTsecurity	CA	8C644F5
+BTEC INDUSTRIAL INSTRUMENT SDN. BHD.	MY	8C6413E
+BTG Instruments AB	SE	8C643C8 8C645EA 8C64927
+Bacancy Systems LLP	IN	8C64317
+Baker Hughes EMEA	IE	8C6440E 8C64983
+Baldwin Jimek AB	SE	8C64ECC
+Barkodes Bilgisayar Sistemleri Bilgi Iletisim ve Y	TR	8C64B0C
+Bavaria Digital Technik GmbH	DE	8C6417B 8C64B76 8C64FB5
+Beanair Sensors	DE	8C641D7
+Beckman Coulter Inc	US	8C64F53
+Becton Dickinson	US	8C64597 8C646A3 8C64775
+Beijing Aoxing Technology Co.,Ltd	CN	8C6445B
+Beijing BITMC Technology co.Ltd	CN	8C64ECD
+Beijing Boolean Intelligence Technology Co., Ltd	CN	8C6422F
+Beijing Ceresdata Technology Co., LTD	CN	8C64395 8C64DCB
+Beijing Ceresdate Technology Co.,LTD	CN	8C64C61
+Beijing Congyun Technology Co.,Ltd	CN	8C64548
+Beijing Dangong Technology Co., Ltd	CN	8C64DB8
+Beijing Diwei Shuangxing Communication Technology Co., Ltd.	CN	8C641D5
+Beijing Entian Technology Development Co., Ltd	CN	8C6450B
+Beijing Fuzheng Transportation Technology Co., Ltd	CN	8C64BA9
+Beijing LJ Technology Co., Ltd.	CN	8C6473E
+Beijing Qinghong Chuangzhi Technology Co.,Ltd.	CN	8C641A4
+Beijing REMANG Technology Co., Ltd.	CN	8C64F3B
+Beijing Redlink Information Technology Co., Ltd.	CN	8C64D9A
+Beijing Shengtongnaan Technology Development Co ., Ltd	CN	8C641DD
+Beijing Tong Cybsec Technology Co.,LTD	CN	8C64F9C
+Beijing Tongtech Technology Co., Ltd.	CN	8C6412B
+Beijing Wenrise Technology Co., Ltd.	CN	8C64A84
+Beijing Yahong Century Technology Co., Ltd	CN	8C64FD7
+Beijing Yong'an Xintong Technology Co.,LTD	CN	8C64452
+Beijing Zhenlong Technology Co.,Ltd.	CN	8C64100
+Beijing Zhongchen Microelectronics Co.,Ltd	CN	8C64AB4
+Beijing Zhongzhi Huida Technology Co., Ltd	CN	8C64610
+Belden India Private Limited	IN	8C6454A
+Benchmark Electronics BV	NL	8C64087 8C6416E 8C645BE 8C64CC9
+Benetel	IE	8C64D11
+Benison Tech	US	8C643AC
+Bipom Electronics, Inc.	US	8C64211
+Bit Part LLC	US	8C64CA4
+Bit Trade One, Ltd.	JP	8C646EC
+Bitmapper Integration Technologies Private Limited	IN	8C6484A
+Blackline Systems Corp.	CA	8C64BE5
+Blik Sensing B.V.	NL	8C64512
+Bludigit SpA	IT	8C644A2
+BlueSpace TECHNOLOGY SA	RO	8C6457F
+BlueSword Intelligent Technology Co., Ltd.	CN	8C64AAB
+Blueprint Subsea	GB	8C6426D
+BnB Information Technology	KR	8C643EE
+Bobeesc Co.	KR	8C64DFB
+Boeing India Private Limited	IN	8C64533
+Boon Arthur Engineering Pte Ltd	SG	8C64D8A
+BorgWarner Engineering Services AG	CH	8C64DE0
+Borrell USA Corp	US	8C6438B
+Bots Unlimited LLC	US	8C6469D
+Bounce Imaging	US	8C641AE
+Boutronic	NL	8C64E6A
+Brad Technology	FR	8C64549
+Brandeis Technologies s.r.o	CZ	8C64BEC
+Brandmaier Messen, Steuern, Software	DE	8C64302
+Bray International	US	8C646AE
+Breas Medical AB	SE	8C64039 8C64186 8C641C5 8C64348 8C6439C 8C644A1 8C645A1 8C64935 8C64950 8C6498F 8C649EB 8C64A61 8C64B61 8C64D40 8C64E2F
+Bright Solutions PTE LTD	SG	8C64657 8C646C3
+Brighten Controls LLP	IN	8C64003
+Brightwell Dosing ltd	GB	8C64C7F
+Brightxcom	US	8C64A8D
+Brillian Network & Automation Integrated System Co., Ltd.	TW	8C64593
+Broadcast Tools, Inc.	US	8C64F46
+Brocere electronics corp. ltd.	TW	8C64891
+Broyce Control Ltd	GB	8C6470C
+Buckeye Mountain	US	8C64BA4
+Bulwark	AU	8C646A8
+Bunka Shutter Co., Ltd.	JP	8C640B0
+Burk Technology	US	8C641FE
+BusPas	CA	8C64CF7
+Butterfly Network	US	8C64BD1
+Byte Lab Grupa d.o.o.	HR	8C64F3D
+Böckelt GmbH	DE	8C649B3
+C-Octopus	IL	8C64E11
+CAES Systems LLC	US	8C64767
+CAITRON GmbH	DE	8C64526 8C64F12
+CANON ELECTRON TUBES & DEVICES CO., LTD.	JP	8C641E7
+CAREHAWK	CA	8C64148
+CCTEC - Codigo Ctecnologia Soc Unip Lda	PT	8C64BD8
+CDR SRL	IT	8C64AAC
+CDSI	US	8C64BF8
+CEDAR Audio Ltd	GB	8C64839
+CEI Ptd Ltd	SG	8C640FD
+CEM Ltd	US	8C64EE0
+CHASEO CONNECTOME	KR	8C64744
+CHEMI-CON	JP	8C64E87
+CHIPSCAPE SECURITY SYSTEMS	IN	8C643EA
+CHROMAVISO A/S	DK	8C648CB
+CHUGOKU ELECTRICAL INSTRUMENTS Co.,LTD.	JP	8C64DD3
+CI SYSTEMS ISRAEL LTD	IL	8C649FB
+CIAB Tech, LLC	US	8C64EE7
+CITSA Technologies Private Limited	IN	8C64751
+CLEALINK TECHNOLOGY	JP	8C64B91
+CLOUD TELECOM Inc.	JP	8C640CA 8C6452E 8C64E1C
+CMC Applied Technology institute	VN	8C645F2
+CMI, Inc.	US	8C645A2
+COBB Tuning Products, LLC	US	8C6415F
+COBES GmbH	DE	8C6406C
+COMETA SAS	FR	8C64E24
+CONG TY CO PHAN KY THUAT MOI TRUONG VIET AN	VN	8C64608
+CONTRALTO AUDIO SRL	IT	8C642C7
+CONTROL SYSTEMS Srl	IT	8C642D8 8C6452F
+COPELION INTERNATIONAL INC	TW	8C647F9
+CP contech electronic GmbH	DE	8C64051
+CPAT Flex Inc.	CA	8C64A7B
+CPC (UK)	GB	8C64391
+CRUXELL Corp.	KR	8C643E1
+CS-Tech s.r.o.	CZ	8C64ED7
+CSIRO	AU	8C64626
+CTI Intl Solutions	IL	8C647C2
+CU Medical Systems, Inc.	KR	8C646C0
+CUU LONG TECHNOLOGY AND TRADING COMPANY LIMITED	VN	8C64D38
+Cailabs	FR	8C644C8
+Calamity, Inc.	DE	8C64B98
+Calnex Solutions plc	GB	8C64703
+Cambrian Works, Inc.	US	8C643F3
+Cambridge Research Systems Ltd	GB	8C642D0
+Camius	US	8C64601 8C64FB3
+Camozzi Automation SpA	IT	8C649C3
+Campus Genevois de Haute Horlogerie	CH	8C64BA5
+Canastra AG	CH	8C64624
+Candela Technologies Inc	US	8C64B85
+Canfield Scientific Inc	US	8C64470
+Canway Technology GmbH	DE	8C64CDF
+Caproc Oy	FI	8C64D4A
+Cardinal Scales Manufacturing Co	US	8C640E2 8C64A6F 8C64BDB 8C64DD5
+Carestream Dental LLC	US	8C64818 8C64B77
+Carestream Healthcare International Company Limited	CN	8C644CC
+Cedel BV	NL	8C64314
+Celestica Inc.	CA	8C64723
+Cence Power Inc.	CA	8C6418C
+CenterClick LLC	US	8C64F49
+Ceranext Ltd	CY	8C64394
+Chakra Technology Ltd	TW	8C642BB
+Chamsys Ltd	GB	8C64143 8C64FF8
+Changzhou MITO electronics Technology Co;LTD	CN	8C64E8A
+Channel Master LLC	US	8C64A0B
+Charles Industries		8C64AB8
+Chell Instruments Ltd	GB	8C6471A
+Chemito Infotech PVT LTD	IN	8C64E23
+Chengdu Aplux Inteligence Technology Ltd.	CN	8C64F8E
+Chengdu Xinyuandi Technology Co., Ltd.	CN	8C64C34
+Chengdu Xiuwei TechnologyDevelopment Co., Ltd	CN	8C64870
+Chengdu ZiChen Time&Frequency Technology Co.,Ltd	CN	8C64BC6
+China Information Technology Designing &Consulting Institute Co.,Ltd.	CN	8C64FA4
+Chipset Communication Co.,Ltd.	TW	8C64B8C
+Chongqing Huaxiu Technology Co.,Ltd	CN	8C641DA
+Cinetix Srl	IT	8C6489E
+Circa Enterprises Inc	CA	8C64CBE
+Circuit Solutions	US	8C644E7
+Cirrus Systems, Inc.	US	8C648C2
+Clair Global Corporation	US	8C64476
+Clausal Computing Oy	FI	8C643BB
+Cleanwatts Digital, S.A.	PT	8C640E6
+Clock-O-Matic	BE	8C64149 8C644C1
+Clockwork Dog	GB	8C64C53 8C64F5D
+CloudRAN.ai	CN	8C64522
+Codasip s.r.o.	CZ	8C6416F
+Code Blue Corporation	US	8C64141 8C648BA 8C64B5F
+Cognicom, Inc.	US	8C64FE6
+Colombo Sales & Engineering, Inc.	US	8C647E0
+Colossus Computing, Inc.	US	8C64226
+Columbus McKinnon	US	8C64535
+Com Video Security Systems Co., Ltd.	TW	8C64328
+ComVetia AG	CH	8C64E5B 8C64E86
+Combilent	DK	8C640F7
+Comercial Electronica Studio-2 s.l.	ES	8C64412
+CominTech, LLC	RU	8C64BC1
+Cominfo, Inc.	CZ	8C648E4 8C648E8
+Comm-ence, Inc.	US	8C64B73
+CommBox Pty Ltd	AU	8C6459D
+Comminent Pvt Ltd	IN	8C64272
+Computech International	US	8C64D71
+Computer Express LLC	US	8C6493B
+Comrex	US	8C64901
+Concept Pro Surveillance	GB	8C64DF5
+Connectcom System Co., Ltd	HK	8C645BA
+Connected Development	US	8C642A0
+Connection Systems	NL	8C6478F
+Consonance	IL	8C64F91
+Contrader	IT	8C64F72
+Contrive Srl	IT	8C64444
+Control Aut Tecnologia em Automação LTDA	BR	8C64511
+Converging Systems Inc.	US	8C64009
+Cool Air Incorporated	US	8C6490C
+Cooltera Limited	GB	8C645C4
+Copper Connections Ltd	IN	8C64898
+Coral Infratel Pvt Ltd	IN	8C64750
+Corespan Systems	US	8C64584
+Corigine,Inc.	CN	8C64306
+Cortical Labs Pte Ltd	SG	8C646EE
+Cospowers Changsha Branch	CN	8C6491C
+Craft4 Digital GmbH	DE	8C64289
+Crane Nuclear	US	8C644EF
+Creating Cloud Technology Co.,Ltd.,CT-CLOUD	TW	8C64C9D
+Creative Telecom Pvt. Ltd.	IN	8C64169
+CreevX	GB	8C645C1
+Cristal Controles Ltee	CA	8C64014
+Critical Software SA	PT	8C64D52
+Cronus Electronics	GB	8C64B08
+CrossBar, Inc.	US	8C64310
+Crosstek Co., Ltd	TW	8C64368
+Cube Telecom Pvt Ltd	IN	8C64064
+CubeWorks, Inc.	US	8C6488E
+Cubic ITS, Inc. dba GRIDSMART Technologies	US	8C6452D
+Currux Vision LLC	US	8C6466B
+CyberCube ApS	DK	8C6465C
+Cyberkar Systems inc.	CA	8C64DF0
+CyberneX Co., Ltd	JP	8C64A6D
+Cycle GmbH	DE	8C641DB
+Cyclops Technology Group	US	8C64FC3
+CytoTronics	US	8C64C9E
+D-E-K GmbH & Co.KG	DE	8C647AE
+D.T.S Illuminazione Srl	IT	8C641B9
+DA-Design Oy	FI	8C648B7
+DADHWAL AI PRIVATE LIMITED	IN	8C64A9F
+DAOM	KR	8C64DA5
+DAT Informatics Pvt Ltd	IN	8C64B17
+DATA ELECTRONIC DEVICES, INC	US	8C64AFA
+DAVE SRL	IT	8C640EF 8C6420F 8C64495 8C645A4 8C645FF 8C64644 8C64726 8C6484D 8C648F5 8C64967 8C649AB
+DAccess Security Systems P Ltd	IN	8C64E1A
+DB SAS	FR	8C6477B
+DB Systel GmbH	DE	8C64991
+DCO SYSTEMS LTD	GB	8C642AC
+DEA SYSTEM SPA	IT	8C647C9
+DELO Industrie Klebstoffe GmbH & Co. KGaA	DE	8C64CB3
+DEUTA Controls GmbH	DE	8C6432F
+DEUTA Werke GmbH	DE	8C6402A 8C640CD 8C642BC 8C642F1 8C64546 8C645ED 8C64616 8C64789 8C647AB 8C64D2C 8C64F28
+DEUTA-WERKE GmbH	DE	8C64011 8C64492 8C64883 8C64A4D 8C64A76 8C64BA3 8C64D8F 8C64EDA
+DI3 INFOTECH LLP	IN	8C640AA
+DIALTRONICS SYSTEMS PVT LTD	IN	8C641A5
+DIAS Infrared GmbH	DE	8C64376
+DIGITALWAN	FR	8C64F89
+DISPLAX S.A.	PT	8C64CEE
+DISTRON S.L.	ES	8C64F67
+DITRON S.r.l.	IT	8C64B19
+DONG GUAN YUNG FU ELECTRONICS LTD.	CN	8C64056
+DONGGUAN GAGO ELECTRONICS CO.,LTD	CN	8C64A36
+DORLET SAU	ES	8C64071 8C641BD 8C643DD 8C6472A 8C6476A 8C64A0F 8C64BC5 8C64F40 8C64FC4
+DREAMSWELL Technology CO.,Ltd	TW	8C64F9E
+DRIMAES INC.	KR	8C64838
+DSGio Global Pte Ltd	SG	8C64A90
+DTDS Technology Pte Ltd	SG	8C644DA
+DTI SRL	IT	8C64814
+DUEVI SRL	IT	8C64375
+DUNASYS INGENIERIE	FR	8C64006
+DVB-TECH S.R.L.	IT	8C64E00
+DWDM.RU LLC	RU	8C64DC8
+Dacom West GmbH	DE	8C64895
+Dadhwal Weighing Instrument Repairing Works	IN	8C64247
+Daedalean AG	CH	8C64E43
+Daifuku CO., Ltd.	JP	8C64997
+Daiichi Electric Industry Co., Ltd	JP	8C64802
+Dalcnet srl	IT	8C640D4
+Dan Smith LLC	US	8C644D6
+Daniele Saladino	IT	8C64515
+Dart Systems Ltd	GB	8C648DA
+Data Conversion Systems Ltd	GB	8C64AA6
+DataCatcher	KR	8C642E9
+Datacomm Networks	GB	8C6477A
+Davetech Limited	GB	8C64DAA
+Deep Detection / ESB01736990	ES	8C64561
+DeepSenXe International ltd.	TW	8C64FDB
+Deimos Controls LLC	US	8C64844
+Delta Computers LLC.	RU	8C6459F
+Delta Solutions LLC	RU	8C64EB7
+Denso Manufacturing Tennessee	US	8C64358
+Dentalhitec	FR	8C64F97
+Deqin Showcase	TW	8C64945
+Design and Manufacturing Vista Electronics Pvt.Ltd.	IN	8C6444D
+Deutescher Wetterdienst	DE	8C64327
+DevRay IT Solutions Private Limited	IN	8C64754
+Deviceroy	US	8C647B9
+Deviceworx Technologies Inc.	CA	8C6439B
+Dexter Laundry Inc.	US	8C64560
+Di-Nikko Engineering Co., Ltd.	JP	8C64632
+Dial Plan Limited	NZ	8C64EA6
+Diatech co.,ltd.	JP	8C6426C
+Diffraction Limited	CA	8C648CF
+Digilens	US	8C64227
+Digilube Systems Inc	US	8C643C3
+Digital Way	FR	8C64405
+Digitella Inc.	KR	8C640CE
+Discover Energy Systems Corp.	CA	8C64E9B
+Distran AG	CH	8C64273
+DogWatch Inc	US	8C64B8B
+Dongguan Pengchen Earth Instrument CO. LT	CN	8C64E7B
+Dongguan Ritian Communication Technology Co., Ltd.	CN	8C64359
+Dorsett Technologies Inc	US	8C64973
+Dovideq Medical Systems BV	NL	8C64F8F
+Drs RADA Technologies	IL	8C647BF
+Druck Ltd.	GB	8C64781 8C648E5 8C649E0
+Dsan Corporation	US	8C6409C
+Dualcomm Technology, Inc.	US	8C6401F
+Dynamic Intelligences Co., Ltd.	TW	8C64CD5
+Dynamic Research, Inc.	US	8C640A4
+Dyncir Soluções Tecnológicas Ltda	BR	8C64CB2
+Dynomotion, Inc	US	8C6415E
+E VISION INDIA PVT LTD	IN	8C647AF
+E-Globaledge Corporation	JP	8C649E3
+E-S-Tel	BE	8C64AF1
+E-alarms	LT	8C64260
+E2 Nova Corporation	TW	8C640AD 8C642CE
+EA Elektro-Automatik GmbH	DE	8C640C8 8C64531 8C6457C 8C647B1 8C647E8 8C64804 8C6496A 8C649D3 8C64A2E 8C64C6D 8C64E92 8C64F57
+EA Elektroautomatik GmbH & Co. KG	DE	8C64504 8C64F94
+EAST PHOTONICS	KR	8C6430F
+EB NEURO SPA	IT	8C6447D
+ECO-ADAPT	FR	8C64C38
+EDC Acoustics	US	8C649CA
+EDGX bv	BE	8C641C4
+EERS GLOBAL TECHNOLOGIES INC.	CA	8C644E9
+EHON ENERGY TECH PTY LTD	AU	8C6461B
+EIDOS s.r.l.	IT	8C6499E
+EIFFAGE ENERGIE ELECTRONIQUE	FR	8C641F4
+EKTOS A/S	DK	8C64031
+EL.EN. SPA	IT	8C64094
+ELBIT- ROKAR	IL	8C64B87
+ELETTRONICA ADRIATICA SRL	IT	8C64E78
+ELKA - Torantriebe GmbH u. Co. Betriebs KG	DE	8C64BAF
+ELTEK SpA	IT	8C6456C
+EMBSYS SISTEMAS EMBARCADOS	BR	8C64FD4
+EMIT GmbH	DE	8C643D1 8C64AB6
+EMRI	DK	8C644DF
+ENA Solution	CA	8C6487C
+ENBIK Technology Co., Ltd	TW	8C6485A
+ENERGY POWER PRODUCTS LIMITED	HK	8C6441B
+ENIGMA SOI Sp. z o.o.	PL	8C64553
+ENLESS WIRELESS	FR	8C64037 8C642F2 8C646EB 8C64E09 8C64E66
+ENNPLE	KR	8C64AE9
+ENTE Sp. z o.o.	PL	8C64871
+ENTOSS Co.,Ltd	KR	8C64203
+EOLANE	FR	8C64911
+EON Technology, Corp	US	8C64DE9
+EPC Energy Inc	US	8C64C51
+EPC Power Corporation	US	8C64263 8C64875 8C649D9
+EQ Earthquake Ltd.	IL	8C64C92
+ERS Elektronik GmbH	DE	8C64778
+ESCAD AUTOMATION GmbH	DE	8C6405F
+ETM CO LTD	KR	8C64AB0
+EUREKA FOR SMART PROPERTIES CO. W.L.L	BH	8C64CEB
+EUROPEAN TELECOMMUNICATION INTERNATIONAL KFT	HU	8C64CDB
+EVERNET CO,.LTD TAIWAN	TW	8C64B7C
+EVLO Stockage Énergie	CA	8C64998
+EXPERIO TECH PRIVATE LIMITED	IN	8C64D87
+EYatsko Individual	RU	8C64D13
+Eagle Harbor Technologies, Inc.	US	8C645F7
+Ear Micro LLC	US	8C6458C
+EasyNet Industry (Shenzhen) Co., Ltd	CN	8C64BC4
+EddyWorks Co.,Ltd	KR	8C646F7
+Edgeware AB	SE	8C64FD1
+Eding CNC bv	NL	8C647ED
+Editech Co., Ltd.	KR	8C64430
+Efficient Residential Heating GmbH	DE	8C64DDB
+Efftronics Systems (P) Ltd	IN	8C64063
+Eiden Co.,Ltd.	JP	8C641CE 8C643D7
+EkspertStroyProekt	RU	8C64A57 8C64A83
+Elac Americas Inc.	US	8C64A0E
+Elbit Systems of America	US	8C646ED
+Elbit Systems of America, LLC	US	8C642A9
+Eldex Corporation	US	8C647A8
+Electronic Equipment Company Pvt. Ltd.	IN	8C6448C 8C64DBA
+Electrovymir LLC	UA	8C64A67
+Elektronik & Modellprodukter Gävle AB	SE	8C64B86
+Elektronik Art	PL	8C64A8C
+Elektrosil GmbH	DE	8C64F14
+Elektrotechnik & Elektronik Oltmann GmbH	DE	8C64AD0 8C64FCA
+Elix Systems SA	CH	8C6466F
+Eloy Water	BE	8C645D3
+Elsist Srl	IT	8C6413F 8C646F4 8C64B4B 8C64F9B
+Eltvor Instruments	CZ	8C64B58
+EmTroniX Sàrl	LU	8C64F2E
+Embeddded Plus Plus	DK	8C6462D
+Embedded Designs Services India Pvt Ltd	IN	8C64CD7
+Emcom Systems	US	8C64177
+Emerson Rosemount Analytical	US	8C64696 8C649B2 8C64D01
+Enclavamientos y Señalización Ferroviaria Enyse S.A.	ES	8C64540
+End 2 End Technologies	US	8C64D46
+Energom Electronic Kft.	HU	8C64CAA
+Enerthing GmbH	DE	8C648D0
+Enestone Corporation	JP	8C642FD
+Enfabrica	US	8C64F90
+Engage Technologies	US	8C64077 8C641A0 8C64F1E
+Engelmann Sensor GmbH	DE	8C646B6
+EngiNe srl	IT	8C64863
+Enki Multimedia	FR	8C6440A
+Enlaps	FR	8C647D2
+Ensto Protrol AB	SE	8C6467C
+Entron Technology (Shanghai) Inc.	CN	8C647AC
+EnviroNode IoT Solutions	AU	8C641AF
+Eon Instrumentation	US	8C64308
+Epigon spol. s r.o.	CZ	8C6471D
+Erba Lachema s.r.o.	CZ	8C642E3 8C64BCF
+Eridan	US	8C64C56
+Ermes Elettronica s.r.l.	IT	8C64DB9
+Escape Velocity Technologies	CA	8C64ACD
+Eskomar Ltd.	TR	8C64D2D
+Esprit Digital Ltd	GB	8C64EBD
+Esys Srl	IT	8C64C1F
+Euklis srl	IT	8C6456E
+Eurek srl	IT	8C640C3
+Europe Trade	ES	8C64636
+European Engineering & Consultancy Ltd	GB	8C64339
+Eurotronic Technology GmbH	DE	8C64E27
+Event Acoustics B.V.	NL	8C6477D
+EverBot Technology CO., LTD	TW	8C648F3
+Everest Audio Labs	PL	8C645E0
+Evolution Ventures LLC	US	8C64BFF
+Exact Sciences	US	8C644A8
+Exato Company	US	8C64319
+Exatron Servers Manufacturing Pvt Ltd	IN	8C646A2 8C646FB
+Exi Flow Measurement Ltd	GB	8C644E3 8C649CE
+Exicom Technologies India Pvt. Ltd.	IN	8C6421A
+Expromo Europe A/S	DK	8C64C39
+Exypnos - Creative Solutions LTD	IL	8C649F8
+Exyte Technology GmbH	DE	8C64EB0
+Eyecloud, Inc	US	8C64072
+FAH TECH CO.,LTD	JP	8C64355
+FIBERME COMMUNICATIONS LLC	US	8C64C68
+FIBERNET LTD	IL	8C64F48
+FIDICA GmbH & Co. KG	DE	8C64699
+FIT	JP	8C646C6
+FLOYD inc.	KR	8C6407E
+FLUGCOM GmbH	DE	8C64ABA
+FMC Technologies Measurement Solutions Inc	US	8C64BA6 8C64D30
+FMTec GmbH - Future Management Technologies	AT	8C643E3
+FORSEE POWER	FR	8C640AF
+FRAKO Kondensatoren- und Anlagenbau GmbH	DE	8C643D5
+FREY S.J.	PL	8C64677
+FUJIHENSOKUKI Co., Ltd.	JP	8C64A12
+FUTURE LIFE TECHNOLOGY	TW	8C64D49
+FaceLabs.AI DBA PropTech.AI	US	8C64FA9
+Fairwinds Technologies	US	8C64D55
+Falco Systems LLC	UA	8C649B1
+Falling Edge Technology Ltd	GB	8C64D75
+Famas System S.p.A. Unipersonale	IT	8C64326
+Faraday4T	KR	8C643A0
+Farmobile LLC	US	8C64672
+Farmote Limited	NZ	8C64017
+Fasetto, Inc.	US	8C6495C
+Faust ApS	DK	8C64F03
+Federant LLC	US	8C64972
+FeedFlo	CA	8C6419B
+Fell Technology AS	NO	8C64B3F
+FemtoTools AG	CH	8C647A9
+Feritech Ltd.	GB	8C646B3
+Fiberstory communications Pvt Ltd	IN	8C64D7F
+FieldLine Medical	US	8C64048
+Figment Design Laboratories	ZA	8C64445
+Filgis Elektronik	DE	8C6453C
+Fingoti Limited	GB	8C64CD9
+Fink Zeitsysteme GmbH	AT	8C6473B
+Finotex Electronic Solutions PVT LTD	IN	8C64E3C
+FireHUD Inc. d.b.a SlateSafety	US	8C64667
+First Design System Inc.	JP	8C64A72
+First Mode	US	8C64C54
+Fischer & Connectors SA	CH	8C640A3
+FleetSafe India Private Limited	IN	8C647F8
+Flextroincs International (Taiwain Ltd	TW	8C64C45
+Flextronics International Kft	HU	8C6407A 8C6409D 8C64154 8C642DD 8C6430D 8C643B0 8C644D7 8C64755 8C647C6 8C64881 8C64A4C 8C64A56 8C64AA0 8C64AD4 8C64B37 8C64CD1 8C64D02 8C64E1E 8C64F5C
+Flock Audio Inc.	US	8C64574
+Florida R&D Associates LLC	US	8C642F5
+Flow Power	AU	8C6482B
+Fluid Components Intl	US	8C6447B 8C64BF4
+Fly Electronic (Shang Hai) Technology Co.,Ltd	CN	8C64F87
+Fo Xie Optoelectronics Technology Co., Ltd	TW	8C64846
+FoMa Systems GmbH	DE	8C64097
+Foenix Coding Ltd	GB	8C64DA4
+Foerster-Technik GmbH	DE	8C6479B
+Forever Engineering Systems Pvt. Ltd.	IN	8C64867 8C648AA 8C64AC5
+FormFactor	US	8C643A7
+Fortus	IE	8C649A3
+Forward Edge.AI	US	8C645F6
+Foshan Xizhaode Technology Co., Ltd.	CN	8C64B38
+Foshan YiFeng Electric Industrial Co., ltd	CN	8C64618
+Four Bars Design	JP	8C64257
+FoxIoT OÜ	EE	8C64BC3
+Foxconn Technology Co., Ltd.	TW	8C64119
+Fracarro Radioindustrie Srl	IT	8C64170
+Fracarro srl	IT	8C64417
+Framatome Inc.	US	8C64B54
+Franke Aquarotter GmbH	DE	8C64DE1
+Frazer-Nash Consultancy	GB	8C64FA5
+Free Talk Engineering Co., Ltd	JP	8C64D1F
+Freedom Atlantic	US	8C64C7B
+Fugro Technology B.V.	NL	8C647CD
+Fujian ONETHING Technology Co.,Ltd.	CN	8C64B30
+Fujian Satlink Electronics Co., Ltd	CN	8C64A3B
+Fujitsu Defense & National Security Limited	JP	8C6401B
+Fuku Energy Technology Co., Ltd.	TW	8C64603
+FullohmKD	KR	8C64E69
+Fuse Energy	GB	8C64E6C
+Future wave ultra tech Company	IR	8C64A94
+Fuzhou Tucsen Photonics Co.,Ltd	CN	8C6440F 8C6445D 8C64FF3
+Förster Technik GmbH	DE	8C6494F
+Förster-Technik GmbH	DE	8C64448
+G.M. International srl	IT	8C647F4
+G.O. Engineering GmbH	DE	8C645AB
+G.S.D GROUP INC.	CA	8C6407F
+GALIOS	RU	8C6463C
+GBS COMMUNICATIONS, LLC	US	8C640DB
+GE AVIC Civil Avionics Systems Company Limited	CN	8C64F74
+GENIUS SPORTS	IT	8C64DD0
+GETQCALL	CA	8C6437A
+GHM Messtechnik GmbH	DE	8C649E8
+GIB Korea Co.,Ltd.	KR	8C64B9C
+GIORDANO CONTROLS SPA	IT	8C64242 8C64807 8C64C0C 8C64DBD
+GJD Manufacturing	GB	8C64184 8C646CB 8C64A07
+GL TECH CO.,LTD	CN	8C64BC9
+GMI Ltd	GB	8C64C62
+GMV Aerospace and Defence SAU	ES	8C6472F
+GO development GmbH	DE	8C647BC
+GPHY inc.	CA	8C64A3D
+GRE SYSTEM INC.	KR	8C64393
+GREDMANN TAIWAN LTD.	TW	8C64FCC
+GS Elektromedizinsiche Geräte G. Stemple GmbH	DE	8C6404A 8C642E5 8C643CF 8C649B6 8C64BC0
+GS Industrie-Elektronik GmbH	DE	8C646B9
+GTR Industries	CA	8C64E73
+GV Technology Co.,Ltd.	CN	8C644B2
+GVA Lighting, Inc.	CA	8C6444E
+GVision Italia S.r.l.	IT	8C64F00
+GY-FX SAS	FR	8C64E77
+Gamber Johnson-LLC	US	8C6442B
+Gamber-Johnson LLC	US	8C6404C 8C64CB5
+Garten Automation	BR	8C64856
+Gateview Technologies	US	8C648AD 8C64B7B
+Gemini Electronics B.V.	NL	8C6454C 8C6481A 8C64B97
+GeneSys Elektronik GmbH	DE	8C64123
+General Dynamics IT	US	8C64F7C
+General Motors	IL	8C64CAD
+Genesis Technologies AG	CH	8C648A4
+Genius Sports SS LLC	US	8C64BED
+Genius Vision Digital Private Limited	IN	8C64067 8C64CC6 8C64D5D
+Gentec inc.	CA	8C64874
+Geolux	HR	8C64BE1
+Gets MSS	CH	8C64B00
+GiS mbH	DE	8C64D9B
+GigaIO Networks, Inc.	US	8C644AA
+Gigalane	KR	8C6441F
+Gigawave LLC	US	8C64F93
+Glasson Electronics Ltd	GB	8C64C7D
+Global Design Solutions Korea	KR	8C64D7B
+Global Design Tech(ZS) Co.,Ltd	CN	8C64A86
+Global Organ Group B.V.	NL	8C64EE8
+GlobalInvacom	GB	8C645DB
+Glotech Exim Private Limited	IN	8C64E2B
+Glucoloop AG	CH	8C64C13
+Gnewtek photoelectric technology Ltd.	TW	8C64D98
+Goertek Robotics Co.,Ltd.	CN	8C64CEF
+Gogo BA	US	8C64092 8C640AE 8C64437 8C646C1 8C6481D 8C64860 8C64D3B
+Gogo Business Aviation	US	8C64151 8C64292 8C642BF 8C64963 8C64CD8 8C64DE5
+Golding Audio Ltd	GB	8C6439A 8C649C6
+Gomero Nordic AB	SE	8C640A5
+Goodtech AS dep Fredrikstad	NO	8C64C0E
+Goodtech Worldwide LTD ,,mobitel''	GB	8C64FAF
+Grace Design/Lunatec LLC	US	8C64FB7
+Graphimecc Group SRL	IT	8C640F2
+Green Access Ltd	GB	8C64878
+GreenTally LLC	US	8C64459
+Greenerwave	FR	8C64428
+Gridnt	CN	8C64D53
+Gridpulse c.o.o.	SI	8C64648
+Griffyn Robotech Private Limited	IN	8C644DD
+Grinn Sp. z o.o.	PL	8C64156
+Grossenbacher Systeme AG	CH	8C64117 8C6420D 8C64363 8C6483A 8C648DF 8C6499B 8C649F4 8C64AF9 8C64B18 8C64B2E 8C64E41
+Groundtruth Ltd	NZ	8C64D67
+Grupo Epelsa S.L.	ES	8C64BB2 8C64D54
+Guan Show Technologe Co., Ltd.	TW	8C6400C 8C64451 8C644CD 8C6476C 8C647B5 8C648A9 8C648CD 8C64A01 8C64A41
+GuangZhou HOKO Electric CO.,LTD	CN	8C6468C
+Guangdong Gospower Electric Technology Co., Ltd.	CN	8C64679
+Guangzhou Beizeng Information Technology Co.,Ltd	CN	8C6439F
+Guangzhou Desam Audio Co.,Ltd	CN	8C64219
+Guangzhou Mofiu Technology Co., Ltd	CN	8C64DE7
+Guardian Controls International Ltd	GB	8C64266 8C647A1
+Guo He Xing Ke (ShenZhen) Technology Co.,Ltd.	CN	8C64FD2
+Guoqing (shangdong) Information Technology Co.,Ltd	CN	8C6457E
+Gyros Protein Technologies AB	SE	8C64633
+H Nu Pty Ltd	AU	8C64005
+H&abyz	KR	8C648A0
+H2Ok Innovations	US	8C64937
+HAIYANG OLIX CO.,LTD.	KR	8C64631
+HAMAYAN TECHNOLOGY	IL	8C6400E
+HANATEKSYSTEM	KR	8C6455E
+HARBIN DIGITAL ECONOMY DEVELOPMENT CO.,LTD	CN	8C64EC2
+HD Link Co., Ltd.	KR	8C645F1
+HD Renewable Energy Co.,Ltd	TW	8C649DB
+HD Vision Systems GmbH	DE	8C642EC
+HEDIAN DIGITAL INTEGRATION TECHNOLOGY LTD.	TW	8C6461E
+HEINEN ELEKTRONIK GmbH	DE	8C64AA4
+HEITEC AG	DE	8C64042 8C64280 8C643E9 8C645BC 8C64724 8C647E1 8C64E25 8C64E58 8C64E76
+HEMONA ELECTROACOUSTICS PRIVATE LIMITED	IN	8C64E84
+HERUTU ELECTRONICS CORPORATION	JP	8C64189
+HIGH RIGHT CO.,Ltd	TW	8C64BB4
+HIGHVOLT Prüftechnik	DE	8C648F8
+HIROSAWA ELECTRIC Co.,Ltd.	JP	8C647D8
+HKC Security Ltd.	IE	8C64B0F
+HM Systems A/S	DK	8C646FC
+HME Co.,ltd	JP	8C64780
+HORIBA ABX SAS	FR	8C64C01
+HORIZON.INC	JP	8C6403D 8C64F0A 8C64F29
+HOSCH Gebäude Automation Neue Produkte GmbH	DE	8C645E7
+HS.com Kft	HU	8C64053
+HTK Hamburg GmbH	DE	8C646D5
+HUBRIS TECHNOLOGIES PRIVATE LIMITED	IN	8C6433C 8C643B8 8C645B5
+HUERNER Schweisstechnik GmbH	DE	8C64F2D
+HUMAN DGM. CO., LTD.	KR	8C64E6E
+HUPI	FR	8C64489
+HVRND	US	8C64589
+HY smart	CN	8C64AF3
+HYFIX Spatial Intelligence	US	8C64001
+HYOSUNG Heavy Industries Corporation	KR	8C64C07
+Hamamatsu Photonics K.K.	JP	8C6467F
+Hangteng (HK) Technology Co., Limited	HK	8C64DA1
+Hangzhou EasyXR Advanced Technology Co., Ltd.	CN	8C6462C
+Hangzhou Huasu Technology CO., LTD.	CN	8C64720
+Hangzhou Jingtang Communication Technology Co.,Ltd.	CN	8C649AC
+Hangzhou Sciener Smart Technology Co., Ltd.	CN	8C64125
+Hangzhou Zhongchuan Digital Equipment Co., Ltd.	CN	8C6445E
+Haoyu Intelligent Technonlogy	TW	8C644CB
+Haptech Defense Systems	US	8C641E8
+Harik Tech	CH	8C646BC
+Harmony Fire Ltd	GB	8C64081
+Harvest Technology Pty Ltd	AU	8C64126
+Hatteland Technology AS	NO	8C64AD1
+Header Rhyme	KR	8C649C0
+Headwave	DE	8C64C65
+Hebei Weiji Electric Co.,Ltd	CN	8C64ADB
+Hefei EverACQ Technology Co., LTD	CN	8C64121
+Henan Creatbot Technology Limited	CN	8C64D4F
+Hensoldt Sensors GmbH	DE	8C64904
+Herholdt Controls srl	IT	8C64554
+Hermes Network Inc	US	8C648C4
+Hikari Alphax Inc.	JP	8C64166
+Hills Health Solutions	AU	8C6472D
+Hirotech inc.	JP	8C647A4
+Hitachi Energy Australia Pty. Ltd.	AU	8C64505
+Hitachi Energy India Limited	IN	8C64A1F
+Hitachi Energy Poland sp. Z o o	PL	8C646D4
+Hitachi energy India ltd	IN	8C64BF9
+Hiwin Mikrosystem Corp.	TW	8C64201 8C64216 8C643A8 8C64423 8C6452A 8C6479F 8C647FA 8C64A3E 8C64A74
+HomyHub SL	ES	8C64B65
+HongSeok Ltd.	KR	8C645F5
+Hongtai Intelligent Technology	CN	8C64B12
+Horcery LLC	US	8C64E35
+Hubbell Power Systems	US	8C64446 8C64694 8C648B3
+HuiTong intelligence Company	TW	8C64240
+Hunan Oushi Electronic Technology Co.,Ltd	CN	8C64D78
+Hunan Shengyun Photoelectric Technology Co.,LTD	CN	8C64029
+Hurry-tech	CN	8C64F19
+Hutchison Drei Austria Gmbh	AT	8C64244
+Huz Electronics Ltd	GB	8C64BC2
+HwaCom Systems Inc.	TW	8C64637
+HyperSilicon Co.,Ltd	CN	8C64E26
+Hyperion Hybrid Imaging Systems GmbH	DE	8C640FC
+Hyve Solutions	US	8C64EBA
+I.S.A. - Altanova group srl	IT	8C64D17 8C64EA9
+I/O Controls	US	8C64D8B 8C64FC2
+I2V Systems Pvt. Ltd.	IN	8C641E0
+IAV ENGINEERING SARL	CH	8C64968
+ICS SOLUTIONS INC.	KR	8C64C2E
+ICT International	AU	8C6460E
+ID Quantique SA	CH	8C644A3
+IDA North America Inc.	US	8C64275
+IDEX India Pvt Ltd	IN	8C64F23
+IDNEO TECHNOLOGIES,S.A.U.	ES	8C64507 8C646FA 8C64C9C
+IDUN Technologies AG	CH	8C6474D
+IGEMA GmbH	DE	8C64297
+IGL	FR	8C648F0
+IHI Inspection & Instrumentation Co.,Ltd.	JP	8C64DE6
+IMI Thomson Valves	GB	8C64864
+INFOSTECH Co., Ltd.	KR	8C64F86
+INFRASAFE/ ADVANTOR SYSTEMS	US	8C64971
+INHEMETER Co.,Ltd	CN	8C64AEA
+INNOS TECHNOLOGIES	CA	8C64BFD
+INSEVIS GmbH	DE	8C64414
+INSTITUTO DE GESTÃO, REDES TECNOLÓGICAS E NERGIAS	BR	8C649A6
+INTERNATIONAL SECURITY SYSTEMS W.L.L.	QA	8C64AD6
+INTERNET PROTOCOLO LOGICA SL	ES	8C6406E 8C64715
+INTOWN CO., LTD.	KR	8C64007
+INTRONIK GmbH	DE	8C64B88
+INVENTIA Sp. z o.o.	PL	8C641C0 8C6476F 8C64A13 8C64E50 8C64E5F
+INVENTIO DI NICOLO' BORDOLI	IT	8C64779
+INVENTIS S.r.l.	IT	8C640F8 8C6436A
+INVIXIUM ACCESS INC	CA	8C64274 8C6464F 8C6495F 8C64C70 8C64D99
+IO Master Technology	TW	8C64BD3
+IP Devices	IL	8C64822
+IPCOMM GmbH	DE	8C64096
+IQ Home Kft.	HU	8C64033
+IQ Tools LLC	RU	8C64FF5
+IRONWOOD ELECTRONICS	US	8C64C26
+ISAC SRL	IT	8C64111 8C64112
+ISDI Ltd	GB	8C6457D
+ISILINE srl	IT	8C6404F
+ISMA Microsolutions INC	CA	8C64C3E
+ITG Co.Ltd	KR	8C64928 8C64F6E
+ITK Precisioning GmbH	DE	8C64A73
+ITS Teknik A/S	DK	8C64E02
+IVOR Intelligent Electrical Appliance Co., Ltd	CN	8C6492D
+IWS Global Pty Ltd	AU	8C6409E 8C644BB 8C64FB9
+IXORIGUE TECHNOLOGIES SL	ES	8C64465
+Ibeos	US	8C648AF
+Ibercomp SA	ES	8C647A3
+Iconet Services	IN	8C648DE
+Idneo Technologies S.A.U.	ES	8C648F6
+Image Engineering	US	8C645D0
+Image Soft Oy	FI	8C64843
+Imagenet Co.,Ltd	JP	8C64E08
+Immersive Audio Technologies	FR	8C64FBC
+Immutable Synergy	IN	8C64EDE
+In-lite Design BV	NL	8C64557 8C64F4A
+InHandPlus Inc.	KR	8C64B27
+Inaba Techno Evolution Co.,Ltd	JP	8C6413D
+Indefac company	KR	8C64E64
+Indra Heera Network Private Limited	IN	8C649C4
+Indra Heera Technology LLP	IN	8C640FE
+Industrial Laser Machines, LLC	US	8C64F3F
+Inex Technologies	US	8C64C46
+Infinitive Group Limited	GB	8C64A91
+InfoMac Sp. z o.o. Sp.k.	PL	8C64840
+Infosoft Digital Design and Services P L	IN	8C6411E 8C642B2 8C64C9A 8C64E63 8C64EDC
+InfraChen Technology Co., Ltd.	TW	8C640BB
+Infrared Inspection Systems	US	8C6434B
+Ingenious Technology LLC	US	8C64573
+Innovative Industries	US	8C644C4
+Innovative Signal Analysis	US	8C641BA
+Inovonics Inc.	US	8C64F59
+Insightec	IL	8C6469F
+Inspinia Technology s.r.o.	CZ	8C64595
+Inspur Digital Enterprise Technology Co., Ltd.	CN	8C6445A
+Instawork	US	8C64614
+Institute of geophysics, China earthquake administration	CN	8C6477E
+InstruVU	US	8C64538
+Instrument Development Group (IDG) at Johns Hopkins University	US	8C64CFE
+Intamsys Technology Co.Ltd	CN	8C64466
+Intect AG	CH	8C64EE9
+Integer.pl S.A.	PL	8C641D4 8C64299 8C64402 8C64438 8C64568 8C649D8 8C64A49 8C64A97 8C64D57 8C64D5E 8C64E45
+Intel Corporate	MY	8C64397
+IntelliPlanner Software System India Pvt Ltd	IN	8C64303
+Intellicon Private Limited	IN	8C64BF7
+Intelligent Security Systems (ISS)	US	8C64C60
+Intellisense Systems Inc.	US	8C6406A
+Intenseye Inc.	US	8C64A20
+Intercreate	US	8C64055
+Intermobility Co., Ltd.	KR	8C64ADD
+International Water Treatment Maritime AS	NO	8C64F31
+Intozi Tech Pvt Ltd	IN	8C64559
+Intrinsic Innovation, LLC	US	8C646DC
+Invader Technologies Pvt Ltd	IN	8C64859
+Invendis Technologies India Pvt Ltd	IN	8C64C52 8C64FFC
+Invertek Drives Ltd	GB	8C64F77 8C64FC6
+Invisense AB	SE	8C642EF
+IoT Water Analytics S.L.	ES	8C646BD
+IoTSecure, LLC	US	8C64F04
+Irmos Technologies AG	CH	8C64DDD
+Italora	IT	8C646CF
+J B Electronics Corp	US	8C64421
+J&J Philippines Corporation	PH	8C642D5
+J.M. Voith SE & Co. KG	DE	8C64C9B
+J1-LED Intelligent Transport Systems Pty Ltd	AU	8C6418E
+JAPAN ID Co., Ltd.	JP	8C64168
+JBF	IT	8C64F45
+JEAN LUTZ SA	FR	8C64C4B
+JES Electronic Systems Private Limited	IN	8C64976
+JIANGXI LV C-CHONG CHARGING TECHNOLOGY CO.LTD	CN	8C64BB7
+JISEONGENG Co,.LTD	KR	8C640E3
+JMV BHARAT PRIVATE LIMITED	IN	8C64961
+JMV LPS LTD	IN	8C64BA0
+JOREX LOREX INDIA PRIVATE LIMITED	IN	8C64F4B
+JS Tech Co., Ltd.	KR	8C6451C
+JSE s.r.o.	CZ	8C6487B
+JTL Systems Ltd.	GB	8C64088 8C64621
+JUSTMORPH PTE. LTD.	SG	8C64AB5
+JW Froehlich Maschinenfabrik GmbH	DE	8C64C8F
+Jacobs Technology, Inc.	US	8C64A98
+Jacquet Dechaume	FR	8C647C8
+James G. Biddle dba Megger	US	8C647B7
+Jemac Sweden AB	SE	8C64304 8C6442D 8C64BAD 8C64DDE
+Jena-Optronik GmbH	DE	8C64848
+JiangYu Innovative Medical Technology	TW	8C649CD
+Jiangsu Eman Electronic Technology Co., Ltd	CN	8C64936
+Jiangsu Ruichi Broadcom Communications Technoligy Co., Ltd.	CN	8C64711
+Jiangsu Ruidong Electric Power Technology Co.,Ltd	CN	8C64291
+Jiangsu Yi Rong Mstar Technology Ltd.	CN	8C645F4 8C64AE2
+Jide Car Rastreamento e Monitoramento LTDA	BR	8C6422E
+JieChuang HeYi(Beijing) Technology Co., Ltd.	CN	8C64E8F
+JinYuan International Corporation	TW	8C64E5D
+Johnson and Johnson Medtech	US	8C64668
+Jonas services, s.r.o.	CZ	8C64EF7
+Joust Security Inc.	CA	8C64A35
+KA Imaging Inc.	CA	8C64AC1
+KAYSONS ELECTRICALS PRIVATE LIMITED	IN	8C6422D
+KB Modul, LLC	RU	8C64EAA
+KC5 International Sdn Bhd	MY	8C64F56
+KCS Co., Ltd.	KR	8C644AE
+KELC Electronics System Co., LTD.	JP	8C64B6B
+KEYLINE S.P.A.	IT	8C6416A 8C647B6
+KIB Energo LLC	RU	8C64D3C
+KJ Klimateknik A/S	DK	8C64454
+KMtronic LTD	BG	8C646E0
+KMtronic ltd	BG	8C646EA
+KODENSHI CORP.	JP	8C64FF1
+KONAX BV	BE	8C64C0F
+KRONOTECH SRL	IT	8C64103 8C645F9 8C64CC3 8C64D34
+KRYFS TECHNOLOGIES PRIVATE LIMITED	IN	8C64206
+KS Beschallungstechnik GmbH	DE	8C64D0C
+KSE GmbH	DE	8C6441C 8C6497D
+KST technology	KR	8C64084 8C64174 8C64DD7 8C64F84
+Kairos Water, Inc	US	8C64E2C
+KanexPro	US	8C643BF
+Kara Partners LLC	US	8C64461
+Karl DUNGS GmbH & Co. KG	DE	8C64267
+Karman	US	8C649B0
+Katronic AG & Co. KG	DE	8C64C41
+Khimo	UY	8C646D9
+Kible	FR	8C64FEF
+Kinemetrics, Inc.	US	8C64B50
+Kinetic Technologies	US	8C64324
+Kinney Industries, Inc	US	8C645A6
+Kitagawa Corporation	JP	8C64C58
+Kite Rise Technologies GmbH	AT	8C64508
+Kneron (Taiwan) Co., Ltd.	TW	8C641EE
+Koizumi Lighting Technology Corp.	JP	8C6426E
+Konzept Informationssysteme GmbH	DE	8C6493C
+Korea Electric Vehicle Infra Technology	KR	8C6435A
+Kotsu Dengyosha Co., Ltd.	JP	8C647BB
+Kova, Corp.	US	8C64CE2
+Kreafeuer AG, Swiss finsh	CH	8C64345
+Kromek Limited	GB	8C64B9B
+Kron Medidores	BR	8C643A2
+Kruger DB Series Indústria Eletrônica ltda	BR	8C648FF
+Kuntu Technology Limited Liability Compant	RU	8C647CC
+KxS Technologies Oy	FI	8C64EB9
+Kymata Srl	IT	8C64810
+Kyowakiden Industry Co.,Ltd.	JP	8C643D6
+Kyushu Keisokki Co.,Ltd.	JP	8C6434C
+L tec Co.,Ltd	JP	8C64650
+L-signature	KR	8C6483D
+LAMTEC Mess- und Regeltechnik für Feuerungen GmbH & Co. KG	DE	8C64367 8C64F88
+LCR Embedded Systems		8C641A8
+LDA Audiotech	ES	8C6467E
+LEMIER	RU	8C64C95
+LG-LHT Aircraft Solutions GmbH	DE	8C64E21
+LHA Systems (Pty) Ltd	ZA	8C64E68
+LIAN Corporation	KR	8C64FAB
+LIGPT	KR	8C6498A
+LIMAB AB	SE	8C64371
+LINEAGE POWER PVT LTD.,	IN	8C6466C 8C647DC 8C64B47
+LIVTC Portugal, Lda	PT	8C64282
+LLC EMS-Expert	RU	8C6421C
+LLC NTPC	RU	8C64660
+LLC TC Vympel	RU	8C64947
+LLC Trikom	RU	8C64730
+LMS Services GmbH & Co. KG	DE	8C648EC
+LOGICUBE INC	US	8C64824
+LOMAR SRL	IT	8C64DF2
+LOOKMAN DISTRIBUTION PVT.LTD	IN	8C64FAD
+LSI	US	8C640F3
+LUNEAU TECHNOLOGY OPERATIONS	FR	8C64C6F
+LYNKX	FR	8C64EE6
+LabLogic Systems	GB	8C649A4
+Labforge Inc.	CA	8C64D0E
+Labtrino AB	SE	8C64619
+LadyBug Technologies, LLC	US	8C649A2
+Lambda Systems Inc.	JP	8C64DB7
+Lamontec	US	8C64687
+Lance Design LLC	US	8C645FC
+Landinger	DE	8C64256
+Landis+Gyr Equipamentos de Medição Ltda	BR	8C64293 8C64542 8C645AA 8C6495E 8C64CE9
+Langfang ENN lntelligent Technology Co.,Ltd.	CN	8C64144
+Lanpoe	US	8C6402C
+Larraioz Elektronika	ES	8C646B8
+Laser Imagineering Vertriebs GmbH	DE	8C644C2
+Laser Mechanisms, Inc.	US	8C64B6C
+LaserLinc, Inc.	US	8C6404D
+Laurel Electronics LLC	US	8C64E0B
+LcmVeloci ApS	DK	8C64E52
+LeafLabs, LLC	US	8C64604
+Leap Info Systems Pvt. Ltd.	IN	8C64FEE
+Lechpol Electronics Spółka z o.o. Sp.k.	PL	8C64B20
+Leder Elektronik Design GmbH	DE	8C64AAA
+Leidos	US	8C640DF
+Leidos Inc	US	8C64176
+Leonardo Germany GmbH	DE	8C64F4F
+Leopard Imaging Inc	US	8C646D7
+Lewitt GmbH	AT	8C6461D
+Liberator Pty Ltd	AU	8C64BBC
+Liburdi Dimetrics Corp.	CA	8C64D4D
+Lichtwart GmbH	DE	8C641ED
+Lift Ventures, Inc	US	8C64C27
+Lightworks GmbH	DE	8C6461F
+LimeSoft Co., Ltd.	KR	8C643DF
+Limitless Electromechanical Works LLC	AE	8C64091
+Linglume (Shanghai) Technology Co., Ltd	CN	8C64EC7
+Linxpeed Limited	IE	8C6441E
+Lithion Battery Inc	US	8C64B9F
+Loadrite (Auckland) Limited	NZ	8C648F4
+Local Security	CA	8C64D5B
+Logic Fruit Technologies Pvt. Ltd.	IN	8C646F5
+Logical Product	JP	8C64622
+Logital S.R.L.	IT	8C64D2E
+LonTen Technology（BeiJing）Co.,LTD.	CN	8C64EFC
+Longhorn lntelligent Tech Co.,Ltd.	CN	8C64486
+Longoo Limited	CN	8C6488A
+Loonson Technology Corporation Limited	CN	8C64223
+Loop Technologies	NZ	8C64B6E
+Lorenz GmbH & Co. KG	DE	8C64941
+Lotec Teknoloji Limited Sirketi	TR	8C6433F
+Ltec Co.,Ltd	JP	8C64AE5 8C64D2F
+Luceor	FR	8C64C84
+Lucint Systems, Inc.	US	8C64E97
+Luke Granger-Brown	GB	8C640B6
+Lumenir Inc.	US	8C64EEC
+Lumentum	TH	8C643A3
+Lumiplan Duhamel	FR	8C64823 8C64A0D 8C64B2A 8C64C4C 8C64E9F
+Lumiplan-Duhamel	FR	8C640D0
+Luxshare Electronic Technology (KunShan) Ltd	CN	8C64528
+Luxshare Electronic Technology (Kunshan) LTD	CN	8C64E98
+LyconSys GmbH & Co.KG	DE	8C64134
+Lynx Systems	US	8C64DB2
+M-Pulse GmbH & Co.KG	DE	8C6418B
+M/S MILIND RAMACHANDRA RAJWADE	IN	8C64721 8C64FA1
+M2M craft Co., Ltd.	JP	8C64B67
+MAG Audio LLC	UA	8C64093
+MAHINDR & MAHINDRA	IN	8C643CE 8C645CD
+MARIAN GmbH	DE	8C64912 8C64FB0
+MARVAUS TECHNOLOGIES PRIVATE LIMITED	IN	8C64447
+MAS TECHNOLOGY	IN	8C64BDF
+MATELEX	FR	8C64909
+MAYSUN CORPORATION	JP	8C64784
+MB connect line GmbH	DE	8C64075 8C6412F 8C64237 8C6446D 8C64682 8C647C4 8C64C3C 8C64C89 8C64D15 8C64DB4
+MB connect line GmbH Fernwartungssysteme	DE	8C64059 8C6409F 8C641D0 8C642FB 8C64366 8C64388 8C64427 8C64440 8C64591 8C64880 8C64923 8C6497C 8C649E6 8C649F2 8C64AED 8C64F1D
+MBV AG	CH	8C648D8
+MCS INNOVATION PVT LTD	IN	8C64ED8
+MClavis Co.,Ltd.	KR	8C64AB7
+MDI Industrial	BR	8C64892
+MDS TECH	KR	8C64792
+MECT SRL	IT	8C64058 8C64309 8C6454B 8C64DDC
+MEDIASCOPE Inc.	KR	8C64673
+MERKLE Schweissanlagen-Technik GmbH	DE	8C64C7C
+MESA TECHNOLOGIES LLC	US	8C644FB
+METABUILD	KR	8C64E36
+METRONA-Union GmbH	DE	8C649FA
+MG s.r.l.	IT	8C6467A 8C64A39 8C64B7A
+MHE Electronics	ZA	8C64E90
+MI Inc.	JP	8C6417E
+MIDEUM ENG	KR	8C641BE
+MITOMI GIKEN CO.,LTD	JP	8C64914
+MITROL S.R.L.	IT	8C64680
+MITSUBISHI ELECTRIC INDIA PVT. LTD.	IN	8C6437B 8C643BA 8C64951 8C64FF2
+MITSUBISHI HEAVY INDUSTRIES THERMAL SYSTEMS, LTD.	JP	8C64D9D
+MJK Automation AB	SE	8C64926
+MOIZ	FR	8C6437C
+MOSCA Elektronik und Antriebstechnik GmbH	DE	8C64803
+MP-SENSOR GmbH	DE	8C64521
+MPT-Service project	RU	8C645BD
+MSolutions	IL	8C649EA
+MTU Aero Engines AG	DE	8C64825 8C64B10
+MYIR Electronics Limited	CN	8C648B4 8C64A1D
+Magics Technologies	BE	8C64924
+Magnatek ApS	DK	8C64D4E
+Magnet-Physik Dr. Steingroever GmbH	DE	8C64C97
+Magosys Systems LTD	IL	8C64E74
+Mainco automotion s.l.	ES	8C64DAE
+Makel Elektrik Malzemeleri A.Ş.	TR	8C649B8
+Makita Industrial Tools Corporation	JP	8C648C7
+MapleCloud Technologies	IN	8C64D28
+Marco R. Napoleone	IT	8C64C30
+Maris Tech Ltd.	IL	8C64CBB
+Mark Roberts Motion Control	GB	8C642E2
+Marson Technology Co., Ltd.	TW	8C64235
+Martec Marine S.p.a.	IT	8C644A9
+Martec S.p.A.	IT	8C64A71
+Massachusetts Institute of Technology	US	8C648A8
+Massar Networks	CH	8C64FAA
+Matrixspace	US	8C64806
+Maven Pet Inc	US	8C64B7E
+Maxphotoics GmbH	DE	8C64171
+Mecco LLC	US	8C64D0F
+Mecos AG	CH	8C6448F
+Mediana	KR	8C64C6B
+Mediana Co., Ltd.	KR	8C64159
+Mediaport Systems Ltd	GB	8C64EF4
+Mediashare Ltd	GB	8C64352
+Mega Endustri Kontrol Sis.Tic.San.A.S	TR	8C64F58
+Megger Germany GmbH	DE	8C64298
+Meiji Electric Industry	JP	8C6475B
+Meiko Electronics Co.,Ltd.	JP	8C64DFC
+Meiryo Denshi Corp.	JP	8C64EB5
+Meisol Co., Ltd.	JP	8C64827
+Melissa Climate Jsc	BG	8C646CA
+Mesa Labs, Inc.	US	8C64BD0
+Mesomat inc.	CA	8C641D8
+Messung Systems Pvt Ltd	IN	8C64EAD
+Metaphase Technologies	US	8C64FC8
+Methods2Business B.V.	NL	8C647EC
+Metreg Technologies GmbH	DE	8C64C17
+Metronic AKP sp.j.	PL	8C647D7
+Metroval Controle de Fluidos Ltda	BR	8C649FE
+Micro Electroninc Products	NL	8C64765
+MicroPilot Inc.	CA	8C649E7
+Microchip Technologies Inc	US	8C64BEA
+Microlynx Systems Ltd	CA	8C64F3C
+Micron Systems	US	8C64061
+Micronova srl	IT	8C64DF6
+Midlands Technical Co., Ltd.	JP	8C64DD4
+Minartime(Beijing)Science &Technology Development Co.,Ltd	CN	8C64D09
+Mine Vision Systems	US	8C64BAA
+MinebeaMitsumi Inc.	JP	8C64AF0
+Miracle Healthcare, Inc.	KR	8C64EAC
+Misaka Network, Inc.	US	8C64F25
+Missing Link Electronics, Inc.	US	8C6447A
+Mistral Solutions Pvt Ltd	IN	8C6462A
+Mitsubishi Electric India Pvt. Ltd.	IN	8C643F7 8C64A89 8C64D81 8C64D92
+Mitsubishi Electric Klimat Transportation Systems S.p.A.	IT	8C647FC
+Mitsubishi Electric System & Service Co., Ltd.	JP	8C64E05
+MixWave, Inc.	JP	8C64396
+Mobile Technologies Inc	US	8C64D6E
+MobileMustHave	US	8C646A7
+Mobileye	IL	8C64D63
+Mobileye Vision Technologies LTD	IL	8C64B6A
+Modern Server Solutions LLP	KZ	8C640E4 8C64B93
+Modulair design BV	NL	8C644DE
+Mokila Networks Pvt Ltd	IN	8C6423D
+Monarch Instrument	US	8C64D44
+Monnit Corporation	US	8C6406D 8C64232 8C6448B 8C6463E 8C6466E 8C64739 8C6494E 8C64A28 8C64AD7 8C64D1A 8C64ECF
+Mootek Technologies Private Limited	IN	8C64CEA
+Morgen Technology	US	8C64A87
+Motec USA, Inc.	US	8C64AFE
+Motion Impossible Ltd	GB	8C64F6F
+Motor Protection Electronics	US	8C64ADC
+Motsumi IOT	ZA	8C6446C
+Mtechnology - Gamma Commerciale Srl	IT	8C64B2F
+Multilane Inc	US	8C64385
+Murata Manufacturing CO., Ltd.	JP	8C64B14
+Murata Manufacturing Co., Ltd.	JP	8C6479D
+MyDefence A/S	DK	8C64E0D
+Möbus Engineering GmbH	DE	8C649EE
+NAGTECH LLC	RU	8C6429F
+NAPINO CONTINENTAL VEHICLE ELCTRONICS PRIVATE LIMITED	IN	8C64A27
+NARI TECH Co., Ltd	KR	8C64888
+NAS Engineering PRO	LV	8C64D20
+NATIXON Sp. z o.o.	PL	8C647BA
+NEBERO SYSTEMS PRIVATE LIMTED	IN	8C6471C
+NEC Asia Pacific Pte Ltd	SG	8C6485F
+NEETRA SRL SB	IT	8C6408D
+NEOX Networks	DE	8C649A0
+NEOiD	BR	8C64BB6
+NETGEN HITECH SOLUTIONS LLP	IN	8C64ED9
+NEWONE CO.,LTD.	KR	8C6464D
+NEXCONTECH	KR	8C6453D
+NEXET LLC	US	8C64332
+NEXTtec srl	IT	8C64A80
+NHA TRANG HITECH COMPANY, LTD	VN	8C64CED
+NICE Total Cash Management Co., Ltd.	KR	8C64183
+NOVA Products GmbH	DE	8C64BD6
+NPO ECO-INTECH Ltd.	RU	8C6457A
+NSK Co.,Ltd.	JP	8C642A3
+NSM	KR	8C6414F
+NSTEK CO., LTD.	KR	8C64713
+NT	IL	8C64CF4
+NUANCES ORG	FR	8C64049
+NV BEKAERT SA	BE	8C645EC
+NVP TECO LTD	UA	8C64281
+NYBSYS Inc	US	8C64CF6
+NYIEN-YI TECHNOLOGY(ZHUHAI)CO.,LTD.	CN	8C6486B
+Nagy Márton Jozsef e.v.	HU	8C64F0B
+Nanjing Aotong Intelligent Technology Co.,Ltd	CN	8C64607
+NanoThings Inc.	US	8C641F5
+Narnix Edge Pvt. Ltd.	IN	8C6430C
+National Control Devices, LLC	US	8C6489A
+Natron Energy	US	8C64DEA
+Nautel LTD	CA	8C640FA 8C64A32 8C64E46
+Nav Wireless Technologies Pvt. Ltd.	IN	8C64873
+NavSys Technology Inc.	KR	8C643C4
+Naval Group	FR	8C64419
+Navtech Radar Ltd.	GB	8C64129
+Near Earth Autonomy	US	8C64FD0
+Neosem Inc.	KR	8C647B2
+Nepean Networks Pty Ltd	AU	8C64500
+NetSense CyberSecurity Private Limited	IN	8C640B3
+Network Rail	GB	8C6418A
+Neurable	US	8C64B92
+Neuralog LP	US	8C64115
+NewAgeMicro	US	8C6473D
+NewEdge Signal Solutions LLC	US	8C6486F
+Neways Technologies B.V.	NL	8C64E3B
+Newin Tech	KR	8C640B9
+Newtec A/S	DK	8C64BF0 8C64FEC
+Newtouch Electronics (Shanghai) Co., LTD.	CN	8C646CC 8C64EA3
+Nexilis Electronics India Pvt Ltd (PICSYS)	IN	8C64692
+Nexion Data Systems P/L	AU	8C64712
+NextT Microwave Inc	CA	8C648C5
+Nextep Co.,Ltd.	KR	8C64F1B
+Nexwave Networks OU	EE	8C64F85
+Nexxto Servicos Em Tecnologia da Informacao SA	BR	8C641AD
+Nhoa Energy Srl	IT	8C6415D
+Nidec asi spa	IT	8C64FC1
+Nihon Bouhan Camera Inc	JP	8C649A7
+Nilfisk Food	DK	8C6464E
+Nine Fives LLC	US	8C64D22
+Nippon Techno Lab Inc	JP	8C64C74
+Nixer Ltd	GB	8C645E3
+NoWire Connect Sweden AB	SE	8C64F6A
+NodOn SAS	FR	8C64606
+NodeUDesign	US	8C6411F
+Noisewave Corporation	US	8C647D9
+Nokeval Oy	FI	8C64E0E
+Nokia	CA	8C64BE7
+Nokia Bell Labs	GB	8C64AF4
+Nonet Inc	TW	8C642A5
+Noptel Oy	FI	8C64931
+Norbit ODM AS	NO	8C640AB
+Nordson Corporation	US	8C6401D
+Nortek(QingDao) Measuring Equipment Co., Ltd	CN	8C64988
+North Building Technologies Limited	GB	8C644CA
+Northern Design (Electronics) Ltd	GB	8C64F18
+Northwest Central Indiana Community Partnerships Inc dba Wabash Heartland Innovation Network (WHIN)	US	8C64EF8
+Norvento Tecnología, S.L.	ES	8C64740
+Nov'in	FR	8C64B1B
+Novanta IMS	US	8C64441 8C6447E 8C64510 8C6458E 8C64AD8 8C64DFD
+Novatera(Shenzhen)Technologies Co.,Ltd.	CN	8C64EFD
+NuGrid Power	CA	8C64A38
+Numa Products LLC	US	8C648EB
+Nuphoton Technologies	US	8C64FDC
+Nuvation Energy	CA	8C644E4 8C64DFE
+O-Net Communications(Shenzhen)Limited	CN	8C646B5
+O-Net Technologies(Shenzhen)Group Co.,Ltd.	CN	8C646B0
+OAS AG	DE	8C64707
+ODTech Co., Ltd.	KR	8C64C36
+ODYSSEE-SYSTEMES	FR	8C645E6
+OES Inc.	CA	8C64578 8C64D84
+OLZETEK	KR	8C64EB1
+OMNIVISION	US	8C64387
+ON LX Limited	GB	8C64A53
+ONICON	US	8C6470B
+OOO Mig Trading	RU	8C64C19
+OPEN Alliance	US	8C64172
+OPGAL Systems Ltd.	IL	8C645F3
+OPTOKON, a.s.	CZ	8C64BCA
+ORION COMPUTERS	IN	8C6403A
+OTMetric	FR	8C647A6
+OTODO	FR	8C64B4D
+OXY TECHNOLOGY USA LLC	US	8C64EA0
+Observable Space	US	8C64B96
+Ocarina	GB	8C646A1
+OmniBuds Ltd	GB	8C64F01
+Omnilink Tecnologia S/A	BR	8C64023
+OnAsset Intelligence	US	8C64415
+OnDis Solutions Ltd	GB	8C64EDD
+Onbitel	KR	8C6444A
+Onto Innovation	US	8C64FBA
+Opal Camera Inc.	US	8C640C1
+Opdi-tex GmbH	DE	8C645D9
+Open Radio Systems GmbH	DE	8C64545
+Open System Solutions Limited	GB	8C64613
+OpenPark Technologies Kft	HU	8C6474E
+Opgal Optronic Industries ltd	IL	8C6435C
+Ophir Manufacturing Solutions Pte Ltd	SG	8C64295 8C64CAE 8C64F6D
+Optaric Inc	US	8C6400B
+Optiemus Electronics Limited	IN	8C64CA8
+Optima Engineering INC.	TR	8C6446E
+Optimum Instruments Inc.	CA	8C64A9E
+Optotune Switzerland AG	CH	8C64656
+Opus-Two ICS	US	8C641D3
+Orange Precision Measurement LLC	US	8C647EE
+Orange Tree Technologies Ltd	GB	8C6477C
+Orbital Astronautics Ltd	GB	8C64369
+Oriental Electronics, Inc.	JP	8C6468E
+Orion Power Systems, Inc.	US	8C6403B
+Oriux	US	8C6420A 8C64246 8C6427B 8C643BD 8C64C67
+Orlaco Products B.V.	NL	8C648D1
+Osec	NL	8C648EF
+Ossia Inc	US	8C641BF
+Otis Technology and Development(Shanghai) Co., Ltd.	CN	8C64791
+Ottronic GmbH	AT	8C64F11
+OutdoorLink	US	8C64334
+OvercomTech	KR	8C6470E
+Ovide Maudet SL	ES	8C64A9B
+P3LAB	BE	8C64C79
+P5	HU	8C64653
+PACK'R	FR	8C64076
+PADL Software Pty Ltd	AU	8C64E89
+PAL Inc.	JP	8C6460C
+PAN Business & Consulting (ANYOS]	FR	8C6498C
+PASO SPA	IT	8C64CF8
+PCN Co., Ltd.	KR	8C6468A
+PCS Inc.	US	8C6474F
+PERSOL EXCEL HR PARTNERS CO., LTD.	JP	8C6446B
+PHB Eletronica Ltda.	BR	8C64224
+PHYGITALL SOLUÇÕES EM INTERNET DAS COISAS	BR	8C64B46
+PHYSEC GmbH	DE	8C64C12
+PLX Inc.	US	8C64D23
+POLAK CZ s.r.o.	CZ	8C64D00
+POLON-ALFA S.A.	PL	8C64C78
+PREO INDUSTRIES FAR EAST LTD	HK	8C6463F
+PROFITT Ltd	RU	8C6440D
+PROIKER TECHNOLOGY SL	ES	8C646F8
+PROSECURE FZCO	AE	8C64B6F
+PROVENRUN	FR	8C64ACF
+PSA Technology Ltda.	BR	8C643AF
+PXM Marek Zupnik spolka komandytowa	PL	8C64DEB
+Pacific Software Development Co., Ltd.	JP	8C649A1
+Packet Digital, LLC	US	8C64DC3
+Packetalk LLC	US	8C645CE 8C64D6C
+Pacton Technologies Pty Ltd	AU	8C649C5
+PalmSens BV	NL	8C64816
+Panascais ehf.	IS	8C64E15
+Panoramic Power	IL	8C643B1 8C6450E 8C64811 8C64B1A 8C64BF6
+Pantherun Technologies Pvt Ltd	IN	8C64099 8C642A1 8C644B6 8C6488D 8C64CA1 8C64E99
+Paragraf	GB	8C6401A
+Patch Technologies, Inc.	US	8C640AC
+Paul Tagliamonte	US	8C64354
+Paulmann Licht GmbH	DE	8C64956
+Pazzk	KR	8C64686
+PeachCreek	US	8C64C9F
+Penteon Corporation	US	8C647D4
+Performance Drone Works	US	8C64527
+Peter Huber Kaeltemaschinenbau SE	DE	8C647E4 8C648BC 8C64987 8C64AA3 8C64C35 8C64DC9
+Pharsighted LLC	US	8C6446A
+Phe-nX B.V.	NL	8C64989
+Phospec Industries Inc.	CA	8C64491
+Photon Counting Systems LLC	US	8C64036
+PhotonPath	IT	8C64DED
+Photonic Science and Engineering Ltd	GB	8C644F9
+Picocom Technology Ltd	GB	8C64B4C
+Pietro Fiorentini Spa	IT	8C648D9
+Pigs Can Fly Labs LLC	US	8C64DC0
+Pin Kuan Technology Co., Ltd.	TW	8C64373
+Pioneer Century Infocomm Pte Ltd	SG	8C64411
+Pionierkraft GmbH	DE	8C646C7 8C64CD3
+Pixel Design & Manufacturing Sdn. Bhd.	MY	8C64AEC 8C64CE3
+Pixus Technologies Inc.	CA	8C64E12
+Planet Innovation Products Inc.	US	8C64978
+Plug Power	US	8C64B32
+Plum sp. z.o.o.	PL	8C643FE 8C64473
+Plura	US	8C64E8D
+Plut d.o.o.	SI	8C64347
+Pneumax Spa	IT	8C640FF 8C641C9 8C6427D 8C64325 8C64431 8C645FE 8C64A17 8C64B15 8C64B36 8C64EF3 8C64FA0
+Point One Navigation	US	8C644B4
+PolCam Systems Sp. z o.o.	PL	8C645FA
+Polar Bear Design	GB	8C642DE
+Polarity Inc	US	8C64F37
+Porsche engineering	CZ	8C64DCA
+Portrait Displays, Inc.	US	8C645D6 8C64893 8C64903 8C64F60
+Potter Electric Signal Co. LLC	US	8C64073 8C6414B 8C641E2 8C64316 8C64442 8C644A4 8C644A7 8C6457B 8C64684 8C64690 8C646AD 8C646CE 8C6475D 8C647A0 8C647A5 8C6481B 8C64842 8C6489F 8C648C8 8C648FE 8C6491B 8C64965 8C64970 8C649AD 8C64A34 8C64C85 8C64CC5 8C64CE0 8C64D60 8C64D64 8C64D8E 8C64EBB 8C64FDF 8C64FE0
+Potter Electric Signal Company	US	8C64413 8C64463 8C647FF 8C64829 8C6486D 8C64A25 8C64AA2 8C64CF2
+PowTechnology Limited	GB	8C64ED6
+Powell Electronics Inc.	US	8C645BB
+Power Electronics Espana, S.L.	ES	8C640D8 8C6411B 8C641CA 8C641DE 8C64200 8C6428B 8C6429A 8C64362 8C645E1 8C64602 8C64773 8C6482C 8C64964 8C64A19 8C64AF8 8C64B78 8C64B9E 8C64C2F 8C64C83 8C64D08 8C64DA6 8C64E39 8C64E80 8C64EB8 8C64FE3
+Pramac GmbH	DE	8C6405E
+Preston Industries dba PolyScience	US	8C64975 8C64F05
+Pribusin Inc.	US	8C64813
+Primalucelab S.p.A.	IT	8C64497
+Primalucelab isrl	IT	8C6459A
+Private		8C64182 8C6448D 8C644DB 8C644F6 8C6459C 8C64649 8C64889 8C64AE3 8C64B80 8C64B94 8C64C11 8C64CE5 8C64D26 8C64D48 8C64D77 8C64DF7
+Pro Design Electronic GmbH	DE	8C6462F
+Pro-Custom Group	US	8C64BD5
+ProbeFox GmbH	DE	8C64B0D
+Procon Electronics Pty Ltd	AU	8C64A75 8C64DC2
+Produkcija studio C.P.G d.o.o.	HR	8C64A0C
+Profcon AB	SE	8C6426B 8C6491A 8C64F0C
+Project92.com	JP	8C64EBC
+Prolife Equipamentos Médicos Ltda.	BR	8C64B81
+Proprietary Controls Systems Corporation	US	8C64A7C
+Proserv	NO	8C64E14
+Prosys	FR	8C64A5C
+Proterra, Inc	US	8C64552
+PuS GmbH und Co. KG	DE	8C644E0 8C64BFE 8C64EE1
+Pulcro.io LLC	US	8C64C22
+Q (Cue), Inc.	IL	8C646A6
+Q-Light AS	NO	8C64760
+QHR Mothership LLC	US	8C64DBC
+QLM Technology Ltd	GB	8C643A4
+QM Technologies aps	DK	8C648ED
+QUALSEN(GUANGZHOU)TECHNOLOGIES CO.,LTD	CN	8C64496
+QUANTAFLOW	FR	8C64700
+QUANZHOU RADIOBOSS TECHNOLOGY CO., LTD	CN	8C64D12
+QUBIX SPA	IT	8C644FC
+QUERCUS TECHNOLOGIES, S.L.	ES	8C649B9 8C64B9A 8C64D7C
+QUISS GmbH	DE	8C6426F 8C64501
+Qtechnology A/S	DK	8C64AFF
+Qualitel Corporation	US	8C6495B
+Qualitrol LLC	US	8C642EE 8C64905
+Quantum Blockchains Sp. z o.o.	PL	8C6423E
+Quantum Media Systems	US	8C64F63
+Quantum Technologies Inc	US	8C64F2F
+Quanxing Tech Co.,LTD	CN	8C64B69
+Quectel Wireless Solutions Co.,Ltd.	CN	8C6458B
+Quick Algorithm Analytics S.r.l.	IT	8C643EF
+R&K	JP	8C64DC6
+R2D AUTOMATION	FR	8C64745
+R2Sonic, LLC	US	8C6425E
+R2Vision GmbH	DE	8C640CF
+R3 IoT Ltd.	GB	8C64D24
+R3Vox Ltd	MT	8C645C3
+RAB Microfluidics R&D Company Ltd	GB	8C646E4
+RADA Electronics Industries Ltd.		8C64E2D
+RADA Electronics Industries Ltd.	IL	8C64B35 8C64E2E 8C64E37
+RADIC Technologies, Inc.	US	8C64E91
+RC Systems	US	8C641E9
+RCH SPA	IT	8C645A7
+RECOM LLC.	RU	8C645FB
+REFU Storage System GmbH	DE	8C6453B
+REO AG	DE	8C64198 8C64462 8C6473C 8C64974 8C64BE3 8C64CD0 8C64DCF
+RESMED PTY LTD	AT	8C643C7
+RF Code	US	8C64596
+RF Code Inc	US	8C64D36
+RF-Tuote Oy	FI	8C64140
+RFENGINE CO., LTD.	KR	8C642FA 8C6460A
+RFT Corp.	JP	8C640A9
+RFTEQ PTY LTD	AU	8C64B11
+RIVERLOOP CO., LTD.	TW	8C640E1
+RIVI Networks Ltd	GB	8C64665
+RMDS innovation inc.	CA	8C649E4
+ROBOfiber, Inc.	US	8C64CF1
+ROWAN ELETTRONICA SRL	IT	8C64CB6
+RPG INFORMATICA, S.A.	ES	8C64F7D
+RSC	AE	8C64B31
+RT Vision Technologies PVT LTD	IN	8C64A33
+Racelogic Ltd	GB	8C64FB6
+Raco Universal Technology Co., Ltd.	CN	8C647DB
+Radaz Indústria e Comércio de Produtos Eletronicos S/A	BR	8C6456A
+Radi International CO., LTD.	TW	8C6444C
+Radian Research, Inc.	US	8C641E6
+Radiation Solutions Inc.	CA	8C642A6
+Rail Telematics Corp	US	8C647C1
+Rapid-e-Engineering Steffen Kramer	DE	8C641B2
+Rapidev Pvt Ltd	PK	8C64A44
+Raspberry Pi (Trading) Ltd	GB	8C6434A
+Raster Images Pvt. Ltd	IN	8C64966
+Rational Production srl Unipersonale	IT	8C6498E
+Ravi Teleinfomatics	IN	8C6467D
+Rax-Tech International	IN	8C64018 8C641B7 8C6463D 8C64A77 8C64D4B
+Raycon	US	8C64A09
+Rayhaan Networks	CH	8C64ACE
+ReCar LLC DBA Slate Auto	US	8C641FF
+Real Digital	US	8C643B2
+Real Random	US	8C644B1
+RealD, Inc.	US	8C640D5 8C6444F 8C64B3D
+RealWear	US	8C64035 8C649C1
+Realtek Semiconductor Corp.	CN	8C64D5A
+Rebel Systems	US	8C64432
+Recab Sweden AB	SE	8C648D4
+Red Lion Europe GmbH	DE	8C6410B 8C6449C
+Red Phase Technologies Limited	NZ	8C64C6A
+Red Sensors Limited	GB	8C641B6
+Reivax S/A Automação e Controle	BR	8C648E0
+Rejås of Sweden AB	SE	8C6493A
+Relcom, Inc.	US	8C64D9C
+ReliaSpeak Information Technology Co., Ltd.	CN	8C64CA6
+Renukas Castle Hard- and Software	IN	8C644E5
+Renwei Electronics Technology (Shenzhen) Co.,LTD.	CN	8C641BB
+ResIOT UBLSOFTWARE SRL	IT	8C64A88
+Retency	FR	8C64BBF
+Retronix Technology Inc.	TW	8C64127
+Revert Technologies	US	8C64B8E
+Revo - Tec GmbH	AT	8C64164
+Rheingold Heavy LLC	US	8C64338
+Rhombus Europe	BG	8C64B2B
+Rich Source Precision IND., Co., LTD.	TW	8C640EE
+Richie Ltd	FI	8C6414A
+Rigel Engineering, LLC	US	8C64F1C
+Right Time Sports LLC	US	8C646F0
+Ringtail Security	CH	8C64A29
+RoboCore Tecnologia	BR	8C648C9
+Roboteq	US	8C64410
+Rodgers Instruments US LLC	US	8C64A42
+Roesch Walter Industrie-Elektronik GmbH	DE	8C645DF
+Roog zhi tong Technology(Beijing) Co.,Ltd	CN	8C64296
+Rosenxt Technology USA	US	8C64743
+Rouchon Industries Inc.	US	8C6484F
+Rowan Tools Office	JP	8C64F54
+Rudolf Riester GmbH	DE	8C6427A
+Rugged Controls	US	8C64DBF
+Rugged Science	US	8C640E5
+Ruichuangte	CN	8C643E8
+Ryoyu-GC Co.,Ltd	JP	8C64623
+S.E.I. CO.,LTD.	JP	8C64655 8C64C09
+SACO Controls Inc.	CA	8C64F96
+SAEL SRL	IT	8C6460F
+SAFE INSTRUMENTS	IN	8C64C6E
+SAKURA SEIKI Co., Ltd.	JP	8C64580
+SAL Navigation AB	SE	8C6488C
+SAMSON CO.,LTD.	JP	8C64490
+SAN-AI Electronic Industries Co.,Ltd.	JP	8C64FBD
+SANMINA ISRAEL MEDICAL SYSTEMS LTD	IL	8C64AF5 8C64B2C
+SANWA CORPORATION	JP	8C64C04
+SARV WEBS PRIVATE LIMITED	IN	8C64CA0
+SASYS e.K.	DE	8C641CB
+SAXOGY POWER ELECTRONICS GmbH	DE	8C647EF
+SB-GROUP LTD	RU	8C64313
+SBS SpA	IT	8C642CC 8C644C7
+SCANMEG	CA	8C6433E
+SCI Technology, Inc.	US	8C64107
+SCIREQ Scientific Respiratory Equipment Inc	CA	8C6401E
+SCU Co., Ltd.	JP	8C646E2
+SD OPTICS	KR	8C64C42
+SDELcc	FR	8C6413B
+SECUREAAi	GB	8C647FD
+SECURICO ELECTRONICS INDIA LTD	IN	8C644D9
+SEGRON Automation, s.r.o.	SK	8C64DC1
+SENSO2ME NV	BE	8C6478B 8C64ED3
+SEONGWON ENG CO.,LTD	KR	8C64532 8C645A0
+SEORIM TECHNOLOGY	KR	8C64F82
+SERAP	FR	8C642A2
+SEVENSTAX GmbH	DE	8C642BD
+SFERA srl	IT	8C64858
+SGi Technology Group Ltd.	CA	8C64C4A
+SHALARM SECURITY Co.,LTD	TW	8C642A8
+SHANGHAI ANGWEI INFORMATION TECHNOLOGY CO.,LTD.	CN	8C64457
+SHEKEL SCALES 2008 LTD	IL	8C64239
+SHENZHEN ANLIJI ELECTRONICS CO.,LTD	CN	8C64AA7
+SHENZHEN GUANGWEN INDUSTRIAL CO.,LTD	CN	8C64E79
+SHENZHEN GW TECHNOLOGY CO.,LTD	CN	8C64519
+SHENZHEN PEAKE TECHNOLOGY CO.,LTD.	CN	8C64868
+SHENZHEN SMARTLOG TECHNOLOGIES CO.,LTD	CN	8C64C43
+SHENZHEN sunforest Co.LTD	CN	8C646E9
+SHIELD-CCTV CO.,LTD.	TW	8C64DD2
+SHINETECH ELECTRONICS CO., LTD.	TW	8C6409A
+SHODEN Co., Ltd.	JP	8C64259
+SICHUAN HUACUN ZHIGU TECHNOLOGY CO.,LTD	CN	8C64EE3
+SIDUS Solutions, LLC	US	8C6437E
+SIPazon AB	SE	8C64530
+SL USA, LLC	US	8C64CE4
+SLAT	FR	8C64155 8C64683 8C64847
+SMC Gateway	GB	8C640B5
+SMILICS TECHNOLOGIES, S.L.	ES	8C64FD3
+SMITEC S.p.A.	IT	8C64025 8C64D90 8C64E82
+SMRI	FR	8C64D8C
+SMS group GmbH	DE	8C64FF4
+SNEK	US	8C643C0
+SOCA TECHNOLOGY CO., LTD.	TW	8C64480
+SOCNOC AI Inc	CN	8C647DE
+SOLIDpower SpA	IT	8C6402F
+SONA NETWORKS PRIVATE LIMITED	IN	8C6497E
+SONIC CORPORATION	JP	8C64C3F
+SORB ENGINEERING LLC	RU	8C64085
+SOREL GmbH	DE	8C64FE1
+SP MANUFACTURING PTE LTD	SG	8C6436F
+SPACE CREATORS ALLIANCE Inc.	JP	8C64D33
+SPECIM, Spectral Imaging Oy Ltd	FI	8C64C21
+SPEKTRA Schwingungstechnik und Akustik GmbH Dresden	DE	8C643EC 8C64523
+SPIE Dürr Austria GmbH	AT	8C64360
+SPIT Technology, Inc	KR	8C64939
+SPX Flow Technology	US	8C64B84
+SPX Flow Technology BV	NL	8C64CDA
+SRGNXT LLP	IN	8C64A2A
+STACKIOT TECHNOLOGIES PRIVATE LIMITED	IN	8C64ABF
+STATE GRID INTELLIGENCE TECHNOLOGY CO.,LTD.	CN	8C64B41
+STEAMIQ, Inc.	US	8C64EBF
+STV Electronic GmbH	DE	8C6431F 8C643FC
+SUMICO	IR	8C64FC5
+SUNRICH TECHNOLOGY LIMITED	TW	8C64A18
+SUNTAC Co., Ltd.	JP	8C6480B
+SUN･TECTRO,Ltd.	JP	8C646DE
+SURUGA SEIKI CO.,LTD.	JP	8C64788
+SURYA ELECTRONICS	IN	8C643F2 8C64534
+SUS Corporation	JP	8C645BF 8C6465B 8C6470F 8C64F69
+SVMS	FR	8C64212 8C643B5
+SYSN	KR	8C642C5
+Saarni Cloud Oy	FI	8C64A47
+Sabl Systems Pty Ltd	AU	8C64E4F
+Safepro AI Video Research Labs Pvt Ltd	IN	8C64B3C
+Safie Vietnam Co., Ltd.	VN	8C64B5D
+Sakura Seiki Co.,Ltd.	JP	8C6428C
+Salience Labs	GB	8C64078
+Saline Lectronics, Inc.	US	8C649D0
+SamabaNova Systems	US	8C640A8
+Samkyung MS	KR	8C64B44
+Samuel Cosgrove	GB	8C643C2
+Samwell International Inc	TW	8C643EB 8C64502 8C64E49
+San Telequip (P) Ltd.,	IN	8C64E4D
+Sanchar Link Telecom Pvt Ltd	IN	8C649F9
+Sanchar Telesystems limited	IN	8C64958 8C64B55
+Sanchar Wireless Communications Ltd	IN	8C64685
+Sanmina SCI Medical	IL	8C64114 8C648CE 8C649C7
+Sanskruti	IN	8C644FA
+Sanwa Supply Inc.	JP	8C6406B
+Saskatchewan Research Council	CA	8C640ED
+Satelles Inc	US	8C649FF
+Savant Group	US	8C64021
+Scame Sistemi srl	IT	8C642F4
+Scarlet Tech Co., Ltd.	TW	8C6437F
+Scenario Automation	BR	8C6410F 8C64AEF 8C64E10 8C64EC3
+Scharco Elektronik GmbH	DE	8C645A5
+Scheurich GmbH	DE	8C64B7D
+Schildknecht AG	DE	8C6455C 8C64F16
+Schippers Europe BV	NL	8C644E6
+Schnoor Industrieelektronik GmbH	DE	8C64D3F
+Schunk Sonosystems GmbH	DE	8C649E5
+Scientific Lightning Solutions	US	8C64E5C
+Sciospec Scientific Instruments GmbH	DE	8C64C40
+Scitel	IN	8C64558
+Scramble Tools LLC	US	8C6436C
+SeAIoT Solutions Ltda	BR	8C64E32
+Sealink Technology B.V	NL	8C642F7
+Season Electronics Ltd	GB	8C6437D 8C64509 8C646BB 8C64B28 8C64C47
+SecuEdge network technology private limited	IN	8C64D43
+Secuinfo Co.Ltd	KR	8C64196
+Secure Bits	AU	8C64D29
+Security Products International, LLC	US	8C64493
+Security&Best	KR	8C6435D
+Secury360	BE	8C647DF
+Sedna	ZA	8C64AEB
+See All AI Inc.	US	8C64A15
+Seed Core Co., LTD.	KR	8C64B82
+Seisgadget Ltd.	JP	8C6451B
+Sejong security system Cor.	KR	8C643CD
+SekureTrak Inc. dba TraknProtect	US	8C645DE 8C64C82
+SemaConnect, Inc	US	8C64F5B
+Senior Group LLC	US	8C64647
+Sensata Technologies Inc.	US	8C64DA0
+Sensia Solutions,S.L.	ES	8C6489B
+Sensus	DE	8C64052
+Sensus Healthcare	US	8C64746
+Sentek Pty Ltd	AU	8C64A95
+Sept-S	FR	8C64916
+Shanghai DIDON Industry Co,. Ltd.	CN	8C64585
+Shanghai Jarue Microsystem.CO.,Ltd.	CN	8C64D82
+Shanghai Jupper Technology Co.Ltd	CN	8C64ED0
+Shanghai Sansi Electronic Engineering Co., Ltd.	CN	8C64BB0
+Shanghai Shenxu Technology Co., Ltd	CN	8C6408B
+Shanghai Sizhong Information Technology Co., Ltd	CN	8C649CB
+Shanghai Stairmed Technology Co.,ltd	CN	8C6420C
+Shanghai Univista Industrial Software Group Co.,Ltd.	CN	8C64757
+Shanghai Wise-Tech Intelligent Technology Co.,Ltd.	CN	8C64A0A
+Shanghai Yamato Scale Co., Ltd	CN	8C64DB1
+Shanghai smartlogic technology Co.,Ltd.	CN	8C647CE
+Sheetal Wireless Technologies Pvt Ltd	IN	8C6455B
+ShenYang LeShun Technology Co.,Ltd	CN	8C64AC9
+ShenZhen Australis Electronic Technology Co.,Ltd.	CN	8C64B83
+ShenZhen melevet medical Inc.,Ltd.	CN	8C645B6
+Shengli Technologies	CN	8C644C6 8C64CD4
+Shenyang Taihua Technology Co., Ltd.	CN	8C6432B
+Shenzhen Angstrom Excellence Technology Co., Ltd	CN	8C64277
+Shenzhen Arctec Innovation Technology Co.,Ltd	CN	8C64199
+Shenzhen Broadradio RFID Technology Co., Ltd	CN	8C64057
+Shenzhen Chuanxin Micro Technology Co., Ltd	CN	8C64228
+Shenzhen Dongman Technology Co.,Ltd	CN	8C6449F
+Shenzhen Enatel Electronics Co,ltd.	CN	8C64132
+Shenzhen Forddok Technology Co., Ltd	CN	8C64E42
+Shenzhen Guanxin Information Technology Co.,Ltd	CN	8C6450D
+Shenzhen INVT Electric Co.,Ltd	CN	8C64F32
+Shenzhen Invincible Four Season Technology Co., Ltd	CN	8C64F07
+Shenzhen Konvison Technology Co.,Ltd.	CN	8C647FE
+Shenzhen Link-All Technolgy Co., Ltd	CN	8C6424C
+Shenzhen Longyun Lighting Electric Appliances Co., Ltd	CN	8C6495A
+Shenzhen Pisoftware Technology Co.,Ltd.	CN	8C64B03
+Shenzhen Qunfang Technology Co., LTD.	CN	8C648AE
+Shenzhen ROLSTONE Technology Co., Ltd	CN	8C64068 8C64382
+Shenzhen SDG Telecom Equipment Co.,Ltd.	CN	8C64800
+Shenzhen Tezesk Energy Technology Co.,LTD	CN	8C6402D
+Shenzhen Yahboom Technology Co.,Ltd.	CN	8C64484
+Shenzhen zhushida Technology lnformation Co.,Ltd	CN	8C64231 8C64A5D
+Shin Nihon Denshi Co., Ltd.	JP	8C64024
+Showa Electric Laboratory co.,ltd.	JP	8C64FAC
+SiEngine Technology Co., Ltd.	CN	8C64F7A
+SiFive Inc	US	8C6413C 8C64E88 8C64E9A
+SiLC Technologies	US	8C64BBB
+Sichuan Aiyijan Technology Company Ltd.	CN	8C6440C
+Sichuan AnSphere Technology Co. Ltd.	CN	8C64208
+Sichuan Youke Communication Technology Co., Ltd	CN	8C64B71
+Sichuan ZhikongLingxin Technology Co., Ltd.	CN	8C6417A
+Sicon srl	IT	8C6410A 8C64116 8C64187 8C64193 8C641F7 8C64269 8C644CF 8C64777 8C6483E 8C64907 8C64B3B 8C64CC8 8C64F33
+Siemens Energy Global GmbH & Co. KG	DE	8C64066
+Siemens Industry Software Inc.	US	8C64611 8C64EE4
+Sigma Defense Systems LLC	US	8C64EF5
+Sigmann Elektronik GmbH	DE	8C6449A
+Signasystems Elektronik San. ve Tic. Ltd. Sti.	TR	8C64A9A
+Signatrol Ltd	GB	8C640B8
+Signtel Communications Pvt Ltd	IN	8C64016
+Simply Embededded Inc	CA	8C64A50
+Sin Yi Integration Co., Ltd.	TW	8C64346
+Sirius LLC	RU	8C64BEE
+Skip Innovations, Inc	US	8C64BDA
+SkyCell AG	CH	8C64C05
+SkyLabs d.o.o.	SI	8C64390
+Skylark Lasers	GB	8C64B33
+Skymira	US	8C649F1
+Slipstream Engineering Design Ltd	GB	8C64E16
+Smart Cabling & Transmission Corp.	TW	8C64D96
+Smart Component Technologies Ltd	GB	8C642CB
+Smart Data (Shenzhen) Intelligent System Co., Ltd.	CN	8C64C96 8C64ED5
+Smart Dynamics SIA	LV	8C64576
+Smart I Electronics Systems Pvt. Ltd.	IN	8C640CC
+Smart Monitoring Innovations Private Limited	IN	8C644BF
+Smart Radar System, Inc	KR	8C64517
+Smart Solution Inc.	KR	8C64ED1
+Smart Tech Inc	US	8C64285
+Smart-VOD Pty Ltd	AU	8C64CFD
+SmartD Technologies Inc	CA	8C644F7 8C64BB9
+SmartSky Networks LLC	US	8C640EA
+Smith meter Inc	US	8C646D1
+Soehnle Industrial Solutions GmbH	DE	8C64C91
+Softgent sp. z o.o.	PL	8C64DE2
+Software Systems Plus	US	8C64398
+Soha Jin	CN	8C64BF1
+Solace Systems Inc.	CA	8C640BD 8C64460 8C64620 8C6470D
+Solid Invent Ltda.	BR	8C641C2
+Solid State Supplies Ltd	GB	8C6443D
+Solotech	GB	8C64377
+Sona Business B.V.	NL	8C6403C
+Sonatronic	FR	8C64F6C
+Sonel S.A.	PL	8C642B4 8C645B0
+Sonendo Inc	US	8C64EF0
+Sonic Italia	IT	8C648D2
+Sonora Network Solutions	US	8C642E8
+Sontay Ltd.	GB	8C64697
+Sotech Development Pvt. Ltd.	IN	8C649ED
+Sound Health Systems	US	8C64BCC
+Spacee	US	8C64C50
+Spacelite Inc	US	8C6443A
+Specialist Mechanical Engineers (PTY)LTD	ZA	8C646B1
+Specialized Communications Corp.	US	8C649EC
+SpectraDynamics, Inc.	US	8C64581
+Spectrum FiftyNine BV	NL	8C64145
+Sphere Com Services Pvt Ltd	IN	8C64A6A
+SpinDrive Oy	FI	8C64717
+Spyder Controls Corp.	CA	8C641F2 8C64661 8C64CAB
+Staco Energy Products	US	8C644F4
+Stange Elektronik GmbH	DE	8C64E61
+Stanley Black & Decker Engineered Fastening (Nantong) Co., Ltd.	CN	8C64EC5
+Star Systems International Limited	HK	8C64756
+Starts Facility Service Co.,Ltd	JP	8C64AC6
+Starview Asia Company	AU	8C6483B
+Statcon Electronics India Ltd.	IN	8C64A08
+Stercom Power Soltions GmbH	DE	8C649B7 8C64E75
+Stercom Power Solutions GmbH	DE	8C642B6
+Sterna Security Devices Pvt Ltd	IN	8C645E8
+Strategic Robotic Systems	US	8C64C57
+Stratis IOT	US	8C643C5
+Stresstech OY	FI	8C64625
+Structural Integrity Services	US	8C64180
+Subsea Data Systems	US	8C6485D
+Sugihara Software and Electron Industry	JP	8C642AD
+SunSonic LLC	US	8C644D0
+Sunair Electronics	US	8C64E81
+SungjinDSP Co., LTD	KR	8C640BA
+Suntech Engineering	KR	8C647D3
+Superb Optotronics Ltd.	TW	8C64A37
+Support Professionals B.V.	NL	8C64762
+Supracontrol d.o.o.	HR	8C643F0
+Surge Networks, Inc.	US	8C64472
+SurveyorLabs LLC	US	8C64FA6
+Suzhou Deyi Automotive Electronics Co., Ltd.	CN	8C64F7E
+Suzhou Leamore Optronics Co., Ltd.	CN	8C64662
+Suzhou Lianshichuangzhi Technology Co., Ltd	CN	8C643C1
+Suzhou Motorcomm Electronic Technology Co., Ltd	CN	8C645AE
+Suzhou Nihone Electronic Technology Co.,Ltd.	CN	8C6401C 8C6424A 8C6489D
+Suzhou Xingxiangyi Precision Manufacturing Co.,Ltd.	CN	8C64000
+Switch Science, Inc.	JP	8C642F0
+Symphony Interactive Inc	CA	8C64218
+Syndora Alto Technology Limited	GB	8C64477
+Sypris Electronics	US	8C64C44
+Syrma SGS Technology	IN	8C6443E
+Syscom Instruments SA	CH	8C64343 8C6498B 8C64A4E
+Sysinno Technology Inc.	TW	8C64F99
+Systec Designs BV	NL	8C6434F
+Systel Inc	US	8C64759
+Systems Mechanics	GB	8C643E5
+Systems With Intelligence Inc.	CA	8C645C6
+Sörgel Elektronik	DE	8C6496D
+T PROJE MUHENDISLIK DIS TIC. LTD. STI.	TR	8C64E53
+T4I Sp. z o.o.	PL	8C6400D
+TAIT Global LLC	US	8C64A78
+TAIYO DENON Corporation	JP	8C64ABE
+TAKAHATA PRECISION Co., LTD.	JP	8C645AD
+TAKASAKI KYODO COMPUTING CENTER Co.,LTD.	JP	8C647DD
+TCL OPERATIONS POLSKA SP. Z O.O.	PL	8C64233 8C64516 8C64C5B
+TECHKON GmbH	DE	8C64487
+TECHMOVERS SYSTEMS INDIA LIMITED	IN	8C643A5
+TECHNIWAVE	FR	8C640A0
+TECHNOLOGIES BACMOVE INC.	CA	8C64BE8
+TECHPLUS-LINK Technology Co.,Ltd	TW	8C643C9
+TECHTUIT CO.,LTD.	JP	8C642D6
+TECZZ LLC	US	8C64D95
+TEKVOX, Inc	US	8C64197
+TELE Haase Steuergeräte Ges.m.b.H	AT	8C6451A
+TELESTRIDER SA	GR	8C64E0C
+TELETECH SERVICES	IN	8C64E3F
+TELFI TECHNOLOGIES PRIVATE LIMITED	IN	8C64E70
+TEMCOLINE	KR	8C6493F
+TESCAN GROUP, a.s.	CZ	8C64109
+TEX COMPUTER SRL	IT	8C641CC 8C64249 8C642C2 8C643B6 8C64D74
+TFE	KR	8C64CDE
+THE WHY HOW DO COMPANY, Inc.	JP	8C64FD5
+THUNDER DATA TAIWAN CO., LTD.	TW	8C64638
+TIAMA	FR	8C640B7 8C64499 8C645EB 8C6463B 8C64749 8C64820 8C649A9 8C64A52
+TIFLEX	FR	8C64194
+TILAK INTERNATIONAL	IN	8C64364
+TIRASOFT TECHNOLOGY	TN	8C64598
+TKR Spezialwerkzeuge GmbH	DE	8C6416B
+TMP Srl	IT	8C64A30
+TMY TECHNOLOGY INC.	TW	8C64882
+TOKYO INTERPHONE CO.,LTD.	JP	8C64652
+TOYOGIKEN CO.,LTD.	JP	8C64CC2
+TPVision Europe B.V	NL	8C6453A
+TR7 Siber Savunma A.S.	TR	8C64F5F
+TRATON AB	SE	8C64741
+TRD Systems Pte Ltd	SG	8C64639
+TRIPLTEK	US	8C643D0
+TRON FUTURE TECH INC.	TW	8C6415C
+TSS COMPANY s.r.o.	SK	8C642F9
+TT electronics integrated manufacturing services (Suzhou) Limited	CN	8C6429B
+TTC TELEKOMUNIKACE, s.r.o.	CZ	8C64E4C
+TUALCOM ELEKTRONIK A.S.	TR	8C64503
+TWIN DEVELOPMENT	BE	8C645D1
+TYT Electronics CO., LTD	CN	8C64252
+Tabology	GB	8C64787
+Tactical Blue Space Ventures LLC	US	8C6427C
+Taesung Media	KR	8C648DB
+Taicang T&W Electronics	CN	8C64FFB
+Taiko Audio B.V.	NL	8C6432C 8C646C8
+Taiv	CA	8C6409B
+Taiv Inc	CA	8C64D27
+Taiwan Aulisa Medical Devices Technologies, Inc	TW	8C6488B
+Taiwan Vtron	TW	8C642CD
+Talius Services Pty Ltd	AU	8C645D2
+Talleres de Escoriaza SA	ES	8C6497F 8C64F65
+Talleres de Escoriaza SAU	ES	8C6407D 8C64849 8C64955 8C64A3C 8C64D07
+Tangent Design Engineering	CA	8C6430E
+Tango Tango	US	8C64384
+Tantec A/S	DK	8C644A0
+Tantronic AG	CH	8C641EF
+Taolink Technologies Corporation	CN	8C64C81
+Tardis Technology	KR	8C64C06
+TargaSystem S.r.L.	IT	8C64261 8C6477F
+TaskUnite Inc. (dba AMPAworks)	US	8C6400A
+Tech Fass s.r.o.	CZ	8C64AA1
+Tech Mobility Aps	DK	8C6431D
+TechArgos	RU	8C64BFB
+TechnipFMC	US	8C640C5
+Technolog Ltd	GB	8C64D0B
+Technology for Energy Corp	US	8C649E2
+Tecsys do Brasil Industrial Ltda	BR	8C647D0
+Telco Antennas Pty Ltd	AU	8C64F5A
+TelecomWadi	EG	8C641F9
+Teledatics Incorporated	US	8C64AC8
+Teledyne Cetac	US	8C64651
+Teledyne Scientific and Imaging	US	8C64590
+Telemetrics Inc.	US	8C645E5
+Televic Rail GmbH	DE	8C640A1 8C648FB 8C649D1 8C64B64 8C64E8B 8C64F10 8C64FED
+Telica	KR	8C64FBB
+Telica Telecom Private Limited	IN	8C64022
+Teq Diligent Product Solutions Pvt. Ltd.	IN	8C645AF
+TeraDiode / Panasonic	US	8C642C3
+Ternary Research Corporation	US	8C64F78
+Terragene	AR	8C64248
+Terranova Industries UG (haftungsbeschränkt)	DE	8C64B01
+Terratel Technology s.r.o.	CZ	8C64E6B
+Tesat-Spacecom GmbH & Co. KG	DE	8C64F27
+Tesla Subsea Inc.	US	8C64B70
+Tesollo	KR	8C64CCE
+Test21 Taiwan Corp	TW	8C6435E
+Tevel d.o.o.	SI	8C640A7
+Texas Space Communications, Inc	US	8C64162
+Texi AS	NO	8C64F09
+Thales Belgium	BE	8C64D7E
+Thales Nederland BV	NL	8C6429C 8C64FB4
+The Bionetics Corporation	US	8C6421E
+The Blue Box Biomedical Solutions, SL	ES	8C647C3
+The Exploration Company	US	8C643ED
+The Signalling Company	BE	8C64CDD
+The Urban Jungle Project	NL	8C64BF5
+Thermaco Incorporated	US	8C64F20
+Thermify Holdings Ltd	GB	8C6480C
+Thermo Fisher Scientific (Asheville) LLC	US	8C64B25
+Thermo Onix Ltd	GB	8C6492A
+ThermoG Limited	HK	8C64E40
+Thermoeye Inc	KR	8C64664
+Tieline Research Pty Ltd	AU	8C642C0 8C643B3 8C644F0 8C64BAE
+Timberline Manufacturing	US	8C64113
+TimeMachines Inc.	US	8C64004 8C6425C 8C642DC 8C64342 8C64381 8C647B8 8C64902
+Timebeat.app Ltd	GB	8C64104
+Timegate Instruments Ltd.	FI	8C647A7
+Tinkerbee Innovations Private Limited	IN	8C64544
+Tiptop Platform P. Ltd	IN	8C64CCF
+Tocho Marking Systems America, Inc	US	8C64B1D
+Toho System Co., Ltd.	JP	8C646AB
+Tokyo Denki Gijutsu Kogyo	JP	8C64850
+Tomorrow Companies Inc	US	8C6442F
+Tongye lnnovation Science and Technology (Shenzhen) Co.,Ltd	CN	8C64B8D
+Toolplanet Co., Ltd.	JP	8C6454F
+Tornado Spectral Systems Inc.	CA	8C64C28
+Toshniwal Security Solutions Pvt Ltd	IN	8C6445F
+TowerIQ	US	8C643AD
+Trafag Italia S.r.l.	IT	8C64EBE
+Traffic Polska sp. z o. o.	PL	8C64EAE
+Transdigital Pty Ltd	AU	8C647CF
+Transducers Direct LLC	US	8C64379
+Transit Solutions, LLC.	US	8C641BC 8C64675 8C64BB1
+Transports Publics Genevois	CH	8C64640
+Traxara Robotics	CA	8C64990
+Tri-light Wuhan Electronics Technology Co.,Ltd	CN	8C64B5B
+Triamec Motion AG	CH	8C64C08
+Trineo Systems Sp. z o.o.	PL	8C6432E
+Triumph SEC	US	8C64BEF
+Trivedi Advanced Technologies LLC	US	8C64E4E
+Truenorth	KR	8C64FE5
+Trunexa Inc	CA	8C64210
+Trust Marketing	IN	8C6400F
+Tunstall A/S	DK	8C64C59 8C64F2C
+Twinleaf LLC	US	8C64080
+TxWireless Limited	IE	8C6480E
+Tycon Systems Inc	US	8C64D1E
+U -MEI-DAH INT'L ENTERPRISE CO.,LTD.	TW	8C642B1 8C644B0 8C64A45
+UBIQ TECHNOLOGIES INTERNATIONAL LTD	MO	8C64290
+UBISCALE	FR	8C6473F
+UGUARD NETWORKS TECHNOLOGY Co.,LTD	TW	8C64BC7
+UISEE(SHANGHAI) AUTOMOTIVE TECHNOLOGIES LTD.	CN	8C643FF
+UNCOMMON GROUP INC	KR	8C64EF6
+UNE SRL	IT	8C647E3
+UPLUSIT	KR	8C64A14
+USM Pty Ltd	AU	8C64CD6
+UVIRCO Technologies	ZA	8C643D2
+Ubotica Technologies	IE	8C642DF
+Ultiroam	FR	8C64566
+Ultrasonic Engineering Co., Ltd.	JP	8C642B9
+Umano Medical Inc.	CA	8C64962
+Unabiz	TW	8C6438F
+UniJet Co., Ltd.	KR	8C64946
+UniPOS EOOD	BG	8C64A5A
+UniTik Technology Co., Limited	TW	8C648E3
+Unimar, Inc.	US	8C642FC
+Union Electronic.	JP	8C64BD7
+United States Technologies Inc.	US	8C64525
+Unitron Systems b.v.	NL	8C641AC 8C64866 8C64C5F 8C64FA8
+Universal Robots A/S	DK	8C64AFD
+University of Geneva - Department of Particle Physics	CH	8C64D88
+Unlimited Bandwidth LLC	US	8C643D9 8C6484B
+Upstart Power	US	8C64A9C
+UrbanChain Group Co., Ltd	JP	8C64506
+Urbidermis, S.L. (VAT ESB66435017)	ES	8C64383
+Utthunga Techologies Pvt Ltd	IN	8C64020
+V-teknik Elektronik AB	SE	8C64A70
+VA SYD	SE	8C64C1E
+VAF Co.	IR	8C641E1
+VAF Instruments BV	NL	8C64953
+VECOS Europe B.V.	NL	8C64C80
+VECTOR TECHNOLOGIES, LLC	RU	8C64365
+VEILUX INC.	US	8C64045
+VELVU TECHNOLOGIES PRIVATE LIMITED	IN	8C64AB3
+VENTIONEX INNOVATIONS SDN BHD	MY	8C644ED
+VERIDAS Digital Authentication Solutions S.L	ES	8C64195
+VERSABYTE DATA SYSTEMS PVT LTD	IN	8C645A8
+VERSITRON, Inc.	US	8C642FE
+VINGLOOP TECHNOLOGY LTD	HK	8C64DFF
+VITREA Smart Home Technologies Ltd.	IL	8C64320 8C64CC1
+VMA GmbH	DE	8C64783
+VMukti Solutions Private Limited	IN	8C64E30
+VNET Corp.	KR	8C64C77
+VOOST analytics	SA	8C64EC0
+VORTIX NETWORKS	US	8C6496F
+VT100 SRL	IT	8C6466D
+VUV Analytics, Inc.	US	8C64FE2
+Vantageo Private Limited	IN	8C6496B
+Vardaan Electronics Industries Pvt. Ltd.	IN	8C649F3
+Vaunix Technology Corporation	US	8C64B4F
+VectorNav Technologies	US	8C646D2
+Veinland GmbH	DE	8C642B8
+Vekto	NL	8C644AC
+Vektrex Electronics Systems, Inc.	US	8C64C1C
+Velvac Incorporated	US	8C6453F
+VeoTech	KR	8C64CF9
+Vertesz Elektronika Kft.	HU	8C6414D
+Vesper Technologies	GB	8C64D1C
+Vesperix Corporation	US	8C648E9
+Video Network Security	AE	8C64733
+Videosys Broadcast Ltd	GB	8C647F3
+Viettel High Tech	VN	8C64D6D
+ViewSonic Corp	US	8C6436B 8C645B9 8C6462E 8C646DD 8C6481F 8C64A3F 8C64C1A
+ViewSonic International Corporation	TW	8C646E3
+Viewpixel Pvt. Ltd.	IN	8C648B1
+Vigor Electric Corp.	TW	8C64130 8C64A64 8C64F50
+Villari B.V.	NL	8C64ACB
+Vinfast Trading and Production JSC	VN	8C64C99 8C64F80
+VirtualV Trading Limited	GB	8C64481
+Vishay Nobel AB	SE	8C640F5 8C649FD 8C64F83
+Vision Systems Safety Tech	FR	8C64288 8C642E4 8C64330 8C64436 8C6494A 8C649F6 8C64AD9 8C64B59 8C64E6F 8C64EA2 8C64F70 8C64F7F 8C64F92
+VisionTIR Multispectral Technology	ES	8C64747
+VisionTools Bildanalyse Systeme GmbH	DE	8C6486A
+Visioncore	KR	8C6493D
+Visiosoft Pty Ltd	ZA	8C64776
+Vismes sarl	FR	8C64482
+Vissavi sp. z o.o.	PL	8C64138
+Vitaltrace PTY LTD	AU	8C645CA
+Vites GmbH	DE	8C648B0
+VivoKey Technologies Inc.	US	8C64305
+Viziontech UK	GB	8C64EED
+Vojensky Technicky Ustav, s.p.	CZ	8C64B51
+Vonamic GmbH	DE	8C64769
+Vortex IoT Ltd	GB	8C64910
+Vortex Sp. z o.o.	PL	8C645B7
+Voyage Audio LLC	US	8C64F22
+Vtron Pty Ltd	AU	8C64133 8C64830 8C64FF9
+VuWall Technology Europe GmbH	DE	8C64920 8C64DF9
+Vytahy-Vymyslicky s.r.o.	CZ	8C64737
+WARECUBE, INC.	KR	8C64819
+WARECUBE,INC	KR	8C64EFB
+WATTER	US	8C64054
+WATTS	FR	8C64BD9
+WAVEBAND TECHNOLOGIES PVT LIMITED	IN	8C6436D
+WAVES SYSTEM	FR	8C64349 8C64AC3
+WBNet	NL	8C641E3
+WENet Vietnam Joint Stock company	VN	8C64A2B
+WEPTECH elektronik GmbH	DE	8C64086
+WHITEBOX TECHNOLOGY HONG KONG LTD	HK	8C64E2A
+WHOI-AComms	US	8C6440B
+WINK Streaming	CR	8C64372
+WINTUS SYSTEM	KR	8C649BA
+WITCON Co., Ltd.	KR	8C6411C
+WOLF Advanced Technology	CA	8C64370 8C64562
+WOTA Corp.	JP	8C645C8
+Wacebo Europe Srl	IT	8C6458A
+Wagner Group GmbH	DE	8C64518 8C64D9E
+Wallenius Water Innovation AB	SE	8C64A48
+Wartsila Voyage Oy	FI	8C6438E 8C6449B
+Watchdog Systems	US	8C64251
+Watthour Engineering Co., Inc.	US	8C64B0E
+Wattson Audio SA	CH	8C64A5F
+Wavestream Corp	US	8C643C6
+Weigl GmbH & Co KG	AT	8C64455
+Weinan Wins Future Technology Co.,Ltd	CN	8C64F39
+Weltek Technologies Co. Ltd.	HK	8C6423C
+Wende Tan	CN	8C64691
+West Pharmaceutical Services, Inc.	US	8C6484E
+Wesync	KR	8C64190
+Wherible GPS, Inc.	US	8C6476B
+White2net srl	BE	8C645DA
+Whizz Systems Inc.	US	8C6427F
+Wi-DAS LLC	US	8C6467B
+Wi-Tronix, LLC	US	8C64D8D
+Wi4B s.r.l.	IT	8C64CB4
+WiTricity Corporation	US	8C646E7
+Wicher Digital Technik Helmut Wicher e.K.	DE	8C64403
+Wide Swath Research, LLC	US	8C64DC7
+Wien Energie GmbH	AT	8C648B8
+Wilson Electronics	US	8C6438D
+Wilton Arthur Poth	DE	8C64701
+Wisdom Audio	US	8C64D56
+Wittra Networks AB	SE	8C64DF8
+Wolfspyre Labs	US	8C649D4
+WonATech Co., Ltd.	KR	8C64890
+Working Set Software Solutions	US	8C64AD3
+Wuhan HYAIEV (华异) Technology Co., Ltd	CN	8C64930
+Wuhan Xingtuxinke ELectronic Co.,Ltd	CN	8C64106 8C6425A 8C646CD 8C64C2B
+Wuhan YiValley Opto-electric technology Co.,Ltd	CN	8C64175 8C64271
+Wuxi Eutron Electronics Technology Co.,Ltd	CN	8C643F5
+Wuxi Tongxin Hengtong Technology Co., Ltd.	CN	8C64D18
+Wuxi Tongyuan Electrical Technology Co., Ltd.	CN	8C649F7
+Wuxi Zetai Microelectronics Co., LTD	CN	8C645E4
+Würth Elektronik ICS GmbH & Co. KG	DE	8C64DBB
+XCOM Labs	US	8C6430A
+XI'AN JIAODA KAIDA NEW TECHNOLOGY CO.LTD	CN	8C6424D
+XIAMEN ZHIXIAOJIN INTELLIGENT TECHNOLOGY CO., LTD	CN	8C6438C
+XLOGIC srl	IT	8C64215
+XOR UK Corporation Limited	GB	8C644EC
+XPS ELETRONICA LTDA	BR	8C64F7B 8C64F98
+XSENSOR Technology Corp.	CA	8C647AA
+XTEC Industries Pte Ltd	SG	8C642B5
+XTIA Ltd.	JP	8C64A5E
+XYZ Digital Private Limited	IN	8C644B3
+Xacti Corporation	JP	8C64605 8C6490E
+Xi'an Biangu Information Technology Co., Ltd.	CN	8C64D35
+Xi'an Singularity Energy Co., Ltd.	CN	8C642AA
+Xiamen Rgblink Science & Technology Co., Ltd.	CN	8C6416D
+Xian Linking Backhaul Telecom Technology Co.,Ltd	CN	8C64110
+Xicato	US	8C641B5
+Xi‘an Hangguang Satellite and Control Technology Co.,Ltd	CN	8C64270
+Xi‘an Shengxin Science& Technology Development Co.?Ltd.	CN	8C649A5
+Xi’an Sunway Communication Co., Ltd.	CN	8C64CB1
+Xlera Solutions, LLC	US	8C64EDF
+Xpti Tecnologias em Segurança Ltda	BR	8C647DA
+Xtend Technologies Pvt Ltd	IN	8C6483C
+Xworks NZ Limited	NZ	8C64E1D
+Xylon	HR	8C640F0 8C642C4
+YCN	KR	8C64BAB
+YDIIT Co., Ltd.	KR	8C641FA
+YNERLAB	FR	8C6487D
+YNM SYSTEMS INC.	KR	8C64D19
+YONNET BILISIM YAZ. EGT. VE DAN. HIZ. TIC. A.S.	TR	8C6475E
+YPP Corporation	KR	8C643E0
+YSLAB	KR	8C64380
+YU YAN SYSTEM TECHNOLOGY CO., LTD.	TW	8C643F9
+YUANSIANG OPTOELECTRONICS CO.,LTD.	TW	8C64221
+YUJUN ELECTRICITY INDUSTRY CO., LTD	TW	8C64BF2
+YULISTA INTEGRATED SOLUTION	US	8C64128
+YUSUR Technology Co., Ltd.	CN	8C64C3A
+YUYAMA MFG Co.,Ltd	JP	8C6403E 8C6405A 8C6412D 8C6424E 8C642A4 8C642C6 8C64329 8C64357 8C64498 8C645AC 8C645CF 8C6465A 8C6470A 8C648BE 8C648CA 8C64906 8C649F5 8C64A4A 8C64A62 8C64AD2 8C64AE1 8C64B5A 8C64C5E 8C64CFA 8C64CFB 8C64D42 8C64EAF 8C64F68 8C64F79
+Yaviar LLC	RU	8C64C71
+Yu Heng Electric CO. TD	CN	8C641FC
+Yu Heng Electric CO. TD	TW	8C64575
+Yuval Fichman	IL	8C64135
+ZER01CHI Corporation	JP	8C64729
+ZHEJIANG CHITIC-SAFEWAY NEW ENERGY TECHNICAL CO.,LTD.	CN	8C64ED4
+ZHEJIANG QIAN INFORMATION & TECHNOLOGIES	CN	8C641D6
+ZIGEN Lighting Solution co., ltd.	JP	8C64D51
+ZIN TECHNOLOGIES	US	8C64E94
+ZJU-Hangzhou Global Scientific and Technological Innovation Center	CN	8C64A10
+ZKTECO EUROPE	ES	8C64734
+ZMBIZI APP LLC	US	8C64572
+ZTZ Services International	US	8C644BD
+ZUUM	US	8C64708
+Zadar Labs Inc	US	8C64060
+Zaruc Tecnologia LTDA	BR	8C64BB3
+Zelp Ltd	GB	8C6417C
+Zengar Institute Inc	CA	8C64710
+Zeus Product Design Ltd	GB	8C64913
+Zhejiang Healnoc Technology Co., Ltd.	CN	8C64D91
+Zhejiang Laolan Information Technology Co., Ltd	CN	8C64801
+Zhejiang Saijin Semiiconductor Technology Co., Ltd.	CN	8C64FEB
+Zhejiang Tengen Electric Co.,Ltd.	CN	8C64027
+Zhongcheng Technology Co.,Ltd	CN	8C64082
+Zhongrun Xinchan (Beijing) Technology Co., Ltd	CN	8C64146
+Zhuhai Huaya machinery Technology Co., LTD	CN	8C64CEC
+Zhuhai Lonl electric Co., Ltd.	CN	8C64E9D
+Zhuhai Lonl electric Co.,Ltd	CN	8C64DAF
+Zhuhai Yunzhou Intelligence Technology Ltd.	CN	8C64254
+Zilica Limited	GB	8C64A1B
+Zing 5g Communications Canada Inc.	CA	8C6485C
+Zing Communications Inc	US	8C64A31
+Zomedica	US	8C6455A
+Zumbach Electronic AG	CH	8C64B0B 8C64D58 8C64EA8
+Zynex Monitoring Solutions	US	8C648B9
+aelettronica group srl	IT	8C641A7 8C642A7 8C64BEB
+aeroLiFi GmbH	DE	8C64695
+alfamation spa	IT	8C646F1
+ard sa	FR	8C64550 8C64AF7
+astTECS Communications Private Limited	IN	8C644B8 8C649DF
+attocube systems AG	DE	8C64BD2
+axelife	FR	8C64AA8
+beespace Technologies Limited	GB	8C6443F
+biosilver .co.,ltd	JP	8C640D2 8C6434D 8C64350 8C64641
+broadtek	KR	8C64407
+castcore	KR	8C64204
+comelec	FR	8C64AC4
+delResearch, LLC	US	8C64719
+develogic GmbH	DE	8C6476E
+dinosys	KR	8C645CB
+dream DNS	KR	8C64B3A
+e.kundenservice Netz GmbH	DE	8C64855
+e.p.g. Elettronica s.r.l.	IT	8C643D4
+ePlant, Inc.	US	8C649F0
+eSmart Tech Inc	US	8C64A93
+ehoosys Co.,LTD.	KR	8C64731
+elbe informatik GmbH	DE	8C643E6
+elbit systems - EW and sigint - Elisra	IL	8C64FCD
+elysia GmbH	DE	8C64BBA
+enlighten	KR	8C6491D
+erfi Ernst Fischer GmbH+Co.KG	DE	8C640D3
+eumig industrie-TV GmbH.	AT	8C64426 8C645B3 8C6460B 8C64934 8C64CA2 8C64CA7
+eviateg GmbH	DE	8C6408C
+eyrise B.V.	NL	8C64028
+ezDOOR, LLC	US	8C64BB8
+flsystem	KR	8C644EB
+fmad engineering	SG	8C64876
+hiSky SCS Ltd	IL	8C64AF2 8C64C1B 8C64CBA
+i2A Systems Co., Ltd.	KR	8C6499C
+i2s	FR	8C64286
+iC-Haus GmbH	DE	8C64CB9
+iCE-Intelligent Controlled Environments	ZA	8C64C4E
+iENSO Inc.	CA	8C64C2D
+iLensys Technologies PVT LTD	IN	8C64BA7
+iLifeX	US	8C64B99
+iOpt	GB	8C64514
+iPronics	TW	8C64173
+ibg Prüfcomputer GmbH	DE	8C64627
+ideaForge Technology Limited	IN	8C640F1
+ikan International LLC	US	8C640F9
+inmediQ GmbH	DE	8C646C4
+inomatic GmbH	DE	8C6412E 8C6446F 8C647BE 8C6496E 8C64F4C
+intersaar GmbH	DE	8C64F3A
+joint analytical systems GmbH	DE	8C6431B
+jooyon electronics Service co.LTD	KR	8C6480D
+kousyuhaneturen	JP	8C64090
+mal-tech Technological Solutions Ltd/CRISP	IL	8C64663
+manageon	KR	8C64A1C
+mapna group	IR	8C64768
+miniDSP	HK	8C644AF
+mmc kommunikationstechnologie gmbh	AT	8C64392
+mpsonic	KR	8C6425D
+nanoTRONIX Computing Inc.	US	8C64294 8C64764 8C64F21
+navXperience GmbH	DE	8C64774
+netmon	KR	8C64434
+nke marine electronics	FR	8C64817
+person-AIz AS	NO	8C641B1
+qiio AG	CH	8C6408E
+robert juliat	FR	8C647E7
+roda computer GmbH	DE	8C64857
+runZero, Inc	US	8C64837
+sdt.net AG	DE	8C64676
+secutech Co.,Ltd.	KR	8C64A06
+shenzhen beswave co.,ltd	CN	8C64A6E
+spar Power Technologies Inc.	CA	8C64378
+ssolgrid	KR	8C64738
+suzhou yuecrown Electronic Technology Co.,LTD	CN	8C64CCB
+swiss electronic creation GmbH	CH	8C648BB
+techone system	KR	8C64408
+therlys GmbH	DE	8C64D25
+tickIoT Inc.	US	8C6405C 8C64949
+uHave Control, Inc	US	8C64994
+uHoo Pte. Ltd.	SG	8C6476D
+victtron	KR	8C64DB5
+vtt systems Inc.	US	8C64A66
+wayfiwireless.com	US	8C64681
+wincker international enterprise co., ltd	TW	8C64B1F
+wonder meditec	KR	8C64B2D
+wtec GmbH	DE	8C64F43
+xTools Inc.	US	8C649AA
+新川センサテクノロジ株式会社	JP	8C64E04
+浙江红谱科技有限公司	CN	8C646DA

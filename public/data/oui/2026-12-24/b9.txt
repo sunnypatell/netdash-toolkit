@@ -1,0 +1,77 @@
+AiVIS Co., Itd.	KR	047D
+Alta Networks	US	BC23
+Apple, Inc.	US	10C4 4C10 5865 64E8 8089 8845 9031 E0BA
+Aptos Technology	TW	94B4
+AzureWave Technology Inc.	TW	E0A5
+Belden Deutschland GmbH	DE	3CA6
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	7C4C
+CONET CO., LTD.	JP	4CC8
+Cisco Systems, Inc	US	60C0 C4CD
+CloudGenix Inc	US	EC07
+Crystalfontz America, Inc.	US	58E1
+Dell Inc.	US	E47A
+Dell Technologies	IL	644E
+Delta Networks, Inc.	TW	6CC5
+Deutron Electronics Corp.	TW	6033
+Dongguan Liesheng Electronic Co., Ltd.	CN	186E
+Douglas Lighting Controls	CA	4494
+ELFTECH Co., Ltd.	KR	805C
+ESSYS	KR	A8B3
+Earda Technologies co Ltd	CN	68C2
+Espressif Inc.	VG	947E
+Fiberhome Telecommunication Technologies Co.,LTD	CN	7021
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	38B2
+GE Appliances	US	FC7E
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1403 1468 3C22
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	AC2F
+Hewlett Packard	US	5C01
+Hewlett Packard Enterprise	US	403C
+Hong Kong Bouffalo Lab Limited	HK	1805
+Honor Device Co., Ltd.	CN	0C83
+Huawei Device Co., Ltd.	CN	ECA5
+ITEL MOBILE LIMITED	HK	F068
+Intracom Asia Co., Ltd	TW	30B0
+JM-DATA GmbH	AT	0C12
+JinQianMao Technology Co.,Ltd.	CN	74EB
+Johnson Outdoors Marine Electronics d/b/a Minnkota	US	907D
+LG Innotek	KR	F85A
+Lika srl	IT	10FE
+McScience Inc.	KR	FC48
+Motorola Mobility LLC, a Lenovo Company	US	90F9 FCDF
+NETGEAR	US	B08A
+NXP Semiconductors Taiwan Ltd.	TW	38AF 88B8
+Nanjing Bestway Automation System Co., Ltd	CN	741E
+Niko-Servodan	DK	10F7
+Nokia	CA	8046
+Parking BOXX Inc.	US	A480
+PulseOn Oy	FI	4877
+RO.VE.R. Laboratories S.p.A.	IT	6082
+Radisys Corporation	US	28D9
+Raisecom Technology CO., LTD	CN	4C11
+Ruckus Wireless	US	1CC4
+Ruijie Networks Co.,LTD	CN	EC70
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	E04D
+SOLEM Electronique	FR	5861
+Samsung Electronics Co.,Ltd	KR	04E3
+Shanghai X-Cheng telecom LTD	CN	7C60
+Shenzhen Hankvision Technology CO.,LTD	CN	70BB
+Shenzhen Super Rich Electronics Co.,Ltd	CN	00F6
+Shenzhen Taike industrial automation company,Ltd	CN	E08A
+Shenzhen Trolink Technology CO, LTD	CN	68D3
+Shenzhen V-Link Technology CO., LTD.	CN	9070
+Shenzhen iBaby Labs, Inc.	CN	B84E
+Silicon Laboratories	US	085F
+Skytap	US	A0ED
+TP-Link Systems Inc.	US	EC31
+Teletics Inc.	CA	48C2
+Texas Instruments	US	7050
+Triple Domain Vision Co.,Ltd.	TW	D80E
+Ubee Interactive Co., Limited	HK	0C37
+Vantiva Technologies Belgium	BE	E0E5
+Vantiva USA LLC	US	D42F
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	4C9B
+Xiaomi Communications Co Ltd	CN	348D 8851
+b-plus GmbH	DE	6883
+eero inc.	US	807A B4E6
+iRobot Corporation	US	4CEA
+zte corporation	CN	3030 9042

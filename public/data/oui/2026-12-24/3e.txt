@@ -1,0 +1,114 @@
+718th Research Institute of CSIC	CN	A06B8
+AM General LLC	US	94FD5
+ANOV FRANCE	FR	A451
+Accordance Systems Inc.	TW	BC13
+AltoBeam Inc.	CN	D8EB
+Annapurna labs	IL	94FDC 94FDE
+Apple, Inc.	US	00E1 0C9F 18EF 5C1B 605F 68C0 6C6D 70AC 9C53 D007
+Arcadyan Corporation	TW	7076 E4D7 F8B0
+BEIJING CUNYIN CHENGQI TECHNOLOGY CO., LTD.	CN	94FD7
+Bee Computing (HK) Limited	HK	F466
+Benu Networks, Inc.	US	F49D
+Bertin GmbH	DE	94FD3
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	7C82
+Broadcom	US	E044
+Brooks Instrument	US	94FD0
+Business Support Consultant Co.,Ltd	CN	A06B1
+CHIPSEA TECHNOLOGIES (SHENZHEN) CORP.	CN	D07D
+COOSEA GROUP (HK) COMPANY LIMITED	CN	D8EF
+Cambridge Medical Robotics Ltd	GB	60CA
+Cavanagh Group International	US	E04A
+Cisco Systems, Inc	US	2CCF 5C06
+Common Networks	US	2876
+Commscope	US	080C 90AB CC79 E8FC
+DEOTRON Co., LTD.	KR	44B2
+Dell Inc.	US	C0BA
+ERECA	FR	68EC
+Electrolux	IT	4407
+EnvyLogic Co.,Ltd.	KR	9CAA
+Espressif Inc.	VG	3851
+Fiberhome Telecommunication Technologies Co.,LTD	CN	5464 907F
+Friday Lab, UAB	LT	A06B5
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	804F
+GEODESIC LTD.	IN	E8FB
+GOGORO TAIWAN LIMITED	TW	F0BF
+Gafachi, Inc.	US	607B
+Gebr. Kemper GmbH + Co. KG	DE	94FDA
+Gentrice tech	TW	74CB
+Google, Inc.	US	ACB1
+HD Hyundai Electric	KR	880D
+HMD Global Oy	FI	A80E
+HOSIN Global Electronics Co., Ltd.	CN	2CBF
+HUAWEI TECHNOLOGIES CO.,LTD	CN	640A 648C 8492 A8D3 C050 C075 D05C E4C6 F895
+Hewlett Packard	US	CC5F
+Hitron Technologies. Inc	TW	BC07
+Hon Hai Precision Ind. Co.,Ltd.	CN	088E 1C84
+Huawei Device Co., Ltd.	CN	00C4 7C74 C4AB C89E
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	841D
+IEEE Registration Authority	US	94FD A06B
+Incogniteam Ltd.	EE	A06B9
+Intel Corporate	MY	14C2 30A7 6826
+Iton Technology Corp.	CN	7097
+Jining SmartCity Infotech Co.Ltd.	CN	A06BD
+Juniper Networks	US	ECF7
+KE Knestel Elektronik GmbH	DE	6C9C
+KUNBUS GmbH	DE	C8A7
+KoCoS Messtechnik AG	DE	A06BB
+KulpLights LLC	US	94FDD
+LUIS Technology GmbH	DE	94FD8
+Lecoo Technology Co.,Ltd.	CN	94FD9
+LeiShen Intelligent System Co.Ltd	CN	507C
+MEIZU Technology Co., Ltd.	CN	6834
+MICRODIA Ltd.	HK	B0B0
+Mindray North America	US	6C51
+Mist Systems, Inc.	US	0073
+Murata Manufacturing Co., Ltd.	JP	F005
+Nanjing zhanyi software technology co., LTD	CN	A06BE
+Nokia	CA	1460
+Nokia Corporation	FI	DCF8
+Nokia Shanghai Bell Co., Ltd.	CN	78A1
+OHSUNG	KR	3425
+PATECH	KR	7C9D
+PERFORMANCE DESIGNED PRODUCTS, LLC	US	EC09
+Panasonic Connect Co., Ltd.	JP	BC0B
+Preferred Robotics, Inc.	JP	280C
+Private		A06BF
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	E0CB
+Qunar.com	CN	A06BC
+RIM	CA	E8B6
+Ring LLC	US	34A4
+Roku, Inc.	US	B859
+Ruckus Wireless	US	742B F090
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	485E
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	8048 F461
+SIEMENS AG, Digital Factory, Motion Control System	GB	6802
+SKY UK LIMITED	GB	7853 B051 C00F
+Sagemcom Broadband SAS	FR	085D 8403
+ShenZhen Chino-e Communication Co., Ltd.	CN	94FD1
+Shenzhen Belon Technology CO.,LTD	CN	8479
+Shenzhen Celltel Communication Technology Co.,Ltd	CN	94FDB
+Shenzhen Gigaopto Technology Co., Ltd.	CN	94FD6
+Shenzhen Neostra Technology Co.Ltd	CN	A06BA
+Shenzhen Nufilo Inc.	CN	A06B4
+SinoGrid Software Systems Inc.	CN	A06B7
+Solberg & Andersen AS	NO	DC51
+Sonavox Canada Inc	CA	30AD
+Syng, Inc.	US	CAA6
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	50AA
+Texas Instruments	US	448A C899
+Vantive Manufacturing Pte Ltd	SG	94FD4
+Viableware, Inc	US	B43B
+Videx Electronics S.p.A.	IT	A06B2
+VusionGroup	AT	4022
+WiSA Technologies Inc	US	94E4
+Wuhan Rui Ying Tong Network Technology Co., Ltd(China)	CN	A06B6
+Xenox IT & Kommunikations GmbH	AT	F446
+YUNZHI IOT TECHNOLOGY CO,.LIMITED	HK	94FD2
+YUSUR Technology Co., Ltd.	CN	7439
+Zyxel Communications Corporation	TW	ECB3
+data-complex GmbH	DE	E07D
+iComm HK LIMITED	HK	A4A0
+iLoda Solutions Limited	HK	A06B3
+s&t embedded GmbH	DE	A06B0
+vivo Mobile Communication Co., Ltd.	CN	BCCB
+zte corporation	CN	14BF 74EA

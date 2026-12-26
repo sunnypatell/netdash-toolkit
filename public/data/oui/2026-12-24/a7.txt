@@ -1,0 +1,107 @@
+1MORE	CN	78EB
+AKOM Technologies Private Limited	IN	ECB11
+Aboundi, Inc.	US	5015
+Alcatel Lucent	IT	4C4B 8483
+Amazon Technologies Inc.	US	74EA
+Amphenol	US	7814
+Annapurna labs	IL	ECB12 ECB1A
+Apple, Inc.	US	30F5 44F4 6829 78C7 E830
+Artisight, Inc.	US	ECB1E
+Avaya Inc	US	64DD
+Barrot Technology Co.,Ltd.	CN	ECAD
+BodyMedia, Inc.	US	94BC
+Bointec Taiwan Corporation Limited	TW	2087
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	E8B6
+Broadcom Limited	US	4046
+CHENGDU KT ELECTRONIC HI-TECH CO.,LTD	CN	DC06
+CHICONY POWER TECHNOLOGY (DONGGUAN) CO,. LTD.	CN	ECB15
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	3846
+Cellco Partnership	US	E4FD
+Cisco Systems, Inc	US	0042 0441 08E9 EC8D F83A
+Compressor Controls Corp	US	DCD9
+Digital Audio Labs	US	ECB16
+EM Microelectronic	CH	90BF
+Ensemble Designs, Inc.	US	B02A
+Espressif Inc.	VG	AC04 B032
+FUTABA CORPORATION	JP	F0B2
+Fiberhome Telecommunication Technologies Co.,LTD	CN	B0D2
+Fischer International Systems Corporation	US	34BA
+GST Co., Ltd.	KR	F064
+Google, Inc.	US	CCC1
+HTC Corporation	TW	6469
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2066 2C97 2C9E 502B 505B C876 DC82 E4C5 E4D0
+HUNAN AIMAG INTELLIGENT TECHNOLOGY CO.,LTD	CN	54A0
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	C802
+Hiromokuten Co.,Ltd.	JP	ECB1C
+Hon Hai Precision Ind. Co.,Ltd.	CN	A895
+Honor Device Co., Ltd.	CN	68B4 7003
+Huawei Device Co., Ltd.	CN	2499 6051
+IEEE Registration Authority	US	ECB1
+ITX security	KR	0084
+Intel Corporate	MY	E4A0
+JSW PACIFIC CORPORATION	TW	9083
+Jiang Su Fulian Communication Technology Co.,Ltd	CN	3071
+Juniper Networks	US	F439
+LG Electronics (Mobile Communications)	KR	7422
+Lytx	US	5848
+MCST ZAO	RU	98B0
+MRV Communications (Networks) LTD	IL	3C2B
+Microsoft Corporation	US	E82F
+Murata Manufacturing Co., Ltd.	JP	44CF
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	101A
+Nanjing Xinyun Technology Co., Ltd	CN	ECB10
+Neuralink Corp.	US	8096
+New H3C Technologies Co., Ltd	CN	5C21 9448
+Nokia Corporation	FI	6C80
+OnePlus Technology (Shenzhen) Co., Ltd	CN	2CEF
+Pakedge Device and Software Inc.	US	90C1
+Palo Alto Networks	US	E449
+Perples	KR	8488
+Polytron Vertrieb GmbH	DE	A063
+Print International Limited	HK	ECB19
+Qingdao Haier Technology Co.,Ltd	CN	18F1
+Ragentek Technology Group	CN	883C
+Roku, Inc.	US	B037
+Ruckus Wireless	US	5033
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	B4C6
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	7CB0
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	1C70 C42B
+SHENZHEN OLANBOA TECHNOLOGY CO., LTD	CN	20F9
+SK Mtek Limited	HK	1043
+SKY UK LIMITED	GB	24DC
+SYStronics Co., Ltd.	KR	C829
+Sagemcom Broadband SAS	FR	D856
+Shenzhen Adreamer Elite Co.,Ltd	CN	ECB1B
+Shenzhen Lanroot Technology Co., Ltd	CN	ECB17
+Shenzhen MEK Intellisys Pte Ltd	CN	1888
+Shenzhen Yipinfang Internet Technology Co.,Ltd	CN	6030
+Shenzhen zhst video technology co.,ltd	CN	ECB18
+Sichuan Ruiting Zhihui Technology Co., Ltd	CN	ECB14
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	B892
+Sichuan tianyi kanghe communications co., LTD	CN	483C
+Silicon Laboratories	US	2016
+Solar76	US	D4EA
+Strongbyte Solutions Limited	GB	ECB13
+TECNO MOBILE LIMITED	HK	4086
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	5403
+TP-Link Systems Inc	HK	B0B9
+TP-Link Systems Inc	US	F031
+TP-Link Systems Inc.	US	ACF1
+Texas Instruments	US	2C74
+Trevil srl	IT	3409
+True Technologies Inc.	KR	2C80
+USU TELECOM INDIA PRIVATE LIMITED	IN	ECB1D
+Ubiquiti Inc	US	7041
+Vantiva USA LLC	US	08C0 1093
+Verizon Business	US	C80A
+Verkada Inc	US	E000
+Wuxi Xinjie Electric Co.,Ltd	CN	B85E
+XIAMEN LEELEN TECHNOLOGY CO., LTD	CN	E888
+YOUNGBO ENGINEERING INC.	KR	6CFA
+Zhejiang Dahua Technology Co., Ltd.	CN	148B
+Zhejiang Tmall Technology Co., Ltd.	CN	F863
+currentoptronics Pvt.Ltd	IN	142B
+iD corporation	JP	586F
+miControl GmbH	DE	2083
+sTraffic	KR	E8F2
+zte corporation	CN	3CAE 484E 6C5F 748E 94B7

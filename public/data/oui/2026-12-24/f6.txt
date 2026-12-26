@@ -1,0 +1,109 @@
+AVI Pty Ltd	AU	9CDDA
+Amazon Technologies Inc.	US	40BC 683B
+Anhui Dynamic Power Co., Ltd.	CN	64F7
+Annapurna labs	IL	9CDD0
+Apple, Inc.	US	089C 1843 1C4C 2477 348D 94A3 94D6 A4E6 A4E8 B41C B8B1 C850 F01C
+Axiom Memory Solutions, Inc.	US	1897
+Ayecka Communication Systems LTD	IL	CC7A
+Beijing Sifang Automation Co., Ltd.	CN	9CDD2
+Berthold Technologies GmbH and Co.KG	DE	5466
+CAMA（Luoyang）Electronics Co.，Ltd	CN	9CDD9
+Capital Engineering & Research Incorporation Ltd.	CN	9CDD4
+Carrier Fire & Security	NL	9C1A
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	644D
+Chipsea Technologies (Shenzhen) Crop.	CN	987A
+Cisco Systems, Inc	US	0063 649D
+Commscope	US	7412
+CowManager	NL	E8D77
+Cross Point BV	NL	844C
+D-Link International	SG	BC85
+Dediprog Technology Co. Ltd.	TW	F446
+EVK DI Kerschhaggl GmbH	AT	38ED
+Ecocentric Energy	AU	30B9
+Edifier International	CN	5858
+Emergent Solutions Inc.	CA	E8D7E
+Espressif Inc.	CN	48EE
+Espressif Inc.	VG	E80A
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	54C5
+Fiberhome Telecommunication Technologies Co.,LTD	CN	C8C8 E078 FC47
+Fibocom Wireless Inc.	CN	64BB
+Foshan Synwit Technology Co.,Ltd.	CN	9CDDD
+GET Engineering	US	08F8
+GUANGZHOU PANYU JUDA CAR AUDIO EQUIPMENT CO.,LTD	CN	E8D7B
+Geminico co.,Ltd.	KR	9492
+Geomodeling Wuxi Technology Co. Ltd.	CN	BC1C
+Google, Inc.	US	0020
+Guangzhou LANGO Electronics Technology Co., Ltd.	CN	9CDDB
+HTC Corporation	TW	741C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2403 54E2 C0C2 C0EC E854
+Hangzhou H3C Technologies Co., Limited	CN	802E
+Hangzhou Kuaiyue Technologies, Ltd.	CN	C036
+Hefei BOE Vision-electronic Technology Co.,Ltd.	CN	E8D79
+Hewlett Packard Enterprise	US	305D
+Honor Device Co., Ltd.	CN	94F2
+Huawei Device Co., Ltd.	CN	0879 3C92 5407 88DC 9044
+IEA S.R.L.	AR	D43F
+IEEE Registration Authority	US	9CDD E8D7
+INTEGRA Metering AG	CH	E8D78
+ITEL MOBILE LIMITED	HK	682B
+Intel Corporate	MY	100A 14D8 30EF 344B 6077 6CDA
+Ithor IT Co.,Ltd.	CN	9CDD1
+Ivostud GmbH	DE	E8D7A
+Jiang Su Fulian Communication Technology Co.,Ltd	CN	E874
+Jinan Ruolin Video Technology Co., Ltd	CN	E8D72
+Juniper Networks	US	E02D
+KXT Technology Co., Ltd.	TW	9CDD7
+Kunshan JADE Technologies co., Ltd.	CN	501A
+Kyoto University	JP	58BF
+LG Electronics (Mobile Communications)	KR	ACF7
+Lighting New Energy Technology Co., Ltd.	CN	9CDDC
+Massive Beams GmbH	DE	E8D76
+MatX	US	FC84
+Microsoft Corporation	US	E873
+Miovision Technologies Incorporated	CA	84FA
+Mono Technologies Inc.	US	E8D70
+Motion Analysis Corporation	US	F069
+Multimedia Pacific Limited	HK	1850
+NETGEAR	US	8C7D
+NIO Co., Ltd.	CN	F09C
+Nintendo Co.,Ltd	JP	E0B5
+Nokia	CA	248D
+PRECISION FUKUHARA WORKS,LTD.	JP	E8D71
+Panasonic Taiwan Co.,Ltd.		34D2
+Phyplus Technology (Shanghai) Co., Ltd	CN	5C16
+RYEEX Technology Co.,Ltd.	CN	9CDD3
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	1005
+Relay, Inc.	US	70CF
+Ricardo Prague, s.r.o.	CZ	9C7D
+Ruckus Wireless	US	9465
+S.E.TECHNOLOGIES LIMITED	JP	C88D
+SHARP Corporation	JP	342D
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	F8B7
+SNCF MOBILITÉS	FR	ECBD
+Sagemcom Broadband SAS	FR	3000
+Samsung Electronics Co.,Ltd	KR	5CDC 747A
+Savari Inc	US	9CDD8
+Schneider Electric Fire & Security Oy	FI	7461
+Shanxi ZhuoZhi fei High Electronic Technology Co. Ltd.	CN	9CDDE
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	B853
+Shenzhen Xtooltech Co., Ltd	US	9CDD6
+Silicon Laboratories	US	8C81 EC4C
+Solid State Storage Technology Corporation	TW	3801
+Sonos Inc.	US	6020
+Sonos, Inc.	US	F0C1
+Syes srl	IT	2806
+TERUMO CORPORATION	JP	6073
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	9052
+Texas Instruments	US	A0FD
+Tuya Smart Inc.	US	7C66
+Whitesky Science & Technology Co.,Ltd.	CN	F044
+Xia Men UnionCore Technology LTD.	CN	587B
+Xiaomi Communications Co Ltd	CN	145A 9821
+Xiphos Systems Corp.	CA	E8D74
+ZIEHL-ABEGG SE	DE	E8D73
+ZhuoPuCheng (Shenzhen) Technology.Co.,Ltd.	CN	E8D7D
+b8ta Inc.	US	9CDD5
+clover Co,.Ltd	KR	E8D7C
+emicrotec	AT	E8D75
+vivo Mobile Communication Co., Ltd.	CN	1081
+zte corporation	CN	0806 38CF 3C52 F447

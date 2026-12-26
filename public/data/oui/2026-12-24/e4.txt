@@ -1,0 +1,144 @@
+AIO SYSTEMS	ZA	9C501
+ALTOS COMPUTING (INDIA) PRIVATE LIMITED	IN	7CA10
+APISTE CORPORATION	JP	7424
+APR, LLC	US	10AF
+ART Finex Co.,Ltd.	JP	FC982
+ASIX Electronics Corporation	TW	F83B
+AUO DISPLAY PLUS CORPORATION	TW	9C50A
+AVCON Information Technology Co.,Ltd.	CN	FC989
+Actiontec Electronics, Inc	US	F8FB
+Akenori PTE LTD	SG	80DAE
+Amazon Technologies Inc.	US	3C41 5888 B454
+Annapurna labs	IL	7CA19 7CA1C
+Apple, Inc.	US	0C41 543A ACB5 E4AB
+Arista Networks	US	CCD1
+Automatic Bar Controls Inc.	US	342A
+AzureWave Technology Inc.	TW	C034
+BCD SRL	AR	9C50D
+BEIJING TRANSTREAMS TECHNOLOGY CO.,LTD	CN	9C507
+BHR Tech GmbH	AT	54A9
+Beijing Gaokezhongtian Technology Co Ltd	CN	80DA3
+Beijing Yuantel Technolgy Co.,Ltd-Shenzhen Branch	CN	80DA4
+BlackBerry RTS	CA	A4B8
+BroadMedia Co., Ltd.	KR	80DA6
+CAVALRY STORAGE INC	US	80DA5
+CENTRON COMMUNICATIONS TECHNOLOGIES FUJIAN CO.,LTD	CN	5876
+Caterpillar Inc.	US	0A71
+Changzhou Leading Weighing Technology Co., Ltd	CN	FC988
+China Mobile IOT Company Limited	CN	B46B
+Chipsea Technologies (Shenzhen) Corp.	CN	5052
+Ciena Corporation	US	D4C3
+Cisco Meraki	US	18F3
+Cisco Systems, Inc	US	30DB 44D9 7022
+Cummins Inc	US	7CA1B
+Dalian Roiland Technology Co.,Ltd	CN	80DAD
+De Haardt bv	NL	7CA12
+Dongguan City Boqun Electronic Technology Co., Ltd.	CN	7CA1E
+E Haute Intelligent Technology Co., Ltd	CN	FC987
+EVER Sp. z o.o.	PL	80DAC
+Elcus	RU	80DA9
+Espressif Systems (Singapore) Pte. Ltd	SG	1CCB
+Extreme Networks, Inc.	US	44E6
+FN-LINK TECHNOLOGY LIMITED	CN	54BD
+FN-LINK TECHNOLOGY Ltd.	CN	58EB
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	F4D7
+Fiberhome Telecommunication Technologies Co.,LTD	CN	24C8 F8A4
+GIGA Copper Networks GmbH	DE	FC98B
+Google, Inc.	US	B0D5
+Guangzhou Pinzhong Electronic Technology CO., LTD	CN	80DA1
+Guangzhou Sageran Technology Co., Ltd.	CN	8C68
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	9068
+HAROGIC TECHNOLOGIES PTE. LTD.	SG	7CA1D
+HI Tecnologia Industria e Comercio Ltda	BR	7CA15
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0006 F0A2 F451
+Hewlett Packard Enterprise	US	50E0
+Hon Hai Precision Ind. Co.,Ltd.	CN	7800
+Huawei Device Co., Ltd.	CN	0CA0 30D8 94BA
+IEEE Registration Authority	US	7CA1 80DA 9C50 FC98
+ISR Technologies Israel Ltd	IL	7CA16
+Infinity Electronics Ltd	GB	FC98D
+Intel Corporate	MY	54ED 5C2A 80BA F8E3
+Juniper Networks	US	5834
+Kaon Group Co., Ltd.	KR	24CE
+Keenfinity S.A.	PT	7CA17
+Krizer international Co,. Ltd.	CN	80DA8
+LEIFHEIT AG	DE	E409
+LG Electronics	KR	64A5
+Lytx	US	706E
+MCOT INC.	JP	F84E
+Marelli AL&S ALIT-TZ	IT	9C503
+Motorola Mobility LLC, a Lenovo Company	US	4CB6
+Murata Manufacturing Co., Ltd.	JP	D04A
+NEC Platforms, Ltd.	JP	6CDA
+NTCSOFT	KR	FC980
+Nanjing LILO Technology Co. Ltd.	CN	80DAB
+Neutronics	US	80DAA
+New H3C Technologies Co., Ltd	CN	2824 8055
+Neways Advanced Applications	NL	9C505
+Nexthop Systems Inc.	US	E89D
+Nokia	CA	40C6
+OMNITRONICS PTY LTD	AU	449A
+Pi-Coral	US	2876
+Private		7CAA 80DAF
+Qingdao Haier Technology Co.,Ltd	CN	6878
+QuEL, Inc.	JP	FC981
+ROHOTEK(shenzhen) Technology co., LTD	CN	9C508
+Raisecom Technology CO., LTD	CN	6C0D
+Ring LLC	US	5067
+SATEL Ltd	RU	FC98A
+SHARP Corporation	JP	90B0
+SK hynix	KR	AC2E
+SM Instruments	KR	FC985
+SZ Zuvi Technology Co., Ltd.	CN	7CA1A
+Sagemcom Broadband SAS	FR	2C12
+Samsung Electronics Co.,Ltd	KR	04B6 10C2 B05C F026
+Shanghai Kanghai Information System CO.,LTD.	CN	FC983
+Shenzhen Chengzhao Technology Co., Ltd.	CN	9C500
+Shenzhen Coslight Technology Co.,Ltd.	CN	9C50B
+Shenzhen GW Technology Co., LTD	CN	9C506
+Shenzhen HQVT TECHNOLOGY Co.,LTD	CN	9C509
+Shenzhen Jingxun Technology Co., Ltd.	CN	0891
+Shenzhen Kuki Electric Co., Ltd.	CN	9C50E
+Shenzhen Liandian Communication Technology Co.LTD	CN	7CA18
+Shenzhen Lixun Technology Co., Ltd.	CN	9C502
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	8CDB
+Shenzhen NEED technology Ltd.	CN	84D9
+Shenzhen Sande Dacom Electronics Co., Ltd	CN	08DF
+Shenzhen Visteng Technology CO.,LTD	CN	AC03
+Shortcut Labs	SE	80DA7
+Sichuan AI-Link Technology Co., Ltd.	CN	5078
+Sichuan Changhong Electric Ltd.	CN	0000
+Silicon Laboratories	US	6CA4
+Siretta Ltd	GB	FC98C
+Sony Corporation	JP	A053
+Sony Interactive Entertainment Inc.	JP	0021
+Spark srl	IT	2007
+Strato Automation Inc.	CA	9C504
+TIH Microelectronics Technology Co. Ltd.	CN	FC98E
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	C02D
+TRULY ELECTRONICS MFG.,LTD	CN	7CA11
+TScale Electronics Mfg. (Kunshan) Co., Ltd	CN	FC984
+Technical Research Design and Development	US	C82F
+Technicolor (China) Technology Co., Ltd.	CN	1CDD
+Texas Instruments	US	0451 3CB0 C022
+Thurlby Thandar Instruments LTD	GB	80DA2
+Unglaube Identech GmbH	DE	681F
+Videonetics Technology Private Limited	IN	FC986
+Villiger Security Solutions AG	CH	6CCE
+Vodafone UK	GB	308E
+Vybe Audio LLC	US	7CA13
+WITS Co., Ltd	KR	D08C
+WNC Corporation	TW	44EE 5803
+Wearable Inc.	US	D00B
+Weihai Idencoder Electronic Technology Co.,Ltd	CN	7CA14
+Wenzhou Kunmei Communication Technology Co.,Ltd.	CN	243F
+Wheatstone Corporation	US	80DA0
+XTX Markets Technologies Limited	GB	9C50C
+Xconnect	KZ	B84A
+Xiaomi Communications Co Ltd	CN	ACD8
+Zentan	TW	9876
+Zyxel Communications Corporation	TW	A0CB
+mLogic LLC	US	14EC
+vivo Mobile Communication Co., Ltd.	CN	206F
+zhejiang Dusun Electron Co.,Ltd	CN	FC21
+zte corporation	CN	F4AD

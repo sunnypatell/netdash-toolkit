@@ -1,0 +1,97 @@
+2276427 Ontario Inc	CA	EC81
+ALTOGRAPHICS Inc.	KR	E4AE
+AMPAK Technology Inc.	TW	54CB
+AVM GmbH	DE	08D7
+Aidon Oy	FI	442B
+Alibaba Cloud Computing Ltd.	CN	D8E0
+AllDSP GmbH & Co. KG	DE	B874
+Amazon Technologies Inc.	US	1093 C49F
+Annapurna labs	IL	1877 D0865
+Apple, Inc.	US	5C9D 687B 6CCF 7084 780D 8098 A88A B4A5 D895
+AzureWave Technology Inc.	TW	5C56
+BUFFALO.INC	JP	90F3
+CHIPSEA TECHNOLOGIES (SHENZHEN) CORP.	CN	101A
+Camfil	ES	D0869
+Cathay Communication Co.,Ltd	CN	8481
+CertusNet Information Technology Co.,LTD	CN	D086D
+Changsha keruijie lnformation Technology Co.,Ltd	CN	D086B
+China Mobile (Hangzhou) Information Technology Co., Ltd.	CN	208A
+China Mobile Group Device Co.,Ltd.	CN	CCA2
+Cisco Systems, Inc	US	08AD 10C6
+Cloud Network Technology (Samoa) Limited	CN	0CE6
+Commscope	US	7884 80B1 84D8 884E
+Dell Inc.	US	CCE5
+ECS s.r.l.	IT	D086C
+EGYM SE	DE	304C
+EM Microelectronic	CH	FC3E
+EPHI B.V.	NL	D0863
+Earda Technologies co Ltd	CN	F002
+Energiekonzepte Deutschland GmbH	DE	D0868
+Espressif Systems (Singapore) Pte. Ltd	SG	9CD5
+Extreme Networks, Inc.	US	78A3
+FN-LINK TECHNOLOGY Ltd.	CN	A809
+Fiberhome Telecommunication Technologies Co.,LTD	CN	C0A4 E0E8
+Fihonest communication co.,Ltd	CN	7CD2
+Fresh AB	SE	4C2D
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	B0EA
+Global Fire Equipment S.A.	PT	88B6
+GoPro	US	D885
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0CBF 28B0 3471 60A4 682E CCA0
+Hero Health Inc.	US	D086A
+Hewlett Packard Enterprise	US	7020
+Hon Hai Precision Ind. Co.,Ltd.	CN	80CA
+Houston Radar LLC	US	D0864
+Huawei Device Co., Ltd.	CN	3010 303B 786E
+IEEE Registration Authority	US	D086
+IFTER Jerzy Taczalski	PL	9C1B
+Intel Corporate	MY	581D B491 F434
+Invenit BV	NL	2C62
+Juniper Networks	US	4C14 FC43
+Kontron eSystems GmbH	DE	ECBF
+LG Electronics	KR	580A
+LG Innotek	KR	F8FE
+LVS Co.,Ltd.	KR	CC35
+Lanbowan Technology Ltd.	CN	B06C
+Lenovo	US	8021
+Lenovo Future Communication Technology (Chongqing) Company Limited	CN	9C13
+Lucid Motors	US	AC5B
+MERCURY CORPORATION	KR	0CCD
+Microsoft Corporation	US	C865
+MitraStar Technology Corp.	TW	2C82
+Motorola Mobility LLC, a Lenovo Company	US	A875
+Murata Manufacturing Co., Ltd.	JP	8490
+NAKAYO Inc	JP	F451
+NEXCON Technology Co.,ltd.	KR	24D5
+NST Audio Ltd	GB	DC2C
+NXP USA, Inc	US	101D
+New H3C Technologies Co., Ltd	CN	142D 8CA5
+Ningbo Shunyun Electronics Co.,Ltd.	CN	7CA0
+OHSUNG	KR	686A
+PROVCOM LTD	US	D0861
+Private		6020 D0867
+RTNET	KR	5C6A
+SERCOMM PHILIPPINES INC	PH	BCE5
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	D0860
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	BC80
+SKY UK LIMITED	GB	C85A
+SUNGJIN C&T CO.,LTD	KR	D4DF
+Samsung Electronics Co.,Ltd	KR	14E5 30FB
+Shandong Zhongan Technology Co., Ltd.	CN	8C5F
+Shenzhen Ntmer Technology Co., Ltd.	CN	D0866
+Sony Interactive Entertainment Inc.	JP	5C66
+TMLake Technology Ltd.,	CN	D0862
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3472
+TTC MARCONI s.r.o.	CZ	8876
+Todaair Electronic Co., Ltd	CN	7437
+Valeo Schalter und Sensoren GmbH	DE	88F2
+Vantiva USA LLC	US	5830 B048
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	1C5A
+WNC Corporation	TW	5871
+WUXI SKY CHIP INTERCONNECTION TECHNOLOGY CO.,LTD.	CN	0445
+Wacom Co.,Ltd.	JP	4C8A
+Zhone Technologies, Inc.	KR	D0FB
+Zitte corporation	JP	8855
+testo Instruments (Shenzhen) Co., Ltd.	CN	E806
+vivo Mobile Communication Co., Ltd.	CN	D0EA E452
+withnetworks	KR	D086E
+zte corporation	CN	3477 48D9 7882

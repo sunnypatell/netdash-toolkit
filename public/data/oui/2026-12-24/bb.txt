@@ -1,0 +1,119 @@
+ACCTON TECHNOLOGY CORPORATION	TW	548F
+AK-NORD EDV VERTRIEBSGES. mbH	DE	08CC
+Absolute Analysis	US	24C1
+Amazon Technologies Inc.	US	003A
+Apple, Inc.	US	705B A856 A8CF B0A9 BC58 D82C
+AutarcTech GmbH	DE	A03E8
+Avaya Inc	US	383C
+AzureWave Technology Inc.	TW	50B5 9443
+BYD Precision Manufacture Company Ltd.	CN	981E
+Beijing HuaqinWorld Technology Co,Ltd	CN	600C
+Beijing Techshino Technology Co., Ltd.	CN	A03EB
+BlackBerry RTS	CA	341F
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	28ED
+Bull Creek Technologies	US	3028A
+CANON INC.	JP	00C1
+COL GIOVANNI PAOLO SpA	IT	2076
+COMSYS Communications Systems Service GmbH	DE	A03E4
+Cellslink Intelligence Technology Co,Ltd	CN	30283
+Chicony Electronics Co., Ltd.	TW	4C58
+Cisco Meraki	US	DCFA
+Cisco Systems, Inc	US	20C0 EC78
+Commscope	US	8469
+Cosco Electronics Co., Ltd.	KR	7C6F
+Dell Inc.	US	A46D
+Digital Reach Pvt Ltd	IN	30280
+Digivoice Tecnologia em Eletronica Ltda	BR	ECAE
+DirectOut GmbH	DE	A03E2
+ENERES Co.,Ltd.	JP	B86D
+Earda Technologies co Ltd	CN	641E
+Embrane	US	C8D3
+Espressif Systems (Singapore) Pte. Ltd	SG	B811
+Ewig Industries Macao Commercial Offshore Ltd	CN	A03EC
+Extreme Networks, Inc.	US	DC3D
+FN-LINK TECHNOLOGY LIMITED	CN	1826
+FairPhone B.V.	NL	30281
+Filo SRL	IT	A03EA
+Flextronics Tech.(Ind) Pvt Ltd	IN	083C
+Full Solution Telecom	CO	DC96
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	C8B4
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	E8A8
+Google, Inc.	US	443B
+Guangdong Nufront CSC Co., Ltd	CN	B823
+HME Co., Ltd.	TW	008E
+HUAWEI TECHNOLOGIES CO.,LTD	CN	60EB C403 CCFE
+HUIZHOU HENGDU ELECTRONICS CO.,LTD.	CN	30284
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	10F3
+Hangzhou Ezviz Software Co.,Ltd.	CN	20BC
+Huawei Device Co., Ltd.	CN	001C 181C 1841 C881 D4E6
+Husqvarna AB	SE	94AE
+IEEE Registration Authority	US	3028 A03E
+IVision Electronics Co.,Ltd	CN	A03E1
+IndiaVP Semiconductor Pvt Ltd	IN	3028D
+Infinix mobility limited	HK	28B2 4C6F
+Intel Corporate	MY	0060
+Jabil Circuit Hungary Ltd.	HU	20C6
+JiangSu Shenzhou Semiconductor Technology Co.,Ltd	CN	3028B
+Kahf Software Limited	GB	30288
+Kellendonk Elektronik GmbH	DE	BCC9
+Lime Instruments	US	A4AF
+Link Labs	US	A03E0
+MSGQ TECHNOLOGIES SERVICES PRIVATE LIMITED	IN	30287
+ManTech International Corporation	US	A03E5
+Maxio Technology (Hangzhou) Ltd.	CN	7888
+Messtechnik Sachs GmbH	DE	A03EE
+Micro-Star INTL CO., LTD.	TW	D8C1
+Motorola Mobility LLC, a Lenovo Company	US	3426
+NUU, Inc.	US	648F
+NVIDIA Corporation	US	4C47
+Nintendo Co., Ltd.	JP	7C8A
+Nokia Solutions and Networks India Private Limited	IN	785C
+OCTOTHORPE CORP.	US	0001 0201
+OJSC Ufimskiy Zavod Promsvyaz	RU	1CA8
+OnePlus Technology (Shenzhen) Co., Ltd	CN	307D
+OzVision America LLC	US	3823
+Pakedge Device and Software Inc	US	C4EA
+Pavilion Data Systems Inc	US	04F9
+Phicomm (Sichuan) Co.,Ltd.	CN	9899
+Private		A03EF
+RNET Technologies, Inc.	US	2859
+ROOMIO LIMITED	CY	30282
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	78C1
+SHL Telemedicine International Ltd.	IL	D080
+SIMTEC Elektronik GmbH	DE	A03E7
+Sagemcom Broadband SAS	FR	B0E5
+Samsung Electronics Co.,Ltd	KR	146E 3CFD B8AF
+Sandal Plc	GB	A03E9
+Satmap Systems Ltd	GB	80EB
+Seiko Epson Corporation	JP	E09E
+Shanghai High-Flying Electronics Technology Co.,Ltd	CN	C489
+Shen Zhen RND Electronic Co.,LTD	CN	9C98
+Shenzhen Minicreate Technology Co.,Ltd	CN	FCA1
+Shenzhen Shuangyunhe Technology Co.,Ltd.	CN	30289
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	24C9
+Shenzhen Talent Technology company limited	CN	A03ED
+Shenzhen Xinguodu Technology Co., Ltd.	CN	3C73
+Shenzhen xeme Communication Co., Ltd.	CN	74D3
+Sino Prime-Tech Limited	CN	E83D
+Sixi Networks Co., Ltd	CN	3043
+StarTop Era (Shanghai ) Intelligent Technology Co., Ltd.	CN	3028E
+Sunwoda Mobility Energy Technology Co., Ltd.	CN	30286
+Synertau LLC	RU	E00C
+TAIRA(Lasersan Advanced Teknoloji Sistemleri A.Ş.)	TR	3028C
+TeraNXT Global India Pvt Ltd.	IN	4056
+Texas Instruments	US	14CC 8426
+Tiinlab Corporation	CN	0043
+UHD Alliance	US	1AFB
+UNGERMANN-BASS INC.	US	00F0
+Vantiva USA LLC	US	509F
+WAVETEL TECHNOLOGY LIMITED	CN	B08B
+WiZ IoT Company Limited	HK	A850
+WiteRiver Technology LLC	RU	A03E3
+WuHan Glory Road Precision Technology Co.,Ltd	CN	30285
+Xiamen Kehua Hengsheng Co.,Ltd	CN	A03E6
+Xiaomi Communications Co Ltd	CN	70E9
+YSTen Technology Co.,Ltd	CN	AC61
+Zebra Information Tech Co. Ltd	CN	C44C
+eero inc.	US	F8BF
+vivo Mobile Communication Co., Ltd.	CN	D4C8 F4C7
+zte corporation	CN	5CEE D061

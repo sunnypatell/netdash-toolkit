@@ -1,0 +1,116 @@
+ABB LV Installation Materials Co., Ltd. Beijing	CN	4CA76
+ADB Broadband Italia	IT	E8E6
+AGILITY ROBOTICS, INC.	US	4CA75
+ALL Winner (Hong Kong) Limited	CN	8084
+ASKEY COMPUTER CORP	TW	B49F
+Aggressive Electronics Manufacturing Services Pvt Limited	IN	18E24
+Aligera Equipamentos Digitais Ltda	BR	04A1
+Amazon Technologies Inc.	US	182E
+Annapurna labs	IL	4CA78
+Apple, Inc.	US	0802 0CC2 486E 4CBF BCEA D875
+Atmaca Elektronik	TR	608D
+AzureWave Technology Inc.	TW	90AE
+BQ	ES	4C03
+BT9	IL	C469
+Beijing HuaDa ZhiBao Electronic System Co.,Ltd.	CN	D41B
+Beijing Jrunion Technology Co., Ltd.	CN	18E26
+Blink by Amazon	US	F0C1
+Bosch (zhuhai) Security Systems Company, Ltd.	CN	ECCDA
+COREIP TECHNOLOGY PRIVATE LIMITED	IN	4CA77
+CT Company	RU	18E23
+Calix Inc.	US	10C5
+Cisco Systems, Inc	US	4810 F470
+Convergence Technologies	US	B847
+CoreOS	US	B447
+Cyanview	BE	4CA72
+Ensor AG	CH	18E20
+Fiberhome Telecommunication Technologies Co.,LTD	CN	0858 0C74 C81B
+Filmetrics Inc.	US	CC98
+G&O Audio Co.,LTD	CN	18E2E
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	9C03
+GoCodeIT Inc	CA	4CA73
+GoPro	US	24F7
+Google, Inc.	US	7446
+Grandstream Networks Inc	US	ECD7
+Grandstream Networks, Inc.	US	C0AD
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	D8EF
+HANGZHOU ZHOUJU ELECTRONIC TECHNOLOGICAL CO.,LTD	CN	18E25
+HUAWEI TECHNOLOGIES CO.,LTD	CN	049E 3096 8877 90F2 9C1A 9C6F D8DF
+HangZhou JuRu Technology CO.,LTD	CN	BCD7
+Hangzhou H3C Technologies Co., Limited	CN	AC09
+Hirschmann Automation and Control GmbH	DE	ECBA
+Hitachi Rail GTS Austria GmbH	AT	ECCDB
+Home Control Singapore Pte Ltd	SG	60B1
+Hot Pepper, Inc.	US	C4F8
+Huawei Device Co., Ltd.	CN	8860 D415
+IEEE Registration Authority	US	18E2 4CA7 ECCD
+IRay Technology Co., Ltd.	CN	909D
+ITOCHU Techno-Solutions Corporation	JP	DCCE
+Infinix mobility limited	HK	98DA
+Intel Corporate	MY	40E0 7862 ACB1
+IntelPro Inc.	TW	C015
+K's Co.,Ltd.	JP	8059
+KONČAR - Electrical Engineering Institute Ltd.	HR	ECCD7
+KYOCERA CORPORATION	JP	4CA7E
+Kano Computing Limited	GB	18E28
+L.T.H. Electronics Limited	GB	ECCD2
+Leader Phone Communication Technology Co., Ltd.	CN	4C87
+Linux Automation GmbH	DE	18E2A
+MERCUSYS TECHNOLOGIES CO., LTD.	CN	942E
+MOTOROLA SOLUTIONS MALAYSIA SDN. BHD.	MY	106F
+Maytronics Ltd.	IL	ACC4
+Murata Manufacturing Co., Ltd.	JP	7014
+N3com	RU	4CA7C
+NGD Systems, Inc.	US	F085
+New H3C Technologies Co., Ltd	CN	902E F488
+NextGen RF Design, Inc.	US	18E2C
+Nexxus Networks Pte Ltd	SG	ECCD0
+Nintendo Co.,Ltd	JP	BC4B
+Nokia Solutions and Networks GmbH & Co. KG	DE	28F5
+OnePlus Technology (Shenzhen) Co., Ltd	CN	4812
+Phoenix Contact GmbH & Co. KG	DE	A81D
+Platypus	KR	ECCD6
+Private		60F4
+RAONARK	KR	4CA7A
+RIM	CA	1411 3C37
+Ruijie Networks Co.,LTD	CN	009C F08D
+SHENZHEN AORO COMMUNICATION EQUIPMENT CO., LTD	CN	18E29
+SHENZHEN XUNLONG SOFTWARE CO.,LIMITED	CN	C02B
+Samriddi Automations Pvt. Ltd.	IN	18E2D
+Samsung Electronics Co.,Ltd	KR	3067 B443 DCA8
+Sansec Technology Co.,Ltd	CN	18E27
+Sartorius Lab Instruments GmbH & Co. KG	DE	18E21
+Sentinhealth	FR	E8C7
+Shanghai Kanghai Information System CO.,LTD.	CN	ECCD1
+Shenzhen Eweat Technology Co.,Ltd	CN	ECCDE
+Shenzhen Grandsun Electronic Co.,Ltd.	CN	E450
+Shenzhen Hollyland Technology Co.,Ltd	CN	4CA71
+Shenzhen Jooan Technology Co., Ltd	CN	18E2B
+Shenzhen Jun Kai Hengye Technology Co. Ltd	CN	983D
+Shenzhen Timekettle Technologies Co.,Ltd	CN	4CA70
+Shenzhen Ting-Shine Technology Co., Ltd.	CN	ECCDD
+Shenzhen Voxtech Co.,Ltd	CN	20CF
+Shenzhen WITSTECH Co.,Ltd.	CN	18E22
+Shooter Detection Systems	US	64F6
+Silicon Laboratories	US	F0BF
+Smart Data (Shenzhen) Intelligent System Co., Ltd.	CN	ECCDC
+Sony Corporation	JP	446C
+Sony Interactive Entertainment Inc.	JP	EC8C
+Sound Health Systems	US	ECCD9
+Standard Backhaul Communications	US	ECCD5
+Suzhou XiongLi Technology Inc.	CN	4CA79
+TRANS AUDIO VIDEO SRL	IT	ECCD8
+Thundercomm Technology Co., Ltd	CN	F0E4
+Vialis BV	NL	ECCD4
+Viessmann Elektronik GmbH	DE	B824
+Webtech Wireless	CA	54E6
+Winterhalter Gastronom GmbH	DE	08F6
+Wuxi Micro Innovation Integrated Circuit Design Co., Ltd	CN	4CA74
+Zyxel Communications Corporation	TW	1C0D
+aFUN TECHNOLOGY INC.	TW	4096
+ddcpersia	IR	4CA7D
+eero inc.	US	20DD EC27
+iSolution Technologies Co.,Ltd.	CN	ECCD3
+traplinked Gmbh	DE	4CA7B
+vivo Mobile Communication Co., Ltd.	CN	2054
+zte corporation	CN	842A 8460 A884 C41E D895

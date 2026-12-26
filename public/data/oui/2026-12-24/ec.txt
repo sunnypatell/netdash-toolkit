@@ -1,0 +1,92 @@
+ADF Technologies Sdn Bhd	MY	2451
+ALPSALPINE CO,.LTD	JP	B402
+ASKEY COMPUTER CORP	TW	2499
+Acumen	US	74F1
+Alfatron Electronics INC	US	30A3
+Allradio Co., Ltd	KR	1C72
+Amazon Technologies Inc.	US	74B2
+Apple, Inc.	US	2895 380D 70E4 7CB1 8C7B 90EA B069 BC5D
+BUFFALO.INC	JP	18E7
+Beijing Xiaomi Mobile Software Co., Ltd	CN	5050
+Belkin International Inc.	US	D85E
+Broadcom Corporation	US	04A9C
+C.O.B.O. SPA	IT	9050
+CCH Technology & intelligence Co., Ltd.	CN	04A95
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	BCA0
+CORETEC Inc.	JP	04A97
+CSG Science & Technology Co.,Ltd.Hefei	CN	24D6
+Cisco Systems, Inc	US	08F5 4C0F A0F9 D035
+Commscope	US	AC80
+Cosesy ApS	DK	9865
+Dell Inc.	US	8C4B
+Dongguan Liesheng Electronic Co.Ltd	CN	E8A3
+Espressif Inc.	VG	244A
+Essec	BE	F039
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	3CDE
+Fiberhome Telecommunication Technologies Co.,LTD	CN	04BB 7442
+Fuzhou Teraway Information Technology Co.,Ltd	CN	7C9B
+GMX SAS	FR	B08F
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	DC4F
+Guangzhou Xinhong Communication Technology Co.,Ltd	CN	04A98
+HORYS TECHNOLOGIES LLC	US	DCE3
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2CA6 B0DD
+Hangzhou Ezviz Software Co.,Ltd.	CN	9413
+Harley-Davidson Motor Company	US	D40C
+Heimi Network Technology Co., Ltd.	CN	DC06
+Hon Hai Precision Ind. CO.,Ltd.	CN	6C5A
+Huawei Device Co., Ltd.	CN	9C61
+Hunan Zetian Zhihang Electronic Technology Co., Ltd.	CN	04A93
+IEEE Registration Authority	US	04A9
+IKEA of Sweden AB	SE	688A
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	58ED
+Intel Corporate	MY	04D8 4099 40BD 68C5
+Juniper Networks	US	44CE
+Kyland-USA	US	7874
+Leegiot Intelligent Technology Co., Ltd.	CN	04A9A
+LinkedHope Intelligent Technologies Co., Ltd	CN	D486
+Maple Jet Limited	CA	04A9B
+Motorola Mobility LLC, a Lenovo Company	US	0C8D 3807
+Moultrie Mobile	US	04A90
+Newport Corporation	US	58E1
+Nokia	CA	90E3
+Nokia Corporation	FI	E410
+Nokia Solutions and Networks GmbH & Co. KG	DE	485B
+Novatek Microelectronics Corp.	TW	3811
+Owl Home Inc.	US	F8FE
+Phyplus Microelectronics Limited	CN	34B6
+Private		04A99 B0E1
+Qingdao Goertek Horizons Technology Co.,LTD	CN	8414
+Ruckus Wireless	US	542F
+Ruijie Networks Co.,LTD	CN	78B5
+SHANGHAI CHENZHU INSTRUMENT CO., LTD.	CN	04A96
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	BC23
+SHENZHEN CLOU ELECTRONICS CO. LTD.	CN	6CA1
+SPECTRONITE	FR	04A9D
+Samsung Electronics Co.,Ltd	KR	08A9 1081 38E4 4CEE B071 E4E8
+Sercomm France Sarl	FR	54B0
+Shanghai Heartcare Medical Technology Co.,Ltd.	CN	04A9E
+Shanghai Listent Medical Tech Co., Ltd.	CN	B4F2
+Shanghai Qihui Telecom Technology Co., LTD	CN	7822
+Shanghai Vic Lab Intelligent Technology Co.,Ltd.	CN	04A94
+ShenZhen Linked-Z Intelligent Display Co., Ltd	CN	CCB7
+Shenzhen Along Electronics Co., Ltd	CN	307C
+Shenzhen SDMC Technology CO.,Ltd.	CN	2CF7
+Shenzhen TINNO Mobile Technology Corp.	CN	0C84
+Siemens AG	DE	40F8
+Silicon Laboratories	US	9432
+Soraa, Inc.	US	4CEF
+Studds Accessories LTD	IN	04A91
+Super Micro Computer, Inc.	US	3CEF
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	F438
+Texas Instruments	US	0C80 289A 6CEB 7C79
+Ubiquiti Inc	US	FCDA
+Wuhan IPG Technologies Co., Ltd.	CN	B4FF
+Xiamen CamThink Technology Co ., Ltd	CN	04A92
+Xiaomi Communications Co Ltd	CN	000A
+YODO Technology Corp. Ltd.	TW	6862
+Zero Boundary Singularity Technology(Shenzhen)	CN	F080
+Zyxel Communications Corporation	TW	B8A3 D8E5
+eero inc.	US	2822 AC85
+silicom	IL	9077
+vivo Mobile Communication Co., Ltd.	CN	6465 D4AB
+zte corporation	CN	A080

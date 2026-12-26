@@ -1,0 +1,92 @@
+AFE Inc.	US	EC0D
+Aclima, Inc.	US	6C79
+Allwinner Technology Co., Ltd	CN	2C2C
+Altice Labs	PT	1C3E
+Amazon Technologies Inc.	US	08FB
+Apple, Inc.	US	1CDC 285D 2CCE 3014 4CCA 508A 60C8 D463
+Avaya Inc	US	C0BC
+BUFFALO.INC	JP	88EE
+Beijing Royaltech Co.,Ltd	CN	64E5
+Beijing Xiaomi Mobile Software Co., Ltd	CN	449F
+Broadcom Limited	US	48D2 FC08
+CIG SHANGHAI CO LTD	CN	6047
+COBI GmbH	DE	7C4E
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	58F0
+China Mobile Group Device Co.,Ltd.	CN	3C4F
+Chiun Mai Communication System, Inc	TW	5C9E
+Cisco Meraki	US	5C9B
+Cisco Systems, Inc	US	00D2 1025 2C41 3C31 50A8 9CAD B8D6 D04C
+Commscope	US	5C1A E440
+Core Brands, LLC	US	F82E
+DVR C&C Co., Ltd.	KR	8487
+Danfoss Solar Inverters	DK	580D
+Dish Technologies Corp	US	2867
+Espressif Inc.	VG	8821
+Facebook Inc	US	48DD
+Feitian Xunda(Beijing) Aeronautical Information Technology Co., Ltd.	CN	9C11
+Fiberhome Telecommunication Technologies Co.,LTD	CN	F43E
+FiveCo	US	3CD5
+GERTEC BRASIL LTDA	BR	78B0
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B4E6
+GoPro	US	0447
+HMD Global Oy	FI	AC75
+HON HAI-CCPBG PRECISION IND.CO.,LTD.	TW	98D3
+HP Inc.	US	7C58
+HUAWEI TECHNOLOGIES CO.,LTD	CN	149F 4802 7873 9C66 A0E3 C4CD
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	209E
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	28BE
+Hewlett Packard	US	94A5
+Hewlett Packard Enterprise	US	7C3C
+Hisense broadband multimedia technology Co.,Ltd	CN	FC03
+Honor Device Co., Ltd.	CN	C024
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	6425
+IRLAB LTD.	CN	30AC
+Intel Corporate	MY	6018 64BA D07B D07E F0A6
+JetHome LLC	RU	F08D
+June Life Inc	US	C41F
+Kessler Crane Inc.	US	3CBD
+Kraftway Corporation PLC	RU	1CD8
+LG Electronics (Mobile Communications)	KR	00C1
+LVX Western	US	8CFD
+Mellanox Technologies, Inc.	US	5016
+Meta Platforms, Inc.	US	84F7
+Microsoft Corporation	US	8433
+MitraStar Technology Corp.	TW	3460
+Mobile Integration Workgroup	US	7812
+Motorola Mobility LLC, a Lenovo Company	US	84EB
+Mueller Systems	US	0CEB
+New H3C Technologies Co., Ltd	CN	70BF
+Nokia Corporation	FI	5CC8
+PR Electronics A/S	DK	DC5C
+Panasonic Automotive Systems Co.,Ltd	JP	CC63
+Pantech Co., Ltd.	KR	D085
+Power-One	IT	DC26
+Qingdao Haier Technology Co.,Ltd	CN	1490
+SAMJIN Co., Ltd.	KR	A4A0
+Sagemcom Broadband SAS	FR	D094
+Salix Technology CO., Ltd.	TW	2021
+Samsung Electronics Co.,Ltd	KR	3C6C 4C39 8019 B8D8 C46E D8EF
+Seiko Epson Corporation	JP	509C
+Seongji Industry Company	KR	881D
+Sertel Electronics UK Ltd	GB	042F
+Shenzhen Cudy Technology Co., Ltd.	CN	ACA9
+Shenzhen FH-NET OPTOELECTRONICS CO.,LTD	CN	20AF
+Shenzhen KKM Co., Ltd	CN	BC29
+Shenzhen YOUHUA Technology Co., Ltd	CN	A8BA
+Shenzhenshi Xinzhongxin Technology Co.Ltd	CN	0491
+Stuart Manufacturing, Inc.	US	E4A8
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	0800 A84E
+TRUMPF Laser GmbH + Co. KG	DE	7498
+Texas Instruments	US	C446
+Tuya Smart Inc.	US	682D
+UNIONMAN TECHNOLOGY CO.,LTD	CN	3C65
+Vallox Oy	FI	B006
+WNC Corporation	TW	8C9B
+Werma Signaltechnik GmbH & Co. KG	DE	D0A1
+Wingtech Group (HongKong) Limited	HK	C481
+Wingtech Group (HongKong）Limited	HK	2C31
+Wuxi Sunning Smart Devices Co., Ltd	CN	8022
+XTA Electronics Ltd	GB	886D
+eero inc.	US	308E 607D 9CBC
+lignex1	KR	B876
+vivo Mobile Communication Co., Ltd.	CN	E468

@@ -1,0 +1,95 @@
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	B008
+Access IS	GB	5C867
+Actiontec Electronics, Inc	US	7020
+Annapurna labs	IL	F895
+Apple, Inc.	US	1487 441B 5065 88CE C0FB
+Bose Corporation	US	681F
+BrewLogix, LLC	US	D07F
+BrightSky, LLC	US	5C86D
+CANON INC.	JP	6CD8
+CHIPSEN Co.,Ltd.	KR	5C864
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	AC3C
+Cambridge Industries(Group) Co.,Ltd.	CN	4CBF
+Castlenet Technology Inc.	TW	9817
+China Mobile Iot Limited company	CN	FC9F
+Chipsea Technologies (Shenzhen) Crop.	CN	F8F0
+Cisco Systems, Inc	US	008B ACC5
+Commscope	US	B4E8
+Compal Broadband Networks, Inc.	TW	B467
+Cyklop Fastjet Technologies (Shanghai) Inc.	CN	7876
+DIAODIAO(Beijing)Technology CO.,Ltd	CN	D407
+Daisen Electronic Industrial Co., Ltd.	JP	5C86E
+Digitalwatt	IT	E011
+EM Microelectronic	CH	5022 C825
+EMKO ELEKTRONIK SAN VE TIC AS	TR	2C03
+EUROIMMUN Medizinische Labordiagnostika AG	DE	5C865
+Elma Electronic	US	9478
+Espressif Inc.	CN	A062
+Fujian Newland Communication Science Technology Co.,Ltd.	CN	3423
+G-Lab GmbH	CH	F85A
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	88BD
+GE Medical System(China) Co., Ltd.	CN	A017
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	C830
+Gerdes Aktiengesellschaft	DE	6442
+Google, Inc.	US	1C9A
+Guizhou Huaxin Information Technology Co., Ltd.	CN	C8B4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	F48A
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	549F
+Hangzhou Ezviz Software Co.,Ltd.	CN	385D 64FB
+Hangzhou Signwei Electronics Technology Co., Ltd	CN	5C860
+Hewlett Packard Enterprise	US	247F 98B3
+Hitron Technologies. Inc	TW	F049
+Huawei Device Co., Ltd.	CN	2C95 5494 58FC A866 D442
+IBM	US	40E9
+IEEE Registration Authority	US	5C86
+ISO/TC22/SC31	DE	BA1C
+Intel Corporate	MY	6062 D8CA F81E
+Itron UK Limited	GB	5C86B
+Juniper Networks	US	380D E47C
+Kyynel	FI	805E
+LG Innotek	KR	E8E2
+Lexar Electronics(Shenzhen) Co.,Ltd.	CN	CA5B
+MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	8C28
+MILLSON CUSTOM SOLUTIONS INC.	CA	E826
+Microsoft Mobile Oy	FI	383E
+Mobitec AB	SE	F060
+NEOMONTANA ELECTRONICS	BG	EC36
+Net One Partners Co.,Ltd.	JP	08F4
+PEGATRON CORPORATION	TW	789E
+PLANTRONICS, INC.	US	BC92
+Palo Alto Networks	US	A061
+Photon Sail Technologies	SG	5061
+Powerful Devices	AE	BCE5
+Radiant Vision Systems, LLC	US	24DD
+Radius Gateway	US	9078
+SHENZHEN HIVT TECHNOLOGY CO.,LTD	CN	5C868
+Sagemcom Broadband SAS	FR	2CA5 4001
+Samsung Electronics Co.,Ltd	KR	5401 7838 9C7E A874 B0F6
+Shanghai B-star Technology Co.,Ltd.	CN	002C
+Shanghai Notion Information Technology CO.,LTD.	CN	5C862
+Shannon Systems	CN	1892
+ShenYang ZhongKe-Allwin Technology Co.LTD	CN	148E
+Shenzhen Honesty Electronics Co.,Ltd.	CN	9060
+Shenzhen VST Automotive Electronics Co., LTD	CN	5C869
+Sichuan AI-Link Technology Co., Ltd.	CN	0CF5 7835
+Silicon Laboratories	US	5483
+Speco Technologies	US	5C07
+Starcor Beijing Co.,Limited	CN	E8E3
+Sunpet Industries Limited	HK	5C86C
+TECNO MOBILE LIMITED	HK	303C EC2B
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	182C F46D
+TRANWO TECHNOLOGY CO., LTD.	TW	6081
+Telink Micro LLC	US	BC12
+Ubizcore Co.,LTD	KR	4830
+Unfors Raysafe AB	SE	5C86A
+Universal Electronics, Inc.	US	B855
+VPInstruments	NL	5C866
+Valeo Vision Systems	IE	94BB
+Vence Corp	US	7CDD
+VisionVera International Co., Ltd.	CN	60EF
+Xiaomi Communications Co Ltd	CN	4C02 74FA
+Zhone Technologies, Inc.	US	401C
+beijing your wonderful control system technology co.,ltd	CN	5C863
+devolo AG	DE	BCAF
+iSon Tech	TW	5C861
+zte corporation	CN	84C1

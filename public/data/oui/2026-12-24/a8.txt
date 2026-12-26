@@ -1,0 +1,84 @@
+ACiiST Smart Networks Ltd.	IL	38CD0
+Adamson Systems Engineering	CA	C0F0
+Agnigate Technologies Private Limited	IN	9878
+AltoBeam Inc.	CN	9829
+Amazon Technologies Inc.	US	58E8 9022
+Annapurna labs	IL	38CDD
+Apple, Inc.	US	34EB 44FC 686D
+Avaya Inc	US	6C49 FC41
+Beijing Aumiwalker technology CO.,LTD	CN	38CDC
+Beijing Porient Technology Co., Ltd	CN	38CD2
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	E4DF
+Cisco Systems, Inc	US	1029 344E B4B9
+Creatz inc.	KR	2C9C
+Cyclotronics Power Concepts, Inc	US	08A1
+D-Link International	SG	C41D
+DECIMATOR DESIGN	AU	3089
+Dell Inc.	US	4442
+Dongguan Fyrnetics Co., Ltd	CN	38CD3
+EFOCE Technology Co., Ltd.	CN	EC54
+Elitegroup Computer Systems Co.,Ltd.	TW	EC6B
+Espressif Systems (Singapore) Pte. Ltd	SG	105B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	389B 6C58
+Fitbit, Inc.	US	587B
+Fujica System Co., ltd	CN	38CD1
+GeoWAN Pty Ltd	AU	6878
+Google, Inc.	US	8424
+HUAWEI TECHNOLOGIES CO.,LTD	CN	041C 20BF 34A0 5C6A 6828 70E3 84E4 E4B6
+Hewlett Packard	US	3C2A 40F0
+Hewlett Packard Enterprise	US	7CEC
+Histar Digital Electronics Co., Ltd.	CN	B42B
+Huawei Device Co., Ltd.	CN	0842 B498
+IEEE Registration Authority	US	38CD
+Intel Corporate	MY	1079 5839 70D3 A0CD BCA6 C010
+Juni Korea Co., Ltd	KR	6437
+Juniper Networks	US	B06E
+KYOCERA Display Corporation	JP	3443
+Le Shi Zhi Xin Electronic Technology (Tianjin) Limited	CN	E0B8
+Logic S.p.A.	IT	B8AF
+MONAD., Inc.	KR	704C
+Max Way Electronics Co., Ltd.	TW	38CD8
+Microsoft Corporation	US	70A5
+NIC Technologii	RU	38CDA
+New Spin Golf, LLC.	US	DCCF
+Nokia Corporation	FI	042A
+Nokia Solutions and Networks GmbH & Co. KG	DE	60FE
+OUTFORM	US	38CDE
+Orga BV	NL	386B
+Osterhout Design Group	US	805D
+PT Supertone	ID	38CD9
+Panasonic Automotive Systems Asia Pacific(Thailand)Co.,Ltd.	TH	247D
+Qingdao Hisense Hitachi Air-conditioning Systems Co.,Ltd.	CN	38CDB
+Quickset Defense Technologies, LLC	US	3851
+RIM	CA	2C35
+RONGCHEENG GOER TECHNOLOGY CO.,LTD.	CN	7C5D
+Revo Infratech USA Ltd	US	38CD5
+S Mobile Devices Limited	IN	503A
+SENSAIO PTE LTD	SG	1C52
+SEWOO TECH CO., LTD	KR	44C2
+SHARP Corporation	JP	AC8E
+SIEMENS AG	DE	20B9
+SZ DJI TECHNOLOGY CO.,LTD	CN	045A
+Samsung Electronics Co.,Ltd	KR	0CA7 7873 B825 C823
+SenArch ApS	DK	34DB
+Sentinum GmbH	DE	FC4A
+Shanghai Kanghai Information System CO.,LTD.	CN	38CD7
+ShenZhen Telacom Science&Technology Co., Ltd	CN	146B
+Shenzhen Concox Information Technology Co., Ltd	CN	B428
+Shenzhen Coship Electronics Co., Ltd.	CN	A40F
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	E888
+Silicon Laboratories	US	CC23
+Sony Corporation	JP	30DB
+Sunitec Enterprise Co.,Ltd	CN	FC9A
+THE FURUKAWA ELECTRIC CO., LTD	JP	FCE0
+Texas Instruments	US	AC99 FC9B
+Vantiva USA LLC	US	EC1F
+WHITEvoid GmbH	DE	38CD4
+Wacom Co.,Ltd.	JP	68E1 E848
+Wistron InfoComm(Kunshan)Co.,Ltd.	CN	F40D
+cal4care Pte Ltd	SG	38CD6
+eero inc.	US	C416
+shenzhen trolink Technology Co.,Ltd	CN	F082
+smart light technology	KR	3CED
+vivo Mobile Communication Co., Ltd.	CN	3C0A
+zte corporation	CN	D8C8

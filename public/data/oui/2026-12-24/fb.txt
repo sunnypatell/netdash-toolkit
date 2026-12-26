@@ -1,0 +1,134 @@
+AMPAK Technology,Inc.	TW	08EA
+ASKEY COMPUTER CORP	TW	D85E
+ASRock Incorporation	TW	5466
+ATRALTECH	FR	98F5
+AXACORE	US	D811
+AltoBeam Inc.	CN	B4E3
+Amazon Technologies Inc.	US	D8D6
+Amplitech Group, Inc.	US	64CE
+Anvil Systems Group, Inc.	US	94A77
+Apple, Inc.	US	0CCF 3C02 4442 6042 687E 78D8 A0C5 D48E E8E9
+Avaya Inc	US	905B
+Axiado Corporation	US	00F9
+AzureWave Technology Inc.	TW	E81C
+BUFFALO.INC	JP	DC02
+Beijing Leja Tech co., Ltd.	CN	94A72
+Beijing Xiaomi Mobile Software Co., Ltd	CN	905D
+Bridgeport Instruments, LLC	US	6481C
+Bronkhorst High-Tech BV	NL	6481A
+CAVITY EYE	HU	94A75
+CHIPSEA TECHNOLOGIES (SHENZHEN) CORP.	CN	5019
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	5C3A
+Central Denshi Seigyo	JP	8443
+ChengDu KeChuang LongXin Sci-tech Co.,Ltd	CN	6481E
+Cisco SPVTG	US	C826
+Cisco Systems, Inc	US	FCFB
+Cloud Corner Ltd.	CN	D868
+Dell Inc.	US	187B
+Dongguan Chuan OptoElectronics Limited	CN	C0F92
+Dongmengling	CN	C0F98
+Dongyang unitech.co.ltd	KR	6481D
+Dropbeats Technology Co., Ltd.	CN	C0F9D
+ELKRON	IT	94A7A
+EM Microelectronic	CH	F4F5
+Emcraft Systems LLC	US	3C96
+Ericsson AB	SE	0466
+Espressif Inc.	VG	004A E899
+Ezurio, LLC	TW	B015
+Fiberhome Telecommunication Technologies Co.,LTD	CN	3C5C
+Franklin Technology Inc.	KR	50FF
+Freescale Semiconductor (China) Ltd.	CN	80F1
+GN Audio A/S	DK	6CED
+GUANG DONG TAKSTAR ELECTRONIC CO.,LTD.	CN	94A73
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	9C77
+Generalplus Technology Inc.	TW	6895
+Google, Inc.	US	A845
+Grand Electronics (HK) Ltd	HK	9812
+HAGUENET	NL	C0F95
+HP Inc.	US	24E3
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2465 28AE 2CD2 30B8 3814 4C45 8006 B4F9 C4AA E45D F4B8
+Hangzhou Dunchong Technology Co.Ltd	US	A48D
+Hon Hai Precision Ind. Co.,Ltd.	CN	90A6
+Honor Device Co., Ltd.	CN	A083
+Huawei Device Co., Ltd.	CN	1470 583E
+IEEE Registration Authority	US	6481 94A7 C0F9
+ITEL MOBILE LIMITED	HK	C0C1
+IVT corporation	CN	C0F96
+Inaxsys Security Systems inc.	CA	94A71
+Intel Corporate	MY	5884 DC48
+KangSheng LTD.	TW	10F0
+Kay Schulze & Karsten Pohle GbR	DE	64815
+LIXIL Corporation	JP	C0F91
+LongSung Technology (Shanghai) Co.,Ltd.	CN	C0F97
+MESOMATIC GmbH & Co.KG	DE	9CF1
+MOBILUS Inc.	KR	64813
+MOBIWIRE MOBILES (NINGBO) CO.,LTD	CN	E48F
+Meizhou Guo Wei Electronics Co., Ltd	CN	DCB8
+Mellanox Technologies, Inc.	US	D858 F07F
+Miba Battery Systems GmbH	AT	A068
+Microsoft Corporation	US	E41E
+Minato Advanced Technologies inc	JP	C0F94
+NPG Technology S.A.	ES	64818
+Narrative AB	SE	64811
+Navitas Digital Safety Ltd	GB	C0F9E
+Nintendo Co., Ltd.	JP	CC65
+Nokia Solutions and Networks GmbH & Co. KG	DE	A840
+Optimal Audio Ltd	GB	4CF4
+Optomind Inc.	KR	545A
+PPC Broadband Inc.	US	6492
+Pricer AB	SE	64814
+Private		6481F
+Qingdao Goertek Horizons Tecnology Co.,LTD	CN	7417
+Quectel Wireless Solutions Co.,Ltd.	CN	80F0
+Ragentek Technology Group	CN	28D3
+Reichert Inc.	US	94A70
+Renesas Design US Inc.	US	9093
+RoomReady/Zdi, Inc.	US	6450
+Rosenberger Technologies Co.,Ltd.	CN	94A7D
+Ruckus Wireless	US	5896
+SHANGHAI SIMCOM LIMITED	CN	64810
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	6000
+SHENZHEN COMIX HST CLOUD COMPUTING CO., LTD.	CN	C0F9B
+SHENZHEN ELSKY TECHNOLOGY CO., LTD	CN	C0F9C
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	94B2
+SHENZHEN HEQIANG ELECTRONICS LIMITED	CN	C0F93
+Sagemcom Broadband SAS	FR	2C0F
+Samsung Electronics Co.,Ltd	KR	9827
+Santur Corporation	US	F82F
+Securosys SA	CH	64817
+Sercomm Corporation.	TW	94A76
+Sercomm Japan Corporation	TW	4CFE
+Seven Solutions S.L	ES	64812
+Shanghai Fangzhiwei Information Technology CO.,Ltd.	CN	3094
+Shanghai Hyco Genyong Technology Co., Ltd.	CN	94A79
+Shenzhen Baseus Technology CoLtd	CN	38A0
+Shenzhen Candour Co., Ltd.	CN	C4C8
+Shenzhen Golden Star Technology Ltd	CN	94A7B
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	5C7C
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	ACC2
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	B0DD
+Sichuan Haige Actec Communication Technology Co.,Ltd.	CN	6481B
+Silicon Laboratories	US	3010
+Silver-I Co.,LTD.	JP	94A78
+Skyring Smart Technologies(Shenzhen) Co., Ltd.	CN	94A7E
+Solaborate Inc.	US	94A7C
+TP-Link Systems Inc.	US	B8B3
+TeraByte, Inc.	US	8A16
+Texas Instruments	US	F890
+Tiandi(Changzhou) Automation Co., Ltd.	CN	C0F9A
+UOI TECHNOLOGY CORPORATION	TW	94A74
+Ubiquiti Inc	US	B4E4
+VusionGroup	AT	188E
+WISEWARE, Lda	PT	5458
+WiseSec L.t.d	IL	A870
+Wuhan Zmvision Technology Co. Ltd.	CN	3068
+XIMO Communication Technology Co., Ltd	CN	64816
+Xerox Corporation	US	C0F90
+Xiamen IPRT Technology CO.,LTD	CN	B8AF
+Zebra Technologies Inc.	US	9429
+Zhongshan Camry Electronic Company Limited	CN	6401
+hiQview Corporation	TW	64819
+iMin Technology Pte. Ltd.	SG	C854
+vivo Mobile Communication Co., Ltd.	CN	4476 9CD5
+zte corporation	CN	445A
+zxsolution	CN	C0F99

@@ -1,0 +1,92 @@
+ABL GmbH	DE	B0BE
+ALWAYS ON TECH PTE.LTD.	SG	649B
+ASUSTek COMPUTER INC.	TW	70CD
+Actiontec Electronics, Inc	US	4007 4C30
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	3CCD
+Amazon Technologies Inc.	US	5C6B B0A8
+Annapurna labs	IL	3023 84CD3
+Antailiye Technology Co.,Ltd	CN	106A
+Apple, Inc.	US	600E 9CA0 B419 E47F
+Arista Network, Inc.	US	68F4
+Beijing Xiaomi Electronics Co.,Ltd	CN	1CEF
+CCX Technologies Inc.	CA	84CD2
+CHONGQING HUAYI KANGDAO TECHNOLOGY CO.,LTD.	CN	84CDB
+COSTEL.,CO.LTD	KR	F0FE
+Calix Inc.	US	1C76
+China Mobile IOT Company Limited	CN	680F AC6A
+Cisco Meraki	US	C4A3
+Cisco Systems, Inc	US	1845 189D 30B2 3C7F 480A 581C 6CD3 B0CF B0D0 C02A
+Commscope	US	F837
+Corintech Ltd.	GB	98AD
+Dunst tronic GmbH	DE	84CD8
+EAGET Innovation and Technology Co., Ltd.	CN	9403
+ENGISAT LDA	PT	84CDD
+Emotiv Inc	US	84CDE
+Espressif Inc.	CN	0C95
+Espressif Inc.	VG	180E
+Espressif Systems (Singapore) Pte. Ltd	SG	1C84
+FN-LINK TECHNOLOGY Ltd.	CN	C027
+GUTOR Electronic	CH	FC1F
+Google, Inc.	US	08C8 3859
+Grupo Digicon	BR	4C55
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0CA2 4CEF AC32 C005
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	980A
+Hitachi Metals America Ltd	US	2CF2
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	C466
+IEEE Registration Authority	US	84CD
+INSYS icom GmbH	DE	7097
+ITEL MOBILE LIMITED	HK	0CD3
+Infinix mobility limited	HK	7CC1
+Intel Corporate	MY	0CFD DC28
+KingTing Tech.	US	D84C
+LAVA INTERNATIONAL(H.K) LIMITED	CN	3475
+Logic Supply	US	84CD4
+Masimo Corporation	US	C8E8
+Mellanox Technologies, Inc.	US	3C6E
+Micobiomed	KR	7429
+NORALSY	FR	84CD9
+NPP ELIKS America Inc. DBA T&M Atlantic	US	BC55
+NXP Semiconductor (Tianjin) LTD.	CN	20D1
+Nolangroup S.P.A con Socio Unico	IT	C847
+Passif Semiconductor	US	D07E
+Primera Technology, Inc.	US	AC9C
+RFTECH	KR	0043
+S I Sistemas Inteligentes Eletrônicos Ltda	BR	C06F
+SHENZHEN DIYANG SMART TECHNOLOGY CO.,LTD.	CN	A828
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	FC97
+Sagemcom Broadband SAS	FR	985D
+Samsung Electronics Co.,Ltd	KR	3CFE 7423 7CB5 94C1
+Shanghai Smart System Technology Co., Ltd	CN	7434
+ShenZhen ZhongRuiJing Technology co.,LTD	CN	1815
+Shenzhen LTIME In-Vehicle Entertainment System Company Limited	CN	84CD1
+Shenzhen Runhuicheng Technology Co., Ltd	CN	805C
+Shenzhen TCL New Technology Co., Ltd	CN	40F6
+Shenzhen hylitech Co.,LTD	CN	9869
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	24E0
+Silicon Laboratories	US	8C48
+Skspruce Technologies	CN	0442
+Skullcandy	US	747F
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	2037
+Smart Code (Shenzhen) Technology Co.,Ltd	CN	84CD7
+SouXin Corporate	CN	84CD0
+Sphera Telecom	RU	84CDA
+Standar Telecom	RU	7877
+Storage Appliance Corporation	CN	885D
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	7CCA
+TWTG R&D B.V.	NL	84CD6
+Telechips, Inc.	KR	B09E
+Telink Micro LLC	US	7854
+Texas Instruments	US	8C83
+The Warehouse Limited	CN	9CF1
+Tuya Smart Inc.	US	50B9
+Ubiquiti Inc	US	ACA9
+Vizio, Inc	US	0C7D
+WNC Corporation	TW	8C5B
+WORMIT	TW	84CDC
+Xiaomi Communications Co Ltd	CN	9493 F432
+Zhen Shi Information Technology (Shanghai) Co., Ltd.	CN	782A
+Zyxel Communications Corporation	TW	58F3
+citygrow technology co., ltd	HK	7078
+exodraft a/s	DK	84CD5
+mixi,Inc.	JP	00FC
+zte corporation	CN	6C2F B092

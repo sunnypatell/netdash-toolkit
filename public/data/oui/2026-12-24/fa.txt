@@ -1,0 +1,119 @@
+1208815047	KR	50CB6
+AMPAK Technology, Inc.	TW	6CA7
+AMobile Solutions (Xiamen) CO. , LTD.	CN	3CD3D
+ARQ Digital LLC	US	C8E1
+Acubit	DK	5CFB
+Advant sp. z o.o.	PL	50CBE
+Alcatel-Lucent Enterprise	US	2CA2
+Annapurna labs	IL	3CD31
+Apple, Inc.	US	18B7 2085 60CD 7CDF 8CBA 9C76 A8D8 B448
+Arista Networks	US	E05B
+Avaya Inc	US	6C58
+BWS IoT	BR	4CC9
+Beijing Xiaomi Electronics Co., Ltd.	CN	EC5C
+Beijing Xiaomi Mobile Software Co., Ltd	CN	341C
+Bosch Security Systems	PT	50CB9
+CLEVO CO.	TW	805B
+CLOOS ELECTRONIC GMBH	CH	003B
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	4466
+Cambridge Executive Limited	GB	20BB
+Cambridge Industries(Group) Co.,Ltd.	CN	4CCA
+Cisco Systems, Inc	US	6C89 B0EB BCEB
+Combined Public Communications, LLC	US	50CBB
+Corelink Technology Co.,Ltd	CN	3CD3B
+Daeyoung Electronics	KR	9C3C
+Darveen Technology Limited	CN	50CB4
+EM Microelectronic	CH	B091
+EMSTONE	KR	24D6
+Energous Corporation	US	3CD38
+Equalizer Technologies	HK	9457
+Espressif Inc.	VG	ECBC
+FCA	US	EC03
+FLIPPER DEVICES INC	US	0C22
+Fohhn Audio AG	DE	08E0
+GRG Banking Technology Co.,Ltd	CN	3CD34
+Guangdong Uniteddata Holding Group Co., Ltd.	CN	E8F7
+Guangzhou Robustel Technologies Co., Limited	CN	3440
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	BCB8
+Gulf Security Technology Co., Ltd	CN	3CD35
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0828 3C43 3C80 609D 8CDD A0C8
+Harman Connected Services, Inc.	US	3CD33
+Home Control AS	NO	3CD30
+Honor Device Co., Ltd.	CN	48E8 CC95
+Huahao Kunpeng Technology (chengDu) Co.,Ltd.	CN	20DB
+Huaihua Jiannan Electronic Technology Co.,Ltd.	CN	50CB3
+Huawei Device Co., Ltd.	CN	B08B CC66 E823 F0C7
+IEEE Registration Authority	US	3CD3 50CB
+INNONET	KR	98A7
+ISC applied systems corp	CA	186F
+Intel Corporate	MY	E4FD
+JiangSu Fulian Communication Technology Co., Ltd	CN	7C80
+Kempower Oyj	FI	60B1
+Kontakt Micro-Location Sp z o.o.	PL	00B6
+Kyocera AVX Components (Timisoara) SRL	RO	50CB2
+L-tek d.o.o.	SI	50AB
+LCFC(Hefei) Electronics Technology co., ltd	CN	989B
+LG Electronics (Mobile Communications)	KR	CC00
+LIPS Corporation	TW	3CD37
+Medtronic CRM	US	5489
+Mellanox Technologies, Inc.	US	BCBA
+Microsoft Corporation	US	3C06 E4DE
+Mirico	KR	3CD3E
+Motorola Mobility LLC, a Lenovo Company	US	00DE 40FE
+NVIDIA Corporation	US	F0BA
+Naruida Technology Ltd.	CN	3CD32
+New H3C Technologies Co., Ltd	CN	A476
+Nintendo Co.,Ltd	JP	ACE4
+Nokia Solutions and Networks GmbH & Co. KG	DE	5496
+Nox Medical	IS	3CD36
+OptiCore Inc.	KR	043F
+PAD Peripheral Advanced Design Inc.	CA	E41D
+Palo Alto Networks	US	3C30
+Platan sp. z o.o. sp. k.	PL	E0EC
+Preh Car Connect GmbH	DE	407F
+Qihoo 360 Technology Co.,Ltd	CN	D01D
+Qingdao Haier Technology Co.,Ltd	CN	0483
+Reacheng Communication Technology Co.,Ltd	CN	10CE
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	7CD6
+Ruckus Wireless	US	349F
+SHENZHEN MTC CO LTD	CN	60A7
+STRONG Ges.m.b.H.	AT	DCD5
+Sagemcom Broadband SAS	FR	5C25 642B CCF1
+Samsung Electronics Co.,Ltd	KR	0021 543E E4ED
+SenRa Tech Pvt. Ltd	IN	ECF4
+Shanghai Baud Data Communication Co.,Ltd.	CN	FCF7
+Shanghai Flexem Technology Co.,Ltd.	CN	24F3
+ShenZhen More Star Technology Co.,LTD	CN	24D4
+Shenzhen Evertones Quantum Technology Co., Ltd.	CN	50CB1
+Shenzhen Eycom Technology Co., Ltd	CN	94E8
+Shenzhen Hill Technology Co., LTD.	CN	50CB5
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	2819
+Shenzhen Quanxing Technology Co., Ltd	CN	4C9A
+Shenzhen SDMC Technology CP,.LTD	CN	E4E4
+Shenzhen Vplus Communication Intelligent Co., Ltd.	CN	3CD39
+Shenzhen zhong ju Fiber optical Co.Ltd	CN	3CD3C
+Sinepower Lda	PT	5C5A
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	38CA
+Sony Interactive Entertainment Inc.	JP	982E
+T3 Technology Co., Ltd.	TH	9C96
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1C68 5084
+TP-Link Systems Inc	SG	E4C4
+Texas Instruments	US	E45B
+The IMS Company	US	ECAA
+The Scotts Company	US	50CBC
+Tianjin Ronghui microelectronics Technology Co., Ltd.	CN	CAE6
+Trusonus corp.	TW	C884
+Tunai Creative	TW	30B7
+Ubiquiti Inc	US	7429
+UltiMachine	US	3CD3A
+Varex Imaging Finland	FI	50CBA
+VeriFone Systems(China),Inc	CN	50CB8
+Vortex Infotech Private Limited	IN	50CBD
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	A09C
+Xiaomi Communications Co Ltd	CN	98E3
+ZENOPIX TEKNOLOJI SAN VE TIC LTD STI	TR	50CB7
+Zhejiang Tmall Technology Co., Ltd.	CN	287A
+digitron	KR	ACA5
+todoc	KR	50CB0
+vivo Mobile Communication Co., Ltd.	CN	0879 28A0
+zte corporation	CN	FC21

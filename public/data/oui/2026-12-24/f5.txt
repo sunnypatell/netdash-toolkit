@@ -1,0 +1,112 @@
+1MORE	CN	28378
+3isysnetworks	TW	CC38
+ADD-Engineering BV	NL	2832
+AMPAK Technology Inc.	TW	B0C8
+AMPAK Technology,Inc.	TW	C035
+ASAM e.V.	DE	4A7D
+Adaptrum Inc.	US	F0AE
+Amazon Technologies Inc.	US	50DA
+Apple, Inc.	US	5CDA 6049 E0C6 F88C
+Arcadyan Corporation	TW	DC1B
+Atomrock LLC	US	28375
+AzureWave Technology Inc.	TW	DC05
+BBPOS Limited	HK	C8D63
+BEGA Gantenbrink-Leuchten KG	DE	78E5
+Belkin International Inc.	US	24A2
+Brocade Communications Systems LLC	US	C47C
+CHENG UEI PRECISION INDUSTRY CO.,LTD.	TW	E0CA
+CHOFU SEISAKUSHO CO.,LTD	JP	A422
+CRU-Dataport	US	609C
+Cadi Scientific Pte Ltd	SG	9451
+Chengdu BeiZhongWangXin Technology Co.Ltd	CN	9424
+Cisco Systems, Inc	US	0CA4 ACE6
+Codex Digital Limited	GB	2010
+Commscope	US	28D1 8003 A8DD F832
+DSPECIALISTS GmbH	DE	3C2C
+E FOCUS INSTRUMENTS INDIA PRIVATE LIMITED	IN	CC5F
+EM Microelectronic	CH	644E
+EVOTOR LLC	RU	C8D64
+Earda Technologies co Ltd	CN	443E
+Eltako GmbH	DE	C8D6C
+Espressif Inc.	VG	4020 F0BD FCC4
+FN-LINK TECHNOLOGY Ltd.	CN	282B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	D807
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	3C91 9C31
+GlobalReach Technology EMEA Ltd	GB	188B
+Google, Inc.	US	D447 F4D8 F4E8
+HEITEC AG	DE	C8D6E
+HENAN FOXSTAR DIGITAL DISPLAY Co.,Ltd.	CN	C8D6A
+HISENSE ELECTRIC CO.,LTD	CN	3854
+HUAWEI TECHNOLOGIES CO.,LTD	CN	00FD 4C5B 6843 7857 78FD 886E A8AC B48E
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	14F9
+HWH CO., LTD.	KR	247E
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	4CDC 80AE
+Harman/Becker Automotive Systems GmbH	DE	9C5F
+Herbert Waldmann GmbH & Co. KG	DE	28379
+Hewlett Packard Enterprise	US	D4EF
+Hitron Technologies. Inc	TW	B030
+Honeywell Safety Products USA, Inc	US	2837A
+Huawei Device Co., Ltd.	CN	34D7
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	2043
+IEEE Registration Authority	US	2837 C8D6
+IEI Integration Corp.	TW	A009
+IRCO Sistemas de Telecomunicación S.A.	ES	8093
+Institute of microelectronic applications	CZ	5C0D
+JOLATA, INC.	US	3857
+Jabil	US	C8D66
+KYOCERA Corporation	JP	D020
+Kinion Technology Company Limited		640E
+Kubota Corporation	JP	F06D
+Kumalift Co., Ltd.	JP	C4A5
+LG Electronics (Mobile Communications)	KR	BCAC
+Leica Microsystems (Schweiz) AG	CH	402E
+LogiM GmbH Software und Entwicklung	DE	2837B
+MEIRYO TECHNICA CORPORATION	JP	C8D60
+Maasiv, LLC	US	2097
+Matricx Singapore Pte Ltd	CN	2837C
+Mooredoll Inc.	TW	6CE8
+Motorola Mobility LLC, a Lenovo Company	US	F424
+Murata Manufacturing Co., Ltd.	JP	7805
+MyOmega Systems GmbH	DE	28376
+New H3C Technologies Co., Ltd	CN	3027 3CCC
+Nokia Corporation	FI	F4A5
+OHSUNG	KR	98A9
+ORIENTAL PACIFIC INTERNATIONAL LIMITED	NZ	54B6
+Oscars Pro	IN	C8D67
+PRIMETECH ENGINEERING CORP.	JP	28373
+Performance Motion Devices	US	2837E
+Phyn LLC	US	28374
+Pinmicro K K	JP	C8D65
+Proxim Wireless	US	04F4
+Qbic Technology Co., Ltd	TW	C8D62
+Rulogic Inc.	US	F819
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	8CA3
+SIEMENS AG	DE	D427
+Samsung Electronics Co.,Ltd	KR	24AA 5020 F064
+Scalable Network Technologies Inc	US	4CA0
+Schneider Electric USA	US	E48E
+Shanghai Mo xiang Network Technology CO.,ltd	CN	C8D69
+Shenzhen Modern Cowboy Technology Co.,Ltd.	CN	28377
+Shenzhen SDG DONZHI Technology Co., Ltd	CN	1492
+Shenzhen Shokz Co., Ltd.	CN	A8E1
+Single Digits	US	3A21
+Skyrockettoys LLC	US	2837D
+TP-Link Systems Inc.	US	F40B
+Technologie Optic.ca Inc.	CA	9010
+Texas Instruments	US	80B5 D413
+Turtle Industry Co., Ltd.	JP	1CE7
+Umojo	US	28371
+Unicair Communication Tec Co., Ltd.	CN	28372
+United Barcode Systems	ES	C8D6B
+Valeo Interior Controls (Shenzhen) Co.,Ltd	CN	C8D61
+Valeo Siemens eAutomotive Norway	NO	28370
+Volansys technologies pvt ltd	IN	C8D6D
+WayTools, LLC	US	B8E7
+Wellysis Corp.	KR	DC6E
+Xiaomi Communications Co Ltd	CN	F4DB
+Yarward Electronics Co., Ltd.	CN	C8D68
+Zhejiang Dahua Technology Co., Ltd.	CN	5C1A
+Zhongge Smart Technology(Shanghai) Co., Ltd	CN	5C3A
+Zyxel Communications Corporation	TW	FC28
+home2net GmbH	DE	3897
+zte corporation	CN	84EB 9837

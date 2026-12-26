@@ -1,0 +1,99 @@
+ANALOG DEVICES	US	64C0
+AREVA NP GmbH	DE	9C38
+ARIMA Communications Corp.	TW	98C77
+ATEK Products, LLC	US	3468
+Ademco Smart Homes Technology(Tianjin)Co.,Ltd.	CN	A0B7
+Aditya Infotech Ltd.	IN	F05D
+AirVine Scientific, Inc.	US	A4E4
+Apple, Inc.	US	1CD5 38D3 4046 5C38 704A A421 F451
+Atomos Engineering P/L	AU	5CF0
+Avaya Inc	US	CC54
+Avvasi Inc.	CA	6487
+BAE Systems	US	18C4
+Beijing Horizon Information Technology Co., Ltd	CN	98C73
+CHENGDU POVODO ELECTRONIC TECHNOLOGY CO., LTD	CN	6CD2
+CHINA DRAGON TECHNOLOGY LIMITED	CN	601C
+CJSC STC TEKO	RU	BCF2
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	087E 5C2B
+Cisco Systems, Inc	US	1020 1835 C8F9
+Cloudena Corp.	TW	E0BE
+Dell Inc.	US	5CDD
+ELESYS INC.	KR	AC7E
+ENGINKO SRL	IT	E828
+Eltex Enterprise Ltd.	RU	A84B
+Espressif Inc.	CN	08E0
+Espressif Inc.	VG	D48D
+Fiberhome Telecommunication Technologies Co.,LTD	CN	487C 7CA0
+Fitipower Integrated Technology	TW	0A9D
+GME Standard Communications P/L	AU	C091
+Garmin International	US	38F5
+GoodBox	GB	98C76
+HIROIA Communications Pte. Ltd. Taiwan Branch	TW	98C7B
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0052 0438 4C5D 5887 5C6A 740F 9070 90B7 AC70 C0B0 D4A1 E8D4
+Hangzhou H3C Technologies Co., Limited	CN	706D B063
+HighSecLabs	IL	98C71
+Huawei Device Co., Ltd.	CN	5058
+IEEE Registration Authority	US	98C7
+IES GmbH & Co. KG	DE	F0F7
+INGRAM MICRO SERVICES	FR	F41E
+Industria Fueguina de Relojería Electrónica s.a.	AR	10EB
+Infinix mobility limited	HK	0493
+Intel Corporate	MY	680F A433 CCE4
+Juniper Networks	US	9CA1 B45D
+KTS Kommunikationstechnik und Systeme GmbH	DE	88C0
+Kenade Electronics Technology Co.,LTD.	CN	6470
+Koala Technology CO., LTD.	CN	98C79
+LG Electronics (Mobile Communications)	KR	106F
+LOCOSYS Technology Inc.	TW	C846
+MESADA Technology Co.,Ltd.	CN	8CC9
+MSB Elektronik und Gerätebau GmbH	DE	98C7A
+Maestronic	CA	4825
+Meta Platforms, Inc.	US	9429
+Minxon Hotel Technology INC.	TW	E439
+NC-LINK Technology Co., Ltd.	CN	98C7E
+NXP Semiconductor (Tianjin) LTD.	CN	AC32
+Nanoptix Inc.	CA	6C7C
+NewSharp Technology(SuZhou)Co,Ltd	CN	C8C8
+Nintendo Co.,Ltd	JP	74CA
+Nokia Corporation	FI	10EE
+Nokia Solutions and Networks GmbH & Co. KG	DE	78B4
+Objetivos y Servicio de Valor Añadido	ES	6856
+Onface	KR	741A
+Power Automation pte Ltd	SG	8C45
+Pozyx NV	BE	98C72
+Private		7844
+Promess GmbH	DE	98C74
+Qingdao Dayu Dance Digital Technology Co.,Ltd	CN	8816
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	D421
+RAID Incorporated	US	FAC0
+Rawasi Co	JP	9064
+Relay, Inc.	US	7A55
+Renalsense	IL	98C78
+RuiXingHengFang Network (Shenzhen) Co.,Ltd	CN	8C57
+SECUDOS GmbH	DE	588E
+SHENZHEN HUNTKEY ELECTRIC CO., LTD.	CN	98C70
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	4471
+SKY UK LIMITED	GB	0CC0
+Samsung Electronics Co.,Ltd	KR	7027 7C0E CCE8 CCF0
+Seneca s.r.l.	IT	C881
+Senscomm Semiconductor Co., Ltd.	CN	6447
+ShenZhen Chuangwei Electronic Appliance Co.,Ltd	CN	98C7C
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	3047
+Sony Corporation	JP	30ED B834
+Speaker Electronic(Jiashan) Co.,Ltd	CN	04D9
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	04F8
+Taicang T&W Electronics	CN	5CFD
+Tecore Networks	US	40D5
+Tonycore Technology Co.,Ltd.	CN	98C75
+Toshiba Toko Meter Systems Co., LTD.	JP	C045
+U.I. Lapp GmbH	DE	7C5C
+Ubiquiti Inc	US	742C
+Universal Electronics, Inc.	US	304B
+VIVATEL COMPANY LIMITED	HK	A0E0
+Wizardlab Co., Ltd.	KR	5008
+Zhejiang Dahua Technology Co., Ltd.	CN	98CC
+arkona technologies GmbH	DE	C0D2
+hangzhou soar security technologies limited liability company	CN	98C7D
+optilink networks pvt ltd	IN	B449
+u-blox AG	CH	CC57
+zte corporation	CN	3CF0 D028 D09B

@@ -1,0 +1,112 @@
+2Wire Inc	US	B054
+3D Computing	IN	CCDEB
+9Solutions Oy	FI	B879
+AUG Elektronik GmbH	AT	DC1C
+Alcatel-Lucent Enterprise	US	E832
+American Magnetics, Inc.	US	CCDF
+Apple, Inc.	US	18B0 18F4 28CF 702C
+Arista Networks	US	281D
+AsiaTelco Technologies Co.	CN	EC8E
+AzureWave Technology Inc.	TW	48DA D082
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	C813
+Calix Inc.	US	4062
+Chengdu Meross Technology Co., Ltd.	CN	C4AE
+Chengdu Vantron Technology Co., Ltd.	CN	CCDE5
+China Mobile Group Device Co.,Ltd.	CN	ECC2
+Chipsea Technologies (Shenzhen) Corp.	CN	D82F
+Cisco Systems, Inc	US	1828 BC12
+Clear Align LLC	US	C433
+Commscope	US	74C6 A0AE
+Connex GmbH	DE	A4E4
+DEY Storage Systems, Inc.	US	4030
+DK Networks	TW	8C8C
+Dell Inc.	US	9843
+Deltanet AG	CH	5847
+Edifier International	CN	B4B3
+Espressif Inc.	CN	20C8
+Espressif Inc.	VG	4829 CC32
+Extreme Networks, Inc.	US	4067
+Fareco	FR	CCDE4
+Fiberhome Telecommunication Technologies Co.,LTD	CN	A805
+Foxconn(NanJing) Communication Co.,Ltd.	CN	989A
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	30BC
+Guangdong Sirivision Communication Technology Co.,LTD.	CN	CCDEC
+HAN Networks Co., Ltd	CN	340B
+HTC Corporation	TW	38D8 90C4
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0495 5C47 6001 94EA 94F3 98F5
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	8C48
+Hewlett Packard	US	10C6 78D1 98F4 E449
+Homa Technologies JSC	VN	B0DE
+Huawei Device Co., Ltd.	CN	08E5 D075
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	38C0
+IEEE Registration Authority	US	CCDE
+Infinix mobility limited	HK	4461
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	14C8
+Intel Corporate	MY	940B A00B ECA7
+Juke Audio	US	CCDED
+Juniper Networks	US	7498 C8F0
+Kaze.AI Technology Co.,Ltd.	CN	CCDE1
+Liang Herng Enterprise,Co.Ltd.	TW	8414
+MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	C8D8
+Microsoft Corporation	FI	0C25
+Microtime Computer Inc.	TW	2894
+My Social Stuff	BE	CC98
+NETSCOUT SYSTEMS INC	US	D82B
+NXP Semiconductor (Tianjin) LTD.	CN	98D5
+New H3C Technologies Co., Ltd	CN	9010
+New Singularity International Technical Development Co.,Ltd	CN	5CBF
+Nintendo Co., Ltd.	JP	E051
+Nokia	CA	5CA0
+Nokia Corporation	FI	A431
+Nureva, Inc.	CA	E0BB
+Octopus Energy Ltd	GB	CCDE2
+Omntec mfg. inc	US	EC44
+Opal Camera Inc.	US	CCDEA
+PTCOM Technology	TW	C876
+Private		CCDE3 CCDE8
+Quanzhou TDX Electronics Co., Ltd	CN	BC67
+Quectel Wireless Solutions Co.,Ltd.	CN	7C12
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	8069
+Renesas Electronics (Penang) Sdn. Bhd.	MY	50A0
+Ruckus Wireless	US	F81E
+SCSpro Co.,Ltd	KR	C4BE
+SJIT Co., Ltd.	KR	2CA7
+STMicrolectronics International NV	CH	107A
+Samsung Electronics Co.,Ltd	KR	64D8 68C2 F07E
+Sentyron B.V	NL	0C09
+Shanghai Dabuziduo Information and Technology Co., Ltd.	CN	CCDE7
+Shanghai Maigantech Co.,Ltd	CN	B01D
+Shenzhen Huajuxin Semiconductor Co.,ltd	CN	F052
+Shenzhen Intellirocks Tech. Co. Ltd.	CN	5C53
+Shenzhen Jooan Technology Co., Ltd	CN	CCDE0
+Shenzhen Kootion Technology Co., Ltd	CN	E876
+Shenzhen Qichang Intelligent Technology Co., Ltd.	CN	CCDE9
+Shenzhen Siviton Technology Co.,Ltd	CN	4093
+Shenzhen Xingyi Intelligent Technology Co.,Ltd	CN	CCDEE
+Shenzhen YOUHUA Technology Co., Ltd	CN	341C
+Sichuan AI-Link Technology Co., Ltd.	CN	C0BF
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	AC7B
+Siemens Healthcare Diagnostics, Inc	US	2091
+Siemens Industrial Automation Products Ltd., Chengdu	CN	4C05
+Skylight	US	CCDE6
+Sonardyne International Ltd	GB	8CB3
+Sun Cupid Technology (HK) LTD	HK	54D5
+Texas Instruments	US	684A A87D
+UNIS-WDC Storage Co.,Ltd	CN	6A32
+UNISEM	KR	608A
+Ufispace Co., LTD.	TW	F83C
+Universal Electronics, Inc.	US	20B6
+Vivalnk	US	B482
+Warp9 Tech Design, Inc.	US	E870
+We Corporation Inc.	KR	047E
+Whirlpool Corporation	US	8812
+Winduskorea co., Ltd	KR	9CBD
+Wireless CCTV Ltd	GB	BC96
+Wush, Inc	TW	D843
+Xirka Dama Persada PT	ID	9411
+Zhejiang SUPCON Technology Co., Ltd.	CN	6438
+hanshow America Inc.	US	DCFC
+iKnowledge Integration Corp.	TW	88A6
+vivo Mobile Communication Co., Ltd.	CN	1877 50B7 F8A0
+zte corporation	CN	00E3 E8C3
+µTech Tecnologia LTDA	BR	F8B5

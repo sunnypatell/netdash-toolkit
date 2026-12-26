@@ -1,0 +1,161 @@
+AHEESA DIGITAL INNOVATIONS PRIVATE LIMITED	IN	D0246
+AI Storm	US	08333
+AMPACS Corporation	TW	08338
+APATOR S.A.	PL	D852
+ASUSTek COMPUTER INC.	TW	14E9
+AURANEXT	FR	A4226
+AVANU	US	904E
+Advanced Photonics, Inc.	JP	B8F7
+Agramkow A/S	DK	68734
+Alloop（Hong kong）Limited	HK	D024C
+AmenTech Inc.	US	D024D
+Annapurna labs	IL	48352 68730
+Apple, Inc.	US	1063 34A1 405C 4430 9CA8 D0D7
+Austrian Audio GmbH	AT	7017
+Auto Meter Products Inc.	US	4835A
+Beijing Deeprift Technologies Co., Ltd.	CN	D0240
+Beijing Xiaomi Mobile Software Co., Ltd	CN	CC20 D421
+Beijing Xiaoyuer Network Technology Co., Ltd	CN	8833
+Beijing keshengte communication equipment co., ltd	CN	48355
+Bionics Corp.	KR	A43F
+CANLAB CO., LTD.	KR	D0247
+CERA ELECTRONIQUE	FR	B000
+CJMS LLC	US	D024B
+Calix Inc.	US	8836
+Celestica Platform and Cloud Solution Malaysia Sdn Bhd	MY	DC4D
+China Mobile Group Device Co.,Ltd.	CN	8818
+Chongqing Zhouhai Intelligent Technology Co., Ltd	CN	0428
+Cisco Systems, Inc	US	0055 04D2 7048 786E
+Cleverfox Equipments Private Limited	IN	08334
+Commscope	US	B0F9
+Cynosure Technologies Co.,Ltd	CN	78A2
+D-Link International	SG	74DA
+DTEN Inc.	US	68731
+DURATECH Enterprise,LLC	KR	A4223
+Delta Surge Inc.	US	6873C
+DongGuan Ramaxel Memory Technology Limited	CN	2C3F
+Dongnian Networks Inc.	CN	7C84
+EHO.LINK	FR	A422C
+ERAESEEDS Co.,Ltd.	KR	48357
+EcoTech, Inc.	US	F8DF
+Eddy Smart Home Solutions Inc.	CA	4896
+Edimax Technology Co. Ltd.	TW	7438
+Eleven Inc.	US	8A26
+Emotiva Audio Corp	US	4A10
+Espressif Inc.	VG	9072 DC0C EC3B
+Espressif Systems (Singapore) Pte. Ltd	SG	C829
+Estech Co.,Ltd	KR	6023
+FOCUS H&S Co., Ltd.	KR	906A
+FUJIFILM Germany GmbH	DE	EA6E
+Flextronics International Kft	HU	48359
+GBO Technology	US	78B3
+GETCK TECHNOLOGY, INC	CN	DC4F
+GITHON TECHNOLOGY CO., LTD.	CN	0833C
+Gamber-Johnson LLC	US	6873B
+General Electric Company	MX	A4220
+Global Networks ZEN-EI Co., Ltd	JP	68736
+Grundig	DE	A422A
+Guangzhou Xinhong Communication Technology Co.,Ltd	CN	4835C
+HP Inc.	US	7478
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2022 2433 78AF 8804 D8F1 E090
+Hangzhou Arcvideo Technology Co., Ltd.	CN	D0243
+Hangzhou H3C Technologies Co., Limited	CN	0C41 5000 6083
+Hangzhou Sunyard Technology Co., Ltd.	CN	C074
+Haven Lighting	US	68737
+Hewlett Packard Enterprise	US	9CB7
+Hon Hai Precision Ind. Co.,Ltd.	CN	F80C
+Huawei Device Co., Ltd.	CN	1049 14B9 80CE B8E8 C05E E83E
+Hydro Electronic Devices, Inc.	US	A4227
+IEEE Registration Authority	US	0833 4835 6873 A422 D024
+Intel Corporate	MY	9C3E
+Ivium Technologies B.V.	NL	C47D
+JAKA Robotics Co., Ltd.	CN	0833A
+JVC KENWOOD Corporation	JP	E0DC
+Kivo Technology, Inc.	US	E800
+Klashwerks Inc.	CA	A422B
+LORIOT AG	CH	A4224
+Lens Technology (Xiangtan) Co.,Ltd	CN	08339
+Malldon Technology Limited	CN	A4229
+Megafone Limited	HK	80BC
+Mellanox Technologies, Inc.	US	40F5
+Motorola Mobility LLC, a Lenovo Company	US	249B
+Murata Manufacturing Co., Ltd.	JP	5CD4
+NACON LIMITED (HK) LTD	HK	4835D
+NDC Technologies	US	F8E2
+NETGEAR	US	1043
+NO NDA Inc	US	2411
+NOBLEX SA	AR	C426
+Nadex Machinery(Shanghai) Co.,Ltd	CN	68739
+Nanjing Glarun Atten Technology Co. Ltd.		A092
+National Security Technology JSC	VN	D0244
+Neps Technologies Private Limited	IN	4835E
+New H3C Technologies Co., Ltd	CN	DC80 EC59
+Nintendo Co.,Ltd	JP	E820
+Origalys ElectroChem SAS	FR	08337
+Original Products Pvt. Ltd.	IN	A4225
+Palo Alto Networks	US	0027
+Quuppa Oy	FI	A422E
+RBS LLC	RU	48350
+RLH INDUSTRIES,INC.	US	F07C
+Redpine Signals, Inc.	IN	881A
+Robert Bosch Smart Home GmbH	DE	64A0
+SAE Technologies Development(Dongguan) Co., Ltd.	CN	34C1
+SERVERCOM (INDIA) PRIVATE LIMITED	IN	A80C
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	509E
+SHENZHEN ALLDOCUBE SCIENCE AND TECHNOLOGY CO., LTD.	CN	68732
+SKY UK LIMITED	GB	D4CD
+STEL FIBER ELECTRONICS INDIA PRIVATE LIMITED	IN	68738
+SUNTON TECHNOLOGY (M) SDN. BHD	MY	6C1D
+Samsung Electronics Co.,Ltd	KR	2C46
+Security Point LLP	KZ	D024E
+Shanghai ReeLink Global Communication Company LTD	CN	0833D
+Shanghai Yunsilicon Technology Co., Ltd.	CN	D0248
+Shen Zhen City YaKun Electronics Co., Ltd	CN	A422D
+Shengqing Acoustics LLC	CN	08335
+Shenzhen Beilai Technology Co.,Ltd	CN	D024A
+Shenzhen Fanxiang lnformation Technology Co.,Ltd	CN	0833B
+Shenzhen Haiyingzhilian Industrial Co., Ltd.	CN	6873A
+Shenzhen NUOLIJIA Digital Technology Co.,Ltd	CN	A801
+Shenzhen Qianhong Technology Co.,Ltd.	CN	48358
+Shenzhen Sipeed Technology Co., Ltd	CN	48356
+Shenzhen Xin hang xian Electronics Co., LTD	CN	68735
+Shenzhen Zhangyue Technology Co.,Ltd	CN	D0245
+Shenzhen Zhenghao lnnovation Techenology Co.,LTD	CN	08332
+Sichuan GFS Information Technology Co.Ltd	CN	6873D
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	7CC3
+Siemens Rail Automation SAU	ES	90F9
+Sistemas de Gestión Energética S.A. de C.V	MX	24B6
+Smart and connective	FR	08330
+Softronics Ltd	US	68733
+SolidPro Technology Corporation	TW	A4228
+Sphere Com Services Pvt Ltd	IN	48354
+Strahlenschutz- Entwicklungs- und Ausruestungsgesellschaft mbH	DE	B8F1
+Synamedia	GB	6873E
+T2T System	KR	A4221
+TECNO MOBILE LIMITED	HK	9C36
+TECSEN	KR	709C
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	7488 98C4
+Taicang T&W Electronics	CN	E4DF
+Taishan Online Technology Co., Ltd.	CN	F8F4
+Telo Communication（Shenzhen）Co.,Ltd	CN	0833E
+Teradyne Robotics A/S	DK	D0249
+Texas Instruments	US	4C38 74EA A432 B85E CCB5
+Think Engineering	JP	48351
+Tiandy Technologies Co.,LTD	CN	3C6D
+TransTera Technology (HK) Limited	HK	08331
+Vantiva USA LLC	US	80C2
+VideoHome Technology Corp.	TW	E8AA
+Videoline Surveillance Services Pvt. Ltd.	IN	08336
+Vivid-Hosting, LLC.	US	4835B
+Vuzix Corporation	US	9892
+WITSTEK HONGKONG LIMITED	CN	D0241
+Wyze Labs Inc	US	A4222
+Xiamen Magnetic North Co., Ltd	CN	48353
+Xiaomi Communications Co Ltd	CN	50D6
+Yamato Denki Co.,Ltd.	JP	A4D4
+Zhejiang Tmall Technology Co., Ltd.	CN	7807
+Zhuhai Tianrui Electrical Power Tech. Co., Ltd.	CN	E896
+acemetro electronics india private limited	IN	D0242
+eero inc.	US	64ED 8013
+vivo Mobile Communication Co., Ltd.	CN	1C27
+zte corporation	CN	34B7 3C2A E0D7

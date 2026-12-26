@@ -1,0 +1,93 @@
+2Wire Inc	US	38C8
+ABB Xiamen Low Voltage Equipment Co.,Ltd.	CN	802A
+ALSTOM Strongwish (Shenzhen) Co., Ltd	CN	A4FAB
+AMPAK Technology, Inc.	TW	9816
+Alpwise	FR	A4FA8
+Apple, Inc.	US	0C50 307C 3C77 4838 5070 6809 7C2D A0E3 BCAF
+Arcadyan Corporation	TW	B8AB
+Arista Networks	US	9431
+AzureWave Technology Inc.	TW	2C70
+BOI Solutions	US	A4FA5
+BYD Precision Manufacture Company Ltd.	CN	18D2
+Beijing Uniwill Science and Technology Co,Ltd	CN	A4FA1
+CHINA DRAGON TECHNOLOGY LIMITED	CN	3CAD
+CJ intelligent technology LTD.	TW	88DC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	A876
+Cheering Connection Co. Ltd.	CN	888B
+Chengdu Territory Technology Co.,Ltd	CN	A4FA0
+Circus World Displays Ltd	CA	A4FA3
+Cisco Meraki	US	3049
+Cisco Systems, Inc	US	6878
+Cool Control LTD	IL	2896
+Countwise LTD	US	681E
+Curiouser Products Inc	US	CC58
+D-Link International	SG	2882
+DWnet Technologies(Suzhou) Corporation	CN	9867
+Deatronic srl	IT	A4FA7
+EM Microelectronic	CH	ECAF
+Espressif Inc.	CN	D8DA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	58D9
+GARO AB	SE	4C6C
+Gehirn Inc.	JP	5C35
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	E4C9
+HMD Global Oy	FI	1C62
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1054 A85C
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	08C1
+Hangzhou Hylin IoT Techonology Co.,Ltd.	CN	B88F
+Hewlett Packard	US	6CE5
+Huawei Device Co., Ltd.	CN	1451 407B A40E F87E
+IEEE Registration Authority	US	A4FA
+ITEL MOBILE LIMITED	HK	3C99
+Imago Group	ES	7CD5
+Inspire Tech	TW	A01B
+Intel Corporate	MY	988F D404 D8BF F4D8
+Intelbras	BR	4432
+JRI	FR	C845
+JSC “Component-ASU”		A4FAD
+Jiangsu Qinheng Co., Ltd.	CN	3826
+Kaon Group Co., Ltd.	KR	94B1
+Kontrolnext Technology (Beijing) Ltd.	CN	B01B
+Kyung In Electronics	KR	A001
+LOOK EASY INTERNATIONAL LIMITED	TW	80F6
+LVSWITCHES INC.	CN	8410
+Lester Electrical	US	CC3E
+Maxon Australia	AU	A4FA4
+Microfan B.V.	NL	8C32
+Microsoft Corporation	US	4CDF
+Minicom Digital Signage	IL	C08F
+MitraStar Technology Corp.	TW	4414
+NETGEAR	US	8CAD 9422
+NXP Semiconductor (Tianjin) LTD.	CN	AC96
+Netstor Technology Co., Ltd.	US	2CFD
+New H3C Technologies Co., Ltd	CN	08E9 94B0
+NovelSat	IL	ECF0
+Plus One Japan Ltd.	JP	A4FAA
+Powell Industries		A4FA2
+Private		8070 A4FAF
+Realfit(Shenzhen) Intelligent Technology Co., Ltd	CN	1442
+Recognition Systems LLC	US	A4FA6
+Ring LLC	US	CCFB
+Routerboard.com	LV	6C6B
+SHANGHAI XIETONG TECHNOLOGY INC.	CN	A4FAC
+SHEN ZHEN PASUN TECH CO.LTD.	CN	A4FA9
+Sagemcom Broadband SAS	FR	AC77 B452
+Samsung Electronics Co.,Ltd	KR	1059 2067
+Sekisui Jushi CAP-AI System Co.,Ltd.	JP	988A
+Selve GmbH & Co. KG	DE	1C8F
+Shanghai Xiaodu Technology Limited	CN	1C01
+Shenzhen K&D Technology Co., Ltd.	CN	FAC6
+Shenzhen Kean Digital Co.,Ltd	CN	D0F4
+Shenzhen Zhide technology Co., LTD	CN	D48A
+Silicon Laboratories	US	58C2
+TECNO MOBILE LIMITED	HK	CC27
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1CF3
+The Magstim Company Ltd.	GB	A4FAE
+Toyo Seisakusho Kaisha, Limited	JP	3C4D
+Universal Global Scientific Industrial., Ltd	TW	8C4A
+VOGTEC(H.K.) Co., Ltd	CN	4C74
+VSSL	US	9C91
+Vantiva USA LLC	US	F81D
+Xiaomi Communications Co Ltd	CN	2034 B8CC
+duagon AG	CH	5430
+ghe-ces electronic ag	CH	809A
+vivo Mobile Communication Co., Ltd.	CN	2069

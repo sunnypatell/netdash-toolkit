@@ -1,0 +1,82 @@
+Accelight Technologies (Wuhan) Inc.	CN	C4A1
+Alcatel Lucent	IT	90F3
+Alcatel-Lucent	US	90B5
+Alphabet Capital Sdn Bhd	MY	C48B
+Alphion India Private Limited	IN	9017
+Altice Labs	PT	50E0
+Apple, Inc.	US	78D7 A406 B0B5 BC78
+Arm Ltd	GB	849A
+Asia Optical Co., Inc.	TW	3893
+BSH Hausgeräte GmbH	DE	E4A6
+Barnes&Noble	US	581A
+Beijing Omnific Technology, Ltd.	CN	6407
+Beijing Xiaomi Mobile Software Co., Ltd	CN	0461
+Belden India Private Limited	IN	947E
+Bowers & Wilkins	US	B02F
+COMPAL INFORMATION(KUNSHAN)CO.,LTD.	CN	745F
+China Dragon Technology Limited	CN	A020
+Cisco Systems, Inc	US	4092 50AE BC1C C0AF D8D9
+Clare Controls Inc.	US	587F
+Compal Broadband Networks, Inc.	TW	5451
+DWnet Technologies(Suzhou) Corporation	CN	2CBE
+Danish Interpretation Systems A/S	DK	E4BA
+Dell Inc.	US	D0E5
+Dongguan Liesheng Electronic Co., Ltd.	CN	E081
+ELA INNOVATION	FR	E4DD
+EZELINK TELECOM	AE	2CAB
+Electrocompaniet A.S.	NO	AC6F
+Environics Oy	FI	BC84
+Espressif Inc.	VG	6825 ACB2
+Extreme Networks, Inc.	US	74F7 C85E
+Fiberhome Telecommunication Technologies Co.,LTD	CN	0062 D4E7
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	5406 D4D3 F028
+Google, Inc.	US	5449 AC84
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0C43 10A3 1C58 3C8C 4447 64CD 6CEF 88DC 901C C4D1
+Hanover Displays Limited	GB	183F
+Hewlett Packard Enterprise	US	207C D026 EC94
+Hisense broadband multimedia technology Co.,Ltd	CN	084E
+Huawei Device Co., Ltd.	CN	4068 84E8 D8D3
+Huizhou Desay SV Automotive Co.,ltd	CN	8870
+IDS Imaging Development Systems GmbH	DE	5C76
+InTalTech Ltd.	IL	2C98
+Intel Corporate	MY	5C83 6020 7CA2 9CD6 AC5D
+KOMEG Industrielle Messtechnik GmbH	DE	1851
+Kandou Bus SA	CH	BA91
+Libratone A/S	DK	C4B5
+Lily Robotics	US	3C16
+Nokia	CA	A0D6
+Orbit Irrigation	US	4455
+Phonesuite	US	1C60
+Planet Networks	US	5087
+Pluto inc.	JP	20B1
+Qingdao GoerTek Technology Co., Ltd.	CN	B4E9
+RATP	FR	A81E
+Reliable Robotics Corporation	US	4A04
+Roku, Inc	US	7CAB
+Ruckus Wireless	US	AC06
+SERCOMM PHILIPPINES INC	PH	6472
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	0C14
+SHEN ZHEN NUO XIN CHENG TECHNOLOGY co., Ltd.	CN	E41E
+SHENZHEN MTC CO LTD	CN	54E6
+Sagemcom Broadband SAS	FR	30A1 68C7
+Samsung Electronics Co.,Ltd	KR	18B0 F0B1
+Sciovid Inc.	US	3C2C
+ShenZhen Topstar Technology Company	CN	F42D
+ShenZhen Zhengjili Electronics Co., LTD	CN	2CFB
+Shenzhen C-Data Technology Co., Ltd.	CN	E0B3
+Shenzhen Shokz Co., Ltd.	CN	B43F
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	409B
+Shenzhen iComm Semiconductor CO.,LTD	CN	20E0
+Sicon srl	IT	A0BE
+Skullcandy	US	982E
+Telin Semiconductor (Wuhan) Co.,Ltd	CN	CCD8
+Tuya Smart Inc.	US	FC1F
+WNC Corporation	TW	780E
+Wistron INFOCOMM (Zhongshan) CORPORATION	CN	4452
+XonTel Technology Co.	KW	D461
+Zyxel Communications Corporation	TW	50F0
+barox Kommunikation GmbH	DE	DC23
+eero inc.	US	8846
+scemtec Hard- und Software fuer Mess- und Steuerungstechnik GmbH		0485
+vivo Mobile Communication Co., Ltd.	CN	8C94
+zte corporation	CN	1C4A

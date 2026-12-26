@@ -1,0 +1,104 @@
+AVM GmbH	DE	2411
+AcSiP	TW	9CFA
+AcSiP Technology Corp.	TW	9CF9
+Amazon Technologies Inc.	US	440D FCDE
+Amcrest Technologies	US	001E
+Apple, Inc.	US	0818 1890 38B2 6025 740C 807C B0BD D044 F4A6
+Atlinks	FR	74D1
+BELIMO Automation AG	CH	6C67
+Beijing Bluehalo Internet Inc.	CN	4CA81
+BenQ Corporation	TW	80E9
+Bolymin, Inc.	TW	B83B
+CHINA DRAGON TECHNOLOGY LIMITED	CN	B4DC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	E838
+CNU	CN	48EEE
+Calix Inc.	US	447F
+CaptionCall	US	48EE2
+Chipsea Technologies (Shenzhen) Crop.	CN	60F4
+Ciena Corporation	US	24E1
+Cisco Systems, Inc	US	2C8D E849
+Commscope	US	54DE CCAD
+DNV GL	NL	48EEC
+DONGGUAN YISHANG ELECTRONIC TECHNOLOGY CO., LIMITED	CN	A8B2
+Data Technology Inc.	JP	48EE3
+DefPower Ltd	GB	48EE0
+Dell Inc.	US	1030 E85F
+Donaldson Company	US	842B
+Dongguan YIMO Technology Co.LTD	CN	18C7
+Dukelana LLC	US	448A
+EM Microelectronic	CH	8059 9060
+EnBW Energie Baden-Württemberg AG	DE	48EEB
+Espressif Inc.	CN	8099 E4B8
+Espressif Inc.	VG	F40B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	889F
+Fuse	US	4CA8C
+Gopod Group Limited	CN	48EE1
+HUAWEI TECHNOLOGIES CO.,LTD	CN	146A 208E 3CD1 D0CA
+Hewlett Packard	US	50F3 C416
+High Infinity Germany	DE	4CA8E
+Honor Device Co., Ltd.	CN	3804
+Huawei Device Co., Ltd.	CN	FCB3
+IEEE Registration Authority	US	48EE 4CA8
+IP Yusupov Nargiz Nakibovich	RU	C894
+IQSIM	FR	10CF
+Instant Byte, S.L.	ES	4CA88
+Intel Corporate	MY	9084 949C 9CEB D078
+JM Zengge Co., Ltd	CN	08F0
+Kandao lightforge Co., Ltd.	CN	70A3
+Keystone Microtech Corporation	TW	286B
+Liteon Technology Corporation	TW	1C9D
+Maple IoT Solutions LLC	US	E466
+Mega Video Electronic(HK) Industry Co., Ltd	CN	446A
+Merlion Consulting Services (Shenzhen) Co., Ltd	CN	44E0
+Mission Microwave Technologies, Inc	US	48EE4
+Murata Manufacturing Co., Ltd.	JP	B03A
+New H3C Intelligence Terminal Co., Ltd.	CN	DC55
+New H3C Technologies Co., Ltd	CN	8469
+Nuviz Oy	FI	4CA86
+Nuvon, Inc	US	64C0
+OnePlus Technology (Shenzhen) Co., Ltd	CN	942D
+Orica Europe Pty Ltd & Co KG	DE	4CA82
+Panamax LLC	US	10A3
+Panasonic Automotive Systems Company of America	US	0C9A ECCC
+Plus One Japan Limited	JP	4CA84
+Primax Electronics Ltd.	TW	F0DD
+Qingping Technology (Beijing) Co., Ltd.	CN	4CA8D
+Quectel Wireless Solutions Co.,Ltd.	CN	5403
+Roost	US	4CA83
+SHENZHEN KTC TECHNOLOGY CO.,LTD	CN	E464
+SHENZHEN LISAIER TRONICS CO.,LTD	CN	4CA89
+Sagemcom Broadband SAS	FR	40A3 7859
+Samsung Electronics Co.,Ltd	KR	806D 9CB0 C099 F0AE
+Shanghai Railway Communication Factory	CN	B063
+Shaoxing Ourten Electronics Co., Ltd.	CN	783B
+Shenzhen Inpor cloud Computing Co., Ltd.	CN	48EEA
+Shenzhen iComm Semiconductor CO.,LTD	CN	1019
+Silicon Laboratories	US	8CA3
+SmartDisplayer Technology Co., Ltd.	TW	48EE8
+Suzhou Embedded Electronic Technology Co., Ltd.	CN	4CA8A
+Suzhou Hanming Technologies Co., Ltd.	CN	7082
+Swistec Systems AG	CH	48EE5
+TCL King Electrical Appliances(Huizhou)Co.,Ltd	CN	D0B3
+TEL-Electronics Ltd	RU	4CA85
+TUBITAK MAM	TR	8CEC
+Tenda Technology Co.,Ltd.Dongguan branch	CN	E8D4
+Testop	KR	0465
+Texas Instruments	US	5083
+The Things Industries B.V.	NL	EC6E
+Top Victory Electronics (Taiwan) Co., Ltd.	TW	1871
+Toy's Myth Inc.	KR	D895
+VNPT TECHNOLOGY	VN	A018
+Venture Research Inc.	US	48EE7
+VideoStitch, Inc	US	48EE9
+WELT Corporation	KR	4CA80
+WIO Manufacturing HK Limited	HK	B0F1
+Winn Technology Co.,Ltd	CN	48EED
+Wistron (ChongQing)	CN	30EC
+Wuhan MoreQuick Network Technology Co., Ltd.	CN	4CA87
+Yanfeng Visteon Electronics Technology (Shanghai) Co.,Ltd.	CN	F0C2
+ZMIN Technologies	CN	4CA8B
+Zhishang Chuanglian Technology Co., Ltd	CN	68B7
+Zhone Technologies, Inc.	KR	9CEE
+infomark	KR	58E6
+m3connect GmbH	DE	4A36
+shenzhen sunflower technologies CO., LIMITED	CN	48EE6

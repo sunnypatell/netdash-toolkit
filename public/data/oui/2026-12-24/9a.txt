@@ -1,0 +1,117 @@
+ADVA Optical Networking Ltd.	GB	28F7
+Alfen BV	NL	54119
+Amazon Technologies Inc.	US	583E 6887
+Apple, Inc.	US	10DD 60C1 64BE 7C1D A08E C0D0 D420 E479 E4DC
+Atelier Vision Corporation	JP	68B7
+AzureWave Technology Inc.	US	D4F6
+Beijing HTSmartech Co.,Ltd	CN	5411E
+Beijing SHENQI Technology Co., Ltd.	CN	D834
+Brodersen A/S	DK	6CB4
+CSE-Servelec Limited	GB	1867
+Cachengo, Inc.	US	74C0
+Cisco Meraki	US	0CAC
+Cisco Systems, Inc	US	00D2
+Dell Inc.	US	504C
+ELITE OPTOELECTRONIC(ASIA)CO.,LTD	CN	B8CD
+Elite Silicon Technology, Inc.	TW	5411B
+Elotech Industrieelektronik GmbH	DE	54115
+Eolo SpA	IT	2CA4
+Ericsson AB	SE	5CE1
+Espressif Systems (Singapore) Pte. Ltd	SG	C490 D0AF
+FN-LINK TECHNOLOGY LIMITED	CN	0C42
+FUJITSU LIMITED	JP	5CD8
+Fancom	NL	EC0CA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	6821
+Fujian LANDI Commercial Equipment Co.,Ltd	CN	E8FF
+Fujian Zhongliang Zhihui Technology Co., Ltd	CN	EC0CC
+GUANGDONG HOMECARE TECHNOLOGY CO.,LTD.	CN	544C
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B47D
+GVI SECURITY INC.	US	60A4
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	DC7D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	00CD 14A3 5088 F825 F878
+HUMAX NETWORKS	KR	BC8E
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	8440
+Hangzhou Saicom Communication Technology Co., LTD	CN	EC0C4
+Hangzhou Supranett Network Technology Co.,Ltd.	CN	F47C
+Hangzhou duotin Technology Co., Ltd.	CN	5411D
+Hewlett Packard	US	EC74
+Hewlett Packard Enterprise	US	F4B1
+Honor Device Co., Ltd.	CN	A00C
+Huawei Device Co., Ltd.	CN	5CA1 70C4 BC53
+IEEE Registration Authority	US	5411 EC0C
+Intel Corporate	MY	0C3C 10BA B82A
+Italian Institute of Technology	IT	700B
+Jiangsu Maodu Yunke Medical Technology Co., Ltd	CN	EC0C7
+Kingtype Technologies corp.,Ltd.	CN	8410
+LEGO System A/S	DK	9CC0
+LG Electronics (Mobile Communications)	KR	C402
+Maxlinear, Inc	DE	AC96
+Microsoft Corporation	FI	1410
+Microsoft Corporation	US	94A9
+Motus Global Inc.	US	FCFA
+NXC Systems LLC	US	EC0C8
+NXP Semiconductors	US	AC22
+Nanjing Cocomm electronics co., LTD	CN	DC8E
+Niveo International BV	NL	54117
+Nokia	CA	A8D7 D8C1
+OceanServer Technology, Inc	US	B8ED
+Orient Direct, Inc.	US	54116
+P2 Mobile Technologies Limited	HK	6412
+Private		5411F
+Protect Animals with Satellites LLC	US	EC0C3
+Quanta Computer Inc.	TW	E88F
+ReVibe Energy AB	SE	EC0CB
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	548F
+Ring LLC	US	6463
+Risuntek Inc	CN	EC0CE
+Routerboard.com	LV	7818
+Royal Boon Edam International BV	NL	54113
+SHENZHEN HEXINDA SUPPLY CHAIN MANAGEMENT CO.LTD	CN	EC0C0
+STEMMER IMAGING GmbH	DE	B0E2
+SZ DJI TECHNOLOGY CO.,LTD	CN	0CE6
+Safetrust Inc	US	5046
+Sagemcom Broadband SAS	FR	207D 8C8F A893
+Samsung Electronics Co.,Ltd	KR	38F6 4858 A458
+Seek Thermal	US	EC0C6
+Shanghai Viroyal Electronic Technology Company Limited	CN	F051
+Shenzhen Boomtech Industrial Corporation	CN	B495
+Shenzhen Excera Technology Co.,Ltd.	CN	54110
+Shenzhen MoreSense Technology Co., Ltd.	CN	A052
+Shenzhen Naxiang Technology Co., Ltd	CN	EC0C1
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	24C8
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	6408
+Shenzhen Yitoa Digital Technology Co., Ltd.	CN	EC0C2
+Shenzhen iComm Semiconductor CO.,LTD	CN	485B
+SmartRay GmbH	DE	EC0C5
+SpearX Inc.	TW	54111
+SteelSeries ApS	US	284B
+Suzhou K-Hiragawa Electronic Technology Co.,Ltd	CN	C489
+SystemX Co.,Ltd.	KR	88FF
+TCT mobile ltd	CN	28FA
+TECNO MOBILE LIMITED	HK	4030
+TIANJIN MEITENG TECHNOLOGY CO.,LTD	CN	EC0C9
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	904A
+TSN Lab, Inc.	KR	B00E
+Technomate Ltd	GB	4842
+Telink Micro LLC	US	1093
+Texas Instruments	US	9077 AC3F EC34
+Time Domain	US	A05A
+Tite, Inc.	US	54118
+Torrap Design Limited	AU	54112
+Tosibox Oy	FI	10B9
+Uzushio Electric Co.,Ltd.	JP	5416
+VNPT TECHNOLOGY	VN	D4A0
+VSE valencia smart energy	ES	7C9B
+Valentine Research, Inc.	US	6CC9
+Vantiva USA LLC	US	3C77 7C54
+VendNovation LLC	US	5411A
+ViGEM GmbH	DE	EC0CD
+Volacomm Co., Ltd	TW	20E9
+XIAMEN MEITU MOBILE TECHNOLOGY CO.LTD	CN	C071
+Xi'an Hua Fan Technology Co.,Ltd.	CN	5411C
+Xin Shi Jia Technology (Beijing) Co.,Ltd	CN	B89A
+YEALINK(XIAMEN) NETWORK TECHNOLOGY CO.,LTD.	CN	24D8
+ZBD Displays Ltd	GB	340D
+Zyxel Communications Corporation	TW	C431
+eTauro LLC	US	54114
+zte corporation	CN	08C7 4452 98B9 A88C D80D

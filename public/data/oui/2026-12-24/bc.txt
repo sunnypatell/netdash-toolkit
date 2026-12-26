@@ -1,0 +1,104 @@
+3S Technology Co., Ltd.	KR	7C842
+ABB SpA - DIN Rail	IT	4CB4
+ADVA Optical Networking Ltd.	GB	1857
+AG Neovo	TW	7C840
+AMiT Automation	CZ	2882
+AUMOVIO France S.A.S.	FR	7C844
+Actiontec Electronics Inc.	US	002F
+Airtex Manufacturing Partnership	CA	4C989
+Apple, Inc.	US	046D 0C9F 2C87 4060 5096 AC32 ACB5 C8C8
+BLU Products Inc	US	2805
+Beijing Ding Qing Technology, Ltd.	CN	34A6
+Beijing Jianguo Bite Technology Co., Ltd.	CN	304F
+Beijing Topnew Group Co., Ltd	CN	7C84E
+C2 Microsystems, Inc.	US	E043
+Calix Inc.	US	049F
+Charge-Amps AB	SE	4C980
+Cisco Systems, Inc	US	0060 1468 4C48 5827 680C 7048 781A A06F ACD9 E8E4
+Cloud Light Technology Limited	HK	A89C
+Cognitive Systems Corp.	CA	588F
+CombiQ AB	SE	6411
+Cronoplast S.L.	ES	4073
+Dali Wireless, Inc.	US	2482
+Dell Inc.	US	F812
+Dongguan SmartAction Technology Co.,Ltd	CN	4C98B
+EMAC, Inc.	US	2856
+EWM Hightec Welding GmbH	DE	604C
+Edeltech Co.,Ltd.	KR	9899
+Elink Technology (Shenzhen) Co., Limited	CN	4C98D
+Espressif Inc.	VG	2CBB D838
+Funshion Online Technologies Co.,Ltd	CN	4068
+G3-PLC Alliance	FR	EA04
+Gronic Systems GmbH	DE	4C985
+Guangzhou Puppyrobot Technology Co.Ltd Beijing Branch	CN	7C84B
+HITIQ LIMITED	AU	7C849
+HUAWEI TECHNOLOGIES CO.,LTD	CN	24F8 3801 6443 88C1 B81B C09A CCE3 FCD1
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	0099
+Hangzhou Royal Cloud Technology Co., Ltd	CN	0820
+Harman/Becker Automotive Systems GmbH	DE	B07A
+Heliotis AG	CH	4C98C
+Hewlett Packard Enterprise	US	9CA6
+Huawei Device Co., Ltd.	CN	1036 BCCA C89C CC2B
+Humanplus Intelligent Robotics Technology Co.,Ltd.	CN	4C986
+IEEE Registration Authority	US	4C98 7C84
+Intel Corporate	MY	6458 746B
+JSC NIC	RU	4C981
+LG Electronics (Mobile Communications)	KR	640C
+LG Innotek	KR	4CE9
+MEIZU Technology Co., Ltd.	CN	381A
+Machine Max	GB	4C983
+MaxID (Pty) Ltd	ZA	F0C8
+Mellanox Technologies, Inc.	US	F050
+Microsoft Corporation	US	7010
+Nanning auto digital technology co.,LTD	CN	7C845
+Nemon Co., Ltd.	KR	4C984
+Netis Technology Co., Ltd.	CN	0C35
+New Ryatek	CN	C4D7
+OPNT BV	NL	7C84A
+PFU LIMITED	JP	F0C9
+PHOTONIC TECHNOLOGIES(SHANGHAI) CO.,LTD.	CN	74BC
+Primex Wireless	US	4C72
+Quake Global Inc	US	4C982
+Rosslare Enterprises Limited	HK	F841
+Ruckus Wireless	US	8037
+SKS Welding Systems GmbH	DE	BC46
+SVA TECHNOLOGIES CO.LTD	CN	9857
+Samsung Electronics Co.,Ltd	KR	48E1 4CA5 B85B
+Sense Things Japan INC.	JP	C8E5
+Shanghai Yitu Technology Co. Ltd	CN	7C843
+Shenzhen Cogitation Technology Co.,Ltd.	CN	4C98A
+Shenzhen Crave Communication Co., LTD	CN	F497
+Shenzhen DAPU Microelectronics Co., Ltd	CN	D859
+Shenzhen Hangsheng Electronics Co.,Ltd.	CN	4C42
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	F4DA
+Shenzhen JustLink Technology Co., LTD	CN	0487
+Shenzhen Kuang-chi Space Technology Co., Ltd.	CN	7C848
+Shenzhen Shanling Digital Technology Development Co.,Ltd.	CN	4C988
+Sichuan AI-Link Technology Co., Ltd.	CN	480E
+SkyMirr	US	B08E
+Société de Transport de Montréal	CA	7C846
+SourcingOverseas Co. Ltd	TW	2818
+Starkoff Co., Ltd.	KR	3861
+TP-Link Systems Inc.	US	34C3
+Texas Instruments	US	B47C
+Tibit Communications	US	7C84C
+VANTAGE INTEGRATED SECURITY SOLUTIONS PVT LTD	GB	7C84D
+VIVIBIT INC	US	AC5B
+Versuni	NL	E496
+Vimar Spa	IT	FC9C
+Voegtlin Instruments GmbH	CH	4C987
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	D0C1
+Wonder Workshop	US	4C98E
+Xiamen Mage Information Technology Co.,Ltd.	CN	7C841
+Xiaomi Communications Co Ltd	CN	9CF0 E4AA
+Xuji Changnan Communication Equipment Co., Ltd.	CN	7C847
+Zebra Technologies Inc.	US	88AC
+Zhejiang Cainiao Supply Chain Management Co., Ltd	CN	FC0E
+Zhejiang Tmall Technology Co., Ltd.	CN	185A
+eero inc.	US	345E F80E
+itelio GmbH	DE	408B
+nFore Technology Co.,Ltd.	TW	E0C8
+silex technology, Inc.	JP	1CEC
+vivo Mobile Communication Co., Ltd.	CN	1097
+zte corporation	CN	3CD0
+​ASUNG TECHNO CO.,Ltd	KR	48A6

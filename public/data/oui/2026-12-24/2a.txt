@@ -1,0 +1,125 @@
+ALL Winner (Hong Kong) Limited	CN	388C
+Ademco Inc. dba ADI Global Distribution	US	6CDF0
+Agile Sports Technologies, dba Hudl	US	F02B5
+Alpha Networks Inc.	TW	54A2
+Amazon Technologies Inc.	US	8C85
+Apple, Inc.	US	24EA 4460 5443 5893 7CCA B8A9 BC51 C4D0 C814 F8E2 FC9C
+Arthrex Inc.	US	A8D6
+Beijing General Research Institute of Mining and Metallurgy	CN	0CE7
+Beijing Xiaomi Electronics Co.,Ltd	CN	1CB0
+Beijing Yisheng Chuanqi Technology Co., Ltd.	CN	6CDF8
+Brother Industries, LTD.	JP	3CF4
+CSR ZHUZHOU INSTITUTE CO.,LTD.	CN	AC0C
+CardioTek B.V.	NL	6054
+Cisco SPVTG	US	60D0
+Cisco Systems, Inc	US	0010 006A 04E2 2404 ACA1 E066
+Comexio GmbH	DE	F02BC
+Connected Data, Inc.	US	FC54
+Creative Next Design	JP	F023
+D-Link International	SG	A495
+DAIKO ELECTRIC CO.,LTD	JP	6CDF2
+DIGISTOR	US	0A33
+Definitely Win Corp.,Ltd.	TW	F02BD
+Dell Inc.	US	B872 EC72
+Diversey Inc	US	943F
+DongGuan Ramaxel Memory Technology	CN	8C8E
+E3 Technology, Inc.	JP	44FF
+EFR Europäische Funk-Rundsteuerung GmbH	DE	B8DC
+EL.MO. spa	IT	F02BB
+EpSpot AB	SE	707D
+Espressif Inc.	VG	58BD
+Fiberhome Telecommunication Technologies Co.,LTD	CN	0C86 E0E6
+Frigotel SRL	IT	F02B3
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	A426 F853
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	8CC1
+Germaneers GmbH	DE	80FA
+Google, Inc.	US	B043 C8DD
+HIROSE ELECTRONIC SYSTEM	JP	1844
+HP Inc.	US	84FD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1857 58F7 98FD
+Hon Hai Precision Ind. Co.,Ltd.	CN	9C70
+Honor Device Co., Ltd.	CN	80F6
+IEEE Registration Authority	US	6CDF F02B
+IETHCOM INFORMATION TECHNOLOGY CO., LTD.	CN	78F8
+ITEL MOBILE LIMITED	HK	2887
+ITI Limited	IN	6CDF6
+Infinix mobility limited	HK	D0AA
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	7879
+Intel Corporate	MY	7C31 E8EA
+Intelbras	BR	980A
+JANCUS	KR	601B
+JBF	IT	6CDFA
+Johnson Controls IR, Sabroe Controls	DK	6CDF3
+Juniper Networks	US	18D3
+LARsys-Automation GmbH	AT	00AF
+LSY Defense, LLC.	US	549C
+Leitner SpA	IT	D815
+Liteon Technology Corporation	TW	E844
+MOBA Mobile Automation AG	DE	6CDFB
+MRC INC.	KR	88E1
+Magneti Marelli S.p.A. Powertrain	IT	E4D3
+MedHab LLC	US	DCA1
+Merlin Security Inc.	US	F02B0
+Micro-Biz intelligence solutions Co.,Ltd	CN	CC80
+Microsoft Corporation	US	E4AC
+Navigil Ltd	FI	F02BA
+New H3C Intelligence Terminal Co., Ltd.	CN	70D7
+New H3C Technologies Co., Ltd	CN	885E
+Nintendo Co., Ltd.	JP	187B
+Nokia	CA	1C8B
+Nokia Corporation	FI	D87E
+ORBIT MERRET, spol. s r. o.	CZ	B439
+Onclave Networks	US	F02B4
+Paxton Access Ltd	GB	6CCB
+Petite-En	KR	20C5
+Protronix s.r.o.	CZ	F02B7
+Quectel Wireless Solutions Co.,Ltd.	CN	BC33
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	8013 FC46
+RootV	KR	6CDF7
+SRD Innovations Inc.	CA	08D0
+Samsung Electronics Co.,Ltd	KR	70D5 9C83
+Shanghai Armour Technology Co., Ltd.	CN	F02B2
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	408F
+Shanghai Longjing Technology Co.	CN	DC14
+ShenZhen Selenview Digital Technology Co.,Ltd	CN	1414
+Shenzhen CUCO Technology Co., Ltd	CN	F02BE
+Shenzhen HongRui Optical Technology Co., Ltd.	CN	1CA3
+Shenzhen Intellirocks Tech. Co. Ltd.	CN	E025
+Shenzhen ORVIBO Technology Co., Ltd.	CN	F02B6
+Sichuan Huidian Qiming Intelligent Technology Co.,Ltd	CN	6CDFD
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	A471
+Silicon Laboratories	US	0C6F 98C3
+Simpleway Europe a.s.	CZ	6CDF9
+Smart electronic GmbH	DE	507E
+Sonos, Inc.	US	541B
+TCT mobile ltd	CN	C8F1
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	F47D
+TP-Link Systems Inc.	US	F4DC
+Technica Engineering GmbH	DE	3819
+Telekom Research and Development Sdn Bhd	MY	508B
+Telesystem communications Pte Ltd	TW	3CB3
+Tenways Engineering Service Ltd	GB	F02B8
+Texas Instruments	US	34F1 94D6
+Tobi Tribe Inc.	US	F02B1
+Ubiquiti Inc	US	80A8 946F
+Universal Global Scientific Industrial., Ltd	TW	E082
+University of Stuttgart	DE	EADB
+VNETS INFORMATION TECHNOLOGY LTD.	CN	6CDFC
+Vantiva USA LLC	US	B40E
+Waldo Networks, Inc.	US	F061
+WeatherFlow-Tempest, Inc	US	6CDFE
+Wingtech Group (HongKong）Limited	HK	B01F
+Wistron InfoComm(Kunshan)Co.,Ltd.	CN	48E3
+Xi'an Xindian Equipment Engineering Center Co., Ltd	CN	6CDF1
+Xiaomi Communications Co Ltd	CN	10B3 7CDB 90EE
+Xinjiang Ying Sheng Information Technology Co., Ltd.	CN	6CDF5
+Ypsomed AG	CH	ECF0
+Yunjing lntelligent Technology(Dongguan).,Ltd	CN	CCAC
+Zhejiang Eternal Automation Sci-Tec Co., Ltd	CN	6CDF4
+Zhejiang Hyxi Technology Co.,Ltd.	CN	406C
+ZiGong Pengcheng Technology Co.,Ltd	CN	F02B9
+electric imp, incorporated	US	0C69
+nFore Technology Co., Ltd.	TW	388B
+r2p Asia-Pacific Pty Ltd	AU	5CEF
+shenzhen worldelite electronics co., LTD	CN	748A
+zte corporation	CN	68DD

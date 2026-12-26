@@ -1,0 +1,120 @@
+2Wire Inc	US	3C4F
+ASKEY COMPUTER CORP	TW	2CDC B0BC
+Actlas Inc.	JP	444B
+Airflying	TW	4C410
+Anhui Shengjiaruiduo Electronic Technology Co., Ltd.	CN	C0C30
+Annapurna labs	IL	4C419 C0C37
+Apple, Inc.	US	282D 50D6 54A8 705A 8096 9432
+Atos spa	IT	4C417
+Avaya Inc	US	D40E
+Aztech Group DOOEL	MK	4C41E
+Beijing Xiaomi Mobile Software Co., Ltd	CN	1CAC 581F
+Beijing Zhongyuanyishang Technology Co Ltd	CN	C0C3E
+CDSTech	KR	C0C38
+Chengdu Yocto Communication Technology Co.Ltd.	CN	8C88
+Cisco SPVTG	US	1059
+Cisco Systems, Inc	US	00BD 701A DCD8 F467
+CityCom GmbH	DE	BC2B
+Commscope	US	0CC9 74E8
+D-Link Corporation	TW	DCE7
+DARFON LIGHTING CORP	TW	EC03
+DCONWORKS Co., Ltd	KR	CC1C
+Dell Inc.	US	2C7F
+Denkovi Assembly Electronics LTD	BG	E8DA
+Dialog Semiconductor Hellas SA	GR	80CA
+Dipl.-Math. Michael Rauch	DE	F80A
+Dongguan Wecxw CO.,Ltd.	CN	C0C31
+ELL-IoT Inc	US	58FC
+Edgecore Networks Corporation	TW	1C0B 8C1B
+Eltroplan Engineering GmbH	DE	4C414
+Espressif Inc.	VG	C871
+Extreme Networks, Inc.	US	0844 A48E F4B5
+FOUNDER BROADBAND NETWORK SERVICE CO.,LTD	CN	40CE
+Fiberhome Telecommunication Technologies Co.,LTD	CN	A871
+GE Appliances	US	CC27
+GENIX INFOCOMM CO., LTD.	KR	AC6A
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	4CAE
+Gopod Group Limited	CN	4C416
+HP Inc.	US	4862
+HUAWEI TECHNOLOGIES CO.,LTD	CN	249B ACEA E834 E84D
+HangZhou Gubei Electronics Technology Co.,Ltd	CN	3434
+Hangzhou Hortwork Technology Co.,Ltd.	CN	4C41B
+Hangzhou Qixun Technology Co., Ltd	CN	C0C33
+HawkEye Technology Co.,Ltd	CN	4C411
+Helmholz GmbH & Co. KG	DE	2440
+Hewlett Packard	US	38A7 BCFA
+Hon Hai Precision Ind. Co.,Ltd.	CN	5C1D
+Honor Device Co., Ltd.	CN	54E1 9C97
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	1463
+ICC Intelligent Platforms GmbH	DE	2CDA
+ICG NETWORKS CO.,ltd	CN	B8AA
+IEEE Registration Authority	US	4C41 C0C3
+ITEL MOBILE LIMITED	HK	BC9C
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	FC50
+Intel Corporate	MY	0456 2CFC
+JUBIXCOLTD	KR	3CF9
+Jiangsu TSD Electronics Technology Co., Ltd	CN	4C41D
+Juniper Networks	US	38DD
+KOGANEI CORPORATION	JP	84D2
+Kontron Asia Technology Inc.	TW	C0C3D
+Lynq Technologies	US	94E7
+Mellanox Technologies, Inc.	US	0CBF
+Micronet union Technology (chengdu) co., Ltd	CN	14A1
+Microsoft Corporation	US	280B
+NEXSEC Incorporated	CN	C0C32
+NSE AG	CH	3CFB
+NXP Semiconductors Taiwan Ltd.	TW	D030
+Nanjing RISC-V Institute Co., Ltd.	CN	F0E1
+New H3C Technologies Co., Ltd	CN	74C8 74CB
+Nokia	CA	1C1B
+OLEDCOMM	FR	C0C39
+Orbic North America	US	3410
+Qingdao Haier Technology Co.,Ltd	CN	E8FA
+Roku, Inc	US	84ED
+Routerboard.com	LV	D011
+SAMSARA NETWORKS INC	US	285B
+SHENZHEN ATC Technology Co., Ltd	CN	4C412
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	0840
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	E483
+SHENZHEN RIOPINE ELECTRONICS CO., LTD	CN	20C7
+SPI Lasers Ltd	GB	9060
+Samsung Electronics Co.,Ltd	KR	4430 8C48
+SeongHo Information and Communication Corp.	KR	C0C3B
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	34E7
+ShenZhen C&D Electronics CO.Ltd.	CN	48A9
+Shenzhen Amazwear Holdings Co., Ltd	CN	E87C
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	8C12
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	4C27
+Shenzhen iComm Semiconductor CO.,LTD	CN	8497
+SiboTech Automation Co., Ltd.	CN	64C5
+Sonicwall	US	C0E4
+StarTech.com	CA	E86A
+Sycada BV	NL	3026
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	94EA
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	743A 8007
+TPV Audio and Visual Technology (Shenzhen) Co.,Ltd.	CN	B019
+Techem Energy Services GmbH	DE	C0C35
+Telink Micro LLC	US	9436
+Texas Instruments	US	44D8
+Tibit Communications	US	2A15
+Tokoz a.s.	CZ	C0C34
+Trumeter	GB	C0C3C
+UDISENSE DBA NANIT	US	4454
+Ubiquiti Inc	US	0C14
+VOLT EQUIPAMENTOS ELETRONICOS LTDA	BR	C0C3A
+Vantiva Technologies Belgium	BE	C41D
+Vieworks	KR	8499
+Vortex Infotech Private Limited	IN	4C41A
+VusionGroup	AT	A44F
+WNC Corporation	TW	8023
+WUXI LATCOS TECHNOLOGY AUTOMATION Co.Ltd.	CN	4C418
+Weiser	US	A8E4
+Worldpass industrial Company Limited	CN	C0C36
+Xiaomi Communications Co Ltd	CN	B898
+YENSHOW TECHNOLOGY CO.,LTD	TW	4C413
+ZICHAN J TECHNOLOGY CO.,LTD	CN	4C415
+ZUNDA Inc.	JP	AC70
+Zhejiang Uniview Technologies Co., Ltd.	CN	4863
+Zyxel Communications Corporation	TW	800B
+hogotech	CN	4C41C
+zte corporation	CN	C8F8

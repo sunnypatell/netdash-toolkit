@@ -1,0 +1,115 @@
+AMKmotion GmbH + Co. KG	DE	B093D
+ASUSTek COMPUTER INC.	TW	3099
+Absolute Acoustics	BR	1C86
+AiCare Corp.	US	A0F24
+AltoBeam Inc.	CN	5887
+Apple, Inc.	US	0085 0C6C 2838 6047 7C37 D0F3
+Astyx GmbH	DE	B0CA8
+Audio Elektronik İthalat İhracat San ve Tic A.Ş.	TR	B0CAE
+AzureWave Technology Inc.	TW	80F2 CC30 D0D3
+BIO SOUND LAB CO., LTD.	KR	1086
+Beijing LT Honway Technology Co.,Ltd	CN	60A8
+Chengdu Zhongchuang Chengye Technology Co., Ltd.	CN	B0930
+China Mobile Group Device Co.,Ltd.	CN	6482
+China Mobile IOT Company Limited	CN	E08F
+Cisco Systems, Inc	US	04A4 B03C
+Co-Comm Servicios Telecomunicaciones S.L.	ES	CCEF
+CommFront Communications Pte Ltd	SG	D861
+Commscope	US	A062 C022
+CoolR Group Inc	US	A0F28
+D&T Inc.	KR	B0CA9
+D-Link International	SG	B054
+Datatech Sistemas Digitales Avanzados SL	ES	00DB
+Dell Inc.	US	4CD9 CCE5
+ECI Telecom Ltd.	IL	3007
+EM-Tech	KR	B0CA0
+ESAVVO INTERNATIONAL LIMITED	HK	B093C
+Ericsson AB	SE	98DB
+FRITZ! Technology GmbH	DE	0C74
+Fiberhome Telecommunication Technologies Co.,LTD	CN	587E
+FlexHome.Energy GmbH	DE	B0939
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	A86F
+Ganzhou Lingganxin Technology Co., Ltd.	CN	B0936
+Glooko inc	US	A0F2C
+Graphite Systems	US	AC95
+HP Inc.	US	28C8
+HUAWEI TECHNOLOGIES CO.,LTD	CN	188A 300F 3CC7 4432 ACB4
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	5C63
+Hagleitner Hygiene International GmbH	AT	34D0
+Henan Yuxin Precision Technology Co.,Ltd	CN	B093B
+Hewlett Packard Enterprise	US	3415
+HighFinesse Laser and Electronic Systems GmbH	DE	B093E
+Huawei Device Co., Ltd.	CN	2C46 78F8 A44E ECD2
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	3CDD
+IAdea Corporation	TW	2C48
+IEEE Registration Authority	US	A0F2 B093 B0CA
+ITEL MOBILE LIMITED	HK	5883 94A6
+IVK-SAYANY	RU	B0CA1
+Impulse Networks Pte Ltd	SG	A0F29
+Intel Corporate	MY	28D2 5CD4 84A6 A089
+Juniper Networks	US	002C 508D
+KNS Group LLC (YADRO Company)	RU	A0F21
+LANDERT Group AG	CH	B0934
+LATECOERE	FR	D0D8
+LOWOTEC GmbH	DE	B0CA2
+Lear Corporation GmbH	DE	488D
+Lenovo	US	1095
+Lens Technology (Xiangtan) Co.,Ltd	CN	B0935
+MB SRL	IT	B0932
+Mellanox Technologies, Inc.	US	04CD
+Microsoft Corporation	FI	80E6
+NGN Easy Satfinder (Tianjin) Electronic Co., Ltd	US	446F
+NSComm Technology Limited	CN	B0931
+New H3C Technologies Co., Ltd	CN	98B3
+OctoGate IT Security Systems GmbH	DE	8001
+Oray.com co., LTD.	CN	A0F2B
+Private		B0CAD B0CAF
+Quantlab Financial, LLC	US	A0F20
+RISECOMM (HK) TECHNOLOGY CO. LIMITED	CN	B0CAB
+Rongmeng Yueshi (Shanghai) Sports Technology Co., Ltd.	CN	B0933
+Ruckus Wireless	US	2CD3 C020
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	08E1
+SHANGHAI LYNUC CNC TECHNOLOGY CO.,LTD	CN	C069
+SHENZHEN DAJIAHAO TECHNOLOGY CO.,LTD	CN	CC0A
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	1801
+SHENZHEN KTC TECHNOLOGY GROUP	CN	B0CA7
+SHENZHEN TECNO TECHNOLOGY	CN	64F9
+SYSTOVI	FR	B0CA5
+Sagemcom Broadband SAS	FR	8CB4
+Samsung Electronics Co.,Ltd	KR	58CB 60AD 8CD0 B059
+Shanghai Kenmyond Industrial Network Equipment Co., Ltd	CN	B456
+ShenZhen Elsky Technology Co.,LTD	CN	8C8C
+ShenZhen JuWangShi Tech	CN	A0F26
+ShenZhen Konka Telecommunication Technology Co.,Ltd	CN	8CE1
+ShenZhen Rti-Tek co., Ltd.	CN	B0938
+Shenzhen Feima Robotics Technology Co.,Ltd	CN	A0F23
+Shenzhen Macloud Intelligent Technology Co.,Ltd	CN	B0937
+Shenzhen Primestone Network Technologies.Co., Ltd.	CN	C80E
+Shenzhen Zowee Technology Co.,Ltd	CN	8048
+Silicon Laboratories	US	709C
+Skullcandy	US	60E6
+South African Broadcasting Corporation	ZA	64AA
+Spacepath Communications Ltd	GB	A0F25
+Speedgoat GmbH	CH	A0F22
+SunTech Medical, Inc.	US	B0CA6
+Sunnovo International Limited	CN	547A
+Suzhou Inovance Automotive Co.,Ltd	CN	B093A
+Suzhou Pairlink Network Technology	CN	EC7F
+Synapsys Solutions Ltd.	GB	A0F2E
+TECNO MOBILE LIMITED	HK	C463
+TEM Mobile Limited	CN	B0CAA
+Texas Instruments	US	78E5
+U.D.Electronic Corp.	TW	F058
+Ufispace Co., LTD.	TW	E87A
+UnaliWear, Inc.	US	A0F2D
+Viettronimex JSC	VN	A0F27
+WNC Corporation	TW	6C1F
+XMetrics	IT	B0CAC
+Xsight Labs LTD.	IL	8C73
+Zhuhai Pantum Electronics Co., Ltd.	CN	AC1B
+Zyxel Communications Corporation	TW	10FA 4C3E 787D
+abode systems, inc.	US	B0CA3
+e2ip Technologies	US	A0F2A
+shanghai University Ding-Tech software Corp.,ltd	CN	B0CA4
+u-blox AG	CH	280A
+vivo Mobile Communication Co., Ltd.	CN	7430 7C18 904A

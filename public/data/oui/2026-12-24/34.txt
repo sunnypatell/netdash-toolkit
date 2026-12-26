@@ -1,0 +1,93 @@
+ASUSTek COMPUTER INC.	TW	FC97
+AURALIC LIMITED	CN	BC00A
+Adero Inc	US	A01B
+Altronix Corporation	US	BC003
+Apple, Inc.	US	04CF 1851 28FF 3C64 B095 F4F0
+Availink, Inc.	KY	30D2
+BITwave Pte Ltd	SG	6409
+Beijing Infosec Technologies Co., LTD.	CN	E83E
+Bosch Automotive Products (Suzhou) Co. Ltd	CN	88FE
+CDVI Wireless SpA	IT	AAD4
+Cameron		BC006
+Cisco Systems, Inc	US	28A2 C8E5
+Comcast-SRL	DO	F851
+Commscope	US	44A7 9C26
+Dexcel Design Pvt Ltd	IN	BC004
+ERCO & GENER	FR	2C27
+Edgecore Americas Networking Corporation	US	2408
+Enigma Diagnostics Limited	GB	2810
+Extreme Networks, Inc.	US	BCD6
+FARO TECHNOLOGIES, INC.	US	BC00B
+Feit Electric Company, Inc.	US	E0E4
+Fiberworks AS	NO	8ABC
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	D81C
+GEWISS S.P.A.	IT	CCD7
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	8C01
+Gatekeeper Systems, Inc.	US	902B
+Gigastone Corporation	TW	C0B4
+Glovast Technology Ltd.	TW	583B
+Great Talent Technology Limited	CN	988C
+HP Tuners LLC	US	6057
+HUAWEI TECHNOLOGIES CO.,LTD	CN	00FE 54EF 6C91 742B 7809 78B4 8CFD C45B E493
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	5C5B
+Hangzhou Linker Digital Technology Co., Ltd	CN	BC00D
+Hewlett Packard	US	8497 C46B
+Hisense Electric Co.,Ltd	CN	5C00
+Hitron Technologies. Inc	TW	F85A
+Hon Hai Precision Ind. Co.,Ltd.	CN	90FC
+Huawei Device Co., Ltd.	CN	8C46
+IEEE Registration Authority	US	BC00
+IEP GmbH	DE	483D
+INOVANCE	CN	BCCA
+IPLINK Technology Corp	TW	BC001
+ITEL MOBILE LIMITED	HK	942F
+Innovation Wireless	US	1C77
+Intel Corporate	MY	4C88 6821 A4D9 C88E F841
+Kaon Group Co., Ltd.	KR	18AF
+Krauss Maffei Technologies GmbH	DE	989D
+LEA Professional	US	6889
+LG Electronics (Mobile Communications)	KR	00DA
+LG Innotek	KR	30DB
+LLD Technology Ltd.	TW	BC00E
+LV SOLUTION SDN. BHD.	MY	14F6
+LifeSmart	CN	BC002
+MATICA TECHNOLOGIES AG	DE	BC008
+MATSUNICHI DIGITAL TECHNOLOGY (HONG KONG) LIMITED	HK	B46C
+MTG Co., Ltd.	JP	7400
+MXT INDUSTRIAL LTDA	BR	448F
+Mellanox Technologies, Inc.	US	1CDA
+Microchip Technology Inc.	US	8028
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	04F6
+Motorola Mobility LLC, a Lenovo Company	US	B846
+NDSL, Inc.	US	BC005
+Nokia	CA	7886
+OT Systems Limited	HK	8057
+Parlay Labs dba Highfive	US	BC00C
+Private		BC00F
+Q-PRODUCTS a. s.	SK	BC007
+Qingdao Goertek Horizons Tecnology Co.,LTD	CN	04C3
+RF-LAMBDA USA INC.	US	00A1
+Radicom Research, Inc.	US	00F1
+Redvision CCTV	GB	BC000
+SHENZHEN JUNGE TECHNOLOGY CO.,LTD	CN	2C7B
+SHURE INCORPORATED	US	D8EE
+Samsung Electronics Co.,Ltd	KR	A86A
+Shanhai GBCOM Communication Technology Co. Ltd	CN	ACCB
+ShenZhen Microtest Automation Co.,Ltd	CN	B0FB
+Shenzhen Kings IoT Co., Ltd	CN	7491
+Shenzhen Orange Digital Technology Co.,Ltd	CN	D8D1
+Shenzhen PHilorise Technical Limited	CN	BC009
+Shenzhen YOUHUA Technology Co., Ltd	CN	FCE2
+Silicon Laboratories	US	1CF1 9469
+Spacelink	US	101B
+TCT mobile ltd	CN	F004
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	CC29
+Texas Instruments	US	A4F1
+Thales Alenia Space	FR	A412
+ThinkRF Inc.	CA	EAB4
+Vantiva Connected Home - Subcomponents	US	30F6
+Xiaomi Communications Co Ltd	CN	2062 20FB
+Yasmina Labs Trading FZE	AE	ECE2
+eero inc.	US	3022
+this is engineering Inc.	KR	74AE
+vivo Mobile Communication Co., Ltd.	CN	78FD F8E5

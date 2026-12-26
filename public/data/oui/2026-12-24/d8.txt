@@ -1,0 +1,110 @@
+ARGO AI, LLC	US	A06F
+AUO Corporation	TW	10B1
+Aiconn Technology Corporation	TW	CC11
+Alango Technologies Ltd	IL	78006
+AltoBeam Inc.	CN	2CDE
+Amazon Technologies Inc.	US	BC10 E87E
+Apple, Inc.	US	3075 4484 FC48
+Ascensia Diabetes Care	US	A828
+AzureWave Technology Inc.	TW	4432 E819
+BELLDESIGN Inc.	JP	ACA7
+Beijing Hesun Technologies Co.Ltd.	CN	FC17
+Beijing Jingdong Century Trading Co., LTD.	CN	DC7C
+Beijing Xiaomi Mobile Software Co., Ltd	CN	1481 CC43
+BetterBots	US	B4A9
+Bird Home Automation GmbH	DE	58A7
+Björkviks Consulting AB	SE	78005
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	AC29
+Broadcom Limited	US	3468
+CL International	KR	7800E
+CS Instruments GmbH	DE	78004
+China TransInfo Technology Co., Ltd	CN	4875
+Cisco Systems, Inc	US	6414 CCC1 DC3B F005
+ClarIDy Solutions, Inc.	TW	48FE
+Comtec Co., Ltd.	TW	9052
+Dell Inc.	US	E048
+Docobo Limited	GB	B812B
+Enmotus Inc	US	7C44
+Entotem LTD	GB	B8129
+Espressif Inc.	VG	C4D5
+Evrisko Systems	US	7450
+FN-LINK TECHNOLOGY LIMITED	CN	4890
+Fiberhome Telecommunication Technologies Co.,LTD	CN	A03D
+GUANGDONG GENIUS TECHNOLOGY CO., LTD.	CN	7473
+GigaIO Networks, Inc.	US	8A5E
+Gimbal, Inc	US	A456
+Glamo Inc.	JP	B8120
+Guangzhou FiiO Electronics Technology CO., LTD	CN	10CC
+Guangzhou Sat Infrared Co.,LTD	CN	6C69
+HMD Global Oy	FI	609C
+HONG KONG WATER WORLD TECHNOLOGY CO. LIMITED	HK	A4CA
+HP Inc.	US	E8D1
+HUAWEI TECHNOLOGIES CO.,LTD	CN	C4D4 D492
+Hon Hai Precision Ind. Co.,Ltd.	CN	6019
+Huawei Device Co., Ltd.	CN	00A2 5C9E A007
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	4478
+IEEE Registration Authority	US	4055 7800 B812
+IPM Sales and service Co.,Ltd.	TH	B8122
+ITEL MOBILE LIMITED	HK	A861
+Insignal Co., Ltd.	KR	7800A
+Intel Corporate	MY	7023 70C2 743E 882E D453
+Juniper Networks	US	200B
+Kiwigrid GmbH	DE	B812A
+Korea CNO Tech Co., Ltd	KR	D498
+Korea Micro Wireless Co.,Ltd.	KR	7800D
+Kverneland Group Mechatronics	NL	78000
+Lam Research	US	B812D
+Maddalena S.p.A.	IT	7800B
+Maipu Communication Technology Co.,Ltd.	CN	CC1F
+Micro-Star INTL CO., LTD.	TW	0061
+Microsoft Corporation	US	7409
+MirWifi,Joint-Stock Company	RU	241E
+Motorola Mobility LLC, a Lenovo Company	US	A88D
+Neuropace Inc.	US	B8127
+NimbeLink Corp	US	78007
+Nortel Networks	MX	988C
+Panasonic Automotive Systems Co.,Ltd	JP	B088
+Phyplus Technology (Shanghai) Co., Ltd	CN	6077
+Private		B812F
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	B82D E0C4
+Qorvo Utrecht B.V.	NL	6CFB
+Quectel Wireless Solutions Co.,Ltd.	CN	E81C F811
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	0C6C
+SHENZHEN TOZED TECHNOLOGIES CO.,LTD.	CN	D866
+Salunda Ltd	GB	78008
+Shanghai Espacetime Technology Co.,Ltd.	CN	78002
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	9863
+Shenzhen Chenzhuo Technology Co., Ltd.	CN	7800C
+Shenzhen Envicool Information Technology Co., Ltd	CN	78001
+Shenzhen JoinCyber Telecom Equipment Ltd	CN	DC7F
+Shenzhen Mainuoke Electronics Co., Ltd	CN	4845
+Shenzhen RF Technology Co., Ltd	CN	0833
+Shenzhen SEI Robotics Co.,Ltd	CN	2CAE
+Shenzhen Scodeno Technology Co,. Ltd.	CN	78003
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	3456
+SightLine Applications	US	78009
+Silicon Laboratories	US	C4C8
+TCT mobile ltd	CN	9459
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	1464 841B
+TP-Link Systems Inc.	US	5812 BC49
+Telvent	ES	4855
+Universal Electronics, Inc.	US	C884
+Upos System sp. z o.o.	PL	7080
+V5 Technology Corporation	TW	B8124
+VOTEM	KR	B8121
+Vantiva Connected Home - Technologies Telco	US	60A4 D8E5
+Vestel Elektronik San ve Tic. A.S.	TR	641B
+Visual Productions BV	NL	B8128
+Vonger Electronic Technology Co.,Ltd.	CN	B8126
+Wuhan Huazhong Numerical Control Co., Ltd	CN	9CE3
+Wyconn	AT	A88A
+XIAMEN XINDECO LTD.	CN	B8125
+Xiaomi Communications Co Ltd	CN	7840
+Yuwei Info&Tech Development Co.,Ltd	CN	B812C
+ZheJiang FangTai Electirc Co., Ltd	CN	B812E
+iModesty Technology Corp.	TW	B8123
+iZotope	US	C4F3
+iota Computing, Inc.	US	B4DE
+nass magnet Hungária Kft.	HU	946B
+xvtec ltd	IL	C034
+zte corporation	CN	382F 90F3

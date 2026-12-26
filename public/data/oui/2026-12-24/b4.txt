@@ -1,0 +1,95 @@
+ASKEY COMPUTER CORP	TW	C822 FCE6
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	04FE
+Abicom International	GB	08CF
+Alperia Fiber srl	IT	E8705
+Amazon Technologies Inc.	US	40CD 44B2 4823
+Anduril Industries	US	E870C
+Apple, Inc.	US	2C3A A00F F079
+Autocom Diagnostic Partner AB	SE	E8701
+BSH Hausgeräte GmbH	DE	38D3
+BSP Co., Ltd.	KR	0466
+Byos	US	DCE8
+CIESSE	IT	7472
+Cisco Meraki	US	B8C9
+Cisco Systems, Inc	US	A039 A439 A856
+D-Link International	SG	F0D2
+DEHN SE + Co KG	DE	E8708
+Dell Inc.	US	AC80
+Digience Co.,Ltd.	KR	0CEF
+Digifocus Technology Inc.	TW	E870B
+DongGuan Ramaxel Memory Technology	CN	E8700
+DongGuan Siyoto Electronics Co., Ltd	CN	00F5
+Elcoma	BR	E8706
+Espressif Inc.	CN	3472 DCD9
+Espressif Inc.	VG	101D 6C56 FC67
+FLEXTRONICS MANUFACTURING(ZHUHAI)CO.,LTD.	CN	DCAC
+FUJIFILM Corporation	JP	8836
+Fibocom Wireless Inc.	CN	7C0F
+Flextronics Tech.(Ind) Pvt Ltd	IN	4462
+Fortinet, Inc.	US	D4C0
+GD Mission Systems	US	A037
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	DCCA
+Gionee Communication Equipment Co,Ltd.ShenZhen	CN	B82E
+Google, Inc.	US	08B1
+HANWHA VISION VIETNAM COMPANY LIMITED	VN	4423
+HRD (S) PTE., LTD.	PH	4CEA
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C6C 2848 5C3E 786A 88BE
+Hasselblad (Shenzhen) Trading CompanyLimited	CN	34F0
+Hewlett Packard	US	F86A
+Hewlett Packard Enterprise	US	48C3 940F
+Huawei Device Co., Ltd.	CN	6CFD C07D D05D
+IEEE Registration Authority	US	E870
+InfiNet LLC	RU	A0BF
+Inspur Computer Technology Co.,Ltd.	CN	C8AB
+Inspur Software Group Ltd.	CN	5CE2
+Intel Corporate	MY	08D2 5C7E
+Juniper Networks	US	40F0
+LG Electronics	KR	30B8
+Landauer, Inc.	US	6CA7
+Marketech International Corp.	TW	0C59
+Medica Corporation	US	E870D
+Mellanox Technologies, Inc.	US	44A0
+Messcomp Datentechnik GmbH	DE	D43E
+Microsoft XCG	US	DCC4
+Miltek Industries Pte Ltd	SG	E8709
+Motorola Mobility LLC, a Lenovo Company	US	88A6
+NANOWAVE Technologies Inc.	CA	4C4A
+NXP Semiconductor (Tianjin) LTD.	CN	BCFD
+Nest Labs Inc.	US	1830
+Plume Design Inc	US	60F7
+Ring LLC	US	0063
+Robert Bosch LLC Automotive Electronics	US	D098
+Ruijie Networks Co.,LTD	CN	58BB
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	2846
+SIUS AG	CH	4412
+SZ Tenveo video technology co., Ltd	CN	3C3D
+Samsung Electronics Co.,Ltd	KR	0429 1484 60A2 943A A0A5 B809 E8C8
+Shenzhen C&D Electronics Co.,Ltd	CN	E8AE
+Shenzhen D-Robotics Co., Ltd.	CN	64E8
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	A883
+Shenzhen iComm Semiconductor CO.,LTD	CN	84D2
+Silicon Laboratories	US	1457 84DB
+Sprocomm Technologies CO.,LTD.	CN	28FB
+TECNO MOBILE LIMITED	HK	089D
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	309E
+Texas Instruments	US	B048
+Tibit Communications	US	E8707
+Tozed Kangwei Tech Co., Ltd	CN	18FE
+Tuya Smart Inc.	US	2C71
+UNICACCES GROUPE	FR	E870E
+UNIONMAN TECHNOLOGY CO.,LTD	CN	2004
+WaterFurnace International, Inc.	US	683A
+Webfleet Solutions B.V.	NL	E8703
+Wistron Mexico SA de CV	MX	ECE8
+Xiaomi Communications Co Ltd	CN	6473 F029
+Xintai Automobile Intelligent Network Technology	CN	0CA4
+YAWATA ELECTRIC INDUSTRIAL CO.,LTD.	JP	E8704
+YSTen Technology Co.,Ltd	CN	582D
+ZEASN TECHNOLOGY PRIVATE LIMITED	SG	681E
+ZPT R&D	SE	90DD
+eero inc.	US	4824 DC3F F49E
+faytech Tech. Co., Ltd.	CN	4A7B
+internet domain name system beijing engineering research center ltd	CN	E8702
+plc2 Design GmbH	DE	E870A
+tide.co.,ltd	KR	4433
+zte corporation	CN	9C00

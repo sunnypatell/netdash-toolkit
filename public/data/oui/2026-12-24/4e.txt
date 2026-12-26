@@ -1,0 +1,121 @@
+ALT Systems Ltd	FI	9C8E
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	446D
+Actions Semiconductor Co.,Ltd.(Cayman Islands)	KY	F4FD
+Adaptive Wireless Solutions, LLC	US	A42D
+AltoBeam Inc.	CN	5CEE
+Amazon Technologies Inc.	US	8CBB
+Apollo Video Technology	US	90911
+Apple, Inc.	US	409E 5490 A0A7 A0CF F873 FCA4
+Axxana(israel) ltd	IL	206B
+AzureWave Technology Inc.	TW	20F6
+BlueN	KR	C41F
+BoxCast	US	9CBF
+Brocade Communications Systems LLC	US	CC24
+CENTRAL ENGINEERING co.,ltd.	JP	A001
+CHAMPIONTECH ENTERPRISE (SHENZHEN) INC	CN	E476
+CHUNGHSIN TECHNOLOGY GROUP CO.,LTD	CN	247BC
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	F4B4
+CORE STAFF CO., LTD.	JP	BC3C
+CUTTER Systems spol. s r.o.	CZ	90919
+Castelion Corporation	US	6CB0
+Chunghua Intelligent Network Equipment Inc.	TW	2C7D
+Church & Dwight Co., Inc.	US	247BD
+Ciena Corporation	US	142A
+Cisco Meraki	US	A08D
+Cisco Systems, Inc	US	4C35 6CF6 9C20 E42D F405
+CommandScape, Inc.	US	90918
+Commscope	US	045A 48FC
+Cyber1st	GB	247B8
+Daikin Holdings Singapore Pte Ltd	SG	64EB
+Dell Inc.	US	0001
+EDUP INTERNATIONAL (HK) CO., LTD	CN	E806
+ENGINKO SRL	IT	90915
+Ericsson AB	SE	0406
+Espressif Inc.	CN	C030
+Espressif Inc.	VG	0CA0
+Etronic A/S	DK	3C47
+Fiberhome Telecommunication Technologies Co.,LTD	CN	AC65
+Gardasoft VisionLimited	GB	E418
+Garmin International	US	1089
+Google, Inc.	US	E8BA
+Great Talent Technology Limited	CN	90913
+H2A Systems, LLC	US	081C
+HMD Global Oy	FI	1803
+HP Inc.	US	64D7 F0A4
+HSE SMART	US	1020
+HTC Corporation	TW	4036
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2844 706B 902B AC91 C08A D099 E05D FC6D
+HUMAX Co., Ltd.	KR	CCEC
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	6805
+Hewlett Packard Enterprise	US	0035
+Higher Way Electronic Co., Ltd.	TW	40EB
+Hitron Technologies. Inc	TW	A83F
+Huawei Device Co., Ltd.	CN	301B 34E2
+IBM	US	90917
+IEEE Registration Authority	US	247B 9091
+Intel Corporate	MY	9C36 A431 F4E3
+Jiangsu Xuanbo Electronic Technologies Co.,Ltd	CN	247B5
+Juniper Networks	US	2071
+KWANGWON TECH CO., LTD.	KR	7001
+Kaertech Limited	HK	9091A
+LEAR	ES	342F
+LG Innotek	KR	04AF
+Leshi Internet Information & Technology (Beijing) Corp.	CN	247B4
+MESSOA TECHNOLOGIES INC.	US	1894
+Maxlinear Inc	US	0CC0
+Meta Platforms, Inc.	US	F435
+Mighty Audio, Inc.	US	247BB
+Mobiwire Mobiles (NingBo) Co., LTD	CN	D050
+Motorola Mobility LLC, a Lenovo Company	US	8C46
+NETGEAR	US	207F
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	E07A
+Nanjing Wanlida Technology Co., Ltd.	CN	247B7
+Nintendo Co., Ltd.	JP	E8CE
+Nokia Corporation	FI	A004
+North Pole Engineering, Inc.	US	90912
+Nuwa Robotics (HK) Limited Taiwan Branch	TW	90916
+Olibra LLC	US	F438
+OutSmart Power Systems, Inc.		28D7
+Owasys Advanced Wireless Devices	ES	247B6
+Pica8 Software Inc	US	F035
+Ping Communication	CH	50DC
+Private		5445
+RCC TIME CO .,LIMITED	HK	247B2
+Remote Solution	KR	1434
+Roku, Inc	US	54F0
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	AC74
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	3C56
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	7066
+SHINYEI TECHNOLOGY CO., LTD.	JP	DCDE
+SKODA ELECTRIC a.s.	CZ	9091D
+Sagemcom Broadband SAS	FR	24CD
+Samsung Electronics Co.,Ltd	KR	1816 18CB 441A 70E0 8070 8081 988A E884 F858
+Shanghai Genvision Industries Co.,Ltd	CN	1007
+Shanghai JaWay Information Technology Co., Ltd.	CN	9091B
+Shenzhen AWT science & technology limited	CN	247BA
+Shenzhen Cloudynamo Internet Technologies Co.,LTD.	CN	9091E
+Shenzhen JingHanDa Electronics Co.Ltd	CN	AC2E
+Shenzhen MTN Electronics CO., Ltd	CN	DCF4
+Shenzhen Ruixunyun Technology Co.,Ltd.	CN	247B3
+Shenzhen Shiningworth Technology Co., Ltd.	CN	C4AC
+Shenzhen Skyworth Wireless Technology Co.,Ltd	CN	7C09
+Shenzhen V-Link Technology CO., LTD.	CN	1CA2
+Showtacle s.r.o.	SK	9091C
+Sony Corporation	JP	F817
+Spirtech	FR	90910
+Starlight Marketing (H. K.) Ltd.		9897
+Sumitomo Electric Industries, Ltd	JP	08BF
+TCT mobile ltd	CN	4C03
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	B026
+Tekelek Europe Ltd	IE	247B0
+Texas Instruments	US	3856 C45D
+Third Millennium Systems Ltd.	GB	6C86
+Tianjin Techua Technology Co., Ltd.	CN	30C3
+Ubee Interactive Co., Limited	HK	945B
+UniMAT Automation Technology Co., Ltd.	CN	247B9
+WithWin Technology ShenZhen CO.,LTD	CN	247BE
+Wrtnode technology Inc.	CN	90914
+ZhongMiao Technology Co., Ltd.	CN	BC5D
+mercury corperation	KR	28E9
+sonoscape	CN	247B1
+zte corporation	CN	E412

@@ -1,0 +1,146 @@
+ALPSALPINE CO,.LTD	JP	046E
+AMPAK Technology, Inc.	TW	E0D0
+Accumulate AB	SE	D0508
+Actiontec Electronics, Inc	US	2000
+Adafruit	US	98B6
+Addat s.r.o.	CZ	8416
+AltoBeam Inc.	CN	0883
+Annapurna Labs	US	D0505
+Annapurna labs	IL	DCC3A
+Apple, Inc.	US	208F 2C00 64BA 9C0E E484 F06F
+Auto Industrial Co., Ltd.	KR	0895
+BOE Technology Group Co., Ltd.	CN	5807C
+Bangyan Technology Co., Ltd	CN	DCC31
+Beijing ECHO Technologies Co.,Ltd	CN	5875
+Beijing FHZX Science and Technology Co., Ltd.	CN	58074
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	F01C
+Calix Inc.	US	D08F
+CentrAlert, Inc.	US	D0500
+Chen Uei Precision Industry Co., Ltd	TW	DCC3D
+Cisco SPVTG	US	247D
+Cisco Systems, Inc	US	0086 04B0
+Commscope	US	7030 8C3F
+Controlway(Suzhou) Electric Co., Ltd.	CN	58072
+D-Link Corporation	TW	88B9
+DAIKEN AUTOMACAO LTDA	BR	D0501
+DIGI I'S LTD	JP	58C5
+Dell Inc.	US	4C25
+ENCORED Technologies, Inc.	KR	D0507
+ENMAS GmbH	DE	7C73
+EXARA Group	RU	78D9
+Earda Technologies co Ltd	CN	1036
+Ecil Informatica Ind. Com. Ltda	BR	50A6
+Electro-Motive Diesel	US	D050C
+EoCell	AU	108A
+Escort, Inc.	US	D80A
+Espressif Inc.	CN	A04E
+Espressif Inc.	VG	30F5
+Euronda SpA	IT	38D1
+FRITZ! Technology GmbH	DE	94C3
+Ford Motor Company	US	00B6
+Fortinet, Inc.	US	D4A0
+Funshion Online Technologies Co.,Ltd	CN	28CD
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	80C2
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	AC4C
+Genius Vision Digital Private Limited	IN	DCC30
+Goden Tech Limited	HK	8CC1
+Greenwave Scientific	US	D0509
+HARDWARIO a.s.	CZ	58070
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4454 7C68 8437 B01B BC70 BCC5 D8AE
+Happo Solutions Oy	FI	D0502
+Hewlett Packard	US	2C8A
+Hewlett Packard Enterprise	US	1449
+Hon Hai Precision Ind. Co.,Ltd.	CN	B83F
+Huaan Zhongyun Co., Ltd.	CN	4896
+Huawei Device Co., Ltd.	CN	2445 40A9 6C37 B4A4
+Hubcom Techno System LLP	IN	5807D
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	D002
+Hunan Zhizhou Technology Co., Ltd	CN	DCC39
+I-O DATA, INC.	JP	34C5
+IEEE Registration Authority	US	5807 D050 DCC3
+INP Technologies Ltd	IN	5807A
+IRE SOLUTION	KR	DCC32
+IgniteNet	TW	2810
+Innovative Security Designs	US	6457
+Inogeni	CA	3805
+Intel Corporate	MY	50AF 7C35
+InventDesign	NL	D050A
+J&J Philippines Corporation	PH	DCC38
+Juniper Networks	US	0871
+KERLINK	FR	70FF
+KYOCERA CORPORATION	JP	6C60
+Kunshan QTech Smart-Forward Limited	CN	DCC3C
+LG Electronics (Mobile Communications)	KR	306F
+Lenovo (Beijing) Limited.	CN	2093
+LevelOne Communications (India) Private Limited	IN	70F0
+MORELINK	TW	DCC3E
+MainStreaming SpA	IT	6CF7
+Microsoft Corporation	US	741F CC45
+NANJING LOYST INDUSTRIAL NETWORKS CO.,LTD.	CN	DCC37
+NCE Network Consulting Engineering srl	IT	DCC3B
+NXJ INC.	US	D802
+Neopis Co., Ltd.	KR	F89B
+Neuron Industries	US	28F6
+New H3C Technologies Co., Ltd	CN	4409
+NewCoSemi(Beijing) Technology Co., Ltd	CN	3A5D
+Newag SA	PL	8093
+Nokia	CA	5CD5
+Oceansbio	KR	58077
+Olte Climate sp. z o.o.	PL	58078
+OxyGuard Internation A/S	DK	70DD
+Palo Alto Networks	US	589C
+PelKorea	KR	D050B
+Picobrew LLC	US	D0506
+Private		4804 D0504 D050F
+Qisda Corporation	TW	D00C
+Quectel Wireless Solutions Co.,Ltd.	CN	745B
+Rackspace US, Inc.	US	BC4E
+Raisecom Technology CO., LTD	CN	54B2
+RealSense Inc.	US	58075
+Revox Inc.	JP	D050E
+Ring LLC	US	9C13
+Rwaytech	FR	5807B
+SEETECH	KR	CC69
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	58AC
+SHENZHEN GAGO ELECTRONICS CO.,LTD	CN	5807E
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	909F
+SKY UK LIMITED	GB	E840
+Samsung Electronics Co.,Ltd	KR	1CF2 94B7 A850 BC5E
+Semptian Co.,Ltd.	CN	FC92
+Shade Innovations	US	58076
+ShangHai Zhousheng Intelligent Technology Co., Ltd	CN	DCC36
+Shanghai Kanghai Information System CO.,LTD.	CN	DCC33
+Shanghai Net Miles Fiber Optics Technology Co., LTD.	CN	2456
+Shenzhen E-Superlink Technology Co., Ltd	CN	6023
+Shenzhen HANSWELL Technology Co., Ltd.	CN	58073
+Shenzhen Smart Intelligent Technology Co.Ltd	CN	38CA
+Shenzhen YOUHUA Technology Co., Ltd	CN	7C30
+Shing Chong International Co., Ltd.	TW	58071
+Silicon Laboratories	US	2881
+Somfy-Protect By Myfox SAS	FR	00B1
+Sony Corporation	JP	684F
+Suprock Technologies	US	58079
+TAPKO Technologies GmbH	DE	D0503
+TECNO MOBILE LIMITED	HK	44E7
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	D0E7
+TP-Link Systems Inc.	US	C0B3
+Tekpea, Inc.	US	5091
+Terasic Technologies Inc.	TW	1CCA
+Texas Instruments	US	2425
+Thomson Telecom Belgium	BE	08FF
+Trivedi Advanced Technologies LLC	US	C040
+Ubee Interactive Co., Limited	HK	58B3
+Ubiquoss Inc	KR	BCF9
+Vantiva USA LLC	US	5C95
+Veea	US	003D
+Velodyne	US	6088
+ViTrox Technologies Sdn. Bhd	MY	0818
+Viltechmeda UAB	LT	F426
+Zhuhai Dingzhi Electronic Technology Co., Ltd	CN	6827
+eero inc.	US	7889
+hangzhou puwell cloud tech co., ltd.	CN	8077
+heinrich corporation India private limited	IN	DCC35
+seadee	CN	DCC34
+shenzhen kexint technology co.,ltd	CN	747D
+tecnotron elekronik gmbh	DE	D050D
+zte corporation	CN	3C25 CC3A D4EA

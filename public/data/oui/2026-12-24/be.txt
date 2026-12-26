@@ -1,0 +1,85 @@
+A2UICT Co.,Ltd.	KR	F80D
+ADOPT NETTECH PVT LTD	IN	9436
+ASL Xiamen Technology CO., LTD	CN	BCFB
+ATEK Products, LLC	US	7408
+Alcatel-Lucent IPD	US	6CE9
+AltoBeam Inc.	CN	3029 38AB
+Amazon Technologies Inc.	US	20B8 D865
+Apple, Inc.	US	2C08 60C4 8005 A827 B083 CC61 D81F F4EC
+Astrol Electronic AG	CH	0809
+Avaya Inc	US	C4D4
+Biosoundlab Co., Ltd.	KR	9CE0
+CNSLink Co., Ltd.	US	D02C
+Calix Inc.	US	CC59
+Camnex Innovations Private Limited	IN	B456
+Chengdu Geeker Technology Co., Ltd.	CN	848B
+China Mobile Group Device Co.,Ltd.	CN	9409
+Cisco Systems, Inc	US	0075 B8BF
+D-Link International	SG	10F5 C819
+DADOUTEK COMPANY LIMITED	CN	2418
+Dell Inc.	US	0043 D4D7 D4D9
+Delta Networks, Inc.	TW	1892
+Dongguan Cannice Precision Manufacturing Co., Ltd.	CN	F025
+Edimax Technology Co. Ltd.	TW	08AC
+Enhanced Vision	US	78B6
+EutroVision System, Inc.	CN	A461
+Extreme Networks, Inc.	US	C835
+FN-LINK TECHNOLOGY Ltd.	CN	7881
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	28F3
+Fiberhome Telecommunication Technologies Co.,LTD	CN	009E
+Green Electronics	US	0877
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	3C8E
+HUAWEI TECHNOLOGIES CO.,LTD	CN	003B 0458 440B 5872 8452 A42B E4FB
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	80AF
+Hewlett Packard	US	2405
+Hisense broadband multimedia technology Co.,Ltd	CN	20B4
+Honor Device Co., Ltd.	CN	98DC
+Huawei Device Co., Ltd.	CN	0CF1 708E
+IBM	US	9894
+ISPEC	KR	5C05
+ITEL MOBILE LIMITED	HK	DC49
+Ingenieurbuero Bickele und Buehler GmbH	DE	2C97
+Lite-On Network Communication (Dongguan) Limited	CN	E003
+Mellanox Technologies, Inc.	US	B045
+Mitsubishi Electric Corporation	JP	303B
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	9446
+Motorola Mobility LLC, a Lenovo Company	US	60B5 74F3
+Murata Manufacturing Co., Ltd.	JP	C4AF
+NIKON CORPORATION	JP	3CE1
+Nanjing Jiahao Technology Co., Ltd.	CN	14FC
+Nebula Matrix	CN	6849
+Netberg	TW	1099
+Netis Technology Co., Ltd.	CN	E4ED
+New H3C Technologies Co., Ltd	CN	00D5
+Nothing Technology Limited	GB	2CEB 2CEE
+OptiLogix BV	NL	CC71
+Oraimo Technology Limited	HK	5C69
+PEGATRON CORPORATION	TW	4423 54F7
+Private		7CCE
+Remote Solution	KR	9450
+Roku, Inc	US	D4DC
+S-Bluetech co., limited	CN	60B4
+STORDIS GmbH	DE	6463
+STULZ GmbH	DE	78BD
+Sagemcom Broadband SAS	FR	E881 ECDD
+Samsung Electronics Co.,Ltd	KR	3400
+Shenzhen Yunding Information Technology Co.,Ltd	CN	40EE
+Silicon Laboratories	US	0044
+Sonos, Inc.	US	EAA7
+Symanitron	RU	482D
+TCT mobile ltd	CN	2803
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	B076
+Tashang Semiconductor(Shanghai) Co., Ltd.	CN	8C24
+Texas Instruments	US	C484 DC04
+Tianyi Telecom Terminals Company Limited	CN	8C6F
+UNIONMAN TECHNOLOGY CO.,LTD	CN	8480
+Ufine Technologies Co.,Ltd.	KR	AC75
+Vantiva USA LLC	US	289B
+Vestel Elektronik San ve Tic. A.S.	TR	EC5F
+Visualedge Technology Co., Ltd.	TW	ACB6
+Xiaomi Communications Co Ltd	CN	8CBE
+Zhejiang Nurotron Biotechnology Co.	CN	DC7A
+devolo AG	DE	B8F4
+eero inc.	US	20CD
+vivo Mobile Communication Co., Ltd.	CN	2843 FC7B
+zte corporation	CN	5453

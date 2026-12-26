@@ -1,0 +1,108 @@
+ALPSALPINE CO,.LTD	JP	EC09
+AMPAK Technology,Inc.	TW	405A
+APPOTRONICS CO., LTD	CN	D04FE
+ARROWAVE TECHNOLOGIES LIMITED	IN	D04FC
+ASKEY COMPUTER CORP	TW	C062
+ASR Co,.Ltd.	JP	BC40
+ASUSTek COMPUTER INC.	TW	04F5
+Airpro Technology Ltd	CA	A4C6
+Apple, Inc.	US	30D9 60C7 683C A431
+Apption Labs Limited	GB	D04F8
+Avaya Inc	US	2421
+BRILLIANTTS CO., LTD	KR	54E4
+Beijing Yiwangxuntong Technology	CN	D04F3
+Cambridge Industries(Group) Co.,Ltd.	CN	7031
+Canopus Systems US LLC	US	8862
+China Mobile Group Device Co.,Ltd.	CN	BCFB
+Cisco Systems, Inc	US	0C96 6489 6872
+Craft Designs, Inc	US	0AC4
+D-Link Corporation	TW	5C98
+DUKSANMECASYS CO., LTD.	KR	D04FD
+Dell Inc.	US	4C8F
+Demant Enterprise A/S	DK	983D
+EM Microelectronic	CH	6876
+ENELPS	RS	943C
+EVERYBOT INC.	KR	4480
+EXO S.A.	AR	F0B2
+Eclipse WiFi	US	3CCE
+Eltex Enterprise Ltd.	RU	E0E3
+GOCLOUD Networks(GAOKE Networks)	CN	0C23
+GoPro	US	D419
+Google, Inc.	US	10A2 7C5C
+Guang zhou Xradio Technology Co., Ltd	CN	DCA8
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0845 6827 7CA0 DC16
+HUG-WITSCHI AG	CH	902C
+Hangzhou H3C Technologies Co., Limited	CN	8431
+Hangzhou Huacheng Network Technology Co.,Ltd	CN	008B
+Hangzhou Konke Technology Co.,Ltd.	CN	288A
+Hangzhou xiaoben technology co.,Ltd	CN	D04F9
+Hewlett Packard	US	3C2B C8D2
+Hippih aps	DK	E0A2
+Hon Hai Precision Industry Co., Ltd.	CN	04C8
+Huawei Device Co., Ltd.	CN	188F 54C6
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	2C74
+Huizhou Desay SV Automotive Co., Ltd.	CN	CC20
+Hyundai Autohow	KR	D04F6
+IEEE Registration Authority	US	D04F
+IRT SA	CH	EC50
+Intel Corporate	MY	C487 CCAC
+Iota, Inc.	US	2006
+Juniper Networks	US	888F C895
+Lenovo Mobile Communication Technology Ltd.		60A0
+Lesira Manufacturing Pty Ltd	ZA	9CCB
+MAX Smart Home, LLC	US	D04FB
+MOMENTUM IOT	US	78E9
+Magneti Marelli Automotive Electronics (Guangzhou) Co. Ltd	CN	4CC4
+Mikotek Information Inc.	TW	38A5
+Mitsubishi Electric US, Inc.	US	D04F7
+Momentum Data Systems	US	FA88
+Motorola Mobility LLC, a Lenovo Company	US	58C3 9C17 C859
+New Cosmos Electric Co., Ltd.	JP	7CFE
+Nokia Shanghai Bell Co., Ltd.	CN	DCAE
+NuCom HK Ltd.	CN	789F
+Occuspace	US	0421
+Open Mesh, Inc.	US	F8B8
+Optigo Networks	CA	D04F5
+Perfant Technology Co., Ltd	CN	D04F0
+Petabit Scale, Inc.	US	74EB
+ProSys Development Services	GB	6825
+Quectel Wireless Solutions Co.,Ltd.	CN	AC29
+Qvis Labs, LLC	US	1849
+RAMI	FR	EC25
+Raydium Semiconductor Corp.	TW	3041
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	FC6B
+Routerboard.com	LV	2476
+SCR Engineers Ltd.	IL	CCE9
+Sagemcom Broadband SAS	FR	B84D
+Samsung Electronics Co.,Ltd	KR	A490 B8CE F4FB
+ShanDong Domor Intelligent S&T CO.,Ltd	CN	C0F7
+Shanghai JINXVM Microelectronics Co.,Ltd.	CN	7083
+Shanghai Longcheer Technology Co., Ltd.	CN	3059
+Shenzhen FDC Electuonic Co.,Ltd.	CN	D04FA
+Shenzhen TG-NET Botone Technology Co.,Ltd.	CN	ECD1
+Shenzhen VMAX Software Co., Ltd.	CN	C041
+Shuttle Inc.	TW	18EF
+Sichuan Changhong Network Technologies Co., Ltd.	CN	2404
+Solidica, Inc.	US	6412
+Sony Interactive Entertainment Inc.	JP	00D1
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	94B3
+Taicang T&W Electronics	CN	6454
+Tech4home, Lda	PT	307F
+Teco Image Systems Co., Ltd.	TW	D04F2
+Telecor Inc.	CA	283E
+Tenda Technology Co.,Ltd.Dongguan branch	CN	58D5
+Texas Instruments	US	A01A
+UAB Teltonika Telematics	LT	7CF4
+UNION MAN TECHNOLOGY CO.,LTD	CN	F4C6
+Ubiquiti Inc	US	44E7
+Unipattern Co.,	TW	84C8
+Visteon Corporation	US	0CC1
+WiBotic Inc.	US	3454
+Xiaomi Communications Co Ltd	CN	8CD6 D46A FC08
+Yuduan Mobile Co., Ltd.	CN	2897
+eero inc.	US	64C2 84E0
+mycable GmbH	DE	D04F1
+neXus ID Solutions AB	SE	A4A4
+peiker CEE	DE	D04F4
+tci GmbH	US	ACD6
+vivo Mobile Communication Co., Ltd.	CN	6C4C 7023

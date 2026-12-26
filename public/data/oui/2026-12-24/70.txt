@@ -1,0 +1,111 @@
+ALPSALPINE CO,.LTD	JP	8451
+Actiontec Electronics Inc.	US	F084
+Altice Labs	PT	C823
+AltoBeam Inc.	CN	6484
+Amazon Technologies Inc.	US	70AA
+Annapurna labs	IL	F40C9
+Apple, Inc.	US	0845 40F5 5C17 60C0 6433 6C9F 700D 8815 B02D E410
+Arcadyan Corporation	TW	0456
+Axon Networks Inc.	US	8403
+Becklar, LLC	US	F40CD
+Beijing ASU Tech Co., Ltd.	CN	F40C2
+Beijing Huacan Electronics Co., Ltd	CN	A099
+Bidgely	US	7CBC6
+Blyott NV	BE	4CCC
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	B8F4
+Canary Connect, Inc.	US	7CBC5
+Changde xsound lnnovation technologies co;ltd.	CN	F40C7
+China Mobile Group Device Co.,Ltd.	CN	5097 54AB
+Cisco Meraki	US	48D4
+Cisco Systems, Inc	US	3469 708B CCED
+Commscope	US	380C 4009 A85D EC97
+DATA RECALL LTD.	GB	00B3 02B3
+Digital Lumens	US	7CBC2
+EYKON Solutions S.A.	GR	6C28
+Ericsson AB	SE	587F
+Espressif Inc.	CN	0007
+Espressif Inc.	VG	9069
+FLEXIM GmbH	DE	7CBC3
+Fiberhome Telecommunication Technologies Co.,LTD	CN	90D3
+G.S.D GROUP INC.	CA	F40CC
+GOLD&WATER INDUSTRIAL LIMITED	HK	70FC
+GUANGZHOU CHIP TECHNOLOGIES CO.,LTD	CN	C40B
+Garea Microsys Co.,Ltd.	CN	9025
+Gesellschaft für Sonder-EDV-Anlagen mbH	DE	8C86
+Globalstar Inc.	US	04BC
+Google, Inc.	US	606C
+HOPERUN MMAX DIGITAL PTE. LTD.	SG	7CBCE
+HP Inc.	US	E0EA
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0873 0C4A 1C55 38F2 486F 5C75 7013 70D5 A0B7 C009
+HYUNSUNG CONVERGENCE	KR	F40C0
+Hangzhou BroadLink Technology Co.,Ltd	CN	E872
+Hangzhou Ezviz Software Co.,Ltd.	CN	F418
+Hangzhou Silan Microelectronic Inc	CN	8833
+He Shan World Fair Electronics Technology Limited	CN	50E5
+Huawei Device Co., Ltd.	CN	183B 7469 8039
+IBO Technology Co,Ltd	CN	C8D4
+IEEE Registration Authority	US	7CBC F40C
+IFFU	US	440B
+INNATECH SDN BHD	MY	98E8
+Intel Corporate	MY	74FD 7CDB 8C5A E4B8
+Jiangsu Aisida Electronic Co., Ltd	CN	1CC9
+Jinan Huake Electrical Device Co., Ltd.	CN	F40CA
+Jinan USR IOT Technology Limited	CN	F40C6
+K-Vision Technology (Shanghai), Ltd	CN	7CBC4
+LG Electronics (Mobile Communications)	KR	5CA3
+Lenovo Mobile Communication Technology Ltd.		888C
+Life Technology (China) Co., Ltd	CN	4074
+Lukup Media	IN	7CBCC
+M/A-COM INC. COMPANIES	US	00B0 02B0
+MING HONG TECHNOLOGY (SHEN ZHEN) LIMITED	CN	4498
+MakerBot Industries	US	3C59
+Mellanox Technologies, Inc.	US	10FD C4BD
+Mennekes Elektrotechnik GmbH & Co. KG	DE	7CBC8
+Mimosa Networks	US	90BF
+Motec GmbH	US	7CBCA
+Motorola Mobility LLC, a Lenovo Company	US	A4D6
+Murata Manufacturing Co., Ltd.	JP	1C22
+Nintendo Co.,Ltd	JP	3835
+Nokia	CA	B00D
+Nomad Digital Ltd.	GB	7CBC7
+Novar GmbH	DE	6C39
+Power Idea Technology Limited	CN	404A
+Private		7CBCF DC14
+Purple Communications, Inc	US	704C
+Quectel Wireless Solutions Co.,Ltd.	CN	946C
+RACAL-DATACOM	US	0201
+Ruijie Networks Co.,LTD	CN	C4AB
+SC Professional Trading Co., Ltd.	TH	88EF
+SHENNAN CIRCUITS CO.,LTD	CN	1457
+SHENZHEN HONGDE SMART LINK TECHNOLOGY CO., LTD	CN	6072
+SKY UK LIMITED	GB	5043
+Samsung Electronics Co.,Ltd	KR	6CCB B464 F04F
+Shanghai Risingpo Electronics CO.,LTD	CN	F40CB
+Shanghai Xiaoyi Technology Co., Ltd.	CN	58C6
+Shanghai magcomm communication technology co ltd	CN	7CBC0
+Shengzhen Gongjin Electronics	CN	DC35
+Shenzhen Anycon Electronics Technology Co.,Ltd	CN	F40C4
+Shenzhen Excelland Technology Co., Ltd.	CN	F40C1
+Shenzhen Focuscom Communication Technology Co.,Ltd.	CN	F40C8
+Shenzhen Lidaxun Digital Technology Co., LTD	CN	F40C5
+Shenzhen Ruiyuanchuangxin Technology Co.,Ltd.	CN	B829
+Shenzhen WeProTalk Technology Co., Ltd.	CN	F40CE
+Sichuan AI-Link Technology Co., Ltd.	CN	FC2E
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	40A5
+Silicon Laboratories	US	689E
+Sony Interactive Entertainment Inc.	JP	0C43
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	6402
+Texas Instruments	US	481E 6460 9065
+Tohan Engineering Corporation	JP	7CBCB
+Ubiquiti Inc	US	284E
+UniComm Inc.	TW	A8A5
+Union Source Technology(HK)LTD	HK	F40C3
+VTech Communications Limited	HK	5468
+WINFIRM TECHNOLOGY	KR	94D2
+Welotec GmbH	DE	7852
+XD-GE Automation CO.,LTD	CN	7CBC1
+dogtra	KR	7CBC9
+eero inc.	US	84D7
+mk-messtechnik GmbH	DE	7CBCD
+vivo Mobile Communication Co., Ltd.	CN	F4AB
+zte corporation	CN	2C4F

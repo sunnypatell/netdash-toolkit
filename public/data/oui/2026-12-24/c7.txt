@@ -1,0 +1,92 @@
+ALPSALPINE CO,.LTD	JP	3431
+APS Networks GmbH	DE	848F
+AVM GmbH	DE	9CA6
+AZROAD TECHNOLOGY COMPANY LIMITED	CN	5CD7
+Acentic GmbH	DE	D466
+Altierre	US	2818
+Apple, Inc.	US	0829 08B5 2809 4011 6453 B85D C0DB CC60 E067 F025
+Arista Networks	US	F01F
+AzureWave Technology Inc.	TW	9CD3
+BUFFALO.INC	JP	B045
+Beijing HuaqinWorld Technology Co.,Ltd	CN	C455
+C3PO S.A.	ES	84A9
+CS Services Co.,Ltd.	JP	38BA
+Cambridge Industries(Group) Co.,Ltd.	CN	A4DE
+Chipsea Technologies (Shenzhen) Corp.	CN	A073
+Cisco Systems, Inc	US	28CE A0D2 D089 E422
+Commscope	US	9092
+Currant, Inc.	US	0C31
+DONGGUAN HUARONG COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	3C86
+Digiboard Eletronica da Amazonia Ltda	BR	6027
+ELITEGROUP COMPUTER SYSTEMS CO.,LTD.	TW	9CB1
+Earda Technologies co Ltd	CN	BCDA
+Espressif Inc.	VG	84BB
+Espressif Systems (Singapore) Pte. Ltd	SG	E0DB
+Extreme Networks, Inc.	US	A4F6 B499
+FLEXTRONICS MANUFACTURING(ZHUHAI)CO.,LTD.	CN	4CD6
+Fiberhome Telecommunication Technologies Co.,LTD	CN	7C4A 7C7E 80C5 B816
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B84A
+Gnodal Ltd	GB	8427
+Google, Inc.	US	34E9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	70F2 B087 D871 F414
+Hewlett Packard Enterprise	US	D8C8
+Hon Hai Precision IND.CO.,LTD	CN	BC46
+Huawei Device Co., Ltd.	CN	44FC 5C87 A44B FC66
+INNO S	KR	706F
+ITEL MOBILE LIMITED	HK	0011
+Infinix mobility limited	HK	C0B5
+Intel Corporate	MY	403C E467
+Iton Technology Corp.	CN	E01B
+Jiangsu Huitong Group Co.,Ltd.	CN	94A8
+Juniper Networks	US	5009 608D
+Kelvin Inc.	US	F4C8
+Liteon Technology Corporation	TW	E84F
+MIC Technology Group	CN	3050
+Marvell Semiconductors	US	F4AA
+Microsoft Corporation	US	1035
+Midas Klark Teknik Ltd	GB	103F
+Motorola Mobility LLC, a Lenovo Company	US	C850
+NETLINK ICT	IN	8CC3
+Naviit Inc.	US	40C9
+New H3C Technologies Co., Ltd	CN	58AC
+Nokia Corporation	FI	DC93
+Palo Alto Networks	US	7C90
+Panasonic Appliances Company	JP	8055
+Premier-D LLC	RU	64F1
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	1053
+RTK-TECHNOLOGIES, LLC	RU	746E
+Radinet Communications Inc.	US	8CAA
+Raisecom Technology CO., LTD	CN	E470
+Raylios Technology	TW	94AF
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	60BE
+Roku, Inc.	US	8A2E
+Ruckus Wireless	US	C00A
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	6CEC
+SHARP Corporation	JP	9CD1
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	7C09
+Sagemcom Broadband SAS	FR	4029
+Samsung Electronics Co.,Ltd	KR	30AE 4896 FC34
+SensorPush	US	204F
+Shaanxi Gangsion Electronic Technology Co., Ltd	CN	FC37
+ShenZhen Tengxin Electronics Manufacturing Co.,Ltd.	CN	5C86
+Shenzhen HS Fiber Communication Equipment CO., LTD	CN	98A4
+Shenzhen Huapu Digital CO.,Ltd	CN	1C2D
+Silicon Laboratories	US	5CC1 B0DE
+Sony Corporation	JP	84EA
+TECNO MOBILE LIMITED	HK	F045
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	50BF D0C0
+Texas Instruments	US	E09D F07F
+VITSMO CO., LTD.	KR	AC3F
+Vantiva Connected Home - Technologies Telco	US	08F5
+Verifone, Inc.		6098
+VusionGroup	AT	84E2
+WEY Technology AG	CH	F495
+WNC Corporation	TW	E8CF
+WiFiSong	CN	380A
+Wuhan Maiwe communication Co.,Ltd	CN	2092
+Xiaomi Communications Co Ltd	CN	541E A488
+Zero1.tv GmbH	DE	C891
+Zyxel Communications Corporation	TW	14C4
+eero inc.	US	0C63
+zhejiang ebang communication co.,ltd	CN	8CD0
+zte corporation	CN	888F 9010 90D8 D030

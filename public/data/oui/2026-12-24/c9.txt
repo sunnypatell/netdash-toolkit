@@ -1,0 +1,147 @@
+3D Biomedicine Science & Technology Co., Limited	CN	94B7B
+ADOPT NETTECH PVT LTD	IN	88B30
+Ace Technology Corp.	KR	10CA
+Active Research Limited	GB	F8D64
+Agile Workspace Limited	NZ	048BE
+Amazon Technologies Inc.	US	64F1 C8B2
+Annapurna labs	IL	048B4 048B6 94B72 F8D62 F8D65
+Apple, Inc.	US	20D0 3886 6405 AC06 CC5D D4D7 E07A
+Baumer Holding	CH	9C50
+Beijing Anyunshiji Technology Co., Ltd.	CN	94B75
+Beijing BOE optoelectronic Technology Co. Ltd	CN	048B9
+Beijing Mlink Technology Inc.	CN	F8D61
+Beijing Roborock Technology Co., Ltd.	CN	C892
+Beijing Symtech CO.,LTD	CN	B05B
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	94F3
+Brabender Technologie GmbH & Co, KG	DE	88B35
+Broadcom Limited	US	C819
+C-Mer Rainsoptics Limited	HK	94B71
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	30AB
+CPflight_srl	IT	F8D63
+Cervoz Technology Co; Ltd.	TW	88B31
+Chiun Mai Communication System, Inc	TW	5835
+Cisco Systems, Inc	US	70C6 B824 D43C
+D-Link International	SG	84B2
+DELTA NETWORKS (XIAMEN) LIMITED	CN	048B8
+DIAS Infrared GmbH	DE	F8D6A
+Dell EMC	US	7C5A
+Dimetix AG	CH	F8D69
+Dish Technologies Corp	US	04D9
+Divelbiss Corporation	US	88B38
+Dongguan Liesheng Electronic Co., Ltd.	CN	7C5E
+Dreame Technology (Suzhou) Limited	CN	7032
+Dspread Technology (Beijing) Inc.	CN	94B7D
+Durin, Inc	US	9052
+EA DISPLAY LIMITED	HK	D89D
+EIDOLON COMMUNICATIONS TECHNOLOGY CO. LTD.		349D
+Edgecore Americas Networking Corporation	US	C089
+Energy Imports Ltd	NZ	C419
+Ericsson AB	SE	749A
+Espressif Inc.	VG	3022 3434 C8A3 ECFF
+FN-LINK TECHNOLOGY LIMITED	CN	54DF
+Fairy Devices Inc.	JP	94B70
+Fiberhome Telecommunication Technologies Co.,LTD	CN	74A3 F86C
+Fortis Medical Devices LTD	IE	F8D6D
+Fortive Setra-ICG(Tianjin)Co.,Ltd	CN	88B33
+Freedom Factory	US	048BB
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	F0D1
+GLA ELECTRONICS PVT LTD	IN	D001
+GN Netcom A/S	DK	5071
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	A439 B052 B8B5
+Genoray	KR	24DE
+Greenwald Industries	US	44A2
+Gugaoo HK Limited	HK	C4EC
+HUAWEI TECHNOLOGIES CO.,LTD	CN	907E
+Hasbro Inc	US	88B34
+Hewlett Packard	US	D4EF
+Honor Device Co., Ltd.	CN	1C92
+Huawei Device Co., Ltd.	CN	8CE9 A026 D860
+Hugo Techno	IN	88B36
+Huiyang Technology Co., Ltd	CN	3C9E
+IEEE Registration Authority	US	048B 88B3 94B7 F8D6
+INVENTEC Corporation	TW	6401
+Intel Corporate	MY	0C8A 343D E032
+Jinjin Technology (Shenzhen) Co., Ltd	CN	94B7C
+Jireh Energy Tech., Ltd.	KR	E022
+LARK Technologies, Inc	US	6444
+LG Electronics	KR	1413
+LG Electronics (Mobile Communications)	KR	88D0
+LM Technologies Ltd	GB	34F0
+Lecip Arcontia AB	SE	F8D67
+Liteon Technology Corporation	TW	704E
+MAMMOTHTEK CLOUD(DONG GUAN)TECHNOLOGY CO., LTD	CN	94B77
+MITSUYA LABORATORIES INC.	JP	C046
+Microchip Technologies Inc	US	740F
+Midmark RTLS	US	785E
+Miri Technologies, Inc	US	F8D68
+Moog Inc	US	048B2
+Motorola Mobility LLC, a Lenovo Company	US	D44B
+Murata Manufacturing Co., Ltd.	JP	A0A0
+NETGEAR	US	9CEB
+Ness Corporation	AU	AC35
+New H3C Technologies Co., Ltd	CN	287A 5C99 A88A
+Ningbo Ming Sing Optical R&D Co.,Ltd	CN	F8D60
+Nokia	CA	4C4F 60AA
+Nokia Solutions and Networks GmbH & Co. KG	DE	A08B
+OPEX CORPORATION	US	048B7
+OSOM Products Inc	US	94B78
+Origins Technology Limited	CN	88B3D
+PALLADIUM ENERGY ELETRONICA DA AMAZONIA LTDA	BR	5CD3
+Phistek INC.	TW	0491
+Private		D007
+Qingdao HaierTechnology Co.,Ltd	CN	04DE
+Quanergy Solutions Inc	US	D4B2
+Radwin	IL	E40B
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	ACFF
+Realtimes Beijing Technology Co., Ltd.	CN	94B76
+Redpine Signals, Inc.	IN	8055
+Renesas Electronics (Penang) Sdn. Bhd.	MY	5CC0
+Richbeam (Beijing) Technology Co., Ltd.	CN	88B39
+Robert Bosch JuP1	MX	88B37
+Rovox Solutions Sdn Bhd	MY	048BC
+Ruckus Wireless	US	24A1
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	048B0
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	84C6
+SKIPPER AS	NO	50A0
+SMART High Reliability Solutions, Inc.	US	38A9
+SZ Knowact Robot Technology Co., Ltd	CN	685D
+Samsung Electronics Co.,Ltd	KR	30CC 4C5E E813
+Samwin Hong Kong Limited	CN	0CC6
+Schindler - PORT Technology	CH	CC2C
+Secury360	BE	048BA
+Sercomm Corporation.	TW	88B3E
+Shanghai Innovatech Information Technology Co., Ltd.	CN	F8D66
+Shanghai Qinyun Electronic Technology Co., Ltd.	CN	8476
+ShenZhen Beide Technology Co.,LTD	CN	94B7A
+ShenZhen Link-High Technology CO.,LIMITED	CN	048B3
+Shenzhen MMUI Co.,Ltd	CN	88B3B
+Shenzhen SDMC Technology CO., LTD	CN	98BE
+Shenzhen TINNO Mobile Technology Corp.	CN	C076
+Shenzhen Viewsmart Technology Co.,Ltd	CN	88B3C
+Shenzhen Xiangrui Shixian Technology Co., Ltd.	CN	048BD
+Shenzhen iComm Semiconductor CO.,LTD	CN	987C
+Shenzhen smart-core technology co.,ltd.	CN	F8D6E
+Sichuan AI-Link Technology Co., Ltd.	CN	7012 B4B9
+Sigmastar Technology Ltd.	CN	14CF
+Sitronics JSC	RU	94B73
+Solana Mobile Inc.	US	048B5
+Sony Corporation	JP	88E8
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	C0E3 F803
+Taimag Corporation	TW	2814
+Teseq AG	CH	9462
+Tesorion Nederland B.V.	NL	909B
+Texas Instruments	US	680B
+TinyPilot, LLC	US	048B1
+Titanium union(shenzhen)technology co.,ltd	CN	94B79
+Trymus	KR	6080
+VT100 SRL	IT	F8D6B
+WEG AUTOMATION EUROPE S.R.L.	IT	88B3A
+Wuhan GreeNet Information Service Co.,Ltd.	CN	7C26
+Zhejiang Dahua Technology Co., Ltd.	CN	7429
+Zhejiang Hengjie Communication Technology Co,. Ltd.	CN	94B74
+Zhen Shi Information Technology（Shanghai）Co.,Ltd.	CN	301B
+Zhongshan B&T technology.co.,ltd	CN	9460
+Zhongzhen Huachuang(Shenzhen)Technology Co.,LTD	CN	F8D6C
+shenzhen UDD Technologies,co.,Ltd	CN	94B7E
+shenzhen franklin ESS technology CO.,Ltd	CN	88B32
+zte corporation	CN	38B1

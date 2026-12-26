@@ -1,0 +1,124 @@
+2Wire Inc	US	6097
+38220	ES	18E49
+ALPSALPINE CO,.LTD	JP	30D9
+ASUSTek COMPUTER INC.	TW	107B
+AUMOVIO Czech Republic s.r.o.	CZ	AC58
+Accuenergy (CANADA) Inc	CA	EC8A
+Advanced Digital Technologies, s.r.o.	CZ	04E67
+Amiosec Ltd	GB	04E6D
+Annapurna labs	IL	18F44
+Apple, Inc.	US	3486 7CA1 8027 9C94 A437 A461 C46B E0EA E886 F071 F8CC
+Atlas Copco IAS GmbH	DE	94E4
+Austco Marketing & Service (USA) ltd.	US	E820
+Automatic Systems	BE	C0B6
+Avaya Inc	US	6454
+BRS Sistemas Eletrônicos	BR	18E47
+Beijing Ereneben lnformation Technology Limited	CN	886E
+Beijing Xiaomi Mobile Software Co., Ltd	CN	8897
+Betop Techonologies	TW	88E5
+Bit Part LLC	US	18E4C
+CASE Deutschland GmbH	DE	18E4D
+Cascadia Motion LLC	US	18E4B
+Changsha Kiloview Electronics Co., Ltd.	CN	18F42
+China Mobile Group Device Co.,Ltd.	CN	7813
+Ciena Corporation	US	543E
+Cisco Meraki	US	6CB2 ACE5
+Cisco Systems, Inc	US	34FD
+Clicks Technology Ltd	GB	18E46
+DETRACOM	FR	D8FB
+DRD Automation GmbH	DE	946B
+DREAMKAS LLC	RU	04E60
+Duke University	US	245D
+Duress Pty Ltd	AU	18E42
+E-T-A Circuit Breakers Ltd	GB	0043
+EM Microelectronic	CH	5856
+Ekin Teknoloji San ve Tic A.S.	TR	04E69
+Enertex Bayern GmbH	DE	18F41
+Espressif Inc.	CN	1CAB
+Espressif Inc.	VG	4C82 9877
+Extech Electronics Co., LTD.	TW	04E63
+FN-LINK TECHNOLOGY LIMITED	CN	34D2
+FibRSol Global Network Limited	IN	145E
+Fime SAS	FR	18E4A
+Flintec UK Ltd.	GB	04E6B
+GOEFER, Inc.	US	B087
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	1CEB
+Gearlinx Pty Ltd	AU	D4B0
+General Test Systems	CN	18F43
+Google, Inc.	US	8844
+Great Talent Technology Limited	CN	04E6E
+Guangdong New Pulse Electric Co., Ltd.	CN	04E61
+HANGZHOU ZHONGKEJIGUANG TECHNOLOGY CO., LTD	CN	18F4C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	10AB 4446 44B6 5C07 6494 7C85 B4D9 B885 F89E
+HUMAX Co., Ltd.	KR	EC02
+Henan Chengshi NetWork Technology Co.，Ltd	CN	B8BF
+Huawei Device Co., Ltd.	CN	40BC B08E E8C5
+HuiTong intelligence Company	TW	18E41
+IEEE Registration Authority	US	04E6 18E4 18F4
+INGRAM MICRO SERVICES	FR	70BE
+Intel Corporate	MY	A4F0
+Invasys	CZ	04E65
+JUNGJIN Electronics Co.,Ltd	KR	D01E
+Jabil Circuit de Chihuahua	US	D05A
+Juniper Networks	US	64D6
+K.A. Schmersal GmbH & Co. KG	DE	14C2
+Kygo Life A	NO	BC1B
+LENOVO(BEIJING)CO., LTD.	CN	485A
+Meritec	US	0CA7
+Motorola Mobility LLC, a Lenovo Company	US	CCEA
+NZXT Corp. Ltd.	US	F897
+Nanjing Jiahao Technology Co., Ltd.	CN	905F
+Ningbo Sanxing Medical Electric Co.,Ltd	CN	98D2
+Ningbo Yuda Communication Technology Co.,Ltd	CN	18F49
+Nokia	CA	1800
+OOO RUBEZH NPO	RU	449B
+Panasonic Communications Co., Ltd.	JP	BC42
+Pharos Co.Ltd	KR	48B0
+Proximus sp. z .o.o.	PL	18E43
+ROTEK LLC	HK	88B2
+Raytron Photonics Co.,Ltd.	CN	F8F1
+RetailNext	US	20A4
+SHANTOU YINGSHENG IMPORT & EXPORT TRADING CO.,LTD.	CN	04E6C
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	2CE6
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	7430
+SHENZHEN MEGMEET ELECTRICAL CO., LTD	CN	18E4E 18F4E
+SHENZHEN WATER WORLD CO.,LTD.	CN	104D
+SIFROM Inc.	US	4406
+SLOC GmbH	AT	04E68
+SOVICO	KR	88B3
+Samsung Electronics Co.,Ltd	KR	00F4 34AC 588B 78E9 AC3A E077
+Scati Labs, S.A.	ES	18F40
+Sealed Unit Parts Co., Inc.	US	04E6A
+Securitas Direct AB	SE	24F9
+Seyond	US	04E64
+Shanghai Kanghai Information System CO.,LTD.	CN	18F4D
+Shenzhen Jiahua Zhongli Technology Co., LTD	CN	0CB8
+Shenzhen Liandian Communication Technology Co.LTD	CN	18F48
+Shenzhen SDMC Technology CP,.LTD	CN	8400
+Shenzhen Shuotian Information Technology Co., LTD	CN	04E66
+Shenzhen Yecon-Tech Co.,Ltd.	CN	18F47
+Shenzhen Yunlianxin Technology Co., Ltd.	CN	18F4A
+SiS Technology	BG	04E62
+Silicon Laboratories	US	F862
+SnapRoute	US	40C6
+Sodalec	FR	18E40
+Sonova Consumer Hearing GmbH	DE	80BA
+Synaptics, Inc	US	18F45
+TCL King Electrical Appliances(Huizhou)Co.,Ltd	CN	08B3
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	E42A
+TP-Link Systems Inc.	US	4881
+TSUZUKI DENKI	JP	F872
+Texas Instruments	US	208F 6C74 A44E
+Triton Electronic Systems Ltd.	RU	A0DE
+Trusted Technology Solutions, Inc.	US	18E44
+VECTOR TECHNOLOGIES, LLC	RU	18F4B
+Vaillant GmbH	DE	84E8
+VeriFone Systems (China), Inc.	CN	18F46
+Xiamen Milesight IoT Co., Ltd.	CN	1C16
+Xiaomi Communications Co Ltd	CN	000A A4BE
+iX-tech GmbH	DE	18E45
+ittim	CN	5C36
+nFore Technology Co., Ltd.	TW	50A2
+vivo Mobile Communication Co., Ltd.	CN	6C6A
+xDevelop GmbH	AT	18E48
+zte corporation	CN	E0F3 EC42 ECB0

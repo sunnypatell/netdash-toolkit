@@ -1,0 +1,99 @@
+ALONG INDUSTRIAL CO., LIMITED	HK	686D
+ALPSALPINE CO,.LTD	JP	487B
+AboCom	TW	EC0E
+Amazon Technologies Inc.	US	F0A4
+Antonios A. Chariton	GR	E8A4
+Apple, Inc.	US	2494 2833 2876 2CA2 2CEE 449E 7087 7C5F 98AB B4AB
+Arcadyan Corporation	TW	3C83
+AzureWave Technology Inc.	TW	746D
+Becker Electronics Taiwan Ltd.	TW	ACB2
+Bee Beans Technologies, Inc.	JP	7C98
+Beijing Xiaomi Mobile Software Co., Ltd	CN	3415 D4EA
+Beijing Zhongyuan Yishang Technology Co.,LTD	CN	8CDF
+BnCOM Co.,Ltd	KR	747D
+Bosch Sicherheitssysteme GmbH	DE	3028
+CANON INC.	JP	A41F
+COOSEA GROUP (HK) COMPANY LIMITED	CN	E843
+Chengdu newifi Co.,Ltd	CN	4827
+China Mobile (Hangzhou) Information Technology Co., Ltd.	CN	CCFD
+Ciena Corporation	US	F432
+Cisco Systems, Inc	US	4078 7096 8831 8877 984C
+Compex Systems Pte Ltd	SG	0421
+CompuSoft A/S	DK	38BB
+Dell Inc.	US	E404
+Dongguan Wecxw CO.,Ltd.	CN	B00C
+Edifier International	CN	08B6
+Ericsson	US	D0DB
+Espressif Inc.	CN	B809
+Espressif Inc.	VG	A40F C89E
+Espressif Systems (Singapore) Pte. Ltd	SG	843B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	C4EC
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	E894
+GHT Co., Ltd.	CN	24FF
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	6C49
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	A45E B079
+Globalsat International Technology Ltd	CN	0CB4
+Google, Inc.	US	2094 6817 E442
+HUAWEI TECHNOLOGIES CO.,LTD	CN	9883 A859 C481 E885
+Hangzhou Prevail Communication Technology Co., Ltd	CN	F89D
+Hewlett Packard Enterprise	US	54B1
+Hon Hai Precision Ind. Co.,Ltd.	CN	F002
+Honor Device Co., Ltd.	CN	604D 68B5
+Huawei Device Co., Ltd.	CN	043E 2C6A 789B A87C
+Hughes Network Systems, LLC	US	C435
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	404E 9C29
+Intel Corporate	MY	04EE 1005 3C11
+Juniper Networks	US	B815
+KWB Gmbh	AT	0051
+KYOCERA Document Solutions Inc.	JP	D4C9
+Kaon Group Co., Ltd.	KR	4434
+Letta Teknoloji	TR	DC5D
+Linkwell Telesystems Pvt Ltd	IN	7CBA
+Liteon Technology Corporation	TW	402F
+Logitech	US	38C8
+Lynxspring, Incl.	US	9858
+MEIZU Technology Co., Ltd.	CN	9052
+MITSUMI ELECTRIC CO.,LTD.	JP	18D9
+MTData Developments Pty. Ltd.	AU	2002
+Malgn Technology Co., Ltd.	KR	0C19
+Micro-Star INTL CO., LTD.	TW	2C5D
+Miraeil	KR	880F
+NAGTECH LLC	RU	F882
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	1855
+Napco Security Technologies	US	D4B4
+Newport Media Inc.	US	F805
+Nextek Solutions Pte Ltd	SG	F08F
+Nintendo Co.,Ltd	JP	7088 D457
+Nokia Solutions (Shanghai) Co.,Ltd.	CN	904C
+Nubia Technology Co.,Ltd.	CN	DC90
+OnePlus Technology (Shenzhen) Co., Ltd	CN	7CE5
+Open Stack, Inc.	KR	5003
+Private		F069
+RackWare Inc.	US	F814
+Ruckus Wireless	US	1068 80CF
+SCAPS GmbH	DE	1C61
+SHEN ZHEN SHI JIN HUA TAI ELECTRONICS CO.,LTD	CN	A838
+SKY UK LIMITED	GB	D44A
+SKYLINK NEXT GLOBAL PRIVATE LIMITED	IN	6408
+SPS, INC.	KR	B880
+Samsung Electronics Co.,Ltd	KR	24D3 3443 3484 50D3
+ShenZhen Hosecom Electronic Technology Co.,LTD	CN	04E4
+Shenzhen LiWiFi Technology Co., Ltd	CN	68BC
+Shenzhen Linghangyuan Digital Technology Co.,Ltd.	CN	34CA
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	0C7B
+SkyBell Technologies Inc.	US	68D0
+Suzhou Kuhan Information Technologies Co.,Ltd.	CN	F8C5
+Texas Instruments	US	987B D82F
+TransferJet Consortium Incorporated Association	JP	AA19
+Trust Power Ltd.	GB	D427
+UEI Electronics Private Ltd.	IN	303A
+Vapor Stone Rail Systems	CA	3898
+Vifa Denmark A/S	US	4C2E
+Wearhaus Inc.	US	1C3E
+Xi'an Molead Technology Co., Ltd	CN	9005
+Xiaomi Communications Co Ltd	CN	18E4
+Xtremio Ltd.	IL	14C5
+Zeebo Inc	US	D8F2
+Zhejiang Tmall Technology Co., Ltd.	CN	64AD
+eero inc.	US	081E
+zte corporation	CN	B8B9 ECFE

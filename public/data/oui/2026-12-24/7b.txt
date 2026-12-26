@@ -1,0 +1,108 @@
+ACADEMY FOR FUTURE HEALTH LTD	GB	0443B
+AKELA, Inc.	US	3847
+ASIX Electronics Corporation	TW	20D2
+ASKEY COMPUTER CORP	TW	D4B0
+ASUSTek COMPUTER INC.	TW	1044
+AirPro Technology India Pvt. Ltd	IN	58E9
+Amazon Technologies Inc.	US	080F 4445
+Amped Wireless	US	F88C
+Apple, Inc.	US	788A 8C9D B8C5
+BEIJING CO-CLOUD TECHNOLOGY LTD.	CN	E43F
+Beijing JoinHope Image Technology Ltd.	CN	C42F
+Bose Corporation	US	C823
+CZUR TECH CO., LTD	CN	04436
+Chendu Ningshui Technology Co.,Ltd	CN	80857
+China Mobile Group Device Co.,Ltd.	CN	24A4
+Cisco Meraki	US	0CC8
+Cisco Systems, Inc	US	0887 C0BC DC94 F820
+Commscope	US	F87A
+Control Concepts, Inc.	US	7C8B
+Corsair Memory, Inc.	US	801E
+Dell Inc.	US	84EB B025
+DualShine Technology(SZ)Co.,Ltd	CN	44C4
+EFCO	TW	80855
+ETH Inc.	KR	747A
+EVERBLESSED TECHNOLOGY INC	US	04431
+Espressif Inc.	VG	4430 A49D B84D CC5C
+FASTWEL INTERNATIONAL CO., LTD. Taiwan Branch	TW	F862
+Funtime Pickleball Inc.	US	F8E0
+Google, Inc.	US	B8D4
+HARTING Electronics GmbH	DE	D475
+HUAWEI TECHNOLOGIES CO.,LTD	CN	486B 70E8 B41A C4E3
+Hangzhou Synway Information Engineering Co., Ltd	CN	80851
+Hewlett Packard	US	9CEF
+Hon Hai Precision Ind. Co.,Ltd.	CN	F0CB
+Huawei Device Co., Ltd.	CN	A41A BC72
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	2811
+ICsec S.A.	PL	04437
+IDair, LLC	US	80858
+IEEE Registration Authority	US	0443 8085
+Intel Corporate	MY	2CA0 8457 ACA1 F409
+Interplan Co., Ltd.	JP	8085A
+JUNGJUN Co., Ltd.	KR	04430
+JoulWatt Technology Co., Ltd	CN	A452
+Juniper Networks	US	68DC
+Kaynes Technology India Pvt Ltd	IN	8085D
+LCFC(Hefei) Electronics Technology co., ltd	CN	509D
+MERAK HVAC España S.A.U.	ES	04438
+Medicop d.o.o.	SI	04434
+Mersen	US	8085E
+Mettle Networks Inc.	US	401B
+Microsoft Corporation	US	482F
+Milper Ltd	IL	2C5A
+Motorola Mobility LLC, a Lenovo Company	US	7C1C
+NAVIS Inc.	RU	C4A3
+NEO Monitors AS	NO	D435
+NEOLAB Convergence	KR	9CD2
+NIKKISO CO., LTD.	JP	CC61
+New H3C Technologies Co., Ltd	CN	30AC
+Nokia	CA	10CE 14AC A42C
+Nokia Corporation	FI	A839
+OOO Petr Telegin	RU	2C84
+Oliotalo Oy	FI	8085B
+Olive & Dove Co.,Ltd.	KR	10A4
+PEAK International	GB	04432
+Phoenix Co.,Ltd.	JP	80852
+Private		8085F
+Protempis, LLC	US	C480
+Qingdao Hisense Communications Co.,Ltd.	CN	1C23
+Quantel USA, Inc.	US	80854
+Quickte Technology Co.,Ltd	CN	80856
+RR Technologies GmbH	DE	0443C
+RUBISEC CORPORATION	EE	0443A
+SCALA Digital Technology(Ningbo) CO, LTD	CN	8085C
+SDT Inc.	KR	0443E
+SENTRY Co., LTD.	KR	0018
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	30C9
+SMART ELECTRONICS NZ LIMITED	NZ	80859
+SMT TELECOMM HK	HK	485E
+SVYAZKOMPLEKTSERVICE, LLC	US	08AA
+Sagemcom Broadband SAS	FR	0812 641E F065
+Samsung Electronics Co.,Ltd	KR	64CE 7CBF 803E 94E7 F45E
+Shanghai Cygnus Semiconductor Co., Ltd.	CN	D46B
+ShenZhen MINIOLT Technology Co., Ltd.	CN	04433
+Shenzhen MiaoMing Intelligent Technology Co.,Ltd	CN	3801
+Shenzhen SDMC Technology CO.,Ltd.	CN	5C5C
+Shenzhen XJ-Micro Technology Co., Ltd.	CN	04435
+Shenzhen YOUHUA Technology Co., Ltd	CN	44BB
+Shiroshita Industrial Co., Ltd.	JP	80850
+Sichuan AI-Link Technology Co., Ltd.	CN	6440
+Sigmastar Technology Ltd.	CN	5091
+Sony Corporation	JP	1C21
+Texas Instruments	US	64D4 90C6 98F3
+Tradit Co., Ltd	KR	5C6C
+ULTIMEDIA Co Ltd,	KR	A485
+UNIONMAN TECHNOLOGY CO.,LTD	CN	4C35
+Ubicquia LLC	US	94BE
+Universal Global Scientific Industrial., Ltd	TW	04CB
+VIETNAM POST AND TELECOMMUNICATION INDUSTRY TECHNOLOGY JOIN STOCK COMPANY	VN	7C68
+Xiaomi Communications Co Ltd	CN	94AE
+Xthings Industry LLC	US	04439
+Xufeng Development Limited	HK	8CF0
+Z'SEDAI KENKYUSHO CORPORATION	JP	7CE4
+ZEBO PTE LTD	SG	0443D
+Zhen Shi Information Technology (Shanghai) Co., Ltd.	CN	1093
+Zhuhai TOP Intelligence Electric Co., Ltd.	CN	80853
+Zhuhai Yunmai Technology Co.,Ltd	CN	D06F
+Zyxel Communications Corporation	TW	10EF
+zte corporation	CN	2809 882C C85B CC35

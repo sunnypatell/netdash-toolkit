@@ -1,0 +1,111 @@
+ABB Electrification Smart Power (ELSP)	NZ	64B57
+ACTECK TECHNOLOGY Co., Ltd	TW	7436D
+ASKEY COMPUTER CORP	TW	08ED 8874
+Adesso, Inc	US	64B52
+Alpha Networks Inc.	TW	5C8E
+Annapurna labs	IL	64B59 7436B
+Apple, Inc.	US	2C61 401A 54CB 604B 8C96 C84B D011 E08E F4B7
+Baumer Inspection GmbH	DE	74366
+Boosty	GB	3035
+CIMCON Lighting Inc.	US	F428
+China Mobile Group Device Co.,Ltd.	CN	C406
+China Mobile IOT Company Limited	CN	2C41
+Cisco Meraki	US	BC40
+Cisco Systems, Inc	US	189D 2C11 94D8 A04F F492
+Commscope	US	68EE E881
+D-Link Corporation	TW	3C32
+Dongguan Hele Electronics Co., Ltd.	CN	C496
+Duomondi International Development Co., Ltd.	HK	64B50
+EM Microelectronic	CH	5CB1
+Eagle Eye Networks, Inc	US	64B54
+Earda Technologies co Ltd	CN	D4C4
+Elide Interfaces Inc	US	74364
+EmFirst Co., Ltd.	KR	8C30
+Ericsson AB	SE	AC51
+Espressif Inc.	VG	145C
+FLECTRON Co., LTD	KR	1078
+Fibrlink Communications Co.,Ltd.	CN	A4D1
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	E4AE
+Geksacon	RU	64B5C
+Godrej & Boyce Mfg. co. ltd	IN	406C
+Good Mind Innovation Co., Ltd.	TW	F876
+Google, Inc.	US	2089 5C7B
+HIGHTECH	KR	4C4E
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0489 1886 7CF9 C079 C8E5 F0E5
+Hewlett Packard Enterprise	US	ECCC
+HiteVision Digital Media Technology Co.,Ltd.	CN	8C57
+Hometek Eletronics Co., Ltd	TW	64B5A
+Hon Hai Precision Ind. Co.,Ltd.	CN	2C7A
+Huaqin Telecom Technology Co.,Ltd.	CN	64B51
+Huawei Device Co., Ltd.	CN	041F 2834 AC28 DC3D
+Huzhou Luxshare Precision Industry Co.LTD	CN	74360
+IEEE Registration Authority	US	64B5 7436
+IIYAMA CORPORATION	NL	64B5D
+ITS Telecom	IL	1C4D
+Intel Corporate	MY	04C2 2C58
+Ivenix, Inc.	US	88BE
+Japan Computer Vision Corp.	JP	AC0B
+Juniper Networks	US	B0A6 FC42
+KAGA FEI Co., Ltd.	JP	FC57
+KENSTEL NETWORKS LIMITED	IN	682C
+LACO Technologies	US	64B58
+Lyno Dynamics LLC	US	74369
+MEG Electronics Inc.	TR	7C6E
+MICROIT SRL	IT	64B56
+Magicjack LP	US	6CA9
+Mellanox Technologies, Inc.	US	64AA
+Microsoft	US	C05E
+Microsoft Corporation	US	38C5
+Mist Systems, Inc.	US	54C6
+MitraStar Technology Corp.	TW	A4D7
+Moultrie Mobile	US	74368
+Nanchang BlackShark Co.,Ltd.	CN	0485
+Office FA.com Co.,Ltd.	JP	D87F
+PernixData	US	1C0E
+Polyera	US	FC5F
+Private		246C
+QING DAO HAIER TELECOM CO.,LTD.	CN	DC0D
+Qingdao Haier Technology Co.Ltd	CN	DC0E
+Ramon Space	IL	7436E
+Revo Smart Technologies co.,limited	CN	64B55
+Ruckus Wireless	US	0058
+Ruijie Networks Co.,LTD	CN	D82A
+SECLAB FR	FR	74365
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	3C00 444C
+SICHUAN CHANGHONG ELECTRIC CO LTD	CN	7851
+Sagemcom Broadband SAS	FR	BCDB CCBB D8B7
+Samsung Electronics Co.,Ltd	KR	78C6
+Shengzhen Gongjin Electronics	CN	74361
+Shenzhen DBG Innovation Tech Limited	CN	74363
+Shenzhen Handheld-Wireless Technology Co., Ltd.	CN	7436C
+Shenzhen JRUN Technologies CO., LTD	CN	C0DA
+Shenzhen Jooan Technology Co., Ltd	CN	7436A
+Shenzhen Stellamore Technology Co.,Ltd	CN	84F2
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	74A6
+Silicon Laboratories	US	BCAC
+Sony Interactive Entertainment Inc.	JP	BC29
+Spazio Italia srl	IT	5C27
+Sweroam	SE	4C29
+Swissphone Telecom AG	CH	5C5C
+SynapSense Corporation	US	006C
+TEM Mobile Limited	CN	1465
+Taco Inc	US	94DD
+Taicang T&W Electronics	CN	4006
+TechSAT GmbH	DE	DC50
+Texas Instruments	US	508B 64DB 8814 CC31 F831
+Toast, Inc.	US	F41C
+Treon Oy	FI	9C12
+Tuya Smart Inc.	US	007A
+TydenBrooks	US	0C1B
+University of Texas at Austin	US	64B5E
+Vantiva USA LLC	US	10BF
+Venture International Pte Ltd	SG	74367
+Wingtech Mobile Communications Co.,Ltd	CN	64B53
+Xaptec GmbH	DE	E80D
+YICHEN (SHENZHEN) TECHNOLOGY CO.LTD	CN	50F0
+ZENNIO AVANCE Y TECNOLOGIA, S.L.	ES	48DD
+Zoller + Fröhlich GmbH	DE	74362
+Zyxel Communications Corporation	TW	1475 C874
+electroCore Inc.	US	64B5B
+vivo Mobile Communication Co., Ltd.	CN	7457 B066
+zte corporation	CN	74E9

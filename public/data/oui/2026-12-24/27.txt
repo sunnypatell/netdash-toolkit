@@ -1,0 +1,170 @@
+70mai Co.,Ltd.	CN	44F3
+ACCE Technology Corp.	TW	EA01
+APS systems/electronic AG	CH	0819
+Accelerated Concepts, Inc	US	0004
+Accton Technology Co., Ltd.	CN	08F0
+Adachi-Syokai Co., Ltd.	JP	0016
+Adura Technologies	US	000B
+Advanced Micro Devices, Inc.	US	742C
+Alec Sicherheitssysteme GmbH	DE	001B
+Algorab S.r.l.	IT	902B
+AltoBeam Inc.	CN	F06E
+Amaryllo International Inc.	TW	2C9EE
+Amazon Technologies Inc.	US	F02D
+Angelbird Technologies GmbH	AT	5845
+Anhui Shengren Electronic Technology Co., Ltd	CN	98822
+Apple, Inc.	US	8489 90E4 CC46 F0A0 F893
+Arcadyan Corporation	TW	08A8
+AudioNord Distribution A/S	DK	2C9E5
+Axis Communications AB	SE	E825
+AzureWave Technology Inc.	TW	541E
+BEIJING CUNYIN CHENGQI TECHNOLOGY CO., LTD.	CN	6CC87
+BG T&A CO.	KR	6CC8D
+BSH Hausgeräte GmbH	DE	9470
+BUFFALO.INC	JP	588C
+Beijing National Railway Research & Design Institute of Signal & Communication Co., Ltd.	CN	C0B9
+Beijing Xiaomi Electronics Co.,Ltd	CN	B49B
+Bosch Rexroth (Changzhou) Co. Ltd.	CN	1420
+Brocade Communications Systems LLC	US	00F8
+CATS Power design	FR	98828
+CE Digital(Zhenjiang)Co.,Ltd	CN	0017
+Canopy Growth Corp	CA	30CF
+CelAudio (Beijing) Technology Inc	CN	9A1B
+ChangYang Technology (Nanjing) Co., LTD	CN	743C
+Changzhou WEBO Weighing Device & System CO.,LTD	CN	2C9E0
+China Mobile IOT Company Limited	CN	84B6
+Chongqing Seres Phoenix Intelligent Innovation Technology Co.,Ltd.	CN	6CC81
+Cisco Meraki	US	40A8
+Cisco Systems, Inc	US	000C 000D 0090 00E3 0C24 806C
+Comba Telecom Systems (China) Ltd.	CN	001D
+Corporation of the Presiding Bishop of The Church of Jesus Christ of Latter-day Saints	US	84CE
+DASAN Newtork Solutions	KR	F456
+Danfoss Power Solutions	US	98823
+Datang Gohighsec(zhejiang)Information Technology Co.,Ltd.	CN	1CDD
+Dspread Technology (Beijing) Inc.	CN	98824
+EM Microelectronic	CH	FC31
+Edgecore Americas Networking Corporation	US	A8C8
+Electronique Bluewave Inc.	CA	2C9E1
+Elitegroup Computer Systems Co.,Ltd.	US	74EA
+Envisionnovation Inc	CA	000F
+Espressif Inc.	CN	AC6E
+Espressif Inc.	VG	48E2
+Exegy Inc	US	2C9EA
+Extreme Networks, Inc.	US	B0CF
+F-Secure Corporation	FI	F045
+FOCAL-JMLab	FR	2C9E7
+FREEBOX SAS	FR	3492
+Forties Inc.	JP	2C9EB
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	2430
+Geenovo Technology Ltd.	CN	001A
+Grainmustards, Co,ltd.	JP	0014
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	E06C
+Guangzhou Wuzhou Technology Co, Ltd.	CN	98825
+HICI Digital Power Technology Co.,Ltd.	CN	6CC8A
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0458 2C68 48C5
+Hewlett Packard	US	2CD7
+Hon Hai Precision Ind. Co.,Ltd.	CN	6437 D088
+Honor Device Co., Ltd.	CN	E461
+Huawei Device Co., Ltd.	CN	086B 24E5 442E 6453 B8C5 C48C DC27
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	7CBC
+IDIS Nederland BV	NL	6CC83
+IEE S.A.	LU	000A
+IEEE Registration Authority	US	2C9E 6CC8 9882
+INCOstartec GmbH	DE	0001
+INFODAS GmbH	DE	98821
+Infopia Co., Ltd	KR	D451
+Institut Dr. Foerster GmbH & Co. KG	DE	2C9E8
+Intel Corporate	MY	000E 0010 940E
+Itibia Technologies	CN	5C63
+Jiangsu Houge Technology Corp.	CN	546C
+Jiangsu JianHu Science & Technology Co., Ltd.	CN	2C9ED
+Jiayuan Technology Co.,Ltd	CN	6CC86
+KORTEK CORPORATION	KR	98827
+KRISTECH Krzysztof Kajstura	PL	9882C
+Kunyi electronic technology (Shanghai) Co., Ltd.	CN	2C9E2
+LG Innotek	KR	4445
+Lacroix	FR	5422
+LanPro Inc	US	0011
+Levven Electronics Ltd.	CA	4859
+Lift Complex DS, JSC	RU	0007
+Looki Tech Limited	CA	6CC80
+Luxshare Precision Industry (Xuancheng) Co.,Ltd.	CN	2CE4
+MERCURY CORPORATION	KR	001C
+MIPRO Electronics Co., Ltd	TW	001F
+Marvell Semiconductors	US	50E4
+MaxTronic International Co., Ltd.	TW	D80C
+MaxVision LLC	US	0012
+Mercku	CA	F82E
+Microchip Technology Inc.	US	6819
+Microsoft Corporation	US	0428
+Microsoft Mobile Oy	FI	6C79
+Mitsubishi Electric Europe B.V UK Branch	GB	6CC89
+Mobileeco Co., Ltd	KR	400B
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	5458
+Murata Manufacturing Co., Ltd.	JP	F065
+NAGANO KEIKI CO., LTD.	JP	08CE
+NEW-SOL COM	KR	0020
+NXP (China) Management Ltd.	CN	548D
+Nanjing BianYu Future Home Technology Co.Ltd	CN	9882A
+Nanjing Jiahao Technology Co., Ltd.	CN	9059
+New H3C Technologies Co., Ltd	CN	0C79
+Nintendo Co., Ltd.	JP	0009
+Nordiag ASA	NO	0008
+Open Infrastructure	CH	9078
+Palo Alto Networks	US	A4A5
+PickUp Kft.	HU	6CC84
+Private		2C9E3
+QuantHouse	FR	8C1D
+RONGCHEENG GOER TECHNOLOGY CO.,LTD.	CN	0C56
+Raspberry Pi Foundation	US	B8EB
+RayTron, INC.	JP	9882B
+Rebound Telecom. Co., Ltd	CN	0015
+Reduxi GmbH	AT	6CC82
+Rutledge Omni Services Pte Ltd	SG	2C9E6
+SHENZHEN EVIEW GPS TECHNOLOGY	CN	6CC8C
+SHENZHEN HEROFUN BIO-TECH CO., LTD	CN	98820
+SLE quality engineering GmbH & Co. KG	DE	3C63
+Sadel S.p.A.	IT	1079
+Sagemcom Broadband SAS	FR	D4FF
+Samsung Electronics Co.,Ltd	KR	28BF 48EA 6837 A0B6 BC7A
+ScentedVents	US	6CC8E
+Sectronic	FR	0005
+Sensio AS	NO	6CC8B
+Shanghai High-Flying Electronics Technology Co., Ltd	CN	D487
+Shenzhen Baoan Fenda Industrial Co., Ltd	CN	0021
+Shenzhen Qihu Intelligent Technology Company Limited	CN	5CD4
+Shenzhen Siglent Technology Co., Ltd.	CN	0000
+Shenzhen Yunlink Technology Co., Ltd	CN	7C3C
+Shijiazhuang King Transportation Equipment Co.,Ltd	CN	2C9E4
+Silicon Laboratories	US	8412
+Smartlabs	RU	E471
+SolarEdge Technologies	IL	0002
+SureFlap Ltd	GB	9882E
+Suzhou NEW SEAUNION Video Technology Co.,Ltd	CN	0018
+TCT mobile ltd	CN	9490
+TECHNART Co.,Ltd	JP	50C7
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	0019
+TP-Link Systems Inc	US	10F5
+TP-Link Systems Inc.	US	D091
+TRANS ELECTRIC CO., LTD.	TW	FCA2
+TTC Next-generation Home Network System WG	JP	E01A
+TVIP	RU	10BE
+Testech Electronics Pte Ltd	SG	0003
+Thorlabs GmbH	DE	9882D
+Ubiquiti Inc	US	0022
+Universal Global Scientific Industrial., Ltd	TW	0013
+VIDEOR E. Hartig GmbH	DE	601C
+Valuable Techologies Limited	IN	0C55
+Vantiva USA LLC	US	C495
+Vocollect Inc	US	8C8A
+WAYCOM Technology Co.,Ltd	CN	2C9EC
+WESTERN SECURITY SOLUTIONS	IN	98826
+Wootware Computers (Pty) Ltd	ZA	3AA5
+Wuhan Baoji Electronic Technology Co.,Ltd	CN	6CC88
+Wuxi GuoYiHaiJu Technology Co.,Ltd.	CN	98829
+Xagyl Communications	CA	001E
+YOISYS	KR	0006
+Yuanzhong International Trade Co.,Limited	HK	6CC85
+eero inc.	US	50A9
+octoScope, Inc.	US	2C9E9
+zte corporation	CN	1C04 685F C428

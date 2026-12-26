@@ -1,0 +1,117 @@
+3D Imaging & Simulations Corp	KR	8C59
+AIRTAME ApS	DK	3876
+AMPAK Technology, Inc.	TW	CC73
+ASUSTek COMPUTER INC.	TW	24FE
+Apple, Inc.	US	04ED 2854 48AA 7C26 B4D2 CC04
+Arnouse Digital Devices Corp	US	B4D68
+AzureWave Technology Inc.	TW	1CD6
+Beijing AutoAi Technology co. LTD	CN	4CF9E
+Beijing Sankuai Online Technology Co.,Ltd	CN	84B7
+BroadLink (Hangzhou) Technology Co., Ltd.	CN	2456
+CHUNGHSIN INTERNATIONAL ELECTRONICS CO.,LTD.	CN	B4D6E
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	4C1F
+CONTROLtronic GmbH	DE	505B
+Caavo Inc	US	18DF
+CalDigit, Inc	US	64F0
+Cisco SPVTG	US	F42A
+Cisco Systems, Inc	US	C431
+Cognitas Technologies, Inc.	US	D82A
+Commscope	US	984A
+Connected IO	US	4CF9C
+DILON TECHNOLOGIES	US	7AF3
+Dell Inc.	US	C8D6
+DongYoung media	KR	B4D6B
+ELLETA SOLUTIONS LTD	IL	B4D6D
+EXPLORER HYPERTECH CO.,LTD	TW	74E9
+Electrolux Professional AB	SE	4CF9A
+Espressif Inc.	CN	0012
+Espressif Inc.	VG	70CA 8C14
+Fiberhome Telecommunication Technologies Co.,LTD	CN	343D 447E
+G4S Monitoring Technologies Ltd	GB	B4D60
+GE Healthcare	FI	445D
+GLONEXS	KR	4CF97
+Galtronics Telemetry Inc.	US	6888
+GuangZhou Hedy Digital Technology Co., Ltd	CN	04FF
+HUAWEI TECHNOLOGIES CO.,LTD	CN	24F1 9806 E0A6
+HUMAX Co., Ltd.	KR	6CB4
+Hangzhou Beilian Low Carbon Technology Co., Ltd.	CN	E041
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	A4D9
+Hellberg Safety AB	SE	CCFB
+Hewlett Packard	US	98E1
+Hi-P Electronics Pte Ltd	SG	E045
+Hon Hai Precision Ind. Co.,Ltd.	CN	84F5
+Huawei Device Co., Ltd.	CN	000D 04B1 509E
+Huizhou Sunoda Technology Co. Ltd	CN	B4D63
+IEEE Registration Authority	US	4CF9 B4D6
+INTERSENSOR S.R.L.	RO	FC1C
+Impakt S.A.	PL	B4D6C
+Innostor Technology Corporation	TW	7AA4
+Integri-Sys.Com LLC	US	AC1E
+JTECH Communications, Inc.	US	F0F2
+Jiangsu acrel Co., Ltd.	CN	4CF91
+Juniper Networks	US	548C ACC8 F03A
+LiteON	TW	6C90
+Magic Leap, Inc.	US	60AA
+Mitsubishi Electric Corporation	JP	1046
+Mobile Device, Inc.	TW	4C68
+Motorola Mobility LLC, a Lenovo Company	US	3007
+Multitek Elektronik Sanayi ve Ticaret A.S.	TR	4CF90
+Murata Manufacturing Co., Ltd.	JP	7887
+NAKAYO Inc	JP	B068
+Nokia	CA	0C48
+Omniprint Inc.	US	C444
+PT HAN SUNG ELECTORONICS INDONESIA	ID	B0BF
+Peerless Instrument Division of Curtiss-Wright	US	FC57
+Perspicace Intellegince Technology	CN	B4D66
+Pizzato Elettrica S.r.l.	IT	202E
+Power Active Co., Ltd	TW	4CF93
+Private	CN	B4D69
+Red Sun Synthesis Pte Ltd	SG	7C78
+Remedee Labs	FR	4CF95
+Robert Bosch Elektronika Kft.	HU	0844
+Ruckus Wireless	US	180D
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	00F3 04A5
+SHENZHEN TITA INTERACTIVE TECHNOLOGY CO.,LTD	CN	B4D61
+SIEMENS AG	DE	3824
+SMG ENTERPRISE, LLC	US	1CB9
+Samsung Electronics Co.,Ltd	KR	2403 2481 A84D
+Scientific Production Association Siberian Arsenal, Ltd.	RU	F06A
+SensingTek	TW	BC79
+Shandong Linkotech Electronic Co., Ltd.	CN	4CF96
+Shanghai WOASiS Telecommunications Ltd., Co.	CN	64C3
+ShenZhen Comstar Technology Company	CN	B4D65
+Shenzhen Belon Technology CO.,LTD	CN	DCFE
+Shenzhen Cudy Technology Co., Ltd.	CN	B4D62
+Shenzhen Haichuan Intelligent Information Technology Co., Ltd.	CN	4CF9D
+Shenzhen Hi-Net Technology Co., Ltd.	CN	B4D64
+Shenzhen HommPro Technology Co.,Ltd	CN	4CF92
+Shenzhen Huabai Intelligent Technology Co., Ltd.	CN	B4D6A
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	DCDD
+Shenzhen dingsheng technology co., LTD	CN	4CF94
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	2C14
+Siemens AG, Healthcare Sector	DE	8839
+Silicon Laboratories	US	8050
+Stored Energy Systems	US	4CF9B
+Sun Cupid Technology (HK) LTD	HK	A415
+Sunnovo International Limited	CN	2022
+Sunplus Technology Co., Ltd.	TW	FCBC
+TAIYO YUDEN CO., LTD.	JP	D45E
+TOZO INC	US	94F8
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	0C54
+Taizhou convergence Information technology Co.,LTD	CN	B4D67
+Tecnoplus Srl	IT	4CF99
+Texas Instruments	US	0CEE
+Vantiva USA LLC	US	48D4 F08A
+Ventilation Control	DE	8020
+Vossloh-Schwabe Deutschland GmbH	DE	6C7F
+WNC Corporation	TW	DCA1
+Wallys Communications Teachnologies Co.,Ltd.	CN	C4D1
+Welink Robotics Technology (Shenzhen) Co., Ltd.	CN	04C5
+WonderSound Technology Co., Ltd	CN	C013
+Xiaomi Communications Co Ltd	CN	A4D5
+ZTRON TECHNOLOGY LIMITED	CN	385B
+Zhejiang Tmall Technology Co., Ltd.	CN	D4B6
+Zivid AS	NO	4CF98
+f.robotics acquisitions ltd	IL	7808
+iFlight Technology Company Limited	HK	9C6B
+zte corporation	CN	3450 58BC

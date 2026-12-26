@@ -1,0 +1,126 @@
+Alcatel-Lucent Enterprise	US	8893
+Annapurna labs	IL	E01CE
+Apple, Inc.	US	1C78 20AE 40FC 7069 9092 988C AC0B B828 C885
+Atomic Rules LLC	US	DCF6
+AzureWave Technology Inc.	TW	00B7
+BOTATO ELECTRONICS SDN BHD	MY	F8BF
+BUFFALO.INC	JP	C4EA
+Beijing New Matrix Information Technology CO., Ltd	CN	08034
+Beijing Tosee Technology Co., Ltd.	CN	20C0
+CANON INC.	JP	6C7C
+CYBELEC SA	CH	C43C
+Chengdu Data Sky Technology Co., Ltd.	CN	88C50
+Cisco Systems, Inc	US	0010
+Corigine,Inc.	CN	88C5A
+Dell Inc.	US	6C8C A8A5
+Dewetron GmbH	AT	E01C3
+Dome Imaging Inc	US	0C65
+Dongguan Development Security Intelligent Tech Co., Ltd	CN	0803C
+Dongguan Huayin Electronic Technology Co., Ltd.	CN	7007
+Dongguan Mentech Optical & Magnetic Co., Ltd.	CN	24B0
+Dynamode Group	GB	2420
+Earable Inc.	US	E01C4
+Edgecore Networks Corporation	TW	90B3
+Ericsson AB	SE	F496
+Espressif Inc.	VG	94C6
+FICOSA MAROC INTERNATIONAL	MA	4488
+Federal Signal SSG	US	08030
+Fiberhome Telecommunication Technologies Co.,LTD	CN	90DA
+Flextronics Computing(Suzhou)Co.,Ltd.	CN	AC8E
+Fujian Newland Payment Technology Co.,Ltd.	CN	389C
+G-Innovations Vietnam	VN	08037
+GS Industrie-Elektronik GmbH	DE	08038
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	50EA
+Garmin International	US	6068
+GhinF Digital information technology (hangzhou) Co., Ltd	CN	E01C6
+GlobalXtreme	ID	08033
+Guizhou Huaxin Information Technology Co.,Ltd	CN	600E
+HDL da Amazônia Industria Eletrônica Ltda	BR	88C5C
+HISENSE VISUAL TECHNOLOGY CO.,LTD	CN	901D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	14C3 1CD4 28E4 480C 7424 8020 84FC
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	F43B
+Hangzhou Uni-Ubi Co.,Ltd.	CN	E01CB
+Hanwei Electronics Group Corporation	CN	88C51
+Hewlett Packard Enterprise	US	74DE
+Hoplite Industries, Inc.	US	E01C2
+Huawei Device Co., Ltd.	CN	18B7 4CE2 B820 ECBB
+IEEE Registration Authority	US	0803 88C5 E01C
+INNOS TECHNOLOGIES INC.	CA	08039
+Intel Corporate	MY	B0DC C059 D01F
+JBL Professional	US	A4D4
+Jiangsu Riying Electronics Co.,Ltd.	CN	E01C8
+Jiaxing UPhoton Optoelectronics Technology Co., Ltd.	CN	08036
+KMtronic ltd	BG	88C57
+Kai-EE	TW	78E3
+LEADTEK BIOMED INC.	TW	08035
+LG Electronics (Mobile Communications)	KR	60EE
+Lenard Enterprises Inc	CA	88C5D
+Lenovo Mobile Communication Technology Ltd.	US	50C4
+Luxshare Precision Industry Co., Ltd.	CN	0803A
+MCNEX Co.,Ltd.	KR	EC88
+MELAG Medizintechnik GmbH & Co. KG	DE	E01CA
+MERCURY CORPORATION	KR	881C
+MITSUMI ELECTRIC CO.,LTD.	JP	F880
+Magic Intelligence Technology Limited	CN	687D
+Manufacturing System Insights, Inc.	US	DC2E
+Marinesync Corp	US	2C05
+Meferi Technologies Co.,Ltd.	CN	E01CC
+NAKAYO Inc	JP	8C4A
+NETGEN HITECH SOLUTIONS LLP	IN	88C52
+NTX Electronics YangZhou co.,LTD	CN	A4D7
+NXP Semiconductor (Tianjin) LTD.	CN	3430
+Nilan A/S	DK	ACB4
+Ocamar Technologies (Shanghai) Co.,Ltd.	CN	E01C9
+Omneality Ltd.	GB	58C6
+Pintsch GmbH	DE	449C
+Private		0803B
+Prozone	IN	0803E
+ROSSMA	RU	A8CB
+RadiAnt Co.,Ltd	KR	7003
+Robert Bosch SRL	RO	844C
+SA.S.S. Datentechnik AG	DE	CC3F
+SEAWING Kft	HU	7039
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	88C59
+SHEN ZHEN HENG SHENG HUI DIGITAL TECHNOLOGY CO.,LTD	CN	EC5A
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	C4B0
+SHENZHEN JIAXINJIE ELECTRON CO.,LTD	CN	E05B
+SHENZHEN TRANSCHAN TECHNOLOGY LIMITED	CN	F844
+SNM Technology	KR	08031
+Sagemcom Broadband SAS	FR	54ED 9496 A020 C004
+Samsung Electronics Co.,Ltd	KR	4C16 5C27
+Scangrip	DK	E01C0
+Semic Inc.	TW	E01C5
+Shanghai Ucan Automation Equipment Co., Ltd.	CN	88C55
+Shenzhen Belon Technology CO.,LTD	CN	A031
+Shenzhen Feasycom Co., Ltd	CN	C4E7
+Shenzhen Hengyi Technology Co., LTD	CN	1898
+Shenzhen Homecare Technology Co.,Ltd.	CN	7CB6
+Shenzhen Jingxun Technology Co., Ltd.	CN	4C8F
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	04E8
+Shenzhen TINNO Mobile Technology Corp.	CN	D869
+Shenzhen shijia chuangxin Technology Co., Ltd	CN	88C5B
+Shikino High-Tech Co., Ltd.	JP	E01C1
+Silicon Laboratories	US	0084
+Skiva Technologies, Inc.	US	8C07
+SoundHawk Corp	US	6C53
+Sprintshield d.o.o.	HR	E01CD
+Swabian Instruments GmbH	DE	88C54
+TECNO MOBILE LIMITED	HK	50CA
+TP-Link Systems Inc.	US	8004
+Taicang T&W Electronics	CN	7418
+Tap Home, s.r.o.	SK	E01C7
+Texas Instruments	US	2890
+Ticom Geomatics, Inc.	US	DC84
+Tsingtong Technologies Co, Ltd.	CN	FCE9
+Tuya Smart Inc.	US	FCD7
+Universal Global Scientific Industrial., Ltd	TW	0CCD
+University of Oklahoma	US	E480
+WONWOO Engineering Co., Ltd	KR	00C5
+Wildtech	NZ	08032
+Wuhan Guangying Intelligence Technology Co., Ltd	CN	88C58
+Yinglian Technology Co.,Ltd	CN	0803D
+Yunnan KSEC Digital Technology Co.,Ltd.	CN	90AE
+mfJebsen Electronics Ltd.	HK	88C56
+myUpTech AB	SE	88C5E
+shenzhen Feng Jing Sheng Electronics Technology Co.,Ltd	CN	88C53
+zte corporation	CN	1059 8499

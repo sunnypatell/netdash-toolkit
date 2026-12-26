@@ -1,0 +1,112 @@
+AUMOVIO Systems, Inc.	US	00AF
+Accton Technology Corporation USA	US	84FD
+Alcatel-Lucent	US	68ED
+AltoBeam Inc.	CN	38F5
+Amazon Technologies Inc.	US	68FD DCD7 F8B8
+Annapurna labs	IL	10D28
+Apple, Inc.	US	0453 80E3 BC36
+Avaya Inc	US	009F
+AzureWave Technology Inc.	TW	F8F6
+Bamboo Dynamics Corporation., Ltd.	TW	10D29
+Bonsai Enterprises Private Limited	IN	746AC
+COSMO AIOT TECHNOLOGY CO LTD	CN	10D2E
+Cambridge Industries(Group) Co.,Ltd.	CN	D02D
+Cerebras System Inc.	US	4C8B
+ChengDu TD Tech	CN	9C40
+China Mobile (Hangzhou) Information Technology Co., Ltd.	CN	B459
+China Mobile IOT Company Limited	CN	AC74
+Cisco SPVTG	US	747D
+Cisco Systems, Inc	US	2C2D 34EF 9C16
+ColorTokens, Inc.	US	68C1
+ComNav Technology Ltd.	CN	10D22
+Commscope	US	7025
+D-Link International	TW	782E
+Dell Inc.	US	E4E8
+Digital RF Corea, Inc	KR	5414
+Dongguan Huayin Electronic Technology Co., Ltd.	CN	0C27
+Drogoo Technology Co., Ltd.	CN	BCF9
+ECI Telecom Ltd.	IL	F8AF
+Eltex Enterprise LTD	KZ	90B7
+Embion B.V.	NL	10D2A
+Entis Co., Ltd.	JP	1412
+Equinox Payments	US	6422
+Espressif Inc.	VG	94C5 DC75
+Extreme Networks, Inc.	US	D8A2 F424
+Eyedro Green Solutions Inc.	CA	6064
+Fosilicon CO., Ltd	CN	94A0
+GIPS Technology Co., Ltd.	TW	10D20
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	94CE
+Google, Inc.	US	881F
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	3839
+HUAWEI TECHNOLOGIES CO.,LTD	CN	20FA 3C47 4C99 5C6D 70F5 80D9 D837
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	0811
+Hangzhou RunZhou Fiber Technologies Co.,Ltd	CN	DCAD
+Heimgard Technologies AS	NO	A8A2
+Honeywell Connected Building	US	F094
+Huawei Device Co., Ltd.	CN	2871 84DF B4F2 D8F2 E4E5
+IEEE P1823 Standards Working Group	US	ACEC
+IEEE Registration Authority	US	10D2
+INTARSO GmbH	DE	1003
+ITEL MOBILE LIMITED	HK	DC3D
+Infinix mobility limited	HK	C8A4
+Intel Corporate	MY	0C15 685A 981B BC2F D48B
+Jiangxi Ofilm&Jvneng IoT Tech Co., Ltd.	CN	10D21
+LAMPEX ELECTRONICS LIMITED	IN	6CCD
+LG Electronics (Mobile Communications)	KR	2CCF
+LGE	KR	8C1D
+LUXSHARE-ICT Co., Ltd.	TW	10D2C
+Lanao Communication Technology Limited	CN	10D26
+Linepro Sp. z o.o.	PL	4C27
+Little Array Technology (Shenzhen) Co., Ltd.	CN	10D23
+Logic S.r.l.	IT	746A5
+Microsoft Corporation	US	2C91
+Mimosa Networks	US	CCFE
+NEO Information Systems Co., Ltd.	KR	E884
+NET RULES TECNOLOGIA EIRELI	BR	4815
+Nanjing Qinheng Microelectronics Co., Ltd.	CN	507B
+New H3C Technologies Co., Ltd	CN	9CC2
+Nokia	CA	0CB9 9C67
+Nokia Shanghai Bell Co., Ltd.	CN	C04D
+OnTime Networks AS	NO	CC59
+Oxit, LLC	US	D882
+PEGATRON CORPORATION	TW	0CA5 70D2
+PROBEDIGITAL CO.,LTD	KR	54CF
+Quanta Computer Inc.	TW	C444
+Raylogic Control Systems Private Limited	IN	10D24
+Rigado, LLC	US	9493
+Rockwell Automation	US	F433
+SAVI Controls	US	D075
+SHENZHEN CARSAFE TECHNOLOGY DEVELOPMENT CO.,LTD	CN	10D27
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	08BB
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	7427
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	806A
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	BCFC
+Samsung Electronics Co.,Ltd	KR	18CF 802D 809C B076 BC51 E897
+Shanghai XiMei Electronic Technology Co. Ltd	CN	EC2E
+Shenzhen Dinstech Technology Co.,Ltd.	CN	10D2B
+Shenzhen My-power Technology Co.,Ltd	CN	9C1C
+Shenzhen Yisheng Technology Co.,Ltd	CN	1CE6
+Silicon Laboratories	US	7064
+SkyBell Technologies Inc.	US	9CDA
+Sony Corporation	JP	2076
+Sun wealth technology corporation limited	CN	10D2D
+Swelaser AB	SE	00BD
+Sybersense	CN	10D25
+TAKAOKA TOKO CO.,LTD.	JP	343C
+TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO	BR	F420
+TES ELECTRONIC SOLUTIONS	FR	9046
+Texas Instruments	US	886B D83A
+Thompson Aerospace	US	44C0
+Tintri	US	AA8B
+Universal Electronics, Inc.	US	1C9E
+Vestel Elektronik San ve Tic. A.S.	TR	70B4
+WNC Corporation	TW	A8B2
+Wearsafe Labs Inc	US	40E4
+Xiaomi Communications Co Ltd	CN	88E0
+YST CORP.	KR	94DF
+Zhengzhou VCOM Science and Technology Co.,Ltd	CN	9CCA
+Zyxel Communications Corporation	TW	C84B
+enLighted Inc	US	68F5
+hangzhou zhiyi communication co., ltd	CN	746B
+vivo Mobile Communication Co., Ltd.	CN	888E
+zte corporation	CN	389B 4093

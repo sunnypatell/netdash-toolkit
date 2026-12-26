@@ -1,0 +1,104 @@
+1Home Solutions GmbH	DE	4C44D
+ASUSTek COMPUTER INC.	TW	B0BF
+Accutrol LLC	US	4C442
+Arcx Inc	CA	F8CF
+Asia Vital Components Co.,Ltd.	TW	74E4
+BYD Lithium Battery Co., Ltd.	CN	E48A
+Barrot Technology Co.,LTD	CN	6041
+Beijing Wisdomstar Technology Co., Ltd	CN	6053
+Blair Companies	US	98E86
+CE LINK LIMITED	CN	6C07
+Centro de Pesquisas Av Wernher Von Braun	BR	98E87
+Changzhou Jiahao Radio&TV device CO.,LTD	CN	98E8D
+Chengdu Ruibitechuang Technology Co.,Ltd	CN	4C449
+Cisco Meraki	US	CC2A
+Cisco Systems, Inc	US	706D A417
+Comnect Technology CO.,LTD	CN	4C6E
+Core Logic Inc.	KR	6CFE
+DFT System Co.Ltd	CN	A479
+DX ANTENNA CO.,LTD.	JP	A4A7
+Davit System Technology Co., Ltd.	KR	48FB
+Dell Inc.	US	2496
+EM Microelectronic	CH	BC6D F4D6
+Ecosense	KR	348A
+EnOcean Edge Inc.	US	1C74
+Erbe Elektromedizin GmbH	DE	88E1
+Ericsson AB	SE	349D
+Espressif Inc.	VG	20F1
+Extreme Networks, Inc.	US	F495
+First Design System Inc.	JP	98E8E
+Fujitsu component limited	JP	98E84
+Green Energy Options Ltd	GB	BC76
+Guangzhou Gizwits loT Technology Co.,Ltd	CN	E8AD
+HI-POWER Solution CO.,LTD.	TW	04E5
+HUAWEI TECHNOLOGIES CO.,LTD	CN	28D4 3468 38B2 44E5 7010 88EB B408 D45C F8EE
+Hon Hai Precision Ind. Co.,Ltd.	CN	90BB
+Huawei Device Co., Ltd.	CN	089C A84E
+Huizhou Guangshijia Communication Technology Co., Ltd.	CN	7C47
+IEEE Registration Authority	US	4C44 98E8
+InHand Networks, INC.	US	EC79
+Innocent Technology Co., Ltd.	JP	5092
+Intel Corporate	MY	2C85 64E0 BCE2 C808
+Iskratel d.o.o.	SI	64EA
+Liteon Technology Corporation	TW	6469
+Logistic Service & Engineering Co.,Ltd	HK	1C4C
+Logos Payment Solutions A/S	DK	98E8A
+Luxshare Electronic Technology (KunShan) Ltd	CN	4C447
+MICROTEL INNOVATION S.R.L.	IT	F032
+Micronet union Technology(Chengdu)Co., Ltd.	CN	88DD
+Microsoft Corporation	US	F00B
+Mitron OY	FI	3C63
+NEC Personal Computers, Ltd.	JP	F424
+NHNETWORKS	KR	1CE6
+Nanotek Elektronik Sistemler Ltd. Sti.	TR	A050
+Nokia Solutions and Networks India Private Limited	IN	84BC
+NovaFly LLC	US	4C44B
+OHSUNG	KR	842F
+OpenRTLS Group	NL	0402
+Panache DigiLife Limited	IN	4C446
+Park Assist LLC	US	84B1
+Pica8, Inc.	US	4873
+PrimeVOLT Co., Ltd.	TW	0C4F
+Private		140A 4C444 58D6 98E8B
+Prophet Electronic Technology Corp.,Ltd	CN	6848
+Qingting Intelligent Technology（Suzhou）Co.,Ltd.	CN	4C443
+Quarion Technology Inc	US	1C76
+Quasonix	US	4C440
+Radio Datacom LLC	US	646C
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	B072
+ReeR SpA	IT	98E83
+SEAL AG	CH	60D0
+SHENZHEN GONGJIN ELECTRONICS CO.,LT	CN	AC1A
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	C47B
+SHENZHEN TECNO TECHNOLOGY	CN	C03D
+SKYASTAR TECHNOLOGLES(ZHUHAI) LTD	CN	400F
+SUZHOU AUDITORYWORKS CO., LTD.	CN	98E85
+Sagemcom Broadband SAS	FR	D0DE
+Samsung Electronics Co.,Ltd	KR	209C CCA4 FC83
+Sbarco Technology CO., Ltd.	TW	98E80
+Sercomm Corporation.	TW	98E8C
+Shanghai Pixsur Smart Technology Co.,Ltd	CN	98E81
+Shenzhen Jooan Technology Co., Ltd	CN	4C44E
+Shenzhen Langji Guangnian Technology Co., Ltd.	CN	4C445
+Shenzhen Xmitech Electronic Co.,Ltd	CN	4C441
+Shenzhen iTayga Technology Co.,Ltd	CN	4C448
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	E83E
+Sisgeo Srl	IT	98E88
+Sony Corporation	JP	BC64
+Sony Interactive Entertainment Inc.	JP	E83A
+Span.IO, Inc.	US	98E89
+Swistec GmbH	DE	4C44A
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	6497 C41F D40E
+TP-Link Systems Inc	US	A884
+TaiYear Electronic Technology (Suzhou) Co., Ltd	CN	0449
+Ugreen Group Limited	CN	98E82
+Validus Technologies	US	305C
+Wasion Group Ltd.	CN	3821
+Wi3 Inc.	US	6823
+Windar Photonics A/S	DK	4C44C
+Xiaomi Communications Co Ltd	CN	60E8
+Xovis AG	CH	0002
+Zhejiang Tmall Technology Co., Ltd.	CN	4870
+Zhong Ge Smart Technology Co., Ltd.	CN	C433
+vivo Mobile Communication Co., Ltd.	CN	38A2 B410
+zte corporation	CN	04CB 3888 6460 E844

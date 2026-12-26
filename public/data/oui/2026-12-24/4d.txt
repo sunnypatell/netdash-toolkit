@@ -1,0 +1,85 @@
+AD HOC DEVELOPMENTS S.L	ES	B4439
+ALL.SPACE Networks Ltd	GB	B4434
+ASUSTek COMPUTER INC.	TW	2C54 707B
+Adtran Inc	US	844C
+Amazon Technologies Inc.	US	1C66 301F
+Andon Health Co.,Ltd.	CN	0032
+Apple, Inc.	US	0CE9 3CBE 407F 6C73 887C 90E2 D086 F889
+Arrive Systems Inc.	US	7479
+Audiowise Technology Inc.	TW	A84A
+Beijing Xiaomi Mobile Software Co., Ltd	CN	CC75 EC3E
+Cable Matters Inc.	US	F4AD
+Carnegie Technologies	US	CC38
+Cerio Corporation	TW	8CEA
+China Mobile Group Device Co.,Ltd.	CN	54D4
+Cisco Systems, Inc	US	9CC2 C484
+Dell Inc.	US	487E F0A2
+Dragos, Inc.	US	5842
+ETSME Technologies C0., Ltd.	CN	B4433
+Elitegroup Computer Systems Co.,Ltd.	TW	F430
+Environexus	AU	BAEA
+Espressif Inc.	VG	74BD
+Extreme Networks, Inc.	US	ACD9
+Fiberhome Telecommunication Technologies Co.,LTD	CN	84BE F833
+Flonidan A/S	DK	90C3
+Fujian Newland Payment Technology Co., Ltd.	CN	CC74
+GOLDCARD HIGH-TECH CO.,LTD.	CN	F417
+GearUP Portal Pte. Ltd.	SG	B443E
+HP Inc.	US	7C8F
+HUAWEI TECHNOLOGIES CO.,LTD	CN	408E 60E1 746D E874 E8D0 EC47 F43D FCA6
+HUNAN FN-LINK TECHNOLOGY LIMITED	CN	B843
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	F8FC
+Hangzhou Huacheng Network Technology Co.,Ltd	CN	1C89
+Hewlett Packard Enterprise	US	D0C6
+Hisense broadband multimedia technology Co.,Ltd	CN	B8EE
+Hitron Technologies. Inc	TW	BCFB
+Huawei Device Co., Ltd.	CN	38D2 80CB
+IEEE Registration Authority	US	B443
+Innovative Computer Engineering	US	1077
+Intel Corporate	MY	1C70
+LG Electronics (Mobile Communications)	KR	34F7
+LIONS Taiwan Technology Inc.	TW	C834
+Luminator Technology Group Global LLC	US	2892
+MRV Comunications	IL	DC23
+Mellanox Technologies, Inc.	US	2052
+Mihoyo	CN	B4430
+Murata Manufacturing Co., Ltd.	JP	D4A4
+Nanjing Jiahao Technology Co., Ltd.	CN	4C66
+Nokia	CA	D477
+Nubia Technology Co.,Ltd.	CN	88DE
+Open Compute Project	US	7A2F
+Paulmann Licht GmbH	DE	B443B
+RG SOLUTIONS LTD	HK	B4432
+Roku, Inc.	US	D02C
+Routerboard.com	LV	7428
+SERELEC	FR	C0F7
+SERNET (SUZHOU) TECHNOLOGIES CORPORATION	CN	B4437
+SHENZHEN KOSKY TECHNOLOGY CO.,LTD.	CN	B443C
+SHENZHEN PANTE ELECTRONICS TECHNOLOGY CO., LTD	CN	FC8C
+Sagemcom Broadband SAS	FR	904A F0D4
+ShenZhen Launch-Wonder Technology co., LTD	CN	B4438
+Shenzhen Ceres Technology Co., Ltd.	CN	6C51
+Shenzhen CreatLentem Technology Co.,Ltd	CN	B443D
+Shenzhen Jiapeng Huaxiang Technology Co.,Ltd	CN	C844
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	D49F
+Silicon Laboratories	US	FC6A
+Sonim Technologies, Inc	US	74DC
+Spot AI, Inc.	US	B4436
+TECNO MOBILE LIMITED	HK	2CDE 70E7
+Texas Instruments	US	AC16
+UAV Navigation	ES	B443A
+Universal Global Scientific Industrial., Ltd	TW	FCD4
+Unmonday Ltd	FI	8CB9
+Viaanix Inc	US	1015
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	2C79
+Wu Qi Technologies,Inc.	CN	D8B9
+Xerox Corporation	US	E8EC
+Xiaomi Communications Co Ltd	CN	68B6
+Zhiyue Xingchen(shanghai) Intelligent Terminal Co.,Ltd.	CN	7C4A
+Zioncom Electronics (Shenzhen) Ltd.	CN	1467
+Zyxel Communications Corporation	TW	F45C
+dSPACE GmbH	DE	6470
+ecamtek	KR	F88B
+halstrup-walcher GmbH	DE	B4435
+iLine Microsystems S.L. (B20956751)	ES	B4431
+zte corporation	CN	287D 34EA 5CBF

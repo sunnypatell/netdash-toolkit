@@ -1,0 +1,90 @@
+3pleplay Electronics Private Limited	IN	5CED
+AM Telecom co., Ltd.	KR	607D
+AMOSENSE	KR	D0BF
+ASUSTek COMPUTER INC.	TW	2CDC
+Advanced-Connectek Inc.	TW	E859
+AltoBeam Inc.	CN	60EE
+Amazon Technologies Inc.	US	6C97
+Apple, Inc.	US	00CD 18C3 4C9D 58AA 7081 A0F3 B4E3 DCE7
+Autotalks Ltd.	IL	9092
+AxesNetwork Solutions inc.	CA	E0F4
+BLU Products Inc	US	6C40
+BUFFALO.INC	JP	D0F2
+Belkin International Inc.	US	C027
+CANDY HOUSE, Inc.	US	3810
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	DC7B
+China Mobile Group Device Co.,Ltd.	CN	2C83
+Chipsea Technologies (Shenzhen) Corp.	CN	B45D
+Cisco Meraki	US	34FE
+Cisco Systems, Inc	US	002B 589F 9071 A430
+Coho Data, Inc.,	US	849C
+Commscope	US	1011 58E8 7412
+Cubix Corporation	US	9A4B
+Espressif Inc.	VG	282F 88A6
+Fiberhome Telecommunication Technologies Co.,LTD	CN	283A
+Fractal BMS	US	E4CA
+GIGA-BYTE TECHNOLOGY CO. , Ltd.	TW	300F
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	743C
+Galleon Embedded Computing	NO	C400
+Gionee Communication Equipment Co.,Ltd.	CN	0404
+Goerdyna Group Co., Ltd.	CN	34ED
+GuoTengShengHua Electronics LTD.	CN	4062
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1844 58C2 60B1 B800 EC23
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	C0E3
+Harman/Becker Automotive Systems GmbH	DE	A0B2
+Harman/Becker Automotive Systems GmbH	US	28C1
+Hon Hai Precision Ind. Co.,Ltd.	CN	285A 80F2
+Huawei Device Co., Ltd.	CN	006D 143A 5418 9C36
+HyBroad Vision (Hong Kong) Technology Co Ltd	HK	0C5C
+IOPSYS Software Solutions	SE	B4FA
+ITT LLC	RU	B8BD
+IXECLOUD Tech	CN	6061
+Imaging Solutions Group	US	8C9D
+In Home Displays Ltd	GB	400C
+Infinix mobility limited	HK	3096 3C6E
+Intel Corporate	MY	04E5 1880
+Intermas France	FR	C845
+Jollyboys Ltd	FI	50A8
+LAVA INTERNATIONAL(H.K) LIMITED	CN	AC2C
+LG Electronics	KR	8C46
+Lava International Ltd.	CN	C4FE
+Lenbrook Industries Limited	CA	9082
+Lootom Telcovideo Network (Wuxi) Co Ltd	CN	E089
+MAGNETI MARELLI S.E. S.p.A.	MA	6099
+MCOT Corporation	JP	A41B
+Microsoft Corporation	US	383D
+Motorola Mobility LLC, a Lenovo Company	US	1CFE
+NCTech Ltd	GB	E8D6
+Nintendo Co., Ltd.	JP	8CC5
+Nokia	CA	6447
+Nokia Shanghai Bell Co., Ltd.	CN	0465
+PNC Technologies Co., Ltd.	KR	448D
+Palo Alto Networks	US	9441
+Peerbridge Health Inc	US	38B5
+Peplink International Ltd.	HK	10CA
+SHENZHEN YUNJI INTELLIGENT TECHNOLOGY CO.,LTD	CN	3084
+Samsung Electronics Co.,Ltd	KR	148E 50BF 64B5 A02C D0FB
+Savitech Corp.	TW	1445
+Shenzhen Bococom Technology Co.,LTD	CN	DCE6
+Sichuan AI-Link Technology Co., Ltd.	CN	9007
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	44E2
+Silicon Laboratories	US	E4AC
+Smartron India Pvt ltd	IN	402D
+Spawn Labs, Inc	US	44B7
+Sunflex Europe GmbH	DE	C863
+Sunnovo International Limited	CN	AC7B
+Suttle Apparatus	US	E414
+TECNO MOBILE LIMITED	HK	90FC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	6401
+Targus US LLC	US	4CDF
+Teraspek Technologies Co.,Ltd	CN	B4B9
+Texas Instruments	US	5063
+Vantiva USA LLC	US	A4CC
+Wanan Hongsheng Electronic Co.Ltd	CN	5CA4
+Westermo Network Technologies AB	SE	B4F3
+WiZ	HK	089B
+Yunhight Microelectronics	CN	E094
+ZF	DE	803C
+Zioncom Electronics (Shenzhen) Ltd.	CN	1C8E
+fenglian Technology Co.,Ltd.	CN	A402
+zte corporation	CN	00F1 E87A F8C3

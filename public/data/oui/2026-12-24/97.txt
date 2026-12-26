@@ -1,0 +1,140 @@
+1MORE	CN	9C89
+ADVANCED RF TECHNOLOGIES INC	US	34FB
+AI TECHNOLOGY CO.,LTD.	JP	6CAA
+ASKEY COMPUTER CORP	TW	A433
+ASUSTek COMPUTER INC.	TW	34F6
+Airfi Oy AB	FI	BC407
+Alpha ESS Co., Ltd.	CN	BC400
+Altenergy Power System,Inc.	CN	801B
+Amap Information Technology Co., Ltd	CN	BC40A
+Apple, Inc.	US	00F1 4CCC 5CF3 AC38 ECA2
+Arcadyan Corporation	TW	7041
+Artesyn Embedded Technologies	HK	D83B
+Atomax Inc.	TW	E0F2
+AzureWave Technology Inc.	TW	6446 9422
+B4ComTechnologies LLC	RU	BC40E
+BIOSTAR Microtech Int'l Corp.	TW	B85A
+BK Electronics cc	ZA	40D1
+Beijing Jiaxin Technology Co., Ltd	CN	F49D9
+Beijing Xiaomi Mobile Software Co., Ltd	CN	7051
+Broadcom Limited	US	BCE1
+C2 Development, Inc.	US	D860
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	A4B1
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	7479
+COMPAL INFORMATION (KUNSHAN) CO., LTD.	CN	0898
+Camnex Innovations Private Limited	IN	F49D6
+Chiun Mai Communication System, Inc	TW	E8B8
+Cisco Systems, Inc	US	0807 581E 58BD 902E A400
+Commonwealth Scientific and Industrial Research Organisation	AU	D890
+Commscope	US	A8CD
+CoolBitX Ltd.	KY	1CFB
+Cricut Inc.	US	FCA8
+DAESHIN-INFORMATION TECHNOLOGY CO., LTD.	KR	F8CF
+DINGXIN INFORMATION TECHNOLOGY CO.,LTD	CN	78C3
+Direct Communication Solutions	US	BC409
+E-Fuel Corporation	US	B03A
+ELECOM CO.,LTD.	JP	38A4
+Entrypass Corporation Sdn. Bhd.	MY	88DF
+Equinox Power	CA	F49D3
+Ericsson AB	SE	F8A9
+Espressif Inc.	CN	90D5
+Espressif Inc.	VG	10BD
+Extreme Networks, Inc.	US	A491
+FREEBOX SAS	FR	8CEA
+FUJIAN FUCAN WECON CO LTD	CN	B0E6
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	0C9B
+ForoTel	RU	BC40B
+Frame the space	FR	F49D1
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	2071
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	94AE
+Gaodi Rus	RU	BC408
+Goki Pty Ltd	AU	F8B0
+Greenliant	US	AC6C
+Grey Innovation	AU	D87C
+HUAWEI TECHNOLOGIES CO.,LTD	CN	2445 2CB1 9C74 9C93 E096
+Hangzhou Ezviz Software Co.,Ltd.	CN	ECE0
+Hangzhou H3C Technologies Co., Limited	CN	38D6
+Happyelectronics Co.,Ltd	KR	7056
+Heimann Sensor GmbH	DE	00FF
+Hewlett Packard Enterprise	US	0834 0C5F
+Hitachi Industrial Equipment Systems Co.,Ltd	US	A4BB
+Huawei Device Co., Ltd.	CN	7CE1 BC89 F853
+Huitec printer solution co.,	TW	F49DD
+I.C.Y. B.V.	NL	2C17
+IBM	US	A8DC
+IEEE Registration Authority	US	BC40 F49D
+IPS Technology Limited	CN	3C7E
+Infinite X Co., Ltd.	TH	F49D2
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	5044
+Intel Corporate	MY	9C1B DCBA
+KOSTAL (Shanghai) Management Co., Ltd.	CN	18F1
+Kaiware (Shenzhen) Technologies Co.,Ltd	CN	F49DB
+LCFC(Hefei) Electronics Technology co., ltd	CN	E844
+LEAR	DE	A48A
+LISTEC GmbH	DE	BC40C
+LUXSHARE - ICT(NGHE AN) LIMITED	VN	F49D7
+Lab241 Co.,Ltd.	KR	F49DC
+Lartech telecom LLC	RU	0490
+Lattec I/S	DK	BC402
+Liteon Technology Corporation	TW	944F
+MARKT Co., Ltd	KR	F49DA
+MERRY ELECTRONICS CO., LTD.	TW	F49D4
+MOZ-SOURCE,SA	MZ	5429
+Memjet Inc.	US	84B8
+MicroSys Electronics GmbH	DE	60DD
+MitraStar Technology Corp.	TW	98D1
+Motorola Mobility LLC, a Lenovo Company	US	6C6D
+Nebulon Inc	US	F4C2
+Nokia Corporation	FI	C89F
+Nokia Solutions and Networks GmbH & Co. KG	DE	B87A
+Nova Labs	US	748E
+OPPLE LIGHTING CO., LTD	CN	F825
+PEGATRON CORPORATION	TW	D8BA
+PRICOM Design	US	1C3D
+Precision Galaxy Pvt. Ltd	IN	BC403
+Quectel Wireless Solutions Co.,Ltd.	CN	E89A
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	D0FE
+Rollock Oy	FI	BC40D
+Rootech, Inc.	KR	346F
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	C027
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	445A
+SUMEC Machinery & Electric Co.,Ltd.	CN	ECB2
+Sagemcom Broadband SAS	FR	DCE6
+Samsung Electronics Co.,Ltd	KR	90F3
+Shanghai Laisi Information Technology Co.,Ltd	CN	BC405
+Shanghai VLC Technologies Ltd. Co.	CN	E4F0
+Shenzhen Colorwin Optical Technology Co.,Ltd	CN	BC406
+Shenzhen Costar Electronics Co. Ltd.	CN	684B
+Shenzhen Elebao Technology Co., Ltd	CN	8033
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	B038
+Shenzhen Strong Rising Electronics Co.,Ltd DongGuan Subsidiary	CN	0858
+Sichuan AI-Link Technology Co., Ltd.	CN	8846 DC58
+Silicon Laboratories	US	4CA1 B834
+Smart Access Designs, LLC	US	F49D8
+Society of Motion Picture &amp; Television Engineers	US	68E8
+Sony Imaging Products & Solutions Inc.	JP	2CED
+TAMIO, INC	TW	F0E5
+TELTONIKA NETWORKS UAB	LT	2027
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	98CC
+Tardis Technology	KR	F49D0
+TechFaith Wireless Technology Limited	CN	18FF
+Techvision Intelligent Technology Limited	CN	24ED
+Teenage Engineering AB	SE	F49DE
+VTech Telecommunications Ltd.	CN	A45C
+Vantiva Technologies Belgium	BE	9C26
+Verana Networks	US	DC3A
+Warner Technology Corp	US	F49D5
+Westinghouse Digital	US	5072
+Wind Mobility Technology (Beijing) Co., Ltd	CN	BC404
+Wistron InfoComm(Kunshan)Co.,Ltd.	CN	3C0E
+Xiamen Paperang Technology Co.,Ltd.	CN	5007
+Xiaomi Communications Co Ltd	CN	D40B
+YEALINK(XIAMEN) NETWORK TECHNOLOGY CO.,LTD.	CN	34D7
+Ynomia Pty Ltd	AU	1CC5
+ZF Friedrichshafen AG	DE	7C63
+comtac AG	CH	BC401
+eero inc.	US	6414
+exands	CN	8865
+myenergi Ltd	GB	28B8
+shenzhen worldelite electronics co., LTD	CN	3C22
+zte corporation	CN	7481

@@ -1,0 +1,129 @@
+3xLOGIC Inc.	US	1C591
+ACS Motion Control	IL	CC7B2
+AKG Acoustics GmbH	AT	B47B
+ASKEY COMPUTER CORP	TW	B4FE
+ASUSTek COMPUTER INC.	TW	B0E2
+ATCOM Technology Co.Ltd.	US	8087
+AUMOVIO Germany GmbH	DE	4056
+Advantech Technology (CHINA) Co., Ltd.	CN	CC7F
+Alibaba Cloud Computing Ltd.	CN	1819
+Appel Elektronik GmbH	DE	48F2
+Apple, Inc.	US	2C17 3016 3496 4C0C 50D5 6046 8023 8C83 ACF0
+Applied Concepts, Inc.	US	1C59D
+Applied Materials	US	CC7BE
+Arcadyan Corporation	TW	188C 80FE
+Argosy Technologies, Ltd.	US	D43E
+Beijing Huasun Unicreate Technology Co., Ltd	CN	84F4
+Bosch Automative products(Suzhou)Co.,Ltd Changzhou Branch	CN	287C
+C&A Marketing, INC.	US	1C593
+CGI IT UK LIMITED	GB	1C596
+CIBN Oriental Network(Beijing) CO.,Ltd	CN	A87F
+CIG SHANGHAI CO LTD	CN	0C47
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	4CA9
+CaptionCall	US	F800
+Changzhou Uchip Electronics Co., LTD.	CN	C44E
+Cisco Systems, Inc	US	C834
+Commscope	US	E85B
+Converging Systems Inc.	US	CC7BA
+Cron AI	GB	CC7B1
+DSE srl	IT	5C17
+Datrium, Inc.	US	A469
+Diatrend Corporation	JP	1C592
+Digisine Energytech Co., Ltd.	TW	C4722
+Dish Technologies Corp	US	4CCF
+Disruptive Ltd	GB	9817
+E2-CAD	FR	C472C
+ESTec Corporation	KR	1C59A
+Ecliptic Enterprises Corp	US	E4FF
+Ecotron Corporation	US	CC7B9
+Espressif Systems (Singapore) Pte. Ltd	SG	286A
+Evondos Oy	FI	1C59C
+FIXME GmbH	DE	68F2
+FN-LINK TECHNOLOGY Ltd.	CN	6414
+Fagus-GreCon Greten GmbH & Co. KG	DE	1C595
+Fujian Newland Auto-ID Tech. Co,.Ltd.	CN	C43F
+GL Intelligence	US	94B2
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	206A
+Gabriel Tecnologia	BR	C4720
+Good Trend Technology Co.Ltd.(Shanghai).	CN	CC7BD
+Guangdong Welland Technology Co.,Ltd	CN	B0AB
+H. Schomäcker GmbH	DE	581D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	44E5 E410
+Hefei Radio Communication Technology Co., Ltd	CN	145B
+Hisense Electric Co.,Ltd	CN	A800
+Huawei Device Co., Ltd.	CN	48DF 6C43 9C3F
+IEEE 1904.1 Working Group	US	9060
+IEEE Registration Authority	US	1C59 CC7B
+Insigma Technology Co.,Ltd	CN	8CA8
+Intel Corporate	MY	AC47
+JANUS, spol. s r.o.	CZ	DC5B
+Jump Trading	GB	1C597
+Jumptronic GmbH	DE	E4CC
+KYOCERA CORPORATION	JP	CCEB
+KeyWest Networks, Inc	US	1C59B
+Kiio Inc	US	34DE
+Life Fitness / Div. of Brunswick	US	4844
+Linear DMS Solutions Sdn. Bhd.	MY	A0AC
+Luxshare Precision Industry Co.,Ltd	CN	1086
+MITSUMI ELECTRIC CO.,LTD.	JP	BC5D
+Mantenimiento y paileria	MX	C4726
+Maxio Technology Hangzhou Co., Ltd.	CN	0CD5
+Melecs EWS GmbH	AT	C4724
+Microsoft	US	58A8
+Microtronics Engineering GmbH	AT	1C59E
+Mistlabs Limited	US	CC7B4
+Mode Sensors AS	NO	C4727
+MyPlace Australia Pty Ltd	AU	C472B
+NextSilicon	IL	C4723
+Nortec	US	7C2D
+OleumTech Corporation	US	708E
+Opsys Tech Inc	US	CC7B7
+P.T.I Co.,LTD	JP	A0C7
+PROX SG Pte Ltd	SG	841B
+Posital B.V.	NL	C472D
+Private		C4721
+Prowave Technologies Ltd.	CN	248A
+Qingdao Haier Technology Co.,Ltd	CN	A022 AC26
+Qingdao Haier Technology Co.Ltd	CN	F88A
+Quanta Computer Inc.	TW	90C3
+RNL Technology(Shenzhen) Co., Ltd	CN	CC7BC
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	10D7
+Relay2, Inc.	US	B4C5
+Research Products Corporation	US	B455
+Ruijie Networks Co.,LTD	CN	103D
+SHENZHEN AOA TECHNOLOGY CO.,LTD	CN	1C598
+SHENZHEN HOPESTAR TECHNOLOGY CO.,LTD.	CN	B868
+SHENZHEN MAGNUS TECHNOLOGIES CO.,LTD	CN	0C30
+STMicroelectronics Rousset SAS	FR	407B
+STMicrolectronics International NV	CH	80F5
+Sagemcom Broadband SAS	FR	F061
+Samsung Electronics Co.,Ltd	KR	34C5 A01F
+Satways Ltd	GR	C4729
+Schunk SE & Co. KG	DE	C4725
+Shandong Luneng Intelligence Technology CO., Ltd	CN	1C590
+Shanghai Smart Logic Technology Ltd.	CN	C4728
+Shanghai Xiaoyan Technology Co., Ltd.	CN	1C599
+Shenzhen Fengruixiang Intelligent Technology Co., Ltd.	CN	CC7B3
+Shenzhen Hikeen Technology CO.,LTD	CN	7C74
+Shenzhen RB-LINK Intelligent Technology Co.Ltd	CN	8879
+Silicon Laboratories	US	F0C0
+Smart Radar System, Inc	KR	C472E
+TALENTPROS SYSTEM INNOVATION CO., LTD.	TW	CC7B5
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	0C68
+Tedee Sp. z o.o.	PL	CC7B0
+Telink Micro LLC	US	4C37 8825
+Tolt Technologies LLC	US	C472A
+Tuya Smart Inc.	US	C4E1 D0E8 D0EB
+UNILEAP Technology Inc.	TW	CC7B8
+UNIWORLD VISION PVT LTD	IN	CC7B6
+Vantiva USA LLC	US	3CC0
+WNC Corporation	TW	B8F2
+Wuhan Huagong Genuine Optics Technology Co., Ltd	CN	0C6A
+Xiaomi Communications Co Ltd	CN	20C0
+Yichip Microelectronics (Hangzhou) Co.,Ltd	CN	9C75
+as electronics GmbH	DE	700E
+iGentAI Computing Technology(Shenzhen) Co., Ltd.	CN	CC7BB
+iPort	US	DCF6
+vivo Mobile Communication Co., Ltd.	CN	24CA 9C81
+winsun AG	CH	1C594
+zte corporation	CN	EC63

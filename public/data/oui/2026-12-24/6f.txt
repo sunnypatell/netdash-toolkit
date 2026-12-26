@@ -1,0 +1,103 @@
+ACCTON TECHNOLOGY CORPORATION	TW	B478
+Actiontec Electronics, Inc	US	E8F2
+Ad-Sol Nissin Corp	JP	10EF
+Afero, Inc.	US	9018
+Amazon Technologies Inc.	US	38F4
+Anhui GuDao Tech	CN	44D86
+Annapurna labs	IL	44D89
+Apple, Inc.	US	0C8B C81D F8C1
+AzureWave Technology Inc.	TW	3424
+BAYKON Endüstriyel Kontrol Sistemleri San. ve Tic. A.Ş.	TR	44D82
+BUFFALO.INC	JP	103F
+Bay Storage Technology	US	DC08
+Beijing Xiaomi Mobile Software Co., Ltd	CN	AC73
+Beijing gpthink technology co.,LTD.	CN	44D8B
+BlackBerry RTS	CA	402A
+Braemac CA LLC	US	20EC
+Broadcom Limited	US	5C69
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	E838
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	10D9
+CTE	TW	44D8E
+Caterpillar Trimble Control Technologies	US	7C06
+Changzhou Haitu Electronic Technology Co.,Ltd	CN	44D8C
+Cisco Systems, Inc	US	287F 3490
+Commscope	US	FCB7
+Contec GmbH	DE	743D
+D-Link International	SG	E413
+Dell Inc.	US	88D4
+Dyson Limited	GB	44F8
+Echowell	TW	F44E
+EnTek Systems, Inc.	US	3CF7
+Enovation Controls	US	34ED
+Enspert Inc	KR	AC4F
+Espressif Inc.	VG	2428
+FADU, Inc.	KR	EC0B
+Fiberhome Telecommunication Technologies Co.,LTD	CN	F4ED
+Fiberpro Inc.	KR	3C45
+Funshion Online Technologies Co.,Ltd	CN	90A7
+GIGA-BYTE TECHNOLOGY CO.,LTD.	TW	1C65
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	386B 4C9C 84CE 9860
+Global Telecom Engineering, Inc	US	44D88
+HUAWEI TECHNOLOGIES CO.,LTD	CN	4027 5077 D082
+Herospeed Digital Technology Limited	CN	2C51
+Hon Hai Precision Ind. Co.,Ltd.	CN	2CC9
+Hon Hai Precision Industry Co.,LTD	CN	343F
+Huawei Device Co., Ltd.	CN	248C 801C
+Hubei Yuan Times Technology Co.,Ltd.	CN	2C4E
+ICARVISIONS (SHENZHEN) TECHNOLOGY CO., LTD.	CN	7419
+IEEE Registration Authority	US	44D8
+ITC	US	44D87
+Juniper Networks	US	3C75
+KYUNGWOO.SYSTEM, INC.	KR	4833
+LG Electronics	VN	0400
+LG Innotek	KR	A0AA
+Livescribe, Inc.	US	DC00
+MITSUMI ELECTRIC CO.,LTD.	JP	00F2
+NANJING PUTIAN TELECOMMUNICATIONS TECHNOLOGY CO.,LTD.	CN	90A9
+Nations Technologies Inc.	CN	3007
+Nokia	CA	2C37
+Nokia Shanghai Bell Co., Ltd.	CN	28B9
+Panasonic India Pvt. Ltd.	IN	3CEA
+Physik Instrumente GmbH & Co. KG	DE	F4A4
+Pioseed Technology(Chengdu)Co.,Ltd.	CN	ECF9
+Pocketbook International SA	CH	8829
+Private		7081
+Qingdao Zhipai Information Technology Co., Ltd.	CN	3411
+Ruckus Wireless	US	F0CE
+S.A. SISTEL	ES	5C4F
+SCAIME	FR	44D8D
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	18A7
+Sagemcom Broadband SAS	FR	500C
+Samsung Electronics Co.,Ltd	KR	0064 B0E0
+Sehaj Synergy Technologies Private Limited	IN	5098
+Shaw Communications Inc.	CA	0C9C
+ShenZhen ACTO Digital Video Technology Co.,Ltd.	CN	7CF8
+Shenzhen Furuilian Electronic Co.,Ltd.	CN	44D81
+Shenzhen Goodix Technology Co.,Ltd.	CN	F8DE
+Shenzhen Mestechs Technology CO., LTD	CN	44D83
+Shenzhen Sundray Technologies company Limited	CN	182D
+Shenzhen iComm Semiconductor CO.,LTD	CN	0848
+Sichuan subao network technology ltd.co.	CN	44D80
+Silicon Laboratories	US	8CB9
+Stereotaxis, Inc.	US	6C18
+StorSimple Inc	US	48D2
+TATUNG Technology Inc.	TW	ACBB
+TOPWELL INTERNATIONAL HOLDINGS LIMITED	CN	D04A
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	F8B0
+TenaFe Inc.	US	3471
+Texas Instruments	US	80B0
+Tonly Technology Co. Ltd	CN	2840
+Ubiik	TW	F046
+Valueplus Inc.	KR	ACD9
+WAXESS USA Inc	US	D442
+WNC Corporation	TW	74F7
+Wahoo Fitness	US	B42D
+White Rodgers Division	US	3492
+Wi-Fi Alliance	US	509A
+ZHEJIANG HIKAILINK TECHNOLOGY Co., Ltd	CN	44D8A
+ZHEJIANG SHIP ELECTRONICS & TECHNOLOGY CO., LTD.	CN	44D85
+eero inc.	US	C098
+lb Lautsprecher gmbH	DE	44D84
+uAvionix Corporation	US	5471
+vivo Mobile Communication Co., Ltd.	CN	A836
+zte corporation	CN	3C9B 7488 9C52

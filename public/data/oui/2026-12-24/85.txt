@@ -1,0 +1,102 @@
+28 Gorilla	US	5C7E0
+AASSET SECURITY	FR	20938
+ASRock Incorporation	TW	70C2
+ASUSTek COMPUTER INC.	US	30A9
+AUMOVIO Technologies Romania S.R.L.	RO	4056
+Amazon Technologies Inc.	US	9480
+Amptown System Company GmbH	DE	B447
+Annapurna labs	IL	5C7EC
+Apple, Inc.	US	0CE1 1409 8406 8C90 B4E1 C850 E84B EC2F
+Arcadyan Corporation	TW	7036
+Assa	KR	208C
+Axonne Inc.	US	FC96
+AzureWave Technology Inc.	TW	DCDE
+BUFFALO.INC	JP	4C8A
+BeiJing Xinsheng Technology Co.,Ltd	CN	5C7E8
+Beijing HZFD Technology Co., Ltd	CN	5C7E7
+Biznes Systema Telecom, LLC	RU	8453
+Cable Matters Inc.	US	5C7E3
+Calix Inc.	US	F8F9
+Cisco Systems, Inc	US	0C25 7817 9093 D043
+Cleondris GmbH	CH	8CE6
+Commodore International Corporation	US	38BB
+Commscope	US	70C6
+Dell Inc.	US	B884
+Dynaudio	DK	2093E
+Earda Technologies co Ltd	CN	1454
+Eilersen Electric A/S	DK	20936
+Espressif Inc.	CN	A0E3
+Espressif Inc.	VG	3418 C841 D8AC
+Evantage Industries Corp	CA	947A
+Express LUCK Industrial Ltd.	CN	5C7E9
+Extreme Networks, Inc.	US	3484
+FDT Technologies	US	F4C6
+Fiberhome Telecommunication Technologies Co.,LTD	CN	30EB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	68A4
+Geberit International AG	CH	E401
+Great Lite International	TW	20937
+Guangdong Asano Technology CO.,Ltd.	CN	84E6
+Guoyi Liangzi (Hefei) Technology Co., Ltd(CIQTEK)	CN	5C7EE
+H3 Industries, Inc.	US	2093A
+HHCC Plant Technology Co., Ltd.	CN	5C7EB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	AC3D B87B
+Hella Sonnen- und Wetterschutztechnik GmbH	AT	840A
+Hemina Spa	IT	20930
+Hewlett Packard	US	D464
+Hewlett Packard Enterprise	US	8CC1
+Hon Hai Precision Ind. Co.,Ltd.	CN	BC56
+Huawei Device Co., Ltd.	CN	5C05 78F4 7C2F
+IEEE Registration Authority	US	2093 5C7E
+IGI Mobile, Inc.	KR	6840
+IOG Products LLC	US	2093B
+Intel Corporate	MY	147F 4400 A027 C408
+Intelbras	BR	8044
+Jiangxi Remote lntelligence Technology Co.,Ltd	CN	BC29
+Kampr Systems	US	8A2E
+Kloudspot Inc	US	20934
+Kontron Europe GmbH	DE	085B
+LG Innotek	KR	E04D
+Mastodon Design	US	20939
+Microsoft Corporation	US	A0FC
+Mid Continent Controls, Inc.	US	20932
+Nautech Electronics Ltd	NZ	5C7ED
+Networking Services Corp	PA	20931
+New H3C Technologies Co., Ltd	CN	74C4
+Nokia	CA	7C30
+OuterLink Corporation	US	686A
+PEGATRON CORPORATION	TW	742A
+ProdataKey	US	5C7E6
+Q Electronics Ltd	GB	A46B
+QSC AG	DE	586E
+Quectel Wireless Solutions Co.,Ltd.	CN	E4FB
+Ragentek Technology Group	CN	C04C
+Realme Chongqing MobileTelecommunications Corp Ltd	CN	58A2 58E9
+Regloplas AG	CH	2093C
+Rivos Inc.	US	1401
+Ruijie Networks Co.,LTD	CN	706C 70C4
+SHEN ZHEN TENDA TECHNOLOGY CO.,LTD	CN	0C09
+SHENZHEN KAIFA TECHNOLOGY CO.,LTD.	CN	5CF8
+SHENZHEN MDK DIGITAL TECHNOLOGY CO.,LTD	CN	CC6C
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	E09A F0C1
+SKY UK LIMITED	GB	BCD0
+Samsung Electronics Co.,Ltd	KR	5069 BC1F
+Sangfor Technologies Inc.	CN	A8D7
+Senbiosys SA	CH	F4AE
+Shanghai Kenmyond Industrial Network Equipment Co.,Ltd	CN	2093D
+Shanghai Yanhe automation technology co.,LTD	CN	5C7E5
+Shenzhen IP3 Century Intelligent Technology CO.,Ltd	CN	5C7E4
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	3411 44DA
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	4402
+Sichuan C.H Control Technology Co., Ltd.	CN	5C7E1
+Siliconwaves Technologies Co.,Ltd	CN	54C1
+Skyworth Digital Technology(Shenzhen) Co.,Ltd	CN	7040
+Smart Innovation LLC	CN	8C80
+Touch Networks	US	282D
+UNILUMIN GROUP CO.,LTD	CN	20933
+Wave-In Communication	TW	20935
+Wingtech Mobile Communications Co.,Ltd.	CN	9C66
+Zen Exim Pvt. Ltd.	IN	28BB
+Zhejiang Jetron Ark Digital Technology Co., Ltd	CN	5C7EA
+eero inc.	US	507C
+mobilogix HongKong	CN	5C7E2
+zte corporation	CN	6405 D85E

@@ -1,0 +1,106 @@
+1000eyes GmbH	DE	7CE22
+ASCO Numatics GmbH	DE	0C8D
+ASUSTek COMPUTER INC.	TW	E04E
+AirScape Inc.	US	60FB
+Airista Flow, Inc.	US	C46B
+Amazon Technologies Inc.	US	E01D
+Antaira Technologies, LLC	US	7C0D
+Aplex Technology Inc.	TW	7CE2E
+Apple, Inc.	US	40C0 8887 F0A1 F4E7 F815
+Astrum Technologies CC	ZA	7CE23
+Avikus Co., Ltd	KR	3C4D
+Beijing Lingji innovations Technology Co., LTD.	CN	3C01
+Beijing Loveair Science and Technology Co. Ltd.	CN	E459
+Belden Singapore Pte. Ltd.	SG	3036
+Benchmark Electronics	MY	98A4
+Boxin Communications Limited Liability Company	CN	9838
+CLOUD STAR TECHNOLOGY CO., LTD.	TW	9CF7
+Cambium Networks Limited	GB	30C7
+Cambridge Broadband Networks Group	GB	00BD
+Cello Electronics (UK) Ltd	GB	486E
+CeoTronics AG	DE	7CE21
+Chipsea Technologies(Shenzhen) Corp.	CN	E8ED
+Cisco Meraki	US	E0BC
+DAEHAP HYPER-TECH	KR	7868
+DHC Software Co.,Ltd	CN	7833
+DTECH Labs, Inc.	US	7CE25
+Dell Inc.	US	B829 C4E1
+EAST BEST CO., LTD.	TW	A895
+EM Microelectronic	CH	8485 DC35
+Easy Broadband Technology Co., Ltd.	CN	7CE2B
+Ericsson AB	SE	24E1
+Espressif Inc.	VG	A48F B0D8
+Explora Technologies Inc	CA	DCA8
+Extreme Networks, Inc.	US	64A0
+Ezurio, LLC	TW	E8F5
+FOXCONN INTERCONNECT TECHNOLOGY	TW	8CDF
+FUJIAN STAR-NET COMMUNICATION CO.,LTD	CN	5CCA
+Fiberhome Telecommunication Technologies Co.,LTD	CN	AC36
+Fibocom Auto Inc.	CN	C454
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	6C7F
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B457
+Galore Networks Pvt. Ltd.	IN	9827
+Garmin International	US	C433
+Google, Inc.	US	5852
+Great Talent Technology Limited	CN	C4BE
+GridVisibility, inc.	US	20CC
+HP Inc.	US	1419
+HUAWEI TECHNOLOGIES CO.,LTD	CN	40A8 A4F6 EC30 F452
+Habolink Technology Co.,LTD	CN	1449
+Hangzhou Haohaokaiche Technology Co.,Ltd.	CN	7CE29
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	AC51
+Hangzhou Kaicom Communication Co.,Ltd	CN	7CE27
+Hefcom Metering (Pty) Ltd	ZA	AC09
+Hewlett Packard	US	C8B8
+Heyuan Yongyida Technology Holdings Co.,Ltd.	CN	7CE20
+Hon Hai Precision Ind. Co.,Ltd.	CN	C038
+Huawei Device Co., Ltd.	CN	4CEA
+IC BOSS.COM TECH INC	TW	B893
+IEEE Registration Authority	US	7CE2
+Intel Corporate	MY	C89E
+Join Digital, Inc.	US	782C
+Juniper Networks	US	8C49
+LG Innotek	KR	448B 64E9
+Lava international limited	IN	74F3
+MYK, Inc.	JP	24E7
+Micro-Star INTL CO., LTD.	TW	D88A
+Microsoft Corporation	US	1465 C476
+Mobiwire Mobiles (NingBo) Co., LTD	CN	C0F1
+Motorola Mobility LLC, a Lenovo Company	US	0C85
+NXP Semiconductors Taiwan Ltd.	TW	1033
+Ningbo bird sales co.,LTD	CN	7CE24
+Nokia	CA	E019
+Nokia Corporation	FI	D4AF E8A1
+OnLogic Inc	US	3089
+One	BE	28EB
+Pointmobile	KR	64A3
+Polarteknik Oy	FI	7CE28
+Private		0000
+Procter & Gamble Company	US	341A
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	80BC
+R3 Solutions GmbH	DE	08E5
+Resideo	US	8AA4
+SHENZHEN ATEKO PHOTOELECTRICITY CO.,LTD	CN	00B4
+SIA TeleSet	LV	645D
+SY Electronics Limited	GB	7CE26
+Sagemcom Broadband SAS	FR	0051
+Samsung Electronics Co.,Ltd	KR	0401 30F8 5C99 A0FD E0EE
+Shanghai Institute of Applied Physics, Chinese Academy of Sciences	CN	7CE2A
+Shenzhen CPETEK Technology Co.,Ltd.	CN	285C
+Shenzhen Jingxun Software Telecommunication Technology Co.,Ltd	CN	0488
+Shenzhen iComm Semiconductor CO.,LTD	CN	E056
+Simaudio Ltd	CA	5AD3
+Suzhou Torchstar Intelligent Technology Co.,Ltd	CN	88A5
+TBS GmbH	DE	8C14
+TCT mobile ltd	CN	1C99 3C7C
+TECNO MOBILE LIMITED	HK	649F 90A3
+Traka plc	GB	041D
+Universal Electronics, Inc.	US	B4B8
+Vantiva USA LLC	US	007A
+Xiaomi Communications Co Ltd	CN	44AD
+eero inc.	US	D0DD
+iSYS RTS GmbH	DE	0C0C
+mirakonta s.l.	ES	7CE2C
+optilink networks pvt ltd	IN	7CE2D
+vivo Mobile Communication Co., Ltd.	CN	D4CC
+zte corporation	CN	4CF5 94CD

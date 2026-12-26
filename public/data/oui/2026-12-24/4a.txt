@@ -1,0 +1,98 @@
+ACCTON TECHNOLOGY CORPORATION	TW	1C3B
+ADIAL	FR	DC9E4
+AERODISK LLC	RU	6C74
+AMON INC	KR	1CF7
+AMPAK Technology,Inc.	TW	700E
+Addrek Smart Solutions	QA	4018
+Advanced Electronics Ltd	GB	DC9E1
+AiSight GmbH	DE	DC9E9
+Aipon Electronics Co., Ltd	CN	04C6
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	186F
+Annapurna labs	IL	DC9E2
+Apple, Inc.	US	1853 44DB 685F 6C85 8014 A828 E878
+Astrogate Inc.	TW	DC9E7
+BITA	CN	6C39
+Barrot Technology Co.,LTD	CN	30C4
+Beijing Roborock Technology Co., Ltd.	CN	B039
+Beijing Xiaomi Mobile Software Co., Ltd	CN	E854
+BitWise Controls	US	9409
+Bosch Thermotechnik GmbH	DE	F03D
+CHG Hospital Beds	CA	9847
+Castlenet Technology Inc.	TW	FCE9
+Ciena Corporation	US	2C11
+Cisco Systems, Inc	US	5400 AC56 AC67 BC56 F002
+Dongguan Huili electroacoustic Industrial Co.,ltd	CN	DC9E0
+EUMTECH CO., LTD	KR	F873
+Enguity Technology Corp	US	5C26
+FIREFLIES SYSTEMS	FR	C4D0
+Finder SpA	IT	6077
+GIGA TMS INC	TW	8CEE
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	08CF
+George Robotics Limited	GB	4830
+HAPPIEST BABY INC.	US	DC9ED
+HEFEI DATANG STORAGE TECHNOLOGY CO.,LTD	CN	DC9EC
+HUAWEI TECHNOLOGIES CO.,LTD	CN	046C 68AE F8BF
+Hanscan Spain S.A.	ES	20AA
+Hewlett Packard	US	3C92 DC3E
+Hewlett Packard Enterprise	US	48E9
+Hisense Broadband Multimedia Technology Co.,Ltd.	CN	ACFE
+Honor Device Co., Ltd.	CN	3486
+HuNan ZiKun Information Technology CO., Ltd	CN	34C3
+Huawei Device Co., Ltd.	CN	3CC9
+IEEE Registration Authority	US	DC9E
+Innometriks Inc	US	F87F
+Intel Corporate	MY	107D 647D E4E0
+Juniper Networks	US	4CB4
+LEACH INTERNATIONAL EUROPE	FR	DC9E3
+LongSung Technology (Shanghai) Co.,Ltd.	CN	DC9EA
+Masimo Corporation	US	505E
+Maverick Mobile LLC	US	A464
+Maxvision Technology Corp.	CN	DC9EB
+Mellanox Technologies, Inc.	US	C8F0
+Methodex Systems Pvt. Ltd.	IN	DC9E8
+Microsoft Corporation	US	A05E
+MindTree Wireless PVT Ltd	IN	7CA8
+Motorola Mobility LLC, a Lenovo Company	US	B0B4
+NETGEAR	US	506E
+Nokia	CA	FC47
+Nokia Corporation	FI	9C7B
+Nuove Tecnologie srl	IT	DC9E5
+OI ELECTRIC CO.,LTD	JP	D887
+Opulinks	CN	8818
+PYRAMID Computer GmbH	DE	F02B
+Portsmith LLC	US	7C82
+Quectel Wireless Solutions Co.,Ltd.	CN	686E
+Ramaxel Technology (Shenzhen) limited company	CN	0450
+Rinstrum Pty Ltd	AU	70E4
+Ruijie Networks Co.,LTD	CN	986B
+SES-imagotag Deutschland GmbH	DE	DC9EE
+SKY UK LIMITED	GB	6C68
+ST Electronics(Shanghai) Co.,Ltd	CN	A4D3
+SUYIN Corporation	TW	601C
+Samsung Electronics Co.,Ltd	KR	3880 68E9 B06A
+Sercomm Corporation.	TW	940C
+Shenzhen Phaten Tech. LTD	CN	0469
+Shenzhen Rinocloud Technology Co.,Ltd.	CN	44D6
+Shenzhen Trolink Technology CO, LTD	CN	3026
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	5C1F
+Silicon Laboratories	US	24F8 D485
+Silverflare Ltd.	GB	4465
+Sonos, Inc.	US	80F2
+Sony Interactive Entertainment Inc.	JP	C8A0
+TATTILE SRL	IT	DC9E6
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	C000
+TPV Display Technology(Xiamen) Co.,Ltd.	CN	A863
+Texas Instruments	US	5416 88EA C00E
+Wacom Co.,Ltd.	JP	8870
+Widex A/S	DK	40D4
+Xiaomi Communications Co Ltd	CN	4437
+Xstream Flow (Pty) Ltd	ZA	70AE
+Zhejiang Everbright Communication Equip. Co,. Ltd	CN	C009
+Zhejiang Moorgen Intelligence Technology Co., Ltd	CN	44B0
+Zyxel Communications Corporation	TW	4003
+eero inc.	US	6876
+fourtec -Fourier Technologies	IL	CCE1
+niliwi nanjing big data Co,.Ltd	CN	046A
+vivo Mobile Communication Co., Ltd.	CN	444C D883
+wenglor sensoric gmbh	DE	5405
+zte corporation	CN	0077 341B 74A4 D82B

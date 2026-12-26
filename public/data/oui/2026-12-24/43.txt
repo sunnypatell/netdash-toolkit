@@ -1,0 +1,103 @@
+AWCER Ltd.	KR	ECE6
+Advanced Logic Technology (ALT) sa	LU	9C1E3
+Agilecom Photonics Solutions Guangdong Limited	CN	68D7
+Amazon Technologies Inc.	US	0CF9 48DD
+Annapurna labs	IL	30D7D
+Antailiye Technology Co.,Ltd	CN	9C1E0
+Apollo Infoways Private Limited	IN	30D72
+Apple, Inc.	US	487C E489
+Beijing Xiaomi Mobile Software Co., Ltd	CN	D48A
+Bhuu Limited	NZ	6852
+Bodhi	US	30D7A
+Broadlink Pty Ltd	CN	B40D
+CONTINENT Co. Ltd	RU	9C1E9
+COSMIQ EDUSNAP PRIVATE LIMITED	IN	6C29
+Calix Inc.	US	4C41
+Changzhou Haojie Electric Co., Ltd.	CN	D4A8
+China Dragon Technology Limited	CN	A8A4
+Ciena Corporation	US	944D
+Cisco Systems, Inc	US	88E1
+Commscope	US	3C8E A48C
+Compal Broadband Networks, Inc.	TW	387D
+Cornami, Inc	US	90E2
+Creative&Link Technology Limited	US	1419
+DASAN Network Solutions	KR	24E2
+DIGICITI Technology Co.,Ltd	CN	30D77
+DVN(Shanghai)Ltd.	CN	F035
+Dell Inc.	US	D01E E44B
+Dreamtek Intelligent Technology Co., Ltd	CN	A41B
+E-Band Communications Corp.	US	7C8F
+Epec Oy	FI	C001
+Espressif Inc.	CN	20A8
+Espressif Inc.	VG	54B2 F8EE
+FIBERME COMMUNICATIONS LLC	US	30D74
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	58AB
+Grotech Inc	KR	38E5
+GuangDong Quick Network Computer CO.,LTD	CN	6446
+Guangdong Hongqin Telecom Technology Co. Ltd.	CN	30D7E
+HAESUNG DS	KR	9C1E2
+HAZEMEYER	FR	5CD2
+HK ELEPHONE Communication Tech Co.,Limited	HK	9C1ED
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C63 485A B426 B489 F047
+Hailo Digital Hub GmbH & Co. KG	DE	8C61
+Hang Zhou Huite Technology Co.,ltd.	CN	BC77
+Hangzhou BroadLink Technology Co.,Ltd	CN	A0B0
+Huawei Device Co., Ltd.	CN	5487 A443 A480
+IEEE Registration Authority	US	30D7 9C1E
+INTERTECH	KR	98DA
+Innogrit Corporation	US	A897
+Intel Corporate	MY	98FA
+JAPAN CIRCUIT CO.,LTD	JP	1CEC
+JNL Technologies Inc	US	9C1EB
+Juniper Networks	US	803F
+KETRON S.R.L.	IT	00FF
+Kesu (Shanghai) Electronic Technology Co., Ltd	CN	30D78
+LG Electronics (Mobile Communications)	KR	C48F
+Luminys Systems Corporation	US	805E
+Luxshare Electronic Technology (Kunshan) LTD	CN	30D73
+MechoShade	US	B05D
+Micro-Star INTL CO., LTD.	TW	D8AE
+MitraStar Technology Corp.	TW	ECC4
+Motec GmbH	US	30D7B
+OktoInform RUS	RU	50B9
+Optris GmbH	DE	9C1E7
+PK Solutions LLC	US	30D79
+Patrol Products Consortium LLC	US	3869
+ProMOS Technologies Inc.	TW	9C1E5
+QNAP Systems, Inc.	TW	E8B6
+R-S-I Elektrotechnik GmbH CO KG	DE	9C1E6
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	C027
+SHURE INCORPORATED	US	9C1EE
+ST Access Control System Corp.	TW	9C1EA
+SY Electronics Ltd	GB	D8EA
+SYMES SA	FR	30D70
+SZ DJI TECHNOLOGY CO.,LTD	CN	4CF6
+Shenzhen Mees Hi-Tech Co., Ltd	CN	30D75
+Shenzhen ViewAt Technology Co.,Ltd.	CN	E0DB
+Shenzhen YOUHUA Technology Co., Ltd	CN	2C1A
+Shenzhen juduoping Technology Co.,Ltd	CN	30D71
+Sichuan AI-Link Technology Co., Ltd.	CN	D041
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	04FD
+Silicon Laboratories	US	0C14
+Sitael S.p.A.	IT	A0DB
+Soundmax Electronic Limited	CN	1069
+Sprocomm Technologies Co., Ltd.Guangming Branch	CN	30D76
+SuZhou Jinruiyang Information Technology CO.,LTD	CN	9C1EC
+Sunnovo International Limited	CN	2CBE
+Suzuken	JP	D8ED
+Symfun Telecom Ltd	CN	9C1E1
+TECNO MOBILE LIMITED	HK	6C3C
+TP-Link Systems Inc.	US	E4CF
+ThingsMatrix Inc.	US	5048
+Trump s.a.	BE	CCE3
+United Memory Technology (Jiangsu) Limited	CN	28DC
+Versa Networks	US	AC30
+Vlatacom	RS	B8E4
+Wireless Environment, LLC	US	9C1E4
+Wunda Group plc	GB	9C1E8
+Xiaomi Communications Co Ltd	CN	F8EF FC45
+Xiaoniu network technology (Shanghai) Co., Ltd.	CN	30D7C
+YAPTV	KR	EC8B
+Zhejiang Dahua Technology Co., Ltd.	CN	D40E
+Zyxel Communications Corporation	TW	ECF6
+zte corporation	CN	E868

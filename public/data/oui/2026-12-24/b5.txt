@@ -1,0 +1,114 @@
+3SI Security Systems, Inc	US	F868C
+ACES Technology	KR	7C42
+ADDSOFT TECHNOLOGIES LIMITED	IN	34F30
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	608D
+Aeterlink Corp.	JP	34F3B
+Aitexin Technology Co., Ltd	CN	30F1
+Alcatel Lucent	IT	0CDE
+Apple, Inc.	US	04B2 1088 384D 7487 C8B7 DC4F E02D E05F F499
+Arcadyan Corporation	TW	A049
+Beijing Wanji Techonology Co., Ltd.	CN	F8689
+Beijing Xiaomi Mobile Software Co., Ltd	CN	CCD1
+Bestcare Cloucal Corp.	TW	D023
+Bethlabs(Tianjin)Technology Co.,Ltd.	CN	34F3A
+Biostar Microtech international corp.	TW	F420
+Broadcom Limited	US	C050
+CERAGON NETWORKS	IL	F4BB
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	B4B6 C0D7
+CIG SHANGHAI CO LTD	CN	34A3
+CNEX Labs	US	5C59
+Cisco Systems, Inc	US	2891 40C1 8417 8C0E
+CloudMinds (Shenzhen) Holdings Co., Ltd	CN	F8687
+Combiwins Technology Co.,Limited	CN	F8684
+Cortex Security Inc	US	FC77
+David Electronics Co., LTD.	TW	006D
+Dell Inc.	US	70E8 E8D0
+Digicom	CN	34F3D
+Disruptive Technologies Research AS	NO	F0B7
+Dongwoo Engineering Co.,Ltd	KR	F8683
+E.G.O. Elektro-Ger	DE	38BD
+ERM Electronic Systems LTD	IL	94AD
+Embedded Technologies s.r.o.	CZ	7099
+Espressif Inc.	CN	9455
+Espressif Inc.	VG	804E
+Ever Treasure Industrial Limited	HK	78D2
+Fraunhofer ITWM	DE	CC5A
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B0C3
+General Electric Digital Energy	US	C412
+Glory Horse Industries Ltd.	HK	48A7
+Guangzhou CHNAVS Digital Technology Co.,Ltd	CN	F899
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0C27 68E3 78F2 7C9F 8075
+HUMAX Co., Ltd.	KR	6C6B
+HUNAN GOKE MICROELECTRONICS CO.,LTD	CN	3C3D
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	4070
+Hewlett Packard	US	6899 B42F
+Hewlett Packard Enterprise	US	C8AD
+HongKong THTF Co., Ltd	CN	A0DA
+Huawei Device Co., Ltd.	CN	0CB3 701A 7854 C0CD E455
+Hubbell Power Systems, Inc.	US	B442
+Hyatta Digital Technology Co., Ltd.	CN	34F37
+I-Storm	KR	1891
+IEEE Registration Authority	US	34F3 F868
+INGRAM MICRO SERVICES	FR	38C9
+ITEL MOBILE LIMITED	HK	04C1
+Inspired Flight	US	34F32
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	A42E
+Intel Corporate	MY	7C66 F84D
+JENESIS(SHEN ZHEN)CO.,LTD.	CN	34F36
+Juniper Networks	US	849C F42F
+Kyokuto Solutions Inc.	JP	34F35
+LAUMAS Elettronica s.r.l.	IT	34F34
+LifePrint Products, Inc.	US	F8680
+Liteon Technology Corporation	TW	14CD AC7D
+Maven Wireless AB	SE	F8688
+Mellanox Technologies, Inc.	US	2C09
+Mimosa Networks	US	20C6
+Minsung Electronics	KR	B4AF
+Motorola Mobility LLC, a Lenovo Company	US	24B9
+Nintendo Co.,Ltd	JP	64C6
+OMRON Corporation	JP	80C6
+Omnibit Inc.	JP	00D6
+PLDS	DE	3471
+PT. Eyro Digital Teknologi	ID	F8681
+Package Guard, Inc	US	F8686
+Philips Lighting BV	NL	ECFA
+Phyplus Technology (Shanghai) Co., Ltd	CN	E827
+Quectel Wireless Solutions Co.,Ltd.	CN	EC0A
+RayService a.s.	CZ	ECAF
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	E403
+Renesas Electronics (Penang) Sdn. Bhd.	MY	AC66
+Roku, Inc	US	A87C
+Ruroc LTD	GB	B0E8
+SECURITAS DIRECT ESPAÑA, SAU	ES	5868
+SEPRO ROBOTIQUE	FR	D03D
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	A88E
+SHINANO E and E Co.Ltd.	JP	EC41
+Sagemcom Broadband SAS	FR	D4CD
+Samsung Electronics Co.,Ltd	KR	00D0 64F2 8441 EC50
+Satco Europe GmbH	DE	34F31
+SecuWorks	KR	38D3
+Shanghai Ingeek Technology Co., Ltd	CN	24F2
+Shanghai Sigen New Energy Technology Co., Ltd	CN	34F38
+Shenzhen Mifasuolla Smart Co.,Ltd	CN	34F3C
+Shenzhen New-Bund Technology Co., Ltd.	CN	F8682
+Shenzhen PeakVic Technology Co.,Ltd	CN	34F39
+Shenzhen Water World Information Co.,Ltd.	CN	FC85
+Shenzhen iComm Semiconductor CO.,LTD	CN	88FF 907F
+Silicon Laboratories	US	C0DD
+SinePulse GmbH	DE	F868A
+Solarius	CH	F868D
+Sony Corporation	JP	5C24
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	30C2 7C9B
+Tenet Networks Private Limited	IN	449C
+Texas Instruments	US	28E8 CC4C D0C2 F0D1
+Vantiva Technologies Belgium	BE	A03C
+Viettel Manufacturing Corporation One Member Limited Liability Company	VN	34F3E
+VusionGroup	AT	00C7
+WEAD GmbH	AT	34F33
+Wapice Ltd.	FI	FC8A
+Whizpace Pte. Ltd.	SG	F868B
+Xi'an NovaStar Tech Co., Ltd	CN	546C
+Xiamen Yeastar Digital Technology Co., Ltd	CN	F449
+ZAO &quot;RADIUS Avtomatika&quot;	RU	F868E
+etectRx	US	F8685
+zte corporation	CN	747E E841 F4AA

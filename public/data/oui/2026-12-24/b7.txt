@@ -1,0 +1,97 @@
+2GIG Technologies	US	B8D7
+ALPSALPINE CO,.LTD	JP	C457
+ARCHEAN Technologies	FR	143D
+ASKEY COMPUTER CORP	TW	7C33
+ASUSTek COMPUTER INC.	TW	1C2C
+Alps Electric (Ireland) Ltd	IE	DCFC
+Amazon Technologies Inc.	US	B442
+Annapurna labs	IL	287C4
+Anser Coding Inc.	TW	287C9
+AnyLink LLC	US	287CC
+Apple, Inc.	US	88EB 9090
+Arcadyan Corporation	TW	54BD
+Beijing Kitten&Puppy Technology Co.,Ltd.	CN	287C3
+Beijing Xiaoyuer Technology Co. Ltd.	CN	C013
+Blue Danube Systems, Inc	US	8008
+Bosch Automotive Products (Suzhou) Co., Ltd. Changzhou Branch	CN	E063
+Broadcom Limited	US	70E4
+CableFree Networks Limited	GB	10A8
+China Dragon Technology Limited	CN	242A
+Ciena Corporation	US	D4D0
+Cisco Systems, Inc	US	0071 E848 F8E2
+Commscope	US	0C71 40F3 E00A E0B1
+Convertertec Deutschland GmbH	DE	287C7
+Creatcomm Technology Inc.	CN	9C93
+Enedo Finland Oy	FI	287CD
+Espressif Inc.	CN	34DA
+Espressif Inc.	VG	6408 A065
+Fiberhome Telecommunication Technologies Co.,LTD	CN	24DA 686B
+Fijowave Limited	IE	384D
+GOIP Global Services Pvt. Ltd.	IN	B8DB
+GROTHE GmbH	DE	287C5
+Google, Inc.	US	606E
+GreenTrol Automation	US	E822
+Guangdong Transtek Medical Electronics CO.,Ltd	CN	B87D
+Guangzhou Younghead Electronic Technology Co.,Ltd	CN	34FD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0C87 0CEC 1C96 6C49 6CE2 C88A CCC4 F48D
+Hangzhou Advance IOT Connectivity System Co., Ltd.	CN	E431
+Heinzinger electronic GmbH	DE	00A8
+Hewlett Packard Enterprise	US	DCAC
+Hitachi Maxell, Ltd., Optronics Division	JP	3C92
+Hitron Technologies. Inc	TW	30D4
+Hon Hai Precision Ind. Co.,Ltd.	CN	F4E2
+Honor Device Co., Ltd.	CN	0C89
+Huawei Device Co., Ltd.	CN	0C8E 2CA1 400E 7425 CC75 F015
+Hunan Fenghui Yinjia Science And Technology Co.,Ltd	CN	5453
+IEEE Registration Authority	US	287C
+Idaho National Laboratory	US	FCF0
+Infinix mobility limited	HK	981E
+Invoxia	FR	189E
+Jiangsu Miter Technology Co.,Ltd.	CN	70E2
+Lite-On Technogy Corp.	TW	0838
+Liteon Technology Corporation	TW	9C0D
+METEL s.r.o.	CZ	AC4F
+Microchip Technology Inc.	US	44D0
+NEC Platforms, Ltd.	JP	F897
+Nanjing Shining Electric Automation Co., Ltd	CN	008D
+NocTel	US	E8F0
+Novi Security	US	4C6D
+OMICRON electronics GmbH	AT	20C0
+PLUMgrid Inc	US	3C2B
+Paradigm Electronics Inc	CA	7C7B
+Phyplus Microelectronics Limited	CN	40FC
+Plastoform Industries Ltd.	HK	10F6
+Private		1013
+Qingdao Haier Technology Co.,Ltd	CN	AC22
+Ray Pte Ltd	SG	287CE
+Rayson Technology Co., Ltd.	TW	54E5
+SHENZHEN EVIEW GPS TECHNOLOGY	CN	287C0
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	4CE0
+Samsung Electronics Co.,Ltd	KR	50C3 6CF4
+Shanghai Taiji Software Co.,Limited	CN	287C6
+ShenZhen Qualmesh Technology Co.,Ltd.	CN	E02E
+Shenzhen 10Gtek Transceivers Co., Limited	CN	9885
+Shenzhen PUAS Industrial Co.,LTD	CN	287C8
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	6005
+Shenzhen UniStrong Science & Technology Co., Ltd	CN	8CF7
+Shenzhen Vatilon Electronics Co.,Ltd	CN	E823
+Shenzhen YOUHUA Technology Co., Ltd	CN	74B3
+Sichuan AI-Link Technology Co., Ltd.	CN	D461
+Silicon Laboratories	US	6063
+Simaudio Ltd	CA	287CA
+SolarEdge Technologies	IL	287C1
+TIME INTERCONNECT LTD		F42A
+TeconGroup, Inc	RU	2030
+The Silk Technologies ILC LTD	IL	8045
+Toshiba Visual Solutions Corporation Co.,Ltd	JP	2080
+Vantiva USA LLC	US	14F8 3C4B
+Vehant Technologies Pvt Ltd.	IN	287CB
+Viptela, Inc	US	8009
+WNC Corporation	TW	B8F1
+Wireless Seismic	US	08EC
+Wistron Infocomm (Zhongshan) Corporation	CN	3825
+Xiaomi Communications Co Ltd	CN	DC2E
+Zegna-Daidong Limited	HK	74E6
+Zhuhai RongBang Electronic Technology Co., Ltd.	CN	287C2
+vivo Mobile Communication Co., Ltd.	CN	70AA F4B3
+zte corporation	CN	CC77 D409

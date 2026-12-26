@@ -1,0 +1,96 @@
+AIM GmbH	US	0899
+APPOTRONICS CO., LTD	CN	68126
+ASUSTek COMPUTER INC.	TW	F059
+Aigentec Technology(Zhejiang) Co., Ltd.	CN	8033
+Ametek Solidstate Controls	US	6812E
+Annapurna labs	IL	68121
+Apple, Inc.	US	4011 4C75 7884 9CE3 F060
+BLU Products Inc	CN	CC4A
+Babbit and Friends, SIA	LV	68127
+Benchmark Electronics Romania SRL	US	9090
+Boditech Med	KR	2C3D
+CHINA DRAGON TECHNOLOGY LIMITED	CN	1C2D
+CNDI CO.,LTD	KR	68122
+Cameronet GmbH & Co. KG	DE	D4C3
+China Mobile Group Device Co.,Ltd.	CN	14F3
+Ciena Corporation	US	04FD
+Cisco Systems, Inc	US	6809 70B3 CCD7 E8A3
+Commscope	US	F80A
+Copper Labs, Inc.	US	68125
+Cummings Engineering	US	B008
+Datacolor	CN	4055
+Dell Inc.	US	34DF
+Dongguan Auklink TechnologyCo.,Ltd	CN	3C2B
+ELS-GmbH & Co. KG	DE	6824
+Ehya LTD	SA	C481
+FUJITSU LIMITED	JP	EC49
+Fujitsu Limited	JP	187C
+GMJ ELECTRIC LIMITED	HK	18A2
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	24F3 F0E8
+Globus Infocom Limited	IN	6812C
+Greenpacket Berhad, Taiwan	MY	24EF
+Guangdong Jiuzhi Technology Co.,Ltd	CN	F899
+HUAWEI TECHNOLOGIES CO.,LTD	CN	0470 088C 3416 60C9 7090 A871 F446 F460
+Haiguang Smart Device Co.,Ltd.	CN	C49F
+Hewlett Packard Enterprise	US	8C09
+Hitachi High Technologies America, Inc.	US	FC0B
+Hon Hai Precision Ind. Co.,Ltd.	CN	D888
+Honor Device Co., Ltd.	CN	0475
+Huawei Device Co., Ltd.	CN	6424 A452 D454 F807 FCDD
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	0C55
+IEEE Registration Authority	US	6812
+ITEL MOBILE LIMITED	HK	9418
+Inagile Electronic Technology Co.,LTD.	CN	5073
+Infinix mobility limited	HK	805D
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	9010
+Intel Corporate	MY	2018 4C6E 4CBA 64F0
+Interexport Telecomunicaciones S.A.	US	505B
+Juniper Networks	US	E43F
+KLINFO Corp	KR	A4E4
+KUPSON spol. s r.o.	CZ	24F8
+Konka Group Co., Ltd.	CN	885B
+LEAPS s.r.o.	CZ	68129
+LX Semicon co.,Ltd.	KR	3A6E
+Lunar Energy	US	CCB8
+McDonald's Corporation	US	68124
+Mellanox Technologies, Inc.	US	702D
+Microsoft Corporation	US	5861
+Motorola Mobility LLC, a Lenovo Company	US	887E B094
+Network Optix, Inc.	US	7CD4
+Neurolab	RU	6812D
+New H3C Intelligence Terminal Co., Ltd.	CN	D02F
+Nokia Corporation	FI	5475
+Nutanix	US	B447
+Omnipless Manufacturing (PTY) Ltd	ZA	68DD
+PCTEL, Inc.	US	68120
+PayRange Inc.	US	7CE8
+Phison Electronics Corp.	TW	64A7
+Realplay Digital Technology(Shenzhen) Co.,Ltd	CN	2894
+Revolv Inc	US	B03C
+Ruckus Wireless	US	242A B4C8
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	B4A7
+SHARP Corporation	JP	68ED
+SHENZHEN RF-LINK TECHNOLOGY CO.,LTD.	CN	CCCF
+SUB-ZERO GROUP, INC.	US	80EF
+Sagemcom Broadband SAS	FR	2CD7 6499
+Samsung Electronics Co.,Ltd	KR	484D 58E0 8CF5 A88D BCAD
+Secure Meters (UK) Limited	GB	B87E
+ShanDong Tecsunrise Co.,Ltd	CN	80AE
+ShangHai Aigentoo Information Technology Co., Ltd	CN	68128
+Shanghai Baud Data Communication Co.,Ltd.	CN	8473
+Shanghai MXCHIP Information Technology Co., Ltd.	CN	68C4
+Silicon Laboratories	US	E08D
+Startel	CN	ECF2
+Stephan Electronics SARL	CH	68123
+Suntec Software(Shanghai) Co., Ltd.	CN	9CAC
+Swisscom Broadcast Ltd	CH	6812B
+TCL King Electrical Appliances(Huizhou)Co.,Ltd	CN	C082
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	2CBE
+Texas Instruments	US	04B7 4012 6CB8
+Wingtech Mobile Communications Co., Ltd.	CN	6812A
+Wuxi Xiaohu Technology Co.,Ltd.	CN	E05E
+Wuxi Zhanrui Electronic Technology Co.,LTD	CN	7038
+Zhejiang Uniview Technologies Co.,Ltd.	CN	C405
+iRay Technology Company Limited	CN	E0C4
+profichip GmbH	DE	8433
+zte corporation	CN	18FD 8C67 90CF ECC0 F828

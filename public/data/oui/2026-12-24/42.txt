@@ -1,0 +1,83 @@
+ADC Corporation	JP	ECB4
+ADL Embedded Solutions, Inc.	US	ECF0
+ALPSALPINE CO,.LTD	JP	BC8C
+ASUSTek COMPUTER INC.	TW	041A
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	747F
+Adolf Tedsen GmbH & Co. KG	DE	807C
+Alcatel Lucent	IT	182F
+Alinco,incorporated	JP	24BC
+Amazon Technologies Inc.	US	4401
+Apple, Inc.	US	1010 3462 7418 748B 98F5 A480 ECCC F888
+Asyril SA	CH	0818
+BURG-WÄCHTER KG	DE	3025
+Baxter International Inc	US	58E4
+Bouffalo Lab (Nanjing) Co., Ltd.	CN	F450
+CRESTRON ELECTRONICS, INC.	US	C468
+Canary Connect, Inc.	US	D8E2
+Cisco Systems, Inc	US	005A 0068 4044 4C1E
+Compal Electronics INC.	TW	3C7EB
+Dongguan Taide Industrial Co.,Ltd.	CN	3C7E1
+Earda Technologies co Ltd	CN	88D0
+Edit Srl	IT	3C7E6
+Espressif Inc.	CN	A8E3
+Espressif Inc.	VG	781C
+Espressif Systems (Singapore) Pte. Ltd	SG	F84A
+GJS Co., Ltd.	CN	3C7E7
+GN A/S	DK	98AB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	1C7D E06D
+Geoplan Korea	KR	3C7E5
+Globus Medical	US	AA5A
+Grandway Technology (Shenzhen) Limited	CN	3C7E0
+HMD Global Oy	FI	EC69
+HUAWEI TECHNOLOGIES CO.,LTD	CN	8C6D B0B7
+Huawei Device Co., Ltd.	CN	1CC2 A0D1 DCC8 F0F5
+IEEE Registration Authority	US	3C7E
+IT Telecom Co., Ltd.	KR	A046
+Ingenieurbuero Stahlkopf	DE	38A6
+Intel Corporate	MY	0038 A43B E4A6 F01C
+Jiangsu Huitong Group Co.,Ltd.	CN	A8A7
+Juniper Networks	US	C0D0
+Layer3TV, Inc	US	4029
+Lytx	US	2C05
+Mellanox Technologies, Inc.	US	0CA1 64C2
+Mobile Technology Solutions LLC	US	0896
+Parta Networks	TR	AC28
+Privacy Labs	US	3C7EC
+Private		181D
+RLX Technologies	US	0052
+ROBOX SMART MOTION (WUHU) CO.,LTD	CN	3C7ED
+Ruijie Networks Co.,LTD	CN	70D3
+S & S Research Inc.	US	F427
+SHENZHEN CHUANGWEI-RGB ELECTRONICS CO.,LTD	CN	607F
+SOL INDUSTRY PTE., LTD	SG	9846
+Sagemcom Broadband SAS	FR	9865
+Samsung Electronics Co.,Ltd	KR	C402 F48F FC03
+Shanghai Feixun Communication Co.,Ltd.	CN	D8AC
+Shenzhen Ai-Thinker Technology Co.,Ltd	CN	24E3
+Shenzhen VETAS Communication Technology Co , Ltd.	CN	3C7E3
+Shenzhen Water World Information Co.,Ltd.	CN	6412
+Sonos, Inc.	US	380B
+Sony Corporation	JP	5449
+Starloop Tech Co., Ltd.	CN	3C7E2
+Steplock Access AB	SE	6816
+Subscriber Networks, Inc.	US	6CAB
+Sunitec Enterprise Co.,Ltd	CN	0079
+Swisscom Energy Solutions AG	CH	6414
+TAITEX CORPORATION	JP	3C7E9
+TESTOP CO.,LTD.	KR	442F
+TP-Link Systems Inc	US	A8A1
+Taicang T&W Electronics	CN	1CB8
+Teknoware Oy	FI	3C7E4
+Texas Instruments	US	14FC
+Tozed Kangwei Tech Co.,Ltd	CN	D8F7
+Tyan Computer Corp	US	A03F
+UBTECH ROBOTICS CORP	CN	3C7E8
+Wildeboer Bauteile GmbH	US	3833
+Wuhan Hosan Telecommunication Technology Co.,Ltd	CN	18D4
+Xiaomi Communications Co Ltd	CN	CC10
+Xiaoniu network technology (Shanghai) Co., Ltd.	CN	3C7EE
+Yasuda Joho Co.,ltd.	JP	F8FB
+Zhejiang Tmall Technology Co., Ltd.	CN	FC65
+ilumisys Inc. DBA Toggled	US	30A1
+snap40 Ltd	GB	3C7EA
+zte corporation	CN	3040 5089

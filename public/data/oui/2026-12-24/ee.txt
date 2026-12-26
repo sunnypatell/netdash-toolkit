@@ -1,0 +1,122 @@
+6harmonics Inc	CA	AC3B
+ADT Technology	CN	DC14
+ASKEY COMPUTER CORP	TW	B4B4
+ASUSTek COMPUTER INC.	TW	BC7B
+AirNav Systems LLC	US	149D
+AltoBeam Inc.	CN	509B
+Amazon Technologies Inc.	US	0C99
+Anedo Ltd.	DE	389D
+Apollo Intelligent Connectivity (Beijing) Technology Co., Ltd.	CN	748D
+Apple, Inc.	US	1869 2028 3416 A01A F07A
+AzureWave Technology Inc.	US	B045
+Best Integration Technology Co., Ltd.	TW	04E8E
+Budelmann Elektronik GmbH	DE	4430
+CIG SHANGHAI CO LTD	CN	A0EE
+Canoga Perkins Corporation	US	10D9
+Chengdu Yingji Electronic Hi-tech Co Ltd	CN	243A
+Cisco SPVTG	US	6896
+Cisco Systems, Inc	US	00AB F431
+ConMet	US	342A
+D-Link International	SG	480C
+Dell Inc.	US	F408
+Elefirst Science & Tech Co ., ltd	CN	20C6
+Elo touch solutions	US	1CC9
+Enablers Solucoes e Consultoria em Dispositivos	BR	0001
+Enice Network.	CN	C0B5
+Eoptolink Technology Inc. Ltd,	CN	70A3
+Espressif Inc.	VG	688F 784C
+Ezurio, LLC	US	C040
+FBC	CN	0C20
+FORMIKE ELECTRONIC CO., LTD	CN	FCE6
+Fantasia Trading LLC	US	E8CC
+Fine Point-High Export	US	A86D
+Fluid Management Technology	AU	04E83
+Fontem Ventures BV	NL	AC70
+Frontline Test Equipment	US	282C
+GYGES LABS PTE.LTD	SG	8C17
+Global Digitech Co LTD	TW	5C79
+Google, Inc.	US	38C4
+HIWIFI Co., Ltd.	CN	D407
+HMD Global Oy	FI	949F
+HPRO	US	5087
+HTC Corporation	TW	00BD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	406D 40DD 847F DC06
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	04CD
+Hengke Technology Industry Co., Ltd.	CN	04E82
+Hitron Technologies. Inc	TW	D047
+Hon Hai Precision Ind. Co.,Ltd.	CN	0CE6
+Hon Hai Precision Industry Co.,LTD	CN	5032
+Hunan Yaguan Communication Technology Co.,Ltd	CN	04E8B
+IEEE Registration Authority	US	04E8
+II-VI Incorporated	US	C4F5
+Icon Time Systems	US	58CE
+Ilshin Elecom	KR	1CE8
+Inseego Wireless, Inc	US	1886
+Intel Corporate	MY	249A
+Laplace System Co., Ltd.	JP	04EE
+Lightspeed Technologies Inc.	US	C8D7
+Liteon Technology Corporation	TW	B865
+Logically Us Ltd	GB	7C7B
+MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	F414
+MPEON Co.,Ltd	KP	04E88
+MR&D Manufacturing	US	E4FD
+MTI Ltd.	JP	4402
+Moog Protokraft	US	D878
+Muuselabs NV/SA	BE	A8C6
+NALSSEN INC.	KR	04E86
+NXP Semiconductor (Tianjin) LTD.	CN	40BE
+Netatmo	FR	7050
+Netis Technology Co., Ltd.	CN	64B7
+OnePlus Tech (Shenzhen) Ltd	CN	C0FB
+PACE Telematics GmbH	DE	F058
+Panasonic Automotive Systems Company of America	US	E01B
+Petroleum Geo-Services	US	2C26
+Pishion International Co. Ltd	TW	C875
+Precepscion Pty. Ltd.	AU	8CC6
+Privacy Hero	CA	04E89
+ROAMWIFI TECHNOLOGY(HK) LIMITED	HK	48E2
+RealWear	US	04E85
+Roku, Inc	US	B07B
+SHC Netzwerktechnik GmbH	DE	4CB0
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	742A
+SHENZHEN FAST TECHNOLOGIES CO.,LTD	CN	605C
+SHENZHEN TOPWELL TECHNOLOGY CO., LTD.	CN	04E8D
+Sagemcom Broadband SAS	FR	B80E
+Samsung Electronics Co.,Ltd	KR	088B 84E4 90C7 A867 AC9E F010
+Seiko Epson Corporation	JP	A457
+Shanghai Kanghai Information System CO.,LTD.	CN	04E87
+Shanghai ZLAN Information Technology Co.,Ltd	CN	04E81
+Sharetronic Data Technology Co.,Ltd	CN	684B
+Shenzhen Belon Technology CO.,LTD	CN	B425
+Shenzhen Daotong Technology Co.,Ltd	CN	04E84
+Shenzhen Jiahua Zhongli Technology Co., LTD	CN	FAB6
+Shenzhen JoiningFree Technology Co.,Ltd	CN	04E8A
+Shenzhen SHX Technology Co., Ltd	CN	C8A6
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	8025
+Shenzhen Super D Technology Co., Ltd	CN	28D3
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	AC64
+Shenzhen TINNO Mobile Technology Corp.	CN	6888
+Shuttle Inc.	TW	8073
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	D4DE D842
+Silver Palm Technologies LLC	US	4807
+TANGTOP TECHNOLOGY CO.,LTD	TW	C808
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	2852
+Texas Instruments	US	0403 4414 50B5 B4D4
+UNIVERSAL DE DESARROLLOS ELECTRÓNICOS, SA	ES	90D9
+UTStarcom (China) Co.,Ltd	CN	4886
+VAHLE Automation GmbH	AT	CCD9
+VIPAR GmbH	DE	F0BB
+VSS Monitoring	US	C4AE
+Vizio, Inc	US	245D
+Wistron InfoComm(Kunshan)Co.,Ltd.	CN	5475
+Wistron Infocomm (Zhongshan) Corporation	CN	98CB
+Xiaomi Communications Co Ltd	CN	50F8 9894
+YWire Technologies, Inc.	CA	B879
+ZTLX Network Technology Co.,Ltd	CN	ECD8
+Zioncom Electronics (Shenzhen) Ltd.	CN	4015
+Zoomlion Huanuo(Beijing)Technology Co.,Ltd	CN	04E80
+daishin	JP	04E8C
+eero inc.	US	7086
+shenzhen scodeno technology co., Ltd.	CN	6CF7
+x-fabric GmbH	DE	0491
+zte corporation	CN	8CFD 988C

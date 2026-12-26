@@ -1,0 +1,94 @@
+ASRock Incorporation	TW	9C00
+Alpha Bridge Technologies Private Limited	IN	C8BCA
+Antevia Networks	CA	C8BC3
+Apple, Inc.	US	4CE8 5814 886E 88DB D078
+Arista Network, Inc.	US	605B
+BBK EDUCATIONAL ELECTRONICS CORP.,LTD.	CN	482C
+Barrot Technology Co.,LTD	CN	F814
+Bluegiga Technologies OY	FI	880F
+CADENCE DESIGN SYSTEMS INC	US	AC0F
+CHINA DRAGON TECHNOLOGY LIMITED	CN	A440
+CHINA HOPEFUL GROUP HOPEFUL ELECTRIC CO.,LTD	CN	8876
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	CC1E
+Changchun Jetty Automotive Technology Co., LTD	CN	78A5
+Cisco Systems, Inc	US	00F1 285C 70B9 F8D9
+Commscope	US	38BB 983D
+Drowsy Digital Inc	US	C8BC6
+Espressif Inc.	CN	E8EA
+Fleetwood Group Inc.	US	4891
+Foshan VIOMI Electric Appliance Technology Co. Ltd.	CN	5CD7
+GRT	HK	B0B3
+GUANGDONG ENOK COMMUNICATION CO., LTD	CN	74AB
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	7C9C
+Gallagher Group Limited	NZ	C0C7
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	BCFF
+HAI ROBOTICS Co.,Ltd.	CN	C8BCB
+HUAWEI TECHNOLOGIES CO.,LTD	CN	006F 34D3 D4A6
+Hello Inc.	US	5C4F
+Hon Hai Precision Ind. Co.,Ltd.	CN	A8AD
+Hon Hai Precision Industry Co., Ltd.	CN	F48C
+Huawei Device Co., Ltd.	CN	20F4 8CDB DC1B
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	4CB8 B011
+IEEE Registration Authority	US	C8BC
+Infinix mobility limited	HK	F8FA
+Intel Corporate	MY	2835 A4B6 B4FC
+Jenny Science AG	CH	ACAC
+Juniper Networks	US	2CF5
+LYLINK LIMITED	HK	18E2
+Liuzhou Zuo You Trade Co., Ltd.	CN	C8BC4
+MOVEK	US	7482
+Mellanox Technologies, Inc.	US	504B
+Minetec Wireless Technologies	AU	CC98
+Mitsunami Co., Ltd.	JP	1CCA
+Motorola Mobility LLC, a Lenovo Company	US	C055
+NTI co., ltd.	JP	7CF7
+New H3C Technologies Co., Ltd	CN	345B
+Nintendo Co., Ltd.	JP	D8F7
+Nintendo Co.,Ltd	JP	60FF D883
+Nokia	CA	BC4D
+Nutanix	US	508D
+Osee Technology LTD.	CN	C8BC9
+Phytium Technology Co.,Ltd.	CN	686A
+Qingdao Intelligent&Precise Electronics Co.,Ltd.	CN	64E7
+Realme Chongqing MobileTelecommunications Corp Ltd	CN	9C72
+Renesas Electronics (Penang) Sdn. Bhd.	MY	9C37
+SCANTECH(HANGZHOU)CO.,LTD	CN	C8BCD
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	149C
+SHENZHEN FENGLIAN TECHNOLOGY CO., LTD.	CN	A87C
+SHENZHEN MERCURY COMMUNICATION TECHNOLOGIES CO.,LTD.	CN	381C
+SHENZHEN UNIVERSAL INTELLISYS PTE LTD	CN	00A0
+SJIT Co., Ltd.	KR	28B4
+SYSDINE Co., Ltd.	KR	041B
+SafelyYou	US	C8BC0
+Sagemcom Broadband SAS	FR	3446 F4EF
+Samsung Electronics Co.,Ltd	KR	60BD F0CA
+Shanghai Feixun Communication Co.,Ltd.	CN	008E
+ShenZhen EepuLink Co., Ltd.	CN	8448
+Shenzhen Fortune Ship Technology Co., Ltd.	CN	1472
+Shenzhen Hebang Electronic Co., Ltd	CN	C8BC5
+Shenzhen SuperElectron Technology Co.,Ltd.	CN	08D1
+Shenzhen Yipingfang Network Technology Co., Ltd.	CN	9CF0
+Shenzhen smart-core technology co.,ltd.	CN	C8BC7
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	0425
+Silicon Laboratories	US	08D7 5845
+Sinsegye Beijing Technology Co., Ltd	CN	C8BC8
+Sound Masking Inc.	CA	CCF1
+Sunnovo International Limited	CN	8844
+TCT mobile ltd	CN	A04A
+TOPWELL INTERNATIONAL HOLDINDS LIMITED	CN	FCF0
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	20E7
+Tenyu Tech Co. Ltd.	TW	7C33
+Texas Instruments	US	2C7D 441F 5C32
+Tigaro Wireless	IL	7C52
+Toshiba	JP	B823
+Vipaks + Ltd	RU	C8BC2
+Vizio, Inc	US	009E
+Waterkotte GmbH	DE	C8BCE
+WeLink Solutions, Inc.	TW	C8BC1
+Xconn Technologies	US	5AB4
+ZEUS	KR	C8BCC
+eero inc.	US	A41F
+myIDkey	US	C4B4
+vivo Mobile Communication Co., Ltd.	CN	20D5
+worldcns inc.	KR	DC12
+zte corporation	CN	149A 60B3 D8FC

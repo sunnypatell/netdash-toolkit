@@ -1,0 +1,111 @@
+ACOBA	FR	9021C
+AltoBeam Inc.	CN	E894
+Annapurna labs	IL	B8533
+Apple, Inc.	US	00B9 08AB 20D4 50EB 6045 8CF5 9C8E C445 D46F DCCA
+Arcadyan Corporation	TW	1C3F EC51
+Avaya Inc	US	2CC5 C806
+BEIJING HUAWOO TECHNOLOGIES CO.LTD	CN	7C62
+BeEnergy SG GmbH	DE	90211
+Beijing Signalway Technologies Co.,Ltd	CN	0C05
+Blue Clover Devices	US	4C5B
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	BCD4
+Catvision Ltd.	IN	90212
+Chipsea Technologies (Shenzhen) Corp.	CN	8016
+Cisco Systems, Inc	US	08F0 409F 40EC EC0C
+Cohesity Inc	US	44E7
+DESKO GmbH	DE	90215
+Dell Inc.	US	DC01 ECBB
+ELS Instruments	IT	B8530
+EMPIRETECH HK LIMITED	HK	B8535
+ESP	KR	302F
+EUKREA ELECTROMATIQUE SARL	FR	CC07
+Earda Technologies co Ltd	CN	AC2C
+Edifier International	CN	603A
+Espressif Inc.	CN	2C32 98AB
+FN-LINK TECHNOLOGY LIMITED	CN	A059
+FN-LINK TECHNOLOGY Ltd.	CN	40C9
+Fujian Newland Communication Science Technologies Co.,Ltd.	CN	A870
+GANZHOU DEHUIDA TECHNOLOGY CO., LTD	CN	B8531
+Gemstone Lights	CA	90210
+Google, Inc.	US	B8A4 CC11
+H1-Radio co.,ltd	KR	385E
+HP Inc.	US	AC66
+HTC Corporation	TW	A050
+HUAWEI TECHNOLOGIES CO.,LTD	CN	A079 C0E6
+Hamamatsu Photonics K.K.	JP	B8532
+Hanque(Chengdu) Information Technology Co.,Ltd.	CN	B8536
+Herrmann Ultraschalltechnik GmbH & Co. Kg	DE	B8D0
+Home Control Singapore Pte Ltd	SG	684B
+Hon Hai Precision Ind. Co.,Ltd.	CN	186A 6094
+Hon Hai Precision Industry Co., Ltd.	CN	D005
+Huawei Device Co., Ltd.	CN	0858 1C2B 4C75 B49B D0F7 E042
+Hui Zhou Gaoshengda Technology Co.,LTD	CN	04D8
+IEEE Registration Authority	US	9021 B853
+ITEL MOBILE LIMITED	HK	A465
+Intel Corporate	MY	88DA E808
+International Integrated Systems., Inc.	TW	844C
+Jetmobile Pte Ltd	SG	8890
+Jiangsu MSInfo Technology Co.,Ltd.	CN	9021B
+Jinan USR IOT Technology Limited	CN	3806
+Juniper Networks	US	4477
+LEETEK	KR	289B
+Leeo Inc	US	503C
+Liteon Technology Corporation	TW	008D
+Maxwell Forest	AU	7413
+Mi-Jack Products	US	90218
+Moda-InnoChips	KR	3CF9
+NETGEAR	US	E4C6
+NUUO Inc.	TW	7C29
+Network Orbiter Private Limited	IN	1474
+Nintendo Co., Ltd.	JP	4007
+Nokia	CA	204F
+Nokia Corporation	FI	A019
+OMS spol. s.r.o.	SK	8493
+Ontic Engineering & Manufacturing	US	B8534
+Orbis Systems Oy	FI	0003
+PA Technology Solutions Ltd	GB	B8539
+Palo Alto Networks	US	D4BE
+Private		1CCA A4CA
+Proqualit Telecom LTDA	BR	9021A
+Rand McNally	US	90C1
+Rawe Electonic GmbH	DE	F864
+Rockwell Automation	US	BC99
+Routerboard.com	LV	041C
+Rubezh	RU	4013
+Ruckus Wireless	US	0CD5
+SDMT Limited	GB	B853B
+SHENZHEN BILIAN ELECTRONIC CO.，LTD	CN	201B
+Samsung Electronics Co.,Ltd	KR	006F 142A 240A 4459 7441
+Sansap Technology Pvt. Ltd.	IN	90214
+Senstar Corporation	CA	90217
+Shanghai IUV Software Development Co. Ltd	CN	2052
+Shenzhen Co-believe Technology limited	CN	B853E
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	4020
+Sinpeng(Guangzhou)Technology Co.,Ltd	CN	90213
+Skeleton Technologies OÜ	EE	B853A
+Source Chain	KR	5896
+Spica international	SI	C464
+T3 Innovation	US	109A
+Taichitel Technology Shanghai Co.,Ltd.	CN	9021D
+TechVision Holding Internation Limited	VG	487D
+Telenor Connexion AB	SE	186B
+Texas Instruments	US	9887
+Twunicom Life Tech. Co., Ltd.	TW	90219
+UNION MAN TECHNOLOGY CO.,LTD	CN	40FD
+VNPT TECHNOLOGY	VN	A4C2
+Valthor, s.r.o.	CZ	B8537
+Velan Studios Inc.	US	9021E
+ViewSonic Corp	US	B8538
+VusionGroup	AT	6C3D
+Wavin T&I	NL	B853C
+Withusnet Co., Ltd	KR	B853D
+Wuxi Sunning Smart Devices Co.,Ltd	CN	90216
+Xena Networks	DK	04BC
+Xiaomi Communications Co Ltd	CN	2078
+Zliide Technologies ApS	DK	0C75
+Zyxel Communications Corporation	TW	5CAB
+cellon communications technology(shenzhen)Co.,Ltd.	CN	8888
+eero inc.	US	6019
+iRobot Corporation	US	AC73
+u-blox AG	CH	B84F
+zte corporation	CN	4436 9828 BC5F

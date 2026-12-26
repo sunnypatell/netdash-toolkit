@@ -1,0 +1,96 @@
+AEP Ticketing solutions srl	IT	04F8
+AVTrace Ltd.(China)	US	A001
+Abietec Inc.	TW	1489
+AcSiP Technology Corp.	TW	5CF4
+AltoBeam Inc.	CN	F45D
+Amazon Technologies Inc.	US	740C
+Amicus SK, s.r.o.	SK	A05A
+Apple, Inc.	US	10C9 1C09 20A8 3026 34FD 588F 74F5 F852 FC6C
+AzureWave Technology Inc.	TW	4030 A891
+BEIJING COOLSHARK TECHNOLOGY CO.,LTD.	CN	1804
+Beijing Lanxum Computer Technology CO.,LTD.	CN	90FCD
+Beijing Netswift Technology Co.,Ltd.	CN	E0D1
+Beijing Xiaomi Mobile Software Co., Ltd	CN	4413
+Boge Kompressoren OTTO Boge GmbH & Co. KG	DE	94FD
+CLAY PAKY SPA	IT	FC3F
+COYOTE SYSTEM	FR	F404
+China Mobile Group Device Co.,Ltd.	CN	002C
+Circle Media Inc	US	8CDA
+Cisco Systems, Inc	US	142A 74E7
+Commscope	US	54E0
+D. ORtiz Consulting, LLC	US	9426
+DAT System Co.,Ltd	KR	A095
+Delphin Technology AG	DE	5C23
+DevCom spol. s r.o.	CZ	90FCE
+DeviceDesign	KR	2CA8
+Dongguan Aoyuan Electronics Technology Co., Ltd	CN	54C8
+Dongguan Kangyong electronics technology Co. Ltd	CN	90FC4
+Espressif Inc.	CN	E0E6
+Espressif Inc.	VG	3C55
+Espressif Systems (Singapore) Pte. Ltd	SG	6C10
+Fair Winds Digital srl	IT	90FC7
+Fiberhome Telecommunication Technologies Co.,LTD	CN	B0E5
+Fsas Technologies Inc.	JP	3071
+GOIP Global Services Pvt. Ltd.	IN	A807
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	E46C
+HP Inc.	US	B45B
+HUAWEI TECHNOLOGIES CO.,LTD	CN	6809 AC15 BC65 C487
+HUMAX NETWORKS	KR	48AD
+Hangzhou SDIC Microelectronics Inc.	CN	6C0C
+Hangzhou Yaguan Technology Co. LTD	CN	CC36
+Hegel Music System AS	NO	34FC
+Hewlett Packard	US	ACD3
+Hon Hai Precision Ind. Co.,Ltd.	CN	4844
+Huawei Device Co., Ltd.	CN	249D 2CD9 782C
+Huddly AS	NO	90FC9
+IEEE Registration Authority	US	90FC
+Intel Corporate	MY	90BA 943C C865 E058
+JULONG CO,.LTD.	CN	9C30
+Juniper Networks	US	7CCA
+Katun Corporation	US	38CA
+Lumens Digital Optics Inc.	TW	DCAC
+MOTOROLA SOLUTIONS MALAYSIA SDN. BHD.	MY	B88C
+Microsoft Corporation	FI	748C
+Microsoft Corporation	US	D8DF
+NTN Technical Service Corporation	JP	6404
+New H3C Technologies Co., Ltd	CN	4C0C 6CD3
+NewRadio Technologies Co. , Ltd.	CN	44F1
+Nintendo Co.,Ltd	JP	9855
+Nokia	CA	1815
+Nortel Networks	MX	5C86
+PEA (DBT-Technology)	AE	90FC0
+Power Engineering & Manufacturing, Inc.	US	90FCA
+Qi Hardware Inc.	US	10D5
+Qingdao Haier Technology Co.,Ltd	CN	0429 D83F
+Qingdao Hisense Communications Co.,Ltd.	CN	2471
+Qisda Corporation	TW	6420
+Roku, Inc	US	D42F
+SAE IT-systems GmbH & Co. KG	DE	704C
+SKG Electric Group(Thailand) Co., Ltd.	CN	ECFD
+STT Condigi	SE	1888
+Sagemcom Broadband SAS	FR	487E
+Samsung Electronics Co.,Ltd	KR	18C2
+Shanghai InfoTM Microelectronics Co.,Ltd	CN	2897
+ShenZhen Sweet Rain Electronics Co.,Ltd.	CN	386E
+ShenZhen Temwey Innovation Technology Co.,Ltd.	CN	90FC2
+Shenzhen Dingsheng Intelligent Technology Co., Ltd	CN	90FCB
+Shenzhen Hisource Technology Development CO.,Ltd.	CN	90FC3
+Shenzhen SDMC Technology CO.,Ltd.	CN	B465
+Shenzhen YOUHUA Technology Co., Ltd	CN	A8C3
+Silicon Laboratories	US	44F8
+Sindoh Techno Co., Ltd.	KR	90FC6
+Stanley Security	US	90FCC
+TOTALONE TECHNOLOGY CO., LTD.	TW	90FC5
+Texas Instruments	US	1CCC 3083 38C4 7C69 9002 A8C1
+Ubiquiti Inc	US	F4C6
+Udino srl	IT	4CF1
+Vantiva USA LLC	US	D4CB
+Vizmonet Pte Ltd	SG	7477
+Vodafone Automotive S.p.A.	IT	78BD
+Wistron Infocomm (Zhongshan) Corporation	CN	7084
+Xiaomi Communications Co Ltd	CN	4C0F A487 B035
+Yite technology	TW	90FC1
+Zyxel Communications Corporation	TW	5C8C
+bitsensing Inc.	KR	90FC8
+vivo Mobile Communication Co., Ltd.	CN	189F
+zte corporation	CN	38DD 504E

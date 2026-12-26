@@ -1,0 +1,84 @@
+ADB Broadband Italia	IT	A46F
+AGM GROUP LIMITED	CN	0C03
+ASKEY COMPUTER CORP	TW	F446
+AVM ELECTRONICS PTE LTD	SG	A0AB
+Antare Technology Ltd	GB	F45B
+Apple, Inc.	US	04F3 201D 5C30 5C84 A072 BCB7 C44F DC85 F493
+Avaya Inc	US	70C5
+Beijing L&S Lancom Platform Tech. Co., Ltd.	CN	D4C7
+Beijing Xiaomi Electronics Co.,Ltd	CN	B8E0
+Bose Corporation	US	04C7
+BuildJet, Inc.	US	3053
+Check Point Software Technologies Ltd.	IL	0C7F
+Cisco Systems, Inc	US	2861
+Commscope	US	C861
+Control iD	BR	FCCE
+Coram AI, Inc	US	1CA7
+DONGGUAN HELE ELECTRONICS CO., LTD	CN	1C16
+Dyson Limited	GB	B01F
+EM Microelectronic	CH	E02E
+EbV Elektronikbau- und Vertriebs GmbH	DE	0840
+Espressif Inc.	VG	101C
+FACTS Engineering	US	60D0
+FLAT DISPLAY TECHNOLOGY CORPORATION	TW	1CD6
+Fiberhome Telecommunication Technologies Co.,LTD	CN	1882
+Fujitsu Technology Solutions GmbH	DE	4C62
+GANATECHWIN	KR	0045
+GD Midea Air-Conditioning Equipment Co.,Ltd.	CN	3023
+HUAWEI TECHNOLOGIES CO.,LTD	CN	10BD 2CAF 9807 9CF8 C034
+Hangzhou Telin Technologies Co., Limited	CN	50D2
+Hengtai Intelligent Technology (Zhongshan) Co., LTD	CN	74CE
+Hewlett Packard	US	3C82
+Hewlett Packard Enterprise	US	A8D4
+Hon Hai Precision Ind. Co.,Ltd.	CN	B016
+Huawei Device Co., Ltd.	CN	3847 5484
+IBT Ingenieurbureau Broennimann Thun	CH	D451
+ITEL MOBILE LIMITED	HK	70D8
+Juniper Networks	US	8434
+KNS Group LLC (YADRO Company)	RU	1490
+Last Lock Inc	US	4A66
+Layon international Electronic & Telecom Co.,Ltd	CN	28E0
+Liteon Technology Corporation	TW	30CB
+Loxone Electronics GmbH	AT	7849
+MCS Logic	KR	6810
+Made Studio Design Ltd.	TW	00C8
+Mellanox Technologies, Inc.	US	F414
+Mitsubishi Electric Corporation	JP	588A
+NST Co., LTD	KR	305A
+NXP Semiconductor (Tianjin) LTD.	CN	B046
+Nintendo Co.,Ltd	JP	5C1E
+Nokia	CA	381A 503B BCB4
+Optonic GmbH	DE	784A
+Physical Graph Corporation	US	D0A8
+Pico Technology	GB	400D
+Pixord Corporation	TW	1853
+SHARP Corporation	JP	8C19
+SHENZHEN OPTFOCUS TECHNOLOGY.,LTD	CN	CC89
+SKY UK LIMITED	GB	D4EE
+SOLARWATT GmbH	DE	4CEC
+SOREEL	FR	4861
+Samsung Electronics Co.,Ltd	KR	781A 9444 98B1 BC74 F04D
+Seagate Technology	US	B453
+Shenzhen Fangcheng Baiyi Technology Co., Ltd.	CN	084E
+Shenzhen Hojy Software Co., Ltd.	CN	7862
+Sichuan Jiuzhou Electronic Technology Co., Ltd.	CN	7C59
+Sichuan Tianyi Comheart Telecom Co.,LTD	CN	1807 6434 680E 90BF
+Sony Corporation	JP	B47D B47E
+Sunitec Enterprise Co.,Ltd	CN	983D
+TP-Link Systems Inc	US	3CA1
+TangoWiFi.com	CN	D42A
+Texas Instruments	US	B4A9 D8FA E41E
+The Chamberlain Group, Inc	US	6499
+UGame Technology Co.,Ltd	CN	68D6
+Universal Global Scientific Industrial., Ltd	TW	CCAF
+VNL Europe AB	SE	F8DF
+Vantiva USA LLC	US	984A FC8D
+WORLD MEDIA AND TECHNOLOGY Corp.	US	ECDC
+Wuxi Keboda Electron Co.Ltd	CN	0018
+Xiamen Jiwu Technology CO.,Ltd	CN	183D
+Xiaomi Communications Co Ltd	CN	88EB
+Zhejiang Dahua Technology Co., Ltd.	CN	246A
+Zhongxin Intelligent Times (Shenzhen) Co., Ltd.	CN	28F9
+nSTREAMS Technologies, Inc.	TW	D497
+peiker acustic GmbH	DE	00C2
+zte corporation	CN	7837 B813

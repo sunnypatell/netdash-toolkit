@@ -1,0 +1,94 @@
+ASUSTek COMPUTER INC.	TW	505D
+AVISTEL	FR	14E4
+Advanced Network Devices (dba:AND)	US	20F9
+AmTRAN Video Corporation	US	A4FA
+Amcrest Technologies	US	34632
+Apple, Inc.	US	203A 980A D4E1 D8CE EC54
+BaudTec Corporation	TW	9496
+Baxter International Inc	US	58E1
+Beijing Venustech Cybervision Co.,Ltd.	CN	04CF
+Beijing Xiaomi Mobile Software Co., Ltd	CN	8493
+Bluesoo Tech (HongKong) Co.,Limited	HK	34638
+C&C TECHNIC TAIWAN CO., LTD.	TW	E4BD
+CHYNG HONG ELECTRONIC CO., LTD.	TW	7042
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	785C
+Chain Reaction Ltd	IL	34631
+China Drive Electric Co.,Ltd（Zhe Jiang）	CN	34630
+China Motor Corporation	TW	34636
+Cisco Meraki	US	A89D
+Cisco Systems, Inc	US	9467 C406 CCD6
+Comcast Cable Corporation	US	F03B
+DAEHAP HYPER-TECH	US	78C4
+Dell Inc.	US	D00C
+EOC Technology	KR	A46B
+Espressif Inc.	CN	A874
+FN-LINK TECHNOLOGY LIMITED	CN	48C1
+Fiberhome Telecommunication Technologies Co.,LTD	CN	08C7 785F BC32
+FormericaOE	TW	10B4
+Fujitsu Client Computing Limited	JP	E4B0
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	B092
+Gosuncn Technology Group Co., Ltd.	CN	E0E5
+Grohe AG	DE	3463B
+Guangdong NanGuang Photo & Video Systems Co., Ltd	CN	088B
+Guangzhou V-Solution Telecommunication Technology Co.,Ltd.	CN	4CD1
+HANGZHOU TASHI INTERNET OF THINGS TECHNOLOGY CO., LTD	CN	3463D
+HUAWEI TECHNOLOGIES CO.,LTD	CN	004B 1458 24E4 48FB 504A 7098 84FE A816 D449
+Hewlett Packard	US	74A0
+Hewlett Packard Enterprise	US	740D
+HiTEM Engineering	US	346F
+Home Control Singapore Pte Ltd	SG	1844
+Hon Hai Precision Ind. Co.,Ltd.	CN	C419
+Hon Hai Precision Industry Co.,LTD	CN	4448
+Huawei Device Co., Ltd.	CN	34EC A4B4
+IEEE Registration Authority	US	3463
+Infinix mobility limited	HK	EC2C
+Intel Corporate	MY	DC28 F437
+Kingsignal Technology Co., Ltd.	CN	7487
+Koncar Electronics and Informatics	HR	588F
+LA Clippers	US	34633
+Ligent Tech,Inc	US	604C
+Luminys Systems Corporation	US	34634
+MERCURY CORPORATION	KR	50AE
+MS Sedco	US	0C9D
+Meinberg Funkuhren GmbH & Co. KG	DE	EC70
+Microsoft Corporation	US	EC84
+MitraStar Technology Corp.	TW	B0FC
+Motorola (Wuhan) Mobility Technologies Communication Co., Ltd.	CN	7C85
+Motorola Mobility LLC, a Lenovo Company	US	24C8 A05A
+Murata Manufacturing Co., Ltd.	JP	0465
+NETGEAR	US	309A E09A E0EE
+REALTIMEID AS	NO	B46B
+Realme Chongqing MobileTelecommunications Corp Ltd	CN	4487
+Ruckus Wireless	US	3CA1
+SERCOMM PHILIPPINES INC	PH	ACA7
+SHENZHEN HTFUTURE CO., LTD	CN	34637
+SIMCom Wireless Solutions Limited	CN	5CB0
+SKAIChips	KR	787D
+SKY UK LIMITED	GB	1CD1
+SYNTEC Incorporation	TW	F82D
+Samsung Electronics Co.,Ltd	KR	1817 78D4 CC4E
+Shanghai Infinity Wireless Technologies Co.,Ltd.	CN	3C45
+Shanghai Kanghai Information System CO.,LTD.	CN	34639
+Shenzhen CZTIC Electronic Technology Co., Ltd	CN	546B
+Shenzhen ELECQ Technology Co.,Ltd	CN	3463E
+Shenzhen Shenhong Communication Technology Co., Ltd	CN	3463A
+Silicon Valley Global Marketing	US	D806
+Sony Interactive Entertainment Inc.	JP	F81C
+Southwest Research Institute	US	D0DC
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	3CD8 BC99
+TTK SAS	FR	EC44
+Tedipay UK Ltd	GB	90A2
+Telechips Inc.	KR	882A
+Texas Instruments	US	60D4 74B3
+Uros Oy	FI	48F1
+VECOW Co., Ltd	TW	20A1
+VEO-LABS	FR	0856
+Vadaro Pte Ltd	SG	90B7
+WAAV, Inc.	US	CC39
+Wuhan IDXLINK Technology Co., Ltd	CN	34635
+XIAMEN VANN INTELLIGENT CO., LTD	CN	6016
+Xiaomi Communications Co Ltd	CN	8804 E4DA
+Zepcam B.V.	NL	488D
+maxon zub	CH	F42A
+mirle automation corporation	TW	3463C
+zte corporation	CN	3808 5417

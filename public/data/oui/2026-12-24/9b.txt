@@ -1,0 +1,112 @@
+ABB Power Systems Power Generation	US	B8E4
+APANA Inc.	US	18A59
+AUMOVIO Components Malaysia Sdn.Bhd.	MY	C0F4E
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	98CB
+Airprotec	BE	18A52
+Alcatraz AI Inc.	US	C0F49
+Annapurna labs	IL	C0F40
+Apple, Inc.	US	20CD 5CA6 906F DC9C
+BBK EDUCATIONAL ELECTRONICS CORP.,LTD.	CN	30AD
+Beijing Xinertel Technology Co., Ltd.	CN	18A57
+Big Dutchman International GmbH	DE	C0F47
+Bryton Inc.	US	70FC
+Chemoptics Inc.	KR	6CC0
+ChengDu Vantron Technology, Ltd.	CN	18A51
+China Mobile Group Device Co.,Ltd.	CN	EC2D
+China Mobile IOT Company Limited	CN	A012
+Chongqing Miedu Technology Co., Ltd.	CN	D45C
+Christ Electronic System GmbH	DE	18A5C
+Ciena Corporation	US	E027
+Cisco Systems, Inc	US	A4CD
+Connected Space Management	FR	C0F41
+D-Link International	SG	40CD
+DWnet Technologies(Suzhou) Corporation	CN	584A
+Dectris Ltd.	CH	18A50
+Digital Check	US	A413
+Dongguan Edifier Esports Technology Co.,Ltd.	CN	ACBC
+EOSS s.r.l.	IT	44C6
+Eadingcore Intelligent Technology Co., Ltd.	CN	049C
+EdgeQ	US	FCD4
+Emtronix	CN	D005
+Ericsson AB	SE	5472
+Espressif Inc.	CN	20A9
+Eutron SPA	IT	18A5B
+Extreme Networks, Inc.	US	0C78 48D5 942C
+GNH Software India Private Limited	IN	B0D4
+GSD VIET NAM TECHNOLOGY COMPANY LIMITED	VN	0827 3873
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	14F3
+Guangzhou Shiyuan Electronic Technology Company Limited	CN	20E6
+HUAWEI TECHNOLOGIES CO.,LTD	CN	20DD 44C1 60B4 7489 A44F C063 D83B F0B8
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	BC5E
+Hefei Radio Communication Technology Co., Ltd	CN	58F7
+Hewlett Packard Enterprise	US	EC8B
+Hipad Intelligent Technology Co., Ltd.	CN	60C8
+Hitachi High-Tech Materials Corporation	JP	C0F42
+Hitron Technologies. Inc	TW	74E8
+Honor Device Co., Ltd.	CN	C8AD
+Huawei Device Co., Ltd.	CN	3CC6 6843 D40C
+Hybridserver Tec GmbH	DE	A4F5
+IEEE Registration Authority	US	18A5 C0F4
+Infiot Inc.	US	C0F45
+Innominds Software Inc	US	18A54
+Intel Corporate	MY	8020
+Intercom, Inc.	JP	DC1E
+Inveo	PL	C0F4A
+JIAXING GLEAD Electronics Co.,Ltd	CN	20A5
+JMACS Japan Co., Ltd.	JP	602D
+JSC NPK ATRONIK	RU	C0F44
+JiangSu ZhongXie Intelligent Technology co., LTD	CN	142F
+Kinetic Technologies	US	D474
+LG Innotek	KR	4C63
+LTD Delovoy Office	RU	C0F46
+MULI MUWAI FURNITURE QIDONG CO., LTD	CN	14D7
+Mantra Softech India Pvt Ltd	IN	18A56
+Maquet GmbH	DE	345B
+Mellanox Technologies, Inc.	US	5424
+NEC Platforms, Ltd.	JP	5449
+NUCTECH COMPANY LIMITED	CN	C0F4B
+Nokia	CA	4021
+Nokia Corporation	FI	6C02 EC5B
+Nokia Solutions and Networks GmbH & Co. KG	DE	08B9 F86E
+Osprey Video, Inc	US	C0F43
+PHINETWORKS	KR	18A53
+PLANTRONICS, INC.	US	8C2D
+Phyplus Technology (Shanghai) Co., Ltd	CN	DC95
+Pinpark Inc.	TW	C0F4C
+Quectel Wireless Solutions Co.,Ltd.	CN	0008
+Realme Chongqing Mobile Telecommunications Corp.,Ltd.	CN	48E0 C8D7
+Roku, Inc	US	EC75
+SAMSUNG ELECTRO-MECHANICS(THAILAND)	TH	ECF3
+SCI Innovations Ltd	GB	48E2
+SHENZHEN FIONEXX TECHNOLOGIES LTD.	CN	18A5A
+SHENZHEN WINS ELECTRONIC TECHNOLOGY CO., LTD	CN	C0F48
+SMC Networks Inc	US	B8C9
+Samsung Electronics Co.,Ltd	KR	5412 8839
+Shanghai Magic Mobile Telecommunication Co.Ltd.	CN	0C13
+Shenzhen Tong Tai Yi information Technology Co.,Ltd	CN	18A58
+Shenzhen Y&D Electronics Co.,LTD.	CN	70A5
+Shenzhen Yourf Kwan Industrial Co., Ltd	CN	400D
+Shenzhen iComm Semiconductor CO.,LTD	CN	5094
+Shineway Technologies, Inc.	CN	580B
+Silicon Laboratories	US	C09E
+Smak Tecnologia e Automacao	BR	AC84
+Sony Corporation	JP	AC0A
+Starfire Industries LLC	US	18A55
+Sumavision Technologies Co.,Ltd	CN	FCC6
+TCT mobile ltd	CN	DCD6
+Taicang T&W Electronics	CN	A017
+Taiwan Name Plate Co.,LTD	CN	18A5E
+Texas Instruments	US	648F
+The Now Factory	IE	4478
+The Professional Monitor Company Ltd	GB	C0F4D
+Total Aviation Solutions Pty Ltd	AU	A0BD
+Trans New Technology, Inc.	JP	94FD
+V Technology Co., Ltd.	JP	6424
+Vantiva USA LLC	US	BC68
+Vizio, Inc	US	3CD6
+XIN LINK INTERNAITONAL CO LIMITED	CN	8031
+eero inc.	US	08F1
+iKuai Networks	CN	084B
+inMotion Ltd.	HK	A810
+legendsky tech	CN	18A5D
+zte corporation	CN	8874

@@ -1,0 +1,89 @@
+AUMOVIO Systems, Inc.	US	D4FB
+AgJunction	US	743D
+Analog Devices, Inc	IE	900A
+Apple, Inc.	US	10BB 146C 6CF8 8437 9426
+BLU CASTLE S.A.	US	1448
+BUFFALO.INC	JP	F897
+BrainCo	CN	58B2
+Brocade Communications Systems LLC	US	8871
+CATCH THE WIND INC	US	04A1
+CHONGQING FUGUI ELECTRONICS CO.,LTD.	CN	C802
+COSMO CO., LTD	JP	D45A
+Calix Inc.	US	B870
+Cincoze Co., Ltd.	US	2C64
+Cisco Meraki	US	FC2E
+Cisco Systems, Inc	US	280F 8C1F 8C61
+Cogent Healthcare Systems Ltd	GB	E84C
+Commscope	US	24CB C035
+CountMax, ltd	RU	F466
+D-Link International	SG	90E4
+Dell Inc.	US	D066
+Elgama-Elektronika Ltd.	LT	A426
+Encell Technology, Inc.	US	8CCF
+Envision Peripherals Inc	US	AC03
+Espressif Inc.	VG	3454 8CDF ECCB
+F5 Inc.	US	00A1
+FAXedge Technologies, LLC	US	04E9
+FONEX Data Systems Inc.	CA	D477
+FibRSol Global Network Limited	IN	2493
+Fiberhome Telecommunication Technologies Co.,LTD	CN	887E
+GUANGDONG OPPO MOBILE TELECOMMUNICATIONS CORP.,LTD	CN	9012 A01A
+Gemicom Technology, Inc.	TW	88F9
+HUAWEI TECHNOLOGIES CO.,LTD	CN	10EF 2C52 7C2A 9097 B836 C8BB D0CF D400 D4E8 FC35
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	8459
+Hewlett Packard Enterprise	US	D803
+Hitron Technologies. Inc	TW	848C
+Hon Hai Precision Ind. Co.,Ltd.	CN	6823
+Hong Kong Bouffalo Lab Limited	HK	2494
+Huawei Device Co., Ltd.	CN	00EC 08EC 58AE
+IEEE 802.1 Working Group	US	FAF1
+Infinite Clouds	BH	A4DC
+Intel Corporate	MY	586B 6C66 D4A9 E067 F8C2
+Jiangsu Datang Electronic Products Co., Ltd	CN	C8D2
+Juniper Networks	US	3CD5 ECD5
+KETEK GmbH	DE	58A2
+Kinestral Technologies, Inc.	US	CC70
+Logitech Hong Kong	HK	1097
+META SYSTEM SPA	IT	EC68
+Max Weishaupt SE	DE	888E
+Mellanox Technologies, Inc.	US	D824
+Mist Systems, Inc.	US	3CFD
+NETGEAR	US	2801 38ED 44FC
+New H3C Technologies Co., Ltd	CN	1C68 8C6A
+NexGen Storage	US	F461
+Nexgen A/S	DK	8AAD
+OPEN ROAD SOLUTIONS , INC.	TW	2442
+Particle Industries Inc.	US	944A
+Pfeiffer Vacuum GmbH	DE	CC4A
+Philips Healthcare PCCI	US	7CB2
+RUAG Schweiz AG	CH	1C92
+Radio Bridge	US	78E8
+Renesas Electronics (Penang) Sdn. Bhd.	MY	3861
+Retail Innovation HTT AB	SE	B8D2
+SFR	FR	8CCC
+Samhwa Telecom	KR	28AF
+Samsung Electronics Co.,Ltd	KR	3896
+Sercomm Corporation.	TW	78B4
+ShenZhen Chenyee Technology Co., Ltd.	CN	18C6
+Shenzhen Jiuzhou Electric Co.,LTD	CN	5C62
+Shenzhen XGTEC Technology Co,.Ltd.	CN	A06A
+Shenzhen iComm Semiconductor CO.,LTD	CN	7C9F
+Silvershore Technology Partners	US	5478
+Skyworth Wireless Technology Ltd.	CN	9849
+Syrotech Networks. Ltd.	HK	38E0
+TCT mobile ltd	CN	BC24
+TECNO MOBILE LIMITED	HK	046B
+TOKYO RADAR CORPORATION	JP	806C
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	E8F6
+Texas Instruments	US	B8D9 D4A1
+UBIVELOX	KR	FC6C
+USYS CO.,LTD.	KR	142F
+Vantiva USA LLC	US	FCE3
+Vertex Standard LMR, Inc.	JP	58CF
+WeTelecom Co., Ltd.	KR	B44E
+Wistron Infocomm (Zhongshan) Corporation	CN	08EF
+Wistron Service(Kunshan) Co., Ltd.	CN	18A3
+Xi'an Zhisensor Technologies Co.,Ltd	CN	888F
+Xiaomi Communications Co Ltd	CN	B8E7
+vivo Mobile Communication Co., Ltd.	CN	3035
+zte corporation	CN	684A C0AD FCCE

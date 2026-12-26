@@ -1,0 +1,114 @@
+AI SECURITY Co.Ltd.	JP	8C820
+AIFA TECHNOLOGY CORP.	TW	CC14
+AVM Audiovisuelles Marketing und Computersysteme GmbH	DE	3C2F
+Aivres SYSTEMS INC	US	AC13
+Alcatel-Lucent Shanghai Bell Co., Ltd	CN	5419
+Alibaba cloud computing Co., Ltd	CN	FC4C
+AltoBeam Inc.	CN	6C13 D051
+Amazon Technologies Inc.	US	08BC 803C FC67
+Anhui seeker electronic technology Co.,LTD	CN	8C827
+Apple, Inc.	US	3CF6 40D9 507F 50D8 74CD C000 D037
+Barkodes Bilgisayar Sistemleri Bilgi Iletisim ve Y	TR	8C829
+Beijing Lanbo Technology Co., Ltd.	CN	DCBD
+Beijing ThinRedline Technology Co.,Ltd.	CN	88EFB
+Brocade Communications Systems LLC	US	78E1
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	F054
+China Information Technology Designing&Consulting Institute Co., Ltd.	CN	8C824
+Cisco Systems, Inc	US	00CA 40E8 4C4D 5C2D B051
+Commscope	US	6C04 DC33
+Continetal Automotive Systems Sibiu	RO	BC8D
+DAEYEON Control&Instrument Co,.Ltd	KR	78BD
+David Clark Company	US	50E3
+Draper, Inc.	US	88EFA
+EDAM information & communications	KR	6C82
+EFit partners	BE	8C82D
+Edifier International	CN	18A4
+Electronic Systems Protection, Inc.	US	AC67
+Energet LLC	IL	88EF0
+Enlaps	FR	88EF3
+Espressif Inc.	CN	B004
+Espressif Inc.	VG	08F7 B44A
+Fiberhome Telecommunication Technologies Co.,LTD	CN	9CD8 FCCD
+FightCamp	US	8C821
+GJsun Optical Science and Tech Co.,Ltd.	CN	48D2
+Ghost Autonomy Inc.	US	D8FD
+HUAWEI TECHNOLOGIES CO.,LTD	CN	1C81 2080 28DB 4054 5437 60C5 6451 E860 EC2F
+Hangzhou Ezviz Software Co.,Ltd.	CN	0C4C 78A0
+Hangzhou Hikvision Digital Technology Co.,Ltd.	CN	4442
+Hash Mining s.r.o.	CZ	88EFD
+Hewlett Packard Enterprise	US	20CD 7C2A
+Hisense Home Appliances Group Co.,Ltd.Qingdao Branch	CN	4C37
+Honor Device Co., Ltd.	CN	70BD
+Huawei Device Co., Ltd.	CN	54DB E8CA
+IEEE Registration Authority	US	88EF 8C82
+INGRAM MICRO SERVICES	FR	441E
+IONA Tech	US	88EFE
+Inspur Group Co., Ltd.	CN	C06D
+Intel Corporate	MY	04C8 40B7 70CC 84C8
+Juniper Networks	US	4077
+Kii Audio GmbH	DE	88EF9
+Labpano Technology (Changzhou) Co., Ltd.	CN	88EF5
+Lion Energy	US	8C822
+METRO ELECTRONICS	IN	88EF2
+MHL, LLC	US	7C1D
+Mellanox Technologies, Inc.	US	6014 A44E
+Mobile Create Co.,Ltd.	JP	1059
+NAVER	KR	902F
+NETGEAR	US	947E
+Nebula, Inc	US	C820
+Netskope	US	8C82C
+New H3C Technologies Co., Ltd	CN	94D8
+Nokia Corporation	FI	E070
+POCKETALK CORP.	JP	8C82B
+PROMAX ELECTRONICA SA	ES	4489
+PT communication Systems Pvt LTD	IN	88EF4
+PassivSystems Ltd	GB	40A4
+Precidata	CH	7883
+Private		A4A9
+Prox Dynamics AS	NO	706A
+Qingdao Hisense Communications Co.,Ltd.	CN	A848
+Qstar Technology Co,Ltd	CN	8C825
+Quectel Wireless Solutions Co.,Ltd.	CN	90BF C44E
+Raspberry Pi Trading Ltd	GB	DC32
+Royal Way General Trading LLC	AE	8C823
+Ruckus Wireless	US	C808
+S.M. Dezac S.A.	ES	142C
+SKY UK LIMITED	GB	38CE
+Sagemcom Broadband SAS	FR	3859 88C6
+Samsung Electronics Co.,Ltd	KR	14B9 5839 C8EF FC21
+Schok LLC	US	8C828 8C82A
+ShangHai Huijue Network Communication Equipment CO., Ltd.	CN	8C826
+Shanghai High-Flying Electronics Technology Co.,Ltd	CN	002B
+Shanghai Kanghai Information System CO.,LTD.	CN	88EFC
+Shanghai MXCHIP Information Technology Co., Ltd.	CN	888D
+ShenZhen Hugsun Technology Co.,Ltd.	CN	3012
+ShenZhen KZIot Technology LLC.	CN	88EF6
+Shenzhen Phaten Tech. LTD	CN	34EF
+Shenzhen YAKO Automation Technology Co.,Ltd.	CN	88EF1
+Shenzhen YOUHUA Technology Co., Ltd	CN	6882
+Shine Profit Development Limited	HK	348C
+Sichuan Odot Automation System Co., Ltd.	CN	BCE7
+SignalFire Telemetry	US	403D
+Sonos, Inc.	US	48B8
+Sunitec Enterprise Co.,Ltd	CN	0C94
+Supercomputing Systems AG	CH	A05C
+THINKING TECHNOLOGY CO.,LTD	CN	44E5
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	18F7 8CDF 9C15
+TP-Link Systems Inc	US	5CE6
+TP-Link Systems Inc.	US	5C4F
+TRUWIN	KR	88EF7
+TechPLEX Inc.	KR	88EF8
+Texys International	FR	8C82E
+Tuya Smart Inc.	US	D451
+Universal Electronics, Inc.	US	E434
+Vantiva USA LLC	US	545C
+WEIFANG GOERTEK ELECTRONICS CO.,LTD	CN	24FA
+Whaley Technology Co.Ltd	CN	9C9D
+Wu Qi Technologies,Inc.	CN	D8F0
+Xaptum, Inc.	US	B0F5
+Xiaomi Communications Co Ltd	CN	200C
+Zhejiang Tmall Technology Co., Ltd.	CN	B478
+Zhongshan Readboy Electronics Co.,Ltd	CN	648F
+seca gmbh & co. kg	DE	28AC
+vivo Mobile Communication Co., Ltd.	CN	3C16
+zte corporation	CN	245E A868

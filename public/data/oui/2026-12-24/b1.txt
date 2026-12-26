@@ -1,0 +1,107 @@
+ATH system	CZ	6085
+AVO DEVELOPMENT LTD	GB	389E3
+Acuro Networks, Inc	US	EC06
+Advantech Czech	CZ	C46B
+Aeroespacial Guosheng Technology Co., Ltd	CN	389EA
+AltoBeam Inc.	CN	F49C
+Amissiontech Co., Ltd	CN	384EA
+Apple, Inc.	US	34EB 4C99 5027 6C33 8453 84E4 A497 C8CD E46C F8DD
+Arantia 2010 S.L.	ES	A421
+Arcadyan Corporation	TW	30B5 CC48
+Avaya Inc	US	3C5B
+BT&COM CO.,LTD	KR	B8C7
+Basalte BVBA	BE	389E4
+Beijing Memblaze Technology Co Ltd	CN	389E7
+Beijing Nebula Link Technology Co., Ltd	CN	90E0
+Belden Mooresville	US	AC81
+BoCo Inc.	JP	389E8
+Brookhaven National Laboratory	US	384E5
+CLOUD NETWORK TECHNOLOGY SINGAPORE PTE. LTD.	CN	10DF
+Cisco Meraki	US	BCD3
+Cisco Systems, Inc	US	00E3 5C2E A8D4 D890
+Commscope	US	704E 9034
+DCL COMMUNICATION PTE. LTD.	SG	384E9
+Dallas Delta Corporation	AU	389ED
+Dell Inc.	US	901C F856
+Delta Control GmbH	DE	8868
+Doepke Schaltgeräte GmbH	DE	389E9
+ELPROMA ELEKTRONIKA SP Z O O	PL	5040
+EYKON Solutions S.A.	GR	9877
+Earda Technologies co Ltd	CN	9CDC
+Eltex Enterprise LTD	KZ	ECE0
+Ericsson AB	SE	F007
+Espressif Inc.	VG	4476
+Espressif Systems (Singapore) Pte. Ltd	SG	5845
+Freedompro Srl	IT	389E1
+Gesellschaft industrieller Technologien	DE	389EC
+Google, Inc.	US	A05C
+Guangzhou Sunrise Technology Co., Ltd.	CN	384EC
+H. ZANDER GmbH & Co. KG	DE	A4EE
+HDANYWHERE	GB	389E2
+HP Inc.	US	A83B
+HUAWEI TECHNOLOGIES CO.,LTD	CN	10F8 405C 4C6C 5421 7C5D C4D9 CC82 D410 F832
+Hewlett Packard	US	ECD7
+Hewlett Packard Enterprise	US	D8DE
+Hon Hai Precision Ind. Co.,Ltd.	CN	38DB
+Honor Device Co., Ltd.	CN	B8EA
+Huawei Device Co., Ltd.	CN	588F E407 F03F
+Huizhou GYXX Technology Co., Ltd	CN	384EB
+IEEE Registration Authority	US	384E 389E
+IYO, Inc	US	68C9
+Industrial Software Co	BG	1426
+InfiniWing, Inc.	US	14C8
+Integrated Device Technology (Malaysia) Sdn. Bhd.	MY	2C15
+Intel Corporate	MY	8811 9076 9C50 A4C1 E8FC
+Juniper Networks	US	D822
+Le Shi Zhi Xin Electronic Technology (Tianjin) Limited	CN	D469
+Lightning Telecommunications Technology Co. Ltd	CN	F464
+Marssun	TW	384E2
+Mellanox Technologies, Inc.	US	2CB7
+Microsoft Corporation	US	84E2
+Mojo Networks, Inc.	US	88E1
+Motorola Mobility LLC, a Lenovo Company	US	9041
+NACE	US	384E7
+NEC Platforms, Ltd.	JP	1C7F
+Noitom Robotics Technology (Beijing) Co.,Ltd.	CN	384E4
+Nokia	CA	F01D
+Oceanblue Cloud Technology Limited	HK	5C5F
+Panasonic Mobile Communications Co.,Ltd.	JP	D82A
+Power Electronics International Inc.	US	3064
+Prama Hikvision India Private Limited	IN	2405
+Private		384ED
+QNION Co.,Ltd	KR	384E8
+QRONOZ CO., Ltd.	TW	384E3
+Qiao Information Technology (Zhengzhou) Co., Ltd.	CN	1885
+Qorvo	SG	C8EE
+Ruckus Wireless	US	4CCD
+SHARP CORPORATION	JP	BC81
+SHENZHEN FENDA TECHNOLOGY CO., LTD	CN	ACEE
+SHENZHEN HUARUIAN TECHNOLOGY CO.,LTD	CN	DC31
+SHINEMAN(SHENZHEN) Tech. Cor., Ltd.	CN	2833
+Sagemcom Broadband SAS	FR	5C3E EC57
+Samsung Electronics Co.,Ltd	KR	04A1 580F 703D 9044 940A BCF3 CC1A D028
+Satelco AG	CH	7C77
+Shanghai Yuxun Network Technology Co., Ltd.	CN	38B6
+ShenZhen Cando Electronics Co.,Ltd	CN	A000
+ShenZhen ShuaiXian Electronic Equipment Co.Ltd	CN	389EE
+Shenzhen Mondo Technology Co,.Ltd	CN	384E1
+Shenzhen Skyworth Digital Technology CO., Ltd	CN	D0CA
+Shenzhen Tian Kun Technology Co.,LTD.	CN	FC0D
+Shenzhen Tongchuang Mechatronics co,LtD.	CN	384E0
+Siemens AG Energy Management Division	DE	B45A
+Sonicwall	US	1869
+Sonotronic Nagel GmbH	DE	382D
+Star Electronics GmbH & CoKG	DE	389E5
+System Q Ltd	GB	389EB
+TP-LINK TECHNOLOGIES CO.,LTD.	CN	6C58
+TP-Link Systems Inc.	US	3426
+Texas Instruments	US	34F7 B013 F063
+Thrust Networks	ID	389E6
+Triple Jump Medical	IL	389E0
+Universal Robots A/S	DK	384E6
+Vantiva Technologies Belgium	BE	A4E9
+Wattwatchers Pty Ld	AU	3C7F
+Xiaomi Communications Co Ltd	CN	0467
+Zhejiang Dahua Technology Co., Ltd.	CN	F4C2
+Zoho Business Services LLP - ZBS Nagpur,	IN	384EE
+zte corporation	CN	B094 C001
