@@ -1,0 +1,64 @@
+---
+title: What leaves your device
+description: Which tools send what you enter, when they do it, and every outside service that receives something.
+---
+
+import Services from "../../../components/services.astro"
+
+44 of the 63 tools never send what you enter. The 19 networked tools send it to the services named under their title, straight from your browser or the desktop app. No NetDash server sits in between, because there is none.
+
+This page is about the tools. The [privacy page](/legal/privacy/) also covers hosting, page counts, what stays in your browser and your rights.
+
+## When something is sent
+
+- **Most tools wait** until you press the button.
+- **[What Is My IP](/tools/my-connection/)** looks up your own address as soon as it opens.
+- **A link to a result** of [Lookup](/tools/lookup/) or [CVE Lookup](/tools/cve-lookup/) starts that lookup when it is opened.
+- **The desktop app** checks for a new version only when you choose that in its menu. It then asks GitHub.
+
+Every service a tool asks also sees your IP address, as any website does. With a probe test, the host you test sees the probe, and the probe network sees you. In the desktop app, tests that run on your device show your own address to the host.
+
+## What is in a link
+
+Many tools keep what you enter in the page address, so that you can bookmark or share it. When such an address is opened or reloaded, the company that hosts the site receives it with the request. The tools for passwords, tokens, keys, JSON, certificates, captured packets and email headers keep that text out of the address. Most others do not, so leave secrets out of them.
+
+## On every page
+
+- **Hosting.** Vercel receives your IP address, browser details and the address of the page.
+- **Page counts.** Vercel Web Analytics records the path of the page, never the part after `?` or `#`, and sets no cookies. It does not load when the browser sends Do Not Track or Global Privacy Control, or in the desktop app.
+- **Fonts and scripts.** They ship with the site.
+- **Sign-in.** Google's sign-in service is contacted when you open the sign-in box, and on each visit while you stay signed in. It may set cookies of its own.
+
+## What your browser keeps
+
+NetDash sets no cookies. All of this is kept on the device until you clear the site's data. Signing in copies your projects to your account, and a Globalping token goes to Globalping with each test.
+
+| Where           | What                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Local storage   | your projects, copies of projects shared with you, the last six tools with their input, pinned tools, speed test results, test locations |
+| Local storage   | the theme, the menu layout, and your own Globalping token if you add one                                                                 |
+| Local storage   | whether you are signed in, with your account id and email address; signing out removes the id and the address                            |
+| Session storage | some recent answers, so a service with a small quota is not asked twice; gone when the tab closes                                        |
+| Cache storage   | the pages you opened and the files they need, so they work offline; never your input or results                                          |
+| IndexedDB       | the session of Firebase Auth, once you sign in                                                                                           |
+
+A page is saved by its path alone: the [service worker](https://github.com/sunnypatell/netdash-toolkit/blob/main/public/sw.js) drops the part of the address that holds your input. The desktop app does not need this, because the pages come with it.
+
+## In the desktop app
+
+Tests that run from your computer connect to the host you name directly.
+
+- **DNS Tools** can also ask your computer's own resolver, Quad9, OpenDNS, AdGuard or a server you name. Its trace asks the root servers and each name server after them.
+- **IP and Domain Blocklist Check** can ask your computer's own resolver.
+- **What Is My IP** traces the first steps to Cloudflare's `1.1.1.1`.
+- **A traceroute** asks Team Cymru, through your DNS server, which network each public router belongs to.
+
+The app sends no usage or crash reports.
+
+## Every service
+
+The table, the privacy page and the note under each tool all come from [`lib/net/services.ts`](https://github.com/sunnypatell/netdash-toolkit/blob/main/lib/net/services.ts). A test fails when the code calls a host that is not in that file.
+
+<Services />
+
+Signing in contacts Google as well. [Accounts and projects](/docs/privacy/accounts-and-projects/) explains that.
