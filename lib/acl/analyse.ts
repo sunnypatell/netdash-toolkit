@@ -224,7 +224,7 @@ const ADMIN_PORTS: ReadonlyArray<[port: number, name: string]> = [
 const listed = (items: readonly string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
 
-const deniesAll = (rule: ResolvedRule) =>
+export const deniesAll = (rule: ResolvedRule) =>
   rule.action === "deny" &&
   rule.protocols.length === 0 &&
   !rule.established &&
@@ -235,12 +235,13 @@ interface ReviewOptions {
   // some rules are still being written, so nothing can be said about all of them
   partial?: boolean
   allowOnly?: boolean
+  allowsOthers?: boolean
 }
 
 export function reviewRules(
   rules: readonly ResolvedRule[],
   rest: Rest,
-  { partial = false, allowOnly = false }: ReviewOptions = {}
+  { partial = false, allowOnly = false, allowsOthers = false }: ReviewOptions = {}
 ): Finding[] {
   const findings: Finding[] = []
   rules.forEach((rule, index) => {
@@ -312,13 +313,14 @@ export function reviewRules(
   // someone who wrote deny any any means it
   if (
     rest !== "permit" &&
+    !allowsOthers &&
     rules.every((rule) => rule.action === "deny") &&
     !rules.some(deniesAll)
   ) {
     findings.push({
       id: "no-permit",
       severity: "risk",
-      title: "Nothing is allowed: every rule denies, and so does the last line.",
+      title: "This list allows nothing: every rule denies, and so does the last line.",
       why: allowOnly
         ? "A security group can only allow, so it cannot block just what you listed. Use a network ACL for that."
         : "To block only what you listed, permit everything else. That opens all the rest. If nothing should get through, leave it as it is.",

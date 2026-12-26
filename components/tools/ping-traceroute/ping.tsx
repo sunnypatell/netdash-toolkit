@@ -378,8 +378,7 @@ function countriesOf(rows: readonly PingRow[]) {
 const cellsOf = (row: PingRow) => [
   row.from,
   row.network,
-  row.failure ??
-    (row.avg !== null ? `${row.avg.toFixed(1)} ms` : row.pending ? "not finished" : "no reply"),
+  row.failure ?? (row.avg !== null ? formatMs(row.avg) : row.pending ? "not finished" : "no reply"),
   row.loss === null ? "" : `${Math.round(row.loss)}% loss`,
 ]
 

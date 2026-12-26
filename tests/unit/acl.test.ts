@@ -832,6 +832,13 @@ describe("clouds and windows", () => {
     expect(output.problems).toMatchObject([{ number: 2 }])
     expect(output.text).not.toContain("Block")
   })
+
+  it("puts the windows default back when the rules are undone", () => {
+    const output = build("windows-firewall", "deny tcp any any 445", { rest: "permit" })
+    expect(output.text).toContain("-Action Block")
+    expect(output.apply).toContain("-DefaultInboundAction Allow")
+    expect(output.notes.at(-1)).toContain("-DefaultInboundAction Block")
+  })
 })
 
 describe("every platform", () => {

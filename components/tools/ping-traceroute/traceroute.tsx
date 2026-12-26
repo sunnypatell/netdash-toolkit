@@ -39,6 +39,7 @@ import {
   type PathReport,
   type PingProtocol,
 } from "@/lib/net/ping"
+import { formatMs } from "@/lib/net/globalping/results"
 import { nonPublicReason } from "@/lib/net/target"
 import { cn } from "@/lib/utils"
 
@@ -264,7 +265,7 @@ const cellsOf = (hop: PathHop) => [
   hop.ip ?? "*",
   hop.name ?? "",
   hop.asn ? `AS${hop.asn}` : "",
-  hop.avg !== null ? `${hop.avg.toFixed(1)} ms` : hop.ip ? "not timed" : "no reply",
+  hop.avg !== null ? formatMs(hop.avg) : hop.ip ? "not timed" : "no reply",
   hop.ip ? `${Math.round(hop.loss)}% loss` : "",
 ]
 

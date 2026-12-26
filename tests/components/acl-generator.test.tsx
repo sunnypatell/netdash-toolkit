@@ -145,16 +145,24 @@ describe("acl generator", () => {
     expect(config()).toContain("20 permit ip any any")
     expect(permit()).toBeNull()
     expect(document.activeElement).toBe(screen.getByLabelText("Everything else"))
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }))
-    expect(config()).toContain("20 deny ip any any")
+    // an undo here would take every later rule with it, and the menu already turns it back
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+    cleanup()
+    open("?rules=deny;ip;192.168.50.0/24;;any;;;")
+    expect(permit()).toBeTruthy()
     // half a list has no last word yet
     fireEvent.click(screen.getByRole("button", { name: "Blank rule" }))
     expect(permit()).toBeNull()
     cleanup()
     // a security group could not write the rule once the rest is open
     open("?platform=aws-sg&rules=deny;ip;192.168.50.0/24;;any;;;")
-    expect(screen.getByText(/Nothing is allowed: every rule denies/)).toBeTruthy()
+    expect(screen.getByText(/This list allows nothing: every rule denies/)).toBeTruthy()
     expect(permit()).toBeNull()
+    cleanup()
+    // windows keeps the allow rules it already has, so one block is a whole list there
+    open("?platform=windows-firewall&rules=deny;tcp;any;;any;445;;")
+    expect(screen.queryByText(/This list allows nothing/)).toBeNull()
+    expect(config()).toContain("-Action Block -Protocol TCP -LocalPort 445")
   })
 
   it("opens a link in the platform it names, and says which rules do not fit", () => {

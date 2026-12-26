@@ -1,5 +1,5 @@
 import type { IpVersion } from "@/lib/net/cidr"
-import { touches } from "../analyse"
+import { deniesAll, touches } from "../analyse"
 import { TCP, UDP, type AclSpec, type PortRange, type ResolvedRule } from "../model"
 import { formatEndpoints } from "../resolve"
 import {
@@ -336,16 +336,17 @@ function buildWindows(spec: AclSpec): PlatformOutput {
 
   const reasonToSkip = (rule: ResolvedRule): RuleProblem | "covered" | null => {
     if (rule.action === "permit") return null
-    if (laterPermit(rule, written, spec) === null) return "covered"
     const earlier = written.find(
       (other) => other.number < rule.number && other.action === "permit" && touches(rule, other)
     )
-    return earlier
-      ? {
-          number: rule.number,
-          message: `Windows applies every block before any allow, so this would also stop what rule ${earlier.number} permits. Make the two rules apart.`,
-        }
-      : null
+    const needless = laterPermit(rule, written, spec) === null
+    // a block is still worth writing: it beats the allow rules already on the machine
+    if (!earlier) return needless && deniesAll(rule) ? "covered" : null
+    if (needless) return "covered"
+    return {
+      number: rule.number,
+      message: `Windows applies every block before any allow, so this would also stop what rule ${earlier.number} permits. Make the two rules apart.`,
+    }
   }
 
   for (const rule of written) {
@@ -432,7 +433,7 @@ function buildWindows(spec: AclSpec): PlatformOutput {
       ...(spec.rules.some((rule) => rule.log)
         ? ["Windows logs per profile, not per rule: Set-NetFirewallProfile -LogAllowed True."]
         : []),
-      `Undo with Remove-NetFirewallRule -Group ${psQuoted(spec.name)}`,
+      `Undo with Remove-NetFirewallRule -Group ${psQuoted(spec.name)}; Set-NetFirewallProfile -Profile Domain,Private,Public -Default${direction}Action ${inbound ? "Block" : "Allow"}`,
     ],
   }
 }
@@ -446,5 +447,6 @@ export const WINDOWS_PLATFORM: AclPlatform = {
   extension: "ps1",
   mime: "text/plain",
   nameError: plainName(63),
+  allowsOthers: ["in"],
   build: buildWindows,
 }

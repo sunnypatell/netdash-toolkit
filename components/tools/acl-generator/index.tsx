@@ -203,15 +203,16 @@ export function ACLGenerator() {
   const unresolved = checked.filter((item) => !item.resolved).map((item) => item.number)
   const partial = unresolved.length > 0
   const allowOnly = platform.allowOnly === true
+  const allowsOthers = platform.allowsOthers?.includes(direction) === true
   const findings = useMemo(
-    () => reviewRules(resolved, query.end, { partial, allowOnly }),
-    [resolved, query.end, partial, allowOnly]
+    () => reviewRules(resolved, query.end, { partial, allowOnly, allowsOthers }),
+    [resolved, query.end, partial, allowOnly, allowsOthers]
   )
   const permitRest = () => {
     // the button goes away with its finding
     list.current?.querySelector<HTMLElement>("[data-rest]")?.focus()
     void setQuery({ end: "permit" })
-    setNotice({ text: "Everything else is now permitted.", undo: now })
+    setNotice(null)
   }
 
   const output =
