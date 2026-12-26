@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "4.0.0",
+      "type": "major",
+      "title": "Rebuilt, with every tool working in the browser",
+      "changes": [
+        "15 new tools, including Lookup, DNS Propagation, What Is My IP, Speed Test, Subdomain Finder, Blocklist Check, CVE Lookup and Packet Decoder",
+        "Ping, traceroute, port checks, certificates and response headers now run in the browser, from probes around the world",
+        "One search for everything: paste an address, domain, hash, certificate or mail header and get an answer in place",
+        "Every tool names the services it asks, and when",
+        "Projects save a result from most tools, to load back or to read as a dated report",
+        "A new design for light, dark, keyboard, screen reader and phone",
+        "The desktop app has native ping, traceroute, port scans, DNS, TLS and WHOIS, and signs in to sync projects",
+        "Results stay when you go back to a tool, and pages you have opened keep working without a connection",
+        "Terms, privacy, acceptable use and credits pages"
+      ],
+      "technical": [
+        "Next.js 16, React 19.3 and Electron 45",
+        "The CORS proxies are gone: requests go straight to the service that answers",
+        "Firestore rules check shared projects field by field, and nobody can list accounts",
+        "The desktop app is sandboxed and serves its pages from app:// in place of a local port",
+        "A test fails when a tool asks a service the privacy page does not name"
+      ]
+    },
+    {
       "version": "3.0.1",
       "type": "patch",
       "title": "Supply-chain hardened releases",
