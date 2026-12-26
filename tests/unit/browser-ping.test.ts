@@ -1,98 +1,96 @@
-import { describe, expect, it, vi } from "vitest"
-import {
-  attemptHttpProbe,
-  describeTransport,
-  formatProbeError,
-  parsePingTarget,
-  transportForUrl,
-} from "@/lib/browser-ping"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { jitterOf, median, networkTime, timeRoundTrips } from "@/lib/browser-ping"
 
-describe("parsePingTarget", () => {
-  it("defaults a bare host to the page's own scheme", () => {
-    expect(parsePingTarget("example.com", true)?.urls).toEqual(["https://example.com"])
-    expect(parsePingTarget("example.com", false)?.urls).toEqual([
-      "http://example.com",
-      "https://example.com",
-    ])
+const URL_UNDER_TEST = "https://edge.example/ping"
+
+afterEach(() => vi.restoreAllMocks())
+
+describe("median and jitter", () => {
+  it("averages the middle pair and has no answer for nothing", () => {
+    expect(median([4, 1, 3])).toBe(3)
+    expect(median([4, 1, 3, 2])).toBe(2.5)
+    expect(median([])).toBeNull()
   })
 
-  it("says so when it had to drop the http probe the user asked for", () => {
-    const target = parsePingTarget("http://example.com", true)
-    // the https attempt is still worth making, but the user asked for http
-    expect(target?.urls).toEqual(["https://example.com"])
-    expect(target?.insecureDropped).toBe(true)
-  })
-
-  it("does not claim a drop when the user never asked for http", () => {
-    expect(parsePingTarget("example.com", true)?.insecureDropped).toBe(false)
-    expect(parsePingTarget("https://example.com", true)?.insecureDropped).toBe(false)
-  })
-
-  it("keeps an explicit http target on an http page", () => {
-    expect(parsePingTarget("http://example.com", false)?.urls).toEqual([
-      "http://example.com",
-      "https://example.com",
-    ])
-  })
-
-  it("brackets a bare ipv6 literal", () => {
-    const target = parsePingTarget("2001:db8::1", true)
-    expect(target?.urls).toEqual(["https://[2001:db8::1]"])
-    expect(target?.displayHost).toBe("[2001:db8::1]")
-  })
-
-  it("keeps a port in the display label", () => {
-    expect(parsePingTarget("example.com:8443", true)?.displayHost).toBe("example.com:8443")
-  })
-
-  it("rejects a scheme that cannot be fetched", () => {
-    expect(parsePingTarget("ftp://example.com", false)).toBeNull()
-    expect(parsePingTarget("   ", false)).toBeNull()
+  it("measures jitter between neighbours, not around the mean", () => {
+    expect(jitterOf([10, 14, 12])).toBe(3)
+    expect(jitterOf([10])).toBeNull()
   })
 })
 
-describe("transport labelling", () => {
-  it("never calls an http round trip an icmp round trip", () => {
-    expect(transportForUrl("https://example.com")).toBe("https-round-trip")
-    expect(transportForUrl("http://example.com")).toBe("http-round-trip")
-    expect(describeTransport("https-round-trip")).toMatch(/TLS handshake/)
-    expect(describeTransport("icmp")).toMatch(/ICMP echo/)
+describe("networkTime", () => {
+  const entry = { startTime: 100, requestStart: 110, responseStart: 140 }
+
+  it("takes off what the server says it spent", () => {
+    expect(networkTime({ ...entry, serverTiming: [{ duration: 4 }, { duration: 13 }] }, 100)).toBe(
+      13
+    )
+  })
+
+  it("keeps the raw wait when the server claims more than all of it", () => {
+    expect(networkTime({ ...entry, serverTiming: [{ duration: 40 }] }, 100)).toBe(30)
+  })
+
+  it("has no answer when the host withheld its timing, or the entry is an older one", () => {
+    expect(networkTime({ ...entry, requestStart: 0 }, 100)).toBeNull()
+    expect(networkTime(entry, 200)).toBeNull()
+    expect(networkTime(undefined, 0)).toBeNull()
   })
 })
 
-describe("attemptHttpProbe", () => {
-  it("falls back from HEAD to GET and records which one answered", async () => {
-    const probe = vi.fn(async (_url: string, method: "HEAD" | "GET") => {
-      if (method === "HEAD") throw new Error("405")
+describe("timeRoundTrips", () => {
+  // every request takes the next duration on a clock the test owns
+  function clock(durations: number[]) {
+    let now = 0
+    vi.spyOn(performance, "now").mockImplementation(() => now)
+    vi.spyOn(performance, "getEntriesByName").mockReturnValue([])
+    return vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+      now += durations.shift() ?? 0
+      return new Response("")
     })
-    let ticks = 0
-    const outcome = await attemptHttpProbe("https://example.com", probe, () => (ticks += 3))
-    expect(outcome.success).toBe(true)
-    expect(outcome.methodUsed).toBe("GET")
-    expect(outcome.methodFallback).toBe(true)
-    expect(probe).toHaveBeenCalledTimes(2)
+  }
+  const { signal } = new AbortController()
+
+  it("drops the request that opened the connection", async () => {
+    const fetchMock = clock([250, 20, 22, 24])
+    const result = await timeRoundTrips(URL_UNDER_TEST, { signal, samples: 3 })
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(result).toMatchObject({ samples: [20, 22, 24], sent: 3, median: 22, exact: false })
   })
 
-  it("keeps the last error when both methods fail", async () => {
-    const outcome = await attemptHttpProbe("https://example.com", async () => {
-      throw new DOMException("aborted", "AbortError")
+  it("sends no custom header, so nothing needs a preflight", async () => {
+    const fetchMock = clock([1, 1])
+    await timeRoundTrips(URL_UNDER_TEST, { signal, samples: 1 })
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ mode: "no-cors", cache: "no-store" })
+    expect(fetchMock.mock.calls[0][1]?.headers).toBeUndefined()
+  })
+
+  it("asks a host that never opened only once", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Load failed"))
+    const result = await timeRoundTrips(URL_UNDER_TEST, { signal, samples: 5 })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(result).toMatchObject({ samples: [], sent: 1, median: null })
+  })
+
+  it("counts a request that failed halfway as lost", async () => {
+    let turn = 0
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+      if (turn++ === 2) throw new TypeError("Failed to fetch")
+      return new Response("")
     })
-    expect(outcome.success).toBe(false)
-    expect(formatProbeError(outcome.error)).toBe("Request timed out")
+    const result = await timeRoundTrips(URL_UNDER_TEST, { signal, samples: 4 })
+    expect(result.sent).toBe(4)
+    expect(result.samples).toHaveLength(3)
   })
 
-  it("does not try GET when HEAD already answered", async () => {
-    const probe = vi.fn(async () => undefined)
-    const outcome = await attemptHttpProbe("https://example.com", probe)
-    expect(probe).toHaveBeenCalledTimes(1)
-    expect(outcome.methodUsed).toBe("HEAD")
-    expect(outcome.methodFallback).toBe(false)
-  })
-})
-
-describe("formatProbeError", () => {
-  it("never claims to know why a no-cors probe failed", () => {
-    expect(formatProbeError({})).toMatch(/unreachable, blocked, or not answering/)
-    expect(formatProbeError(new Error("Failed to fetch"))).toBe("Failed to fetch")
+  it("stops when told to", async () => {
+    const controller = new AbortController()
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+      controller.abort()
+      throw new DOMException("Aborted", "AbortError")
+    })
+    await expect(
+      timeRoundTrips(URL_UNDER_TEST, { signal: controller.signal })
+    ).rejects.toMatchObject({ name: "AbortError" })
   })
 })

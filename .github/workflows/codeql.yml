@@ -1,21 +1,17 @@
-# codeql: static analysis for the app code (js/ts) AND the github actions
-# workflows themselves (the `actions` language pack catches workflow
-# injection / untrusted-checkout patterns).
 name: CodeQL
 
+# no schedule: github switches off a scheduled workflow, push runs included, after 60 quiet days
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "0 6 * * 1" # weekly, monday 06:00 utc
 
 permissions:
   contents: read
 
 concurrency:
-  group: codeql-${{ github.ref }}-${{ github.event_name }}
+  group: codeql-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,12 +39,16 @@ jobs:
           persist-credentials: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # tests match urls loosely on purpose
+          config: |
+            paths-ignore:
+              - tests
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "/language:${{ matrix.language }}"

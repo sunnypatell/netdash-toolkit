@@ -1,8 +1,9 @@
-blank_issues_enabled: false
+# the app's error page opens a blank issue with the page already filled in
+blank_issues_enabled: true
 contact_links:
-  - name: GitHub Discussions
+  - name: Ask a question
     url: https://github.com/sunnypatell/netdash-toolkit/discussions
-    about: Ask questions, share ideas, and connect with the community
-  - name: Security Vulnerabilities
+    about: How to use a tool, or what a result means
+  - name: Report a security problem
     url: https://github.com/sunnypatell/netdash-toolkit/security/advisories/new
-    about: Report security vulnerabilities privately (do not create public issues for security concerns)
+    about: Privately, please. Do not open a public issue for it

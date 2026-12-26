@@ -11,7 +11,7 @@ Three programs share one repository: the Next.js app, the Electron main process,
 | -------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `app/`               | App Router routes and `globals.css`                                          | `(shell)` is a route group; everything except `/auth/*` renders inside the app chrome |
 | `components/`        | React components, including `components/tools/`                              | one entry per registry entry, lazily imported                                         |
-| `components/tools/`  | one file or one directory per tool, plus `shared/`                           | 53 tool entries, 1:1 with the registry; `shared/` is a helper, not a tool             |
+| `components/tools/`  | one file or one directory per tool, plus `shared/`                           | 63 tool entries, 1:1 with the registry; `shared/` is a helper, not a tool             |
 | `lib/`               | all pure logic and every network client                                      | this is where the testable code lives                                                 |
 | `lib/reference/`     | static reference data: ports, protocol numbers, address ranges               | data, not logic                                                                       |
 | `contexts/`          | auth and project React contexts                                              | the only two providers with state that outlives a route                               |

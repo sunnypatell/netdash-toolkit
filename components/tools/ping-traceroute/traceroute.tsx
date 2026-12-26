@@ -29,14 +29,20 @@ import { useIsElectron } from "@/components/use-is-electron"
 import { PLACES } from "@/lib/net/globalping/locations"
 import {
   lossMatters,
+  readPingTarget,
   traceFromHere,
   traceFromPlace,
+  traceText,
   type PathHop,
   type PathReport,
   type PingProtocol,
 } from "@/lib/net/ping"
-import { nonPublicReason, parseHost, targetText } from "@/lib/net/target"
+import { nonPublicReason } from "@/lib/net/target"
 import { cn } from "@/lib/utils"
+
+interface Trace extends PathReport {
+  host: string
+}
 
 const HERE = "here"
 const EXAMPLES = ["example.com", "github.com", "9.9.9.9"]
@@ -54,29 +60,31 @@ export default function TraceroutePanel({
   const [protocol, setProtocol] = useState<PingProtocol>("icmp")
   const [invalid, setInvalid] = useState<string | null>(null)
 
-  const trace = useRun<[string], PathReport>(({ signal, update }, target) =>
-    from === HERE
-      ? traceFromHere(target, signal, update)
-      : traceFromPlace(target, from, protocol, signal)
-  )
+  const trace = useRun<[string], Trace>(async ({ signal, update }, target) => {
+    const named = (report: PathReport) => ({ ...report, host: target })
+    return named(
+      from === HERE
+        ? await traceFromHere(target, signal, (report) => update(named(report)))
+        : await traceFromPlace(target, from, protocol, signal)
+    )
+  })
 
   const start = (value: string) => {
-    const target = parseHost(value)
+    const target = readPingTarget(value)
     if (!target) return setInvalid("Enter a host name or an IP address, such as example.com.")
-    const text = targetText(target)
-    const reason = nonPublicReason(text)
-    if (reason && from !== HERE) {
+    if (target.hidden && from !== HERE) {
       return setInvalid(
-        `${text} is a ${reason} address, so probes on the internet cannot reach it. ${
+        `${target.hidden}, so probes on the internet cannot reach it. ${
           desktop ? "Trace it from this device instead." : "The desktop app can."
         }`
       )
     }
     setInvalid(null)
-    trace.run(text)
+    trace.run(target.host)
   }
 
   const { data } = trace
+  const headline = data && !trace.busy ? traceText(data, data.host, trace.at !== null) : ""
   const slowest = Math.max(0, ...(data?.hops ?? []).map((hop) => hop.avg ?? 0))
 
   return (
@@ -123,7 +131,7 @@ export default function TraceroutePanel({
       </TargetForm>
 
       <p role="status" className="sr-only">
-        {data && !trace.busy ? headline(data) : ""}
+        {headline}
       </p>
 
       {trace.error !== null && <RunError error={trace.error} onRetry={() => start(host)} />}
@@ -139,16 +147,16 @@ export default function TraceroutePanel({
       {data && (
         <div className="space-y-4">
           <Section
-            title={trace.busy ? "Tracing" : headline(data)}
+            title={headline || `Tracing ${data.host}`}
             description={`From ${data.from}`}
-            aside={!trace.busy ? <CopyButton value={toText(data.hops)} label="path" /> : undefined}
+            aside={!trace.busy ? <CopyButton value={toText(data)} label="path" /> : undefined}
           >
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-10 text-right">Hop</TableHead>
                   <TableHead>Router</TableHead>
-                  <TableHead>Network</TableHead>
+                  <TableHead className="hidden sm:table-cell">Network</TableHead>
                   <TableHead className="text-right">Loss</TableHead>
                   <TableHead className="text-right">Average</TableHead>
                 </TableRow>
@@ -162,7 +170,9 @@ export default function TraceroutePanel({
                     <TableCell className="whitespace-normal">
                       <HopAddress hop={hop} />
                     </TableCell>
-                    <TableCell>{hop.asn && <Entity value={`AS${hop.asn}`} />}</TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      {hop.asn && <Entity value={`AS${hop.asn}`} />}
+                    </TableCell>
                     <TableCell
                       className={cn(
                         "tabular text-right font-mono",
@@ -172,7 +182,10 @@ export default function TraceroutePanel({
                       {hop.ip ? `${Math.round(hop.loss)}%` : ""}
                     </TableCell>
                     <TableCell className="text-right">
-                      {hop.ip ? <Latency ms={hop.avg} max={slowest} /> : null}
+                      {hop.ip && hop.avg !== null && <Latency ms={hop.avg} max={slowest} />}
+                      {hop.ip && hop.avg === null && (
+                        <span className="text-muted-foreground text-sm">Not timed</span>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -205,27 +218,26 @@ function HopAddress({ hop }: { hop: PathHop }) {
       {hop.name && (
         <span className="text-muted-foreground block text-xs break-all">{hop.name}</span>
       )}
+      {/* the network column has no room on a phone */}
+      {hop.asn && (
+        <span className="block text-xs sm:hidden">
+          <Entity value={`AS${hop.asn}`} />
+        </span>
+      )}
     </>
   )
 }
 
-function headline(report: PathReport): string {
-  const last = report.hops.findLast((hop) => hop.ip !== null)
-  if (report.reached) return `Reached in ${report.hops.length} hops`
-  return last ? `Replies stop after hop ${last.hop}` : "No router replied"
-}
-
-function toText(hops: readonly PathHop[]): string {
-  return hops
-    .map((hop) =>
-      [
-        hop.hop,
-        hop.ip ?? "*",
-        hop.name ?? "",
-        hop.asn ? `AS${hop.asn}` : "",
-        hop.avg === null ? "no reply" : `${hop.avg.toFixed(1)} ms`,
-        `${Math.round(hop.loss)}% loss`,
-      ].join("\t")
-    )
-    .join("\n")
+function toText({ host, from, hops }: Trace): string {
+  const lines = hops.map((hop) =>
+    [
+      hop.hop,
+      hop.ip ?? "*",
+      hop.name ?? "",
+      hop.asn ? `AS${hop.asn}` : "",
+      hop.avg !== null ? `${hop.avg.toFixed(1)} ms` : hop.ip ? "not timed" : "no reply",
+      hop.ip ? `${Math.round(hop.loss)}% loss` : "",
+    ].join("\t")
+  )
+  return [`traceroute ${host} from ${from}`, ...lines].join("\n")
 }

@@ -1,52 +1,70 @@
-// rfc 9083 for the json, rfc 9224 for the bootstrap, rfc 8056 for epp-derived status values
+// rfc 9083 for the json, rfc 7095 for contacts, rfc 8056 for epp status values, rfc 9537 for redaction
 
-export type LookupType = "domain" | "ip" | "asn"
-
-export interface RDAPEntity {
-  handle?: string
-  roles?: string[]
-  vcardArray?: [string, Array<[string, Record<string, unknown>, string, string | string[]]>]
-  entities?: RDAPEntity[]
-  remarks?: Array<{ title?: string; description?: string[] }>
-}
-
-export interface RDAPNameserver {
-  ldhName: string
-  ipAddresses?: { v4?: string[]; v6?: string[] }
-}
-
-export interface RDAPEvent {
-  eventAction: string
-  eventDate: string
-}
+export type JCardField = [
+  name: string,
+  params: Record<string, unknown>,
+  type: string,
+  value: unknown,
+  ...more: unknown[],
+]
 
 export interface RDAPLink {
   rel?: string
   href?: string
-  value?: string
+  value?: string | null
+  type?: string
 }
 
-export interface RDAPDomainResponse {
+export interface RDAPEvent {
+  eventAction: string
+  eventDate?: string
+}
+
+export interface RDAPRemark {
+  title?: string
+  description?: string[]
+}
+
+export interface RDAPEntity {
+  handle?: string
+  roles?: string[]
+  vcardArray?: [string, JCardField[]]
+  entities?: RDAPEntity[]
+  remarks?: RDAPRemark[]
+  publicIds?: { type?: string; identifier?: string }[]
+  links?: RDAPLink[]
+}
+
+export interface RDAPNameserver {
+  ldhName?: string
+  ipAddresses?: { v4?: string[]; v6?: string[] }
+}
+
+export interface RDAPRedaction {
+  name?: { type?: string; description?: string }
+  reason?: { description?: string }
+}
+
+interface RDAPObject {
   objectClassName?: string
   handle?: string
-  ldhName: string
-  unicodeName?: string
   status?: string[]
   events?: RDAPEvent[]
   entities?: RDAPEntity[]
-  nameservers?: RDAPNameserver[]
-  secureDNS?: { delegationSigned?: boolean; zoneSigned?: boolean }
   links?: RDAPLink[]
-  notices?: Array<{ title?: string; description?: string[] }>
-  redacted?: Array<{
-    name?: { type?: string; description?: string }
-    reason?: { description?: string }
-  }>
+  remarks?: RDAPRemark[]
+  redacted?: RDAPRedaction[]
+  port43?: string
 }
 
-export interface RDAPIPResponse {
-  objectClassName?: string
-  handle?: string
+export interface RDAPDomainResponse extends RDAPObject {
+  ldhName?: string
+  unicodeName?: string
+  nameservers?: RDAPNameserver[]
+  secureDNS?: { delegationSigned?: boolean; zoneSigned?: boolean }
+}
+
+export interface RDAPIPResponse extends RDAPObject {
   startAddress?: string
   endAddress?: string
   ipVersion?: string
@@ -54,90 +72,214 @@ export interface RDAPIPResponse {
   type?: string
   country?: string
   parentHandle?: string
-  status?: string[]
-  events?: RDAPEvent[]
-  entities?: RDAPEntity[]
-  cidr0_cidrs?: Array<{ v4prefix?: string; v6prefix?: string; length: number }>
-  links?: RDAPLink[]
+  cidr0_cidrs?: { v4prefix?: string; v6prefix?: string; length: number }[]
 }
 
-export interface RDAPASNResponse {
-  objectClassName?: string
-  handle?: string
+export interface RDAPASNResponse extends RDAPObject {
   startAutnum?: number
   endAutnum?: number
   name?: string
   type?: string
   country?: string
-  status?: string[]
-  events?: RDAPEvent[]
-  entities?: RDAPEntity[]
-  links?: RDAPLink[]
 }
 
 export interface ParsedContact {
   handle?: string
+  // "org", "group" or "individual"
+  kind?: string
   name?: string
   organization?: string
   emails: string[]
   phones: string[]
   address?: string
+  // a contact form, which many registrars publish in place of an address
+  url?: string
   roles: string[]
+  // the server sent a placeholder where a value should be
+  withheld: boolean
   // how deep in the entity tree this contact was found (rfc 9083 5.1)
   depth: number
 }
 
-export function detectQueryType(input: string): LookupType {
-  const trimmed = input.trim().toLowerCase()
-  if (/^(as)?\d+$/i.test(trimmed)) return "asn"
-  if (/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(trimmed)) return "ip"
-  if (/^[a-f0-9:]+$/i.test(trimmed) && trimmed.includes(":")) return "ip"
-  return "domain"
+const PLACEHOLDER = /\bredacted\b|not disclosed|withheld for privacy|^statutory masking/i
+
+// adr components can be arrays of street lines, and some servers only fill the label parameter
+function textOf(value: unknown): string[] {
+  const flat: unknown[] = Array.isArray(value) ? value.flat(2) : [value]
+  return flat.filter((part): part is string => typeof part === "string" && part.trim() !== "")
 }
 
-export function cleanQuery(input: string, type: LookupType): string {
-  let clean = input.trim().toLowerCase()
-  if (type === "domain") {
-    clean = clean.replace(/^https?:\/\//, "")
-    clean = clean.split("/")[0]
-    clean = clean.split(":")[0]
-    // rfc 9083 3: the query is an ldh name, and a trailing root dot is not part of it
-    clean = clean.replace(/\.$/, "")
-  } else if (type === "asn") {
-    clean = clean.replace(/^as/i, "")
+// rfc 7095 3: keep every tel and email, since a single-slot parse let a fax overwrite the voice
+export function parseJCard(entity: RDAPEntity, depth = 0): ParsedContact {
+  const contact: ParsedContact = {
+    handle: entity.handle,
+    roles: entity.roles ?? [],
+    emails: [],
+    phones: [],
+    withheld: false,
+    depth,
   }
-  return clean
+
+  for (const [property, params, , value] of entity.vcardArray?.[1] ?? []) {
+    const all = textOf(value)
+    const shown = all.filter((part) => !PLACEHOLDER.test(part))
+    if (shown.length < all.length) contact.withheld = true
+    if (property === "adr") {
+      // rfc 6350 6.3.1: adr is a 7-component structured value, in order
+      const label = textOf(params?.label).flatMap((text) => text.split(/\s*\n\s*/))
+      const parts = shown.length > 0 ? shown : label.filter((part) => !PLACEHOLDER.test(part))
+      if (parts.length > 0) contact.address ??= parts.join(", ")
+      continue
+    }
+    if (shown.length === 0) continue
+    switch (property) {
+      case "kind":
+        contact.kind ??= shown[0]
+        break
+      case "fn":
+        contact.name ??= shown.join(" ")
+        break
+      case "org":
+        contact.organization ??= shown.join(" ")
+        break
+      case "email":
+        contact.emails.push(...shown)
+        break
+      case "tel":
+        contact.phones.push(...shown.map((phone) => phone.replace(/^tel:/i, "")))
+        break
+      case "contact-uri":
+        contact.url ??= shown[0]
+        break
+    }
+  }
+  contact.emails = [...new Set(contact.emails)]
+  contact.phones = [...new Set(contact.phones)]
+  return contact
 }
 
-export type StatusTone = "positive" | "negative" | "warning" | "neutral"
+// rfc 9083 5.1: an entity may embed entities, and the registrar's abuse contact usually sits one level down
+export function flattenEntities(entities: RDAPEntity[] | undefined, depth = 0): ParsedContact[] {
+  if (!entities || depth > 4) return []
+  return entities.flatMap((entity) => [
+    parseJCard(entity, depth),
+    ...flattenEntities(entity.entities, depth + 1),
+  ])
+}
 
-// exact match, not substring: "inactive" contains "active" and "revoked" contains "ok"
-const POSITIVE_STATUSES = new Set(["active", "validated"])
-const NEGATIVE_STATUSES = new Set([
-  "inactive",
-  "client hold",
-  "server hold",
-  "pending delete",
-  "redemption period",
-  "removed",
-  "revoked",
-])
-const WARNING_STATUSES = new Set([
-  "locked",
-  "obscured",
-  "private",
-  "proxy",
-  "associated",
-  "add period",
-  "auto renew period",
-  "renew period",
-  "transfer period",
-  "pending create",
-  "pending renew",
-  "pending restore",
-  "pending transfer",
-  "pending update",
-])
+export const contactName = (contact: ParsedContact | undefined): string | undefined =>
+  contact?.organization ?? contact?.name
+
+const reachable = (contact: ParsedContact) =>
+  Boolean(contact.emails.length || contact.phones.length || contact.url || contact.address)
+
+const overlap = (a: readonly string[], b: readonly string[]) => a.some((item) => b.includes(item))
+
+const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a, ...b])]
+
+function sameParty(a: ParsedContact, b: ParsedContact): boolean {
+  if (overlap(a.roles, b.roles)) {
+    return overlap(a.emails, b.emails) || overlap(a.phones, b.phones)
+  }
+  return (
+    a.name === b.name &&
+    a.organization === b.organization &&
+    a.emails.join() === b.emails.join() &&
+    a.phones.join() === b.phones.join()
+  )
+}
+
+// one entry per party: a record repeats the same one under several roles and at several depths,
+// and names people it gives no way to reach
+export function distinctContacts(contacts: readonly ParsedContact[]): ParsedContact[] {
+  const parties: ParsedContact[] = []
+  for (const contact of contacts) {
+    const named = contactName(contact) && contact.kind !== "individual" && contact.depth === 0
+    if (!reachable(contact) && !(named && overlap(contact.roles, ["registrant", "registrar"]))) {
+      continue
+    }
+    const at = parties.findIndex((party) => sameParty(party, contact))
+    if (at < 0) {
+      parties.push(contact)
+      continue
+    }
+    const seen = parties[at]
+    parties[at] = {
+      ...contact,
+      ...seen,
+      name: seen.name ?? contact.name,
+      organization: seen.organization ?? contact.organization,
+      url: seen.url ?? contact.url,
+      address: seen.address ?? contact.address,
+      emails: union(seen.emails, contact.emails),
+      phones: union(seen.phones, contact.phones),
+      roles: union(seen.roles, contact.roles),
+    }
+  }
+  return parties
+}
+
+// ripe lists the maintainer object as a registrant too, so a real organisation goes first
+export function findHolder(contacts: readonly ParsedContact[]): ParsedContact | undefined {
+  const holders = contacts.filter(
+    (contact) => contact.roles.includes("registrant") && contactName(contact)
+  )
+  return holders.find((contact) => contact.kind === "org") ?? holders[0]
+}
+
+export function abuseEmails(contacts: readonly ParsedContact[]): string[] {
+  const abuse = contacts.filter((contact) => contact.roles.includes("abuse"))
+  return [...new Set(abuse.flatMap((contact) => contact.emails))]
+}
+
+// an empty contact list beside a redaction block means "not published", not "does not exist"
+export function redactedFieldNames(response: { redacted?: RDAPRedaction[] }): string[] {
+  const names = (response.redacted ?? [])
+    .map((entry) => entry.name?.description ?? entry.name?.type ?? "")
+    // a withheld registry id tells nobody anything
+    .filter((name) => name && !/\bID$/.test(name))
+  return [...new Set(names)]
+}
+
+// servers without rfc 9537 leave a placeholder in the contact instead of a list of names
+export function withheldFields(
+  response: { redacted?: RDAPRedaction[] },
+  contacts: readonly ParsedContact[]
+): string[] {
+  const declared = redactedFieldNames(response)
+  if (declared.length > 0) return declared
+  const roles = contacts.filter((contact) => contact.withheld).flatMap((contact) => contact.roles)
+  return [...new Set(roles)].map(
+    (role) => `${role.charAt(0).toUpperCase()}${role.slice(1)} contact details`
+  )
+}
+
+export function eventDate(events: RDAPEvent[] | undefined, ...actions: string[]) {
+  for (const action of actions) {
+    const found = events?.find((event) => event.eventAction.toLowerCase() === action)?.eventDate
+    if (found && !Number.isNaN(Date.parse(found))) return found
+  }
+  return undefined
+}
+
+export function selfLink(links: RDAPLink[] | undefined): string | undefined {
+  return links?.find((link) => link.rel === "self")?.href
+}
+
+// a thin registry points at the registrar's own server for the rest of the record
+export function registrarLink(response: RDAPDomainResponse): string | undefined {
+  return response.links?.find(
+    (link) => link.rel === "related" && /^https:\/\/.+\/domain\//i.test(link.href ?? "")
+  )?.href
+}
+
+// rfc 9083 6: an error body is { errorCode, title, description[] }
+export function rdapErrorText(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null) return undefined
+  const { title, description } = body as { title?: unknown; description?: unknown }
+  const parts = [title, ...(Array.isArray(description) ? description : [])]
+  return parts.filter((part) => typeof part === "string" && part).join(": ") || undefined
+}
 
 // some servers send the epp camelCase spelling instead of the rdap value
 export function normalizeStatus(status: string): string {
@@ -149,130 +291,76 @@ export function normalizeStatus(status: string): string {
     .replace(/\s+/g, " ")
 }
 
-export function classifyStatus(status: string): StatusTone {
-  const normalized = normalizeStatus(status)
-  if (POSITIVE_STATUSES.has(normalized)) return "positive"
-  if (NEGATIVE_STATUSES.has(normalized)) return "negative"
-  if (WARNING_STATUSES.has(normalized)) return "warning"
-  if (/\bprohibited\b/.test(normalized)) return "warning"
-  return "neutral"
+// problem: the name does not work or is about to be lost. watch: something is under way
+export type StatusTone = "ok" | "lock" | "watch" | "problem" | "neutral"
+
+export interface StatusMeaning {
+  code: string
+  tone: StatusTone
+  meaning: string
 }
 
-// rfc 7095 3: keep every tel and email, since a single-slot parse let a fax overwrite the voice
-export function parseJCard(entity: RDAPEntity, depth = 0): ParsedContact {
-  const contact: ParsedContact = {
-    handle: entity.handle,
-    roles: entity.roles ?? [],
-    emails: [],
-    phones: [],
-    depth,
+const STATUS: Record<string, [StatusTone, string]> = {
+  active: ["ok", "Registered, with no holds."],
+  ok: ["ok", "Registered, with no holds or locks."],
+  // the words denic, jprs and tci use for the same thing
+  connect: ["ok", "Registered and set up in DNS."],
+  connected: ["ok", "Registered and set up in DNS."],
+  validated: ["ok", "The registrant's identity has been checked."],
+  inactive: ["problem", "Registered, but no name servers are set, so nothing on it resolves."],
+  "client hold": [
+    "problem",
+    "The registrar has taken it out of DNS, usually over payment, a failed contact check or a dispute.",
+  ],
+  "server hold": ["problem", "The registry has taken it out of DNS, often for legal reasons."],
+  "redemption period": [
+    "problem",
+    "Deleted, but the last owner can still get it back for a fee, usually for 30 days.",
+  ],
+  "pending delete": [
+    "problem",
+    "About to be deleted and released, usually within 5 days. It can no longer be renewed.",
+  ],
+  "pending restore": ["watch", "The last owner has asked for it back after deletion."],
+  removed: ["problem", "The registration has been removed."],
+  revoked: ["problem", "The registration has been revoked."],
+  "add period": ["neutral", "Registered in the last few days."],
+  "auto renew period": [
+    "watch",
+    "Renewed automatically at expiry. The registrar can still undo that for up to 45 days.",
+  ],
+  "renew period": ["neutral", "Renewed in the last few days."],
+  "transfer period": ["neutral", "Moved to another registrar in the last few days."],
+  "pending create": ["watch", "The registration is still being processed."],
+  "pending renew": ["watch", "A renewal is being processed."],
+  "pending transfer": ["watch", "A move to another registrar is under way."],
+  "pending update": ["watch", "A change is being processed."],
+  locked: ["lock", "Changes are blocked until it is unlocked."],
+  obscured: ["neutral", "Some of the registration data has been altered for privacy."],
+  private: ["neutral", "The registration data is not public."],
+  proxy: ["neutral", "Registered through a privacy or proxy service."],
+  associated: ["neutral", "In use by another registry object."],
+  administrative: ["neutral", "Held by the registry for its own use."],
+  reserved: ["neutral", "Held back by the registry."],
+}
+
+const LOCKS: Record<string, string> = {
+  transfer: "It cannot be moved to another registrar until this lock is lifted.",
+  delete: "It cannot be deleted until this lock is lifted.",
+  update: "Its records cannot be changed until this lock is lifted.",
+  renew: "It cannot be renewed until this lock is lifted.",
+}
+
+export function explainStatus(status: string): StatusMeaning {
+  const code = normalizeStatus(status)
+  const known = STATUS[code]
+  if (known) return { code, tone: known[0], meaning: known[1] }
+  const lock = /^(?:(client|server) )?(transfer|delete|update|renew) prohibited$/.exec(code)
+  if (lock) {
+    const by = lock[1] && `Set by the ${lock[1] === "client" ? "registrar" : "registry"}. `
+    // the one lock that hurts the owner
+    const tone = lock[2] === "renew" ? "watch" : "lock"
+    return { code, tone, meaning: `${by ?? ""}${LOCKS[lock[2]]}` }
   }
-
-  for (const field of entity.vcardArray?.[1] ?? []) {
-    const [property, , , value] = field
-    const flat = Array.isArray(value) ? value.filter(Boolean) : [value]
-    switch (property) {
-      case "fn":
-        contact.name = contact.name ?? flat.join(" ")
-        break
-      case "org":
-        contact.organization = contact.organization ?? flat.join(" ")
-        break
-      case "email":
-        contact.emails.push(...flat)
-        break
-      case "tel":
-        contact.phones.push(...flat)
-        break
-      case "adr":
-        // rfc 6350 6.3.1: adr is a 7-component structured value, in order
-        if (Array.isArray(value)) contact.address = value.filter(Boolean).join(", ")
-        break
-    }
-  }
-  return contact
-}
-
-// rfc 9083 5.1: an entity may embed entities. the registrar's abuse contact
-// usually lives one level down, and a flat pass dropped it silently.
-export function flattenEntities(entities: RDAPEntity[] | undefined, depth = 0): ParsedContact[] {
-  if (!entities || depth > 4) return []
-  return entities.flatMap((entity) => [
-    parseJCard(entity, depth),
-    ...flattenEntities(entity.entities, depth + 1),
-  ])
-}
-
-// rfc 9537 lets a server declare which fields it withheld. an empty contact list
-// with a redaction block means "not published", not "does not exist".
-export function redactedFieldNames(response: RDAPDomainResponse): string[] {
-  return (response.redacted ?? [])
-    .map((entry) => entry.name?.description ?? entry.name?.type ?? "")
-    .filter(Boolean)
-}
-
-export interface RdapError {
-  message: string
-  // true when the failure is "no rdap service for this tld", not "not registered"
-  noService: boolean
-}
-
-// rfc 9083 6: an error body is { errorCode, title, description[] }
-export function parseRdapError(status: number, body: unknown, query: string): RdapError {
-  const payload = (body ?? {}) as { title?: string; description?: unknown; errorCode?: number }
-  const description = Array.isArray(payload.description)
-    ? payload.description.filter((d): d is string => typeof d === "string").join(" ")
-    : undefined
-  const detail = [payload.title, description].filter(Boolean).join(" - ")
-
-  if (status === 404) {
-    return {
-      noService: true,
-      message: detail
-        ? `The RDAP service answered 404: ${detail}`
-        : `No RDAP answer for ${query}. Either the object is not registered, or its registry publishes no RDAP service - rdap.org returns 404 for both, and RFC 9224 bootstrapping cannot tell them apart from here.`,
-    }
-  }
-  if (status === 501 || status === 400) {
-    return {
-      noService: true,
-      message: detail || `The RDAP service does not support this query type (HTTP ${status}).`,
-    }
-  }
-  return {
-    noService: false,
-    message: detail ? `Lookup failed (HTTP ${status}): ${detail}` : `Lookup failed: HTTP ${status}`,
-  }
-}
-
-// rdap.org only redirects per rfc 9224, so the answer comes from the authoritative registry
-const BOOTSTRAP = "https://rdap.org"
-
-export const RDAP_PATHS: Record<LookupType, string> = {
-  domain: "domain",
-  ip: "ip",
-  asn: "autnum",
-}
-
-export interface RdapLookup<T> {
-  data: T
-  // rfc 9083 4.2: the self link names the server that actually answered
-  authoritativeUrl?: string
-}
-
-export async function fetchRdap<T>(type: LookupType, query: string): Promise<RdapLookup<T>> {
-  const url = `${BOOTSTRAP}/${RDAP_PATHS[type]}/${encodeURIComponent(query)}`
-  const response = await fetch(url, { headers: { Accept: "application/rdap+json" } })
-
-  if (!response.ok) {
-    const body = await response.json().catch(() => null)
-    throw new Error(parseRdapError(response.status, body, query).message)
-  }
-
-  const data = (await response.json()) as T & { links?: RDAPLink[] }
-  return { data, authoritativeUrl: selfLink(data.links) }
-}
-
-export function selfLink(links: RDAPLink[] | undefined): string | undefined {
-  return links?.find((link) => link.rel === "self")?.href
+  return { code, tone: "neutral", meaning: "No standard meaning is defined for this code." }
 }

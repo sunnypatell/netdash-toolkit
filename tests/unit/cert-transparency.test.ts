@@ -1,56 +1,81 @@
-import { describe, expect, it } from "vitest"
-import {
-  cleanHostname,
-  coversHost,
-  daysUntil,
-  sortIssuancesByExpiry,
-  type CtIssuance,
-} from "@/lib/cert-transparency"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { issuedCertificates } from "@/lib/cert-transparency"
+import { clearCache } from "@/lib/net/cache"
 
-describe("cleanHostname", () => {
-  it("reduces anything the user pastes to a hostname", () => {
-    expect(cleanHostname("HTTPS://Example.com:8443/path?q=1")).toBe("example.com")
-    expect(cleanHostname("  example.com  ")).toBe("example.com")
-  })
-})
+describe("issuedCertificates", () => {
+  const { signal } = new AbortController()
 
-describe("coversHost (rfc 6125 6.4.3)", () => {
-  it("matches an exact name", () => {
-    expect(coversHost(["example.com"], "example.com")).toBe(true)
-  })
+  beforeEach(clearCache)
+  afterEach(() => vi.unstubAllGlobals())
 
-  it("lets a wildcard cover exactly one label", () => {
-    expect(coversHost(["*.example.com"], "www.example.com")).toBe(true)
-    expect(coversHost(["*.example.com"], "a.b.example.com")).toBe(false)
-    expect(coversHost(["*.example.com"], "example.com")).toBe(false)
-  })
+  // each entry is one page, by size; a string is a failure
+  function stubPages(pages: (number | "blocked")[]) {
+    let id = 0
+    const spy = vi.fn(async (_url: string) => {
+      const size = pages.shift() ?? 0
+      if (size === "blocked") throw new TypeError("Failed to fetch")
+      const batch = Array.from({ length: size }, () => {
+        id++
+        const start = new Date(Date.UTC(2026, 0, 1) + id * 86_400_000).toISOString()
+        return { id: String(id), dns_names: ["example.com"], not_before: start, not_after: start }
+      })
+      return new Response(JSON.stringify(batch))
+    })
+    vi.stubGlobal("fetch", spy)
+    return () => spy.mock.calls.map(([url]) => new URL(url).searchParams)
+  }
+  const after = (asked: URLSearchParams[]) => asked.map((query) => query.get("after"))
 
-  it("is false for an unrelated name and for no names at all", () => {
-    expect(coversHost(["other.com"], "example.com")).toBe(false)
-    expect(coversHost(undefined, "example.com")).toBe(false)
-  })
-})
-
-describe("daysUntil", () => {
-  it("counts forward and backward from a fixed now", () => {
-    const now = Date.parse("2026-01-01T00:00:00Z")
-    expect(daysUntil("2026-01-31T00:00:00Z", now)).toBe(30)
-    expect(daysUntil("2025-12-02T00:00:00Z", now)).toBe(-30)
+  it("reads to the last page, where the newest certificate is, and not past it", async () => {
+    const asked = stubPages([100, 100, 7])
+    const { certificates, complete } = await issuedCertificates("example.com", signal)
+    expect(certificates).toHaveLength(207)
+    expect(certificates[0].id).toBe("207")
+    expect(complete).toBe(true)
+    expect(after(asked())).toEqual([null, "100", "200"])
   })
 
-  it("returns null rather than a number it cannot justify", () => {
-    expect(daysUntil(undefined)).toBeNull()
-    expect(daysUntil("not a date")).toBeNull()
+  it("asks for wildcards on one host and for every name on a whole domain", async () => {
+    const asked = stubPages([1, 1])
+    await issuedCertificates("www.example.com", signal)
+    await issuedCertificates("example.com", signal, true)
+    const [host, domain] = asked()
+    expect([host.get("match_wildcards"), host.get("include_subdomains")]).toEqual(["true", null])
+    expect([domain.get("match_wildcards"), domain.get("include_subdomains")]).toEqual([
+      null,
+      "true",
+    ])
   })
-})
 
-describe("sortIssuancesByExpiry", () => {
-  it("puts the newest expiry first without mutating the input", () => {
-    const input: CtIssuance[] = [
-      { id: "a", not_after: "2026-01-01T00:00:00Z" },
-      { id: "b", not_after: "2027-01-01T00:00:00Z" },
-    ]
-    expect(sortIssuancesByExpiry(input).map((c) => c.id)).toEqual(["b", "a"])
-    expect(input.map((c) => c.id)).toEqual(["a", "b"])
+  it("asks once however many tools want the list", async () => {
+    const asked = stubPages([3])
+    await Promise.all([
+      issuedCertificates("example.com", signal),
+      issuedCertificates("example.com", signal),
+    ])
+    await issuedCertificates("example.com", signal)
+    expect(asked()).toHaveLength(1)
+  })
+
+  it("keeps what it has when a later page fails, and carries on from there", async () => {
+    const asked = stubPages([100, "blocked", 7])
+    const cut = await issuedCertificates("example.com", signal)
+    expect(cut.certificates).toHaveLength(100)
+    expect(cut.complete).toBe(false)
+    expect(cut.error).toBeTruthy()
+    expect(await issuedCertificates("example.com", signal)).toMatchObject({ complete: true })
+    expect(after(asked())).toEqual([null, "100", "100"])
+  })
+
+  it("stops at the page limit and says the list is not whole", async () => {
+    const asked = stubPages(Array(9).fill(100))
+    const list = await issuedCertificates("example.com", signal)
+    expect(list).toMatchObject({ complete: false, error: undefined })
+    expect(asked()).toHaveLength(5)
+  })
+
+  it("throws when the first page fails, so nobody reads it as no certificates", async () => {
+    stubPages(["blocked"])
+    await expect(issuedCertificates("example.com", signal)).rejects.toThrow(/Could not reach/)
   })
 })

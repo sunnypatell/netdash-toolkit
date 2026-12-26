@@ -1,145 +1,101 @@
-import { pageIsHttps } from "./browser-limits"
+import { NetError, requestRaw } from "@/lib/net/request"
 
-// a browser cannot send an ICMP echo, so this number includes dns, tcp, tls and a full
-// request/response and must not be read against ICMP rtt guidance
-export type ProbeTransport = "icmp" | "https-round-trip" | "http-round-trip"
+// a page cannot send icmp. what it can do is time small requests on a connection that is already
+// open, which is one round trip plus whatever the server spends thinking
 
-export interface ReachabilityResult {
-  host: string
-  timestamp: number
-  success: boolean
-  transport: ProbeTransport
-  roundTripMs?: number
-  // icmp only: the desktop app sends several echoes
-  packetsSent?: number
-  packetLossPercent?: number
-  minMs?: number
-  maxMs?: number
-  // http only: which method answered, and whether a scheme fallback was needed
-  methodUsed?: "HEAD" | "GET"
-  schemeFallback?: boolean
-  error?: string
-}
-
-export function describeTransport(transport: ProbeTransport): string {
-  switch (transport) {
-    case "icmp":
-      return "ICMP echo, round-trip time of the packet itself"
-    case "https-round-trip":
-      return "HTTPS round trip: DNS + TCP handshake + TLS handshake + request and response"
-    case "http-round-trip":
-      return "HTTP round trip: DNS + TCP handshake + request and response"
-  }
-}
-
-export interface PingTarget {
-  displayHost: string
-  urls: string[]
-  // set when the requested http:// probe was dropped as mixed content, so the ui can say so
-  insecureDropped: boolean
-}
-
-// a bare "host:port" is not an ipv6 literal. treating any colon as ipv6 bracketed
-// example.com:8443 into [example.com:8443] and then rejected the whole target.
-function looksLikeIPv6Literal(value: string): boolean {
-  return (value.match(/:/g) ?? []).length > 1 && !value.includes("/")
-}
-
-export function parsePingTarget(input: string, https = pageIsHttps()): PingTarget | null {
-  const trimmed = input.trim()
-  if (!trimmed) return null
-
-  const hasScheme = /^[a-zA-Z][a-zA-Z\d+-.]*:\/\//.test(trimmed)
-  const addSchemeIfMissing = () => {
-    const needsBrackets =
-      looksLikeIPv6Literal(trimmed) && !trimmed.startsWith("[") && !trimmed.endsWith("]")
-    const hostPort = needsBrackets ? `[${trimmed}]` : trimmed
-    // default a bare host to the page's own scheme. defaulting to http meant every
-    // probe on the deployed https site was blocked as mixed content before it left.
-    return `${https ? "https" : "http"}://${hostPort}`
-  }
-
-  let url: URL
-  try {
-    url = new URL(hasScheme ? trimmed : addSchemeIfMissing())
-  } catch {
-    return null
-  }
-  if (!["http:", "https:"].includes(url.protocol)) return null
-
-  const primary = url.protocol === "http:" ? "http" : "https"
-  const alternate = primary === "http" ? "https" : "http"
-  const candidates = Array.from(new Set([`${primary}://${url.host}`, `${alternate}://${url.host}`]))
-  const urls = candidates.filter((u) => !(https && u.startsWith("http://")))
-
-  return {
-    displayHost: url.port ? `${url.hostname}:${url.port}` : url.hostname,
-    urls,
-    insecureDropped: hasScheme && primary === "http" && urls.length < candidates.length,
-  }
-}
-
-export function transportForUrl(url: string): ProbeTransport {
-  return url.startsWith("https://") ? "https-round-trip" : "http-round-trip"
-}
-
-function timeoutSignal(ms: number): AbortSignal | undefined {
-  if (typeof AbortController === "undefined") return undefined
-  const withTimeout = (
-    AbortSignal as typeof AbortSignal & { timeout?: (ms: number) => AbortSignal }
-  ).timeout
-  if (typeof withTimeout === "function") return withTimeout(ms)
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), ms)
-  controller.signal.addEventListener("abort", () => clearTimeout(timer), { once: true })
-  return controller.signal
-}
-
-// injectable so the fallback ladder can be tested without touching the network
-export type HttpProbe = (url: string, method: "HEAD" | "GET") => Promise<void>
-
-const defaultProbe: HttpProbe = async (url, method) => {
-  await fetch(url, { method, mode: "no-cors", cache: "no-cache", signal: timeoutSignal(5000) })
-}
-
-export interface AttemptOutcome {
-  success: boolean
-  roundTripMs?: number
-  methodUsed?: "HEAD" | "GET"
-  methodFallback?: boolean
+export interface RoundTrips {
+  // ms, oldest first; the request that opened the connection is not in here
+  samples: number[]
+  sent: number
+  median: number | null
+  // mean change between neighbours, the usual meaning of jitter
+  jitter: number | null
+  // true when the server lets a page see the network part on its own
+  exact: boolean
   error?: unknown
 }
 
-export async function attemptHttpProbe(
-  url: string,
-  probe: HttpProbe = defaultProbe,
-  now: () => number = () => performance.now()
-): Promise<AttemptOutcome> {
-  const methods: Array<"HEAD" | "GET"> = ["HEAD", "GET"]
-  let lastError: unknown = null
-
-  for (let i = 0; i < methods.length; i++) {
-    const start = now()
-    try {
-      await probe(url, methods[i])
-      return {
-        success: true,
-        roundTripMs: now() - start,
-        methodUsed: methods[i],
-        methodFallback: i > 0,
-      }
-    } catch (error) {
-      lastError = error
-    }
-  }
-  return { success: false, error: lastError }
+export interface RoundTripOptions {
+  signal: AbortSignal
+  samples?: number
+  timeoutMs?: number
+  // for hosts that send cors headers; only then is the timing entry there in time to read
+  cors?: boolean
 }
 
-export function formatProbeError(error: unknown): string {
-  if (error instanceof DOMException) {
-    if (error.name === "AbortError") return "Request timed out"
-    return error.message || error.name
+export function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null
+  const sorted = [...values].sort((a, b) => a - b)
+  const half = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
+}
+
+export function jitterOf(samples: readonly number[]): number | null {
+  if (samples.length < 2) return null
+  const steps = samples.slice(1).map((ms, index) => Math.abs(ms - samples[index]))
+  return steps.reduce((sum, step) => sum + step, 0) / steps.length
+}
+
+type TimedEntry = Pick<
+  PerformanceResourceTiming,
+  "startTime" | "requestStart" | "responseStart"
+> & {
+  serverTiming?: readonly { duration: number }[]
+}
+
+// first byte minus request, less the server's own work; zeros mean the host withheld its timing
+export function networkTime(entry: TimedEntry | undefined, startedAt: number): number | null {
+  if (!entry || entry.startTime < startedAt - 1 || !entry.requestStart) return null
+  const busy = (entry.serverTiming ?? []).reduce((sum, part) => sum + part.duration, 0)
+  const ms = entry.responseStart - entry.requestStart
+  // some servers round their own time up past the whole wait
+  return ms > busy ? ms - busy : ms
+}
+
+export async function timeRoundTrips(
+  url: string,
+  { signal, samples = 5, timeoutMs = 5000, cors = false }: RoundTripOptions
+): Promise<RoundTrips> {
+  const times: number[] = []
+  let sent = 0
+  let exact = true
+  let failure: unknown
+
+  for (let turn = 0; turn <= samples; turn++) {
+    const startedAt = performance.now()
+    if (turn > 0) sent++
+    try {
+      const res = await requestRaw(url, {
+        mode: cors ? "cors" : "no-cors",
+        cache: "no-store",
+        credentials: "omit",
+        signal,
+        timeoutMs,
+      })
+      const elapsed = performance.now() - startedAt
+      await res.arrayBuffer()
+      // the first request also pays for dns, tcp and tls
+      if (turn === 0) continue
+      const entries = performance.getEntriesByName(url) as PerformanceResourceTiming[]
+      const network = networkTime(entries.at(-1), startedAt)
+      if (network === null) exact = false
+      times.push(network ?? elapsed)
+    } catch (error) {
+      signal.throwIfAborted()
+      failure = error
+      // a host that never opened will not open five times over
+      if (turn === 0 || (error instanceof NetError && error.kind === "offline")) {
+        sent = Math.max(sent, 1)
+        break
+      }
+    }
   }
-  if (error instanceof Error) return error.message
-  return "Host unreachable, blocked, or not answering HTTP"
+  return {
+    samples: times,
+    sent,
+    median: median(times),
+    jitter: jitterOf(times),
+    exact: exact && times.length > 0,
+    ...(failure === undefined ? {} : { error: failure }),
+  }
 }

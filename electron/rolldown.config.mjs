@@ -1,15 +1,18 @@
 import { defineConfig } from "rolldown"
 
-// serve-handler and its tree are inlined, so the packaged app ships no node_modules at all
-export default defineConfig({
-  input: { main: "electron/main.ts", preload: "electron/preload.ts" },
-  platform: "node",
-  external: ["electron"],
-  output: {
-    dir: "dist-electron",
-    format: "cjs",
-    sourcemap: true,
-    cleanDir: true,
-    entryFileNames: "[name].js",
-  },
-})
+// all inlined: the app ships no node_modules, and a sandboxed preload cannot require another file
+export default defineConfig(
+  ["main", "preload"].map((entry, index) => ({
+    input: { [entry]: `electron/${entry}.ts` },
+    platform: "node",
+    tsconfig: "electron/tsconfig.json",
+    external: ["electron"],
+    output: {
+      dir: "dist-electron",
+      format: "cjs",
+      sourcemap: true,
+      cleanDir: index === 0,
+      entryFileNames: "[name].js",
+    },
+  }))
+)

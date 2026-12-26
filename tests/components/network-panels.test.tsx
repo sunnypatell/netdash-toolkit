@@ -40,84 +40,107 @@ afterEach(() => {
 })
 
 describe("panels render independently of their shell", () => {
-  it("http-headers paste panel works from props alone", async () => {
-    const { default: PastePanel } = await import("@/components/tools/http-headers/paste")
-    const onAnalysis = vi.fn()
+  it("http-headers reads pasted headers at once, on this device", async () => {
+    const { HTTPHeaders } = await import("@/components/tools/http-headers")
     render(
-      <PastePanel target="https://example.com" hostLabel="example.com" onAnalysis={onAnalysis} />
+      <Providers searchParams="?url=https%3A%2F%2Fexample.com">
+        <HTTPHeaders />
+      </Providers>
     )
+    await userEvent.click(screen.getByLabelText("Address or raw headers"))
+    await userEvent.paste("HTTP/2 200\nx-frame-options: DENY\nserver: nginx")
 
-    expect(screen.getByText(/curl -sS -o \/dev\/null -D - -L https:\/\/example\.com/)).toBeTruthy()
-
-    await userEvent.type(
-      screen.getByLabelText(/raw response headers/i),
-      "HTTP/2 200{enter}x-frame-options: DENY"
-    )
-    await userEvent.click(screen.getByRole("button", { name: /analyze pasted headers/i }))
-
-    expect(onAnalysis).toHaveBeenCalledTimes(1)
-    const analysis = onAnalysis.mock.calls[0][0]
-    expect(analysis.source).toBe("pasted")
-    expect(analysis.blocks[0].status).toBe(200)
+    expect(
+      await screen.findByText(
+        "example.com answered 200 OK over HTTP/2: the request worked. It came through nginx."
+      )
+    ).toBeTruthy()
+    expect(screen.getByText("No site may show this page in a frame")).toBeTruthy()
+    expect(screen.getByText(/Read from the text you pasted/)).toBeTruthy()
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it("security-headers grade report renders a verdict from a block, with no shell", async () => {
-    const { GradeReport } = await import("@/components/tools/security-headers/grade-report")
-    const { parseResponseBlocks } = await import("@/lib/http-header-parse")
+  it("http-headers does not pin pasted headers on the address they replaced", async () => {
+    const { HTTPHeaders } = await import("@/components/tools/http-headers")
     render(
-      <GradeReport
-        input={{
-          label: "example.com",
-          source: "pasted",
-          url: "https://example.com",
-          blocks: parseResponseBlocks("HTTP/2 200\nstrict-transport-security: max-age=0"),
-        }}
-      />
+      <Providers searchParams="?url=https%3A%2F%2Fexample.com">
+        <HTTPHeaders />
+      </Providers>
     )
-    // present but inert has to read differently from missing
-    expect(await screen.findByText(/Sent, but does nothing/)).toBeTruthy()
-    expect(screen.getByText(/max-age=0 signals the user agent/)).toBeTruthy()
+    const field = screen.getByLabelText("Address or raw headers") as HTMLTextAreaElement
+    await userEvent.click(field)
+    field.setSelectionRange(0, field.value.length)
+    await userEvent.paste("HTTP/2 404\nserver: nginx")
+
+    expect(await screen.findByText(/^The server answered 404 Not Found/)).toBeTruthy()
+    expect(screen.queryByText(/example\.com answered/)).toBeNull()
   })
 
-  it("port-scanner custom panel parses ranges and warns about blocked ports", async () => {
-    const { default: CustomPortsPanel } = await import("@/components/tools/port-scanner/custom")
-    const onScan = vi.fn()
+  it("security-headers tells a header that does nothing apart from a missing one", async () => {
+    const { SecurityHeaders } = await import("@/components/tools/security-headers")
     render(
-      <CustomPortsPanel
-        value="22,80,8000-8002"
-        onValueChange={vi.fn()}
-        disabled={false}
-        browserMode
-        onScan={onScan}
-      />
+      <Providers>
+        <SecurityHeaders />
+      </Providers>
     )
-    expect(screen.getByText("5 ports selected")).toBeTruthy()
-    expect(screen.getByText(/port blocking list/)).toBeTruthy()
+    await userEvent.click(screen.getByLabelText("Address or raw headers"))
+    await userEvent.paste("HTTP/2 200\nstrict-transport-security: max-age=0")
 
-    await userEvent.click(screen.getByRole("button", { name: /scan custom ports/i }))
-    expect(onScan).toHaveBeenCalledWith([22, 80, 8000, 8001, 8002])
+    expect(await screen.findByText("Strict-Transport-Security does nothing")).toBeTruthy()
+    expect(
+      screen.getAllByText(/max-age=0 tells browsers to forget the rule/).length
+    ).toBeGreaterThan(0)
+    expect(screen.getByText("No Content-Security-Policy")).toBeTruthy()
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("redirect-checker reads the address inside a wrapped link without a request", async () => {
+    const { RedirectChecker } = await import("@/components/tools/redirect-checker")
+    const inner = encodeURIComponent("https://example.com/invoice")
+    const link = `https://eur01.safelinks.protection.outlook.com/?url=${inner}&data=05`
+    render(
+      <Providers searchParams={`?url=${encodeURIComponent(link)}`}>
+        <RedirectChecker />
+      </Providers>
+    )
+    expect(screen.getByText("https://example.com/invoice")).toBeTruthy()
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("port-scanner refuses to spend probes on a range, and says what to do instead", async () => {
+    const { PortScanner } = await import("@/components/tools/port-scanner")
+    render(
+      <Providers searchParams="?host=example.com&ports=22,80,8000-8009">
+        <PortScanner />
+      </Providers>
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Test" }))
+    expect(screen.getByRole("alert").textContent).toMatch(/Name up to 5 ports; you have 12/)
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it("whois contacts panel finds a nested entity and names redactions", async () => {
-    const { default: ContactsPanel } = await import("@/components/tools/whois-lookup/contacts")
+    const { Contacts } = await import("@/components/tools/whois-lookup/contacts")
+    const { flattenEntities } = await import("@/lib/rdap")
     render(
-      <ContactsPanel
-        domain={{
-          ldhName: "example.com",
-          entities: [
-            {
-              handle: "REG",
-              roles: ["registrar"],
-              entities: [{ handle: "ABUSE", roles: ["abuse"] }],
-            },
-          ],
-          redacted: [{ name: { description: "Registrant Name" } }],
-        }}
+      <Contacts
+        contacts={flattenEntities([
+          {
+            roles: ["registrar"],
+            vcardArray: ["vcard", [["fn", {}, "text", "Example Registrar"]]],
+            entities: [
+              {
+                roles: ["abuse"],
+                vcardArray: ["vcard", [["email", {}, "text", "abuse@example.com"]]],
+              },
+            ],
+          },
+        ])}
+        withheld={["Registrant Name"]}
       />
     )
-    expect(screen.getByText("REG")).toBeTruthy()
-    expect(screen.getByText("ABUSE")).toBeTruthy()
+    expect(screen.getByText("Example Registrar")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "abuse@example.com" })).toBeTruthy()
     expect(screen.getByText(/Registrant Name/)).toBeTruthy()
   })
 
@@ -125,7 +148,9 @@ describe("panels render independently of their shell", () => {
     const { default: PingPanel } = await import("@/components/tools/ping-traceroute/ping")
     render(<PingPanel host="192.168.1.1" onHostChange={vi.fn()} />)
     await userEvent.click(screen.getByRole("button", { name: "Ping" }))
-    expect((await screen.findByRole("alert")).textContent).toMatch(/private address/)
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /not a public address \(private\)/
+    )
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
@@ -180,10 +205,12 @@ describe("panels render independently of their shell", () => {
     )
     render(<TraceroutePanel host="9.9.9.9" onHostChange={vi.fn()} />)
     await userEvent.click(screen.getByRole("button", { name: "Trace" }))
-    expect(await screen.findByRole("heading", { name: "Reached in 3 hops" })).toBeTruthy()
+    expect(await screen.findByRole("heading", { name: "Reached 9.9.9.9 in 3 hops" })).toBeTruthy()
     expect(screen.getByText("No reply")).toBeTruthy()
     expect(screen.getByText("40%").className).not.toContain("destructive")
-    expect(screen.getByRole("link", { name: "AS19281" }).getAttribute("href")).toContain("AS19281")
+    for (const link of screen.getAllByRole("link", { name: "AS19281" })) {
+      expect(link.getAttribute("href")).toContain("AS19281")
+    }
   })
 })
 
@@ -195,7 +222,29 @@ describe("shells put inputs in the url and nothing on the wire", () => {
         <SecurityHeaders />
       </Providers>
     )
-    expect(await screen.findByRole("button", { name: /fetch headers via relay/i })).toBeTruthy()
+    const field = screen.getByLabelText("Address or raw headers") as HTMLTextAreaElement
+    expect(field.value).toBe("https://example.com")
+    expect(screen.getByRole("button", { name: "Grade" })).toBeTruthy()
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("redirect-checker keeps a link that signs someone in out of the query string", async () => {
+    const { RedirectChecker } = await import("@/components/tools/redirect-checker")
+    const onUrlUpdate = vi.fn()
+    render(
+      <Providers onUrlUpdate={onUrlUpdate}>
+        <RedirectChecker />
+      </Providers>
+    )
+    const field = screen.getByLabelText("Link or raw headers") as HTMLTextAreaElement
+    const link = "https://app.example.com/login?access_token=abc123"
+    await userEvent.click(field)
+    await userEvent.paste(link)
+    await waitFor(() => expect(field.value).toBe(link))
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    for (const [{ searchParams }] of onUrlUpdate.mock.calls) {
+      expect(searchParams.get("url")).toBeNull()
+    }
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
@@ -207,22 +256,37 @@ describe("shells put inputs in the url and nothing on the wire", () => {
         <PortScanner />
       </Providers>
     )
-    await userEvent.type(screen.getByLabelText(/target host/i), "x")
+    await userEvent.type(screen.getByLabelText("Host name or IP address"), "x")
     await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
     expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("host")).toBe("example.comx")
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it("whois opens on the tab a link names once a result exists", async () => {
+  it("whois opens an older link on the lookup and waits to be asked", async () => {
     const { WhoisLookup } = await import("@/components/tools/whois-lookup")
     render(
       <Providers searchParams="?q=example.com&tab=nameservers">
         <WhoisLookup />
       </Providers>
     )
-    expect((screen.getByLabelText(/query/i) as HTMLInputElement).value).toBe("example.com")
+    expect((screen.getByLabelText(/^domain, ip/i) as HTMLInputElement).value).toBe("example.com")
     // a shared link must not trigger a third-party rdap request by itself
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("subdomain-finder does not read a stopped search as no names", async () => {
+    const { SubdomainFinder } = await import("@/components/tools/subdomain-finder")
+    fetchSpy.mockReturnValue(new Promise(() => {}))
+    render(
+      <Providers searchParams="?domain=example.com">
+        <SubdomainFinder />
+      </Providers>
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Find" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Stop" }))
+    expect(screen.getAllByText(/Stopped before any source answered/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/No names on file/)).toBeNull()
+    expect(screen.getByRole("button", { name: "Try again with Cert Spotter" })).toBeTruthy()
   })
 
   it("keeps the lazily loaded panels free of axe violations", async () => {
@@ -232,7 +296,9 @@ describe("shells put inputs in the url and nothing on the wire", () => {
         <HTTPHeaders />
       </Providers>
     )
-    await screen.findByRole("button", { name: /fetch headers via relay/i })
+    await userEvent.click(screen.getByLabelText("Address or raw headers"))
+    await userEvent.paste("HTTP/2 200\nserver: nginx\ncache-control: max-age=60\nset-cookie: a=1")
+    await screen.findByRole("heading", { name: "Caching", level: 2 })
     const results = await axe.run(container, {
       runOnly: {
         type: "tag",

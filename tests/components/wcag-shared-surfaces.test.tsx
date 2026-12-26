@@ -7,7 +7,6 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { AccountSettingsDialog } from "@/components/ui/account-settings-dialog"
 import { LoadFromProject } from "@/components/ui/load-from-project"
-import { PasteParser } from "@/components/ui/paste-parser"
 import { ResultCard } from "@/components/ui/result-card"
 import { SaveToProject } from "@/components/ui/save-to-project"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -50,7 +49,6 @@ async function violationsOf(root: HTMLElement) {
 
 const SURFACES: Array<[string, () => React.ReactElement]> = [
   ["account settings dialog", () => <AccountSettingsDialog open onOpenChange={() => {}} />],
-  ["paste parser", () => <PasteParser onDataParsed={() => {}} />],
   [
     "result card",
     () => (
@@ -251,19 +249,5 @@ describe("3.3.1 / 4.1.3: the shared dialogs identify their own errors", () => {
       </Alert>
     )
     expect(container.querySelector("[data-slot=alert]")?.getAttribute("role")).toBe("alert")
-  })
-
-  it("the paste parser says why an input was rejected instead of doing nothing", async () => {
-    const user = userEvent.setup()
-    render(
-      <Providers>
-        <PasteParser onDataParsed={() => {}} />
-      </Providers>
-    )
-    await user.type(screen.getByLabelText(/network data to parse/i), "this is not network data")
-    await user.click(screen.getByRole("button", { name: /parse data/i }))
-
-    const message = await screen.findByRole("alert")
-    expect(message.textContent).toMatch(/could not be parsed|nothing recognisable/i)
   })
 })

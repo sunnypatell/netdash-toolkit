@@ -2,16 +2,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { CSP_DIRECTIVES, CONTENT_SECURITY_POLICY } from "@/electron/csp"
-import { appOrigins } from "@/electron/navigation"
+import { APP_ORIGIN, originOf } from "@/electron/navigation"
+import { SERVICES } from "@/lib/net/services"
 
-// the host list is derived from the source at test time, so a new third-party call fails ci
+// the hosts the code calls, lib/net/services.ts and SECURITY.md have to agree, or ci fails
 
 const repoRoot = process.cwd()
 const SCAN_DIRS = ["lib", "components", "app", "contexts"]
 const WEB_ORIGIN = new URL(
   JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).homepage
 ).origin
-const DESKTOP_ORIGIN = appOrigins({ isDev: false, staticPort: 17890 })[0]
+const DESKTOP_ORIGIN = APP_ORIGIN
 
 // policy parsing and source matching
 
@@ -36,7 +37,7 @@ function permits(sources: string[], target: string, selfOrigin: string): boolean
   }
   return sources.some((source) => {
     if (source === "'none'") return false
-    if (source === "'self'") return url.origin === selfOrigin
+    if (source === "'self'") return originOf(target) === selfOrigin
     if (source.startsWith("'")) return false
     if (/^[a-z][a-z0-9+.-]*:$/i.test(source)) return url.protocol === source.toLowerCase()
     const match = /^(?:([a-z][a-z0-9+.-]*):\/\/)?(\*\.)?([^/:]+)(?::(\d+|\*))?/i.exec(source)
@@ -60,46 +61,32 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-const LOOKBACK = 120
-const FETCH_CALL = /\bfetch\w*\(/
-// each rule needs the literal against its request target; doc links in href= match none of them
-const FETCH_ARG = /\bfetch\w*\(\s*["'`]?$/
-const ENDPOINT_CONST =
-  /\b(?:const|let|var)\s+[A-Z0-9_]*(?:ENDPOINT|API|RESOLVER|HOST)[A-Z0-9_]*\s*=[^=]*$/
-// not screaming case only: `const observatoryBase = "https://..."` beside a fetch is the same egress
-const CONST_IN_FETCHING_FILE = /\b(?:const|let|var)\s+[A-Za-z_$][A-Za-z0-9_$]*\s*=[^=]*$/
-const URL_BINDING = /(?:^|[^A-Za-z0-9_.])url\s*[:=]\s*["'`]$/
-const SCRIPT_SRC = /\bscript\w*\.src\s*=\s*["'`]$/
+const REQUESTS = /\bfetch\w*\(|\/request"|new RTCPeerConnection/
+const HOST_LITERAL = /(?:https?:\/\/|\bSTUN_HOST = ")([a-z0-9][a-z0-9.-]*\.[a-z0-9]+)/gi
+const SCRIPT_SRC = /\b(?:script\w*\.src|const SCRIPT\w*)\s*=\s*["'`]$/
+// a page the visitor may open, not a request the app makes
+const LINK = /\b(?:home|href|link|\w+Page)\b[^"'`]*["'`]$/
+const LINK_ONLY = new Set(["check.spamhaus.org", "globalping.io", "www.stopforumspam.com"])
 
 interface Egress {
   connect: Map<string, string[]>
   script: Map<string, string[]>
+  // files that request a host the visitor typed
   interpolated: string[]
 }
 
 function scanSource(src: string, rel: string, into: Egress) {
-  const record = (map: Map<string, string[]>, host: string, where: string) => {
-    if (host === new URL(WEB_ORIGIN).hostname) return // 'self' on the web build
+  const requests = REQUESTS.test(src)
+  for (const m of src.matchAll(HOST_LITERAL)) {
+    const host = m[1].toLowerCase()
+    if (host === new URL(WEB_ORIGIN).hostname) continue // 'self' on the web build
+    const before = src.slice(Math.max(0, m.index - 120), m.index)
+    const where = `${rel}:${src.slice(0, m.index).split("\n").length}`
+    const map = SCRIPT_SRC.test(before) ? into.script : into.connect
+    if (map === into.connect && (!requests || LINK.test(before) || LINK_ONLY.has(host))) continue
     map.set(host, [...(map.get(host) ?? []), where])
   }
-  const fileFetches = FETCH_CALL.test(src)
-
-  for (const m of src.matchAll(/https?:\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi)) {
-    const before = src.slice(Math.max(0, m.index - LOOKBACK), m.index).replace(/\s+/g, " ")
-    const where = `${rel}:${src.slice(0, m.index).split("\n").length}`
-    const host = m[1].toLowerCase()
-    if (SCRIPT_SRC.test(before)) record(into.script, host, where)
-    else if (FETCH_ARG.test(before) || ENDPOINT_CONST.test(before))
-      record(into.connect, host, where)
-    else if (fileFetches && (URL_BINDING.test(before) || CONST_IN_FETCHING_FILE.test(before)))
-      record(into.connect, host, where)
-  }
-
-  // a host interpolated into a fetch argument; only direct args are detected, so this is a floor
-  for (const m of src.matchAll(/https?:\/\/\$\{|\}:\/\//g)) {
-    if (!FETCH_CALL.test(src.slice(Math.max(0, m.index - 100), m.index))) continue
-    into.interpolated.push(`${rel}:${src.slice(0, m.index).split("\n").length}`)
-  }
+  if (requests && /https?:\/\/\$\{|\}:\/\//.test(src)) into.interpolated.push(rel)
 }
 
 function emptyEgress(): Egress {
@@ -124,34 +111,33 @@ function connectHostsIn(src: string): string[] {
 }
 
 const egress = scanEgress()
-const DERIVED_HOSTS = [...egress.connect.keys()].sort()
+const CALLED = [...egress.connect.keys()].sort()
+const DISCLOSED = SERVICES.map((service) => service.host).sort()
+// a regional registry is reached by redirect, never by name
+const REDIRECT_ONLY = ["rdap.afrinic.net", "rdap.apnic.net", "rdap.lacnic.net"]
+// one registry per tld, covered by VARIABLE_HOSTS
+const isRegistry = (host: string) => host.startsWith("rdap.") && !DISCLOSED.includes(host)
 
-// the disclosure the derived list is checked against
-
-// the source is the input and SECURITY.md has to keep up with it, so nothing here is hardcoded
 const securityDoc = readFileSync(join(repoRoot, ".github", "SECURITY.md"), "utf8")
 
-function documentedHosts(marker: string): string[] {
-  const block = new RegExp(
-    `<!-- egress:${marker}:start -->([\\s\\S]*?)<!-- egress:${marker}:end -->`
-  )
-  const body = block.exec(securityDoc)?.[1] ?? ""
-  // backticked tokens that are hostnames: the same cells name source files too
-  const hosts = [...body.matchAll(/`([^`]+)`/g)]
-    .map((m) => m[1].trim().toLowerCase())
-    .filter(
-      (token) =>
-        /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/.test(token) && !/\.(ts|tsx|js|json)$/.test(token)
-    )
-  return [...new Set(hosts)].sort()
-}
+const marked = (marker: string) =>
+  new RegExp(`<!-- egress:${marker}:start -->([\\s\\S]*?)<!-- egress:${marker}:end -->`)
+    .exec(securityDoc)?.[1]
+    .trim() ?? ""
 
-const DOCUMENTED_APP_HOSTS = documentedHosts("app")
+const documentedRows = marked("app")
+  .split("\n")
+  .filter((line) => line.startsWith("| `"))
+  .map((line) =>
+    line
+      .split("|")
+      .slice(1, -1)
+      .map((cell) => cell.trim())
+      .join(" | ")
+  )
+
 // the firebase sdk hardcodes these in node_modules, so the doc is their only source here
-const DOCUMENTED_SDK_HOSTS = documentedHosts("sdk")
-const DOCUMENTED_COUNT = Number(
-  /contacts (\d+) fixed third-party hosts/.exec(securityDoc)?.[1] ?? NaN
-)
+const SDK_HOSTS = [...marked("sdk").matchAll(/`([^`]+)`/g)].map((m) => m[1])
 
 const REQUIRED_DIRECTIVES = [
   "default-src",
@@ -263,11 +249,17 @@ describe.each(BUILDS)("%s policy", (_name, policy, selfOrigin) => {
     ).toBe(true)
   })
 
-  it.each(DOCUMENTED_SDK_HOSTS)("reaches %s", (host) => {
+  it("allows the stylesheet the google sign-in prompt brings", () => {
+    expect(permits(policy["style-src"], "https://accounts.google.com/gsi/style", selfOrigin)).toBe(
+      true
+    )
+  })
+
+  it.each(SDK_HOSTS)("reaches %s", (host) => {
     expect(permits(policy["connect-src"], `https://${host}/v1/projects`, selfOrigin)).toBe(true)
   })
 
-  it.each(DERIVED_HOSTS)("reaches %s", (host) => {
+  it.each(DISCLOSED)("reaches %s", (host) => {
     expect(permits(policy["connect-src"], `https://${host}/`, selfOrigin)).toBe(true)
   })
 
@@ -275,7 +267,7 @@ describe.each(BUILDS)("%s policy", (_name, policy, selfOrigin) => {
     expect(permits(policy["script-src"], `https://${host}/`, selfOrigin)).toBe(true)
   })
 
-  it("permits a host the user types, because four tools fetch one", () => {
+  it("permits a host the user types, because some tools fetch one", () => {
     // if this reaches zero, re-derive whether connect-src can drop its scheme sources
     expect(egress.interpolated.length).toBeGreaterThan(0)
     expect(policy["connect-src"]).toContain("https:")
@@ -289,57 +281,56 @@ describe("the egress scan sees the shapes a third-party call is written in", () 
   it.each([
     ["a direct fetch argument", 'await fetch("https://probe.example/v1")'],
     [
-      "a screaming-case endpoint constant",
-      'const PROBE_ENDPOINT = "https://probe.example"\nfetch(`${PROBE_ENDPOINT}/v1`)',
+      "a constant used by a later fetch",
+      'const probeBase = "https://probe.example"\nconst go = () => fetch(`${probeBase}/v1`)',
     ],
     [
-      "a camelCase constant in a fetching file",
-      'const probeBase = "https://probe.example"\nasync function go() { return fetch(`${probeBase}/v1`) }',
-    ],
-    [
-      "a url-keyed property in a fetching file",
-      'const target = { url: "https://probe.example/v1" }\nfetch(target.url)',
+      "a property passed to the request layer",
+      'import { getJson } from "@/lib/net/request"\nconst target = { url: "https://probe.example/v1" }',
     ],
   ])("catches %s", (_shape, source) => {
-    expect(connectHostsIn(source)).toContain("probe.example")
+    expect(connectHostsIn(source)).toEqual(["probe.example"])
   })
 
-  it("does not sweep in a documentation link from a file that never fetches", () => {
+  it("skips a link in a file that never requests anything", () => {
     expect(connectHostsIn('const learnMore = "https://developer.mozilla.org/en-US/"')).toEqual([])
+  })
+
+  it("skips a link beside a request", () => {
+    expect(connectHostsIn('fetch("/x")\nconst a = { home: "https://probe.example/" }')).toEqual([])
   })
 })
 
-describe("egress derived from the source tree", () => {
+describe("every outside service is disclosed", () => {
   it("finds the calls at all", () => {
     // guards against a scanner that silently matches nothing
-    expect(egress.connect.size).toBeGreaterThan(5)
+    expect(egress.connect.size).toBeGreaterThan(20)
     expect(egress.script.size).toBeGreaterThan(0)
   })
 
-  it("is disclosed host for host in SECURITY.md", () => {
-    const provenance = [...egress.connect]
-      .map(([host, where]) => `  ${host} <- ${where.join(", ")}`)
-      .join("\n")
-    expect(
-      DERIVED_HOSTS,
-      `the code and the egress table in .github/SECURITY.md disagree. call sites:\n${provenance}`
-    ).toEqual(DOCUMENTED_APP_HOSTS)
+  it("lists every host the code calls in lib/net/services.ts", () => {
+    const missing = [...egress.connect]
+      .filter(([host]) => !DISCLOSED.includes(host) && !isRegistry(host))
+      .map(([host, where]) => `${host} <- ${where.join(", ")}`)
+    expect(missing).toEqual([])
   })
 
-  it("keeps the count in the prose equal to the table", () => {
-    expect(DOCUMENTED_COUNT).toBe(DOCUMENTED_APP_HOSTS.length)
+  it("lists no host the code stopped calling", () => {
+    expect(DISCLOSED.filter((host) => !CALLED.includes(host))).toEqual(REDIRECT_ONLY)
   })
 
-  it("reads a non-empty table out of the doc", () => {
-    // a marker rename would otherwise turn the assertion above into [] === []
-    expect(DOCUMENTED_APP_HOSTS.length).toBeGreaterThan(5)
-    expect(DOCUMENTED_SDK_HOSTS.length).toBeGreaterThan(0)
+  it("lists each host once", () => {
+    expect(DISCLOSED).toEqual([...new Set(DISCLOSED)])
   })
 
-  it("names every host with the file that contacts it", () => {
-    for (const [host, where] of egress.connect) {
-      expect(where.length, `${host} has no call site`).toBeGreaterThan(0)
-    }
+  it("prints the same table in SECURITY.md", () => {
+    expect(documentedRows).toEqual(
+      SERVICES.map(({ host, name, receives }) => `\`${host}\` | ${name} | ${receives}`)
+    )
+  })
+
+  it("names the firebase hosts, which only the sdk knows", () => {
+    expect(SDK_HOSTS.length).toBeGreaterThan(0)
   })
 })
 
@@ -361,19 +352,10 @@ describe("the two builds do not drift", () => {
   })
 })
 
-describe("the desktop policy is wired to the session", () => {
-  const main = readFileSync(join(repoRoot, "electron", "main.ts"), "utf8")
+describe("the desktop policy reaches every page the app serves", () => {
+  const protocol = readFileSync(join(repoRoot, "electron", "app-protocol.ts"), "utf8")
 
-  it("sets the header on responses instead of a meta tag", () => {
-    expect(main).toContain("session.defaultSession.webRequest.onHeadersReceived")
-    expect(main).toContain('headers["Content-Security-Policy"] = [CONTENT_SECURITY_POLICY]')
-  })
-
-  it("only applies it to the app's own origins", () => {
-    expect(main).toContain("allowedOrigins.includes(origin)")
-  })
-
-  it("skips the dev renderer, which needs eval and an hmr socket", () => {
-    expect(main).toMatch(/if \(!isDev\) \{\s*applyContentSecurityPolicy\(/)
+  it("is a header on the app's own responses instead of a meta tag", () => {
+    expect(protocol).toMatch(/"content-security-policy": CONTENT_SECURITY_POLICY/)
   })
 })

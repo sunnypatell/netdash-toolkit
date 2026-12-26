@@ -1,10 +1,6 @@
 # pnpm 11+ reads settings from here only; this is a single project, not a workspace
 # matches the 7-day cooldown dependabot.yml applies, so no install resolves anything younger
 minimumReleaseAge: 10080
-# security fixes younger than the cooldown, pinned to the exact versions whose npm gitHead matches the release tag
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.2
-  - websocket-driver@0.8.2
 
 allowBuilds:
   electron: true
@@ -21,14 +17,15 @@ overrides:
   "glob@^10.0.0": "^10.5.0"
   "postcss@^8.0.0": "^8.5.24"
   "protobufjs@^7.0.0": "^7.6.5"
-  "sharp@^0.34.0": "^0.35.4"
   "fast-uri@^3.0.0": "^3.1.9"
-  "shell-quote@^1.0.0": "^1.11.0"
   brace-expansion: "^5.0.10"
-  "@grpc/grpc-js@~1.9.0": "~1.13.6"
-  "minimatch@^9.0.0": "^11.0.1"
-  "minimatch@^10.0.0": "^11.0.1"
+  # GHSA-3924-r96c-gp9w
+  "minimatch@^9.0.0 || ^10.0.0 || ^11.0.0": "^11.0.10"
   # GHSA-ghv9-86vm-4v8m, cmd.exe injection; 7.1.2 also fixes 7.1.0's batch-file-in-path regression
   "cross-spawn@^7.0.0": "^7.1.2"
-  # GHSA-7487-9gcw-9w8w and GHSA-v674-7268-hvqh, unbounded buffering; via firebase's unused rtdb transport
-  "websocket-driver@^0.8.0": "^0.8.2"
+  # GHSA-mxfr-rg9v-vp3c and GHSA-pgmr-8h6h-x8vv; via firebase's unused rtdb transport
+  "websocket-driver@^0.8.0": "^0.8.3"
+  # 23 advisories with no 7.x fix; electron-builder only unpacks its own checksummed downloads with it
+  "tar@^7.0.0": "^8.0.2"
+  # GHSA-rfgr-cjwv-66j6
+  "semver@^7.0.0": "^7.8.6"

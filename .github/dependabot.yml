@@ -1,82 +1,80 @@
-# deliberately low-noise: monthly cadence, everything grouped into ONE pr
-# per ecosystem, max 2 open prs total. worst case = 2 prs/month, no
-# per-dependency spam. security advisories still surface immediately via
-# github's own alerts regardless of this schedule.
-#
-# this also keeps the sha-pinned actions in .github/workflows fresh -
-# without it, pins rot silently.
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    # "/" only scans .github/workflows; the composite setup action pins its own
-    directories:
-      - "/"
-      - "/.github/actions/*"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "monthly"
-    # 7-day cooldown: a compromised action release gets caught upstream
-    # before a bump lands here
+      interval: monthly
+    # long enough for a hijacked release to be noticed and pulled
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 2
     groups:
-      gha:
-        patterns:
-          - "*"
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: "ci"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "ci"
-
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "monthly"
-    # 7-day cooldown: a compromised upstream release (tj-actions pattern)
-    # gets caught publicly before a bump lands here
-    cooldown:
-      default-days: 7
-    groups:
-      npm-all:
-        patterns:
-          - "*"
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    labels:
-      - "dependencies"
+      # merged by dependabot-auto-merge.yml. anything whose output ships to users stays out
+      tools:
+        dependency-type: development
+        update-types: [minor, patch]
+        exclude-patterns:
+          - electron
+          - electron-builder
+          - eslint-config-next
+          - rolldown
+          - tailwindcss
+          - "@tailwindcss/*"
+          - tw-animate-css
+      app:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
-      # majors are hands-on migrations (a single grouped major pr is
-      # unmergeable - see the 15-major #27). only minor + patch flow into the
-      # monthly grouped pr; do majors by hand. security fixes still surface as
-      # dependabot alerts + security-update prs even when a version-major is
-      # ignored here.
+      # majors are done by hand
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # eslint-config-next needs typescript below 6.1
+      - dependency-name: typescript
+        update-types: ["version-update:semver-minor"]
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies]
 
-  # /docs is a separate lockfile and was not covered by the root npm entry, so
-  # majors leaked through: astro 5 to 7 in #42, unmergeable while starlight
-  # peers on astro ^5.5.0
-  - package-ecosystem: "npm"
-    directory: "/docs"
+  - package-ecosystem: npm
+    directory: /docs
     schedule:
-      interval: "monthly"
+      interval: quarterly
     cooldown:
       default-days: 7
-    groups:
-      docs-all:
-        patterns:
-          - "*"
     open-pull-requests-limit: 1
-    commit-message:
-      prefix: "chore"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "docs"
+    groups:
+      docs:
+        patterns: ["*"]
+      docs-security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [dependencies, documentation]
+
+  - package-ecosystem: github-actions
+    # "/" only covers the workflows, and the setup action pins its own
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: quarterly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
+    labels: [dependencies, ci]

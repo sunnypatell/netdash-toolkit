@@ -2,139 +2,60 @@
 
 ## Supported Versions
 
-Only the latest release receives security fixes.
-
-| Version          | Supported          |
-| ---------------- | ------------------ |
-| latest (3.x)     | :white_check_mark: |
-| anything earlier | :x:                |
+Only the latest release gets security fixes. The web app at [netdash-toolkit.vercel.app](https://netdash-toolkit.vercel.app) is always the latest release.
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security issue, please report it responsibly.
+Please report it privately, not in a public issue: open a [private security advisory](https://github.com/sunnypatell/netdash-toolkit/security/advisories/new).
 
-### How to Report
+Questions about your own data go the same way: start the title with "Privacy". The [privacy page](https://netdash-toolkit.vercel.app/legal/privacy/) says what is stored and how to delete it yourself.
 
-**DO NOT** create a public GitHub issue for security vulnerabilities.
+Useful things to include:
 
-Instead, please use one of these methods:
+- what an attacker could do with it
+- the tool or feature, and whether it is the web app or the desktop app
+- steps to reproduce, or a proof of concept
+- a suggested fix, if you have one
 
-1. **GitHub Security Advisories (Preferred)**
-   - Go to [Security Advisories](https://github.com/sunnypatell/netdash-toolkit/security/advisories/new)
-   - Click "Report a vulnerability"
-   - Fill out the form with details
+NetDash Toolkit is a student project that one person maintains in their spare time, so there is no guaranteed response time. I read every report, fix what I can confirm and credit you in the advisory if you want that.
 
-2. **Email**
-   - Send details to: sunnypatel124555@gmail.com
-   - Subject: `[SECURITY] NetDash Toolkit Vulnerability Report`
-   - Use PGP encryption if possible (key available upon request)
+### Good-faith research
 
-### What to Include
+Test only against your own installation, your own account and hosts you are allowed to test. Don't access other people's data, and don't degrade the site or the free services it relies on. If you stay within that and give me a reasonable chance to fix the issue before you publish it, I won't take legal action over your research. I can't speak for the third-party services the app contacts.
 
-Please provide as much information as possible:
+### Out of scope
 
-- **Description**: Clear description of the vulnerability
-- **Impact**: What an attacker could achieve
-- **Affected Components**: Which tools or features are affected
-- **Reproduction Steps**: Step-by-step instructions to reproduce
-- **Proof of Concept**: Code, screenshots, or recordings if applicable
-- **Suggested Fix**: If you have recommendations for fixing the issue
-- **Your Contact**: How we can reach you for follow-up questions
+- vulnerabilities in a dependency with no effect on this app (report those upstream)
+- denial of service by sheer volume, social engineering and physical attacks
+- anything already fixed in the latest release
 
-### What to Expect
-
-| Timeline | Action                                             |
-| -------- | -------------------------------------------------- |
-| 24 hours | Initial acknowledgment of your report              |
-| 72 hours | Preliminary assessment and severity rating         |
-| 7 days   | Detailed response with remediation plan            |
-| 30 days  | Target for fix deployment (critical issues faster) |
-
-### Severity Ratings
-
-We use the following severity classifications:
-
-| Severity     | Description                                               | Response Time |
-| ------------ | --------------------------------------------------------- | ------------- |
-| **Critical** | Remote code execution, data breach, authentication bypass | < 24 hours    |
-| **High**     | Privilege escalation, significant data exposure           | < 72 hours    |
-| **Medium**   | Limited data exposure, denial of service                  | < 7 days      |
-| **Low**      | Minor issues, theoretical vulnerabilities                 | < 30 days     |
-
-### Safe Harbor
-
-We support responsible security research. If you:
-
-- Act in good faith to avoid privacy violations, data destruction, and service disruption
-- Only interact with accounts you own or have explicit permission to test
-- Report vulnerabilities promptly and don't exploit them beyond proof of concept
-- Give us reasonable time to address the issue before public disclosure
-
-We commit to:
-
-- Not pursue legal action against you for your research
-- Work with you to understand and resolve the issue
-- Credit you in our security acknowledgments (if desired)
-- Keep you informed about the fix progress
-
-### Scope
-
-#### In Scope
-
-- NetDash Toolkit desktop application (all platforms)
-- NetDash Toolkit web application
-- All network tools (ping, traceroute, port scanner, DNS, etc.)
-- IPC communication between renderer and main process
-- Data storage and handling
-- Authentication and authorization (if applicable)
-
-#### Out of Scope
-
-- Third-party dependencies (report to respective maintainers)
-- Social engineering attacks
-- Physical security
-- Denial of service attacks that require significant resources
-- Issues in outdated/unsupported versions
-
-### Security Best Practices for Users
-
-1. **Keep Updated**: Always use the latest version of NetDash Toolkit
-2. **Download from Official Sources**: Only download from GitHub releases or the official Homebrew tap
-3. **Verify Downloads**: See "Verifying Releases" below - every release ships checksums and build provenance
-4. **Network Permissions**: Be aware that network tools require certain system permissions
-5. **Sensitive Data**: Avoid scanning networks you don't have permission to scan
-
-### Verifying Releases
+## Verifying Releases
 
 Every release is built on GitHub-hosted runners and ships with:
 
-- `checksums.txt` - SHA-256 digests of every asset (`sha256sum -c checksums.txt --ignore-missing`)
-- `netdash-toolkit-<tag>.intoto.jsonl` - [SLSA Build Level 3](https://slsa.dev/spec/v1.0/levels) provenance, verifiable offline with [slsa-verifier](https://github.com/slsa-framework/slsa-verifier)
-- [GitHub artifact attestations](https://github.com/sunnypatell/netdash-toolkit/attestations) - `gh attestation verify <file> --repo sunnypatell/netdash-toolkit`
-- a CycloneDX SBOM of the exact dependency graph the release was built from
+- `checksums.txt`: SHA-256 digests of every asset (`sha256sum -c checksums.txt --ignore-missing`)
+- `netdash-toolkit-<tag>.intoto.jsonl`: [SLSA Build Level 3](https://slsa.dev/spec/v1.0/levels) provenance, which [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) can check offline
+- [GitHub artifact attestations](https://github.com/sunnypatell/netdash-toolkit/attestations): `gh attestation verify <file> --repo sunnypatell/netdash-toolkit`
+- a CycloneDX SBOM of the exact dependencies in the release
 
-Each release's notes include copy-pasteable verification commands.
+The notes of each release include commands you can paste.
 
-### Security Features
+## How the App Is Built
 
-NetDash Toolkit implements several security measures:
+- **There is no NetDash server.** The web app is a set of static files. Calculators, decoders and parsers run on your device and send nothing. A tool that needs the network calls a public service straight from your browser, or uses your own computer's network in the desktop app.
+- **The desktop window is isolated.** It runs with `nodeIntegration` off, `contextIsolation` on and the sandbox on. A small preload bridge is its only way to the system, and the main process checks every argument again. System commands take an argument list and never pass through a shell.
+- **Analytics are limited to the website.** It uses Vercel Analytics for anonymous page counts, without anything you typed, and not at all when the browser sends Do Not Track or Global Privacy Control. The desktop app has none, and asks GitHub for a newer version only when you choose "check for updates".
+- **An account is optional.** Signing in stores your projects in Firebase. Firestore rules limit each project to its owner and the people it is shared with, and emulator tests cover them on every change.
+- **The supply chain is pinned.** Workflow actions are pinned to commit SHAs, and CodeQL, OpenSSF Scorecard, zizmor and dependency review run on changes.
 
-- **Input Validation**: All user inputs are validated and sanitized
-- **Command Injection Prevention**: Network commands use parameterized execution
-- **Local Processing**: All network operations run locally on your machine
-- **No Desktop Telemetry**: The desktop app makes no update checks or analytics calls. (The hosted web app at netdash-toolkit.vercel.app uses Vercel Analytics for anonymous page metrics; cloud sync via Firebase is opt-in and user-initiated.)
-- **Renderer Isolation**: The Electron renderer runs with `nodeIntegration` disabled and `contextIsolation` enabled, with a minimal preload bridge for the networking IPC
-- **Supply-Chain Hardening**: CI actions are pinned to commit SHAs, runners are egress-audited, releases ship SLSA provenance, and CodeQL + OpenSSF Scorecard + dependency review run continuously
-- **Content Security Policy**: both builds send one; the two directives it cannot tighten, and why, are spelled out below
+## Content Security Policy
 
-### Content Security Policy
-
-both builds send the same directives. the web build sends them from `vercel.json`; the desktop build sends them from `session.defaultSession.webRequest.onHeadersReceived` in `electron/main.ts`, on responses from the app's own origin only, and only in packaged builds (the dev renderer needs `eval` for source maps and a websocket for hot reload). the renderer bundle is the same static export in both, so `'self'` is the only thing that differs: `https://netdash-toolkit.vercel.app` on the web, `http://localhost:17890` on the desktop.
+Both builds send the same policy. The web build gets it from `vercel.json`, and the desktop build adds it to every response it serves itself.
 
 ```
 default-src 'self';
-script-src 'self' 'unsafe-inline' https://apis.google.com https://accounts.google.com;
-style-src 'self' 'unsafe-inline';
+script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com;
+style-src 'self' 'unsafe-inline' https://accounts.google.com;
 img-src 'self' data: https:;
 font-src 'self' data:;
 connect-src 'self' https: http:;
@@ -143,45 +64,80 @@ worker-src 'self' blob:;
 object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 ```
 
-what it stops: plugin content (`object-src 'none'`), base-tag hijacking (`base-uri 'self'`), being framed by another site (`frame-ancestors 'none'`, alongside `X-Frame-Options: DENY`), cross-origin form posts (`form-action 'self'`), and script from any origin other than this one, `apis.google.com` and `accounts.google.com`.
+It blocks plugins, base-tag hijacking, framing by other sites, form posts to other origins, `eval`, and scripts from anywhere except this site and Google's sign-in.
 
-what it does not stop, stated with the reason rather than left implied:
+Three directives are looser than I would like:
 
-- **inline script runs.** a Next static export inlines its hydration script and has no per-request nonce, so `script-src` has to allow `'unsafe-inline'`; that is the ceiling for this build, not a preference. `'unsafe-eval'` is not allowed, so the policy still blocks the `eval`-based half of that class.
-- **`connect-src` permits any `https:` or `http:` origin,** because 4 tools fetch a host the user types: the network tester (RTT and throughput), the browser port scanner, the ping and traceroute browser fallback, and the TLS trust probe in the SSL checker. an allowlist would break those tools in production without stopping anything, so what `connect-src` actually buys here is narrow: `ws:`, `wss:`, `data:` and `blob:` connections are blocked, nothing else. a stricter version is possible on the desktop build alone, by routing those 4 browser fallbacks through the existing preload bridge, which is not done today.
-- **`img-src` permits any `https:` origin,** because a signed-in user can point their profile photo URL at any host.
+- **`script-src` allows inline scripts.** A static export inlines its hydration data and has no server to issue a nonce. `'wasm-unsafe-eval'` lets WebAssembly compile and does not allow `eval`.
+- **`connect-src` allows any `http:` or `https:` origin.** Domain lookups go to whichever registry and registrar hold the domain, and Is It Me or the Network? tests a site you name. No fixed list can cover those.
+- **`img-src` allows any `https:` origin.** Profile photos and BIMI logos can be on any host.
 
-- **a fixed allowlist could not have covered `rdap.org` anyway.** it is an RFC 9224 bootstrap redirector: every whois lookup is redirected to whichever registry or RIR is authoritative, and CSP checks each redirect hop, so the allowlist would have to name every registry RDAP server that exists.
+## What the App Contacts
 
-### What the App Contacts
-
-beyond the host a user types into those tools, the app contacts 15 fixed third-party hosts, each of them also declared per tool in the UI before the tool runs.
+These are all the fixed outside services, and what each one learns besides your IP address. Every tool also names the ones it uses.
 
 <!-- egress:app:start -->
 
-| host                              | what it is                    | reached from                                       |
-| --------------------------------- | ----------------------------- | -------------------------------------------------- |
-| `cloudflare-dns.com`              | DNS over HTTPS                | `lib/network-testing.ts`, `lib/net/doh.ts`         |
-| `dns.google`                      | DNS over HTTPS                | `lib/network-testing.ts`, `lib/net/doh.ts`         |
-| `dns.quad9.net`                   | DNS over HTTPS                | `lib/network-testing.ts`                           |
-| `doh.opendns.com`                 | DNS over HTTPS                | `lib/network-testing.ts`                           |
-| `dns.adguard-dns.com`             | DNS over HTTPS                | `lib/network-testing.ts`                           |
-| `doh.dns.sb`                      | DNS.SB                        | the name and record type you look up               |
-| `freedns.controld.com`            | Control D                     | the name and record type you look up               |
-| `unfiltered.joindns4.eu`          | DNS4EU                        | the name and record type you look up               |
-| `public.dns.iij.jp`               | IIJ Public DNS                | the name and record type you look up               |
-| `rdap.org`                        | whois bootstrap redirector    | `lib/rdap.ts`, `components/tools/whois-lookup.tsx` |
-| `api.maclookup.app`               | MAC vendor lookup             | `lib/oui-remote.ts`                                |
-| `api.certspotter.com`             | certificate transparency logs | `lib/cert-transparency.ts`                         |
-| `observatory-api.mdn.mozilla.net` | Mozilla's header scan         | `components/tools/security-headers/`               |
-| `api.hackertarget.com`            | header relay, unaffiliated    | `lib/http-relay.ts`                                |
-| `api.globalping.io`               | ping and traceroute probes    | `lib/net/globalping/client.ts`                     |
+| host                              | who runs it                     | what it receives                                                       |
+| --------------------------------- | ------------------------------- | ---------------------------------------------------------------------- |
+| `cloudflare-dns.com`              | Cloudflare DNS                  | the names and addresses you look up                                    |
+| `dns.google`                      | Google Public DNS               | the names and addresses you look up                                    |
+| `doh.dns.sb`                      | DNS.SB                          | the name and record type you look up                                   |
+| `freedns.controld.com`            | Control D                       | the name and record type you look up                                   |
+| `unfiltered.joindns4.eu`          | DNS4EU                          | the name and record type you look up                                   |
+| `public.dns.iij.jp`               | IIJ Public DNS                  | the name and record type you look up                                   |
+| `1.1.1.1`                         | Cloudflare DNS by address       | a lookup of example.com                                                |
+| `8.8.8.8`                         | Google Public DNS by address    | a lookup of example.com                                                |
+| `api.globalping.io`               | Globalping                      | the host you test; results are public, and Globalping may publish them |
+| `stat.ripe.net`                   | RIPEstat                        | the address, prefix or AS number you look up                           |
+| `rpki-validator.ripe.net`         | RIPE NCC Routinator             | an AS number and a prefix                                              |
+| `api.bgpkit.com`                  | BGPKIT                          | the AS number you look up                                              |
+| `www.peeringdb.com`               | PeeringDB                       | the AS number you look up                                              |
+| `get.geojs.io`                    | GeoJS                           | the address you look up, or your own on What Is My IP                  |
+| `api.country.is`                  | country.is                      | the address you look up                                                |
+| `internetdb.shodan.io`            | Shodan InternetDB               | the public address you look up                                         |
+| `isc.sans.edu`                    | SANS ISC DShield                | the IPv4 address you look up                                           |
+| `api.stopforumspam.org`           | StopForumSpam                   | the address you look up                                                |
+| `onionoo.torproject.org`          | Tor Onionoo                     | the address you look up                                                |
+| `rdap.arin.net`                   | ARIN                            | the address, prefix or AS number you look up                           |
+| `rdap.db.ripe.net`                | RIPE NCC                        | the address, prefix or AS number you look up                           |
+| `rdap.apnic.net`                  | APNIC                           | the address, prefix or AS number you look up                           |
+| `rdap.lacnic.net`                 | LACNIC                          | the address, prefix or AS number you look up                           |
+| `rdap.afrinic.net`                | AFRINIC                         | the address, prefix or AS number you look up                           |
+| `data.iana.org`                   | IANA                            | nothing you type                                                       |
+| `who-dat.as93.net`                | who-dat                         | the domain you look up                                                 |
+| `da.gd`                           | da.gd                           | the domain or address you look up                                      |
+| `api.certspotter.com`             | Cert Spotter                    | the domain you look up                                                 |
+| `crt.sh`                          | crt.sh                          | the domain you look up                                                 |
+| `ip.thc.org`                      | THC IP lookup                   | the domain you look up                                                 |
+| `anubisdb.com`                    | AnubisDB                        | the domain you look up                                                 |
+| `api.hackertarget.com`            | HackerTarget                    | the domain or address you look up                                      |
+| `networkcalc.com`                 | NetworkCalc                     | the host and port you check                                            |
+| `observatory-api.mdn.mozilla.net` | MDN HTTP Observatory            | the host name you check; Mozilla keeps the result public               |
+| `archive.org`                     | Internet Archive                | the host name you look up                                              |
+| `tranco-list.eu`                  | Tranco                          | the domain you look up                                                 |
+| `services.nvd.nist.gov`           | National Vulnerability Database | the CVE id or product you look up                                      |
+| `cveawg.mitre.org`                | CVE Program                     | the CVE id you look up                                                 |
+| `cve.circl.lu`                    | CIRCL                           | the CVE id you look up                                                 |
+| `api.first.org`                   | FIRST EPSS                      | CVE ids, never the address they were found on                          |
+| `raw.githubusercontent.com`       | GitHub                          | nothing you type                                                       |
+| `speed.cloudflare.com`            | Cloudflare speed endpoints      | test traffic from your connection                                      |
+| `stun.cloudflare.com`             | Cloudflare STUN                 | nothing you type                                                       |
+| `api.ipify.org`                   | ipify                           | nothing you type                                                       |
+| `api6.ipify.org`                  | ipify                           | nothing you type                                                       |
+| `ipv4.icanhazip.com`              | icanhazip                       | nothing you type                                                       |
+| `ipv6.icanhazip.com`              | icanhazip                       | nothing you type                                                       |
+| `www.gstatic.com`                 | Google static files             | nothing you type                                                       |
+| `www.fastly.com`                  | Fastly                          | nothing you type                                                       |
+| `www.wikipedia.org`               | Wikipedia                       | nothing you type                                                       |
 
 <!-- egress:app:end -->
 
-`api.hackertarget.com` is the one that deserves a second sentence: it is an unaffiliated relay that can add, drop or rewrite anything it returns, which is why every tool that uses it labels its output as unverified rather than grading it.
+Some hosts depend on what you look up: the registry and registrar of a domain, a site you enter in Is It Me or the Network?, and the host of a domain's BIMI logo if you choose to show it.
 
-signing in adds the Firebase SDK's own hosts, reached only when cloud sync is configured and the user signs in:
+The desktop app also reaches the hosts you name directly, the root and registry name servers when you trace a delegation, and Team Cymru, through your DNS server, for the network of each router on a traceroute.
+
+Signing in adds Google's sign-in and the Firebase hosts:
 
 <!-- egress:sdk:start -->
 
@@ -189,16 +145,4 @@ signing in adds the Firebase SDK's own hosts, reached only when cloud sync is co
 
 <!-- egress:sdk:end -->
 
-this table is not maintained by hand. `tests/unit/csp.test.ts` re-derives the host list from the source tree on every CI run, and fails if the code contacts a host this table does not list, if the table lists a host the code no longer contacts, or if the count in the sentence above stops matching the table.
-
-### Acknowledgments
-
-We appreciate the security researchers who help keep NetDash Toolkit secure:
-
-<!-- Security researchers will be acknowledged here -->
-
-_No vulnerabilities reported yet. Be the first!_
-
----
-
-Thank you for helping keep NetDash Toolkit and its users safe!
+`tests/unit/csp.test.ts` compares this table with the source on every CI run. It fails if the code contacts a host that is not listed here, or if a listed host is no longer used.

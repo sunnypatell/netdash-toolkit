@@ -9,104 +9,92 @@
     "buildResources": "electron/resources"
   },
   "icon": "electron/resources/icon",
-  "files": ["dist-electron/**/*", "out/**/*", "!**/*.map", "!node_modules{,/**/*}"],
+  "files": [
+    "dist-electron/**/*",
+    "out/**/*",
+    "!out/og/**",
+    "!out/sw.js",
+    "!**/*.map",
+    "!node_modules{,/**/*}"
+  ],
   "extraMetadata": {
     "main": "dist-electron/main.js"
   },
   "asar": true,
   "npmRebuild": false,
   "compression": "maximum",
-  "afterPack": "electron/after-pack.cjs",
+  "publish": null,
+  "toolsets": {
+    "appimage": "1.0.3"
+  },
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "grantFileProtocolExtraPrivileges": false
+  },
   "mac": {
     "icon": "electron/resources/icon.icns",
     "category": "public.app-category.developer-tools",
     "target": [
-      {
-        "target": "dmg",
-        "arch": ["x64", "arm64"]
-      },
-      {
-        "target": "zip",
-        "arch": ["x64", "arm64"]
-      }
+      { "target": "dmg", "arch": ["x64", "arm64"] },
+      { "target": "zip", "arch": ["x64", "arm64"] }
     ],
-    "darkModeSupport": true,
+    "identity": "-",
     "hardenedRuntime": false,
     "gatekeeperAssess": false,
+    "darkModeSupport": true,
     "extendInfo": {
       "NSAppTransportSecurity": {
         "NSAllowsArbitraryLoads": true
       },
-      "NSLocalNetworkUsageDescription": "NetDash Toolkit requires network access to perform ping, traceroute, port scanning, and other network diagnostics.",
-      "NSNetworkVolumesUsageDescription": "NetDash Toolkit may need to access network volumes for network discovery features."
+      "NSLocalNetworkUsageDescription": "NetDash pings, scans and lists devices on your local network when you ask it to."
     }
   },
   "dmg": {
     "contents": [
-      {
-        "x": 130,
-        "y": 220
-      },
-      {
-        "x": 410,
-        "y": 220,
-        "type": "link",
-        "path": "/Applications"
-      }
+      { "x": 130, "y": 220 },
+      { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
     ],
-    "window": {
-      "width": 540,
-      "height": 400
-    }
+    "window": { "width": 540, "height": 400 }
   },
   "win": {
     "icon": "electron/resources/icon.ico",
     "target": [
-      {
-        "target": "nsis",
-        "arch": ["x64"]
-      },
-      {
-        "target": "portable",
-        "arch": ["x64"]
-      }
+      { "target": "nsis", "arch": ["x64", "arm64"] },
+      { "target": "portable", "arch": ["x64", "arm64"] }
     ],
     "requestedExecutionLevel": "asInvoker",
     "legalTrademarks": "NetDash Toolkit is a trademark of Sunny Patel"
   },
-  "portable": {
-    "artifactName": "NetDash-Toolkit-${version}-win-${arch}-portable.${ext}"
-  },
   "nsis": {
     "artifactName": "NetDash-Toolkit-${version}-win-${arch}-setup.${ext}",
+    "buildUniversalInstaller": false,
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
-    "deleteAppDataOnUninstall": true,
-    "createDesktopShortcut": true,
-    "createStartMenuShortcut": true,
+    "deleteAppDataOnUninstall": false,
     "shortcutName": "NetDash Toolkit",
     "uninstallDisplayName": "NetDash Toolkit"
+  },
+  "portable": {
+    "artifactName": "NetDash-Toolkit-${version}-win-${arch}-portable.${ext}",
+    "buildUniversalInstaller": false
   },
   "linux": {
     "icon": "electron/resources/icon.png",
     "category": "Network",
     "target": [
-      {
-        "target": "AppImage",
-        "arch": ["x64"]
-      },
-      {
-        "target": "deb",
-        "arch": ["x64"]
-      }
+      { "target": "AppImage", "arch": ["x64", "arm64"] },
+      { "target": "deb", "arch": ["x64", "arm64"] }
     ],
     "maintainer": "Sunny Patel <sunnypatel124555@gmail.com>",
     "vendor": "Sunny Patel",
-    "synopsis": "Professional network engineering toolkit",
-    "description": "NetDash Toolkit is a comprehensive network engineering workbench featuring real ICMP ping, traceroute, port scanning, subnet calculations, and VLAN management.",
+    "synopsis": "Network and OSINT tools",
+    "description": "Subnetting, DNS, ping, traceroute, port scanning, TLS and domain lookups in one app.",
     "executableName": "netdash-toolkit"
   },
-  "appImage": {},
-  "publish": null
+  "deb": { "recommends": ["iputils-ping"] }
 }

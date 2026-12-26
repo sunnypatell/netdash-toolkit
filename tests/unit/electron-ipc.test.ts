@@ -1,333 +1,232 @@
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
+import type { EventEmitter } from "node:events"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import type { DesktopOp } from "@/types/desktop"
 
-// spawn and net.Socket replaced: proves what would have been spawned, and that handles are released
+// ipc and spawn replaced: proves who may call, what would have been started, and that it stops
 
-const state = vi.hoisted(() => {
-  type Listener = (...args: unknown[]) => void
+interface Child extends EventEmitter {
+  stdout: EventEmitter
+  killed: boolean
+}
 
-  class Emitter {
-    private listeners = new Map<string, Listener[]>()
+interface Spawned {
+  command: string
+  args: string[]
+  options: Record<string, unknown>
+  child: Child
+}
 
-    on(event: string, listener: Listener): this {
-      const list = this.listeners.get(event) ?? []
-      list.push(listener)
-      this.listeners.set(event, list)
-      return this
-    }
+type Handler = (event: unknown, ...args: unknown[]) => unknown
 
-    emit(event: string, ...args: unknown[]): void {
-      for (const listener of [...(this.listeners.get(event) ?? [])]) listener(...args)
-    }
-  }
-
-  class FakeChild extends Emitter {
-    stdout = new Emitter()
-    stderr = new Emitter()
-    killed = false
-    signals: string[] = []
-
-    kill(signal: string): boolean {
-      this.killed = true
-      this.signals.push(signal)
-      return true
-    }
-  }
-
-  const socketBehaviour = new Map<number, "connect" | "refuse" | "hang">()
-
-  class FakeSocket extends Emitter {
-    destroyed = false
-    timeoutMs = 0
-    connectedTo: { port: number; host: string } | null = null
-
-    setTimeout(ms: number): void {
-      this.timeoutMs = ms
-    }
-
-    destroy(): void {
-      this.destroyed = true
-      this.emit("close")
-    }
-
-    connect(port: number, host: string): void {
-      this.connectedTo = { port, host }
-      queueMicrotask(() => {
-        const behaviour = socketBehaviour.get(port) ?? "hang"
-        if (behaviour === "connect") this.emit("connect")
-        else if (behaviour === "refuse") {
-          this.emit("error", Object.assign(new Error("refused"), { code: "ECONNREFUSED" }))
-        }
-      })
-    }
-  }
-
-  return {
-    handlers: new Map<string, (event: unknown, ...args: unknown[]) => Promise<unknown>>(),
-    spawns: [] as Array<{ command: string; args: string[]; options: Record<string, unknown> }>,
-    children: [] as FakeChild[],
-    sockets: [] as FakeSocket[],
-    socketBehaviour,
-    FakeChild,
-    FakeSocket,
-  }
-})
+const state = vi.hoisted(() => ({
+  handlers: new Map<string, unknown>(),
+  spawned: [] as unknown[],
+  // what each started tool prints; null leaves it running
+  output: null as string | null,
+}))
 
 vi.mock("electron", () => ({
   ipcMain: {
-    handle: (
-      channel: string,
-      handler: (event: unknown, ...args: unknown[]) => Promise<unknown>
-    ) => {
-      state.handlers.set(channel, handler)
+    handle: (channel: string, handler: unknown) => state.handlers.set(channel, handler),
+    on: (channel: string, handler: unknown) => state.handlers.set(channel, handler),
+  },
+}))
+
+vi.mock("child_process", async () => {
+  const { EventEmitter: Emitter } = await import("node:events")
+  const stream = () => Object.assign(new Emitter(), { setEncoding: () => {} })
+  return {
+    spawn: (command: string, args: string[], options: Record<string, unknown>) => {
+      const child = Object.assign(new Emitter(), {
+        stdout: stream(),
+        stderr: stream(),
+        killed: false,
+        kill() {
+          child.killed = true
+          return true
+        },
+      })
+      state.spawned.push({ command, args, options, child })
+      const { output } = state
+      if (output !== null) {
+        queueMicrotask(() => {
+          child.stdout.emit("data", output)
+          child.emit("close", 0)
+        })
+      }
+      return child
     },
-  },
-}))
+  }
+})
 
-vi.mock("child_process", () => ({
-  spawn: (command: string, args: string[], options: Record<string, unknown>) => {
-    state.spawns.push({ command, args, options })
-    const child = new state.FakeChild()
-    state.children.push(child)
-    return child
-  },
-}))
-
-vi.mock("net", () => ({
-  Socket: class extends state.FakeSocket {
-    constructor() {
-      super()
-      state.sockets.push(this)
-    }
-  },
-}))
-
-vi.mock("fs", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("fs")>()),
+vi.mock("fs", async (original) => ({
+  ...(await original<typeof import("fs")>()),
   existsSync: () => true,
 }))
 
-const { registerNetworkHandlers, shutdownNetworkHandlers } =
-  await import("@/electron/network/handlers")
+const { registerNetwork, shutdownNetwork } = await import("@/electron/network/ipc")
+const { CHANNELS } = await import("@/electron/channels")
+const { EventEmitter: Emitter } = await import("node:events")
 
-const fixture = (name: string) => readFileSync(join(__dirname, "../fixtures", name), "utf8")
+const { platform } = process
+const spawned = state.spawned as Spawned[]
+const REPLY = "64 bytes from 192.0.2.1: icmp_seq=1 ttl=57 time=12.5 ms\n"
 
-const invoke = (channel: string, ...args: unknown[]) => {
-  const handler = state.handlers.get(channel)
-  if (!handler) throw new Error(`no handler registered for ${channel}`)
-  return handler({}, ...args)
+function page(id: number) {
+  const sent: unknown[][] = []
+  return Object.assign(new Emitter(), {
+    id,
+    sent,
+    isDestroyed: () => false,
+    send: (...message: unknown[]) => sent.push(message),
+  })
 }
 
-// resolve the newest child that was spawned, as if the command had finished
-const finishChild = (stdout: string, code = 0) => {
-  const child = state.children[state.children.length - 1]
-  child.stdout.emit("data", Buffer.from(stdout))
-  child.emit("close", code)
-}
+const mine = page(1)
+const other = page(2)
+const stranger = page(3)
+
+const call = (sender: unknown, channel: string, ...args: unknown[]) =>
+  (state.handlers.get(channel) as Handler)({ sender }, ...args)
+
+const run = (op: unknown, args: unknown, id: unknown = "run-1", sender: unknown = mine) =>
+  Promise.resolve(call(sender, CHANNELS.run, id, op, args))
+
+const failure = (code: string) => ({ ok: false, error: expect.objectContaining({ code }) })
+
+const started = (count: number) => vi.waitFor(() => expect(spawned).toHaveLength(count))
 
 beforeEach(() => {
-  state.handlers.clear()
-  state.spawns.length = 0
-  state.children.length = 0
-  state.sockets.length = 0
-  state.socketBehaviour.clear()
-  vi.spyOn(console, "log").mockImplementation(() => {})
-  vi.spyOn(console, "warn").mockImplementation(() => {})
-  vi.spyOn(console, "error").mockImplementation(() => {})
-  registerNetworkHandlers()
+  Object.defineProperty(process, "platform", { value: "linux" })
+  spawned.length = 0
+  mine.sent.length = 0
+  state.output = null
+  registerNetwork(({ sender }) => (sender as unknown) !== stranger)
 })
 
 afterEach(() => {
-  shutdownNetworkHandlers()
-  vi.useRealTimers()
-  vi.restoreAllMocks()
+  shutdownNetwork()
+  Object.defineProperty(process, "platform", { value: platform })
 })
 
-describe("spawn safety", () => {
-  it("registers exactly the channels preload bridges", () => {
-    expect([...state.handlers.keys()].sort()).toEqual([
-      "network:arpTable",
-      "network:dnsLookup",
-      "network:getInterfaces",
-      "network:ping",
-      "network:portScan",
-      "network:traceroute",
-      "system:getInfo",
-    ])
+describe("who may call", () => {
+  it("refuses a page that is not the app's", () => {
+    expect(() => call(stranger, CHANNELS.run, "run-1", "ping", { host: "192.0.2.1" })).toThrow(
+      /may not use/
+    )
+    expect(spawned).toHaveLength(0)
   })
 
-  it("spawns an absolute path with an argument array and no shell", async () => {
-    const result = invoke("network:ping", "192.0.2.1", { count: 2, timeout: 2000 })
-    finishChild(fixture("ping-macos.txt"))
-    await result
-
-    const call = state.spawns[0]
-    expect(call.command.startsWith("/")).toBe(true)
-    expect(call.args).toContain("192.0.2.1")
-    expect(call.options.shell).toBeUndefined()
-    expect(call.options.windowsHide).toBe(true)
+  it("lets one window stop only its own work", async () => {
+    const done = run("ping", { host: "192.0.2.1", count: 1 })
+    await started(1)
+    call(other, CHANNELS.cancel, "run-1")
+    call(stranger, CHANNELS.cancel, "run-1")
+    expect(spawned[0].child.killed).toBe(false)
+    call(mine, CHANNELS.cancel, "run-1")
+    expect(await done).toEqual(failure("cancelled"))
+    expect(spawned[0].child.killed).toBe(true)
   })
+})
 
-  it("never spawns anything for a host that failed validation", async () => {
-    for (const host of ["192.0.2.1; id", "-c", "$(id)", "", 42, null]) {
-      const result = (await invoke("network:ping", host)) as { error?: string }
-      expect(result.error).toBeTruthy()
+describe("what may be asked", () => {
+  it.each(["nope", "constructor", "toString", "__proto__", "", 1, null, ["ping"]])(
+    "has no operation %j",
+    async (op) => expect(await run(op, {})).toEqual(failure("invalid"))
+  )
+
+  it.each([null, undefined, "192.0.2.1", ["192.0.2.1"]])("refuses %j as arguments", async (args) =>
+    expect(await run("ping", args)).toEqual(failure("invalid"))
+  )
+
+  it.each(["", "a b", "x".repeat(65), 7, undefined])("refuses the run id %j", async (id) =>
+    expect(await run("interfaces", {}, id ?? null)).toEqual(failure("invalid"))
+  )
+
+  const HOST_OPS: [DesktopOp, Record<string, unknown>][] = [
+    ["ping", {}],
+    ["trace", {}],
+    ["mtu", {}],
+    ["scan", { ports: [80] }],
+    ["tls", {}],
+  ]
+  it.each(HOST_OPS)("starts nothing for a hostile host in %s", async (op, rest) => {
+    for (const host of ["-c", "a;id", "$(id)", "a\nb", "", undefined, { host: "a" }]) {
+      expect(await run(op, { ...rest, host }), String(host)).toEqual(failure("invalid"))
     }
-    expect(state.spawns).toHaveLength(0)
+    expect(spawned).toHaveLength(0)
   })
 
-  it("keeps non-numeric options off the command line", async () => {
-    // options.count used to flow into Math.min unchecked and reach ping as the string "NaN"
-    const result = invoke("network:ping", "192.0.2.1", { count: "abc", timeout: {} })
-    finishChild(fixture("ping-macos.txt"))
-    await result
-
-    for (const arg of state.spawns[0].args) {
-      expect(arg).not.toContain("NaN")
-    }
-    expect(state.spawns[0].args).toContain("4") // the documented default count
-  })
-
-  it("clamps counts and hop limits to their documented bounds", async () => {
-    const ping = invoke("network:ping", "192.0.2.1", { count: 10_000, timeout: 1 })
-    finishChild(fixture("ping-macos.txt"))
-    await ping
-    expect(state.spawns[0].args[state.spawns[0].args.indexOf("-c") + 1]).toBe("10")
-
-    const trace = invoke("network:traceroute", "192.0.2.1", { maxHops: 9999 })
-    finishChild(fixture("traceroute-macos.txt"))
-    await trace
-    expect(state.spawns[1].args[state.spawns[1].args.indexOf("-m") + 1]).toBe("64")
+  it.each([
+    ["ping", { host: "192.0.2.1", count: "4" }],
+    ["ping", { host: "192.0.2.1", count: Number.NaN }],
+    ["ping", { host: "192.0.2.1", family: 5 }],
+    ["scan", { host: "192.0.2.1", ports: [] }],
+    ["scan", { host: "192.0.2.1", ports: [80], banners: "yes" }],
+    ["dns", { name: "example.com", type: "NOPE" }],
+    ["dns", { name: "example.com", type: "constructor" }],
+    ["dns", { name: "example.com", type: "A", server: "-x" }],
+    ["dnsTrace", { name: "", type: "A" }],
+    ["http", { url: "file:///etc/hosts" }],
+    ["http", { url: "https://192.0.2.1/", method: "POST" }],
+    ["tls", { host: "192.0.2.1", port: 70000 }],
+    ["tls", { host: "192.0.2.1", servername: "a\r\nb" }],
+    ["tls", { host: "192.0.2.1", starttls: "toString" }],
+    ["whois", { query: "example.com\r\nother" }],
+  ])("refuses %s with %j", async (op, args) => {
+    expect(await run(op, args)).toEqual(failure("invalid"))
   })
 })
 
-describe("ping handler", () => {
-  it("reports the loss ping printed rather than deriving it from the count", async () => {
-    const result = invoke("network:ping", "192.0.2.9", { count: 4 })
-    finishChild(fixture("ping-linux-partial.txt"))
-
-    expect(await result).toMatchObject({
-      host: "192.0.2.9",
-      alive: true,
-      packetLoss: 50,
-      times: [1.21, 1.44],
+describe("what gets started", () => {
+  it("runs a known binary with separate arguments and no shell", async () => {
+    state.output = REPLY
+    const outcome = await run("ping", { host: "192.0.2.1", count: 1 })
+    expect(outcome).toEqual({
+      ok: true,
+      result: {
+        ip: "192.0.2.1",
+        sent: 1,
+        received: 1,
+        replies: [{ seq: 1, ms: 12.5, ttl: 57 }],
+      },
     })
+    const [{ command, args, options }] = spawned
+    expect(command).toBe("/sbin/ping")
+    expect(args.at(-1)).toBe("192.0.2.1")
+    expect(options.shell).toBeUndefined()
+    expect(options.env).toMatchObject({ LC_ALL: "C" })
   })
 
-  it("surfaces a resolver failure instead of reporting it as 100% packet loss", async () => {
-    const result = invoke("network:ping", "no-such-host.invalid")
-    const child = state.children[0]
-    // this only reaches stderr; discarding it made an unresolvable name look like a host that is down
-    child.stderr.emit("data", Buffer.from("ping: cannot resolve no-such-host.invalid\n"))
-    child.emit("close", 68)
-
-    expect((await result) as { error?: string }).toMatchObject({
-      alive: false,
-      error: "ping: cannot resolve no-such-host.invalid",
-    })
+  it("tells the page about each reply as it arrives", async () => {
+    state.output = REPLY
+    await run("ping", { host: "192.0.2.1", count: 1 }, "run-7")
+    expect(mine.sent).toEqual([[CHANNELS.event, "run-7", { seq: 1, ms: 12.5, ttl: 57 }]])
   })
 
-  it("returns an error result rather than throwing when the binary is missing", async () => {
-    const result = invoke("network:ping", "192.0.2.1")
-    const child = state.children[0]
-    child.emit("error", Object.assign(new Error("spawn ping ENOENT"), { code: "ENOENT" }))
-
-    const value = (await result) as { alive: boolean; error?: string }
-    expect(value.alive).toBe(false)
-    expect(value.error).toContain("Command not found")
-  })
-})
-
-describe("child process lifecycle", () => {
-  it("escalates to SIGKILL when a child ignores SIGTERM", async () => {
-    vi.useFakeTimers()
-
-    const result = invoke("network:ping", "192.0.2.1", { count: 1, timeout: 1000 })
-    await vi.advanceTimersByTimeAsync(6001) // count * timeout + 5000
-    const child = state.children[0]
-    expect(child.signals).toEqual(["SIGTERM"])
-
-    // child.killed is true the moment a signal is sent, so escalation was gated on an already-set flag
-    await vi.advanceTimersByTimeAsync(1001)
-    expect(child.signals).toEqual(["SIGTERM", "SIGKILL"])
-
-    expect((await result) as { error?: string }).toMatchObject({ alive: false })
+  it("refuses a second run under the same id", async () => {
+    const first = run("ping", { host: "192.0.2.1", count: 1 })
+    await started(1)
+    expect(await run("ping", { host: "192.0.2.1" })).toEqual(failure("invalid"))
+    call(mine, CHANNELS.cancel, "run-1")
+    await first
   })
 
-  it("stops tracking a child once it exits", async () => {
-    const result = invoke("network:ping", "192.0.2.1")
-    finishChild(fixture("ping-macos.txt"))
-    await result
-
-    shutdownNetworkHandlers()
-    // a child that already closed must not be signalled again on quit
-    expect(state.children[0].signals).toEqual([])
+  it("stops everything when the page goes somewhere else, but not for an in-page move", async () => {
+    const done = run("ping", { host: "192.0.2.1", count: 1 })
+    await started(1)
+    mine.emit("did-start-navigation", { isMainFrame: true, isSameDocument: true })
+    expect(spawned[0].child.killed).toBe(false)
+    mine.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false })
+    expect(await done).toEqual(failure("cancelled"))
+    expect(spawned[0].child.killed).toBe(true)
   })
 
-  it("kills a child that is still running when the app quits", async () => {
-    const result = invoke("network:ping", "192.0.2.1")
-    shutdownNetworkHandlers()
-    expect(state.children[0].signals).toEqual(["SIGKILL"])
-
-    finishChild("", 1)
-    await result
-  })
-})
-
-describe("port scan handler", () => {
-  it("classifies ports and destroys every socket it opened", async () => {
-    state.socketBehaviour.set(80, "connect")
-    state.socketBehaviour.set(81, "refuse")
-
-    const results = (await invoke("network:portScan", "192.0.2.1", [80, 81], {
-      timeout: 500,
-    })) as Array<{ port: number; state: string; service?: string }>
-
-    expect(results).toHaveLength(2)
-    expect(results.find((r) => r.port === 80)).toMatchObject({ state: "open", service: "HTTP" })
-    expect(results.find((r) => r.port === 81)).toMatchObject({ state: "closed" })
-    for (const socket of state.sockets) expect(socket.destroyed).toBe(true)
-  })
-
-  it("opens one socket per distinct port, not per requested entry", async () => {
-    state.socketBehaviour.set(443, "refuse")
-
-    const results = (await invoke(
-      "network:portScan",
-      "192.0.2.1",
-      [443, 443, 443, 443]
-    )) as unknown[]
-    expect(results).toHaveLength(1)
-    expect(state.sockets).toHaveLength(1)
-  })
-
-  it("destroys in-flight sockets when the app quits mid-scan", async () => {
-    state.socketBehaviour.set(9999, "hang")
-    const scan = invoke("network:portScan", "192.0.2.1", [9999], { timeout: 10_000 })
-
-    await Promise.resolve()
-    shutdownNetworkHandlers()
-
-    const results = (await scan) as Array<{ state: string }>
-    expect(results[0].state).toBe("filtered")
-    expect(state.sockets[0].destroyed).toBe(true)
-  })
-
-  it("opens no socket at all for input that failed validation", async () => {
-    expect(await invoke("network:portScan", "192.0.2.1; id", [80])).toEqual([])
-    expect(await invoke("network:portScan", "192.0.2.1", [0, 65536, "80"])).toEqual([])
-    expect(await invoke("network:portScan", "192.0.2.1", "80")).toEqual([])
-    expect(state.sockets).toHaveLength(0)
-  })
-})
-
-describe("arp table handler", () => {
-  it("reads the cache with a fixed argument list and ignores anything passed in", async () => {
-    const result = invoke("network:arpTable", "192.168.1.0/24")
-    finishChild(fixture("arp-macos.txt"))
-
-    expect(await result).toHaveLength(3)
-    expect(state.spawns[0].args).toEqual(["-a"])
+  it("leaves nothing running on quit", async () => {
+    const done = run("trace", { host: "192.0.2.1", maxHops: 5 })
+    await started(5)
+    shutdownNetwork()
+    expect(await done).toEqual(failure("cancelled"))
+    expect(spawned.every(({ child }) => child.killed)).toBe(true)
   })
 })

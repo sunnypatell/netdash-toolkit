@@ -3,13 +3,13 @@ title: Browser versus desktop
 description: The capability split between the NetDash Toolkit web app and the Electron desktop build, and the sandbox rules that create it.
 ---
 
-Same UI, same 53 tools, same code. The difference is that the desktop build has a process outside the web sandbox, and that process can do four things a page cannot.
+Same UI, same 63 tools, same code. The difference is that the desktop build has a process outside the web sandbox, and that process can do four things a page cannot.
 
 ## The split
 
 | Capability              | Browser                                       | Desktop                                    | Mechanism the desktop uses                      |
 | ----------------------- | --------------------------------------------- | ------------------------------------------ | ----------------------------------------------- |
-| All 40 offline tools    | full                                          | full                                       | pure computation, no difference                 |
+| All 42 offline tools    | full                                          | full                                       | pure computation, no difference                 |
 | DNS lookups             | DoH to a public resolver                      | DoH, or any DNS server you name            | Node `dns.promises.Resolver`                    |
 | Latency                 | HTTPS round trip via `fetch`                  | real ICMP RTT                              | spawns the system `ping` binary                 |
 | Traceroute              | refused                                       | full path discovery                        | spawns `traceroute` or `tracert`                |
@@ -48,11 +48,11 @@ Detection is a presence check on `window.electronAPI`, guarded by `typeof window
 
 This is the part that is genuinely nice, so it is worth stating precisely. `next build` copies everything in `public/` verbatim into `out/`. The docs are built into `public/docs/`, so they land at `out/docs/`. The desktop app serves `out/` from a Node HTTP server bound to `127.0.0.1:17890`.
 
-Put together: with no network connection at all, you get 40 fully working tools, the complete documentation, and working search over it, all from one loopback origin. Nothing in the docs loads a remote font, script, or stylesheet, which is a constraint the docs build holds to deliberately rather than by luck.
+Put together: with no network connection at all, you get 42 fully working tools, the complete documentation, and working search over it, all from one loopback origin. Nothing in the docs loads a remote font, script, or stylesheet, which is a constraint the docs build holds to deliberately rather than by luck.
 
 Search is worth one sentence of history, because it is true now and was not when this page was first written. Starlight's search is Pagefind, which compiles its index to WebAssembly, and Chromium gates WebAssembly compilation on `script-src`. The policy had no WASM source, so the search box rendered, accepted typing, and returned nothing, in both builds at once. Adding `'wasm-unsafe-eval'`, which permits WebAssembly and nothing else, fixed it. [Building the desktop app](/docs/self-hosting/desktop-build/) has the detail.
 
-The 13 networked tools fail cleanly rather than hanging, because every outbound request in the app carries an abort signal or a spawn timeout. The one exception worth naming is the secondary DoH client in `lib/email-auth.ts`, which has no abort signal and falls back to the browser's own connection timeout.
+The 21 networked tools fail cleanly rather than hanging, because every outbound request in the app carries an abort signal or a spawn timeout. The one exception worth naming is the secondary DoH client in `lib/email-auth.ts`, which has no abort signal and falls back to the browser's own connection timeout.
 
 :::tip[Which one should you install]
 If you do subnet math, config generation and reference lookups, the website is the whole product and installing anything is a waste of your time. Install the desktop app when you need ICMP, traceroute, a real port scan, or your LAN's ARP table.

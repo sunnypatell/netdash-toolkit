@@ -1,186 +1,120 @@
-// pure so every rule is assertable without electron. not a substitute for spawning without a
-// shell: this layer decides what renderer input is plausible and bounds the work it can ask for.
+import { isIP, isIPv4, isIPv6 } from "net"
+import { domainToASCII } from "url"
+
+// what the renderer may ask for. nothing here is a substitute for spawning without a shell
 
 export type Validation<T> = { valid: true; sanitized: T } | { valid: false; error: string }
+
+const bad = (error: string) => ({ valid: false, error }) as const
+const good = <T>(sanitized: T) => ({ valid: true, sanitized }) as const
 
 export const MAX_HOST_LENGTH = 253
 export const MAX_PORTS = 4096
 
-// rejects leading zeros so "010.0.0.1" cannot be read as octal by one consumer
-// and decimal by another
-const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/
+const HOSTNAME = /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(?:\.(?!-)[a-z0-9-]{1,63}(?<!-))*\.?$/
+const SCOPED = /^(fe[89ab][0-9a-f]:[0-9a-f:]+)%[a-z0-9_.-]{1,16}$/i
 
-// allow-list of rfc 1123 hostname and ip literal characters, which excludes every shell
-// metacharacter, quote, space and control byte at once
-const DISALLOWED_CHARS = /[^A-Za-z0-9.:-]/
+const HOST_HELP = "Enter a host name or an IP address, such as example.com."
 
-const HOSTNAME = /^(?=.{1,253}$)(?!-)[a-zA-Z0-9-]{1,63}(?<!-)(?:\.(?!-)[a-zA-Z0-9-]{1,63}(?<!-))*$/
-
-export function isIpv4(value: string): boolean {
-  return IPV4.test(value)
-}
-
-export function isIpv6(value: string): boolean {
-  if (value.length === 0 || value.length > 45) return false
-  if (!/^[0-9A-Fa-f:.]+$/.test(value)) return false
-
-  const halves = value.split("::")
-  if (halves.length > 2) return false
-  const compressed = halves.length === 2
-
-  // an ipv4 tail occupies the final two groups (rfc 4291 2.2) and may only
-  // appear at the very end
-  const groupsIn = (segment: string): number | null => {
-    if (segment === "") return 0
-    const parts = segment.split(":")
-    let count = 0
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i]
-      if (i === parts.length - 1 && part.includes(".")) {
-        if (!IPV4.test(part)) return null
-        count += 2
-        continue
-      }
-      if (!/^[0-9A-Fa-f]{1,4}$/.test(part)) return null
-      count += 1
-    }
-    return count
-  }
-
-  if (compressed && halves[0].includes(".")) return false
-
-  const head = groupsIn(halves[0])
-  if (head === null) return false
-  if (!compressed) return head === 8
-
-  const tail = groupsIn(halves[1])
-  if (tail === null) return false
-  return head + tail <= 7
-}
-
-export function isHostname(value: string): boolean {
-  return HOSTNAME.test(value)
-}
-
-// everything reaching a command line or the resolver goes through here
+// everything reaching a command line goes through here
 export function validateHost(host: unknown): Validation<string> {
-  if (typeof host !== "string" || host.length === 0) {
-    return { valid: false, error: "Host is required" }
-  }
-
+  if (typeof host !== "string" || host.trim() === "") return bad(HOST_HELP)
   const trimmed = host.trim()
-
-  if (trimmed.length === 0) return { valid: false, error: "Host cannot be empty" }
+  // the idn conversion below would drop a line break instead of refusing it
+  if (/[\p{Cc}\s]/u.test(trimmed)) return bad(HOST_HELP)
   if (trimmed.length > MAX_HOST_LENGTH) {
-    return { valid: false, error: `Host too long (max ${MAX_HOST_LENGTH} characters)` }
+    return bad(`A host name has at most ${MAX_HOST_LENGTH} characters.`)
   }
+  // a link-local address means nothing without its interface
+  const scoped = SCOPED.exec(trimmed)
+  if (scoped) return isIPv6(scoped[1]) ? good(trimmed) : bad(HOST_HELP)
+  if (trimmed.includes("%")) return bad(HOST_HELP)
+  if (isIP(trimmed)) return good(trimmed.toLowerCase())
+  // inet_aton reads 010.0.0.1 as octal and 2130706433 as packed; two layers must not disagree
+  if (/^[0-9.]+$/.test(trimmed)) return bad("That number is not a complete IPv4 address.")
 
-  // a host that starts with "-" would be read as a flag by ping and traceroute
-  // even though spawn never involves a shell
-  if (trimmed.startsWith("-")) {
-    return { valid: false, error: "Host cannot start with '-'" }
-  }
+  // non-ascii only: the conversion would otherwise turn 0x7f.1 into an address
+  const name = (/^[\x20-\x7e]*$/.test(trimmed) ? trimmed : domainToASCII(trimmed)).toLowerCase()
+  // the pattern also refuses a leading hyphen, which ping would read as a flag
+  return HOSTNAME.test(name) ? good(name) : bad(HOST_HELP)
+}
 
-  if (DISALLOWED_CHARS.test(trimmed)) {
-    return { valid: false, error: "Invalid characters in host" }
-  }
+// never reaches a command line, so underscores, wildcards and rfc 2317 slashes are fine
+const DNS_LABEL = /^[a-z0-9_*/=+-]{1,63}$/
 
-  if (isIpv4(trimmed)) return { valid: true, sanitized: trimmed }
-
-  // inet_aton reads "010.0.0.1" as octal and "2130706433" as packed, so reject all-numeric
-  // values outright rather than let two layers disagree about them
-  if (/^[0-9.]+$/.test(trimmed)) {
-    return { valid: false, error: "Ambiguous numeric address" }
-  }
-
-  if (isIpv6(trimmed)) return { valid: true, sanitized: trimmed.toLowerCase() }
-  if (isHostname(trimmed)) return { valid: true, sanitized: trimmed.toLowerCase() }
-
-  return { valid: false, error: "Invalid hostname or IP address format" }
+export function validateDnsName(name: unknown): Validation<string> {
+  const help = bad("Enter a name to look up, such as _dmarc.example.com.")
+  if (typeof name !== "string" || name.trim() === "") return help
+  const trimmed = name.trim()
+  if (/[\p{Cc}\s]/u.test(trimmed)) return help
+  if (trimmed === ".") return good(".")
+  const ascii = /^[\x20-\x7e]*$/.test(trimmed)
+    ? trimmed
+    : trimmed
+        .split(".")
+        // whole-name conversion rejects the underscore labels beside an idn
+        .map((label) => (/^[\x20-\x7e]*$/.test(label) ? label : domainToASCII(label)))
+        .join(".")
+  const plain = ascii.replace(/\.$/, "").toLowerCase()
+  if (plain.length > MAX_HOST_LENGTH) return bad("A DNS name has at most 253 characters.")
+  return plain.split(".").every((label) => DNS_LABEL.test(label)) ? good(plain) : help
 }
 
 export function validatePort(port: unknown): port is number {
   return typeof port === "number" && Number.isInteger(port) && port >= 1 && port <= 65535
 }
 
-// the dedupe is the point: without it a renderer gets thousands of real connections to one port
+// the dedupe is the point: without it one port could be sent thousands of connections
 export function validatePorts(ports: unknown): Validation<number[]> {
-  if (!Array.isArray(ports)) return { valid: false, error: "Ports must be an array" }
-  if (ports.length === 0) return { valid: false, error: "At least one port is required" }
-  if (ports.length > MAX_PORTS) {
-    return { valid: false, error: `Too many ports (max ${MAX_PORTS})` }
-  }
-
-  const seen = new Set<number>()
-  const sanitized: number[] = []
-  for (const port of ports) {
-    if (!validatePort(port) || seen.has(port)) continue
-    seen.add(port)
-    sanitized.push(port)
-  }
-
-  if (sanitized.length === 0) return { valid: false, error: "No valid ports provided" }
-  return { valid: true, sanitized }
+  if (!Array.isArray(ports) || ports.length === 0)
+    return bad("Name at least one port, such as 443.")
+  if (ports.length > MAX_PORTS) return bad(`Scan at most ${MAX_PORTS} ports at a time.`)
+  const list = [...new Set(ports.filter(validatePort))]
+  return list.length > 0 ? good(list) : bad("Ports run from 1 to 65535.")
 }
 
-/** Resolvers must be IP literals; a hostname would need a resolver to resolve it. */
-export function validateDnsServer(server: unknown): Validation<string> {
-  if (server === undefined || server === null || server === "") {
-    return { valid: true, sanitized: "" } // system default
-  }
-
-  const hostValidation = validateHost(server)
-  if (!hostValidation.valid) return { valid: false, error: "Invalid DNS server address" }
-
-  const candidate = hostValidation.sanitized
-  if (!isIpv4(candidate) && !isIpv6(candidate)) {
-    return { valid: false, error: "DNS server must be an IP address" }
-  }
-
-  return { valid: true, sanitized: candidate }
+export interface Endpoint {
+  host: string
+  port: number
 }
 
-const COMMAND_PATHS: Record<string, Record<string, string[]>> = {
-  ping: {
-    darwin: ["/sbin/ping", "/usr/bin/ping", "/usr/sbin/ping"],
-    linux: ["/bin/ping", "/usr/bin/ping", "/sbin/ping"],
-  },
-  traceroute: {
-    darwin: ["/usr/sbin/traceroute", "/usr/bin/traceroute"],
-    linux: ["/usr/bin/traceroute", "/usr/sbin/traceroute", "/sbin/traceroute"],
-  },
-  arp: {
-    darwin: ["/usr/sbin/arp", "/usr/bin/arp"],
-    linux: ["/usr/sbin/arp", "/sbin/arp", "/usr/bin/arp"],
-  },
+// "9.9.9.9", "[2620:fe::fe]:5353", "ns1.example.com:53"
+export function validateDnsServer(server: unknown): Validation<Endpoint | null> {
+  if (server === undefined || server === null || server === "") return good(null)
+  const help = bad("Enter the DNS server as an address or a name, such as 9.9.9.9.")
+  if (typeof server !== "string") return help
+  const text = server.trim()
+  const parts = isIP(text) ? null : /^(?:\[([^\]]+)\]|([^:]+)):(\d{1,5})$/.exec(text)
+  const host = validateHost(parts ? (parts[1] ?? parts[2]) : text.replace(/^\[(.+)\]$/, "$1"))
+  const port = parts ? Number(parts[3]) : 53
+  return host.valid && validatePort(port) ? good({ host: host.sanitized, port }) : help
 }
 
-const WINDOWS_BINARIES: Record<string, string> = {
-  ping: "PING.EXE",
-  tracert: "TRACERT.EXE",
-  arp: "ARP.EXE",
+export function validateUrl(url: unknown): Validation<URL> {
+  const help = bad("Enter a web address, such as https://example.com.")
+  if (typeof url !== "string" || url.length > 8192 || !URL.canParse(url)) return help
+  const parsed = new URL(url)
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return help
+  return parsed.hostname ? good(parsed) : help
 }
 
-// first candidate that exists wins; windows resolves under %SystemRoot% so PATH cannot be poisoned
-export function resolveCommandPath(
-  command: string,
-  platform: string,
-  exists: (candidate: string) => boolean,
-  systemRoot?: string
-): string {
-  if (platform === "win32") {
-    const binary = WINDOWS_BINARIES[command]
-    if (binary && systemRoot) {
-      const candidate = `${systemRoot.replace(/[\\/]+$/, "")}\\System32\\${binary}`
-      if (exists(candidate)) return candidate
-    }
-    return command
-  }
+export type WhoisQuery = { kind: "domain" | "ip" | "asn"; text: string }
 
-  for (const candidate of COMMAND_PATHS[command]?.[platform] ?? []) {
-    if (exists(candidate)) return candidate
+// one line goes on the wire, so a line break here would be a second query
+export function validateWhois(query: unknown): Validation<WhoisQuery> {
+  const help = bad("Enter a domain, an IP address or an AS number, such as example.com or AS15169.")
+  if (typeof query !== "string") return help
+  const text = query.trim()
+  if (/^as\d{1,10}$/i.test(text)) return good({ kind: "asn", text: text.toUpperCase() })
+  const [address, prefix, extra] = text.split("/")
+  if (isIP(address) && extra === undefined && !address.includes("%")) {
+    const bits = isIPv4(address) ? 32 : 128
+    if (prefix === undefined) return good({ kind: "ip", text: address.toLowerCase() })
+    return /^\d{1,3}$/.test(prefix) && Number(prefix) <= bits
+      ? good({ kind: "ip", text: `${address.toLowerCase()}/${Number(prefix)}` })
+      : help
   }
-
-  // platforms we do not enumerate fall through to PATH resolution
-  return command
+  const host = validateHost(text)
+  if (!host.valid || isIP(host.sanitized) || host.sanitized.includes("%")) return help
+  return good({ kind: "domain", text: host.sanitized.replace(/\.$/, "") })
 }

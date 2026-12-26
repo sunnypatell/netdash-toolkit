@@ -1,202 +1,101 @@
 "use client"
 
-import { Suspense, lazy, useState } from "react"
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Globe, Info } from "lucide-react"
+import { Suspense, lazy, useMemo } from "react"
+import { Globe } from "lucide-react"
+import { EmptyResult, LoadingRows } from "@/components/net/run-status"
+import { CopyButton } from "@/components/ui/copy-button"
+import { csvFormat, ExportMenu, jsonFormat } from "@/components/ui/export-menu"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { normalizeTargetUrl } from "@/lib/http-relay"
-import type { TracedChain } from "./chain-view"
+import { toCsv } from "@/lib/csv"
+import { describeStatus } from "@/lib/http-header-parse"
+import { readUrl } from "@/lib/http-input"
+import { traceFromPaste, type HttpTrace } from "@/lib/redirect-chain"
+import { unwrapLink } from "@/lib/url-links"
+import { HttpForm, HttpTrouble } from "../http-headers/http-form"
+import { useHttpTool, type AskContext } from "../http-headers/use-http-tool"
 
-// one chunk per acquisition method; only the open tab is fetched and mounted
-const ChainSummary = lazy(() => import("./chain-view").then((m) => ({ default: m.ChainSummary })))
-const ChainView = lazy(() => import("./chain-view").then((m) => ({ default: m.ChainView })))
-const PastePanel = lazy(() => import("./paste"))
-const RelayPanel = lazy(() => import("./relay"))
+const Chain = lazy(() => import("./chain"))
 
-const TABS = ["paste", "relay"] as const
+const openWrapper = (url: string) => unwrapLink(url)?.url ?? url
 
-const REDIRECT_CODES = [
-  { code: 301, name: "Moved Permanently", desc: "Permanent. Clients rewrite POST to GET" },
-  { code: 302, name: "Found", desc: "Temporary. Clients rewrite POST to GET" },
-  { code: 303, name: "See Other", desc: "Always redirect to a GET of another resource" },
-  { code: 307, name: "Temporary Redirect", desc: "Temporary, method and body preserved" },
-  { code: 308, name: "Permanent Redirect", desc: "Permanent, method and body preserved" },
-  {
-    code: 304,
-    name: "Not Modified",
-    desc: "Not a redirect - use the cached copy (RFC 9110 §15.4.5)",
-  },
-]
-
-function PanelFallback() {
-  return (
-    <p data-panel-fallback role="status" className="text-muted-foreground p-4 text-sm">
-      Loading...
-    </p>
-  )
+async function ask(url: string, { from, fresh, signal, update }: AskContext<HttpTrace>) {
+  const { traceUrl } = await import("@/lib/net/providers/http")
+  return traceUrl(openWrapper(url), {
+    method: "HEAD",
+    from,
+    fresh,
+    signal,
+    followPages: true,
+    onUpdate: update,
+  })
 }
 
 export function RedirectChecker() {
-  // the starting url goes in the query string, but nothing traces until a button is pressed
-  const [query, setQuery] = useQueryStates(
-    {
-      tab: parseAsStringLiteral(TABS).withDefault("paste"),
-      url: parseAsString.withDefault("http://example.com"),
-    },
-    { history: "replace" }
-  )
-  const { tab, url } = query
-
-  const [result, setResult] = useState<TracedChain | null>(null)
-  const [busy, setBusy] = useState(false)
-
-  const target = normalizeTargetUrl(url, "http")
+  const tool = useHttpTool({ scheme: "http", ask, read: traceFromPaste })
+  const { data: trace, busy, text, isPaste } = tool
+  const wrapped = useMemo(() => {
+    const input = isPaste ? null : readUrl(text, "http")
+    return input?.kind === "url" ? unwrapLink(input.url) : null
+  }, [text, isPaste])
+  const hasHops = trace !== null && trace.hops.length > 0
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Globe}
         title="Redirect Checker"
-        description="Trace an HTTP redirect chain hop by hop and flag downgrades and loops"
+        description="Where a link really ends and every step on the way, without opening it on your device"
+        actions={
+          <ExportMenu
+            name="redirects"
+            disabled={!hasHops || busy}
+            formats={[
+              csvFormat(() =>
+                toCsv(
+                  ["step", "url", "status", "location", "ms", "ip"],
+                  (trace?.hops ?? []).map((hop, index) => [
+                    index + 1,
+                    hop.url ?? "",
+                    describeStatus(hop.block),
+                    hop.block.fields.find(({ name }) => /^location$/i.test(name))?.value ?? "",
+                    hop.timings?.total ?? "",
+                    hop.ip ?? "",
+                  ])
+                )
+              ),
+              jsonFormat(() => trace),
+            ]}
+          />
+        }
       />
-
-      <Alert>
-        <Info className="h-4 w-4" />
-        <AlertTitle>Why a browser cannot trace this by itself</AlertTitle>
-        <AlertDescription className="space-y-2 text-sm">
-          <p>
-            Fetching a cross-origin URL with{" "}
-            <code className="font-mono text-xs">redirect: &quot;manual&quot;</code> returns an{" "}
-            <em>opaque-redirect</em> response: status <code className="font-mono text-xs">0</code>,
-            no headers, and no readable <code className="font-mono text-xs">Location</code>. Letting
-            the browser follow the chain instead hides every intermediate hop. Either way the chain
-            is invisible to JavaScript, so this tool does not pretend to walk it.
+      <HttpForm
+        tool={tool}
+        label="Link or raw headers"
+        runLabel="Follow"
+        examples={["http://github.com", "youtu.be/jNQXAC9IVRw"]}
+      />
+      {wrapped && (
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">
+            {wrapped.by.join(" and ")} wrapped this link. The real address is written inside it, so
+            nothing had to be sent to read it:
           </p>
-          <p>
-            On top of that, a page served over HTTPS cannot fetch an{" "}
-            <code className="font-mono text-xs">http://</code> URL at all - the browser blocks it as
-            mixed content before it leaves. An http:// start is exactly what you want when checking
-            an HTTPS upgrade, so it has to come from <code className="font-mono text-xs">curl</code>{" "}
-            or from the labelled third-party relay.
+          <p className="flex items-start gap-1">
+            <span className="min-w-0 py-1.5 font-mono break-all">{wrapped.url}</span>
+            <CopyButton value={wrapped.url} label="real address" />
           </p>
-        </AlertDescription>
-      </Alert>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Input</CardTitle>
-            <CardDescription>Start URL and how to obtain the chain</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="rc-url">Starting URL</Label>
-              {/* above the tabs, but enter submits the relay form when that tab is open */}
-              <Input
-                id="rc-url"
-                form={tab === "relay" ? "rc-relay-form" : undefined}
-                aria-describedby="rc-url-error"
-                value={url}
-                onChange={(e) => void setQuery({ url: e.target.value })}
-                placeholder="http://example.com"
-                className="font-mono"
-              />
-              <p className="text-muted-foreground mt-1 text-xs">
-                Use http:// to test HTTPS upgrades
-              </p>
-            </div>
-
-            <Tabs
-              value={tab}
-              onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
-              className="space-y-4"
-            >
-              <TabsList>
-                <TabsTrigger value="paste">Paste curl output</TabsTrigger>
-                <TabsTrigger value="relay">Third-party relay</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="paste">
-                <Suspense fallback={<PanelFallback />}>
-                  <PastePanel target={target} onTrace={setResult} />
-                </Suspense>
-              </TabsContent>
-
-              <TabsContent value="relay">
-                <Suspense fallback={<PanelFallback />}>
-                  <RelayPanel
-                    formId="rc-relay-form"
-                    target={target}
-                    onTrace={setResult}
-                    onBusyChange={setBusy}
-                  />
-                </Suspense>
-              </TabsContent>
-            </Tabs>
-
-            {result && (
-              <Suspense fallback={<PanelFallback />}>
-                <ChainSummary result={result} />
-              </Suspense>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* live region: the relay result arrives asynchronously */}
-        <div aria-live="polite" aria-busy={busy} className="lg:col-span-2">
-          <Suspense fallback={<PanelFallback />}>
-            <ChainView result={result} />
-          </Suspense>
         </div>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>What this trace does not cover</CardTitle>
-        </CardHeader>
-        <CardContent className="text-muted-foreground space-y-2 text-sm">
-          <p>
-            Only HTTP-level redirects appear here. A chain can also continue through an HTML{" "}
-            <code className="font-mono text-xs">&lt;meta http-equiv=&quot;refresh&quot;&gt;</code>{" "}
-            tag, a JavaScript <code className="font-mono text-xs">location.assign()</code>, or an
-            HSTS-driven upgrade that a client applies before any request leaves - none of which emit
-            a <code className="font-mono text-xs">Location</code> header.
-          </p>
-          <p>
-            Redirects can also vary by user agent, cookies, and geography, so a chain captured from
-            one place is not guaranteed to be the chain your users get.
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>HTTP redirect status codes</CardTitle>
-          <CardDescription>
-            RFC 9110 §15.4. Only 300, 301, 302, 303, 307 and 308 carry a Location that a client
-            follows.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {REDIRECT_CODES.map((item) => (
-              <div key={item.code} className="rounded-lg border p-3">
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary">{item.code}</Badge>
-                  <span className="text-sm font-medium">{item.name}</span>
-                </div>
-                <p className="text-muted-foreground mt-1 text-xs">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      )}
+      <HttpTrouble tool={tool} />
+      {trace && hasHops && (
+        <Suspense fallback={<LoadingRows rows={5} />}>
+          <Chain trace={trace} busy={busy} at={tool.at} />
+        </Suspense>
+      )}
+      {busy && <LoadingRows rows={2} label="Following the link" />}
+      {!busy && !hasHops && !tool.failure && !tool.hidden && !wrapped && (
+        <EmptyResult>Enter a link to see each step it takes and where it ends.</EmptyResult>
+      )}
     </div>
   )
 }

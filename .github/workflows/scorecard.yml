@@ -1,14 +1,8 @@
-# openssf scorecard: weekly supply-chain posture scan, published to
-# api.scorecard.dev (powers the readme badge) + sarif into the security tab.
-#
-# publish_results forbids top-level env, workflow-level write permissions,
-# and unapproved actions in this job - keep it minimal.
 name: Scorecard
 
+# publishing the score rejects top-level env, workflow-level writes and unapproved actions
 on:
   branch_protection_rule:
-  schedule:
-    - cron: "30 6 * * 1" # weekly, monday 06:30 utc (after codeql)
   push:
     branches: [main]
 
@@ -47,6 +41,6 @@ jobs:
           publish_results: true
 
       - name: Upload SARIF to code scanning
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: results.sarif

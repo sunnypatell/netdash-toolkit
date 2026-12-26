@@ -1,111 +1,197 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Server, Wifi } from "lucide-react"
-import { electronNetwork } from "@/lib/electron"
+import { RotateCw } from "lucide-react"
+import { Entity } from "@/components/net/entity"
+import { LoadingRows, RunError } from "@/components/net/run-status"
+import { Facts, Section } from "@/components/net/section"
+import { useRun } from "@/components/net/use-run"
+import { Answer } from "@/components/ui/answer"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { CopyButton } from "@/components/ui/copy-button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { runDesktop } from "@/lib/desktop"
+import {
+  addressRows,
+  machineSentence,
+  onlyHere,
+  portRows,
+  whoCanReach,
+  type AddressRow,
+} from "@/lib/this-machine"
+import type { DesktopOps, ListeningPort } from "@/types/desktop"
 
-interface NetworkInterface {
-  name: string
-  mac: string
-  ipv4?: string
-  ipv6?: string
-  netmask?: string
-  internal: boolean
+type Settings = DesktopOps["interfaces"]["result"]
+
+interface Machine {
+  settings: Settings
+  ports: ListeningPort[] | null
 }
 
-// desktop only: no browser api enumerates local interfaces
+const SCOPES: Record<AddressRow["scope"], string> = {
+  global: "Public",
+  private: "Private",
+  "link-local": "Link-local",
+  loopback: "Loopback",
+}
+
+// desktop only: no browser api lists a machine's own interfaces or open ports
 export default function InterfacesPanel() {
-  const [interfaces, setInterfaces] = useState<NetworkInterface[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [local, setLocal] = useState(false)
+  const { run, data, error, busy } = useRun<[], Machine>(async ({ signal, update }) => {
+    const settings = await runDesktop("interfaces", {}, { signal })
+    update({ settings, ports: null })
+    const { ports } = await runDesktop("listening", {}, { signal })
+    return { settings, ports }
+  })
+  useEffect(() => run(), [run])
 
-  useEffect(() => {
-    let cancelled = false
-    electronNetwork
-      .getNetworkInterfaces()
-      .then((result) => {
-        if (!cancelled) setInterfaces(result ?? [])
-      })
-      .catch(() => {
-        if (!cancelled) setError("Could not read network interfaces from the system")
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const ordered = interfaces
-    ? interfaces.filter((i) => !i.internal).concat(interfaces.filter((i) => i.internal))
-    : []
+  const addresses = data ? addressRows(data.settings) : []
+  const sentence = data ? machineSentence(data.settings) : ""
+  const all = data?.ports ?? []
+  const everything = portRows(all)
+  const outward = portRows(all.filter((port) => !onlyHere(port)))
+  const ports = local ? everything : outward
+  const hidden = everything.length - outward.length
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          <Server className="h-5 w-5" />
-          <span>Network Interfaces</span>
-        </CardTitle>
-        <CardDescription>Read from this machine by the desktop app</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div aria-live="polite" aria-busy={interfaces === null && !error}>
-          {error && <p className="text-destructive text-sm">{error}</p>}
-          {!error && interfaces === null && (
-            <div className="text-muted-foreground py-8 text-center">
-              <Server className="mx-auto mb-4 h-12 w-12 opacity-50" />
-              <p>Reading network interfaces...</p>
+    <div className="space-y-8">
+      {error !== null && <RunError error={error} onRetry={run} />}
+      {!data && busy && <LoadingRows rows={6} label="Reading the network settings" />}
+      {data && (
+        <>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <Answer spoken={sentence} className="min-w-0 flex-1">
+                {sentence}
+              </Answer>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => run()}
+                disabled={busy}
+              >
+                <RotateCw aria-hidden="true" />
+                Read again
+              </Button>
             </div>
+            <Facts
+              items={[
+                { label: "Router", value: data.settings.gateway ?? "Not found", mono: true },
+                {
+                  label: "DNS servers",
+                  value: data.settings.dnsServers.join(", ") || "Not found",
+                  mono: true,
+                },
+              ]}
+            />
+          </div>
+
+          <Section
+            title="Addresses"
+            aside={
+              <CopyButton
+                value={addresses
+                  .map((row) => [row.name, `${row.address}/${row.prefix}`, row.mac].join("\t"))
+                  .join("\n")}
+                label="addresses"
+              />
+            }
+          >
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Interface</TableHead>
+                  <TableHead>Address</TableHead>
+                  <TableHead>Reach</TableHead>
+                  <TableHead>MAC address</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {addresses.map((row) => (
+                  <TableRow key={`${row.name} ${row.address}`}>
+                    <TableCell>{row.name}</TableCell>
+                    <TableCell className="font-mono">
+                      {row.scope === "global" ? <Entity value={row.address} /> : row.address}
+                      <span className="text-muted-foreground">/{row.prefix}</span>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{SCOPES[row.scope]}</TableCell>
+                    <TableCell className="font-mono">{row.mac}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Section>
+
+          {data.ports === null ? (
+            busy && <LoadingRows rows={4} label="Reading the open ports" />
+          ) : (
+            <Section
+              title="Open ports on this machine"
+              description="Programs listening right now. A firewall can still block one that is listed here."
+              aside={
+                <CopyButton
+                  value={ports
+                    .map((row) =>
+                      [row.port, row.protocol, row.addresses.join(" "), row.process].join("\t")
+                    )
+                    .join("\n")}
+                  label="open ports"
+                />
+              }
+            >
+              {hidden > 0 && (
+                <label className="flex w-fit items-center gap-2 py-1 text-sm">
+                  <Checkbox checked={local} onCheckedChange={(value) => setLocal(value === true)} />
+                  Include {hidden} that only this machine can reach
+                </label>
+              )}
+              {ports.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  No program accepts connections from other machines.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-right">Port</TableHead>
+                      <TableHead>Protocol</TableHead>
+                      <TableHead>Program</TableHead>
+                      <TableHead>Reachable from</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {ports.map((row) => (
+                      <TableRow key={row.key}>
+                        <TableCell className="tabular text-right font-mono">{row.port}</TableCell>
+                        <TableCell>{row.protocol.toUpperCase()}</TableCell>
+                        <TableCell>
+                          {row.process || "Not readable by this account"}
+                          {row.pid !== undefined && (
+                            <span className="text-muted-foreground"> ({row.pid})</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          {whoCanReach(row.addresses)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </Section>
           )}
-          {!error && interfaces !== null && interfaces.length === 0 && (
-            <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-              No interfaces were reported
-            </p>
-          )}
-          {ordered.length > 0 && (
-            <div className="space-y-4">
-              {ordered.map((iface, index) => (
-                <div
-                  key={index}
-                  className={`rounded-lg border p-4 ${iface.internal ? "bg-muted/30" : "bg-muted/50"}`}
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <Wifi className="text-primary h-5 w-5" />
-                      <span className="font-semibold">{iface.name}</span>
-                      {iface.internal && (
-                        <Badge variant="secondary" className="text-xs">
-                          Internal
-                        </Badge>
-                      )}
-                    </div>
-                    <span className="text-muted-foreground font-mono text-xs">{iface.mac}</span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
-                    {iface.ipv4 && (
-                      <div>
-                        <span className="text-muted-foreground">IPv4:</span>{" "}
-                        <span className="font-mono">{iface.ipv4}</span>
-                        {iface.netmask && (
-                          <span className="text-muted-foreground ml-2 text-xs">
-                            / {iface.netmask}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {iface.ipv6 && (
-                      <div>
-                        <span className="text-muted-foreground">IPv6:</span>{" "}
-                        <span className="font-mono text-xs break-all">{iface.ipv6}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+        </>
+      )}
+    </div>
   )
 }
