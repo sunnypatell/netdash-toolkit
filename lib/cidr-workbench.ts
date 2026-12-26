@@ -1,4 +1,4 @@
-import type { ListEntry } from "@/lib/cidr-list"
+import type { ListEntry, ParsedList } from "@/lib/cidr-list"
 import {
   aggregate,
   commonParent,
@@ -88,6 +88,27 @@ export function formatCount(value: bigint | number): string {
 
 export const counted = (value: bigint | number, one: string, many = `${one}s`): string =>
   `${formatCount(value)} ${BigInt(value) === 1n ? one : many}`
+
+// what a pasted list held beside its entries, in sentences
+export function readingNotes({
+  hostBits,
+  anyLines,
+  asides,
+}: Pick<ParsedList, "hostBits" | "anyLines" | "asides">): string[] {
+  const notes: string[] = []
+  if (hostBits > 0) {
+    notes.push(
+      `${counted(hostBits, "entry has", "entries have")} a host address, so the network around it was used.`
+    )
+  }
+  if (anyLines > 0) notes.push(`"any" was left out on ${counted(anyLines, "line")}.`)
+  if (asides > 0) {
+    notes.push(
+      `${counted(asides, "next hop, gateway or broadcast address was", "next hop, gateway or broadcast addresses were")} left out.`
+    )
+  }
+  return notes
+}
 
 // how much ipv6 space this is in /64 networks, or null when it is less than one
 export function countNetworks(value: bigint): string | null {

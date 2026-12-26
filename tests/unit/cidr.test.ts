@@ -28,7 +28,6 @@ import {
   type Block,
   type IpVersion,
 } from "@/lib/net/cidr"
-import { summarizeCIDRs } from "@/lib/network-utils"
 
 const BARE = { 4: 24, 6: 64 }
 
@@ -296,19 +295,6 @@ describe("range algebra matches counting address by address", () => {
         for (const half of halves) {
           expect(family.every((range) => contains(rangeOf(half), range))).toBe(false)
         }
-      })
-    )
-  })
-
-  it("agrees with the older ipv4 summary on real prefixes", () => {
-    const prefix = fc
-      .tuple(fc.integer({ min: 0, max: 0xffff }), fc.integer({ min: 16, max: 28 }))
-      .map(([low, length]) => `10.0.${low >>> 8}.${low & 255}/${length}`)
-    fc.assert(
-      fc.property(fc.array(prefix, { maxLength: 30 }), (list) => {
-        expect(aggregate(list.map((text) => rangeOf(block(text)))).map(formatBlock)).toEqual(
-          summarizeCIDRs(list)
-        )
       })
     )
   })

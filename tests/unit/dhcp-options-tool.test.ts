@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import axe from "axe-core"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import { DHCPOptions } from "@/components/tools/dhcp-options"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
 
 if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = vi.fn()
 
@@ -14,7 +16,9 @@ const mount = (searchParams = "", onUrlUpdate = vi.fn()) =>
       searchParams,
       onUrlUpdate,
       hasMemory: true,
-      children: createElement(DHCPOptions),
+      children: createElement(AuthProvider, {
+        children: createElement(ProjectProvider, { children: createElement(DHCPOptions) }),
+      }),
     })
   )
 const says = (text: string | RegExp) => expect(screen.getAllByText(text).length).toBeGreaterThan(0)

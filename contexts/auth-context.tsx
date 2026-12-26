@@ -2,85 +2,82 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
-  useRef,
+  useMemo,
   useState,
-  useCallback,
   type ReactNode,
 } from "react"
-import type { AuthError, OAuthCredential, User } from "firebase/auth"
+import type { User } from "firebase/auth"
+import { authErrorMessage } from "@/lib/auth-errors"
 import {
   ensureAuth,
   hasStoredSession,
   isFirebaseConfigured,
+  renewStaleToken,
   writeSessionHint,
+  type FirebaseAuthServices,
 } from "@/lib/firebase"
 
+// a plain copy: the sdk changes its own user object in place, which react would never notice
+export interface AuthUser {
+  uid: string
+  email: string | null
+  displayName: string | null
+  photoURL: string | null
+  emailVerified: boolean
+  hasPassword: boolean
+}
+
+type AccountApi = typeof import("@/lib/account")
+
+// null when it worked, otherwise what to tell the user; empty when they cancelled
+export type Outcome = string | null
+
 interface AuthContextType {
-  user: User | null
+  user: AuthUser | null
   loading: boolean
   isConfigured: boolean
-  // returns success rather than making callers read `error`, which is stale in their render closure
-  signInWithGoogle: () => Promise<boolean>
-  signInWithEmail: (email: string, password: string) => Promise<boolean>
-  signUpWithEmail: (email: string, password: string) => Promise<boolean>
-  resetPassword: (email: string) => Promise<boolean>
-  signOut: () => Promise<void>
-  error: string | null
-  clearError: () => void
+  signInOpen: boolean
+  setSignInOpen: (open: boolean) => void
+  // fetches the sdk ahead of the click: a popup opened after a slow download gets blocked
+  prepare: () => void
+  // runs an account operation, then brings `user` up to date
+  account: (
+    run: (api: AccountApi, services: FirebaseAuthServices) => Promise<void>
+  ) => Promise<Outcome>
+  refreshUser: () => Promise<Outcome>
+  signOut: () => Promise<Outcome>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// held rather than re-requested, so concurrent sign-in paths share one instance
-let authApi: Promise<typeof import("firebase/auth")> | null = null
-
-function loadAuthApi() {
-  authApi ??= import("firebase/auth")
-  return authApi
-}
-
-const getAuthErrorMessage = (error: AuthError): string => {
-  switch (error.code) {
-    case "auth/email-already-in-use":
-      return "This email is already registered. Try signing in instead."
-    case "auth/invalid-email":
-      return "Please enter a valid email address."
-    case "auth/operation-not-allowed":
-      return "This sign-in method is not enabled."
-    case "auth/weak-password":
-      return "Password should be at least 6 characters."
-    case "auth/user-disabled":
-      return "This account has been disabled."
-    case "auth/user-not-found":
-      return "No account found with this email."
-    case "auth/wrong-password":
-      return "Incorrect password."
-    case "auth/invalid-credential":
-      return "Invalid email or password."
-    case "auth/too-many-requests":
-      return "Too many attempts. Please try again later."
-    case "auth/account-exists-with-different-credential":
-      return "An account already exists with this email using a different sign-in method."
-    case "auth/popup-closed-by-user":
-      return "Sign-in was cancelled."
-    default:
-      return error.message || "An error occurred during authentication."
+function snapshotOf(user: User): AuthUser {
+  return {
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName,
+    photoURL: user.photoURL,
+    emailVerified: user.emailVerified,
+    hasPassword: user.providerData.some((p) => p.providerId === "password"),
   }
 }
 
+const same = (a: AuthUser | null, b: AuthUser | null) => JSON.stringify(a) === JSON.stringify(b)
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [pendingCredential, setPendingCredential] = useState<OAuthCredential | null>(null)
-  // flipped by any sign-in attempt, so the listener attaches for a visitor who
-  // arrived signed out and therefore never loaded the sdk on mount
-  const [authRequested, setAuthRequested] = useState(false)
+  const [signInOpen, setSignInOpen] = useState(false)
+  // set by the first sign-in attempt of a visitor who arrived signed out, and so without the sdk
+  const [requested, setRequested] = useState(false)
   const isConfigured = isFirebaseConfigured()
 
-  const clearError = useCallback(() => setError(null), [])
+  const show = useCallback((next: User | null) => {
+    const copy = next && snapshotOf(next)
+    setUser((prev) => (same(prev, copy) ? prev : copy))
+  }, [])
 
   useEffect(() => {
     if (!isFirebaseConfigured()) {
@@ -91,45 +88,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     let unsubscribe: (() => void) | null = null
 
-    const attach = async () => {
-      const services = await ensureAuth()
-      if (cancelled || !services) {
-        if (!cancelled) setLoading(false)
-        return
-      }
-      const { onAuthStateChanged } = await loadAuthApi()
-      if (cancelled) return
-
-      unsubscribe = onAuthStateChanged(
-        services.auth,
-        (user) => {
-          setUser(user)
-          setLoading(false)
-          setError(null)
-          // the next cold load reads this instead of the sdk
-          writeSessionHint(!!user)
-        },
-        (error) => {
-          console.error("Auth state change error:", error)
-          setError(error.message)
-          setLoading(false)
-        }
-      )
-    }
-
     const start = async () => {
-      // a visitor who has never signed in must not download the sdk to learn
-      // that they are signed out
-      if (!authRequested && !(await hasStoredSession())) {
-        if (!cancelled) setLoading(false)
-        return
-      }
-      await attach()
+      const services = requested || (await hasStoredSession()) ? await ensureAuth() : null
+      if (cancelled) return
+      if (!services) return setLoading(false)
+      const { onIdTokenChanged } = await import("firebase/auth")
+      if (cancelled) return
+      // token rather than auth state: it also fires when a verified email reaches the token
+      unsubscribe = onIdTokenChanged(services.auth, async (next) => {
+        // offline it stays stale, and only sharing depends on it
+        if (next) await renewStaleToken(next).catch(() => {})
+        if (cancelled || services.auth.currentUser !== next) return
+        show(next)
+        setLoading(false)
+        if (next) setSignInOpen(false)
+        writeSessionHint(next !== null)
+      })
     }
 
-    // every await here fetches a chunk; an unhandled rejection left `loading` true forever
+    // every await fetches a chunk, and a rejection here once left `loading` true forever
     start().catch((error: unknown) => {
-      console.error("Failed to initialise Firebase auth:", error)
+      console.error("Failed to start sign-in:", error)
       if (!cancelled) setLoading(false)
     })
 
@@ -137,258 +116,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true
       unsubscribe?.()
     }
-  }, [authRequested])
+  }, [requested, show])
 
-  // pendingCredential is deliberately not a dep: it would reload the gsi script on every change
-  const oneTapRef = useRef<(response: { credential: string }) => void>(() => {})
-
-  useEffect(() => {
-    if (!isConfigured || typeof window === "undefined") return
-
-    if (loading) return
-
-    if (user) {
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.cancel()
+  const account = useCallback<AuthContextType["account"]>(
+    async (run) => {
+      try {
+        const [services, api] = await Promise.all([ensureAuth(), import("@/lib/account")])
+        if (!services) return "Accounts are not set up on this copy of the app."
+        setRequested(true)
+        await run(api, services)
+        show(services.auth.currentUser)
+        return null
+      } catch (error) {
+        return authErrorMessage(error)
       }
-      return
-    }
-
-    // one tap needs HTTPS and a verified domain, so localhost never qualifies
-    const isLocalhost =
-      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-    if (isLocalhost) return
-
-    // one tap needs its own OAuth client id, separate from the firebase one
-    const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-    if (!googleClientId) return // Skip One Tap if not configured
-
-    const script = document.createElement("script")
-    script.src = "https://accounts.google.com/gsi/client"
-    script.async = true
-    script.defer = true
-    script.onload = () => {
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: (response: { credential: string }) => oneTapRef.current(response),
-          auto_select: true,
-          cancel_on_tap_outside: false,
-          use_fedcm_for_prompt: true, // Use FedCM for better UX in Chrome
-        })
-        window.google.accounts.id.prompt()
-      }
-    }
-    document.head.appendChild(script)
-
-    return () => {
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.cancel()
-      }
-      script.remove()
-    }
-  }, [isConfigured, loading, user])
-
-  const handleGoogleOneTap = async (response: { credential: string }) => {
-    const services = await ensureAuth()
-    if (!services) return
-    setAuthRequested(true)
-
-    try {
-      setError(null)
-      const { GoogleAuthProvider, signInWithCredential, linkWithCredential } = await loadAuthApi()
-      const credential = GoogleAuthProvider.credential(response.credential)
-      const result = await signInWithCredential(services.auth, credential)
-
-      if (pendingCredential && result.user) {
-        try {
-          await linkWithCredential(result.user, pendingCredential)
-          setPendingCredential(null)
-        } catch (linkError) {
-          console.error("Account linking error:", linkError)
-        }
-      }
-    } catch (error) {
-      const authError = error as AuthError
-      console.error("Google One Tap error:", error)
-      setError(getAuthErrorMessage(authError))
-    }
-  }
-  // after render, not during: the gsi callback only ever fires once mounted
-  useEffect(() => {
-    oneTapRef.current = handleGoogleOneTap
-  })
-
-  const signInWithGoogle = async (): Promise<boolean> => {
-    const services = await ensureAuth()
-    if (!services) {
-      setError("Firebase authentication is not configured")
-      return false
-    }
-    setAuthRequested(true)
-
-    try {
-      setError(null)
-      const { signInWithPopup, linkWithCredential } = await loadAuthApi()
-      const result = await signInWithPopup(services.auth, services.googleProvider)
-
-      if (pendingCredential && result.user) {
-        try {
-          await linkWithCredential(result.user, pendingCredential)
-          setPendingCredential(null)
-        } catch (linkError) {
-          console.error("Account linking error:", linkError)
-        }
-      }
-      return true
-    } catch (error) {
-      const authError = error as AuthError
-
-      if (authError.code === "auth/account-exists-with-different-credential") {
-        const { GoogleAuthProvider } = await loadAuthApi()
-        const credential = GoogleAuthProvider.credentialFromError(authError)
-        if (credential) {
-          setPendingCredential(credential)
-        }
-      }
-
-      console.error("Sign in error:", error)
-      setError(getAuthErrorMessage(authError))
-      return false
-    }
-  }
-
-  const signInWithEmail = async (email: string, password: string): Promise<boolean> => {
-    const services = await ensureAuth()
-    if (!services) {
-      setError("Firebase authentication is not configured")
-      return false
-    }
-    setAuthRequested(true)
-
-    try {
-      setError(null)
-      const { signInWithEmailAndPassword, linkWithCredential } = await loadAuthApi()
-      const result = await signInWithEmailAndPassword(services.auth, email, password)
-
-      if (pendingCredential && result.user) {
-        try {
-          await linkWithCredential(result.user, pendingCredential)
-          setPendingCredential(null)
-        } catch (linkError) {
-          console.error("Account linking error:", linkError)
-        }
-      }
-      return true
-    } catch (error) {
-      const authError = error as AuthError
-      console.error("Email sign in error:", error)
-      setError(getAuthErrorMessage(authError))
-      return false
-    }
-  }
-
-  const signUpWithEmail = async (email: string, password: string): Promise<boolean> => {
-    const services = await ensureAuth()
-    if (!services) {
-      setError("Firebase authentication is not configured")
-      return false
-    }
-    setAuthRequested(true)
-
-    try {
-      setError(null)
-      const { createUserWithEmailAndPassword, fetchSignInMethodsForEmail } = await loadAuthApi()
-      const methods = await fetchSignInMethodsForEmail(services.auth, email)
-      if (methods.length > 0 && !methods.includes("password")) {
-        setError(
-          `This email is already registered with ${methods[0]}. Please sign in with that method first, then link your accounts.`
-        )
-        return false
-      }
-
-      await createUserWithEmailAndPassword(services.auth, email, password)
-      return true
-    } catch (error) {
-      const authError = error as AuthError
-      console.error("Email sign up error:", error)
-      setError(getAuthErrorMessage(authError))
-      return false
-    }
-  }
-
-  const resetPassword = async (email: string): Promise<boolean> => {
-    const services = await ensureAuth()
-    if (!services) {
-      setError("Firebase authentication is not configured")
-      return false
-    }
-
-    try {
-      setError(null)
-      const { sendPasswordResetEmail } = await loadAuthApi()
-      // custom action url so the reset lands on our own styled page
-      const actionCodeSettings = {
-        url:
-          typeof window !== "undefined"
-            ? `${window.location.origin}/auth/action`
-            : "https://netdash-toolkit.vercel.app/auth/action",
-        handleCodeInApp: false,
-      }
-      await sendPasswordResetEmail(services.auth, email, actionCodeSettings)
-      return true
-    } catch (error) {
-      const authError = error as AuthError
-      console.error("Password reset error:", error)
-      setError(getAuthErrorMessage(authError))
-      return false
-    }
-  }
-
-  const signOut = async () => {
-    const services = await ensureAuth()
-    if (!services) {
-      return
-    }
-
-    try {
-      setError(null)
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.disableAutoSelect()
-      }
-      const { signOut: firebaseSignOut } = await loadAuthApi()
-      await firebaseSignOut(services.auth)
-      // cleared here as well as in the listener, so a cold load after signing
-      // out never pays for the sdk again
-      writeSessionHint(false)
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.prompt()
-      }
-    } catch (error) {
-      const authError = error as AuthError
-      console.error("Sign out error:", error)
-      setError(getAuthErrorMessage(authError))
-    }
-  }
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        isConfigured,
-        signInWithGoogle,
-        signInWithEmail,
-        signUpWithEmail,
-        resetPassword,
-        signOut,
-        error,
-        clearError,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    },
+    [show]
   )
+
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      loading,
+      isConfigured,
+      signInOpen,
+      setSignInOpen,
+      prepare: () => void Promise.all([ensureAuth(), import("@/lib/account")]).catch(() => {}),
+      account,
+      refreshUser: () => account((api, { auth }) => api.reloadUser(auth)),
+      signOut: () =>
+        account(async (_api, { auth }) => {
+          window.google?.accounts?.id?.disableAutoSelect()
+          await auth.signOut()
+          // here as well as in the listener, so the next cold load never pays for the sdk
+          writeSessionHint(false)
+        }),
+    }),
+    [user, loading, isConfigured, signInOpen, account]
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

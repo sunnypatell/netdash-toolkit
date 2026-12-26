@@ -28,30 +28,43 @@ export function hiddenReason(hostname: string): string | null {
 }
 
 // rfc 6761 and its additions: names no registry will ever sell
-const SPECIAL_TLDS: Record<string, string> = {
-  alt: "set aside for names outside DNS",
-  example: "set aside for documentation",
-  internal: "set aside for private networks",
-  invalid: "set aside for names that must never exist",
-  local: "used by multicast DNS on local networks",
-  localhost: "set aside for the machine itself",
-  onion: "used by Tor onion services",
-  test: "set aside for testing",
-}
+const SPECIAL_TLDS = new Map([
+  ["alt", "set aside for names outside DNS"],
+  ["example", "set aside for documentation"],
+  ["internal", "set aside for private networks"],
+  ["invalid", "set aside for names that must never exist"],
+  ["local", "used by multicast DNS on local networks"],
+  ["localhost", "set aside for the machine itself"],
+  ["onion", "used by Tor onion services"],
+  ["test", "set aside for testing"],
+])
 
-export const specialUse = (tld: string): string | undefined => SPECIAL_TLDS[tld]
+export const specialUse = (tld: string): string | undefined => SPECIAL_TLDS.get(tld)
 
-const SPECIAL_ASNS: [first: number, last: number, is: string][] = [
-  [0, 0, "reserved (RFC 7607)"],
-  [23456, 23456, "AS_TRANS, the stand-in old routers show for a 32-bit AS number (RFC 6793)"],
-  [64496, 64511, "reserved for documentation (RFC 5398)"],
-  [64512, 65534, "private, so every network may use it internally (RFC 6996)"],
-  [65535, 65535, "reserved (RFC 7300)"],
-  [65536, 65551, "reserved for documentation (RFC 5398)"],
-  [65552, 131071, "reserved by IANA"],
-  [4200000000, 4294967294, "private, so every network may use it internally (RFC 6996)"],
-  [4294967295, 4294967295, "reserved (RFC 7300)"],
+const PRIVATE_ASN = "private, so every network may use it internally (RFC 6996)"
+const DOCUMENTATION_ASN = "reserved for documentation (RFC 5398)"
+
+const SPECIAL_ASNS: [first: number, last: number, scope: string, is: string][] = [
+  [0, 0, "reserved", "reserved (RFC 7607)"],
+  [
+    23456,
+    23456,
+    "reserved",
+    "AS_TRANS, the stand-in old routers show for a 32-bit AS number (RFC 6793)",
+  ],
+  [64496, 64511, "documentation", DOCUMENTATION_ASN],
+  [64512, 65534, "private use", PRIVATE_ASN],
+  [65535, 65535, "reserved", "reserved (RFC 7300)"],
+  [65536, 65551, "documentation", DOCUMENTATION_ASN],
+  [65552, 131071, "reserved", "reserved by IANA"],
+  [4200000000, 4294967294, "private use", PRIVATE_ASN],
+  [4294967295, 4294967295, "reserved", "reserved (RFC 7300)"],
 ]
 
-export const specialAsnUse = (asn: number): string | undefined =>
-  SPECIAL_ASNS.find(([first, last]) => asn >= first && asn <= last)?.[2]
+const specialAsn = (asn: number) =>
+  SPECIAL_ASNS.find(([first, last]) => asn >= first && asn <= last)
+
+// one or two words, for a table
+export const asnScope = (asn: number): string | undefined => specialAsn(asn)?.[2]
+
+export const specialAsnUse = (asn: number): string | undefined => specialAsn(asn)?.[3]

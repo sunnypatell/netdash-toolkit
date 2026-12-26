@@ -20,20 +20,3 @@ export interface ProjectShare {
   createdAt: number
   updatedAt: number
 }
-
-export interface UserIndexEntry {
-  email: string
-  uid: string
-  displayName: string | null
-  photoURL: string | null
-  createdAt: number
-}
-
-export interface SharedProjectInfo {
-  projectId: string
-  projectPath: string
-  projectName: string
-  ownerEmail: string
-  ownerId: string
-  permission: Permission
-}

@@ -113,13 +113,6 @@ export function convertAll(value: number, fromId: string): Conversion[] | null {
   })
 }
 
-// bits in `value` of `fromId`, or null when either input is unusable
-export function toBits(value: number, fromId: string): number | null {
-  const from = findUnit(fromId)
-  if (from === null || !Number.isFinite(value)) return null
-  return value * from.bits
-}
-
 // "1,500", "1 500" and "1_500" are thousands; a comma that cannot be one is a decimal point
 export function parseNumber(text: string): number | null {
   const trimmed = text.trim()

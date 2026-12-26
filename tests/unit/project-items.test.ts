@@ -2,16 +2,19 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { getToolBySlug, tools } from "@/lib/tool-registry"
+import { LEGACY_TYPE_TOOLS, SAVED_ITEM_TYPES, itemKind } from "@/lib/projects/item-kind"
 import {
-  ITEM_KINDS,
-  LEGACY_TYPE_TOOLS,
-  SAVED_ITEM_TYPES,
-  itemBreakdown,
-  itemKind,
-} from "@/components/projects/item-kind"
-import { hrefForSave, itemLink, safeItemHref } from "@/components/projects/item-link"
+  hrefForSave,
+  itemLink,
+  openLink,
+  readSavedRef,
+  safeItemHref,
+  savedSearch,
+} from "@/lib/projects/item-link"
 
 const saving = tools.filter((t) => t.projectItemType)
+const loading = saving.filter((t) => t.projectItemType !== "report")
+const reporting = saving.filter((t) => t.projectItemType === "report")
 
 // what the tool components actually pass to SaveToProject, read from the source rather than trusted
 function savedTypesInSource(): Set<string> {
@@ -30,64 +33,58 @@ describe("project item kinds come from the tool registry", () => {
     const inSource = savedTypesInSource()
     // the hand-kept breakdown listed 13 types and missed 7 of these 11
     expect(inSource.size, "the source scan found nothing to check").toBeGreaterThanOrEqual(11)
-    expect([...inSource].sort()).toEqual([...SAVED_ITEM_TYPES].sort())
+    const loadable = SAVED_ITEM_TYPES.filter((type) => type !== "report")
+    expect([...inSource].sort()).toEqual(loadable.sort())
   })
 
-  it.each(saving.map((t) => [t.projectItemType!, t] as const))(
-    "%s is labelled, drawn and linked by its tool",
+  it.each(loading.map((t) => [t.projectItemType!, t] as const))(
+    "%s is labelled and linked by its tool",
     (type, tool) => {
-      const kind = itemKind(type)
+      const kind = itemKind({ type })
       expect(kind.label).toBe(tool.label)
-      expect(kind.icon).toBe(tool.icon)
       expect(kind.tool?.slug).toBe(tool.slug)
       expect(itemLink({ type })).toEqual({ href: `/tools/${tool.slug}/`, tool })
     }
   )
-
-  it("the hand-entry form offers every saved type and the catch-all, once each", () => {
-    const offered = ITEM_KINDS.map((k) => k.type)
-    expect(offered).toEqual([...SAVED_ITEM_TYPES, "other"])
-    expect(new Set(offered).size).toBe(offered.length)
-  })
 
   it("keeps the types only the old form offered pointed at tools that still exist", () => {
     for (const [type, slug] of Object.entries(LEGACY_TYPE_TOOLS)) {
       expect(getToolBySlug(slug!), `${type} -> ${slug}`).toBeDefined()
       // a type a tool saves must come from the registry, not from this frozen map
       expect(SAVED_ITEM_TYPES, `${type} is saved by a tool now`).not.toContain(type)
-      expect(itemKind(type).label).toBe(getToolBySlug(slug!)!.label)
+      expect(itemKind({ type }).label).toBe(getToolBySlug(slug!)!.label)
     }
   })
 
   it("falls back to a plain label for the catch-all and for an unknown type", () => {
-    expect(itemKind("other").label).toBe("Other")
-    expect(itemKind("other").tool).toBeUndefined()
-    expect(itemKind("").label).toBe("Other")
-    expect(itemKind("from-a-newer-build")).toMatchObject({ label: "from-a-newer-build" })
+    expect(itemKind({ type: "other" }).label).toBe("Other")
+    expect(itemKind({ type: "other" }).tool).toBeUndefined()
+    expect(itemKind({ type: "" }).label).toBe("Other")
+    expect(itemKind({ type: "from-a-newer-build" }).label).toBe("from-a-newer-build")
     expect(itemLink({ type: "other" })).toBeNull()
   })
+})
 
-  it("breaks a project down by kind, biggest first", () => {
-    const rows = itemBreakdown([
-      { type: "bandwidth" },
-      { type: "subnet" },
-      { type: "bandwidth" },
-      { type: "other" },
-    ])
-    expect(rows.map((r) => [r.label, r.count])).toEqual([
-      ["Bandwidth Calculator", 2],
-      ["Other", 1],
-      ["Subnet Calculator", 1],
-    ])
+describe("a report comes from many tools", () => {
+  it.each(reporting.map((tool) => [tool.slug, tool] as const))("%s names itself", (slug, tool) => {
+    const item = { type: "report", href: `/tools/${slug}/?q=example.com` }
+    expect(itemKind(item)).toEqual({ type: "report", label: tool.label, tool })
+  })
+
+  it("does not take the name of a tool that saves something else, or none", () => {
+    for (const href of [undefined, 7, "/tools/subnet-calculator/", "/tools/nope/", "//lookup/"]) {
+      expect(itemKind({ type: "report", href })).toEqual({ type: "report", label: "Report" })
+      expect(itemLink({ type: "report", href })).toBeNull()
+    }
   })
 })
 
 describe("a saved item's href is untrusted", () => {
   const valid = "/tools/subnet-calculator/?ip=192.0.2.0&prefix=24"
 
-  it("keeps a tool route with its query, for every saving tool", () => {
+  it("keeps a tool route with its query, for every tool that loads its items", () => {
     expect(safeItemHref(valid, "subnet")).toBe(valid)
-    for (const tool of saving) {
+    for (const tool of loading) {
       expect(safeItemHref(`/tools/${tool.slug}/`, tool.projectItemType)).toBe(
         `/tools/${tool.slug}/`
       )
@@ -172,15 +169,62 @@ describe("the href recorded at save time", () => {
     expect(hrefForSave("/tools/subnet-calculator", "", "subnet")).toBe("/tools/subnet-calculator/")
   })
 
-  it("keeps the route but not a query it would refuse to render", () => {
-    expect(hrefForSave("/tools/subnet-calculator/", "?next=https://example.com", "subnet")).toBe(
+  it("keeps the route but not a query too long to store", () => {
+    expect(hrefForSave("/tools/subnet-calculator/", `?q=${"a".repeat(2100)}`, "subnet")).toBe(
       "/tools/subnet-calculator/"
     )
+  })
+
+  it("escapes slashes someone typed, which would otherwise cost the whole query", () => {
+    const search = "?need=HQ+//+main+200&q=10.0.0.0/20"
+    const href = hrefForSave("/tools/vlsm-planner/", search, "vlsm")
+    expect(href).toBe("/tools/vlsm-planner/?need=HQ+%2F%2F+main+200&q=10.0.0.0/20")
+    const back = new URL(href!, "https://example.com").searchParams
+    expect([...back]).toEqual([...new URLSearchParams(search)])
+    expect(hrefForSave("/tools/wifi-qr/", "?ssid=a\\b", "wifi-qr")).toBe(
+      "/tools/wifi-qr/?ssid=a%5Cb"
+    )
+  })
+
+  it("leaves out the item the tool was opened with", () => {
+    expect(hrefForSave("/tools/vlsm-planner/", "?saved=p1.a&growth=20", "vlsm")).toBe(
+      "/tools/vlsm-planner/?growth=20"
+    )
+    expect(hrefForSave("/tools/vlsm-planner/", "?saved=p1.a", "vlsm")).toBe("/tools/vlsm-planner/")
   })
 
   it("records nothing off a tool route, or on a tool that does not save this type", () => {
     expect(hrefForSave("/projects/", "?a=1", "subnet")).toBeUndefined()
     expect(hrefForSave("/", "", "subnet")).toBeUndefined()
     expect(hrefForSave("/tools/dns-tools/", "?q=example.com", "subnet")).toBeUndefined()
+  })
+})
+
+describe("opening an item from a project", () => {
+  const href = "/tools/subnet-calculator/?ip=192.0.2.0&prefix=24"
+
+  it("names the item beside the query it was saved with, or alone without one", () => {
+    expect(openLink("p1", { id: "a", type: "subnet", href })?.href).toBe(`${href}&saved=p1.a`)
+    // v3 lists were never in the address, so a bare link opened an empty tool
+    expect(openLink("p1", { id: "a", type: "routing" })?.href).toBe(
+      "/tools/routing-tools/?saved=p1.a"
+    )
+  })
+
+  it("reads its own links back and refuses anything else", () => {
+    const query = new URL(openLink("p-1", { id: "a_2", type: "vlsm" })!.href, "https://example.com")
+    expect(readSavedRef(query.searchParams.get("saved"))).toEqual({
+      projectId: "p-1",
+      itemId: "a_2",
+    })
+    for (const text of [null, "", "p1", "p1.", ".a", "p1.a.b", "p1/a", "p1.a b"]) {
+      expect(readSavedRef(text), String(text)).toBeNull()
+    }
+  })
+
+  it("gives back only a query it would render", () => {
+    expect(savedSearch({ type: "subnet", href })).toBe("?ip=192.0.2.0&prefix=24")
+    expect(savedSearch({ type: "subnet", href: "/tools/vlsm-planner/?q=1" })).toBe("")
+    expect(savedSearch({ type: "subnet" })).toBe("")
   })
 })

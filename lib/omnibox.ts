@@ -1,4 +1,5 @@
-import { itemLink } from "@/components/projects/item-link"
+import { itemKind } from "@/lib/projects/item-kind"
+import { openLink, reportHref } from "@/lib/projects/item-link"
 import type { Project } from "@/lib/projects/model"
 import type { QuickAction, QuickAnswer } from "@/lib/quick-answer/shared"
 import { getToolBySlug, searchTools, type ToolDefinition } from "@/lib/tool-registry"
@@ -69,13 +70,16 @@ function projectItems(query: string, projects: readonly Project[]): OmniItem[] {
     .filter(({ item }) => has(item.name) || has(item.notes))
     .slice(0, PROJECTS_MAX)
     .flatMap(({ item, project }) => {
-      const link = itemLink(item)
+      const link =
+        item.type === "report"
+          ? { href: reportHref(project.id, item.id), tool: itemKind(item).tool }
+          : openLink(project.id, item)
       if (!link) return []
       return [
         {
           id: `item:${project.id}:${item.id}`,
           label: item.name,
-          detail: `${link.tool.title}, saved in ${project.name}`,
+          detail: `${link.tool?.title ?? "Report"}, saved in ${project.name}`,
           href: link.href,
         },
       ]

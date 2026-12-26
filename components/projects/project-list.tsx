@@ -1,117 +1,59 @@
 "use client"
 
-import { useRef, type ReactNode } from "react"
-import {
-  ChevronRight,
-  Download,
-  Eye,
-  FolderPlus,
-  Pencil,
-  Shield,
-  Upload,
-  Users,
-} from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import type { ReactNode } from "react"
+import { ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { Project, SharedProject } from "@/contexts/project-context"
-import type { Permission } from "@/types/sharing"
+import { canEditProject, type Project, type SharedProject } from "@/contexts/project-context"
+import { count, formatDate } from "@/lib/projects/format"
+import { collaborators } from "@/lib/projects/model"
+import type { IncomingShare } from "@/lib/sharing"
 import { cn } from "@/lib/utils"
-import { count, formatDate, text } from "./format"
-
-export type Selection = { kind: "own" | "shared"; id: string }
-export type ListTab = "mine" | "shared"
 
 export const LIST_HEADING_ID = "project-list-heading"
 
-// project ids come from storage, the cloud and imports, so they are made safe for an id list
-export function optionId({ kind, id }: Selection): string {
-  return `project-${kind}-${id.replace(/[^A-Za-z0-9_-]/g, "_")}`
-}
+export const HEADING_FOCUS =
+  "focus-visible:ring-ring focus-visible:ring-offset-background rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
 
-export const PERMISSION: Record<Permission, { label: string; icon: typeof Eye }> = {
-  view: { label: "Can view", icon: Eye },
-  edit: { label: "Can edit", icon: Pencil },
-  admin: { label: "Admin", icon: Shield },
+// a shared project's id was chosen by whoever made it
+export function optionId(id: string): string {
+  return `project-${id.replace(/[^A-Za-z0-9_-]/g, "_")}`
 }
 
 interface ProjectListProps {
   projects: Project[]
   sharedProjects: SharedProject[]
-  showShared: boolean
-  tab: ListTab
-  onTabChange: (tab: ListTab) => void
-  selected: Selection | null
-  onSelect: (selection: Selection) => void
+  deadShares: IncomingShare[]
+  onClearShare: (projectPath: string) => void
+  selected: string | null
+  onSelect: (id: string) => void
   newProject: ReactNode
-  onExportAll: () => void
-  onImport: (file: File) => void
-  saveCapableCount: number
+  // the search field, above the rows it filters
+  search: ReactNode
+  empty: ReactNode
   className?: string
 }
 
 export function ProjectList({
   projects,
   sharedProjects,
-  showShared,
-  tab,
-  onTabChange,
+  deadShares,
+  onClearShare,
   selected,
   onSelect,
   newProject,
-  onExportAll,
-  onImport,
-  saveCapableCount,
+  search,
+  empty,
   className,
 }: ProjectListProps) {
-  const fileRef = useRef<HTMLInputElement>(null)
-
-  const mine =
-    projects.length === 0 ? (
-      <div className="text-muted-foreground flex flex-col items-center rounded-lg border border-dashed px-4 py-8 text-center">
-        <FolderPlus className="mb-2 size-8 opacity-60" aria-hidden="true" />
-        <p className="text-foreground text-sm font-medium">No projects yet</p>
-        <p className="mt-1 text-xs leading-relaxed">
-          Save a result from any of the {saveCapableCount} tools that can, or start an empty project
-          here.
-        </p>
-      </div>
-    ) : (
-      <ul className="space-y-2" aria-label="My projects">
-        {projects.map((p) => (
-          <li key={p.id}>
-            <ProjectOption
-              selection={{ kind: "own", id: p.id }}
-              project={p}
-              selected={selected?.kind === "own" && selected.id === p.id}
-              onSelect={onSelect}
-            />
-          </li>
-        ))}
-      </ul>
-    )
-
-  const shared =
-    sharedProjects.length === 0 ? (
-      <div className="text-muted-foreground flex flex-col items-center rounded-lg border border-dashed px-4 py-8 text-center">
-        <Users className="mb-2 size-8 opacity-60" aria-hidden="true" />
-        <p className="text-foreground text-sm font-medium">Nothing shared with you</p>
-        <p className="mt-1 text-xs">Projects other people share with you appear here.</p>
-      </div>
-    ) : (
-      <ul className="space-y-2" aria-label="Shared with me">
-        {sharedProjects.map((p) => (
-          <li key={p.id}>
-            <ProjectOption
-              selection={{ kind: "shared", id: p.id }}
-              project={p}
-              selected={selected?.kind === "shared" && selected.id === p.id}
-              onSelect={onSelect}
-            />
-          </li>
-        ))}
-      </ul>
-    )
+  const row = (project: Project | SharedProject) => (
+    <li key={project.id}>
+      <ProjectOption
+        project={project}
+        selected={selected === project.id}
+        onSelect={() => onSelect(project.id)}
+      />
+    </li>
+  )
 
   return (
     <section
@@ -122,82 +64,67 @@ export function ProjectList({
         <h2
           id={LIST_HEADING_ID}
           tabIndex={-1}
-          className="focus-visible:ring-ring focus-visible:ring-offset-background rounded-sm text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          className={cn("text-base font-semibold", HEADING_FOCUS)}
         >
-          Projects
+          All projects
         </h2>
         {newProject}
       </div>
+      {search}
 
-      {showShared ? (
-        <Tabs value={tab} onValueChange={(v) => onTabChange(v as ListTab)} className="gap-3">
-          <TabsList>
-            <TabsTrigger value="mine">Mine ({projects.length})</TabsTrigger>
-            <TabsTrigger value="shared">Shared with me ({sharedProjects.length})</TabsTrigger>
-          </TabsList>
-          <TabsContent value="mine">{mine}</TabsContent>
-          <TabsContent value="shared">{shared}</TabsContent>
-        </Tabs>
+      {projects.length > 0 ? (
+        <ul aria-label="My projects">{projects.map(row)}</ul>
       ) : (
-        mine
+        <p className="text-muted-foreground text-sm">{empty}</p>
       )}
 
-      <div className="flex flex-wrap gap-2 border-t pt-4">
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1"
-          onClick={onExportAll}
-          disabled={projects.length === 0}
-        >
-          <Download aria-hidden="true" />
-          Export all
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="flex-1"
-          onClick={() => fileRef.current?.click()}
-        >
-          <Upload aria-hidden="true" />
-          Import
-        </Button>
-        {/* opened by the button above; a focusable sr-only input drew no focus indicator at all */}
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".json,application/json"
-          aria-label="Project file to import"
-          tabIndex={-1}
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ""
-            if (file) onImport(file)
-          }}
-        />
-      </div>
+      {(sharedProjects.length > 0 || deadShares.length > 0) && (
+        <div className="space-y-2">
+          <h3 className="text-muted-foreground border-b pb-1.5 text-xs font-medium">
+            Shared with me
+          </h3>
+          <ul aria-label="Shared with me">
+            {sharedProjects.map(row)}
+            {deadShares.map((share) => (
+              <li key={share.id} className="flex items-center justify-between gap-2 px-3 py-2">
+                <p className="text-muted-foreground min-w-0 text-sm break-words">
+                  {share.projectName || "A project"} from {share.ownerEmail || "someone"} is closed
+                  to you or was deleted.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onClearShare(share.projectPath)}
+                >
+                  Clear
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
 
 function ProjectOption({
-  selection,
   project,
   selected,
   onSelect,
 }: {
-  selection: Selection
   project: Project | SharedProject
   selected: boolean
-  onSelect: (selection: Selection) => void
+  onSelect: () => void
 }) {
-  const id = optionId(selection)
-  const items = Array.isArray(project.items) ? project.items.length : 0
-  const description = text(project.description)
-  const isShared = "permission" in project
-  const permission = isShared ? PERMISSION[project.permission] : undefined
-  const PermissionIcon = permission?.icon
+  const id = optionId(project.id)
+  const incoming = "permission" in project
+  const people = collaborators(project).length
+  const facts = [
+    count(project.items.length, "item"),
+    formatDate(project.updatedAt),
+    incoming ? (canEditProject(project) ? "can edit" : "can view") : people > 0 && "shared",
+  ].filter(Boolean)
 
   return (
     <button
@@ -206,46 +133,31 @@ function ProjectOption({
       aria-labelledby={`${id}-name`}
       aria-describedby={`${id}-meta`}
       aria-current={selected ? "true" : undefined}
-      onClick={() => onSelect(selection)}
+      onClick={onSelect}
       className={cn(
-        "bg-card hover:bg-muted/40 w-full rounded-lg border p-3 text-left transition-colors",
-        "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-        selected && "border-primary bg-primary/5 hover:bg-primary/5"
+        "hover:bg-muted focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center gap-2 border-l-2 border-transparent px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset",
+        selected && "border-foreground bg-muted"
       )}
     >
-      <span className="flex items-start justify-between gap-2">
-        <span id={`${id}-name`} className="min-w-0 text-sm font-medium break-words">
-          {text(project.name, "Untitled project")}
+      <span className="min-w-0 flex-1">
+        <span id={`${id}-name`} className="block text-sm font-medium break-words">
+          {project.name}
         </span>
-        {/* below lg this opens a separate view, so it says so */}
-        <ChevronRight
-          className="text-muted-foreground mt-0.5 size-4 shrink-0 lg:hidden"
-          aria-hidden="true"
-        />
-      </span>
-      <span id={`${id}-meta`} className="text-muted-foreground mt-1 block text-xs leading-relaxed">
-        {description && (
-          <span className="text-foreground mb-1 line-clamp-2 block">{description}</span>
-        )}
-        {isShared && <span className="block">Shared by {text(project.ownerEmail)}</span>}
-        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-          <span className="tabular">{count(items, "item")}</span>
-          <span aria-hidden="true">·</span>
-          <span>updated {formatDate(project.updatedAt)}</span>
-          {permission && PermissionIcon && (
-            <Badge variant="secondary" className="ml-1">
-              <PermissionIcon aria-hidden="true" />
-              {permission.label}
-            </Badge>
+        <span id={`${id}-meta`} className="text-muted-foreground mt-0.5 block text-xs">
+          {incoming && project.ownerEmail && (
+            <span className="block break-all">{project.ownerEmail}</span>
           )}
-          {!isShared && project.isShared && (
-            <Badge variant="outline" className="ml-1">
-              <Users aria-hidden="true" />
-              Shared
-            </Badge>
+          {facts.join(" · ")}
+          {project.tags.length > 0 && (
+            <span className="block truncate">{project.tags.join(", ")}</span>
           )}
         </span>
       </span>
+      {/* below lg this opens a separate view, so it says so */}
+      <ChevronRight
+        className="text-muted-foreground size-4 shrink-0 lg:hidden"
+        aria-hidden="true"
+      />
     </button>
   )
 }

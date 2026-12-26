@@ -12,7 +12,6 @@ import {
   parseOutages,
   periodOf,
   serviceChain,
-  slaLevelFor,
   withSpare,
 } from "@/lib/uptime"
 
@@ -83,18 +82,10 @@ describe("the nines figures match the actual percentages", () => {
     }
   })
 
-  it("keeps the level table ascending, so the best match is the last one that fits", () => {
+  it("keeps the level table ascending", () => {
     for (let i = 1; i < SLA_LEVELS.length; i++) {
       expect(SLA_LEVELS[i].percentage).toBeGreaterThan(SLA_LEVELS[i - 1].percentage)
     }
-  })
-
-  it("picks the highest level a percentage actually meets", () => {
-    expect(slaLevelFor(99.9)?.nines).toBe("3")
-    expect(slaLevelFor(99.95)?.nines).toBe("3.5")
-    expect(slaLevelFor(99.94)?.nines).toBe("3")
-    expect(slaLevelFor(100)?.nines).toBe("6")
-    expect(slaLevelFor(50)).toBeNull()
   })
 })
 

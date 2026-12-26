@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import axe from "axe-core"
+import { useQueryState } from "nuqs"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import { ProjectProvider } from "@/contexts/project-context"
 import { ProjectManager } from "@/components/project-manager"
@@ -12,7 +13,7 @@ const auth = {
   user: null,
   loading: false,
   isConfigured: false,
-  signInWithGoogle: vi.fn(async () => true),
+  setSignInOpen: vi.fn(),
 }
 
 vi.mock("@/contexts/auth-context", async () => {
@@ -25,7 +26,7 @@ vi.mock("@/contexts/auth-context", async () => {
 })
 
 const STORAGE_KEY = "netdash-projects"
-const SAVING = tools.filter((t) => t.projectItemType)
+const LOADING = tools.filter((t) => t.projectItemType && t.projectItemType !== "report")
 const SUBNET_HREF = "/tools/subnet-calculator/?ip=192.0.2.0&prefix=24"
 
 const AXE_OPTIONS: axe.RunOptions = {
@@ -61,7 +62,7 @@ function storedItems(projectId: string): Array<Record<string, unknown>> {
 
 function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <NuqsTestingAdapter>
+    <NuqsTestingAdapter hasMemory>
       <ProjectProvider>{children}</ProjectProvider>
     </NuqsTestingAdapter>
   )
@@ -73,7 +74,7 @@ async function renderPage() {
       <ProjectManager />
     </Providers>
   )
-  await screen.findByRole("heading", { level: 1, name: "Saved work" })
+  await screen.findByRole("heading", { level: 1, name: "Projects" })
   return view
 }
 
@@ -121,31 +122,28 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
 })
 
 describe("a saved item reopens the tool it came from", () => {
-  it("labels and links every type a tool saves from the registry", async () => {
+  it("labels and links every type a tool loads back from the registry", async () => {
     const user = userEvent.setup()
     seed(
       project(
         "p1",
         "Site A",
-        SAVING.map((t, i) => ({ id: `i${i}`, type: t.projectItemType!, name: `${t.slug} result` }))
+        LOADING.map((t, i) => ({ id: `i${i}`, type: t.projectItemType!, name: `${t.slug} result` }))
       )
     )
     await renderPage()
     await user.click(screen.getByRole("button", { name: /Site A/ }))
 
-    for (const tool of SAVING) {
+    for (const [i, tool] of LOADING.entries()) {
       const link = within(rowOf(`${tool.slug} result`)).getByRole("link", {
         name: `Open in ${tool.label}`,
       })
-      expect(link.getAttribute("href")).toBe(`/tools/${tool.slug}/`)
+      expect(link.getAttribute("href")).toBe(`/tools/${tool.slug}/?saved=p1.i${i}`)
     }
-    // the breakdown was a hand-kept list of 13 types and dropped 7 of these 11
-    const breakdown = screen.getByRole("list", { name: "Items by tool" })
-    for (const tool of SAVING) expect(within(breakdown).getByText(tool.label)).toBeTruthy()
-    expect(within(breakdown).getAllByRole("listitem")).toHaveLength(SAVING.length)
   })
 
   it("opens the saved href, and falls back to the tool route when the href is not safe", async () => {
@@ -163,10 +161,11 @@ describe("a saved item reopens the tool it came from", () => {
     await user.click(screen.getByRole("button", { name: /Site A/ }))
 
     const hrefOf = (name: string) => within(rowOf(name)).getByRole("link").getAttribute("href")
-    expect(hrefOf("Office LAN")).toBe(SUBNET_HREF)
-    expect(hrefOf("Imported")).toBe("/tools/subnet-calculator/")
-    expect(hrefOf("Elsewhere")).toBe("/tools/subnet-calculator/")
-    expect(hrefOf("Doubled")).toBe("/tools/vlsm-planner/")
+    // the tool loads the named item, since an address holds only part of what was saved
+    expect(hrefOf("Office LAN")).toBe(`${SUBNET_HREF}&saved=p1.a`)
+    expect(hrefOf("Imported")).toBe("/tools/subnet-calculator/?saved=p1.b")
+    expect(hrefOf("Elsewhere")).toBe("/tools/subnet-calculator/?saved=p1.c")
+    expect(hrefOf("Doubled")).toBe("/tools/vlsm-planner/?saved=p1.d")
     expect(within(rowOf("Hand note")).queryByRole("link")).toBeNull()
   })
 
@@ -210,26 +209,25 @@ describe("a saved item reopens the tool it came from", () => {
   })
 })
 
+const HIDDEN = /(^|\s)hidden(\s|$)/
+
 describe("list and detail are two views below lg", () => {
   it("swaps the list for the detail on a phone, and back", async () => {
     const user = userEvent.setup()
     seed(project("p1", "Site A", [{ id: "a", type: "subnet", name: "Office LAN" }]))
     await renderPage()
 
-    const list = screen.getByRole("region", { name: "Projects" })
-    const emptyDetail = screen.getByRole("region", { name: "No project open" })
-    expect(list.className).not.toMatch(/(^|\s)hidden(\s|$)/)
-    expect(emptyDetail.className).toMatch(/(^|\s)hidden(\s|$)/)
-    expect(emptyDetail.className).toMatch(/lg:flex/)
+    const list = screen.getByRole("region", { name: "All projects" }).parentElement!
+    expect(list.className).not.toMatch(HIDDEN)
 
     const option = screen.getByRole("button", { name: /Site A/ })
     await user.click(option)
 
     // tapping a project used to change nothing visible on a phone: the detail sat below the fold
     const detail = screen.getByRole("region", { name: "Site A" })
-    expect(list.className).toMatch(/(^|\s)hidden(\s|$)/)
-    expect(list.className).toMatch(/lg:flex/)
-    expect(detail.className).not.toMatch(/(^|\s)hidden(\s|$)/)
+    expect(list.className).toMatch(HIDDEN)
+    expect(list.className).toMatch(/lg:block/)
+    expect(detail.className).not.toMatch(HIDDEN)
     // the tapped button is display:none now, so focus has to be put somewhere on purpose
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 2, name: "Site A" }))
 
@@ -237,10 +235,8 @@ describe("list and detail are two views below lg", () => {
     expect(back.className).toMatch(/lg:hidden/)
     await user.click(back)
 
-    expect(list.className).not.toMatch(/(^|\s)hidden(\s|$)/)
-    expect(screen.getByRole("region", { name: "No project open" }).className).toMatch(
-      /(^|\s)hidden(\s|$)/
-    )
+    expect(list.className).not.toMatch(HIDDEN)
+    expect(screen.queryByRole("region", { name: "Site A" })).toBeNull()
     expect(document.activeElement).toBe(screen.getByRole("button", { name: /Site A/ }))
   })
 
@@ -283,7 +279,8 @@ describe("focus survives a control that removes itself", () => {
     await renderPage()
     await user.click(screen.getByRole("button", { name: /Site A/ }))
 
-    await user.click(screen.getByRole("button", { name: "Delete project" }))
+    await user.click(screen.getByRole("button", { name: "More for this project" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Delete project" }))
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete" })
     )
@@ -291,7 +288,7 @@ describe("focus survives a control that removes itself", () => {
     await waitFor(() => expect(screen.queryByRole("region", { name: "Site A" })).toBeNull())
     await waitFor(() =>
       expect(document.activeElement).toBe(
-        screen.getByRole("heading", { level: 2, name: "Projects" })
+        screen.getByRole("heading", { level: 2, name: "All projects" })
       )
     )
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]")).toEqual([])
@@ -346,6 +343,100 @@ describe("the page around the projects", () => {
     expect(within(detail).getByText("lab")).toBeTruthy()
   })
 
+  it("finds a project by what is saved in it, and shows only the items that match", async () => {
+    const user = userEvent.setup()
+    seed(
+      project("p1", "Site A", [
+        { id: "a", type: "subnet", name: "Office LAN", data: { cidr: "10.20.0.0/16" } },
+        { id: "b", type: "subnet", name: "Guest LAN", data: { cidr: "10.30.0.0/16" } },
+      ]),
+      project("p2", "Site B", [])
+    )
+    await renderPage()
+    await user.type(screen.getByRole("searchbox", { name: "Search projects" }), "10.20.0")
+    expect(screen.queryByRole("button", { name: /Site B/ })).toBeNull()
+    await user.click(screen.getByRole("button", { name: /Site A/ }))
+    expect(screen.queryByRole("heading", { name: "Guest LAN" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Show all" }))
+    expect(rowOf("Guest LAN")).toBeTruthy()
+
+    await user.click(screen.getByRole("button", { name: "Back to projects" }))
+    await user.type(screen.getByRole("searchbox", { name: "Search projects" }), "nothing like it")
+    expect(screen.getByText("Nothing saved matches nothing like it.")).toBeTruthy()
+  })
+
+  it("drops a search that would hide the item a link leads to", async () => {
+    const user = userEvent.setup()
+    const Elsewhere = () => {
+      const [, go] = useQueryState("item")
+      return <button onClick={() => void go("b")}>Guest LAN, saved in Site A</button>
+    }
+    seed(
+      project("p1", "Site A", [
+        { id: "a", type: "subnet", name: "Office LAN" },
+        { id: "b", type: "subnet", name: "Guest LAN" },
+      ])
+    )
+    render(
+      <Providers>
+        <ProjectManager />
+        <Elsewhere />
+      </Providers>
+    )
+    await user.type(screen.getByRole("searchbox", { name: "Search projects" }), "office")
+    await user.click(screen.getByRole("button", { name: /^Site A/ }))
+    expect(screen.queryByRole("heading", { name: "Guest LAN" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Guest LAN, saved in Site A" }))
+    expect(document.activeElement).toBe(within(rowOf("Guest LAN")).getByRole("heading"))
+  })
+
+  it("adds a note that needs no tool, and renames a saved item", async () => {
+    const user = userEvent.setup()
+    seed(project("p1", "Site A", [{ id: "a", type: "subnet", name: "Office LAN" }]))
+    await renderPage()
+    await user.click(screen.getByRole("button", { name: /Site A/ }))
+
+    await user.click(screen.getByRole("button", { name: "Add a note" }))
+    let dialog = await screen.findByRole("dialog")
+    await user.type(within(dialog).getByLabelText("Name"), "Call the ISP")
+    await user.click(within(dialog).getByRole("button", { name: "Add note" }))
+    await waitFor(() => expect(rowOf("Call the ISP")).toBeTruthy())
+    expect(within(rowOf("Call the ISP")).queryByRole("link")).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Edit Office LAN" }))
+    dialog = await screen.findByRole("dialog")
+    const name = within(dialog).getByLabelText("Name")
+    await user.clear(name)
+    await user.type(name, "Office VLAN 20")
+    await user.click(within(dialog).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(rowOf("Office VLAN 20")).toBeTruthy())
+    expect(storedItems("p1").map((i) => i.name)).toEqual(["Office VLAN 20", "Call the ISP"])
+  })
+
+  it("copies the project as a report", async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal("isSecureContext", true)
+    seed(project("p1", "Site A", [{ id: "a", type: "subnet", name: "Office LAN" }]))
+    await renderPage()
+    await user.click(screen.getByRole("button", { name: /Site A/ }))
+    await user.click(screen.getByRole("button", { name: "Copy report" }))
+    await waitFor(async () =>
+      expect(await navigator.clipboard.readText()).toMatch(/^# Site A\n[^]*### Office LAN/)
+    )
+  })
+
+  it("opens the project named in the address", async () => {
+    seed(project("p1", "Site A", []), project("p2", "Site B", []))
+    render(
+      <NuqsTestingAdapter hasMemory searchParams="?project=p2">
+        <ProjectProvider>
+          <ProjectManager />
+        </ProjectProvider>
+      </NuqsTestingAdapter>
+    )
+    expect(await screen.findByRole("region", { name: "Site B" })).toBeTruthy()
+  })
+
   it("imports a file through the import button", async () => {
     await renderPage()
     const file = new File(
@@ -367,7 +458,14 @@ describe("the page around the projects", () => {
     const user = userEvent.setup()
     seed(
       project("p1", "Site A", [
-        { id: "a", type: "subnet", name: "Office LAN", href: SUBNET_HREF, notes: "core" },
+        {
+          id: "a",
+          type: "subnet",
+          name: "Office LAN",
+          href: SUBNET_HREF,
+          notes: "core",
+          data: { cidr: "192.0.2.0/24", hosts: [] },
+        },
         { id: "b", type: "acl", name: "Edge ACL", data: { rules: [{ action: "permit" }] } },
       ])
     )

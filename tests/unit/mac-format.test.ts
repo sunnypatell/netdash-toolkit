@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import {
   detectMacFormat,
   findMacs,
-  formatMac,
   macFromEui64,
   parseMac,
   rewriteMacs,
@@ -33,9 +32,8 @@ describe("format round-tripping", () => {
   })
 
   it("emits every notation and parses each one back", () => {
-    const info = parseMac(ADDRESS)!
     for (const format of ["colon", "hyphen", "cisco", "quad", "hp", "bare", "space"] as const) {
-      const rendered = formatMac(info, format)
+      const rendered = writeMac(ADDRESS, format)
       expect(parseMac(rendered)?.hex, `${format} -> ${rendered}`).toBe(ADDRESS)
     }
   })
@@ -46,7 +44,7 @@ describe("format round-tripping", () => {
     expect(info.hyphen).toBe("00-1A-2B-3C-4D-5E")
     expect(info.cisco).toBe("001a.2b3c.4d5e")
     expect(info.bare).toBe("001A2B3C4D5E")
-    expect(formatMac(info, "hp")).toBe("001a2b-3c4d5e")
+    expect(writeMac(ADDRESS, "hp")).toBe("001a2b-3c4d5e")
   })
 
   it("pads BSD style addresses that drop leading zeros", () => {

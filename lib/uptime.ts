@@ -52,15 +52,6 @@ export function ninesOf(availabilityPercent: number): number {
   return -Math.log10(unavailable)
 }
 
-// the highest tabulated level a percentage meets, or null when it meets none
-export function slaLevelFor(availabilityPercent: number): SLALevel | null {
-  let best: SLALevel | null = null
-  for (const level of SLA_LEVELS) {
-    if (availabilityPercent >= level.percentage) best = level
-  }
-  return best
-}
-
 // round to whole seconds before decomposing; the reverse printed "1h 60m" for 119.8 minutes
 export function formatDowntime(seconds: number): string {
   if (!Number.isFinite(seconds)) return "-"

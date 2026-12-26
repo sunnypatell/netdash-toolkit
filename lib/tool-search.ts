@@ -21,7 +21,7 @@ export const TOOL_ALIASES: Record<string, string> = {
   "cve-lookup":
     "cve|vulnerability|exploit|cvss|epss|kev|nvd|log4shell|heartbleed|log4j|cisa kev|security advisory",
   "ioc-extractor":
-    "ioc|defang|refang|cyberchef|extract ips|extract urls|indicators|log parser|parse log|virustotal|malware|virus|threat hunting|extract emails",
+    "ioc|defang|refang|defang url|defang ip|hxxp|stix|unwrap safelinks|cyberchef|extract ips|extract urls|indicators|log parser|parse log|virustotal|malware|virus|threat hunting|extract emails",
   "email-header-analyzer":
     "email header|email headers|mail headers|message header analyzer|phishing email|trace email|who sent this email|eml",
   "ping-traceroute":
@@ -64,7 +64,8 @@ export const TOOL_ALIASES: Record<string, string> = {
   "cable-calculator":
     "fiber loss|fibre loss|optical budget|link budget|attenuation|cat6|cat6a|cable length|db loss",
   "vlan-manager": "vlan|vlans|trunk|trunk port|802.1q|switch config|vlan planner",
-  "routing-tools": "routing|ospf|ospf cost|eigrp|bgp|static route|route config|default route",
+  "routing-tools":
+    "routing|ospf|ospf cost|eigrp|bgp|static route|route config|default route|routing table|route table lookup|route lookup|longest prefix match|lpm|show ip route|which route wins|best route|next hop",
   "acl-generator": "acl|access list|cisco acl|firewall rules|iptables|access control list",
   "wireless-tools":
     "wifi|wi-fi|wireless|wifi channel|channel planning|5ghz|6ghz|2.4ghz|dbm|fspl|ssid|signal strength|rssi|wifi standards|802.11",
@@ -89,13 +90,16 @@ export const TOOL_ALIASES: Record<string, string> = {
     "protocol numbers|ip protocol|icmp types|icmp codes|header diagram|tcp header|ip header|ipv4 header|packet header|wireshark filter",
   "ipv6-reference": "ipv6 prefixes|ipv6 address types|ipv6 cheat sheet|ipv6 multicast",
   "user-agent-parser": "user agent|what is my user agent|ua parser|my browser",
-  "hash-generator": "hash|md5|sha1|sha256|sha512|checksum|hash file|file checksum|sha3|crc32|hmac",
+  "hash-generator":
+    "hash|md5|sha1|sha256|sha512|checksum|hash file|file checksum|sha3|crc32|hmac|verify checksum|checksum file|md5sum|sha256sum|certutil hashfile|get-filehash",
   "password-generator":
-    "password|passphrase|random password|strong password|pin generator|strong passphrase|wpa key",
-  "base64-encoder": "base64|base64 decode|base64 encode|b64|atob",
+    "password|passphrase|random password|strong password|pin generator|strong passphrase|wpa key|wifi key|wifi password generator|psk|diceware",
+  "base64-encoder":
+    "base64|base64 decode|base64 encode|b64|atob|base32|base58|hex decode|hex to text|text to hex|data url",
   "url-encoder":
     "url encode|url decode|percent encoding|urldecode|query string|url parser|unicode domain|idn converter",
-  "json-formatter": "json|json validator|pretty print json|json beautifier|json viewer|format json",
+  "json-formatter":
+    "json|json validator|pretty print json|json beautifier|json viewer|format json|json repair|fix json|jsonpath|yaml|json to yaml|yaml to json|csv to json|json to csv",
   "jwt-decoder": "jwt|jwt.io|decode jwt|token|bearer token",
   "timestamp-converter":
     "timestamp|epoch|unix time|epoch converter|unix timestamp|time converter|date to epoch|filetime|ldap timestamp|snowflake|objectid|time zone converter",

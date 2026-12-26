@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { plain } from "@/components/net/sentence"
 import { bulkVerdict, type BulkRow } from "@/components/tools/lookup/bulk-rows"
 import {
   MAX_TARGETS,
@@ -11,7 +12,6 @@ import {
   addressFindings,
   addressVerdict,
   asnVerdict,
-  plain,
   prefixVerdict,
   sameOrganization,
 } from "@/components/tools/lookup/verdict"

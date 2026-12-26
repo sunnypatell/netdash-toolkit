@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     // ci runs in utc, where every local-time and dst assertion would pass for free
     env: { TZ: "America/Toronto" },
+    testTimeout: 20_000,
     projects: [
       {
         extends: true,

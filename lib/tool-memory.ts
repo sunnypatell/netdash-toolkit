@@ -87,10 +87,6 @@ export function readPins(): ToolDefinition[] {
     .slice(0, PINS_MAX)
 }
 
-export function isPinned(slug: string): boolean {
-  return readPins().some((t) => t.slug === slug)
-}
-
 export function togglePin(slug: string): boolean {
   const pins = readPins().map((t) => t.slug)
   const pinned = pins.includes(slug)

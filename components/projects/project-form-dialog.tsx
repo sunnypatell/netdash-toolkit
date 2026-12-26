@@ -1,6 +1,7 @@
 "use client"
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { useRef, useState, type FormEvent, type ReactNode } from "react"
+import { BusyButton } from "@/components/ui/busy-button"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -11,59 +12,55 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-
-export interface ProjectFormValues {
-  name: string
-  description: string
-  tags: string[]
-}
+import { DESCRIPTION_MAX, NAME_MAX, cleanTags, type NewProject } from "@/lib/projects/model"
 
 interface ProjectFormDialogProps {
   mode: "create" | "edit"
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  initial?: ProjectFormValues
-  onSubmit: (values: ProjectFormValues) => Promise<void>
+  initial?: NewProject
+  // false keeps the dialog open, with what was typed still in it
+  onSubmit: (values: NewProject) => Promise<boolean>
   // the trigger can be hidden by the time this closes, so the caller decides where focus goes
   onCloseAutoFocus?: (event: Event) => void
-  children?: ReactNode
+  children: ReactNode
 }
 
 const COPY = {
   create: {
     title: "New project",
-    description: "Group the results you save from tools, so you can come back to them.",
+    description: "One place for the results of a site, a ticket or an investigation.",
     submit: "Create project",
   },
-  edit: {
-    title: "Edit project",
-    description: "Rename it, or change its notes and tags.",
-    submit: "Save changes",
-  },
+  edit: { title: "Edit project", description: "Its name, notes and tags.", submit: "Save" },
 }
 
 export function ProjectFormDialog({
   mode,
-  open,
-  onOpenChange,
   initial,
   onSubmit,
   onCloseAutoFocus,
   children,
 }: ProjectFormDialogProps) {
+  const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         {/* mounted per open, so an edit always starts from the project as it is now */}
         <ProjectForm
           mode={mode}
           initial={initial}
-          onSubmit={onSubmit}
-          onCancel={() => onOpenChange(false)}
+          onSubmit={async (values) => {
+            const saved = await onSubmit(values)
+            if (saved) setOpen(false)
+            return saved
+          }}
+          onCancel={() => setOpen(false)}
         />
       </DialogContent>
     </Dialog>
@@ -75,19 +72,13 @@ function ProjectForm({
   initial,
   onSubmit,
   onCancel,
-}: {
-  mode: "create" | "edit"
-  initial?: ProjectFormValues
-  onSubmit: (values: ProjectFormValues) => Promise<void>
-  onCancel: () => void
-}) {
+}: Pick<ProjectFormDialogProps, "mode" | "initial" | "onSubmit"> & { onCancel: () => void }) {
   const [name, setName] = useState(initial?.name ?? "")
   const [description, setDescription] = useState(initial?.description ?? "")
   const [tags, setTags] = useState(initial?.tags.join(", ") ?? "")
   const [nameMissing, setNameMissing] = useState(false)
-  const [saving, setSaving] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
-  const id = useId()
+  const [busy, setBusy] = useState(false)
   const copy = COPY[mode]
 
   const submit = async (event: FormEvent) => {
@@ -97,78 +88,64 @@ function ProjectForm({
       nameRef.current?.focus()
       return
     }
-    setSaving(true)
-    try {
-      await onSubmit({
-        name: name.trim(),
-        description: description.trim(),
-        tags: tags
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-      })
-    } finally {
-      setSaving(false)
-    }
+    setBusy(true)
+    const saved = await onSubmit({ name, description, tags: cleanTags(tags.split(",")) })
+    if (!saved) setBusy(false)
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4">
+    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-4">
       <DialogHeader>
         <DialogTitle>{copy.title}</DialogTitle>
         <DialogDescription>{copy.description}</DialogDescription>
       </DialogHeader>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-name`}>Name</Label>
-        <Input
-          id={`${id}-name`}
-          ref={nameRef}
-          placeholder="My network project"
-          value={name}
-          autoComplete="off"
-          aria-invalid={nameMissing || undefined}
-          aria-describedby={nameMissing ? `${id}-name-error` : undefined}
-          onChange={(e) => {
-            setName(e.target.value)
-            if (e.target.value.trim()) setNameMissing(false)
-          }}
-        />
-        {nameMissing && (
-          <p id={`${id}-name-error`} role="alert" className="text-destructive text-sm">
-            Give the project a name
-          </p>
+      <Field
+        label="Name"
+        error={nameMissing ? "Give the project a name, for example Site A." : null}
+      >
+        {(control) => (
+          <Input
+            {...control}
+            ref={nameRef}
+            autoComplete="off"
+            maxLength={NAME_MAX}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value)
+              setNameMissing(false)
+            }}
+          />
         )}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-description`}>Description</Label>
-        <Textarea
-          id={`${id}-description`}
-          placeholder="What this project covers"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-tags`}>Tags</Label>
-        <Input
-          id={`${id}-tags`}
-          placeholder="datacenter, production"
-          value={tags}
-          autoComplete="off"
-          aria-describedby={`${id}-tags-hint`}
-          onChange={(e) => setTags(e.target.value)}
-        />
-        <p id={`${id}-tags-hint`} className="text-muted-foreground text-xs">
-          Separate tags with commas
-        </p>
-      </div>
+      </Field>
+      <Field label="Notes (optional)">
+        {(control) => (
+          <Textarea
+            {...control}
+            className="max-h-[40dvh]"
+            maxLength={DESCRIPTION_MAX}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        )}
+      </Field>
+      <Field label="Tags (optional)" hint="Separate them with commas">
+        {(control) => (
+          <Input
+            {...control}
+            autoComplete="off"
+            placeholder="datacenter, production"
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+          />
+        )}
+      </Field>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" disabled={saving}>
+        <BusyButton type="submit" busy={busy}>
           {copy.submit}
-        </Button>
+        </BusyButton>
       </DialogFooter>
     </form>
   )

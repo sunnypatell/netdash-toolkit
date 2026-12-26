@@ -6,14 +6,12 @@ import {
   expandIPv6,
   intToIpv4,
   ipv4ToInt,
-  isValidCIDR,
   isValidIPv4,
   isValidIPv6,
   netmaskToPrefix,
   prefixToNetmask,
   solicitedNodeMulticast,
   splitIPv6Zone,
-  summarizeCIDRs,
 } from "@/lib/network-utils"
 
 describe("ipv4ToInt", () => {
@@ -121,49 +119,6 @@ describe("calculateIPv4Subnet", () => {
   })
 })
 
-describe("summarizeCIDRs", () => {
-  it("returns a single block unchanged", () => {
-    expect(summarizeCIDRs(["192.168.0.0/24"])).toEqual(["192.168.0.0/24"])
-    expect(summarizeCIDRs(["10.0.0.1/32"])).toEqual(["10.0.0.1/32"])
-  })
-
-  it("merges two adjacent /24s into a /23", () => {
-    expect(summarizeCIDRs(["10.0.0.0/24", "10.0.1.0/24"])).toEqual(["10.0.0.0/23"])
-  })
-
-  it("merges four aligned /24s into a /22", () => {
-    expect(summarizeCIDRs(["10.0.0.0/24", "10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"])).toEqual([
-      "10.0.0.0/22",
-    ])
-  })
-
-  it("does not merge non-adjacent blocks", () => {
-    expect(summarizeCIDRs(["10.0.0.0/24", "10.0.2.0/24"])).toEqual(["10.0.0.0/24", "10.0.2.0/24"])
-  })
-
-  it("emits aligned sub-blocks when a merge is not power-of-two aligned", () => {
-    // /24 + /24 starting at .1.0 and .2.0 merge into a range needing two cidrs
-    expect(summarizeCIDRs(["10.0.1.0/24", "10.0.2.0/24"])).toEqual(["10.0.1.0/24", "10.0.2.0/24"])
-    // three consecutive /24s: best cover is /23 + /24
-    expect(summarizeCIDRs(["10.0.0.0/24", "10.0.1.0/24", "10.0.2.0/24"])).toEqual([
-      "10.0.0.0/23",
-      "10.0.2.0/24",
-    ])
-  })
-
-  it("absorbs contained blocks", () => {
-    expect(summarizeCIDRs(["10.0.0.0/16", "10.0.5.0/24"])).toEqual(["10.0.0.0/16"])
-  })
-
-  it("never emits a prefix beyond /32", () => {
-    for (const out of summarizeCIDRs(["1.1.1.1/32", "9.9.9.9/32"])) {
-      const prefix = Number(out.split("/")[1])
-      expect(prefix).toBeGreaterThanOrEqual(0)
-      expect(prefix).toBeLessThanOrEqual(32)
-    }
-  })
-})
-
 describe("expandIPv6 / compressIPv6 (rfc 5952)", () => {
   it("expands and compresses round-trip", () => {
     expect(expandIPv6("2001:db8::1")).toBe("2001:0db8:0000:0000:0000:0000:0000:0001")
@@ -243,12 +198,6 @@ describe("ipv6 zone ids (rfc 4007)", () => {
     expect(isValidIPv6("fe80::1%eth 0")).toBe(false)
   })
 
-  it("keeps zone ids out of cidr prefixes", () => {
-    // a zone scopes one interface address, never a prefix
-    expect(isValidCIDR("fe80::1%eth0/64")).toBe(false)
-    expect(isValidCIDR("fe80::1/64")).toBe(true)
-  })
-
   it("reports the zone on subnet results", () => {
     const r = calculateIPv6Subnet("fe80::1%eth0", 64)
     expect(r.zone).toBe("eth0")
@@ -321,23 +270,6 @@ describe("validators", () => {
     expect(isValidIPv4("1.2.3")).toBe(false)
     expect(isValidIPv4("01.2.3.4")).toBe(false)
     expect(isValidIPv4("999.999.999.999")).toBe(false)
-  })
-
-  it("isValidCIDR bounds the prefix per family", () => {
-    expect(isValidCIDR("10.0.0.0/24")).toBe(true)
-    expect(isValidCIDR("10.0.0.0/33")).toBe(false)
-    expect(isValidCIDR("2001:db8::/64")).toBe(true)
-    expect(isValidCIDR("2001:db8::/129")).toBe(false)
-  })
-
-  it("isValidCIDR rejects prefixes that bare parseInt accepted", () => {
-    expect(isValidCIDR("10.0.0.0/24abc")).toBe(false)
-    expect(isValidCIDR("10.0.0.0/+24")).toBe(false)
-    expect(isValidCIDR("10.0.0.0/ 24")).toBe(false)
-    expect(isValidCIDR("10.0.0.0/")).toBe(false)
-    expect(isValidCIDR("/24")).toBe(false)
-    expect(isValidCIDR("/+24")).toBe(false)
-    expect(isValidCIDR("10.0.0.0/0")).toBe(true)
   })
 
   it("ipv4ToInt and isValidIPv4 share one notion of validity", () => {

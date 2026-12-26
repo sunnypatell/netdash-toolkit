@@ -19,6 +19,7 @@ import {
   getToolBySlug,
   type ToolDefinition,
 } from "@/lib/tool-registry"
+import { searchHoldsSecret } from "@/lib/url-encode"
 
 const crumbClass =
   "focus-visible:ring-ring hover:text-foreground inline-flex min-h-6 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
@@ -80,12 +81,18 @@ function RelatedTools({ tool }: { tool: ToolDefinition }) {
   )
 }
 
+// the first read comes before a tool can take a secret out of its address
+const safeSearch = () => {
+  const { search } = window.location
+  return searchHoldsSecret(search) ? "" : search
+}
+
 // replaceState fires no event, so the address is read at a click, enter or leaving the tab
 function useRememberVisit(slug: string, crashed: RefObject<boolean>) {
   useEffect(() => {
     const save = () => {
       if (!window.location.pathname.startsWith(`/tools/${slug}`)) return
-      rememberToolVisit(slug, crashed.current ? "" : window.location.search)
+      rememberToolVisit(slug, crashed.current ? "" : safeSearch())
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Enter") save()
@@ -108,6 +115,8 @@ function useRememberVisit(slug: string, crashed: RefObject<boolean>) {
 const LONG_TEXT = 500
 
 function linkCarries(tool: ToolDefinition, search: string, body: HTMLElement | null): string {
+  if (search !== window.location.search)
+    return "It opens this tool. What you entered may hold a password or token, so it is not in the link."
   const what = search ? "It opens this tool with your settings" : "It opens this tool"
   if (tool.notInLink) return `${what}, without ${tool.notInLink}.`
   const boxes = [...(body?.querySelectorAll<HTMLTextAreaElement>("textarea:not([readonly])") ?? [])]
@@ -130,7 +139,7 @@ function ToolActions({
 
   // the canonical origin, not location.origin: the desktop app runs on app:// and has no address bar
   const copyLink = async () => {
-    const { search } = window.location
+    const search = safeSearch()
     if (await copyText(canonical(`/tools/${tool.slug}/`) + search))
       toast.success("Link copied", {
         description: linkCarries(tool, search, body.current),

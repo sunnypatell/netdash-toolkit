@@ -5,7 +5,7 @@ import { IPV6_SPECIAL_RANGES } from "@/lib/reference/ipv6-ranges"
 import { COMMON_PORTS } from "@/lib/reference/ports"
 import { IP_PROTOCOL_NUMBERS } from "@/lib/reference/protocol-numbers"
 import { filterRows, matchesTerm } from "@/lib/reference/search"
-import { SUBNET_MASKS, subnetMaskFor } from "@/lib/reference/subnet-masks"
+import { SUBNET_MASKS } from "@/lib/reference/subnet-masks"
 import { RECORD_TYPES } from "@/lib/net/dns-records"
 import { ENTRIES } from "@/lib/reference/all"
 import { TABLE_IDS, sourceOf, subjectOf, toolOf } from "@/lib/reference/entry"
@@ -49,11 +49,12 @@ describe("subnet mask table", () => {
     }
   })
 
-  it("resolves a mask for every common subnet size", () => {
+  it("has a mask for every common subnet size", () => {
+    const masked = new Set(SUBNET_MASKS.map((entry) => entry.prefix))
     const prefixes = COMMON_SUBNETS.map((subnet) => subnet.prefix)
     expect(new Set(prefixes).size).toBe(prefixes.length)
     for (const subnet of COMMON_SUBNETS) {
-      expect(subnetMaskFor(subnet.prefix), `/${subnet.prefix}`).toBeDefined()
+      expect(masked.has(subnet.prefix), `/${subnet.prefix}`).toBe(true)
       expect(subnet.name.length).toBeGreaterThan(0)
       expect(subnet.useCase.length).toBeGreaterThan(0)
     }

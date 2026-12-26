@@ -1,4 +1,8 @@
+import { configure } from "@testing-library/react"
 import { vi } from "vitest"
+
+// a panel that loads on demand is compiled first, which takes over a second on a busy machine
+configure({ asyncUtilTimeout: 8000 })
 
 // happy-dom lacks the browser apis tools touch on mount, so a crash for any other reason still fails
 

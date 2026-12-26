@@ -24,8 +24,6 @@ const CONTROLD_DOH_ENDPOINT = "https://freedns.controld.com/p0"
 const DNS4EU_DOH_ENDPOINT = "https://unfiltered.joindns4.eu/dns-query"
 const IIJ_DOH_ENDPOINT = "https://public.dns.iij.jp/dns-query"
 
-export const DOH_HOSTS = ["cloudflare-dns.com", "dns.google"]
-
 export type ResolverId = "cloudflare" | "google" | "dnssb" | "controld" | "dns4eu" | "iij"
 
 export interface Resolver {

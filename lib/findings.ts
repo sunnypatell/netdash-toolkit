@@ -47,6 +47,20 @@ export function countBySeverity(findings: readonly Finding[]): Record<Severity, 
   return counts
 }
 
+export const findingsToText = (findings: readonly Finding[]) =>
+  sortFindings(findings)
+    .map(({ severity, title, evidence, why, fix }) =>
+      [
+        `${SEVERITY_LABEL[severity]}: ${title}`,
+        evidence && `Observed: ${evidence}`,
+        why && `Why: ${why}`,
+        fix && `Fix: ${fix}`,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    )
+    .join("\n\n")
+
 export function findingsToMarkdown(title: string, findings: readonly Finding[]): string {
   const lines = [`# ${title}`, ""]
   for (const finding of sortFindings(findings)) {

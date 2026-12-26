@@ -25,8 +25,6 @@ export type Target =
   | { kind: "prefix"; prefix: string; version: 4 | 6; length: number }
   | { kind: "asn"; asn: number }
 
-export type TargetKind = Target["kind"]
-
 // hxxps://evil[.]com and 1.1.1[.]1, the way indicators are shared so nobody clicks them
 export function refang(input: string): string {
   return input

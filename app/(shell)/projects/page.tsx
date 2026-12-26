@@ -1,17 +1,15 @@
 import type { Metadata } from "next"
-import { canonical } from "@/lib/site"
 import { ProjectManager } from "@/components/project-manager"
+import { pageMetadata } from "@/lib/site"
 
 export const metadata: Metadata = {
-  title: "Projects",
-  description: "Save, organize, and sync your network engineering work",
-  // without its own canonical this inherits the root layout's, which points at "/" and folds the page into the homepage
-  alternates: { canonical: canonical("/projects") },
-  openGraph: {
+  ...pageMetadata({
     title: "Projects",
-    description: "Save, organize, and sync your network engineering work",
-    url: canonical("/projects"),
-  },
+    description:
+      "Subnets, scans and lookups you saved from the tools, kept as they were, with your notes.",
+    path: "/projects/",
+  }),
+  // everyone sees their own saved work here, so there is nothing to index
   robots: { index: false, follow: true },
 }
 

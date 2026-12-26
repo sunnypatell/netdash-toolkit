@@ -262,10 +262,6 @@ export function eventDate(events: RDAPEvent[] | undefined, ...actions: string[])
   return undefined
 }
 
-export function selfLink(links: RDAPLink[] | undefined): string | undefined {
-  return links?.find((link) => link.rel === "self")?.href
-}
-
 // a thin registry points at the registrar's own server for the rest of the record
 export function registrarLink(response: RDAPDomainResponse): string | undefined {
   return response.links?.find(

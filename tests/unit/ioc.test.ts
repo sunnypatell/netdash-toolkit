@@ -175,10 +175,9 @@ describe("network indicators", () => {
 
   it("sets addresses with no public meaning apart", () => {
     const scopes = Object.fromEntries(
-      extractIndicators("10.0.0.5 192.0.2.1 fe80::1 45.155.205.9 AS64512 fc00::/7").map((item) => [
-        item.value,
-        item.scope ?? null,
-      ])
+      extractIndicators(
+        "10.0.0.5 192.0.2.1 fe80::1 45.155.205.9 AS64512 AS65540 fc00::/7 db1.intranet"
+      ).map((item) => [item.value, item.scope ?? null])
     )
     expect(scopes).toEqual({
       "10.0.0.5": "private",
@@ -186,6 +185,8 @@ describe("network indicators", () => {
       "fe80::1": "link-local",
       "45.155.205.9": null,
       AS64512: "private use",
+      AS65540: "documentation",
+      "db1.intranet": "internal name",
       "fc00::/7": "private",
     })
   })
@@ -288,6 +289,9 @@ describe("links", () => {
     expect(
       innerUrl("https://urldefense.proofpoint.com/v2/url?u=http-3A__www.evil.top_a&d=DwMFaQ")
     ).toBe("http://www.evil.top/a")
+    expect(innerUrl("secure-web.cisco.com/1abc/https%3A%2F%2Fevil.top%2Fa%3Fb%3D1")).toBe(
+      "https://evil.top/a?b=1"
+    )
     expect(innerUrl("https://evil.top/a?b=1")).toBeNull()
     expect(values("GET /r?u=https%3A%2F%2Fevil.top%2Fx", "url")).toEqual(["https://evil.top/x"])
   })
@@ -397,9 +401,10 @@ describe("large and hostile input", () => {
       "1.",
       "<http://a\n",
     ]) {
-      extractIndicators(unit.repeat(20_000))
+      // two chunks: more would only repeat the same work
+      extractIndicators(unit.repeat(65_536 / unit.length))
     }
-    expect(performance.now() - started).toBeLessThan(5000)
+    expect(performance.now() - started).toBeLessThan(3000)
   })
 })
 

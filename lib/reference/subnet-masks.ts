@@ -37,7 +37,3 @@ export const SUBNET_MASKS: readonly SubnetMaskEntry[] = [
   { prefix: 1, mask: "128.0.0.0", wildcard: "127.255.255.255", usableHosts: 2147483646 },
   { prefix: 0, mask: "0.0.0.0", wildcard: "255.255.255.255", usableHosts: 4294967294 },
 ]
-
-export function subnetMaskFor(prefix: number): SubnetMaskEntry | undefined {
-  return SUBNET_MASKS.find((entry) => entry.prefix === prefix)
-}

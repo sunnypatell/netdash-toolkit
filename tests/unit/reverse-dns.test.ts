@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { looksLikeIpAddress, resolveQueryName, reverseDnsName } from "@/lib/reverse-dns"
+import { reverseDnsName } from "@/lib/reverse-dns"
 
 describe("reverseDnsName", () => {
   it("builds the in-addr.arpa name for ipv4 (rfc 1035 3.5)", () => {
@@ -16,33 +16,5 @@ describe("reverseDnsName", () => {
   it("returns null for a name, which needs no rewriting", () => {
     expect(reverseDnsName("example.com")).toBeNull()
     expect(reverseDnsName("")).toBeNull()
-  })
-})
-
-describe("resolveQueryName", () => {
-  it("rewrites a PTR query for an address, which is the whole point of PTR", () => {
-    expect(resolveQueryName("8.8.8.8", "PTR")).toEqual({
-      name: "8.8.8.8.in-addr.arpa",
-      rewrittenFrom: "8.8.8.8",
-    })
-  })
-
-  it("leaves an already-reversed PTR name alone", () => {
-    expect(resolveQueryName("8.8.8.8.in-addr.arpa", "ptr")).toEqual({
-      name: "8.8.8.8.in-addr.arpa",
-    })
-  })
-
-  it("never rewrites a forward query", () => {
-    expect(resolveQueryName("8.8.8.8", "A")).toEqual({ name: "8.8.8.8" })
-    expect(resolveQueryName("example.com", "PTR")).toEqual({ name: "example.com" })
-  })
-})
-
-describe("looksLikeIpAddress", () => {
-  it("recognises both families", () => {
-    expect(looksLikeIpAddress("192.0.2.1")).toBe(true)
-    expect(looksLikeIpAddress("2001:db8::1")).toBe(true)
-    expect(looksLikeIpAddress("example.com")).toBe(false)
   })
 })

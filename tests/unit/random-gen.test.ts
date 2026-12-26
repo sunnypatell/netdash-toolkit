@@ -20,7 +20,6 @@ import {
   readMacPrefix,
   readPool,
   readPorts,
-  uuidTime,
   type MacOptions,
   type Pool,
 } from "@/lib/random-gen"
@@ -231,7 +230,6 @@ describe("uuids per rfc 9562", () => {
     // the worked example in rfc 9562 appendix a.6
     const example = randomUuid({ version: "7", style: "plain" }, 0x017f22e279b0, ones)
     expect(example).toBe("017f22e2-79b0-7fff-bfff-ffffffffffff")
-    expect(uuidTime(example)).toBe(Date.UTC(2022, 1, 22, 19, 22, 22))
   })
 
   it("matches the shape in every style", () => {
@@ -245,6 +243,6 @@ describe("uuids per rfc 9562", () => {
     expect(randomUuid({ version: "4", style: "bare" }, now)).toMatch(/^[0-9a-f]{32}$/)
     const urn = randomUuid({ version: "7", style: "urn" }, now)
     expect(urn).toMatch(/^urn:uuid:/)
-    expect(uuidTime(urn)).toBe(now)
+    expect(Number.parseInt(urn.slice(9).replaceAll("-", "").slice(0, 12), 16)).toBe(now)
   })
 })

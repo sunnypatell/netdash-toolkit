@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ToolShell } from "@/components/tool-shell"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { readRecents } from "@/lib/tool-memory"
 import { getToolBySlug, tools } from "@/lib/tool-registry"
 
 const { success, copyText, desktopBridge } = vi.hoisted(() => ({
@@ -79,6 +80,20 @@ describe("what Copy link promises", () => {
     expect(copyText).toHaveBeenLastCalledWith(
       expect.stringMatching(/\/tools\/subnet-calculator\/\?ip=10\.0\.0\.0$/)
     )
+  })
+
+  it("leaves a sign-in link out of the copy and the recent list", async () => {
+    const link = encodeURIComponent("https://example.com/reset?token=abc123")
+    history.replaceState({}, "", `/tools/redirect-checker/?url=${link}`)
+    open("redirect-checker")
+    expect(readRecents()[0]).toMatchObject({ tool: { slug: "redirect-checker" }, search: "" })
+    expect(await toast()).toMatch(/password or token, so it is not in the link/)
+    expect(copyText).toHaveBeenLastCalledWith(expect.stringMatching(/\/redirect-checker\/$/))
+    expect(readRecents()[0].search).toBe("")
+
+    history.replaceState({}, "", "/tools/redirect-checker/?url=example.com")
+    fireEvent.click(document.body)
+    expect(readRecents()[0].search).toBe("?url=example.com")
   })
 
   it("says what is left out on purpose", async () => {

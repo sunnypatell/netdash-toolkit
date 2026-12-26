@@ -212,6 +212,57 @@ describe("3.3.1: every reported input error names the field that produced it", (
     ).toBeGreaterThan(5)
   })
 
+  it("carries no stale exemption", () => {
+    const stale = NOT_AN_INPUT_ERROR.filter(
+      (entry) => !surfaces.some((s) => s.file === entry.file && s.body.includes(entry.contains))
+    ).map((entry) => `${entry.file}: "${entry.contains}"`)
+    expect(
+      stale,
+      `an exemption that matches no surface is a claim nothing is checking:\n${stale.join("\n")}`
+    ).toEqual([])
+  })
+
+  it("ties every remaining surface to a field", () => {
+    const orphaned: string[] = []
+    for (const surface of surfaces) {
+      const exempt = NOT_AN_INPUT_ERROR.some(
+        (entry) => entry.file === surface.file && surface.body.includes(entry.contains)
+      )
+      if (exempt) continue
+
+      const ids = [...surface.body.matchAll(/\bid="([^"{}]+)"/g)].map((m) => m[1])
+      // the primitives build the id from useId() or a template, so it is resolved by name below
+      const expressionIds = [...surface.body.matchAll(/\bid=\{([^}]+)\}/g)].map((m) => m[1].trim())
+      if (ids.length === 0 && expressionIds.length === 0) {
+        orphaned.push(`${surface.file}:${surface.line}: the message carries no id`)
+        continue
+      }
+      // pointed at, not merely present; the folder-wide resolve covers panels driven by index.tsx
+      const referenced = [...SOURCE]
+        .filter(([other]) => dirname(other) === dirname(surface.file))
+        .some(([, source]) =>
+          describedByAttributes(source).some((a) => {
+            const value = expand(source, a.value)
+            return (
+              describedByLiterals(value).some((id) => ids.includes(id)) ||
+              expressionIds.some((expr) => value.includes(expr))
+            )
+          })
+        )
+      if (!referenced) {
+        orphaned.push(
+          `${surface.file}:${surface.line}: "${[...ids, ...expressionIds].join(", ")}" is on the ` +
+            `message but no aria-describedby in ${dirname(surface.file)} points at it`
+        )
+      }
+    }
+    expect(
+      orphaned,
+      `3.3.1 requires the item in error to be identified. these announce that something is ` +
+        `wrong without saying which field to go back to:\n${orphaned.join("\n")}`
+    ).toEqual([])
+  })
+
   it("marks the field invalid wherever the error state is in scope", () => {
     // a control with one and not the other is half wired, and only checkable within one file
     const missing: string[] = []

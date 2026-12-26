@@ -1,4 +1,4 @@
-import { parseCidrList } from "@/lib/cidr-list"
+import { parseCidrList, type ParsedList } from "@/lib/cidr-list"
 import {
   bigIntToAddress,
   blockAt,
@@ -81,9 +81,15 @@ function asBlock(range: AddressRange): Block | null {
   return blockAt(range.start, widthOf(range.version) - (size.toString(2).length - 1), range.version)
 }
 
-export function readRanges(text: string): { entries: RangeEntry[]; problems: RangeProblem[] } {
+export interface RangeList extends Pick<ParsedList, "hostBits" | "anyLines" | "asides"> {
+  entries: RangeEntry[]
+  problems: RangeProblem[]
+}
+
+export function readRanges(text: string): RangeList {
   const entries: RangeEntry[] = []
   const problems: RangeProblem[] = []
+  const beside = { hostBits: 0, anyLines: 0, asides: 0 }
   for (const raw of refang(text).split(/\r\n|\r|\n/)) {
     const rest: string[] = []
     for (const token of raw.split(/[\s,;]+/)) {
@@ -98,8 +104,11 @@ export function readRanges(text: string): { entries: RangeEntry[]; problems: Ran
       entries.push({ text: written, range, block: asBlock(range), octets: null })
     }
     problems.push(...list.problems.map(({ text: written, reason }) => ({ text: written, reason })))
+    beside.hostBits += list.hostBits
+    beside.anyLines += list.anyLines
+    beside.asides += list.asides
   }
-  return { entries, problems }
+  return { entries, problems, ...beside }
 }
 
 // a /31 is a point-to-point link (rfc 3021) and a /32 is one host: neither has ends to leave out

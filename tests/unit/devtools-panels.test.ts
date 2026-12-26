@@ -11,6 +11,8 @@ import { JSONFormatter } from "@/components/tools/json-formatter"
 import { JWTDecoder } from "@/components/tools/jwt-decoder"
 import { PasswordGenerator } from "@/components/tools/password-generator"
 import { URLEncoder } from "@/components/tools/url-encoder"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
 
@@ -30,7 +32,9 @@ const mount = (Tool: ComponentType, searchParams = "") =>
     createElement(NuqsTestingAdapter, {
       searchParams,
       hasMemory: true,
-      children: createElement(Tool),
+      children: createElement(AuthProvider, {
+        children: createElement(ProjectProvider, { children: createElement(Tool) }),
+      }),
     })
   )
 

@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest"
 // 3.3.8 and 1.3.5: met by letting a password manager work, so paste is unblocked and fields autofill
 
 const AUTH_SURFACES = [
-  join("components", "ui", "user-menu.tsx"),
+  join("components", "ui", "sign-in-dialog.tsx"),
   join("components", "ui", "account-settings-dialog.tsx"),
+  join("components", "auth", "password-field.tsx"),
   join("app", "auth", "action", "page.tsx"),
 ]
 
@@ -32,15 +33,22 @@ function inputTags(source: string): Array<{ line: number; attributes: string }> 
   return out
 }
 
-const CREDENTIAL_TOKENS = ["username", "email", "current-password", "new-password", "one-time-code"]
+const CREDENTIAL_TOKENS = [
+  "name",
+  "username",
+  "email",
+  "current-password",
+  "new-password",
+  "one-time-code",
+]
 
 describe("3.3.8 accessible authentication (minimum)", () => {
-  // onPaste is what blocks a password manager; a bare `onCopy=` is the tools' own copy callback
   // a handler that reads the clipboard is keeping the text; one beside a password is never fine
   const keepsThePaste = (source: string) =>
     source.includes("clipboardData.") &&
     !/type="password"|autoComplete="[a-z-]*password/.test(source)
 
+  // onPaste is what blocks a password manager; a bare `onCopy=` is the tools' own copy callback
   it("no clipboard event is intercepted on a dom element", () => {
     const blockers: string[] = []
     for (const [file, source] of SOURCES) {
@@ -84,9 +92,10 @@ describe("3.3.8 accessible authentication (minimum)", () => {
   })
 
   it("password reset stays link-based, so no code is transcribed", () => {
-    const context = readFileSync(join("contexts", "auth-context.tsx"), "utf8")
+    const account = readFileSync(join("lib", "account.ts"), "utf8")
+    expect(account).toContain("sendPasswordResetEmail(")
     // handleCodeInApp: true switches to a code the user must transcribe, which is what 3.3.8 forbids
-    expect(context).not.toMatch(/handleCodeInApp:\s*true/)
+    expect(account).not.toMatch(/handleCodeInApp:\s*true/)
   })
 })
 
@@ -121,7 +130,7 @@ describe("1.3.5 / 3.3.8: credential fields declare their purpose", () => {
   })
 
   it("a sign-in form pairs a username token with a current-password token", () => {
-    const source = readFileSync(join("components", "ui", "user-menu.tsx"), "utf8")
+    const source = readFileSync(join("components", "ui", "sign-in-dialog.tsx"), "utf8")
     expect(source).toContain('autoComplete="username"')
     expect(source).toContain('autoComplete="current-password"')
     // a new password announced as the current one makes the manager overwrite the stored credential

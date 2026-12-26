@@ -12,7 +12,6 @@ import {
   formatSpeed,
   parseNumber,
   parseQuantity,
-  toBits,
 } from "@/lib/data-units"
 
 // every value comes from IEC 80000-13:2008 / IEEE 1541-2002, not out of the implementation
@@ -96,8 +95,6 @@ describe("conversion", () => {
 
   it("round trips a value through every unit", () => {
     for (const unit of DATA_UNITS) {
-      const bits = toBits(1, unit.id)!
-      expect(bits).toBe(unit.bits)
       const back = convertAll(1, unit.id)!.find((r) => r.unit.id === unit.id)!
       expect(back.value).toBe(1)
     }

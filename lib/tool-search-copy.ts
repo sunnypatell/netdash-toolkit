@@ -172,9 +172,9 @@ export const TOOL_SEARCH_COPY: Record<string, { title: string; description: stri
       "Plan VLANs, access ports and trunks in one place, catch mistakes such as duplicate IDs, and copy the switch configuration.",
   },
   "routing-tools": {
-    title: "OSPF, EIGRP and static route tools",
+    title: "Route lookup, OSPF and static route tools",
     description:
-      "Work out OSPF cost and EIGRP metrics, build static route configuration, and compare administrative distances.",
+      "Paste a routing table to see which route wins for an address, convert static routes between vendors, and work out OSPF cost and EIGRP metrics.",
   },
   "acl-generator": {
     title: "ACL generator for routers and firewalls",

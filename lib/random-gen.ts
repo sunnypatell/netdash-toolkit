@@ -192,15 +192,6 @@ export function randomUuid(
   return STYLE[style](hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5"))
 }
 
-export const uuidTime = (uuid: string): number =>
-  Number.parseInt(
-    uuid
-      .replace(/^urn:uuid:/, "")
-      .replace(/[{}-]/g, "")
-      .slice(0, 12),
-    16
-  )
-
 // different values. entries that overlap hold fewer than they count, so the tries are limited
 export function drawUnique(count: number, size: bigint | null, draw: () => string): string[] {
   const wanted = size !== null && size < BigInt(count) ? Number(size) : count

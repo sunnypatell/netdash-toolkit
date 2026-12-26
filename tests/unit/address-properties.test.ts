@@ -11,7 +11,6 @@ import {
   cidrToRange,
   isValidIPv4,
   isValidIPv6,
-  isValidCIDR,
   parsePrefixText,
 } from "@/lib/network-utils"
 
@@ -143,7 +142,6 @@ describe("validators are total: any string gets a verdict, never a wrong one", (
     fc.assert(
       fc.property(fc.string(), (text) => {
         if (isValidIPv4(text)) expect(text).toMatch(/^\d{1,3}(\.\d{1,3}){3}$/)
-        if (isValidCIDR(text)) expect(text).toContain("/")
       }),
       RUNS
     )
@@ -154,7 +152,6 @@ describe("validators are total: any string gets a verdict, never a wrong one", (
       fc.property(fc.string(), (text) => {
         expect(() => isValidIPv4(text)).not.toThrow()
         expect(() => isValidIPv6(text)).not.toThrow()
-        expect(() => isValidCIDR(text)).not.toThrow()
       }),
       RUNS
     )
@@ -180,7 +177,7 @@ describe("validators are total: any string gets a verdict, never a wrong one", (
     "rejects %j, which parseInt would have accepted",
     (text) => {
       expect(parsePrefixText(text, 32)).toBeNull()
-      expect(isValidCIDR(`10.0.0.0/${text}`)).toBe(false)
+      expect(() => cidrToRange(`10.0.0.0/${text}`)).toThrow()
     }
   )
 

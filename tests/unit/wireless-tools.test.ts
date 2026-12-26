@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import axe from "axe-core"
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from "nuqs/adapters/testing"
 import { WirelessTools } from "@/components/tools/wireless-tools"
+import { AuthProvider } from "@/contexts/auth-context"
+import { ProjectProvider } from "@/contexts/project-context"
 
 if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = vi.fn()
 
@@ -14,7 +16,9 @@ const mount = (searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) =>
       searchParams,
       onUrlUpdate,
       hasMemory: true,
-      children: createElement(WirelessTools),
+      children: createElement(AuthProvider, {
+        children: createElement(ProjectProvider, { children: createElement(WirelessTools) }),
+      }),
     })
   )
 
