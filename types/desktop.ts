@@ -1,5 +1,4 @@
-// the contract between the renderer and the electron main process. every operation streams events
-// while it works, resolves with its result, and stops when cancelled
+// the contract between the page and the main process: every operation streams, resolves and can stop
 
 export type Family = 4 | 6
 
@@ -66,8 +65,11 @@ export interface DnsReply {
   authoritative: boolean
   authenticated: boolean
   ms: number
+  // txt data keeps its quotes and escapes, as dig prints it
   answers: { name: string; type: string; ttl: number; data: string }[]
   authority: { name: string; type: string; ttl: number; data: string }[]
+  // rfc 8914: the server's own reason for a failure
+  errors?: { code: number; text: string }[]
 }
 
 export interface HttpHop {
@@ -79,6 +81,7 @@ export interface HttpHop {
   headers: [string, string][]
   location?: string
   ip?: string
+  // how long each phase took, in ms
   timings: { dns?: number; tcp?: number; tls?: number; firstByte?: number; total: number }
   // set for https hops that completed a handshake
   tls?: { protocol: string; cipher: string; authorized: boolean; error?: string }
@@ -97,6 +100,8 @@ export interface Certificate {
   pem: string
 }
 
+export type StartTls = "smtp" | "imap" | "pop3" | "ftp" | "ldap" | "postgres"
+
 export interface TlsReport {
   ip: string
   protocol: string
@@ -104,9 +109,11 @@ export interface TlsReport {
   authorized: boolean
   // openssl's code, such as CERT_HAS_EXPIRED
   error?: string
-  // leaf first
+  // what the server sent, leaf first
   chain: Certificate[]
   alpn?: string
+  starttls?: StartTls
+  // a version that could not be tested is left out
   protocols: { name: "TLSv1" | "TLSv1.1" | "TLSv1.2" | "TLSv1.3"; supported: boolean }[]
 }
 
@@ -161,6 +168,7 @@ export interface DesktopOps {
     { ip: string; ports: PortReport[] },
     PortReport
   >
+  // `server` is an address or a name, with an optional port; without it the system's own is asked
   dns: Op<
     { name: string; type: string; server?: string; tcp?: boolean; dnssec?: boolean },
     DnsReply
@@ -172,12 +180,23 @@ export interface DesktopOps {
     { hops: HttpHop[] },
     HttpHop
   >
-  tls: Op<{ host: string; port?: number; servername?: string }, TlsReport>
+  // mail, ftp, ldap and postgres ports are upgraded first; `starttls` forces or refuses that
+  tls: Op<
+    { host: string; port?: number; servername?: string; starttls?: StartTls | "none" },
+    TlsReport
+  >
   whois: Op<{ query: string }, { answers: { server: string; text: string }[] }>
   mtu: Op<{ host: string }, { ip: string; mtu: number }, { size: number; fits: boolean }>
   interfaces: Op<
     Record<string, never>,
-    { interfaces: NetworkInterface[]; dnsServers: string[]; gateway?: string }
+    {
+      interfaces: NetworkInterface[]
+      dnsServers: string[]
+      // the router of the default route
+      gateway?: string
+      // where internet traffic really leaves; null with no way out, absent when that is not known
+      exit?: { address: string; interface?: string; gateway?: string } | null
+    }
   >
   neighbours: Op<Record<string, never>, { entries: Neighbour[] }>
   listening: Op<Record<string, never>, { ports: ListeningPort[] }>

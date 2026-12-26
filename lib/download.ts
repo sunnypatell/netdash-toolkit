@@ -1,13 +1,17 @@
 // one blob path for every export; the 23 hand-rolled copies missed revokes and mime types
 
-export type DownloadMime = "text/plain" | "text/csv" | "application/json" | "image/png"
+export type DownloadMime =
+  "text/plain" | "text/csv" | "text/calendar" | "application/json" | "image/png"
 
 export function downloadTextFile(
   content: string,
   filename: string,
   mime: DownloadMime = "text/plain"
 ): void {
-  const blob = new Blob([content], { type: `${mime};charset=utf-8` })
+  downloadBlob(new Blob([content], { type: `${mime};charset=utf-8` }), filename)
+}
+
+export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url

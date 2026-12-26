@@ -98,6 +98,19 @@ export function togglePin(slug: string): boolean {
   return !pinned
 }
 
+// the parameters tools keep their main input in, most telling first
+const INPUT_PARAMS =
+  "q host hosts name domain url site cve cidr a value ip6 mask ts cron ip network".split(" ")
+const INPUT_MAX = 48
+
+// what was looked at last time, so two visits to one tool can be told apart
+export function recentInput({ search }: RecentTool): string | null {
+  const params = new URLSearchParams(search)
+  const value = INPUT_PARAMS.map((name) => params.get(name)?.trim()).find(Boolean)
+  if (!value) return null
+  return value.length > INPUT_MAX ? `${value.slice(0, INPUT_MAX - 1)}\u2026` : value
+}
+
 export function resumeHref(recent: RecentTool): string {
   return `/tools/${recent.tool.slug}/${recent.search}`
 }
