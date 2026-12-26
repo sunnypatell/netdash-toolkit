@@ -1,4 +1,4 @@
-import type { Measurement, PingFinished, ProbeInfo, ResultByType, TlsInfo } from "./types"
+import type { Measurement, PingFinished, ProbeInfo, ResultByType } from "./types"
 
 type Result<M extends Measurement> = M["results"][number]["result"]
 
@@ -56,23 +56,14 @@ const TLS_ERRORS: Record<string, string> = {
   SELF_SIGNED_CERT_IN_CHAIN: "The chain ends in a root nobody trusts",
   ERR_TLS_CERT_ALTNAME_INVALID: "The certificate is for a different name",
   UNABLE_TO_VERIFY_LEAF_SIGNATURE: "An intermediate certificate is missing",
-  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: "An intermediate certificate is missing",
-  UNABLE_TO_GET_ISSUER_CERT: "An intermediate certificate is missing",
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: "The chain does not lead to a public root",
+  UNABLE_TO_GET_ISSUER_CERT: "The chain does not lead to a public root",
   CERT_REVOKED: "The certificate has been revoked",
 }
 
 export function tlsErrorText(code: string | undefined): string | null {
   if (!code) return null
   return TLS_ERRORS[code] ?? code.toLowerCase().replaceAll("_", " ")
-}
-
-export function certificateNames(tls: Pick<TlsInfo, "subject">): string[] {
-  const names = (tls.subject.alt ?? "")
-    .split(",")
-    .map((part) => part.trim().replace(/^(?:DNS|IP Address):/i, ""))
-    .filter(Boolean)
-  if (names.length > 0) return names
-  return tls.subject.CN ? [tls.subject.CN] : []
 }
 
 export type LatencyBand = 1 | 2 | 3 | 4
