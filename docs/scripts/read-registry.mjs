@@ -12,3 +12,6 @@ registerHooks({
 })
 
 export const { categories, tools, isOffline } = await import("@/lib/tool-registry")
+export const { serviceFor } = await import("@/lib/net/services")
+
+export const inCategory = (id) => tools.filter((tool) => tool.category === id)

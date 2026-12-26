@@ -1,149 +1,101 @@
-// fails the docs build when hand-written prose states a tool count the registry no longer backs.
-// shape-based, not semantic: an unrecognised phrasing goes unchecked, so add the shape here.
-
-import { readdir, readFile } from "node:fs/promises"
+// fails the docs build when prose states a tool count the registry no longer backs. --fix corrects it
+import { readdir, readFile, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
-import * as registry from "./read-registry.mjs"
+import { categories, inCategory, isOffline, tools } from "./read-registry.mjs"
 
-const here = path.dirname(fileURLToPath(import.meta.url))
-const DOCS_DIR = path.resolve(here, "../src/content/docs")
-// generated on every build from the same registry, so it cannot drift
+const ROOT = fileURLToPath(new URL("../../", import.meta.url))
+const DOCS_DIR = path.join(ROOT, "docs/src/content/docs")
+// written from the registry on every build, so it cannot drift
 const GENERATED_DIR = path.join(DOCS_DIR, "tools")
+const fix = process.argv.includes("--fix")
+
+const total = tools.length
+const offline = tools.filter(isOffline).length
+const networked = total - offline
+const saveable = tools.filter((tool) => tool.projectItemType).length
+const perCategory = categories.map(({ id }) => inCategory(id).length)
+
+// each pattern is anchored to words that only surround a tool count, so an rfc section number or a
+// byte figure cannot match. a phrasing missing here goes unchecked
+const RULES = [
+  // "48 tools" and "48-tool", but "tool files" is another unit and "N tools whose" is a subset
+  {
+    label: "a total tool count",
+    pattern: /\b(\d+)[ -]tools?\b(?!\s+(?:files?|whose)\b)/g,
+    allowed: [total],
+  },
+  // "36 of the 48 tools". the second number has to be the tool count: "0 of 100" is a header score
+  {
+    label: "a subset of the tool count",
+    pattern: /\b(\d+) of (?:the )?(\d+)\b/g,
+    allowed: [total, offline, networked, saveable, ...perCategory],
+    applies: (match) => Number(match[2]) === total,
+  },
+  {
+    label: "an offline tool count",
+    pattern: /\b(\d+) (?:of them never|offline|fully working)/g,
+    allowed: [offline],
+  },
+  {
+    label: "a networked tool count",
+    pattern: /\b(\d+) networked tools?\b/g,
+    allowed: [networked],
+  },
+  {
+    label: "a category count",
+    pattern: /\b(\d+) categories\b/g,
+    allowed: [categories.length],
+  },
+  // a table row such as "| Measure | 9 |"
+  ...categories.map(({ id, label }) => ({
+    label: `the number of ${label} tools`,
+    pattern: new RegExp(`(?<=\\|\\s*(?:\\[)?${label}[^|]*\\|\\s*)(\\d+)(?=\\s*\\|)`, "g"),
+    allowed: [inCategory(id).length],
+  })),
+]
 
 async function markdownFiles(dir) {
-  const entries = await readdir(dir, { withFileTypes: true })
-  const out = []
-  for (const entry of entries) {
+  const files = []
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (full === GENERATED_DIR) continue
-      out.push(...(await markdownFiles(full)))
-    } else if (/\.mdx?$/.test(entry.name)) {
-      out.push(full)
-    }
+      if (full !== GENERATED_DIR) files.push(...(await markdownFiles(full)))
+    } else if (/\.mdx?$/.test(entry.name)) files.push(full)
   }
-  return out.sort()
+  return files.sort()
 }
 
-export function buildExpectations(registry) {
-  const { categories, tools } = registry
-  const offline = tools.filter((t) => t.runtime?.offline !== false)
-  const networked = tools.filter((t) => t.runtime?.offline === false)
-  const saveable = tools.filter((t) => t.projectItemType)
-  const perCategory = categories.map((c) => tools.filter((t) => t.category === c.id).length)
-
-  return {
-    total: tools.length,
-    offline: offline.length,
-    networked: networked.length,
-    saveable: saveable.length,
-    categories: categories.length,
-    perCategory,
-  }
-}
-
-// [label, regex, legal values, optional guard]. anchor each regex to words that only surround a
-// tool count, so an rfc section number or byte figure cannot match.
-function rules(expected) {
-  const anyToolCount = new Set([
-    expected.total,
-    expected.offline,
-    expected.networked,
-    expected.saveable,
-    ...expected.perCategory,
-  ])
-
-  return [
-    // "tool files" is a different unit and "N tools whose ..." is a subset; both false-positived
-    [
-      "a total tool count",
-      /\b(\d+)[ -]tools?\b(?!\s+(?:files?|whose)\b)/g,
-      new Set([expected.total]),
-    ],
-    // "36 of the 48 tools", "11 of the 48". the denominator has to be the tool
-    // count for this to be about tools at all: "0 of 100" is a header score.
-    [
-      "a subset of the tool count",
-      /\b(\d+) of (?:the )?(\d+)\b/g,
-      anyToolCount,
-      (m) => Number(m[2]) === expected.total,
-    ],
-    // "36 of them never touch the network", "36 offline", "all 36 offline tools"
-    [
-      "an offline tool count",
-      /\b(\d+) (?:of them never|offline|fully working)/g,
-      new Set([expected.offline]),
-    ],
-    // anchored on "networked tools": a bare "the other N" matched "the other 9 are not input
-    // errors", which counts error surfaces rather than tools
-    ["a networked tool count", /\b(\d+) networked tools?\b/g, new Set([expected.networked])],
-    // "seven categories" is spelled out in prose, so only the numeral form is checked
-    ["a category count", /\b(\d+) categories\b/g, new Set([expected.categories])],
-  ]
-}
-
-function lineOf(source, index) {
-  return source.slice(0, index).split("\n").length
-}
-
-export async function checkCounts() {
-  const expected = buildExpectations(registry)
-  const files = await markdownFiles(DOCS_DIR)
-  const problems = []
-
-  for (const file of files) {
-    const source = await readFile(file, "utf8")
-    for (const [label, pattern, allowed, guard] of rules(expected)) {
-      pattern.lastIndex = 0
-      let match
-      while ((match = pattern.exec(source)) !== null) {
-        if (guard && !guard(match)) continue
-        const captured = match.slice(1).find((g) => g !== undefined)
-        if (captured === undefined) continue
-        const value = Number(captured)
-        if (allowed.has(value)) continue
-        problems.push({
-          file: path.relative(path.resolve(here, "../.."), file),
-          line: lineOf(source, match.index),
-          label,
-          found: value,
-          allowed: [...allowed].sort((a, b) => a - b),
-          text: match[0],
-        })
+const problems = []
+let fixed = 0
+for (const file of [path.join(ROOT, "README.md"), ...(await markdownFiles(DOCS_DIR))]) {
+  const original = await readFile(file, "utf8")
+  let source = original
+  for (const { label, pattern, allowed, applies } of RULES) {
+    source = source.replace(pattern, (...match) => {
+      const [text, found] = match
+      if (allowed.includes(Number(found)) || (applies && !applies(match))) return text
+      if (fix && allowed.length === 1) {
+        fixed += 1
+        return text.replace(found, String(allowed[0]))
       }
-    }
+      const line = source.slice(0, match.at(-2)).split("\n").length
+      const where = `${path.relative(ROOT, file)}:${line}`
+      problems.push(`  ${where}  "${text}" is ${label}, and the registry has ${allowed.join(", ")}`)
+      return text
+    })
   }
-
-  return { expected, problems }
+  if (source !== original) await writeFile(file, source)
 }
 
-const isEntrypoint =
-  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-
-if (isEntrypoint) {
-  const { expected, problems } = await checkCounts()
-
-  if (problems.length > 0) {
-    console.error("[docs] tool counts in the prose disagree with lib/tool-registry.ts\n")
-    for (const p of problems) {
-      console.error(
-        `  ${p.file}:${p.line}\n` +
-          `    matched   ${JSON.stringify(p.text)} as ${p.label}\n` +
-          `    found     ${p.found}\n` +
-          `    registry  ${p.allowed.join(", ")}\n`
-      )
-    }
-    console.error(
-      "the registry is the source of truth. fix the prose, not this check, unless\n" +
-        "the phrasing itself is new, in which case add its shape to docs/scripts/check-counts.mjs.\n"
-    )
-    process.exit(1)
-  }
-
-  console.log(
-    `[docs] tool counts agree with the registry ` +
-      `(${expected.total} tools, ${expected.offline} offline, ${expected.networked} networked, ` +
-      `${expected.saveable} saveable, ${expected.categories} categories)`
-  )
+if (problems.length > 0) {
+  console.error(`[docs] ${problems.length} tool counts disagree with the registry:`)
+  for (const problem of problems) console.error(problem)
+  console.error("run `pnpm --dir docs check:counts --fix`, then read the sentences it changed")
+  process.exit(1)
 }
+if (fixed > 0) console.log(`[docs] corrected ${fixed} tool counts`)
+console.log(
+  `[docs] tool counts agree with the registry (${total} tools, ${offline} offline, ` +
+    `${networked} networked, ${saveable} saveable, ${categories.length} categories)`
+)

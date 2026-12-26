@@ -1,79 +1,38 @@
-/* NetDash Toolkit - Starlight theme.
-   fonts and accents are read from app/layout.tsx and app/globals.css so the docs
-   and the app agree. no webfont is downloaded: this build also ships inside the
-   desktop app, where there is no network to fetch one from. */
+/* fonts and colours follow app/layout.tsx and app/globals.css. everything is bundled, because the
+   desktop app shows these pages without a connection */
+@font-face {
+  font-family: "Atkinson Next";
+  src: url("../../../app/fonts/atkinson-next.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Mono";
+  src: url("../../../app/fonts/atkinson-mono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 :root {
-  /* app/layout.tsx loads Inter and JetBrains Mono via next/font and exposes them
-	   as --font-inter / --font-jetbrains-mono. named first, system stack after. */
-  --sl-font:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", sans-serif;
-  --sl-font-mono:
-    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sl-font: "Atkinson Next", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "Atkinson Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
-/* light: --primary #086f7b from app/globals.css. the palette was re-picked for
-   WCAG 1.4.3, so do not "brighten" these without re-running the contrast gate. */
 :root[data-theme="light"] {
-  --sl-color-accent-low: #d4eef0;
-  --sl-color-accent: #086f7b;
-  --sl-color-accent-high: #04434a;
+  --sl-color-accent-low: #e9f0fc;
+  --sl-color-accent: #1a57c7;
+  --sl-color-accent-high: #17469f;
 }
 
-/* dark: --primary #2fbccb from the .dark block in app/globals.css */
 :root[data-theme="dark"] {
-  --sl-color-accent-low: #0a3338;
-  --sl-color-accent: #2fbccb;
-  --sl-color-accent-high: #b5ecf2;
+  --sl-color-accent-low: #111d33;
+  --sl-color-accent: #2f6bd8;
+  --sl-color-accent-high: #9cc0ff;
 }
 
-/* app/globals.css sets --radius: 0.5rem */
-.expressive-code pre,
-.starlight-aside,
-.sl-link-card {
-  border-radius: 0.5rem;
-}
-
-.expressive-code pre {
-  border: 1px solid var(--sl-color-hairline-shade);
-}
-
-/* overflow is ignored on display: table per CSS 2.1 17.5, so a wide table
-   overflows the page instead of scrolling. display: block restores it. */
-table {
+/* a table ignores overflow, so a wide one would push the page sideways instead of scrolling */
+.sl-markdown-content table {
   display: block;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border-radius: 0.5rem;
-}
-
-table th {
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  font-weight: 600;
-}
-
-.sl-link-card {
-  transition:
-    border-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.sl-link-card:hover {
-  transform: translateY(-2px);
-}
-
-/* respect prefers-reduced-motion (WCAG 2.3.3) */
-@media (prefers-reduced-motion: reduce) {
-  .sl-link-card {
-    transition: none;
-  }
-  .sl-link-card:hover {
-    transform: none;
-  }
-}
-
-.hero {
-  padding-block: 3rem;
 }

@@ -1,17 +1,41 @@
 // @ts-check
 import { defineConfig } from "astro/config"
 import starlight from "@astrojs/starlight"
-import { categories } from "./scripts/read-registry.mjs"
+import { categories, tools } from "./scripts/read-registry.mjs"
 
-// https://astro.build/config
+// pages of the first version of these docs. astro puts `base` in front of the old path only
+const MOVED = {
+  "getting-started": "getting-started/introduction",
+  "getting-started/browser-versus-desktop": "getting-started/introduction",
+  "getting-started/quick-start": "getting-started/using-the-tools",
+  diagnostics: "results/probes",
+  "diagnostics/browser-limits": "results/browser-limits",
+  "diagnostics/desktop-capabilities": "getting-started/introduction",
+  "diagnostics/dns-over-https": "results/dns",
+  "diagnostics/address-math": "results/address-math",
+  privacy: "privacy/what-leaves-your-device",
+  "self-hosting": "self-hosting/local-development",
+  contributing: "contributing/repository-layout",
+  "tools/calculators": "tools",
+  "tools/ip-tools": "tools/addressing",
+  "tools/network": "tools/design",
+  "tools/diagnostics": "tools/investigate",
+  "tools/generators": "tools",
+  "tools/devtools": "tools/developer",
+}
+
 export default defineConfig({
   site: "https://netdash-toolkit.vercel.app",
   base: "/docs",
+  // it asked for every link the pointer passed, and the click then asked again
+  prefetch: false,
+  redirects: Object.fromEntries(
+    Object.entries(MOVED).map(([from, to]) => [`/${from}`, `/docs/${to}/`])
+  ),
   integrations: [
     starlight({
       title: "NetDash Toolkit",
-      description:
-        "Documentation for NetDash Toolkit: 48 network engineering tools that run in your browser, plus a desktop build that does real ICMP, traceroute and TCP scanning.",
+      description: `Documentation for NetDash Toolkit: ${tools.length} network and OSINT tools that run in your browser and as a desktop app.`,
       social: [
         {
           icon: "github",
@@ -19,9 +43,7 @@ export default defineConfig({
           href: "https://github.com/sunnypatell/netdash-toolkit",
         },
         {
-          // relative on purpose: the same build is served from vercel and from the
-          // desktop app's local http server, so a hardcoded origin would send
-          // offline desktop users to the internet.
+          // relative, because the desktop app serves this same build offline
           icon: "external",
           label: "Open the app",
           href: "/",
@@ -38,64 +60,57 @@ export default defineConfig({
           content:
             "document.addEventListener('DOMContentLoaded',function(){var a=document.querySelector('.site-title');if(a)a.href='/';});",
         },
+        {
+          // starts on the press of a link, and the page that opens is the one it fetched
+          tag: "script",
+          attrs: { type: "speculationrules" },
+          content: JSON.stringify({
+            prefetch: [{ where: { href_matches: "/docs/*" }, eagerness: "conservative" }],
+          }),
+        },
       ],
       sidebar: [
         {
           label: "Getting started",
-          items: [
-            { label: "What NetDash Toolkit is", slug: "getting-started/introduction" },
-            { label: "Browser versus desktop", slug: "getting-started/browser-versus-desktop" },
-            { label: "Quick start", slug: "getting-started/quick-start" },
-          ],
+          items: ["getting-started/introduction", "getting-started/using-the-tools"],
         },
         {
           label: "Tools",
-          items: categories.map(({ id, label }) => ({ label, slug: `tools/${id}` })),
+          items: ["tools", ...categories.map(({ id, label }) => ({ label, slug: `tools/${id}` }))],
         },
         {
-          label: "How the diagnostics work",
+          label: "How results are made",
           items: [
-            { label: "What a browser cannot do", slug: "diagnostics/browser-limits" },
-            { label: "DNS over HTTPS", slug: "diagnostics/dns-over-https" },
-            { label: "Desktop-only capabilities", slug: "diagnostics/desktop-capabilities" },
-            { label: "Address math, walked through", slug: "diagnostics/address-math" },
+            "results/probes",
+            "results/dns",
+            "results/reputation",
+            "results/certificates",
+            "results/speed-test",
+            "results/browser-limits",
+            "results/address-math",
           ],
         },
         {
-          label: "Accessibility",
-          items: [
-            {
-              // owned by a separate conformance record, linked rather than slugged so
-              // this build does not depend on that file landing first. starlight
-              // prefixes `base` onto a sidebar link, so this must NOT start with /docs.
-              label: "WCAG 2.2 AA conformance record",
-              link: "/accessibility-conformance/",
-            },
-          ],
+          label: "Privacy",
+          items: ["privacy/what-leaves-your-device", "privacy/accounts-and-projects"],
         },
         {
-          label: "Privacy and data handling",
+          label: "Build it yourself",
           items: [
-            { label: "What leaves your device", slug: "privacy/what-leaves-your-device" },
-            { label: "Accounts and saved projects", slug: "privacy/accounts-and-projects" },
-          ],
-        },
-        {
-          label: "Self-hosting and desktop",
-          items: [
-            { label: "Local development", slug: "self-hosting/local-development" },
-            { label: "Building the desktop app", slug: "self-hosting/desktop-build" },
-            { label: "Releases and verification", slug: "self-hosting/releases" },
+            "self-hosting/local-development",
+            "self-hosting/desktop-build",
+            "self-hosting/releases",
           ],
         },
         {
           label: "Contributing",
           items: [
-            { label: "Repository layout", slug: "contributing/repository-layout" },
-            { label: "Tests and gates", slug: "contributing/tests-and-gates" },
-            { label: "Code conventions", slug: "contributing/conventions" },
+            "contributing/repository-layout",
+            "contributing/tests-and-gates",
+            "contributing/conventions",
           ],
         },
+        { label: "Accessibility", items: ["accessibility-conformance"] },
       ],
       lastUpdated: true,
       pagination: true,

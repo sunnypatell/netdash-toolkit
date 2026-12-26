@@ -1,0 +1,33 @@
+---
+// the app's own list, which its privacy page and its content-security-policy test read as well
+import { SERVICES, VARIABLE_HOSTS } from "../../../lib/net/services"
+
+const rows = [...SERVICES, ...VARIABLE_HOSTS]
+---
+
+<table>
+  <thead>
+    <tr><th>Service</th><th>Used for</th><th>Receives</th></tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <td>
+            {"home" in row ? (
+              <>
+                <a href={row.home}>{row.name}</a>
+                <br />
+                <code>{row.host}</code>
+              </>
+            ) : (
+              row.name
+            )}
+          </td>
+          <td>{row.purpose}</td>
+          <td>{row.receives}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

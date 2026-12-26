@@ -186,13 +186,13 @@ export default function PrivacyPage() {
           <strong>Sign-in.</strong> On the website, Google&apos;s sign-in script loads when you open
           the sign-in box. Its sign-in window, with a second script, loads when you choose Continue
           with Google or confirm that a Google account is yours. On phones and in Safari, that
-          second script loads earlier: when you open the sign-in box, or a link from an account
-          email. Google may then set cookies of its own. No other visit loads these scripts, even
-          while you are signed in.
+          second script loads earlier, as you open the sign-in box. Google may then set cookies of
+          its own. No other visit loads these scripts, even while you are signed in.
         </p>
         <p>
-          Google&apos;s account service is also asked when you open a link from an account email,
-          and on each visit while you stay signed in, to check that your session still holds.
+          The links in account emails open a page that Google runs for this project. Google&apos;s
+          account service is also asked on each visit while you stay signed in, to check that your
+          session still holds.
         </p>
         <p>
           <strong>Nothing else.</strong> Fonts and all other scripts come from the site itself, and

@@ -1,5 +1,4 @@
-// crawls the built html and fails on any internal link that does not resolve.
-// "verified by eye" is not verification: this runs on every docs build.
+// crawls the built html and fails on any internal link that does not resolve
 
 import { readdir, readFile, stat } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
@@ -8,9 +7,6 @@ import path from "node:path"
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(here, "../dist")
 const BASE = "/docs"
-
-// authored outside this build and linked from the sidebar on purpose; do not create to satisfy the crawler
-const KNOWN_PENDING = new Set(["/docs/accessibility-conformance/"])
 
 async function htmlFiles(dir) {
   const out = []
@@ -64,7 +60,6 @@ for (const file of files) {
 
 const problems = []
 let checked = 0
-let pending = 0
 
 for (const [file, html] of pages) {
   const from = path.relative(DIST, file)
@@ -81,12 +76,6 @@ for (const [file, html] of pages) {
 
     // links out of the docs and into the app (for example "/" or "/tools/x/")
     if (!urlPath.startsWith(`${BASE}/`) && urlPath !== BASE && urlPath !== `${BASE}/`) continue
-
-    const normalised = urlPath.endsWith("/") ? urlPath : `${urlPath}/`
-    if (KNOWN_PENDING.has(normalised)) {
-      pending += 1
-      continue
-    }
 
     checked += 1
     if (!(await resolves(urlPath))) {
@@ -113,7 +102,4 @@ if (problems.length > 0) {
   process.exit(1)
 }
 
-console.log(
-  `[docs] ${checked} internal links resolve across ${files.length} pages` +
-    (pending > 0 ? `, ${pending} skipped as externally owned (accessibility record)` : "")
-)
+console.log(`[docs] ${checked} internal links resolve across ${files.length} pages`)

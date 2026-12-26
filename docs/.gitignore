@@ -6,7 +6,7 @@ dist/
 # dependencies
 node_modules/
 
-# generated from lib/tool-registry.ts by scripts/generate-tool-pages.mjs
+# written from the tool registry by scripts/generate-tool-pages.mjs
 src/content/docs/tools/
 
 # logs
