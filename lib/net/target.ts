@@ -179,5 +179,5 @@ export function reverseName(ip: string): string {
 
 // the page about this thing, so any address, name or asn in any result can be followed
 export function lookupHref(value: string): string {
-  return `/tools/whois-lookup/?q=${encodeURIComponent(value)}`
+  return `/tools/lookup/?q=${encodeURIComponent(value)}`
 }
