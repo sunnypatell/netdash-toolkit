@@ -97,7 +97,7 @@ export function ProtocolReference() {
         onValueChange={(value) => setQuery({ tab: value as typeof query.tab })}
         className="space-y-6"
       >
-        <TabsList className="h-auto flex-wrap">
+        <TabsList>
           <TabsTrigger value="protocols">IP Protocol Numbers</TabsTrigger>
           <TabsTrigger value="icmp">ICMP Types</TabsTrigger>
           <TabsTrigger value="unreachable">ICMP Unreachable Codes</TabsTrigger>

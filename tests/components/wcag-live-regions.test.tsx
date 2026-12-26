@@ -6,7 +6,7 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { getToolBySlug, tools } from "@/lib/tool-registry"
 import { settle, settled } from "./settle"
-import { loadTool } from "@/lib/tool-loaders"
+import { loadTool } from "../load-tool"
 
 // 4.1.3 and 3.3.1: axe cannot see a region that should have been there, the result is async
 

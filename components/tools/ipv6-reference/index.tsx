@@ -37,7 +37,7 @@ export function IPv6Reference() {
         onValueChange={(value) => setQuery({ tab: value as (typeof TABS)[number] })}
         className="space-y-6"
       >
-        <TabsList className="h-auto flex-wrap">
+        <TabsList>
           <TabsTrigger value="types">Address Types</TabsTrigger>
           <TabsTrigger value="special">Special Addresses</TabsTrigger>
           <TabsTrigger value="format">Format Rules</TabsTrigger>

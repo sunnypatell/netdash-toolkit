@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   categories,
@@ -12,25 +12,25 @@ import {
   RELATED_MAX,
   tools,
 } from "@/lib/tool-registry"
+import { toolModulePath } from "../load-tool"
 
 // architectural rules, not behaviour: anything that can drift from the registry gets a test
 
 const repoRoot = join(__dirname, "../..")
 const toolsDir = join(repoRoot, "components/tools")
+const routesDir = join(repoRoot, "app/(shell)/tools")
 
 // shared component directories under components/tools, so they have no registry entry
 const SHARED_DIRS = new Set(["shared"])
 
 const sourceOf = (slug: string) => {
-  // the one slug whose file name differs from its url segment
-  const fileName = slug === "wifi-qr" ? "wifi-qr-generator" : slug
   const parts: string[] = []
 
-  const path = join(toolsDir, `${fileName}.tsx`)
+  const path = join(toolsDir, `${slug}.tsx`)
   if (existsSync(path)) parts.push(readFileSync(path, "utf8"))
 
   // both are read, never one or the other: stopping at the shell hid all 24 panel files below
-  const dir = join(toolsDir, fileName)
+  const dir = join(toolsDir, slug)
   if (existsSync(dir)) {
     for (const f of readdirSync(dir)) {
       if (f.endsWith(".tsx")) parts.push(readFileSync(join(dir, f), "utf8"))
@@ -40,32 +40,53 @@ const sourceOf = (slug: string) => {
   return parts.length > 0 ? parts.join("\n") : null
 }
 
-// tools import pure constants from network-testing too, so these are its real network entry points
-const NETWORK_SYMBOLS = [
-  "queryDNSOverHTTPS",
-  "testRTT",
-  "testDownloadThroughput",
-  "testUploadThroughput",
-]
+const NETWORK_CALL =
+  /\bfetch\s*\(|(?:=|\?\?)\s*fetch\b|\b(?:requestRaw|getJson|getText)\s*(?:<[^>()]*>)?\(|\brequest\s*<|\belectronNetwork\.|\brunDesktop\s*(?:<[^>()]*>)?\(|new (?:WebSocket|EventSource|RTCPeerConnection|XMLHttpRequest)\b/
 
-// agents keep extracting these calls into lib modules, so component-only detection goes stale
-function performsNetworkIO(src: string): boolean {
-  if (/\bfetch\(|electronNetwork\./.test(src)) return true
-  if (NETWORK_SYMBOLS.some((s) => new RegExp(`\\b${s}\\b`).test(src))) return true
+// where the helpers are defined, not where a tool uses them
+const PLUMBING = new Set(["lib/net/request.ts", "lib/desktop.ts"])
 
-  for (const m of src.matchAll(/from "@\/lib\/([a-z0-9-]+)"/g)) {
-    const name = m[1]
-    if (name === "network-testing") continue // handled by NETWORK_SYMBOLS above
-    const libPath = join(repoRoot, "lib", `${name}.ts`)
-    // fetch as a value too: a paren-only match missed `?? fetch`, and a bare one matched "node-fetch"
-    if (
-      existsSync(libPath) &&
-      /\bfetch\s*\(|(?:=|\?\?)\s*fetch\b/.test(readFileSync(libPath, "utf8"))
-    ) {
-      return true
+// a tool that needs the network reaches it through modules, so the check walks its imports
+const FOLLOWED = /^(?:components\/(?:tools|net)|lib)\//
+
+function resolveModule(spec: string, from: string): string | null {
+  const base = spec.startsWith("@/")
+    ? join(repoRoot, spec.slice(2))
+    : spec.startsWith(".")
+      ? join(dirname(from), spec)
+      : null
+  if (!base) return null
+  return (
+    [`${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")].find(
+      existsSync
+    ) ?? null
+  )
+}
+
+const pathOf = (file: string) => relative(repoRoot, file).replaceAll("\\", "/")
+
+function networkCallers(entry: string): string[] {
+  const seen = new Set<string>()
+  const found: string[] = []
+  const queue = [entry]
+  while (queue.length > 0) {
+    const file = queue.pop()!
+    if (seen.has(file)) continue
+    seen.add(file)
+    const src = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "")
+    const callsRequest = /\brequest\b[^;]*from "[^"]*\/request"/.test(src)
+    if (!PLUMBING.has(pathOf(file)) && (callsRequest || NETWORK_CALL.test(src)))
+      found.push(pathOf(file))
+    const specs = [
+      ...src.matchAll(/^(?:import|export)\s+(?!type\b)[^"]*?from\s+"([^"]+)"/gm),
+      ...src.matchAll(/\bimport\(\s*"([^"]+)"\s*\)/g),
+    ]
+    for (const [, spec] of specs) {
+      const next = resolveModule(spec, file)
+      if (next && FOLLOWED.test(pathOf(next))) queue.push(next)
     }
   }
-  return false
+  return found
 }
 
 describe("tool registry", () => {
@@ -95,9 +116,7 @@ describe("tool registry", () => {
 
   it("leaves no orphaned tool component outside the registry", () => {
     // network-analyzer was unreachable for months, and a panel directory can go orphaned the same way
-    const registered = new Set(
-      tools.map((t) => (t.slug === "wifi-qr" ? "wifi-qr-generator" : t.slug))
-    )
+    const registered = new Set(tools.map((t) => t.slug))
     const onDisk = readdirSync(toolsDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() || entry.name.endsWith(".tsx"))
       .map((entry) => entry.name.replace(/\.tsx$/, ""))
@@ -108,7 +127,7 @@ describe("tool registry", () => {
   it("gives every tool exactly one shape on disk", () => {
     // two agents once shipped both conventions, leaving six tools whose panel directory went unread
     const both = tools
-      .map((t) => (t.slug === "wifi-qr" ? "wifi-qr-generator" : t.slug))
+      .map((t) => t.slug)
       .filter(
         (name) => existsSync(join(toolsDir, `${name}.tsx`)) && existsSync(join(toolsDir, name))
       )
@@ -128,11 +147,11 @@ describe("tool registry", () => {
     // derived from the source: the dashboard advertised "100% offline" while 12 tools called fetch
     const mismatches: string[] = []
     for (const tool of tools) {
-      const src = sourceOf(tool.slug) ?? ""
-      const doesIO = performsNetworkIO(src)
+      const callers = networkCallers(toolModulePath(tool.slug))
+      const doesIO = callers.length > 0
       const declaredOffline = tool.runtime?.offline !== false
       if (doesIO && declaredOffline) {
-        mismatches.push(`${tool.slug}: does network i/o but is declared offline`)
+        mismatches.push(`${tool.slug}: declared offline but reaches ${callers[0]}`)
       }
       if (!doesIO && !declaredOffline) {
         mismatches.push(`${tool.slug}: declared non-offline but does no network i/o`)
@@ -211,21 +230,22 @@ describe("tool registry", () => {
   })
 })
 
-describe("every tool has exactly one loader", () => {
-  // nothing in the type system ties the two lists, so a tool with no loader only fails at runtime
-  it("registry and loader map agree", async () => {
-    const { toolLoaders } = await import("@/lib/tool-loaders")
-    const registrySlugs = tools.map((t) => t.slug).sort()
-    const loaderSlugs = Object.keys(toolLoaders).sort()
-    expect(registrySlugs.length, "no tools, so this proves nothing").toBeGreaterThan(0)
-    expect(loaderSlugs).toEqual(registrySlugs)
+describe("every tool has exactly one route", () => {
+  const routes = readdirSync(routesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+
+  it("registry and routes agree", () => {
+    expect(routes.length, "no routes, so this proves nothing").toBeGreaterThan(0)
+    expect(routes.sort()).toEqual(tools.map((t) => t.slug).sort())
   })
 
-  it("every loader actually resolves to a component", async () => {
-    const { loadTool } = await import("@/lib/tool-loaders")
-    for (const tool of tools) {
-      const mod = await loadTool(tool.slug)
-      expect(typeof mod.default, `${tool.slug} loader returned no component`).toBe("function")
+  it("each route renders its own tool under its own metadata", () => {
+    for (const slug of routes) {
+      const page = readFileSync(join(routesDir, slug, "page.tsx"), "utf8")
+      expect(page, slug).toContain(`toolMetadata("${slug}")`)
+      expect(page, slug).toContain(`<ToolShell slug="${slug}">`)
+      expect(page, slug).toContain(`@/components/tools/${slug}"`)
     }
-  }, 60000)
+  })
 })

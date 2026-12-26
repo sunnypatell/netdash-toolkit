@@ -122,12 +122,12 @@ export function ACLGenerator() {
       />
 
       <Tabs value={aclType} onValueChange={handleTypeChange} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="standard" className="flex items-center gap-2">
+        <TabsList>
+          <TabsTrigger value="standard">
             <Network className="h-4 w-4" aria-hidden="true" />
             Standard ACL
           </TabsTrigger>
-          <TabsTrigger value="extended" className="flex items-center gap-2">
+          <TabsTrigger value="extended">
             <Settings className="h-4 w-4" aria-hidden="true" />
             Extended ACL
           </TabsTrigger>

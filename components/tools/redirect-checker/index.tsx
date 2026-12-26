@@ -21,9 +21,6 @@ const RelayPanel = lazy(() => import("./relay"))
 
 const TABS = ["paste", "relay"] as const
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const REDIRECT_CODES = [
   { code: 301, name: "Moved Permanently", desc: "Permanent. Clients rewrite POST to GET" },
   { code: 302, name: "Found", desc: "Temporary. Clients rewrite POST to GET" },
@@ -120,13 +117,9 @@ export function RedirectChecker() {
               onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
               className="space-y-4"
             >
-              <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-2 sm:gap-0 sm:p-1">
-                <TabsTrigger value="paste" className={TRIGGER_CLASS}>
-                  Paste curl output
-                </TabsTrigger>
-                <TabsTrigger value="relay" className={TRIGGER_CLASS}>
-                  Third-party relay
-                </TabsTrigger>
+              <TabsList>
+                <TabsTrigger value="paste">Paste curl output</TabsTrigger>
+                <TabsTrigger value="relay">Third-party relay</TabsTrigger>
               </TabsList>
 
               <TabsContent value="paste">

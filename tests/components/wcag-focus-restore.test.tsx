@@ -5,7 +5,7 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { tools } from "@/lib/tool-registry"
 import { settled } from "./settle"
-import { loadTool } from "@/lib/tool-loaders"
+import { loadTool } from "../load-tool"
 
 // 2.4.3: a self-removing button drops focus to <body>; axe cannot see it, the markup is fine
 

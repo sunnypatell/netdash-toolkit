@@ -1,94 +1,76 @@
 "use client"
 
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-import { ThemeToggle } from "@/components/theme-toggle"
 import dynamic from "next/dynamic"
-import { Badge } from "@/components/ui/badge"
-import { Loader2, Menu, Search } from "lucide-react"
+import { Loader2, PanelLeft, Search } from "lucide-react"
+import { AppLink } from "@/components/app-link"
+import { BrandMark } from "@/components/icons/brand-mark"
 import { openCommandPalette, useShortcutKey } from "@/components/command-palette"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { Button } from "@/components/ui/button"
 import { SITE_NAME } from "@/lib/site"
-import changelog from "@/data/changelog.json"
-
-const latestVersion = changelog.releases[0]?.version ?? "0.0.0"
+import { cn } from "@/lib/utils"
 
 // the only firebase pull in the shell, kept off first load; the fallback matches the menu's own pending state so nothing shifts
 const UserMenu = dynamic(() => import("@/components/ui/user-menu").then((m) => m.UserMenu), {
   ssr: false,
   loading: () => (
     <Button variant="ghost" size="sm" disabled aria-hidden="true">
-      <Loader2 className="h-4 w-4 animate-spin" />
+      <Loader2 className="size-4 animate-spin" />
     </Button>
   ),
 })
 
 interface HeaderProps {
-  onToggleSidebar: () => void
-  sidebarOpen: boolean
+  onToggleNav: () => void
+  navOpen: boolean
+  // the sidebar carries the brand whenever it is visible
+  showBrand: boolean
 }
 
-export function Header({ onToggleSidebar, sidebarOpen }: HeaderProps) {
+export function Header({ onToggleNav, navOpen, showBrand }: HeaderProps) {
   const shortcutKey = useShortcutKey()
 
-  // h-14 to meet the sidebar's top bar; no sticky or blur, the header sits outside the scroll container
   return (
-    <header className="bg-card border-border flex h-14 shrink-0 items-center border-b px-3 sm:px-4 lg:px-6">
-      <div className="flex w-full items-center justify-between">
-        <div className="flex items-center space-x-2 sm:space-x-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onToggleSidebar}
-            className="text-foreground shrink-0 lg:hidden"
-            aria-label="Toggle navigation menu"
-            aria-expanded={sidebarOpen}
-          >
-            <Menu className="h-4 w-4" aria-hidden="true" />
-          </Button>
-          {/* not an h1: every page already owns one. a link because the wordmark was the only dead element on a deep tool route. */}
-          <Link
-            href="/"
-            className={cn(
-              "text-foreground focus-visible:ring-ring focus-visible:ring-offset-card truncate rounded-sm text-base font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-              // the open sidebar already carries the brand at lg
-              sidebarOpen && "lg:hidden"
-            )}
-          >
-            {SITE_NAME}
-          </Link>
+    <header className="bg-background flex h-14 shrink-0 items-center gap-2 border-b px-2 sm:px-4">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onToggleNav}
+        aria-label="Toggle navigation menu"
+        aria-expanded={navOpen}
+      >
+        <PanelLeft aria-hidden="true" />
+      </Button>
+      <AppLink
+        href="/"
+        aria-label={SITE_NAME}
+        className={cn(
+          "focus-visible:ring-ring flex items-center gap-2 rounded-md p-1 outline-none focus-visible:ring-2",
+          !showBrand && "lg:hidden"
+        )}
+      >
+        <BrandMark className="h-5 w-auto" />
+        <span className="hidden font-semibold tracking-tight sm:inline">NetDash</span>
+      </AppLink>
 
-          {/* a shortcut nobody can see is a shortcut nobody uses */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={openCommandPalette}
-            className="text-muted-foreground flex shrink-0 items-center gap-2"
-            aria-label="Search tools"
-            aria-keyshortcuts="Meta+K Control+K"
-          >
-            <Search className="size-3.5" aria-hidden="true" />
-            <span className="hidden text-xs sm:inline">Search tools</span>
-            <kbd className="bg-muted hidden rounded border px-1.5 py-0.5 text-xs sm:inline">
-              {shortcutKey}K
-            </kbd>
-          </Button>
-        </div>
+      {/* reads as the field it opens: one place to type a host or a tool name, on every page */}
+      <button
+        type="button"
+        onClick={openCommandPalette}
+        aria-label="Search tools or look up a host"
+        aria-keyshortcuts="Meta+K Control+K"
+        className="border-input text-muted-foreground hover:border-foreground focus-visible:ring-ring mx-auto flex h-9 w-full max-w-xl items-center gap-2 rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+      >
+        <Search className="size-4 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate text-left">
+          Search tools<span className="hidden sm:inline"> or look up a host</span>
+        </span>
+        <kbd className="hidden shrink-0 font-mono text-xs sm:inline">{shortcutKey} K</kbd>
+      </button>
 
-        <div className="flex shrink-0 items-center space-x-2 sm:space-x-4">
-          {/* the version was a dead token; the changelog it refers to is on /about */}
-          <Link
-            href="/about"
-            className="focus-visible:ring-ring focus-visible:ring-offset-card hidden rounded focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:flex"
-          >
-            <Badge variant="outline" className="hover:bg-muted text-xs">
-              v{latestVersion}
-            </Badge>
-            <span className="sr-only">, view the changelog</span>
-          </Link>
-          <UserMenu />
-          <ThemeToggle />
-        </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <UserMenu />
+        <ThemeToggle />
       </div>
     </header>
   )

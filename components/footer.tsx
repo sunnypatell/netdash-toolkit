@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { AppLink } from "@/components/app-link"
 import { useIsElectron } from "@/components/use-is-electron"
 import { REPO_URL, SITE_NAME } from "@/lib/site"
 
@@ -39,9 +39,9 @@ export function Footer() {
           <a href={DOCS_URL} className={linkClass}>
             Docs
           </a>
-          <Link href="/about" className={linkClass}>
+          <AppLink href="/about" className={linkClass}>
             About
-          </Link>
+          </AppLink>
           {!desktop && (
             <External
               href={RELEASES_URL}

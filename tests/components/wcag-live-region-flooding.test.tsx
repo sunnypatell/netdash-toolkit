@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
-import { loadTool } from "@/lib/tool-loaders"
+import { loadTool } from "../load-tool"
 import { settled } from "./settle"
 
 // 4.1.3 inverted: announcing each intermediate value read the whole table four times typing "1000"

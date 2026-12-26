@@ -121,20 +121,69 @@ describe("panels render independently of their shell", () => {
     expect(screen.getByText(/Registrant Name/)).toBeTruthy()
   })
 
-  it("ping panel labels an https round trip as an https round trip", async () => {
+  it("ping refuses a private address before asking any probe", async () => {
     const { default: PingPanel } = await import("@/components/tools/ping-traceroute/ping")
-    render(<PingPanel host="example.com" onHostChange={vi.fn()} isNative={false} />)
-    expect(screen.getByText(/DNS, TCP handshake, TLS handshake/)).toBeTruthy()
-    expect(screen.queryByText(/ICMP echo/)).toBeNull()
+    render(<PingPanel host="192.168.1.1" onHostChange={vi.fn()} />)
+    await userEvent.click(screen.getByRole("button", { name: "Ping" }))
+    expect((await screen.findByRole("alert")).textContent).toMatch(/private address/)
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it("traceroute panel refuses to invent hops in a browser", async () => {
+  it("traceroute shows the hops a probe returned, and only blames loss that lasts", async () => {
     const { default: TraceroutePanel } =
       await import("@/components/tools/ping-traceroute/traceroute")
-    render(<TraceroutePanel host="example.com" onHostChange={vi.fn()} isNative={false} />)
-    await userEvent.click(screen.getByRole("button", { name: /traceroute/i }))
-    expect(await screen.findByText(/Nothing was sent/)).toBeTruthy()
-    expect(screen.queryByText(/^Route to/)).toBeNull()
+    const stats = (avg: number, loss: number) => ({
+      min: avg,
+      avg,
+      max: avg,
+      total: 5,
+      rcv: loss === 100 ? 0 : 5,
+      drop: 0,
+      loss,
+      stDev: 0,
+      jMin: 0,
+      jAvg: 0,
+      jMax: 0,
+    })
+    const hop = (ip: string | null, asn: number[], avg: number, loss: number) => ({
+      asn,
+      resolvedAddress: ip,
+      resolvedHostname: ip,
+      stats: stats(avg, loss),
+      timings: [],
+    })
+    const reply = (status: number, body: unknown) =>
+      Promise.resolve(new Response(JSON.stringify(body), { status }))
+    fetchSpy.mockImplementation((_url: string, init?: RequestInit) =>
+      init?.method === "POST"
+        ? reply(202, { id: "m1", probesCount: 1 })
+        : reply(200, {
+            id: "m1",
+            type: "mtr",
+            status: "finished",
+            results: [
+              {
+                probe: { country: "US", state: "NY", city: "New York", asn: 1, network: "Net" },
+                result: {
+                  status: "finished",
+                  rawOutput: "",
+                  resolvedAddress: "9.9.9.9",
+                  hops: [
+                    hop("8.8.8.1", [15169], 2, 40),
+                    hop(null, [], 0, 100),
+                    hop("9.9.9.9", [19281], 9, 0),
+                  ],
+                },
+              },
+            ],
+          })
+    )
+    render(<TraceroutePanel host="9.9.9.9" onHostChange={vi.fn()} />)
+    await userEvent.click(screen.getByRole("button", { name: "Trace" }))
+    expect(await screen.findByRole("heading", { name: "Reached in 3 hops" })).toBeTruthy()
+    expect(screen.getByText("No reply")).toBeTruthy()
+    expect(screen.getByText("40%").className).not.toContain("destructive")
+    expect(screen.getByRole("link", { name: "AS19281" }).getAttribute("href")).toContain("AS19281")
   })
 })
 

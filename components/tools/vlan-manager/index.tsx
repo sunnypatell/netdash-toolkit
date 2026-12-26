@@ -23,9 +23,6 @@ const ValidationPanel = lazy(() =>
   import("./validation").then((m) => ({ default: m.ValidationPanel }))
 )
 
-const TAB_CLASS =
-  "data-[state=active]:bg-background border-input bg-muted rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const DEFAULT_VLANS: ReadonlyArray<VLAN> = [
   {
     id: 10,
@@ -203,19 +200,11 @@ export function VLANManager() {
         onValueChange={(value) => setQuery({ tab: value as typeof query.tab })}
         className="space-y-6"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:h-10 sm:grid-cols-4 sm:gap-0 sm:p-1">
-          <TabsTrigger value="vlans" className={TAB_CLASS}>
-            VLANs
-          </TabsTrigger>
-          <TabsTrigger value="ports" className={TAB_CLASS}>
-            Ports
-          </TabsTrigger>
-          <TabsTrigger value="config" className={TAB_CLASS}>
-            Config
-          </TabsTrigger>
-          <TabsTrigger value="validation" className={TAB_CLASS}>
-            Validation
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="vlans">VLANs</TabsTrigger>
+          <TabsTrigger value="ports">Ports</TabsTrigger>
+          <TabsTrigger value="config">Config</TabsTrigger>
+          <TabsTrigger value="validation">Validation</TabsTrigger>
         </TabsList>
 
         <TabsContent value="vlans" className="space-y-6">

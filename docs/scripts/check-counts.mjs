@@ -4,7 +4,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import path from "node:path"
-import { readRegistry } from "./read-registry.mjs"
+import * as registry from "./read-registry.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DOCS_DIR = path.resolve(here, "../src/content/docs")
@@ -88,7 +88,6 @@ function lineOf(source, index) {
 }
 
 export async function checkCounts() {
-  const registry = await readRegistry()
   const expected = buildExpectations(registry)
   const files = await markdownFiles(DOCS_DIR)
   const problems = []

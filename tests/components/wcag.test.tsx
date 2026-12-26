@@ -6,7 +6,7 @@ import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { tools } from "@/lib/tool-registry"
 import { settled } from "./settle"
-import { loadTool } from "@/lib/tool-loaders"
+import { loadTool } from "../load-tool"
 
 // axe proves only the mechanically detectable failures; roughly a third of the criteria need a human
 

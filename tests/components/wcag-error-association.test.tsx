@@ -105,11 +105,10 @@ const CASES: Case[] = [
     says: /zero or more/i,
   },
   {
-    // the only case on the shared IPInput, so it covers its describedBy passthrough too
     slug: "subnet-calculator",
     load: async () => (await import("@/components/tools/subnet-calculator")).SubnetCalculator,
     search: "?ip=999.1.1.1",
-    field: { label: /^IP Address$/ },
+    field: { label: /^Address and prefix$/ },
     says: /invalid ipv4 address/i,
   },
   {

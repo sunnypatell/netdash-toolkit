@@ -25,9 +25,6 @@ const ConflictRemediationPanel = lazy(() => import("./remediation"))
 
 const TABS = ["input", "analysis", "remediation"] as const
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const fallback = (
   <p role="status" className="text-muted-foreground py-8 text-center text-sm" data-panel-fallback>
     Loading panel
@@ -193,16 +190,10 @@ export function ConflictChecker() {
         onValueChange={(value) => setQuery({ tab: value as (typeof TABS)[number] })}
         className="space-y-6"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-3 sm:gap-0 sm:p-1">
-          <TabsTrigger value="input" className={TRIGGER_CLASS}>
-            Data Input
-          </TabsTrigger>
-          <TabsTrigger value="analysis" className={TRIGGER_CLASS}>
-            Conflict Analysis
-          </TabsTrigger>
-          <TabsTrigger value="remediation" className={TRIGGER_CLASS}>
-            Remediation
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="input">Data Input</TabsTrigger>
+          <TabsTrigger value="analysis">Conflict Analysis</TabsTrigger>
+          <TabsTrigger value="remediation">Remediation</TabsTrigger>
         </TabsList>
 
         <TabsContent value="input">

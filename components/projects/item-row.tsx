@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useRef, useState } from "react"
-import Link from "next/link"
+import { AppLink } from "@/components/app-link"
 import { ArrowUpRight, ChevronDown, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
@@ -107,10 +107,10 @@ export function ItemRow({ item, projectName, canEdit, onRemove, onRemoved }: Ite
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {link && (
           <Button asChild size="sm" variant="outline">
-            <Link href={link.href} aria-describedby={nameId}>
+            <AppLink href={link.href} aria-describedby={nameId}>
               <ArrowUpRight aria-hidden="true" />
               Open in {link.tool.label}
-            </Link>
+            </AppLink>
           </Button>
         )}
         <Button

@@ -33,9 +33,6 @@ const NameserversPanel = lazy(() => import("./nameservers"))
 
 const TABS = ["info", "contacts", "nameservers"] as const
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 type LookupStatus = "idle" | "success" | "error"
 
 function PanelFallback() {
@@ -230,14 +227,12 @@ export function WhoisLookup() {
             onValueChange={(value) => void setUrlState({ tab: value as (typeof TABS)[number] })}
             className="space-y-4"
           >
-            <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-3 sm:gap-0 sm:p-1">
-              <TabsTrigger value="info" className={TRIGGER_CLASS}>
-                Domain Info
-              </TabsTrigger>
-              <TabsTrigger value="contacts" className={TRIGGER_CLASS}>
+            <TabsList>
+              <TabsTrigger value="info">Domain Info</TabsTrigger>
+              <TabsTrigger value="contacts">
                 Contacts ({flattenEntities(domainResult.entities).length})
               </TabsTrigger>
-              <TabsTrigger value="nameservers" className={TRIGGER_CLASS}>
+              <TabsTrigger value="nameservers">
                 Nameservers ({domainResult.nameservers?.length ?? 0})
               </TabsTrigger>
             </TabsList>

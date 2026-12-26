@@ -30,7 +30,7 @@ const MODEL_SOURCES: Record<string, { file: string; must: string[] }> = {
     file: "components/ui/checkbox.tsx",
     must: ["size-4", "before:absolute", "before:-inset-1"],
   },
-  SelectTrigger: { file: "components/ui/select.tsx", must: ["data-[size=default]:h-9"] },
+  SelectTrigger: { file: "components/ui/select.tsx", must: ['size === "sm" ? "h-8" : "h-9"'] },
 }
 
 const INTERACTIVE = new Set([

@@ -174,7 +174,7 @@ export function VLSMPlanner() {
         onValueChange={(value) => setQuery({ tab: value as typeof query.tab })}
         className="space-y-6"
       >
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList>
           <TabsTrigger value="planning">Planning</TabsTrigger>
           <TabsTrigger value="results">Results</TabsTrigger>
           <TabsTrigger value="visualization">Visualization</TabsTrigger>

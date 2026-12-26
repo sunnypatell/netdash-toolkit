@@ -27,9 +27,6 @@ const DMARCPanel = lazy(() => import("./dmarc").then((m) => ({ default: m.DMARCP
 
 type DiagnosticStatus = "idle" | "success" | "error"
 
-const TAB_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const EXAMPLE_DOMAINS = ["gmail.com", "microsoft.com", "proton.me", "fastmail.com"]
 
 const PanelFallback = () => (
@@ -227,19 +224,11 @@ export function EmailDiagnostics() {
       {result && status === "success" && (
         <>
           <Tabs defaultValue="mx" className="space-y-4">
-            <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-4 sm:gap-0 sm:p-1">
-              <TabsTrigger value="mx" className={TAB_CLASS}>
-                MX Records
-              </TabsTrigger>
-              <TabsTrigger value="spf" className={TAB_CLASS}>
-                SPF
-              </TabsTrigger>
-              <TabsTrigger value="dkim" className={TAB_CLASS}>
-                DKIM
-              </TabsTrigger>
-              <TabsTrigger value="dmarc" className={TAB_CLASS}>
-                DMARC
-              </TabsTrigger>
+            <TabsList>
+              <TabsTrigger value="mx">MX Records</TabsTrigger>
+              <TabsTrigger value="spf">SPF</TabsTrigger>
+              <TabsTrigger value="dkim">DKIM</TabsTrigger>
+              <TabsTrigger value="dmarc">DMARC</TabsTrigger>
             </TabsList>
 
             <TabsContent value="mx" className="space-y-4">

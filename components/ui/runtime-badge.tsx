@@ -1,4 +1,4 @@
-import { Cloud, Monitor, WifiOff } from "lucide-react"
+import { Cloud, WifiOff } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { isOffline, type ToolDefinition } from "@/lib/tool-registry"
 import { useIsElectron } from "@/components/use-is-electron"
@@ -32,22 +32,14 @@ export function RuntimeDisclosure({ tool }: { tool: ToolDefinition }) {
   if (!runtime || (runtime.offline && !desktopOnly)) return null
 
   return (
-    <div className="text-muted-foreground space-y-1 text-xs">
+    <div className="text-muted-foreground space-y-0.5 text-xs text-pretty">
       {runtime.offline === false && runtime.thirdParty?.length ? (
         <p>
-          <Cloud className="mr-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
-          What you enter is sent to <strong>{runtime.thirdParty?.join(", ")}</strong>. Requests only
-          happen when you ask for them.
+          Sends what you enter to {runtime.thirdParty.join(", ")}, and only when you press the
+          button.
         </p>
       ) : null}
-      {desktopOnly && (
-        <p>
-          <Monitor className="mr-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
-          {desktop
-            ? `This app runs ${desktopOnly.join(", ")} directly, which a browser cannot do at all.`
-            : `The desktop app adds ${desktopOnly.join(", ")}, which a browser cannot do at all.`}
-        </p>
-      )}
+      {desktopOnly && !desktop && <p>The desktop app adds {desktopOnly.join(", ")}.</p>}
     </div>
   )
 }

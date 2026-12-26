@@ -1,223 +1,231 @@
 "use client"
 
 import { useState } from "react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Activity, AlertCircle, Clock, Download, Navigation } from "lucide-react"
-import { electronNetwork } from "@/lib/electron"
+import { Latency } from "@/components/net/latency"
+import { Entity } from "@/components/net/entity"
+import { ProbeNote } from "@/components/net/probe-note"
+import { RawOutput } from "@/components/net/raw-output"
+import { EmptyResult, LoadingRows, RunError } from "@/components/net/run-status"
+import { Section } from "@/components/net/section"
+import { TargetForm } from "@/components/net/target-form"
+import { useRun } from "@/components/net/use-run"
 import { CopyButton } from "@/components/ui/copy-button"
-import { dateStamp, downloadTextFile } from "@/lib/download"
-import { toast } from "sonner"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { useIsElectron } from "@/components/use-is-electron"
+import { PLACES } from "@/lib/net/globalping/locations"
+import {
+  lossMatters,
+  traceFromHere,
+  traceFromPlace,
+  type PathHop,
+  type PathReport,
+  type PingProtocol,
+} from "@/lib/net/ping"
+import { nonPublicReason, parseHost, targetText } from "@/lib/net/target"
+import { cn } from "@/lib/utils"
 
-interface TracerouteHop {
-  hop: number
-  host: string
-  responseTime?: number
-  timeout: boolean
-}
+const HERE = "here"
+const EXAMPLES = ["example.com", "github.com", "9.9.9.9"]
 
-interface TraceroutePanelProps {
+export default function TraceroutePanel({
+  host,
+  onHostChange,
+}: {
   host: string
   onHostChange: (host: string) => void
-  isNative: boolean
-}
+}) {
+  const desktop = useIsElectron()
+  const [picked, setPicked] = useState<string | null>(null)
+  const from = picked ?? (desktop ? HERE : "US")
+  const [protocol, setProtocol] = useState<PingProtocol>("icmp")
+  const [invalid, setInvalid] = useState<string | null>(null)
 
-export default function TraceroutePanel({ host, onHostChange, isNative }: TraceroutePanelProps) {
-  const [hops, setHops] = useState<TracerouteHop[]>([])
-  const [isTracing, setIsTracing] = useState(false)
-  const [unsupported, setUnsupported] = useState(false)
-  const [activeTarget, setActiveTarget] = useState<string | null>(null)
+  const trace = useRun<[string], PathReport>(({ signal, update }, target) =>
+    from === HERE
+      ? traceFromHere(target, signal, update)
+      : traceFromPlace(target, from, protocol, signal)
+  )
 
-  const performTraceroute = async () => {
-    const target = host
-      .trim()
-      .replace(/^https?:\/\//, "")
-      .split("/")[0]
-    if (!target) return
-
-    setUnsupported(false)
-    setIsTracing(true)
-    setHops([])
-    setActiveTarget(target)
-
-    try {
-      if (isNative) {
-        const native = await electronNetwork.traceroute(target, { maxHops: 30, timeout: 5000 })
-        for (const hop of native?.hops ?? []) {
-          setHops((prev) => [
-            ...prev,
-            {
-              hop: hop.hop,
-              host: hop.hostname || hop.ip,
-              responseTime:
-                hop.rtt.length > 0
-                  ? hop.rtt.reduce((a, b) => a + b, 0) / hop.rtt.length
-                  : undefined,
-              timeout: hop.timeout,
-            },
-          ])
-          await new Promise((resolve) => setTimeout(resolve, 100))
-        }
-        return
-      }
-
-      // a browser cannot set per-packet ttl; this used to return 5 hardcoded hops with jitter
-      setUnsupported(true)
-      toast.error("Traceroute needs the desktop app", {
-        description: "Browsers cannot set packet TTL, so intermediate hops cannot be discovered.",
-      })
-    } finally {
-      setIsTracing(false)
+  const start = (value: string) => {
+    const target = parseHost(value)
+    if (!target) return setInvalid("Enter a host name or an IP address, such as example.com.")
+    const text = targetText(target)
+    const reason = nonPublicReason(text)
+    if (reason && from !== HERE) {
+      return setInvalid(
+        `${text} is a ${reason} address, so probes on the internet cannot reach it. ${
+          desktop ? "Trace it from this device instead." : "The desktop app can."
+        }`
+      )
     }
+    setInvalid(null)
+    trace.run(text)
   }
 
-  const hopsText = hops
-    .map((hop) =>
-      [hop.hop, hop.host, hop.timeout ? "no reply" : `${hop.responseTime?.toFixed(1)}ms`].join("\t")
-    )
-    .join("\n")
-
-  const exportResults = () => {
-    downloadTextFile(
-      JSON.stringify(
-        {
-          type: "traceroute",
-          timestamp: new Date().toISOString(),
-          measurement: "system traceroute (desktop app), averaged RTT per hop",
-          destination: activeTarget,
-          results: hops,
-        },
-        null,
-        2
-      ),
-      `traceroute-results-${dateStamp()}.json`,
-      "application/json"
-    )
-  }
+  const { data } = trace
+  const slowest = Math.max(0, ...(data?.hops ?? []).map((hop) => hop.avg ?? 0))
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          <Navigation className="h-5 w-5" />
-          <span>Traceroute</span>
-        </CardTitle>
-        <CardDescription>
-          Trace the network path packets take to reach a destination
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!isNative && (
-          <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              <strong>Not available in a browser.</strong> Traceroute works by sending packets with
-              an increasing TTL and reading the ICMP time-exceeded replies. A browser exposes no way
-              to set TTL and no way to read ICMP, so hops cannot be discovered at all. The desktop
-              app runs the real system traceroute.
-            </AlertDescription>
-          </Alert>
+    <div className="space-y-6">
+      <TargetForm
+        label="Host name or IP address"
+        value={host}
+        onChange={(value) => {
+          onHostChange(value)
+          setInvalid(null)
+        }}
+        onRun={start}
+        onStop={trace.stop}
+        busy={trace.busy}
+        runLabel="Trace"
+        placeholder="example.com"
+        error={invalid}
+        examples={EXAMPLES}
+      >
+        <Select value={from} onValueChange={setPicked}>
+          <SelectTrigger className="h-10 w-auto" aria-label="Trace from">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {desktop && <SelectItem value={HERE}>From this device</SelectItem>}
+            {PLACES.map((place) => (
+              <SelectItem key={place.code} value={place.code}>
+                From {place.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {from !== HERE && (
+          <Select value={protocol} onValueChange={(value) => setProtocol(value as PingProtocol)}>
+            <SelectTrigger className="h-10 w-auto" aria-label="Protocol">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="icmp">ICMP</SelectItem>
+              <SelectItem value="tcp">TCP 443</SelectItem>
+            </SelectContent>
+          </Select>
         )}
+      </TargetForm>
 
-        <div className="flex space-x-4">
-          <div className="flex-1">
-            <Label htmlFor="traceroute-host">Hostname or IP Address</Label>
-            <Input
-              id="traceroute-host"
-              value={host}
-              onChange={(e) => onHostChange(e.target.value)}
-              placeholder="example.com or 8.8.8.8"
-              onKeyDown={(e) => e.key === "Enter" && !isTracing && performTraceroute()}
-            />
-          </div>
-          <div className="flex items-end">
-            <Button onClick={performTraceroute} disabled={!host.trim() || isTracing}>
-              <Navigation className={`mr-2 h-4 w-4 ${isTracing ? "animate-spin" : ""}`} />
-              {isTracing ? "Tracing..." : "Traceroute"}
-            </Button>
-          </div>
-        </div>
+      <p role="status" className="sr-only">
+        {data && !trace.busy ? headline(data) : ""}
+      </p>
 
-        {/* set after the attempt resolves, so it needs a role of its own */}
-        {unsupported && (
-          <Alert role="status">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              Nothing was sent. There is no browser API that could discover a single hop, so no
-              partial or estimated path is shown.
-            </AlertDescription>
-          </Alert>
-        )}
+      {trace.error !== null && <RunError error={trace.error} onRetry={() => start(host)} />}
 
-        {/* live region: hops stream in one at a time */}
-        <div aria-live="polite" aria-busy={isTracing}>
-          {hops.length === 0 && !isTracing && !unsupported && (
-            <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-              Enter a host and press Traceroute - each discovered hop appears here.
-            </p>
-          )}
+      {!data && !trace.busy && trace.error === null && (
+        <EmptyResult>
+          Every router between the probe and the host, with its network, loss and round-trip time.
+        </EmptyResult>
+      )}
 
-          {(hops.length > 0 || isTracing) && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="font-semibold">Route to {activeTarget || host}</h4>
-                {hops.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <CopyButton value={hopsText} label="traceroute hops" variant="outline" />
-                    <Button variant="outline" size="sm" onClick={exportResults}>
-                      <Download className="mr-2 h-4 w-4" />
-                      Export
-                    </Button>
-                  </div>
-                )}
-              </div>
+      {trace.busy && !data && <LoadingRows rows={8} label={`Tracing the path to ${host}`} />}
 
-              <div className="space-y-2">
-                {hops.map((hop, index) => (
-                  <div
-                    key={index}
-                    className="bg-muted/50 flex items-center space-x-4 rounded-lg p-3"
-                  >
-                    <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
-                      <span className="text-primary text-sm font-medium">{hop.hop}</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-mono text-sm">{hop.host}</div>
-                    </div>
-                    <div className="text-right">
-                      {hop.timeout ? (
-                        <Badge variant="secondary" className="text-xs">
-                          No reply
-                        </Badge>
-                      ) : (
-                        <div className="flex items-center space-x-2">
-                          <Clock className="text-muted-foreground h-3 w-3" />
-                          <span className="font-mono text-sm">
-                            {hop.responseTime?.toFixed(1)}ms
-                          </span>
-                        </div>
+      {data && (
+        <div className="space-y-4">
+          <Section
+            title={trace.busy ? "Tracing" : headline(data)}
+            description={`From ${data.from}`}
+            aside={!trace.busy ? <CopyButton value={toText(data.hops)} label="path" /> : undefined}
+          >
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-10 text-right">Hop</TableHead>
+                  <TableHead>Router</TableHead>
+                  <TableHead>Network</TableHead>
+                  <TableHead className="text-right">Loss</TableHead>
+                  <TableHead className="text-right">Average</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.hops.map((hop, index) => (
+                  <TableRow key={hop.hop}>
+                    <TableCell className="tabular text-muted-foreground text-right font-mono">
+                      {hop.hop}
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
+                      <HopAddress hop={hop} />
+                    </TableCell>
+                    <TableCell>{hop.asn && <Entity value={`AS${hop.asn}`} />}</TableCell>
+                    <TableCell
+                      className={cn(
+                        "tabular text-right font-mono",
+                        lossMatters(data.hops, index) ? "text-destructive" : "text-muted-foreground"
                       )}
-                    </div>
-                  </div>
+                    >
+                      {hop.ip ? `${Math.round(hop.loss)}%` : ""}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {hop.ip ? <Latency ms={hop.avg} max={slowest} /> : null}
+                    </TableCell>
+                  </TableRow>
                 ))}
-
-                {isTracing && (
-                  <div className="bg-muted/30 flex items-center space-x-4 rounded-lg p-3">
-                    <div className="bg-muted flex h-8 w-8 items-center justify-center rounded-full">
-                      <Activity className="h-4 w-4 animate-spin" />
-                    </div>
-                    <div className="text-muted-foreground flex-1">Discovering next hop...</div>
-                  </div>
-                )}
-              </div>
-            </div>
+              </TableBody>
+            </Table>
+          </Section>
+          {!trace.busy && (
+            <>
+              <p className="text-muted-foreground max-w-prose text-sm text-pretty">
+                A router that skips replies is not a fault: many ignore probes or answer them last.
+                Loss only counts when it carries on to the end of the path, and only that is shown
+                in red.
+              </p>
+              {data.raw && <RawOutput text={data.raw} />}
+              {data.id && <ProbeNote measurementId={data.id} />}
+            </>
           )}
         </div>
-      </CardContent>
-    </Card>
+      )}
+    </div>
   )
+}
+
+function HopAddress({ hop }: { hop: PathHop }) {
+  if (!hop.ip) return <span className="text-muted-foreground">No reply</span>
+  const isPublic = nonPublicReason(hop.ip) === null
+  return (
+    <>
+      {isPublic ? <Entity value={hop.ip} /> : <span className="font-mono">{hop.ip}</span>}
+      {hop.name && (
+        <span className="text-muted-foreground block text-xs break-all">{hop.name}</span>
+      )}
+    </>
+  )
+}
+
+function headline(report: PathReport): string {
+  const last = report.hops.findLast((hop) => hop.ip !== null)
+  if (report.reached) return `Reached in ${report.hops.length} hops`
+  return last ? `Replies stop after hop ${last.hop}` : "No router replied"
+}
+
+function toText(hops: readonly PathHop[]): string {
+  return hops
+    .map((hop) =>
+      [
+        hop.hop,
+        hop.ip ?? "*",
+        hop.name ?? "",
+        hop.asn ? `AS${hop.asn}` : "",
+        hop.avg === null ? "no reply" : `${hop.avg.toFixed(1)} ms`,
+        `${Math.round(hop.loss)}% loss`,
+      ].join("\t")
+    )
+    .join("\n")
 }

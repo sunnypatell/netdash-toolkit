@@ -155,7 +155,7 @@ what it does not stop, stated with the reason rather than left implied:
 
 ### What the App Contacts
 
-beyond the host a user types into those tools, the app contacts 10 fixed third-party hosts, each of them also declared per tool in the UI before the tool runs.
+beyond the host a user types into those tools, the app contacts 11 fixed third-party hosts, each of them also declared per tool in the UI before the tool runs.
 
 <!-- egress:app:start -->
 
@@ -171,6 +171,7 @@ beyond the host a user types into those tools, the app contacts 10 fixed third-p
 | `api.certspotter.com`             | certificate transparency logs | `lib/cert-transparency.ts`                         |
 | `observatory-api.mdn.mozilla.net` | Mozilla's header scan         | `components/tools/security-headers/`               |
 | `api.hackertarget.com`            | header relay, unaffiliated    | `lib/http-relay.ts`                                |
+| `api.globalping.io`               | ping and traceroute probes    | `lib/net/globalping/client.ts`                     |
 
 <!-- egress:app:end -->
 

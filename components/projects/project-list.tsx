@@ -131,7 +131,7 @@ export function ProjectList({
 
       {showShared ? (
         <Tabs value={tab} onValueChange={(v) => onTabChange(v as ListTab)} className="gap-3">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList>
             <TabsTrigger value="mine">Mine ({projects.length})</TabsTrigger>
             <TabsTrigger value="shared">Shared with me ({sharedProjects.length})</TabsTrigger>
           </TabsList>

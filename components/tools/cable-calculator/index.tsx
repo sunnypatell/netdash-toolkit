@@ -11,9 +11,6 @@ const CopperPanel = lazy(() => import("./copper"))
 
 const TABS = ["fiber", "copper"] as const
 
-const TRIGGER_CLASS =
-  "border-input bg-muted data-[state=active]:bg-background rounded-md border px-3 py-1.5 text-xs sm:rounded-sm sm:border-0 sm:bg-transparent sm:text-sm"
-
 const fallback = (
   <p className="text-muted-foreground py-8 text-center text-sm" data-panel-fallback>
     Loading panel
@@ -39,13 +36,9 @@ export function CableCalculator() {
         onValueChange={(value) => setQuery({ tab: value as (typeof TABS)[number] })}
         className="space-y-6"
       >
-        <TabsList className="sm:bg-muted flex h-auto flex-wrap justify-start gap-1 bg-transparent p-0 sm:grid sm:w-full sm:grid-cols-2 sm:gap-0 sm:p-1 lg:w-[400px]">
-          <TabsTrigger value="fiber" className={TRIGGER_CLASS}>
-            Fiber Optic
-          </TabsTrigger>
-          <TabsTrigger value="copper" className={TRIGGER_CLASS}>
-            Copper Ethernet
-          </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="fiber">Fiber Optic</TabsTrigger>
+          <TabsTrigger value="copper">Copper Ethernet</TabsTrigger>
         </TabsList>
 
         <TabsContent value="fiber">

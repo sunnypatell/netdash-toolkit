@@ -1,171 +1,69 @@
 "use client"
 
-import { Suspense, lazy, useEffect, useState } from "react"
+import { Suspense, lazy } from "react"
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Activity } from "lucide-react"
+import { LoadingRows } from "@/components/net/run-status"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Activity, AlertCircle, Zap } from "lucide-react"
-import { isElectron } from "@/lib/electron"
-import { describeTransport } from "@/lib/browser-ping"
 import { ToolHeader } from "@/components/ui/tool-header"
+import { useIsElectron } from "@/components/use-is-electron"
 
-// one chunk per panel; the interfaces panel never loads on the web build
 const PingPanel = lazy(() => import("./ping"))
 const TraceroutePanel = lazy(() => import("./traceroute"))
 const InterfacesPanel = lazy(() => import("./interfaces"))
 
 const TABS = ["ping", "traceroute", "interfaces"] as const
 
-function PanelFallback() {
-  return (
-    <p data-panel-fallback role="status" className="text-muted-foreground p-4 text-sm">
-      Loading...
-    </p>
-  )
-}
-
 export function PingTraceroute() {
-  // both targets go in the url, but each panel needs its button pressed
   const [query, setQuery] = useQueryStates(
     {
       tab: parseAsStringLiteral(TABS).withDefault("ping"),
-      host: parseAsString.withDefault("example.com"),
-      trace: parseAsString.withDefault("example.com"),
+      host: parseAsString.withDefault(""),
+      // older links carried the traceroute target separately
+      trace: parseAsString.withDefault(""),
     },
     { history: "replace" }
   )
-  const { tab, host, trace } = query
-
-  const [isNative, setIsNative] = useState(false)
-  useEffect(() => {
-    setIsNative(isElectron())
-  }, [])
-
-  // the interfaces tab is desktop-only, so a link to it must fall back to a rendered trigger
-  const activeTab = tab === "interfaces" && !isNative ? "ping" : tab
+  const desktop = useIsElectron()
+  const tab = query.tab === "interfaces" && !desktop ? "ping" : query.tab
+  const host = query.host || query.trace
+  const setHost = (value: string) => void setQuery({ host: value || null, trace: null })
 
   return (
     <div className="tool-container">
       <ToolHeader
         icon={Activity}
         title="Ping & Traceroute"
-        description="Test network connectivity and trace packet paths to destinations"
+        description={
+          desktop
+            ? "Real ICMP from this machine, and from probes around the world"
+            : "Real ICMP ping and traceroute from probes around the world"
+        }
       />
-
-      {isNative ? (
-        <Alert variant="success">
-          <Zap className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Desktop app:</strong> real ICMP ping and the system traceroute, so latency here
-            is packet round-trip time and the path is the real path.
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            <strong>A browser cannot ping.</strong> There is no ICMP API in a web page, so what this
-            tool measures is an {describeTransport("https-round-trip")}. That number is always
-            larger than an ICMP round trip and is not comparable to one - it includes name
-            resolution and two handshakes on a cold connection. Traceroute needs per-packet TTL
-            control, which a browser does not have at all, so it is desktop-only rather than
-            estimated.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* the shared disclosure is rendered once by ToolShell; this tool used to
-          repeat the same sentence a second time here */}
       <Tabs
-        value={activeTab}
+        value={tab}
         onValueChange={(value) => void setQuery({ tab: value as (typeof TABS)[number] })}
-        className="space-y-6"
+        className="gap-5"
       >
-        <TabsList className={`grid w-full ${isNative ? "grid-cols-3" : "grid-cols-2"}`}>
-          <TabsTrigger value="ping">{isNative ? "Ping Test" : "Reachability"}</TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="ping">Ping</TabsTrigger>
           <TabsTrigger value="traceroute">Traceroute</TabsTrigger>
-          {isNative && <TabsTrigger value="interfaces">Network Info</TabsTrigger>}
+          {desktop && <TabsTrigger value="interfaces">This machine</TabsTrigger>}
         </TabsList>
-
-        <TabsContent value="ping" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <PingPanel
-              host={host}
-              onHostChange={(value) => void setQuery({ host: value })}
-              isNative={isNative}
-            />
-          </Suspense>
-        </TabsContent>
-
-        <TabsContent value="traceroute" className="space-y-6">
-          <Suspense fallback={<PanelFallback />}>
-            <TraceroutePanel
-              host={trace}
-              onHostChange={(value) => void setQuery({ trace: value })}
-              isNative={isNative}
-            />
-          </Suspense>
-        </TabsContent>
-
-        {isNative && (
-          <TabsContent value="interfaces" className="space-y-6">
-            <Suspense fallback={<PanelFallback />}>
-              <InterfacesPanel />
-            </Suspense>
+        <Suspense fallback={<LoadingRows />}>
+          <TabsContent value="ping">
+            <PingPanel host={host} onHostChange={setHost} />
           </TabsContent>
-        )}
+          <TabsContent value="traceroute">
+            <TraceroutePanel host={host} onHostChange={setHost} />
+          </TabsContent>
+          {desktop && (
+            <TabsContent value="interfaces">
+              <InterfacesPanel />
+            </TabsContent>
+          )}
+        </Suspense>
       </Tabs>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Reading these numbers</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-6 text-sm md:grid-cols-2">
-            <div>
-              <h4 className="mb-2 font-semibold">
-                {isNative ? "ICMP round-trip time" : "HTTPS round-trip time"}
-              </h4>
-              {isNative ? (
-                <ul className="text-muted-foreground space-y-1">
-                  <li>
-                    • <strong>&lt;10ms:</strong> same LAN or metro
-                  </li>
-                  <li>
-                    • <strong>10-50ms:</strong> regional
-                  </li>
-                  <li>
-                    • <strong>50-100ms:</strong> national
-                  </li>
-                  <li>
-                    • <strong>&gt;100ms:</strong> intercontinental, or congestion
-                  </li>
-                  <li>• Packet loss matters more than the average for call quality</li>
-                </ul>
-              ) : (
-                <ul className="text-muted-foreground space-y-1">
-                  <li>• The figure covers DNS + TCP + TLS + one request, not packet latency</li>
-                  <li>• A first measurement is dominated by the two handshakes</li>
-                  <li>• A repeat to the same host reuses the connection and looks far faster</li>
-                  <li>• The ICMP thresholds people quote do not apply to it</li>
-                  <li>• A failure cannot distinguish DNS, firewall, TLS or a content blocker</li>
-                </ul>
-              )}
-            </div>
-            <div>
-              <h4 className="mb-2 font-semibold">Traceroute analysis</h4>
-              <ul className="text-muted-foreground space-y-1">
-                <li>• Each hop is a router that returned an ICMP time-exceeded message</li>
-                <li>• A hop with no reply is usually filtered, not down</li>
-                <li>• Latency at one hop only matters if it persists to the next</li>
-                <li>• Paths are asymmetric: the return path is not shown</li>
-                <li>• Private IPs (10.x, 192.168.x) are inside your own network</li>
-              </ul>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }
