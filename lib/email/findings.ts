@@ -1,6 +1,7 @@
 import type { Finding, Severity } from "@/lib/findings"
 import { SEVERITY_ORDER } from "@/lib/findings"
 import { NetError, describeNetError } from "@/lib/net/request"
+import type { DkimReport } from "./dkim"
 import { LEGACY_TAGS, type DmarcReport, type Policy } from "./dmarc"
 import { mxProviders } from "./mx"
 import { SPF_SERVICES } from "./providers"
@@ -58,12 +59,24 @@ const EVERY_SENDER =
 const BULK_DMARC =
   "Gmail, Yahoo and Outlook.com require a working DMARC record from anyone who sends in bulk, and can put mail in spam or refuse it without one."
 
+const isSender = ({ name, qualifier }: ReturnType<typeof spfTerms>[number]) =>
+  name !== "all" && name !== "exp" && qualifier !== "-"
+
 const namesSender = ({ records }: SpfReport) =>
-  records.some((record) =>
-    spfTerms(record).some(
-      ({ name, qualifier }) => name !== "all" && name !== "exp" && qualifier !== "-"
-    )
-  )
+  records.some((record) => spfTerms(record).some(isSender))
+
+// nothing after all is read, and a redirect beside it is not either
+const allowsSender = ({ records }: SpfReport) =>
+  records.some((record) => {
+    const terms = spfTerms(record)
+    const end = terms.findIndex(({ name }) => name === "all")
+    if (end < 0) return terms.some(isSender)
+    return terms.slice(0, end).some((term) => isSender(term) && term.name !== "redirect")
+  })
+
+// too many lookups fail only the mail that is not matched before the limit
+const isOnlyLong = ({ state, lookups, errors }: SpfReport) =>
+  state === "permerror" && lookups > SPF_LOOKUP_LIMIT && errors.length === 1
 
 // any sign of mail, and a lookup that failed counts as one, so no live domain is told to lock up
 export function sendsMail({ mx, spf, dkim }: EmailReport): boolean {
@@ -153,12 +166,30 @@ export function verdictOf(report: EmailReport): Verdict {
 
 function spfFault({ domain, spf }: EmailReport): string | null {
   if (spf.state === "none") return `${domain} has no SPF record`
+  if (isOnlyLong(spf)) {
+    return `the SPF record needs ${spf.lookups} DNS lookups and receivers stop at ${SPF_LOOKUP_LIMIT}, so the servers listed last fail`
+  }
   if (spf.state === "permerror") return "the SPF record is broken"
   if (spf.open) return "the SPF record lets every server send"
-  return namesSender(spf) ? null : "the SPF record names no server that may send"
+  return allowsSender(spf) ? null : "the SPF record names no server that may send"
+}
+
+// mail is signed under one selector, so a sound key under another does not help it
+function namedFault({ keys, named, absent, broken, wildcard }: DkimReport): string | null {
+  const covered = wildcard !== null && !wildcard.revoked && wildcard.problems.length === 0
+  const bad = (selector: string) =>
+    (absent.includes(selector) && !covered) ||
+    broken.some((entry) => entry.selector === selector) ||
+    keys.some((key) => key.selector === selector && (key.revoked || key.problems.length > 0))
+  const selector = named.find(bad)
+  return selector === undefined
+    ? null
+    : `mail signed with the DKIM selector ${selector} fails, because there is no working key under it`
 }
 
 function dkimFault({ dkim }: EmailReport): string | null {
+  const named = namedFault(dkim)
+  if (named) return named
   const keys = [...dkim.keys, ...(dkim.wildcard ? [dkim.wildcard] : [])]
   if (keys.some((key) => !key.revoked && key.problems.length === 0)) return null
   if (keys.some((key) => key.problems.length > 0)) return "the DKIM key found is broken"
@@ -171,7 +202,7 @@ export function spamReason(report: EmailReport): string {
   if (spf.state === "failed") {
     return "The SPF lookup did not answer, so run the check again to see whether the records are a reason."
   }
-  if (spf.state === "valid" && !spf.open && !sendsMail(report)) {
+  if (spf.state === "valid" && (spf.all === "-" || spf.all === "~") && !sendsMail(report)) {
     return `The records say that ${domain} sends no mail, so receivers can put mail from it in spam or refuse it. If it does send mail, change them first.`
   }
   const unlisted = spfFault(report)
@@ -180,10 +211,21 @@ export function spamReason(report: EmailReport): string {
     return `The records are a likely reason: ${unlisted}, and ${unsigned}. Gmail and Yahoo want at least one of the two in working order from every sender. Fix that first.`
   }
   if (unlisted) {
-    return `The records can be part of it: ${unlisted}, so only a DKIM signature can vouch for mail from ${domain}. Fix that first.`
+    return isOnlyLong(spf)
+      ? `The records can be part of it: ${unlisted} unless DKIM vouches for their mail. Fix that first.`
+      : `The records can be part of it: ${unlisted}, so only a DKIM signature can vouch for mail from ${domain}. Fix that first.`
+  }
+  // dns does not list selectors, so a stale key is no sign that the one in use is missing
+  const named = namedFault(dkim) !== null
+  if (unsigned && !named && dkim.keys.length > 0 && !dkim.wildcard) {
+    const found =
+      dkim.keys.length === 1
+        ? `The only DKIM key found, under ${dkim.keys[0].selector}, is broken`
+        : "The DKIM keys found are broken"
+    return `SPF is in order. ${found}. Your mail may be signed with another one: look for s= in the DKIM-Signature header of a message, and check that selector here.`
   }
   if (unsigned) {
-    return `The records can be part of it: ${unsigned}, so only SPF vouches for mail from ${domain}, and SPF stops working when mail is forwarded. Fix that first.`
+    return `The records can be part of it: ${unsigned}, so only SPF vouches for ${named ? "that mail" : `mail from ${domain}`}, and SPF stops working when mail is forwarded. Fix that first.`
   }
   if (!dkim.keys.some((key) => !key.revoked) && !dkim.wildcard) {
     return `SPF is in order, but DNS does not show whether mail from ${domain} is signed with DKIM. The headers of a message do.`

@@ -92,7 +92,8 @@ export interface DkimReport {
   tried: number
   // selectors whose lookup did not answer
   unanswered: string[]
-  // selectors the visitor named that have no key
+  // the selectors the visitor named, and those of them that have no key
+  named: string[]
   absent: string[]
   // one record that answers for every selector
   wildcard: DkimKey | null
@@ -136,6 +137,7 @@ export async function probeDkim(
     broken,
     tried: selectors.length,
     unanswered,
+    named: [...asked],
     absent: asked.filter(
       (selector) =>
         !unanswered.includes(selector) &&

@@ -5,6 +5,7 @@ import type { Ask, Lookup, LookupType } from "@/lib/email/dns"
 import {
   checksOf,
   findingsOf,
+  sendsMail,
   spamReason,
   verdictOf,
   type EmailFinding,
@@ -657,6 +658,11 @@ describe("the whole report", () => {
   })
 
   const KEY = "google._domainkey.example.com TXT"
+  const hops = Array.from({ length: 11 }, (_, at) => `s${at}.example.com`)
+  const LONG = `v=spf1 ip4:192.0.2.1 ${hops.map((name) => `include:${name}`).join(" ")} -all`
+  const LONG_NAMES = Object.fromEntries(
+    hops.map((name, at) => [`${name} TXT`, [`v=spf1 ip4:198.51.100.${at} -all`]])
+  )
   it.each<[string, Record<string, Entry>, RegExp]>([
     [
       "both missing",
@@ -677,7 +683,22 @@ describe("the whole report", () => {
     [
       "a broken dkim key",
       { [KEY]: ["v=DKIM1; k=rsa; p=not a key"] },
-      /part of it: the DKIM key found is broken/,
+      /only DKIM key found, under google, is broken\. Your mail may be signed with another/,
+    ],
+    [
+      "an spf with every sender after all",
+      { "example.com TXT": ["v=spf1 -all include:_spf.google.com"] },
+      /names no server that may send/,
+    ],
+    [
+      "an spf over ten lookups",
+      { "example.com TXT": [LONG], ...LONG_NAMES },
+      /needs 11 DNS lookups.*the servers listed last fail unless DKIM vouches/,
+    ],
+    [
+      "an spf without a verdict",
+      { "example.com MX": [], "example.com TXT": ["v=spf1 ?all"], [KEY]: "NOPE" },
+      /names no server that may send/,
     ],
     [
       "a hidden dkim key",
@@ -691,6 +712,36 @@ describe("the whole report", () => {
       Object.entries({ ...good, ...changes }).filter(([, entry]) => entry !== "NOPE")
     )
     expect(spamReason(await run(entries))).toMatch(reason)
+  })
+
+  it.each([
+    ["no key", {}],
+    ["a broken key", { "acme2025._domainkey.example.com TXT": ["v=DKIM1; k=rsa; p=AAAA"] }],
+  ])(
+    "blames the selector a message named when it has %s, whatever else is sound",
+    async (_, own) => {
+      const report = await diagnoseEmail("example.com", {
+        ask: zone({ ...good, ...own }),
+        readPolicyFile: async () => ({ state: "pending" }),
+        selectors: ["acme2025"],
+      })
+      expect(spamReason(report)).toMatch(/signed with the DKIM selector acme2025 fails/)
+    }
+  )
+
+  it("takes a sound wildcard key for the selector a message named", async () => {
+    const wild = "no-such-selector-7f3a._domainkey.example.com TXT"
+    const report = await diagnoseEmail("example.com", {
+      ask: zone({ ...good, [KEY]: [], [wild]: good[KEY] }),
+      readPolicyFile: async () => ({ state: "pending" }),
+      selectors: ["acme2025"],
+    })
+    expect(spamReason(report)).toMatch(/probably not the reason/)
+  })
+
+  it("takes senders after all for a sign of mail, and does not lock the domain up", async () => {
+    const report = await run({ "example.com TXT": ["v=spf1 -all include:_spf.google.com"] })
+    expect(sendsMail(report)).toBe(true)
   })
 
   it("names spam in the finding when a missing record is what sends mail there", async () => {
