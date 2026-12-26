@@ -164,23 +164,20 @@ describe("3.3.1 error identification: every message is reachable from its field"
 
 // the scans above are the resting tree; a region that is never populated announces nothing
 describe("3.3.1 / 4.1.3: the association holds once a real error is produced", () => {
-  // driven directly: the parent holds this in nuqs query state, which the adapter never writes back
   it("port-scanner names the reason a port list was rejected", async () => {
-    const { default: CustomPortsPanel } = await import("@/components/tools/port-scanner/custom")
+    const { default: Tool } = await loadTool("port-scanner")
     const { container } = render(
-      <Providers>
-        <CustomPortsPanel
-          value="not-a-port"
-          onValueChange={() => {}}
-          disabled={false}
-          browserMode
-          onScan={() => {}}
-        />
-      </Providers>
+      <NuqsTestingAdapter searchParams="?ports=not-a-port">
+        <AuthProvider>
+          <ProjectProvider>
+            <Tool />
+          </ProjectProvider>
+        </AuthProvider>
+      </NuqsTestingAdapter>
     )
     await settle(container, 5)
 
-    const field = screen.getByLabelText(/comma-separated/i)
+    const field = screen.getByLabelText("Ports")
     expect(field.getAttribute("aria-invalid")).toBe("true")
     const describedBy = field.getAttribute("aria-describedby")
     expect(describedBy, "the rejected field points at no description").toBeTruthy()
@@ -195,7 +192,7 @@ describe("3.3.1 / 4.1.3: the association holds once a real error is produced", (
         return el?.textContent ?? ""
       })
       .join(" ")
-    expect(text).toMatch(/not a port number or range/i)
+    expect(text).toMatch(/not-a-port is not a port, a range or a known service/i)
   })
 
   it("email-diagnostics announces a rejected domain and ties it to the field", async () => {
@@ -212,7 +209,7 @@ describe("3.3.1 / 4.1.3: the association holds once a real error is produced", (
 
     const field = screen.getByLabelText(/^domain$/i)
     await user.type(field, "not a domain")
-    await user.click(screen.getByRole("button", { name: /run diagnostics/i }))
+    await user.click(screen.getByRole("button", { name: "Check" }))
     await settled(container, "email-diagnostics")
 
     expect(field.getAttribute("aria-invalid")).toBe("true")
