@@ -16,6 +16,8 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
+    // vercel's image service answers on every next.js site, and its free allowance is shared with other projects
+    localPatterns: [],
   },
   trailingSlash: true,
   experimental: {

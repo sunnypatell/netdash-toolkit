@@ -8,8 +8,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // saved work and emailed links: nothing there is for a crawler
-      disallow: ["/projects/", "/auth/"],
+      // saved work, emailed links, and the port table's 200 links to one page: nothing there is for a crawler
+      disallow: ["/projects/", "/auth/", "/tools/port-scanner/?ports="],
     },
     sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/docs/sitemap-index.xml`],
   }

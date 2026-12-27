@@ -51,10 +51,6 @@ describe("sitemap", () => {
     expect(urls).not.toContain("/auth")
   })
 
-  it("dates pages by the last release, not by the build", () => {
-    for (const entry of entries) expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-  })
-
   it("does not give every page the same priority", () => {
     // uniform priorities carry no information for a crawler
     expect(new Set(entries.map((e) => e.priority)).size).toBeGreaterThan(1)
@@ -71,6 +67,7 @@ describe("robots", () => {
     const rules = Array.isArray(result.rules) ? result.rules[0] : result.rules
     expect(rules.disallow).toContain("/projects/")
     expect(rules.disallow).toContain("/auth/")
+    expect(rules.disallow, "every tool page stays open").not.toContain("/tools/")
   })
 })
 

@@ -15,6 +15,7 @@ const MESSAGES: Record<string, string> = {
   "invalid-credential": "The email or the password is wrong.",
   "invalid-login-credentials": "The email or the password is wrong.",
   "too-many-requests": "Too many attempts. Wait a few minutes, then try again.",
+  "quota-exceeded": "The sign-in service has reached its free limit. Try again tomorrow.",
   "network-request-failed": UNREACHABLE,
   // what the sdk says when google's script does not load
   "internal-error": UNREACHABLE,
