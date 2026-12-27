@@ -77,8 +77,15 @@ npx firebase-tools@latest deploy --only firestore
 
 the index file only turns indexes off, for the project fields no query uses. everything else relies on the automatic ones.
 
+## staying inside the free hosting plan
+
+vercel counts every request, and the allowance is shared by every project on the account.
+
+- run browser tests against the local export (`pnpm build`, then serve `out/`), with only a few requests to the live site after a release. one day of testing against the live site cost more than months of visitors.
+- the project's firewall on vercel refuses addresses this site never has, such as dotfiles, `.php`, `.env`, `.log`, `.ini` and archives, and it challenges an address that sends over 3,000 requests in ten minutes. refused requests are not counted. a published file with a name like that would be refused too.
+
 ## what looks after itself
 
 - dependabot opens at most a few grouped pull requests a month. minor and patch updates of test and lint tools merge themselves once the required checks pass. anything that ships to users waits for you, and majors never open on their own.
-- pushing to a feature branch runs no workflow until it has a pull request (vercel still builds its preview). a draft skips the windows and macos runners, and a newer push cancels the older run.
+- pushing to a feature branch runs no workflow until it has a pull request, and vercel builds only `main` (`vercel deploy` makes a preview by hand). a draft skips the windows and macos runners, and a newer push cancels the older run.
 - no workflow runs on a schedule, so nothing fails while nobody is looking.
