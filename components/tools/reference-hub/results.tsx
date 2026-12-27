@@ -9,7 +9,8 @@ import { SourceLink, ToolLink } from "@/components/tools/shared/reference-links"
 import { Answer } from "@/components/ui/answer"
 import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
-import { lookupHref, nonPublicReason, parseHost } from "@/lib/net/target"
+import { parsePrefix } from "@/lib/net/cidr"
+import { lookupHref, nonPublicBlock, parseHost } from "@/lib/net/target"
 import { ENTRIES } from "@/lib/reference/all"
 import {
   REFERENCE_TABLES,
@@ -24,11 +25,12 @@ import { find, normalize, type Found } from "@/lib/reference/find"
 import {
   loadRegistry,
   parsePortQuery,
+  portEntry,
   rangeOf,
   searchRegistry,
   type RegisteredPort,
 } from "@/lib/reference/service-ports"
-import { registeredEntry } from "@/lib/reference/tables/ports"
+import { commonEntry, registeredEntry } from "@/lib/reference/tables/ports"
 
 const PAGE = 30
 
@@ -43,7 +45,7 @@ interface ResultsProps {
 
 export function Results({ q, table, onTable, onBrowse, onShown }: ResultsProps) {
   const term = useDeferredValue(q.trim())
-  const curated = useMemo(() => find(ENTRIES, term), [term])
+  const curated = useMemo(() => find(ENTRIES, term, table), [term, table])
   const registry = useRegistry(term, curated)
   const found = useMemo(
     () => withRegistry(curated, registry.entries, term),
@@ -161,13 +163,14 @@ function Matches({
 }: MatchesProps) {
   const [all, setAll] = useState(false)
   const [top, ...others] = exact
+  const asked = found.address ?? found.network
   const elsewhere = found.exact.length + found.related.length
   const shown = all ? related : related.slice(0, PAGE)
 
   return (
     <div className="space-y-8">
       {top ? (
-        <TopHit entry={top} address={found.address} others={others.length} />
+        <TopHit entry={top} address={asked} others={others.length} />
       ) : table !== null && related.length === 0 && elsewhere > 0 ? (
         <EmptyResult>
           Nothing in {tableInfo(table).label} matches {term}. Other tables have {elsewhere}{" "}
@@ -197,7 +200,7 @@ function Matches({
 
       {others.length > 0 && (
         <Section
-          title={found.address ? "Also inside" : `Other meanings of ${term}`}
+          title={asked && top.table !== "masks" ? "Also inside" : `Other meanings of ${term}`}
           aside={others.length}
         >
           <HitList entries={others} />
@@ -205,7 +208,10 @@ function Matches({
       )}
 
       {related.length > 0 && (
-        <Section title={`Mentions ${term}`} aside={related.length}>
+        <Section
+          title={found.network && !top ? `Inside ${found.network}` : `Mentions ${term}`}
+          aside={related.length}
+        >
           <HitList entries={shown} />
           {shown.length < related.length && (
             <Button variant="outline" onClick={() => setAll(true)}>
@@ -320,19 +326,42 @@ function NoExactHit({
   related: number
   registry: RegistryState
 }) {
-  if (found.address) {
-    const reason = nonPublicReason(found.address)
-    const sentence = reason
-      ? `${found.address} is ${reason}, and no named range here holds it.`
-      : `${found.address} is an ordinary public address. No reserved range holds it.`
+  const asked = found.address ?? found.network
+  const parsed = asked && parsePrefix(asked, { 4: 32, 6: 128 })
+  if (parsed && parsed.ok) {
+    const reason = nonPublicBlock(parsed.block)
+    const sentence =
+      related > 0
+        ? `No one range here holds all of ${asked}. The ones inside it are below.`
+        : reason
+          ? `${asked} is ${reason}, and no named range here holds it.`
+          : `${asked} is ${found.address ? "an ordinary public address" : "ordinary public space"}. No reserved range holds it.`
     return (
       <div className="space-y-1">
         <Answer spoken={sentence}>{sentence}</Answer>
         {!reason && (
           <p className="text-sm" data-result>
-            <ToolLink link={{ label: "See who runs it", href: lookupHref(found.address) }} />
+            <ToolLink link={{ label: "See who runs it", href: lookupHref(asked) }} />
           </p>
         )}
+      </div>
+    )
+  }
+
+  const length = Number(/^\/(\d{1,3})$/.exec(term)?.[1] ?? 0)
+  if (length > 32 && length <= 128) {
+    const sentence = `/${length} is an IPv6 prefix length, as in 2001:db8::/${length}. IPv4 stops at /32.`
+    return (
+      <div className="space-y-1">
+        <Answer spoken={sentence}>{sentence}</Answer>
+        <p className="text-sm" data-result>
+          <ToolLink
+            link={{
+              label: "See what each length is used for",
+              href: "/tools/ipv6-reference/#lengths",
+            }}
+          />
+        </p>
       </div>
     )
   }
@@ -340,11 +369,14 @@ function NoExactHit({
   const ports = parsePortQuery(normalize(term))
   if (ports.kind === "port" && registry === "ready") {
     const range = rangeOf(ports.port)
-    const sentence = `Port ${ports.port} has no registered service.`
+    const sentence =
+      ports.port === 0
+        ? "Port 0 is reserved. Asking for it means any free port will do."
+        : `Port ${ports.port} has no registered service.`
     return (
       <div className="space-y-1">
         <Answer spoken={sentence}>{sentence}</Answer>
-        {range && (
+        {range && ports.port > 0 && (
           <p className="text-muted-foreground max-w-3xl text-sm text-pretty">
             It is in {range.start} to {range.end}, the {range.name.toLowerCase()}.{" "}
             {range.assignment}
@@ -380,14 +412,14 @@ type RegistryState = "idle" | "loading" | "ready" | "failed"
 
 const NO_ENTRIES: readonly ReferenceEntry[] = []
 
-// iana lists 6,300 ports, too many to load before a search needs one
+// iana lists 6,400 ports, too many to load before a search needs one
 function useRegistry(
   term: string,
   curated: Found
 ): { state: RegistryState; entries: readonly ReferenceEntry[] } {
   const [loaded, setLoaded] = useState<readonly RegisteredPort[] | "failed" | null>(null)
   const query = useMemo(() => {
-    if (!term || curated.address) return null
+    if (!term || curated.address || curated.network) return null
     const parsed = parsePortQuery(normalize(term))
     const wanted =
       parsed.kind === "port"
@@ -409,13 +441,16 @@ function useRegistry(
     }
   }, [needed])
 
-  const entries = useMemo(
-    () =>
-      query && loaded !== null && loaded !== "failed"
-        ? searchRegistry(loaded, query).map(registeredEntry)
-        : NO_ENTRIES,
-    [query, loaded]
-  )
+  const entries = useMemo(() => {
+    if (!query) return NO_ENTRIES
+    // 5902 has no row of its own: vnc counts up to it
+    const counted = query.kind === "port" ? portEntry(query.port) : undefined
+    const registered = loaded !== null && loaded !== "failed" ? searchRegistry(loaded, query) : []
+    return [
+      ...(counted ? [commonEntry(counted)] : []),
+      ...registered.filter(({ name }) => name !== counted?.ianaName).map(registeredEntry),
+    ]
+  }, [query, loaded])
   const state = !query
     ? "idle"
     : loaded === null
@@ -432,11 +467,7 @@ function withRegistry(found: Found, registered: readonly ReferenceEntry[], term:
     found.related.filter(({ table }) => table === "ports").map(({ key }) => key)
   )
   const added = registered.filter(({ key }) => !known.has(key))
-  const named = /^\d+$/.test(
-    normalize(term)
-      .replace(/\b(?:ports?|tcp|udp)\b/g, "")
-      .trim()
-  )
+  const named = parsePortQuery(normalize(term)).kind === "port"
   const isExact = (entry: ReferenceEntry) => named || entry.name === normalize(term)
   return {
     ...found,

@@ -13,10 +13,12 @@ import { ToolHeader } from "@/components/ui/tool-header"
 import {
   IPV6_KINDS,
   holds,
+  lengthOf,
   multicastGroupName,
   readIPv6Input,
   type IPv6Kind,
 } from "@/lib/ipv6-address"
+import { blockAt, formatBlock } from "@/lib/net/cidr"
 import {
   MULTICAST_GROUPS,
   MULTICAST_SCOPES,
@@ -93,6 +95,16 @@ const WRITING_COLUMNS: Column<WritingRow>[] = [
 const matching = <T,>(rows: readonly T[], columns: readonly Column<T>[], term: string): T[] =>
   filterRows(rows, term, (row) => columns.map((column) => column.text(row)))
 
+function placeOf(length: number, nearest: IPv6Kind | undefined, inside: number): string {
+  if (length === 0) return "is every IPv6 address, the default route."
+  const more =
+    inside === 0 ? "" : ` ${inside} smaller ${inside === 1 ? "block is" : "blocks are"} inside it.`
+  if (nearest?.block.prefix === length && length < 128)
+    return `is the ${nearest.name} block.${more}`
+  if (nearest) return `is in ${nearest.range}, ${nearest.name}.${more}`
+  return more ? `is in no single block.${more}` : "is outside every block handed out so far."
+}
+
 export function IPv6Reference() {
   const [{ q, tab }, setQuery] = useQueryStates(
     { q: parseAsString.withDefault(""), tab: parseAsString },
@@ -110,23 +122,30 @@ export function IPv6Reference() {
   }, [q])
   const term = q.trim()
 
-  const blocks = useMemo(
-    () =>
-      address
-        ? BLOCKS.filter(
-            ({ block }) => block.prefix <= (address.prefix ?? 128) && holds(block, address.value)
-          ).sort((a, b) => b.block.prefix - a.block.prefix)
-        : matching(BLOCKS, BLOCK_COLUMNS, term),
-    [address, term]
-  )
+  const length = address ? lengthOf(address) : 128
+  const { around, inside } = useMemo(() => {
+    if (!address) return { around: matching(BLOCKS, BLOCK_COLUMNS, term), inside: [] }
+    const asked = blockAt(address.value, length, 6)
+    return {
+      around: BLOCKS.filter(
+        ({ block }) => block.prefix <= length && holds(block, address.value)
+      ).sort((a, b) => b.block.prefix - a.block.prefix),
+      inside: BLOCKS.filter(({ block }) => block.prefix > length && holds(asked, block.base)),
+    }
+  }, [address, length, term])
+  const blocks = [...around, ...inside]
   const group = address && multicastGroupName(address.text)
   const isGroup = address !== null && address.value >> 120n === 0xffn
   const scopeValue = address && Number((address.value >> 112n) & 0xfn)
   const groups = address
     ? GROUPS.filter(({ name }) => name === group?.name)
     : matching(GROUPS, GROUP_COLUMNS, term)
+  // the scope is bits 12 to 16, and a wide network leaves some of them open
+  const anyScope = Math.min(4, Math.max(0, 16 - length))
   const scopes = address
-    ? MULTICAST_SCOPES.filter(({ value }) => isGroup && value === scopeValue)
+    ? MULTICAST_SCOPES.filter(
+        ({ value }) => isGroup && value >> anyScope === scopeValue! >> anyScope
+      )
     : matching(MULTICAST_SCOPES, SCOPE_COLUMNS, term)
   // the other tables describe rules, not places an address can be in
   const lengths = address ? [] : matching(PREFIX_LENGTHS, LENGTH_COLUMNS, term)
@@ -139,11 +158,9 @@ export function IPv6Reference() {
     lengths.length +
     counterparts.length +
     writing.length
-  const says = address
-    ? blocks.length === 0
-      ? "is outside every block handed out so far."
-      : `is in ${blocks[0].range}, ${blocks[0].name}.`
-    : ""
+  const asked =
+    address && (length < 128 ? formatBlock(blockAt(address.value, length, 6)) : address.text)
+  const says = placeOf(length, around[0], inside.length)
 
   return (
     <div className="tool-container">
@@ -179,8 +196,8 @@ export function IPv6Reference() {
 
       {address && (
         <div className="space-y-1">
-          <Answer spoken={`${address.text} ${says}`}>
-            <strong className="font-mono break-all">{address.text}</strong> {says}
+          <Answer spoken={`${asked} ${says}`}>
+            <strong className="font-mono break-all">{asked}</strong> {says}
           </Answer>
           <p className="text-sm">
             <AppLink

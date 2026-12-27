@@ -4,17 +4,21 @@ import { IP_PROTOCOL_NUMBERS } from "@/lib/reference/protocol-numbers"
 import {
   CATEGORIZED_PORTS,
   isByConvention,
+  listenerOn,
   isValidPort,
   loadRegistry,
   parsePortQuery,
+  portEntry,
   PORT_CATEGORY_LABELS,
   PORT_RANGES,
   portsNamed,
   rangeOf,
+  riskOf,
   searchPorts,
   searchRegistry,
   transportsOf,
 } from "@/lib/reference/service-ports"
+import { registeredEntry } from "@/lib/reference/tables/ports"
 
 // internal consistency is what a test can prove offline; the iana citations are in the data modules
 
@@ -54,6 +58,8 @@ describe("service port table", () => {
     expect(both).toContain(443) // http/3 runs over udp
     expect(both).not.toContain(514) // 514/tcp is shell (rsh), not syslog
     expect(both).not.toContain(123) // ntp is udp
+    expect(both).not.toContain(49) // rfc 8907: udp was the older tacacs
+    expect(both).not.toContain(8089)
   })
 
   it("marks the well known single-transport services correctly", () => {
@@ -152,6 +158,11 @@ describe("port search", () => {
     expect(portsNamed("ms-wbt-server")).toEqual([3389])
   })
 
+  it("sends upnp to its discovery port, and redfish to no port of its own", () => {
+    expect(portsNamed("upnp")).toEqual([1900])
+    expect(portsNamed("redfish")).toEqual([])
+  })
+
   it("rejects a number no port can have", () => {
     expect(parsePortQuery("65536")).toEqual({
       kind: "invalid",
@@ -159,9 +170,107 @@ describe("port search", () => {
     })
     expect(parsePortQuery("  ")).toEqual({ kind: "all" })
   })
+
+  it("reads no port out of an ipv6 address or a prefix length", () => {
+    for (const text of ["::/0", "/64", "::1", "fe80::1/64", "2001:db8:0:0:0:0:0:1", "fe80::1%eth0"])
+      expect(parsePortQuery(text), text).toEqual({ kind: "text", words: [text] })
+    expect(parsePortQuery("[::1]:443")).toEqual({ kind: "port", port: 443 })
+    expect(parsePortQuery("38412/sctp")).toEqual({ kind: "port", port: 38412 })
+  })
+})
+
+describe("services that count up from their first port", () => {
+  it.each([
+    [5901, "VNC display 1"],
+    [5909, "VNC display 9"],
+    [6063, "X11 display 63"],
+    [6889, "BitTorrent"],
+    [33523, "Traceroute"],
+  ])("knows what runs on %i", (port, service) => {
+    expect(portEntry(port)?.service).toBe(service)
+    expect(searchPorts(parsePortQuery(String(port)))).toHaveLength(1)
+  })
+
+  it("stops where the service stops", () => {
+    for (const port of [5899, 5910, 6064, 6880, 6890, 33433, 33524]) {
+      expect(portEntry(port), `${port}`).toBeUndefined()
+    }
+  })
+
+  it("counts a run once in a range, and keeps the number someone typed", () => {
+    const found = (text: string) => searchPorts(parsePortQuery(text)).map((entry) => entry.port)
+    expect(found("0-65535")).toHaveLength(CATEGORIZED_PORTS.length)
+    expect(found("6881-6889")).toEqual([6881])
+    expect(found("5900-5990")).toEqual([5900, 5938, 5984, 5985, 5986])
+    // no row of its own in the range, so the first number in it answers
+    expect(found("33500-33600")).toEqual([33500])
+    expect(found("22,5901,6001")).toEqual([22, 5901, 6001])
+    expect(found("6881-6889, 6885, 6885")).toEqual([6881, 6885])
+  })
+
+  it("expects a listener on every one but the traceroute numbers", () => {
+    expect(listenerOn(5901)).toBe(portEntry(5901))
+    expect(listenerOn(33434)).toBeUndefined()
+    expect(listenerOn(33500)).toBeUndefined()
+  })
+
+  it("warns about every display, not only the first", () => {
+    expect(riskOf(5903)).toBe(riskOf(5900))
+    expect(riskOf(6001)).toBe(riskOf(6000))
+  })
+
+  it("names what iana gave each number to", async () => {
+    const registry = await loadRegistry()
+    for (let port = 0; port <= 65535; port++) {
+      const entry = portEntry(port)
+      if (!entry || CATEGORIZED_PORTS.includes(entry)) continue
+      const names = searchRegistry(registry, { kind: "port", port }).map(({ name }) => name)
+      expect(names.length > 0 ? names : ["unassigned"], `${port}`).toContain(entry.ianaName)
+      expect(isByConvention(port), `${port}`).toBe(entry.ianaName !== "x11")
+    }
+  })
+})
+
+describe("what goes wrong when a port is exposed", () => {
+  it("does not say echo sends more than it receives", () => {
+    expect(portEntry(7)?.description).toBe("Sends back whatever it receives")
+    expect(riskOf(7)).not.toMatch(/larger/)
+    expect(riskOf(19)).toMatch(/larger/)
+  })
 })
 
 describe("bundled IANA registry", () => {
+  it("holds the rows that are not tcp or udp, and those that name no transport", async () => {
+    const registry = await loadRegistry()
+    const at = (port: number) => searchRegistry(registry, { kind: "port", port })
+    expect(at(38412)).toMatchObject([{ name: "ng-control", transports: ["SCTP"] }])
+    expect(at(3868)).toMatchObject([{ name: "diameter", transports: ["TCP", "SCTP"] }])
+    expect(at(27005)).toMatchObject([{ name: "flex-lm", start: 27000, transports: [] }])
+    expect(at(6514)[0].transports).toEqual(["TCP", "UDP", "DCCP"])
+  })
+
+  it("holds the ports set aside for a private service, which have no name", async () => {
+    const registry = await loadRegistry()
+    const nameless = registry.filter(({ name }) => !name)
+    expect(nameless.map(({ start }) => start)).toEqual([24, 35, 57, 59, 75, 77, 87])
+    expect(nameless[0]).toMatchObject({
+      transports: ["TCP", "UDP"],
+      description: "any private mail system",
+    })
+    expect(registeredEntry(nameless[0])).toMatchObject({
+      name: "any private mail system",
+      text: "Set aside by IANA for any private mail system, with no named service. No common use is known here.",
+    })
+  })
+
+  it("holds no name for a port the short table calls unassigned", async () => {
+    const registry = await loadRegistry()
+    for (const { port, ianaName } of CATEGORIZED_PORTS) {
+      if (ianaName !== "unassigned") continue
+      expect(searchRegistry(registry, { kind: "port", port }), `${port}`).toEqual([])
+    }
+  })
+
   it("agrees with the short table on every name it calls official", async () => {
     const registry = await loadRegistry()
     expect(registry.length).toBeGreaterThan(6000)

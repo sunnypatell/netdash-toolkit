@@ -361,7 +361,7 @@ export const HEADERS: readonly HeaderSpec[] = [
         length: "0 to 40 bytes",
         optional: true,
         text: "Record route, timestamps and similar. Most firewalls drop packets that have them.",
-        filter: "ip.options",
+        filter: "ip.opt.type",
       },
     ],
   },

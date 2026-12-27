@@ -222,10 +222,16 @@ describe("search across every table", () => {
     ["gre", /^IP protocol 47: GRE/],
     ["nxdomain", /NXDOMAIN|NXDomain/],
     ["418", /^HTTP 418: /],
+    ["306", /^HTTP 306: /],
+    ["444", /^HTTP 444: /],
+    ["530", /^HTTP 530: /],
     ["169.254", /^169\.254\.0\.0\/16: /],
     ["169.254.10.4", /^169\.254\.0\.0\/16: /],
     ["fe80::1", /^fe80::\/10: /],
     ["255.255.255.0", /^\/24: /],
+    // the wildcard of the other one
+    ["0.0.0.0", /^\/0: /],
+    ["255.255.255.255", /^\/32: /],
     ["vlan 100", /^VLAN /],
     ["option 66", /^DHCP option 66: /],
     ["icmp 3/4", /^ICMP type 3/],
@@ -233,8 +239,44 @@ describe("search across every table", () => {
     expect(first(text)).toMatch(expected)
   })
 
+  const ranges = (text: string, table?: "ipv4") =>
+    find(ENTRIES, text, table)
+      .exact.filter((entry) => entry.table === "ipv4")
+      .map(({ key }) => key)
+
+  it.each([
+    ["0.0.0.0", "0.0.0.0/8"],
+    ["127.255.255.255", "127.0.0.0/8"],
+    ["240.0.0.0", "240.0.0.0/4"],
+  ])("names the range of %s although it is a mask or a wildcard too", (address, range) => {
+    expect(first(address)).toMatch(/^\/\d/)
+    expect(ranges(address)).toEqual([range])
+  })
+
+  it("takes 255.255.240.0 for a mask, unless the ranges are what was asked for", () => {
+    expect(ranges("255.255.240.0")).toEqual([])
+    expect(ranges("255.255.240.0", "ipv4")).toEqual(["240.0.0.0/4"])
+  })
+
   it("holds no reserved range for a public address", () => {
     expect(find(ENTRIES, "8.8.8.8")).toMatchObject({ exact: [], address: "8.8.8.8" })
+  })
+
+  it("lists the ranges inside a network that no one range holds", () => {
+    const inside = (text: string) => find(ENTRIES, text).related.map(({ key }) => key)
+    expect(find(ENTRIES, "10.0.0.0/7")).toMatchObject({ exact: [], network: "10.0.0.0/7" })
+    expect(inside("10.0.0.0/7")).toEqual(["10.0.0.0/8"])
+    expect(inside("::/64")).toEqual(["::/128", "::1/128", "::/96", "::ffff:0:0/96"])
+    expect(find(ENTRIES, "8.8.8.0/24")).toMatchObject({ exact: [], related: [] })
+    expect(find(ENTRIES, "8.8.8.8/32").address).toBe("8.8.8.8")
+    // more often a version than a network
+    expect(find(ENTRIES, "1.3")).toEqual({ exact: [], related: [], tables: [] })
+  })
+
+  it("knows the default routes, and never says an address is in one", () => {
+    expect(first("0.0.0.0/0")).toBe("0.0.0.0/0: Default route")
+    expect(first("::/0")).toBe("::/0: Default route")
+    expect(find(ENTRIES, "4000::1").exact).toEqual([])
   })
 
   it("returns nothing for a word no table has", () => {

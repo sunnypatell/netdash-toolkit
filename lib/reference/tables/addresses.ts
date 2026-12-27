@@ -53,6 +53,13 @@ const V4_MORE: readonly Extra[] = [
     "Special ranges",
   ],
   [
+    "192.0.0.8/32",
+    "IPv4 dummy address",
+    "The sender of ICMP errors from transition gear that has no IPv4 address to use.",
+    7600,
+    "Special ranges",
+  ],
+  [
     "192.0.0.9/32",
     "PCP anycast",
     "Reaches the nearest Port Control Protocol server.",
@@ -64,6 +71,13 @@ const V4_MORE: readonly Extra[] = [
     "192.0.0.170/32",
     "NAT64 discovery",
     "What ipv4only.arpa resolves to, with 192.0.0.171. A client asks for it to find the NAT64 prefix.",
+    7050,
+    "Special ranges",
+  ],
+  [
+    "192.0.0.171/32",
+    "NAT64 discovery",
+    "The other address of ipv4only.arpa, used like 192.0.0.170.",
     7050,
     "Special ranges",
   ],
@@ -86,6 +100,13 @@ const V4_MORE: readonly Extra[] = [
     "6to4 relay anycast (deprecated)",
     "Retired in 2015 along with public 6to4 relays.",
     7526,
+    "Special ranges",
+  ],
+  [
+    "192.88.99.2/32",
+    "6a44 relay anycast",
+    "Reaches a relay that gives IPv6 to hosts behind an IPv4 NAT. An experiment.",
+    6751,
     "Special ranges",
   ],
   [
@@ -119,7 +140,7 @@ const V4_MORE: readonly Extra[] = [
     "224.0.0.22/32",
     "IGMPv3 reports",
     "Hosts report the groups they want. Snooping switches read these.",
-    3376,
+    9776,
     "Multicast groups",
   ],
   [
@@ -146,7 +167,17 @@ const V4_MORE: readonly Extra[] = [
   ],
 ]
 
+const defaultRoute = (table: "ipv4" | "ipv6", key: string, source: number): ReferenceEntry => ({
+  table,
+  key,
+  name: "Default route",
+  text: `Every ${table === "ipv4" ? "IPv4" : "IPv6"} address. A router sends a packet this way when no narrower route fits.`,
+  source: rfc(source),
+  group: table === "ipv4" ? "Special ranges" : "Special prefixes",
+})
+
 export const ipv4Entries: readonly ReferenceEntry[] = [
+  defaultRoute("ipv4", "0.0.0.0/0", 4632),
   ...IPV4_SPECIAL_RANGES.map((row): ReferenceEntry => ({
     table: "ipv4",
     key: row.range,
@@ -198,6 +229,7 @@ const V6_ALIASES: Readonly<Record<string, readonly string[]>> = {
 }
 
 export const ipv6Entries: readonly ReferenceEntry[] = [
+  defaultRoute("ipv6", "::/0", 4191),
   ...[...IPV6_SPECIAL_RANGES, IETF_PROTOCOL_BLOCK].map((row): ReferenceEntry => ({
     table: "ipv6",
     key: row.range,

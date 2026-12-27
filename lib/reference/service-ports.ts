@@ -57,6 +57,72 @@ export const CATEGORIZED_PORTS: readonly CategorizedPortEntry[] = [...COMMON_POR
 
 const BY_PORT = new Map(CATEGORIZED_PORTS.map((entry) => [entry.port, entry]))
 
+// ports a service counts up to from its own row. # is the count, the names are iana's
+const RUNS: readonly {
+  first: number
+  last: number
+  service: string
+  description: string
+  ianaName: string
+  others?: Readonly<Record<number, string>>
+}[] = [
+  {
+    first: 5900,
+    last: 5909,
+    service: "VNC display #",
+    description: "Screen sharing; display 0 is port 5900 and so on",
+    ianaName: "unassigned",
+    others: {
+      5903: "ff-ice",
+      5904: "ag-swim",
+      5905: "asmgcs",
+      5906: "rpas-c2",
+      5907: "dsd",
+      5908: "ipsma",
+      5909: "agma",
+    },
+  },
+  {
+    first: 6000,
+    last: 6063,
+    service: "X11 display #",
+    description: "X Window display #; display 0 is port 6000 and so on",
+    ianaName: "x11",
+  },
+  {
+    first: 6881,
+    last: 6889,
+    service: "BitTorrent",
+    description: "Clients try 6881 first and count up to 6889",
+    ianaName: "unassigned",
+    others: { 6888: "muse" },
+  },
+  {
+    first: 33434,
+    last: 33523,
+    service: "Traceroute",
+    description: "Unix traceroute starts at 33434 and adds one with every probe",
+    ianaName: "unassigned",
+    others: { 33435: "mtrace" },
+  },
+]
+
+const COUNTED = new Map(
+  RUNS.flatMap(({ first, last, service, description, ianaName, others }) =>
+    Array.from({ length: last - first }, (_, index) => {
+      const port = first + index + 1
+      const entry: CategorizedPortEntry = {
+        ...BY_PORT.get(first)!,
+        port,
+        service: service.replace("#", String(index + 1)),
+        description: description.replace("#", String(index + 1)),
+        ianaName: others?.[port] ?? ianaName,
+      }
+      return [port, { entry, first }] as const
+    })
+  )
+)
+
 // in use by convention: iana assigned the number to something else, or to nobody
 const BY_CONVENTION = new Set([
   902, 1521, 2055, 2082, 2083, 2087, 2181, 2222, 3000, 3128, 4222, 5000, 5001, 5201, 5555, 5601,
@@ -65,7 +131,12 @@ const BY_CONVENTION = new Set([
   19132, 22000, 25565, 27015, 41641, 50051, 51820,
 ])
 
-export const isByConvention = (port: number): boolean => BY_CONVENTION.has(port)
+export function isByConvention(port: number): boolean {
+  const counted = COUNTED.get(port)
+  if (!counted) return BY_CONVENTION.has(port)
+  const { ianaName } = counted.entry
+  return ianaName === "unassigned" || ianaName !== BY_PORT.get(counted.first)?.ianaName
+}
 
 const CLEAR_TEXT = "Logins and data cross the network in clear text."
 const NO_LOGIN = "It asks for no login by default, so anyone who connects can read and change data."
@@ -75,7 +146,7 @@ const CONTROLLER = "The protocol has no login: whoever connects can read or chan
 
 // what goes wrong when one of these is reachable from the internet
 const EXPOSURE_RISK: Readonly<Record<number, string>> = {
-  7: AMPLIFIER,
+  7: "It bounces forged packets at a victim, and two such services can be set to answer each other without end.",
   19: AMPLIFIER,
   21: `${CLEAR_TEXT} Use SFTP or FTPS.`,
   22: "Expect constant password guessing. Allow keys only, and limit who can connect.",
@@ -153,7 +224,7 @@ const EXPOSURE_RISK: Readonly<Record<number, string>> = {
   9200: "Before version 8 it asks for no login by default. Exposed indexes are regularly wiped for ransom.",
   10000: "Webmin has had remote code execution bugs. Limit it to trusted addresses.",
   10250: "Can run commands inside pods when anonymous access is on.",
-  11211: "No login, and over UDP the strongest known DDoS amplifier.",
+  11211: "No login, and over UDP one of the strongest DDoS amplifiers.",
   11434: "No login: anyone can run models on your hardware.",
   15672: "The default guest login is widely tried. Keep the console internal.",
   16992: "A 2017 bug let anyone log in with an empty password. Update the firmware.",
@@ -163,7 +234,8 @@ const EXPOSURE_RISK: Readonly<Record<number, string>> = {
   47808: CONTROLLER,
 }
 
-export const riskOf = (port: number): string | null => EXPOSURE_RISK[port] ?? null
+export const riskOf = (port: number): string | null =>
+  EXPOSURE_RISK[COUNTED.get(port)?.first ?? port] ?? null
 
 // what people call it when the service name and description do not say it
 const ALSO_CALLED: Readonly<Record<number, string>> = {
@@ -179,13 +251,14 @@ const ALSO_CALLED: Readonly<Record<number, string>> = {
   443: "ssl tls quic http3 http/3 www",
   445: "cifs samba file sharing",
   500: "ipsec",
-  623: "supermicro redfish",
+  623: "supermicro",
   636: "ad",
   853: "dot doq",
   1194: "vpn",
   1433: "mssql",
   1521: "tns",
   1812: "aaa",
+  1900: "upnp",
   2375: "container",
   2376: "container",
   3000: "react next",
@@ -193,7 +266,6 @@ const ALSO_CALLED: Readonly<Record<number, string>> = {
   3306: "mariadb",
   3389: "remote desktop terminal services mstsc",
   4500: "ipsec",
-  5000: "upnp",
   5060: "voip",
   5061: "voip",
   5432: "postgres",
@@ -215,7 +287,13 @@ const ALSO_CALLED: Readonly<Record<number, string>> = {
 }
 
 export function portEntry(port: number): CategorizedPortEntry | undefined {
-  return BY_PORT.get(port)
+  return BY_PORT.get(port) ?? COUNTED.get(port)?.entry
+}
+
+// what may be listening there. traceroute aims at numbers it expects nobody to use
+export function listenerOn(port: number): CategorizedPortEntry | undefined {
+  const entry = portEntry(port)
+  return entry?.service === "Traceroute" ? undefined : entry
 }
 
 export function rangeOf(port: number): PortRangeEntry | undefined {
@@ -249,16 +327,19 @@ export type PortQuery =
   | { kind: "text"; words: string[] }
   | { kind: "invalid"; error: string }
 
+// fe80::1/64 is an address and /64 a prefix length, not port 1 or port 64
+const ADDRESS_OR_LENGTH = /^(?:[\da-f]*:[\da-f]*:[\da-f:.]*(?:%\S+)?)?(?:\/\d*)?$/
 const HOST_AND_PORT = /^(?:[a-z][a-z0-9+.-]*:\/\/)?[^\s/]*[a-z.\]][^\s/]*:(\d{1,5})(?:\/\S*)?$/
 
 // "3389", ":3389", "3389/tcp", "port 3389", "10.0.0.5:3389", "80-90", "22, 80, 8000-8100" or any words
 export function parsePortQuery(input: string): PortQuery {
   const typed = input.trim().toLowerCase()
+  if (!typed) return { kind: "all" }
+  if (ADDRESS_OR_LENGTH.test(typed)) return { kind: "text", words: [typed] }
   const text = HOST_AND_PORT.exec(typed)?.[1] ?? typed
-  if (!text) return { kind: "all" }
   const numbers = text
     .replace(/\bports?\b/g, " ")
-    .replace(/\b(?:tcp|udp)\b/g, " ")
+    .replace(/\b(?:tcp|udp|sctp)\b/g, " ")
     // 80:90 is an iptables range, 8080:80 a docker mapping
     .replace(/(\d+)\s*:\s*(\d+)/g, (_, a: string, b: string) => a + (+a < +b ? "-" : " ") + b)
     .replace(/(\d)\s*(?:-|–|\.\.|\bto\b)\s*(?=\d)/g, "$1-")
@@ -297,12 +378,20 @@ export function searchPorts(query: PortQuery): CategorizedPortEntry[] {
   switch (query.kind) {
     case "all":
       return [...CATEGORIZED_PORTS]
-    case "port":
-      return CATEGORIZED_PORTS.filter((entry) => entry.port === query.port)
-    case "ports":
-      return CATEGORIZED_PORTS.filter((entry) =>
-        query.ranges.some(([start, end]) => entry.port >= start && entry.port <= end)
-      )
+    case "port": {
+      const entry = portEntry(query.port)
+      return entry ? [entry] : []
+    }
+    case "ports": {
+      // a run is one service, so a range that starts inside it gets one row and not one per port
+      const counted = new Set(query.ranges.flatMap(([start]) => COUNTED.get(start)?.entry ?? []))
+      return [
+        ...CATEGORIZED_PORTS.filter((entry) =>
+          query.ranges.some(([start, end]) => entry.port >= start && entry.port <= end)
+        ),
+        ...counted,
+      ].sort((a, b) => a.port - b.port)
+    }
     case "text": {
       const exact = new Set(portsNamed(query.words.join(" ")))
       const matches = CATEGORIZED_PORTS.filter((entry) => {
@@ -323,22 +412,26 @@ export function searchPorts(query: PortQuery): CategorizedPortEntry[] {
 export interface RegisteredPort {
   start: number
   end: number
-  protocol: PortProtocol
+  // empty for the few old rows where iana names none
+  transports: readonly string[]
+  // empty for the seven that iana sets aside for any private service of a kind
   name: string
   description: string
 }
 
+const TRANSPORTS: Readonly<Record<string, string>> = { t: "TCP", u: "UDP", s: "SCTP", d: "DCCP" }
+
 export function parseRegistry(rows: string): RegisteredPort[] {
   return rows.split("\n").flatMap((line) => {
-    const match = /^(\d+)(?:-(\d+))? ([tu]+) (\S+)(?: (.*))?$/.exec(line)
+    const match = /^(\d+)(?:-(\d+))? ([tusd]+|-) (\S+)(?: (.*))?$/.exec(line)
     if (!match) return []
     const [, start, end, transports, name, description = ""] = match
     return [
       {
         start: Number(start),
         end: Number(end ?? start),
-        protocol: transports === "tu" ? "TCP/UDP" : transports === "t" ? "TCP" : "UDP",
-        name,
+        transports: [...transports].flatMap((letter) => TRANSPORTS[letter] ?? []),
+        name: name === "-" ? "" : name,
         description,
       },
     ]
@@ -347,7 +440,7 @@ export function parseRegistry(rows: string): RegisteredPort[] {
 
 let registry: Promise<RegisteredPort[]> | null = null
 
-// all 6,300 iana assignments, in their own chunk so only a search that needs them pays
+// all 6,400 iana assignments, in their own chunk so only a search that needs them pays
 export function loadRegistry(): Promise<RegisteredPort[]> {
   registry ??= import("./iana-ports.json").then(
     ({ default: data }) => parseRegistry(data.rows),
