@@ -1,13 +1,13 @@
 cask "netdash" do
-  version "4.0.1"
+  version "4.0.2"
 
   on_arm do
-    sha256 "3f72c68df1c222af149e34648326753d1670309f9c9bc1d0748097566500faf5"
+    sha256 "33b019187712beef35515f718e0faa1d7b031a86b6b98f8c7f1fa01559a7e039"
     url "https://github.com/sunnypatell/netdash-toolkit/releases/download/v#{version}/NetDash-Toolkit-#{version}-mac-arm64.dmg"
   end
 
   on_intel do
-    sha256 "d1c386541bf015752e95db2fa55ce471c65dac7beb5e72393a90a9aee1efb42a"
+    sha256 "0ff91b1e044e5704d8aae115d955046ddf57d78d61486c58aa140463b1ec2198"
     url "https://github.com/sunnypatell/netdash-toolkit/releases/download/v#{version}/NetDash-Toolkit-#{version}-mac-x64.dmg"
   end
 
