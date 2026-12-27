@@ -1,6 +1,5 @@
 "use client"
 
-import { Suspense, lazy } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { Gauge } from "lucide-react"
 import { ExportMenu, jsonFormat } from "@/components/ui/export-menu"
@@ -10,9 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToolHeader } from "@/components/ui/tool-header"
 import { DEFAULT_OVERHEAD, readSize, readSpeed, readTime, solveTransfer } from "@/lib/bandwidth"
 import { answerText } from "./answer"
+import NeedPanel from "./need"
 import { TransferPanel } from "./transfer"
-
-const NeedPanel = lazy(() => import("./need"))
 
 export interface TransferFields {
   size: string
@@ -124,20 +122,12 @@ export function BandwidthCalculator() {
           />
         </TabsContent>
         <TabsContent value="need">
-          <Suspense
-            fallback={
-              <p className="text-muted-foreground text-sm" data-panel-fallback>
-                Loading
-              </p>
-            }
-          >
-            <NeedPanel
-              need={query.need}
-              extra={query.extra ?? ""}
-              spare={query.spare}
-              onChange={(next) => void setQuery(next)}
-            />
-          </Suspense>
+          <NeedPanel
+            need={query.need}
+            extra={query.extra ?? ""}
+            spare={query.spare}
+            onChange={(next) => void setQuery(next)}
+          />
         </TabsContent>
       </Tabs>
     </div>

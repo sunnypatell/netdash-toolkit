@@ -235,7 +235,9 @@ describe("cache rules in vercel.json", () => {
     }
   )
 
-  it("lets a removed or fixed service worker reach everyone within a day", () => {
-    expect(cacheFor("/sw.js")).toBe("public, max-age=86400")
+  // the cdn's copy can be days old, and browsers take that age off a shorter life than this
+  it.each(["/sw.js", "/favicon.ico", "/manifest.webmanifest"])("keeps %s for months", (path) => {
+    const seconds = Number(/max-age=(\d+)/.exec(cacheFor(path) ?? "")?.[1])
+    expect(seconds).toBeGreaterThanOrEqual(90 * 86_400)
   })
 })

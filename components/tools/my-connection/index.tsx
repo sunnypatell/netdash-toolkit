@@ -33,9 +33,9 @@ import { factText, paragraphs } from "@/lib/projects/saved-report"
 import { localTimeZone } from "@/lib/timezones"
 import { cn } from "@/lib/utils"
 import type { Family } from "@/types/desktop"
+import BrowserFacts from "./browser-facts"
 import { WebRtcTest } from "./webrtc-test"
 
-const BrowserFacts = lazy(() => import("./browser-facts"))
 const ThisDevice = lazy(() => import("./this-device"))
 
 export function MyConnection() {
@@ -112,9 +112,7 @@ export function MyConnection() {
           {/* a leak test done before this check may belong to another connection */}
           <WebRtcTest key={report.at} />
 
-          <Suspense fallback={<LoadingRows rows={8} />}>
-            <BrowserFacts place={report.place} />
-          </Suspense>
+          <BrowserFacts place={report.place} />
         </div>
       )}
     </div>

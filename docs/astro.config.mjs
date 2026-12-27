@@ -50,6 +50,7 @@ export default defineConfig({
         },
       ],
       customCss: ["./src/styles/custom.css"],
+      routeMiddleware: "./src/icon.ts",
       editLink: {
         baseUrl: "https://github.com/sunnypatell/netdash-toolkit/edit/main/docs/",
       },

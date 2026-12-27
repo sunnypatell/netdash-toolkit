@@ -5,7 +5,8 @@
   "git": { "deploymentEnabled": { "**": false, "main": true } },
   "redirects": [
     { "source": "/tools", "destination": "/", "permanent": true },
-    { "source": "/tools/", "destination": "/", "permanent": true }
+    { "source": "/tools/", "destination": "/", "permanent": true },
+    { "source": "/docs/favicon.svg", "destination": "/favicon.svg", "permanent": true }
   ],
   "headers": [
     {
@@ -53,12 +54,12 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(favicon.ico|favicon.svg|docs/favicon.svg|apple-touch-icon.png|manifest.webmanifest|icons/.*|og/.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "source": "/(favicon.ico|favicon.svg|apple-touch-icon.png|manifest.webmanifest|icons/.*|og/.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=7776000" }]
     },
     {
       "source": "/sw.js",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000" }]
     }
   ]
 }

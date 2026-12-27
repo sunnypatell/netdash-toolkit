@@ -254,4 +254,29 @@ describe("service worker", () => {
     expect([...w.stores.values()].every((store) => store.entries.size === 0)).toBe(true)
     expect(await w.visit("/")).toBeUndefined()
   })
+
+  it("asks the site for its own file once a day, and the browser's cache in between", async () => {
+    const askedAfter = async (age: number) => {
+      const w = worker(() => html("x"))
+      await w.send("install", {})
+      const checked = new Response(String(Date.now() - age))
+      await w.stores.get("netdash-payloads-one")!.put("/sw.js", checked)
+      await w.visit("/")
+      return w.modes.get(`${ORIGIN}/sw.js?v=one`)
+    }
+    expect(await askedAfter(23 * 3_600_000)).toBe("default")
+    expect(await askedAfter(25 * 3_600_000)).toBe("no-cache")
+    expect(await askedAfter(-48 * 3_600_000), "a clock that was wrong").toBe("no-cache")
+  })
+
+  it("asks once per build for what safari otherwise downloads for every page", async () => {
+    const w = worker(() => new Response("x"))
+    for (let page = 0; page < 3; page++) {
+      expect(await w.get("/manifest.webmanifest", { destination: "manifest" })).toBeDefined()
+      expect(await w.get("/_vercel/insights/script.js")).toBeDefined()
+    }
+    expect(w.seen).toHaveLength(2)
+    expect(await w.get("/_vercel/insights/view", { method: "POST" })).toBeUndefined()
+    expect([...w.stores.keys()], "gone with the next build").toEqual(["netdash-payloads-one"])
+  })
 })
