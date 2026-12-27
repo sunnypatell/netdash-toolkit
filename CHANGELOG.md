@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-27
+
+every tool was compared with an independent reference after 4.0.0, such as the rfcs, vendor documentation, real browsers and other programs, and the wrong answers that turned up were corrected.
+
+### Fixed
+
+- **access lists that could cut you off.** a windows rule that denies icmp no longer blocks ipv6 neighbour discovery. the page says when a rule cannot be written on a platform, and tests replies, dhcp and ipv6 the way that firewall handles them
+- **email diagnostics that disagreed with receivers** about dns lookup limits, wildcard keys, special spaces and report addresses. a corrected record keeps every server that could send before
+- **pasted lists.** routing table headings, arrows and masks are no longer read as addresses, and a typed range keeps both ends
+- **configs that did not do what the page said:** dhcp options for isc, dnsmasq and windows, backup routes on junos, linux and pan-os, and header lines for each web server
+- **route lookup** keeps vrfs, routing tables and standby next hops apart
+- **checksums and certificates called bad when they are fine,** such as a blake3 or ripemd-160 checksum, or an rsa-pss signature with a second hash
+- **json, yaml and data urls** keep comments, tuples, long ids and the last character
+- **security headers** combines repeated policies before grading them, and says which browsers obey a header
+- **whois dates** written day first, names their owner can still get back, and holder contacts given as a link
+- **failed checks counted as results** in the subdomain finder, lookalike domains, blocklist check and dns trace
+- **sites with only an ipv6 address** are tested over ipv6
+- **links and the search box** open a tool with what you typed. ospf and other routing keys are masked in copied reports
+- **reference tables:** missing dhcp options, http status codes and reserved address blocks, and corrected port notes
+
 ## [4.0.0] - 2026-12-26
 
 nearly every tool was rebuilt. the ones that used to say "desktop only" now work in the browser, and every answer says where it came from.
@@ -192,7 +212,8 @@ nearly every tool was rebuilt. the ones that used to say "desktop only" now work
 - Responsive design for mobile and tablet devices
 - calculations run client-side with no backend; the tools that must query the network name their upstream host before sending
 
-[Unreleased]: https://github.com/sunnypatell/netdash-toolkit/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/sunnypatell/netdash-toolkit/compare/v4.0.1...HEAD
+[4.0.1]: https://github.com/sunnypatell/netdash-toolkit/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/sunnypatell/netdash-toolkit/compare/v3.0.1...v4.0.0
 [3.0.1]: https://github.com/sunnypatell/netdash-toolkit/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/sunnypatell/netdash-toolkit/compare/v2.7.0...v3.0.0
