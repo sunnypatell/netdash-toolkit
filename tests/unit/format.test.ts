@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatBytes } from "@/lib/format"
+import { clockTime, formatBytes } from "@/lib/format"
 
 describe("formatBytes", () => {
   it("picks the unit from the ladder it was asked for", () => {
@@ -33,5 +33,14 @@ describe("formatBytes", () => {
   it("stops at the top of the ladder", () => {
     expect(formatBytes(1024 ** 6)).toBe("1024.0 PiB")
     expect(formatBytes(-1)).toBe("0 B")
+  })
+})
+
+describe("clockTime", () => {
+  it("leaves the full stop to the sentence it ends", () => {
+    const at = new Date(2026, 11, 27, 6, 8).getTime()
+    expect(clockTime(at, "en-CA")).toMatch(/^6:08\sa\.m$/)
+    expect(clockTime(at, "en-US")).toMatch(/^6:08\sAM$/)
+    expect(clockTime(at, "en-GB")).toMatch(/^0?6:08$/)
   })
 })

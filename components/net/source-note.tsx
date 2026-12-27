@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { ExternalLink } from "lucide-react"
+import { clockTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface SourceNoteProps {
@@ -11,8 +12,6 @@ interface SourceNoteProps {
   children?: ReactNode
   className?: string
 }
-
-const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" })
 
 export function SourceNote({ source, href, at, children, className }: SourceNoteProps) {
   return (
@@ -32,7 +31,7 @@ export function SourceNote({ source, href, at, children, className }: SourceNote
       ) : (
         source
       )}
-      {at !== undefined && <>, {time.format(at)}</>}.{children && <> {children}</>}
+      {at !== undefined && <>, {clockTime(at)}</>}.{children && <> {children}</>}
     </p>
   )
 }

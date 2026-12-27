@@ -18,3 +18,7 @@ export function formatBytes(
   if (exp < units.length - 1 && Number((bytes / base ** exp).toFixed(decimals)) >= base) exp++
   return `${(bytes / base ** exp).toFixed(decimals)} ${units[exp]}`
 }
+
+// for the end of a sentence: canadian english writes "6:08 a.m.", and the full stop is already there
+export const clockTime = (at: number | string, locale?: string): string =>
+  new Date(at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }).replace(/\.$/, "")
