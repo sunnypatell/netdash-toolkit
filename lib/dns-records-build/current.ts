@@ -1,6 +1,7 @@
 import { isDkim } from "@/lib/email/dkim"
 import { isDmarc, looksLikeDmarc } from "@/lib/email/dmarc"
 import { isSpf } from "@/lib/email/spf"
+import { withoutSpecial } from "@/lib/email/tags"
 import { resolveDns } from "@/lib/net/doh"
 import { NetError } from "@/lib/net/request"
 import type { RecordType } from "./record"
@@ -8,7 +9,7 @@ import type { RecordType } from "./record"
 // which of the txt records at a name belongs to which builder
 export const TXT_FILTER = {
   spf: isSpf,
-  dkim: isDkim,
+  dkim: (text: string) => isDkim(withoutSpecial(text)),
   dmarc: (text: string) => isDmarc(text) || looksLikeDmarc(text),
   "mta-sts": (text: string) => /^v\s*=\s*STSv1/i.test(text),
   "tls-rpt": (text: string) => /^v\s*=\s*TLSRPTv1/i.test(text),
@@ -57,7 +58,7 @@ export async function publishedTxt(
   }
 }
 
-// the same record can be written several ways, so spacing, case and quotes do not count
+// the same record can be written several ways, so case, quotes and the spaces it allows do not count
 export const sameValue = (a: string, b: string) => {
   const plain = (text: string) =>
     text
@@ -65,7 +66,7 @@ export const sameValue = (a: string, b: string) => {
       .replace(/["()]/g, "")
       .replace(/\.(?=\s|$)/g, "")
       .replace(/;\s*$/, "")
-      .replace(/\s+/g, "")
+      .replace(isSpf(text) ? / +/g : /[ \t\r\n]+/g, "")
   return plain(a) === plain(b)
 }
 

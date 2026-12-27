@@ -1,5 +1,5 @@
 import { bareName } from "@/lib/email/dns"
-import type { Part } from "@/lib/email/tags"
+import { withoutSpecial, type Part } from "@/lib/email/tags"
 import { parseTarget } from "@/lib/net/target"
 
 export type { Part }
@@ -232,10 +232,9 @@ export function shortName(name: string, domain: string): string {
 
 // takes "name ttl in type" off a line pasted from a zone file
 export function stripZonePrefix(line: string, type: RecordType): string {
-  const match = new RegExp(`^\\S+\\s+(?:\\d+\\s+)?(?:IN\\s+)?${type}\\s+(.+)$`, "i").exec(
-    line.trim()
-  )
-  return match ? match[1] : line.trim()
+  const text = withoutSpecial(line)
+  const match = new RegExp(`^\\S+\\s+(?:\\d+\\s+)?(?:IN\\s+)?${type}\\s+(.+)$`, "i").exec(text)
+  return match ? match[1] : text
 }
 
 export interface ReportList {

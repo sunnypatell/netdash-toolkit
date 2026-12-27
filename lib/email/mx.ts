@@ -18,8 +18,8 @@ export interface MxReport {
   hosts: MxHost[]
   // null mx next to real servers, which receivers may read either way
   mixedNull: boolean
-  // with no mx record, mail goes to the domain's own address
-  fallback: string[]
+  // with no mx record, mail goes to the domain's own address; null when that could not be read
+  fallback: string[] | null
   signed: boolean
 }
 
@@ -43,8 +43,10 @@ export async function checkMx(domain: string, ask: Ask): Promise<MxReport> {
     .sort((a, b) => a.preference - b.preference || a.host.localeCompare(b.host))
   const real = records.filter((record) => record.host !== "")
   if (records.length === 0) {
-    const own = await ask(domain, "A")
-    return { ...report, state: "none", fallback: own.ok ? own.values : [] }
+    const own = await Promise.all([ask(domain, "A"), ask(domain, "AAAA")])
+    const fallback = own.flatMap((entry) => (entry.ok ? entry.values : []))
+    const unread = fallback.length === 0 && own.some((entry) => !entry.ok)
+    return { ...report, state: "none", fallback: unread ? null : fallback }
   }
   if (real.length === 0) return { ...report, state: "null" }
 

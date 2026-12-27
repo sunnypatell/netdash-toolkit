@@ -1,5 +1,5 @@
 import { readDkim } from "@/lib/email/dkim"
-import { readTags, tagValue } from "@/lib/email/tags"
+import { readTags, tagValue, withoutSpecial } from "@/lib/email/tags"
 import { decodeText, toPem } from "@/lib/x509/decode"
 import { fromBase64, parseDer, readBitString, toBase64 } from "@/lib/x509/der"
 import type { Draft, Problem } from "./record"
@@ -59,7 +59,7 @@ export async function createKeyPair(algorithm: DkimAlgorithm): Promise<KeyPair> 
 export function readKeyText(
   text: string
 ): { algorithm: DkimAlgorithm; publicKey: string } | { error: string } {
-  const joined = text.replace(/"\s*"/g, "").replace(/"/g, "")
+  const joined = withoutSpecial(text.replace(/"\s*"/g, "").replace(/"/g, ""))
   if (/(?:^|[;\s])p\s*=/.test(joined)) {
     const tags = readTags(joined.slice(joined.search(/\b[vkp]\s*=/)))
     const publicKey = (tagValue(tags, "p") ?? "").replace(/\s+/g, "")
@@ -90,7 +90,9 @@ export function readDkimRecord(
 ): Pick<DkimState, "algorithm" | "publicKey" | "testing" | "strict"> | null {
   const key = readKeyText(text)
   if ("error" in key) return null
-  const flags = (tagValue(readTags(text), "t") ?? "").split(":").map((flag) => flag.trim())
+  const flags = (tagValue(readTags(withoutSpecial(text)), "t") ?? "")
+    .split(":")
+    .map((flag) => flag.trim())
   return { ...key, testing: flags.includes("y"), strict: flags.includes("s") }
 }
 

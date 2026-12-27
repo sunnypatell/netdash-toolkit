@@ -1,13 +1,34 @@
 import type { Finding, Severity } from "@/lib/findings"
 import { SEVERITY_ORDER } from "@/lib/findings"
 import { NetError, describeNetError } from "@/lib/net/request"
-import type { DkimReport } from "./dkim"
-import { LEGACY_TAGS, type DmarcReport, type Policy } from "./dmarc"
+import { keyUnder, noKeyReason, type DkimKey, type DkimReport } from "./dkim"
+import {
+  LEGACY_TAGS,
+  isBadChoice,
+  isDmarc,
+  meantAddresses,
+  meantTags,
+  type DmarcReport,
+  type Policy,
+} from "./dmarc"
 import { mxProviders } from "./mx"
 import { SPF_SERVICES } from "./providers"
 import type { EmailReport } from "./report"
-import { repairSpf, SPF_LOOKUP_LIMIT, spfTerms, type SpfReport } from "./spf"
-import { tagValue, writeTags, type Tag } from "./tags"
+import {
+  SPF_LOOKUP_LIMIT,
+  SPF_VOID_LIMIT,
+  SPF_WIDE,
+  isMinimum,
+  isSpf,
+  lookupCount,
+  openTerms,
+  sentOver,
+  spfTerms,
+  starvedText,
+  type SpfReach,
+  type SpfReport,
+} from "./spf"
+import { tagValue, withoutSpecial, writeTags, type Tag } from "./tags"
 import { forgottenFast, policyAllows, policyUrl } from "./transport"
 
 export interface RecordFix {
@@ -50,8 +71,10 @@ const softer = (policy: Policy, than: Policy) => POLICIES.indexOf(policy) < POLI
 
 const count = (value: number) => value.toLocaleString("en-US")
 
-// a sender that covers this many addresses covers strangers too
-const isWide = ({ ipv4Count, open }: SpfReport) => !open && ipv4Count > 2 ** 24
+const isWide = ({ ipv4Count, open }: SpfReach) => !open && ipv4Count > SPF_WIDE
+
+// who gets in when the record is open to one kind of address only
+const over = ({ openOver }: SpfReach) => (openOver ? ` over ${openOver}` : "")
 
 // as their guidelines for senders said in december 2026
 const EVERY_SENDER =
@@ -62,29 +85,47 @@ const BULK_DMARC =
 const isSender = ({ name, qualifier }: ReturnType<typeof spfTerms>[number]) =>
   name !== "all" && name !== "exp" && qualifier !== "-"
 
-const namesSender = ({ records }: SpfReport) =>
+const namesSender = (records: readonly string[]) =>
   records.some((record) => spfTerms(record).some(isSender))
-
-// nothing after all is read, and a redirect beside it is not either
-const allowsSender = ({ records }: SpfReport) =>
-  records.some((record) => {
-    const terms = spfTerms(record)
-    const end = terms.findIndex(({ name }) => name === "all")
-    if (end < 0) return terms.some(isSender)
-    return terms.slice(0, end).some((term) => isSender(term) && term.name !== "redirect")
-  })
 
 // too many lookups fail only the mail that is not matched before the limit
 const isOnlyLong = ({ state, lookups, errors }: SpfReport) =>
   state === "permerror" && lookups > SPF_LOOKUP_LIMIT && errors.length === 1
 
+// the term where receivers give up, when servers listed before it still pass
+const brokenAt = ({ passes, stop }: SpfReach) => (passes ? stop : null)
+
+// senders receivers skip, unless another term lets everyone in anyway
+const lostSenders = ({ spf, spfFix }: EmailReport) =>
+  spf.open === null || spf.openOver === "IPv6" ? (spfFix?.lost ?? []) : []
+
+// every key in use, the wildcard among them
+const liveKeys = ({ keys, wildcard }: DkimReport): DkimKey[] =>
+  [...keys, ...(wildcard ? [wildcard] : [])].filter((key) => !key.revoked)
+
+const isSound = ({ revoked, problems, others }: DkimKey) =>
+  !revoked && problems.length === 0 && others.length === 0
+// a good key with other text beside it, so receivers can miss it
+const isCrowded = ({ problems, others }: DkimKey) => problems.length === 0 && others.length > 0
+
+// a selector the visitor named, so the key that matters was not read
+const unreadSelector = ({ named, unanswered }: DkimReport) =>
+  named.find((selector) => unanswered.includes(selector))
+
 // any sign of mail, and a lookup that failed counts as one, so no live domain is told to lock up
 export function sendsMail({ mx, spf, dkim }: EmailReport): boolean {
+  // a domain that says twice that it is silent has only left the selector behind
+  const closed =
+    mx.state === "null" && spf.state === "valid" && spf.all === "-" && dkim.unanswered.length === 0
   return (
-    namesSender(spf) ||
+    namesSender(spf.records) ||
+    // text that is not read as spf still says that somebody meant to send
+    spf.strays.some((text) => !/spf1\W*all\W*$/i.test(text)) ||
     [mx.state, spf.state].includes("failed") ||
     mx.state === "ok" ||
-    dkim.keys.some((key) => !key.revoked)
+    liveKeys(dkim).length > 0 ||
+    (!closed && (dkim.broken.length > 0 || dkim.hidden === "yes")) ||
+    unreadSelector(dkim) !== undefined
   )
 }
 
@@ -97,10 +138,10 @@ export function verdictOf(report: EmailReport): Verdict {
       reason: `Public resolvers answer ${outage.status} for ${domain}, so none of its records can be read.`,
     }
   }
-  if (spf.open && spf.state !== "permerror") {
+  if (spf.open) {
     return {
       answer: "yes",
-      reason: `SPF contains ${spf.open}, so every server passes as ${domain} and DMARC cannot catch it.`,
+      reason: `SPF contains ${spf.open}, so every server${spf.openOver ? ` that sends${over(spf)}` : ""} passes as ${domain} and DMARC cannot catch it.`,
     }
   }
   if (dmarc.failed) {
@@ -152,10 +193,10 @@ export function verdictOf(report: EmailReport): Verdict {
       reason: `Mail that fakes ${domain} itself is refused, but mail that fakes ${gap.names} under it ${LEAD[gap.policy]}.`,
     }
   }
-  if (isWide(spf) && spf.state !== "permerror") {
+  if (isWide(spf)) {
     return {
       answer: "partly",
-      reason: `Most fakes are refused, but SPF lets ${count(spf.ipv4Count)} IPv4 addresses send as ${domain}, and strangers may hold some of them.`,
+      reason: `Receivers that check DMARC refuse fakes, except from the ${count(spf.ipv4Count)} IPv4 addresses that SPF lets send as ${domain}. Strangers can hold some of them.`,
     }
   }
   return {
@@ -164,81 +205,150 @@ export function verdictOf(report: EmailReport): Verdict {
   }
 }
 
-function spfFault({ domain, spf }: EmailReport): string | null {
-  if (spf.state === "none") return `${domain} has no SPF record`
-  if (isOnlyLong(spf)) {
-    return `the SPF record needs ${spf.lookups} DNS lookups and receivers stop at ${SPF_LOOKUP_LIMIT}, so the servers listed last fail`
+interface Fault {
+  text: string
+  // only some of the servers fail, the others still pass
+  partial?: boolean
+}
+
+function spfFault(report: EmailReport): Fault | null {
+  const { domain, spf } = report
+  if (spf.state === "none") return { text: `${domain} has no SPF record` }
+  if (spf.open) return { text: `the SPF record lets every server send${over(spf)}` }
+  const stop = brokenAt(spf)
+  if (stop !== null) {
+    const text = isOnlyLong(spf)
+      ? `the SPF record needs ${lookupCount(spf)} DNS lookups and receivers stop at ${SPF_LOOKUP_LIMIT}, so the servers listed last fail`
+      : `receivers give up on the SPF record at ${stop}, so servers not listed before that fail`
+    return { text, partial: true }
   }
-  if (spf.state === "permerror") return "the SPF record is broken"
-  if (spf.open) return "the SPF record lets every server send"
-  return allowsSender(spf) ? null : "the SPF record names no server that may send"
+  if (spf.state === "permerror") return { text: "the SPF record is broken" }
+  if (!spf.passes) return { text: "the SPF record names no server that may send" }
+  const skipped = lostSenders(report).join(" and ")
+  if (skipped) {
+    return {
+      text: `receivers skip ${skipped} in the SPF record, so those servers fail`,
+      partial: true,
+    }
+  }
+  if (!spf.starved) return null
+  return {
+    text: `${starvedText(spf.starved)}, so servers that the SPF record lists after them can fail`,
+    partial: true,
+  }
 }
 
 // mail is signed under one selector, so a sound key under another does not help it
-function namedFault({ keys, named, absent, broken, wildcard }: DkimReport): string | null {
-  const covered = wildcard !== null && !wildcard.revoked && wildcard.problems.length === 0
-  const bad = (selector: string) =>
-    (absent.includes(selector) && !covered) ||
-    broken.some((entry) => entry.selector === selector) ||
-    keys.some((key) => key.selector === selector && (key.revoked || key.problems.length > 0))
-  const selector = named.find(bad)
-  return selector === undefined
-    ? null
+function namedFault(dkim: DkimReport): string | null {
+  const selector = dkim.named.find((entry) => {
+    if (dkim.unanswered.includes(entry)) return false
+    const key = keyUnder(dkim, entry)
+    return !key || !isSound(key)
+  })
+  if (selector === undefined) return null
+  const key = keyUnder(dkim, selector)
+  return key && !key.revoked && isCrowded(key)
+    ? `mail signed with the DKIM selector ${selector} can fail, because there is more than one record under it`
     : `mail signed with the DKIM selector ${selector} fails, because there is no working key under it`
 }
 
 function dkimFault({ dkim }: EmailReport): string | null {
   const named = namedFault(dkim)
   if (named) return named
-  const keys = [...dkim.keys, ...(dkim.wildcard ? [dkim.wildcard] : [])]
-  if (keys.some((key) => !key.revoked && key.problems.length === 0)) return null
-  if (keys.some((key) => key.problems.length > 0)) return "the DKIM key found is broken"
-  return dkim.hidden === "no" || dkim.wildcard?.revoked ? "there is no DKIM key" : null
+  if (dkim.hidden === "no") return "there is no DKIM key"
+  const live = liveKeys(dkim)
+  if (live.length === 0 || live.some(isSound) || unreadSelector(dkim) !== undefined) return null
+  return `${live.length === 1 ? "the DKIM key" : "the DKIM keys"} found ${faultOf(live)}`
+}
+
+const faultOf = (keys: readonly DkimKey[]) =>
+  keys.length > 1
+    ? "are broken"
+    : isCrowded(keys[0])
+      ? "shares its name with another record, and receivers expect one"
+      : "is broken"
+
+// the selectors under which mail fails, whatever the others hold
+function weakSelectors(dkim: DkimReport): string {
+  const names = (entries: readonly { selector: string }[]) =>
+    entries
+      .map(({ selector }) =>
+        selector === "*"
+          ? "a DKIM selector that only the wildcard covers"
+          : `the DKIM selector ${selector}`
+      )
+      .join(" or ")
+  const live = liveKeys(dkim)
+  const dead = [...dkim.broken, ...live.filter(({ problems }) => problems.length > 0)]
+  const crowded = live.filter(isCrowded)
+  return [
+    dead.length > 0
+      ? ` Mail signed with ${names(dead)} fails, because there is no working key under it.`
+      : "",
+    crowded.length > 0
+      ? ` Mail signed with ${names(crowded)} can fail, because there is more than one record under it.`
+      : "",
+  ].join("")
 }
 
 // whether the domain's own mail lands in spam because of what is published here
 export function spamReason(report: EmailReport): string {
   const { domain, spf, dkim, dmarc } = report
-  if (spf.state === "failed") {
-    return "The SPF lookup did not answer, so run the check again to see whether the records are a reason."
-  }
-  if (spf.state === "valid" && (spf.all === "-" || spf.all === "~") && !sendsMail(report)) {
-    return `The records say that ${domain} sends no mail, so receivers can put mail from it in spam or refuse it. If it does send mail, change them first.`
-  }
+  const unread = (what: string) =>
+    `${what} did not answer, so run the check again to see whether the records are a reason.`
+  if (spf.state === "failed") return unread("The SPF lookup")
   const unlisted = spfFault(report)
   const unsigned = dkimFault(report)
+  if (!sendsMail(report)) {
+    if (spf.state === "valid" && (spf.all === "-" || spf.all === "~")) {
+      return `The records say that ${domain} sends no mail, so receivers can put mail from it in spam or refuse it. If it does send mail, change them first.`
+    }
+    const missing = [unlisted?.text, unsigned].filter(Boolean).join(", and ")
+    return `Nothing in DNS shows that ${domain} sends mail: ${missing}. If it does send mail, that is a likely reason, so fix it first.`
+  }
   if (unlisted && unsigned) {
-    return `The records are a likely reason: ${unlisted}, and ${unsigned}. Gmail and Yahoo want at least one of the two in working order from every sender. Fix that first.`
+    return `The records are a likely reason: ${unlisted.text}, and ${unsigned}. Gmail and Yahoo want at least one of the two in working order from every sender. Fix that first.`
   }
   if (unlisted) {
-    return isOnlyLong(spf)
-      ? `The records can be part of it: ${unlisted} unless DKIM vouches for their mail. Fix that first.`
-      : `The records can be part of it: ${unlisted}, so only a DKIM signature can vouch for mail from ${domain}. Fix that first.`
+    return unlisted.partial
+      ? `The records can be part of it: ${unlisted.text} unless DKIM vouches for their mail. Fix that first.`
+      : `The records can be part of it: ${unlisted.text}, so only a DKIM signature can vouch for mail from ${domain}. Fix that first.`
   }
   // dns does not list selectors, so a stale key is no sign that the one in use is missing
   const named = namedFault(dkim) !== null
-  if (unsigned && !named && dkim.keys.length > 0 && !dkim.wildcard) {
-    const found =
-      dkim.keys.length === 1
-        ? `The only DKIM key found, under ${dkim.keys[0].selector}, is broken`
-        : "The DKIM keys found are broken"
-    return `SPF is in order. ${found}. Your mail may be signed with another one: look for s= in the DKIM-Signature header of a message, and check that selector here.`
-  }
-  if (unsigned) {
+  const live = liveKeys(dkim)
+  const stale = !named && live.length > 0 && !live.some(({ selector }) => selector === "*")
+  if (unsigned && !stale) {
     return `The records can be part of it: ${unsigned}, so only SPF vouches for ${named ? "that mail" : `mail from ${domain}`}, and SPF stops working when mail is forwarded. Fix that first.`
   }
-  if (!dkim.keys.some((key) => !key.revoked) && !dkim.wildcard) {
-    return `SPF is in order, but DNS does not show whether mail from ${domain} is signed with DKIM. The headers of a message do.`
+  const selector = unreadSelector(dkim)
+  if (selector !== undefined) return unread(`The lookup of the DKIM selector ${selector}`)
+  if (live.length === 0 && dkim.unanswered.length > 0) {
+    return unread(`${dkim.unanswered.length} of ${dkim.tried} DKIM selectors`)
+  }
+  if (spf.unanswered.length > 0) {
+    return unread(`${spf.unanswered[0]}, which the SPF record depends on,`)
+  }
+  if (unsigned) {
+    const found =
+      live.length === 1
+        ? `The only DKIM key found, under ${live[0].selector}, ${faultOf(live)}`
+        : `The DKIM keys found ${faultOf(live)}`
+    return `SPF is in order. ${found}. Your mail may be signed with another one: look for s= in the DKIM-Signature header of a message, and check that selector here.`
+  }
+  const except = weakSelectors(dkim)
+  if (live.length === 0) {
+    return `SPF is in order, but DNS does not show whether mail from ${domain} is signed with DKIM. The headers of a message do.${except}`
   }
   if (!dmarc.record && !dmarc.failed) {
-    return `The records are unlikely to be the reason unless ${domain} sends in bulk: SPF and DKIM are in place, but Gmail, Yahoo and Outlook.com also want a working DMARC record from bulk senders.`
+    return `The records are unlikely to be the reason unless ${domain} sends in bulk: SPF and DKIM are in place, but Gmail, Yahoo and Outlook.com also want a working DMARC record from bulk senders.${except}`
   }
   const outcome = {
     none: "",
     quarantine: ", and the DMARC policy asks receivers to put it in spam",
     reject: ", and the DMARC policy asks receivers to refuse it",
   }[dmarc.policy ?? "none"]
-  return `The records are probably not the reason: SPF${dmarc.failed ? " and DKIM" : ", DKIM and DMARC"} are in place. Mail that SPF does not cover and DKIM does not sign still fails${outcome}.`
+  return `The records are probably not the reason: SPF${dmarc.failed ? " and DKIM" : ", DKIM and DMARC"} are in place.${except} Mail that SPF does not cover and DKIM does not sign still fails${outcome}.`
 }
 
 // which names under the domain are easier to fake than the domain itself
@@ -297,25 +407,42 @@ export function checksOf(report: EmailReport, findings: readonly EmailFinding[])
     "no-domain": "The domain does not exist",
   }[mx.state]
 
-  const spfText = {
-    none: "Not set up",
-    failed: "No answer",
-    permerror: "Broken, receivers ignore it",
-    valid: `${spf.unanswered.length > 0 ? "At least " : ""}${spf.lookups} of ${SPF_LOOKUP_LIMIT} lookups, ${spf.all ? `${spf.all}all` : "no all"}`,
-  }[spf.state]
+  const stop = brokenAt(spf)
+  const lookups = `${spf.atLeast ? "At least " : ""}${spf.lookups} of ${SPF_LOOKUP_LIMIT} lookups`
+  const spfText = spf.open
+    ? `Lets every server send${over(spf)}`
+    : {
+        none: "Not set up",
+        failed: "No answer",
+        permerror:
+          stop === null
+            ? "Broken, receivers ignore it"
+            : isOnlyLong(spf)
+              ? `${lookups}, the last servers fail`
+              : `Works only up to ${stop}`,
+        valid: `${lookups}, ${spf.all ? `${spf.all}all` : "no all"}`,
+      }[spf.state]
 
   const live = dkim.keys.filter((key) => !key.revoked)
+  const some = (entries: readonly { selector: string }[]) =>
+    `${entries
+      .slice(0, 3)
+      .map(({ selector }) => selector)
+      .join(", ")}${entries.length > 3 ? " and more" : ""}`
   const dkimText =
     live.length > 0
-      ? `${plural(live.length, "key")}: ${live
-          .slice(0, 3)
-          .map((key) => key.selector)
-          .join(", ")}${live.length > 3 ? " and more" : ""}`
-      : dkim.wildcard?.revoked
-        ? "Every key is revoked, on purpose"
-        : dkim.hidden === "no"
-          ? "Not set up"
-          : "No key under a known name"
+      ? `${plural(live.length, live.some(isCrowded) ? "selector" : "key")}: ${some(live)}`
+      : dkim.wildcard && !dkim.wildcard.revoked
+        ? "One key for every selector"
+        : dkim.wildcard && !sendsMail(report)
+          ? "Every key is revoked, on purpose"
+          : dkim.hidden === "no"
+            ? "Not set up"
+            : dkim.unanswered.length === dkim.tried
+              ? "No answer"
+              : dkim.broken.length > 0
+                ? `No working key: ${some(dkim.broken)}`
+                : "No key under a known name"
 
   const dmarcText = dmarc.failed
     ? "No answer"
@@ -413,7 +540,7 @@ function setTag(tags: Tag[], name: string, value: string): Tag[] {
 function mailboxNote({ domain, mx }: EmailReport, mailbox: string): string {
   const [, host] = mailbox.split("@")
   return host === domain && ["none", "null"].includes(mx.state)
-    ? `${domain} takes no mail, so put in an address you read somewhere else.`
+    ? `${domain} ${mx.state === "null" ? "takes no mail" : "has no mail server in DNS"}, so put in an address you read somewhere else.`
     : `Create ${mailbox} first, or put in an address you already read.`
 }
 
@@ -426,9 +553,15 @@ function dmarcFix(report: EmailReport): RecordFix {
   const note = mailboxNote(report, mailbox)
   // a parent that hands its policy down may send mail even when this name does not
   const silent = own === domain && !sendsMail(report)
+  const addressesOf = (tags: readonly Tag[], name: string) =>
+    meantAddresses(tags.filter((tag) => tag.name === name).map((tag) => tag.value))
   if (!dmarc.record) {
-    return silent
-      ? { ...base, value: "v=DMARC1; p=reject" }
+    if (silent) return { ...base, value: "v=DMARC1; p=reject" }
+    // a broken record still says who should get the reports
+    const [{ record: broken, strays }] = dmarc.steps
+    const rua = addressesOf(meantTags(broken?.raw ?? strays[0] ?? ""), "rua")
+    return rua
+      ? { ...base, value: `v=DMARC1; p=none; rua=${rua}` }
       : { ...base, value: `v=DMARC1; p=none; rua=mailto:${mailbox}`, note }
   }
   const { record, tag } = dmarc
@@ -453,31 +586,45 @@ function dmarcFix(report: EmailReport): RecordFix {
   // no real mail comes from a made-up name, so refusing it needs no waiting
   const np = raised("np", () => "reject")
   const seen = new Set<string>(["t", ...LEGACY_TAGS])
-  let tags = record.tags.flatMap(({ name, value }): Tag[] => {
-    if (seen.has(name)) return []
+  const meant = meantTags(record.raw)
+  let tags = meant.flatMap(({ name, value }): Tag[] => {
+    // receivers use the default for a value they do not know
+    if (seen.has(name) || isBadChoice({ name, value })) return []
     seen.add(name)
     // sp only needs saying when it differs from p
     if (name === "sp") return sp && (sp !== p || sp === written(name)) ? [{ name, value: sp }] : []
     if (name === "np") return np ? [{ name, value: np }] : []
     if (name !== "rua" && name !== "ruf") return [{ name, value }]
-    const addresses = value
-      .split(",")
-      .map((part) => part.trim())
-      .map((part) => (/^[^\s:@]+@[^\s@]+$/.test(part) ? `mailto:${part}` : part))
-    return [{ name, value: addresses.join(",") }]
+    const addresses = addressesOf(meant, name)
+    return addresses ? [{ name, value: addresses }] : []
   })
   tags = setTag(tags, "p", p)
-  const unread = !silent && record.rua.length === 0 && !tagValue(tags, "rua")?.includes("@")
+  const unread = !silent && tagValue(tags, "rua") === undefined
   if (unread) tags = setTag(tags, "rua", `mailto:${mailbox}`)
   return { ...base, value: writeTags(tags), note: unread ? note : undefined }
 }
 
+// the terms a warning says receivers do not read
+const unreadTerms = (warning: string) =>
+  /^(.+?) (?:comes after all|is skipped|is ignored|holds a comma|needs a plain)/
+    .exec(warning)?.[1]
+    .toLowerCase()
+    .split(" ") ?? []
+
 function spfFindings(report: EmailReport): EmailFinding[] {
-  const { domain, spf, mx, dmarc } = report
+  const { domain, spf, spfFix, mx, dmarc } = report
   const findings: EmailFinding[] = []
   const add = (finding: EmailFinding) => findings.push({ ...finding, id: `spf:${finding.id}` })
-  const record = (value: string | null): RecordFix | undefined =>
-    value ? { kind: "spf", name: domain, type: "TXT", value, domain } : undefined
+  const record = (value: string | null, note?: string): RecordFix | undefined =>
+    value ? { kind: "spf", name: domain, type: "TXT", value, domain, note } : undefined
+  const active = sendsMail(report)
+  const services = SPF_SERVICES.filter((service) => mxProviders(mx).includes(service.name))
+  const senders = services.map((service) => `include:${service.spf}`)
+  // without mail servers in dns nobody knows who sends
+  const start =
+    mx.state === "ok"
+      ? ["v=spf1", ...(senders.length > 0 ? senders : ["mx"]), "~all"].join(" ")
+      : null
   const evidence = spf.records.join("\n") || undefined
 
   if (spf.state === "failed") {
@@ -490,55 +637,102 @@ function spfFindings(report: EmailReport): EmailFinding[] {
     return findings
   }
   if (spf.state === "none") {
-    const services = SPF_SERVICES.filter((service) => mxProviders(mx).includes(service.name))
-    const active = sendsMail(report)
-    const senders = services.map((service) => `include:${service.spf}`)
-    const value = active
-      ? ["v=spf1", ...(senders.length > 0 ? senders : ["mx"]), "~all"].join(" ")
-      : "v=spf1 -all"
+    const [stray] = spf.strays
+    const fault =
+      stray && isSpf(withoutSpecial(stray).replace(/\s+/g, " "))
+        ? "it has an extra or special space next to v=spf1"
+        : "receivers do not read it as SPF"
     add({
       id: "none",
       severity: active ? "risk" : "improve",
-      title:
-        spf.strays.length > 0
-          ? "There is text meant as SPF, but receivers do not read it as SPF"
-          : `${domain} has no SPF record`,
-      evidence: spf.strays[0],
+      title: stray ? `There is text meant as SPF, but ${fault}` : `${domain} has no SPF record`,
+      evidence: stray,
       why: active
-        ? `Receivers cannot tell your servers from anyone else's, so your own mail can land in spam. ${EVERY_SENDER} This start covers the mail servers found in DNS: add every other service that sends for you.`
+        ? `Receivers cannot tell your servers from anyone else's, so your own mail can land in spam. ${EVERY_SENDER} ${start ? "This start covers the mail servers found in DNS: add every other service that sends for you." : "Publish one that names every service that sends for you."}`
         : "Nothing in DNS shows that this domain handles mail. If that is right, say that nobody may send as it.",
-      record: record(value),
+      record: record(active ? start : "v=spf1 -all"),
     })
     return findings
   }
 
-  const repaired = record(repairSpf(spf))
-  const dropped = spf.root.steps.filter((step) => step.child?.state === "missing")
-  const left = spf.lookups - dropped.reduce((sum, step) => sum + step.lookups, 0)
-  const stillOver =
-    left > SPF_LOOKUP_LIMIT
-      ? ` This corrected record still needs ${left} lookups, so drop some services as well.`
-      : ""
-  if (spf.open) {
+  const lost = lostSenders(report)
+  const {
+    value = null,
+    problem = null,
+    restored = [],
+    leftOut = [],
+    last = [],
+    unread = [],
+  } = spfFix ?? {}
+  // a record that names nobody would fail the domain's own mail
+  const empty = active && value !== null && !namesSender([value])
+  const notes = leftOut.map(({ raw, reason }) => `${raw} is left out, because ${reason}.`)
+  if (unread.length > 0) {
+    const [are, them, they] = unread.length > 1 ? ["are", "them", "they"] : ["is", "it", "it"]
+    notes.push(
+      `${unread.join(" and ")} ${are} left out, because receivers cannot read ${them}. If ${they} still ${unread.length > 1 ? "send" : "sends"} for you, add ${them} back in the right form.`
+    )
+  }
+  if (empty) {
+    notes.unshift(
+      "First add every other service that sends for you. This covers only the mail servers found in DNS."
+    )
+  } else if (restored.length > 0) {
+    notes.push(`Leave out ${restored.join(" or ")} if it no longer sends for you.`)
+  }
+  const late = last.join(", ").replace(/, ([^,]*)$/, " and $1")
+  if (late && !empty) {
+    notes.push(
+      `This puts ${late} last, so that receivers find your other servers before they give up.`
+    )
+  }
+  if (problem) notes.push(problem)
+  const repaired = record(empty ? start : value, notes.join(" ") || undefined)
+  const { open, stop, unbroken } = spf
+  if (unbroken.open) {
+    // the ending is fine when another term is what lets everyone in
+    const ending = spf.all === "-" || spf.all === "~" ? null : "end the record with ~all or -all"
+    const wide = openTerms(unbroken).filter((raw) => !/^\+?all$/i.test(raw))
+    const advice = [wide.length > 0 ? `remove ${wide.join(" and ")}` : null, ending]
+      .filter(Boolean)
+      .join(" and ")
     add({
       id: "open",
-      severity: "broken",
-      title: `SPF lets everyone send as ${domain}`,
-      evidence: spf.open,
-      why: "A forged message from any server passes SPF, and with it DMARC. End the record with ~all or -all.",
+      severity: open ? "broken" : "risk",
+      title: open
+        ? `SPF lets everyone send as ${domain}${over(spf)}`
+        : `SPF would let everyone send as ${domain}${over(unbroken)} once it works again`,
+      evidence: unbroken.open,
+      why: `A forged message from any server${unbroken.openOver ? ` that sends${over(unbroken)}` : ""} ${open ? "passes" : "would pass"} SPF, and with it DMARC. To stop that, ${advice}.`,
       record: repaired,
     })
   }
+  if (active && spf.state === "valid" && lost.length === 0 && !spf.passes) {
+    const silent = spf.all === "-" || spf.all === "~" ? "leave it as it is" : "publish v=spf1 -all"
+    add({
+      id: "nobody",
+      severity: "risk",
+      title: `SPF names no server that may send as ${domain}`,
+      evidence,
+      why: `Mail from ${domain} does not pass SPF and can land in spam. Add every service that sends for you. If the domain sends no mail, ${silent}.`,
+      record: repaired,
+    })
+  }
+  const effect = open
+    ? `Receivers do not get that far${spf.openOver ? ` for mail sent${over(spf)}` : ""}, because ${open} already lets everyone in.`
+    : brokenAt(spf)
+      ? `Receivers give up on the record at ${stop}. Servers found before that still pass. Mail from the others does not pass SPF and can land in spam.`
+      : "Receivers treat the whole record as broken, so mail from your own servers stops passing SPF and can land in spam."
   spf.errors.forEach((error, at) => {
     const tooMany = error.startsWith("SPF needs")
     add({
       id: `error-${at}`,
-      severity: "broken",
+      severity: open ? "risk" : "broken",
       title: error.includes("SPF") ? error : `SPF error: ${error}`,
       evidence: tooMany ? costliest(report) : at === 0 ? evidence : undefined,
       why: tooMany
-        ? "Senders found before the limit still pass. Mail from the ones after it fails, and can land in spam. Drop services you no longer use, or give one its own subdomain."
-        : `Receivers treat the whole record as broken, so mail from your own servers stops passing SPF and can land in spam.${stillOver}`,
+        ? `${effect} Drop services you no longer use, or give one its own subdomain.`
+        : effect,
       record: tooMany ? undefined : repaired,
     })
   })
@@ -547,12 +741,55 @@ function spfFindings(report: EmailReport): EmailFinding[] {
       id: `unanswered-${name}`,
       severity: "unknown",
       title: `${name}, which the SPF record depends on, did not answer`,
-      why: "The lookup count and the list of allowed servers are a minimum.",
+      why: `The ${spf.atLeast ? "lookup count and the list of allowed servers are" : "list of allowed servers is"} a minimum.`,
     })
   }
-  spf.warnings.forEach((warning, at) =>
-    add({ id: `warning-${at}`, severity: "improve", title: `SPF: ${warning}`, record: repaired })
-  )
+  if (spf.starved) {
+    const { family, terms } = spf.starved
+    const each = terms.some(({ servers }) => servers.length > 0)
+      ? ", and some count every mail server on its own"
+      : ""
+    const advice = late
+      ? `Move ${late} to the end of the record, or list the addresses of their servers instead.`
+      : "List the addresses of their servers instead, or drop the names you do not need."
+    add({
+      id: "starved",
+      severity: "risk",
+      title: `SPF can fail for your servers${sentOver(family)}`,
+      evidence: terms
+        .map(({ raw, servers, within, over }) => {
+          const about = [
+            ...servers,
+            ...(within ? [`in ${within}`] : []),
+            ...(over ? [`over ${over}`] : []),
+          ].join(", ")
+          return about ? `${raw} (${about})` : raw
+        })
+        .join(", "),
+      why: `For ${family ? `a server that sends over ${family}` : "a server that they do not name"}, these lookups come back empty. Receivers should give up after ${SPF_VOID_LIMIT} of those${each}, so servers listed after them can fail. ${advice}`,
+      record: repaired,
+    })
+  }
+  spf.warnings.forEach((warning, at) => {
+    const terms = unreadTerms(warning)
+    const isLost = lost.some((raw) => terms.includes(raw.toLowerCase()))
+    const why = isLost ? ["Mail from there does not pass SPF and can land in spam."] : []
+    if (terms.length > 0 && !repaired) {
+      why.push(
+        ...leftOut
+          .filter(({ raw }) => terms.includes(raw.toLowerCase()))
+          .map(({ raw, reason }) => `Correcting ${raw} would not help: ${reason}.`),
+        ...(problem ? [problem] : [])
+      )
+    }
+    add({
+      id: `warning-${at}`,
+      severity: isLost ? "risk" : "improve",
+      title: `SPF: ${warning}`,
+      why: why.join(" ") || undefined,
+      record: repaired,
+    })
+  })
   if (spf.all === "?") {
     const guarded = dmarc.policy === "quarantine" || dmarc.policy === "reject"
     add({
@@ -577,16 +814,16 @@ function spfFindings(report: EmailReport): EmailFinding[] {
     add({
       id: "near-limit",
       severity: "improve",
-      title: `SPF uses ${spf.lookups} of ${SPF_LOOKUP_LIMIT} DNS lookups`,
+      title: `SPF uses ${lookupCount(spf)} of ${SPF_LOOKUP_LIMIT} DNS lookups`,
       evidence: costliest(report),
-      why: "One more service, or a change at one of these, can break the whole record.",
+      why: `Receivers stop at ${SPF_LOOKUP_LIMIT}. If you add another service, or one of these grows, mail from the servers listed last can fail.`,
     })
   }
-  if (isWide(spf)) {
+  if (isWide(unbroken)) {
     add({
       id: "wide",
       severity: "risk",
-      title: `SPF allows ${count(spf.ipv4Count)} IPv4 addresses`,
+      title: `SPF ${isWide(spf) ? "allows" : "would allow"} ${count(unbroken.ipv4Count)} IPv4 addresses`,
       why: "That is far more than any sender needs, so strangers can hold some of them.",
     })
   }
@@ -597,7 +834,7 @@ const costliest = ({ spf }: EmailReport) =>
   spf.root.steps
     .filter((step) => step.lookups > 0)
     .sort((a, b) => b.lookups - a.lookups)
-    .map((step) => `${step.term.raw} ${step.lookups}`)
+    .map((step) => `${step.term.raw} ${step.lookups}${isMinimum(step) ? " or more" : ""}`)
     .join(", ")
 
 function dmarcFindings(report: EmailReport): EmailFinding[] {
@@ -639,15 +876,19 @@ function dmarcFindings(report: EmailReport): EmailFinding[] {
   }
   const { record: active } = dmarc
   if (!active) {
-    const stray = dmarc.steps.find((step) => step.strays.length > 0)
+    const stray = dmarc.steps.find((step) => step.strays.length > 0)?.strays[0]
+    const fault =
+      stray && isDmarc(withoutSpecial(stray))
+        ? "it has an extra or special space next to v=DMARC1"
+        : "it does not start with v=DMARC1 and a semicolon"
     if (!double && !unusable) {
       add({
         id: "none",
         severity: "broken",
         title: stray
-          ? "There is text meant as DMARC, but it does not start with v=DMARC1"
+          ? `There is text meant as DMARC, but ${fault}`
           : `${domain} has no DMARC record`,
-        evidence: stray?.strays[0],
+        evidence: stray,
         why: silent
           ? quiet
           : `${BULK_DMARC} Start with p=none to get reports on who sends as you. Once your own mail passes, move to quarantine, then reject.`,
@@ -749,12 +990,15 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
   const { domain, dkim } = report
   const findings: EmailFinding[] = []
   const add = (finding: EmailFinding) => findings.push({ ...finding, id: `dkim:${finding.id}` })
-  for (const key of dkim.keys) {
+  const live = liveKeys(dkim)
+  const nameOf = ({ selector }: DkimKey) =>
+    selector === "*" ? "Wildcard DKIM key" : `DKIM key ${selector}`
+  for (const key of live) {
     for (const [at, problem] of key.problems.entries()) {
       add({
         id: `${key.selector}-problem-${at}`,
         severity: "broken",
-        title: `DKIM key ${key.selector}: ${problem}`,
+        title: `${nameOf(key)}: ${problem}`,
         evidence: key.record,
         why: "Mail signed with it counts as unsigned, and can land in spam.",
       })
@@ -763,12 +1007,12 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
       add({
         id: `${key.selector}-testing`,
         severity: "improve",
-        title: `DKIM key ${key.selector} is marked as testing with t=y`,
+        title: `${nameOf(key)} is marked as testing with t=y`,
         why: "Receivers may treat signed mail as if it were unsigned. Remove the flag once signing works.",
       })
     }
   }
-  const short = dkim.keys.filter(
+  const short = live.filter(
     ({ type, bits }) => type === "rsa" && bits !== null && bits >= 1024 && bits < 2048
   )
   if (short.length > 0) {
@@ -778,7 +1022,7 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
       severity: "improve",
       title:
         short.length === 1
-          ? `DKIM key ${first.selector} has ${first.bits} bits`
+          ? `${nameOf(first)} has ${first.bits} bits`
           : `${short.length} DKIM keys are shorter than 2048 bits`,
       evidence:
         short.length === 1
@@ -787,13 +1031,41 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
       why: "Signatures still pass, but 2048 bits is the size to use now. Create a new key under a new selector, then retire the old one.",
     })
   }
-  for (const entry of dkim.broken) {
+  for (const { selector, record, others } of live.filter(({ others }) => others.length > 0)) {
     add({
-      id: `${entry.selector}-dangling`,
+      id: `${selector}-crowded`,
       severity: "risk",
-      title: `DKIM selector ${entry.selector} points at a name with no key`,
-      evidence: `${entry.selector}._domainkey.${domain} CNAME ${entry.alias}`,
+      title: `${selector === "*" ? "The wildcard for DKIM selectors" : `DKIM selector ${selector}`} has ${others.length + 1} records, and only one is allowed`,
+      evidence: [record, ...others].join("\n"),
+      why: "Receivers can read the wrong one or none at all, so mail signed with it can fail DKIM and land in spam. Keep only the record with the key that your mail server signs with.",
+    })
+  }
+  for (const { selector, alias, texts } of dkim.broken) {
+    if (texts.length > 0) {
+      add({
+        id: `${selector}-unreadable`,
+        severity: "risk",
+        title: `The record under the DKIM selector ${selector} is not a DKIM key`,
+        evidence: texts.join("\n"),
+        why: `${noKeyReason(texts[0])}. Mail signed with it fails DKIM and can land in spam. Copy the record again from your mail provider, or delete it if you no longer use it.`,
+      })
+      continue
+    }
+    add({
+      id: `${selector}-dangling`,
+      severity: "risk",
+      title: `DKIM selector ${selector} points at a name with no key`,
+      evidence: `${selector}._domainkey.${domain} CNAME ${alias}`,
       why: "Mail signed with it fails DKIM and can land in spam. If you left that provider, delete the record.",
+    })
+  }
+  for (const { selector, alias, beside } of dkim.spare) {
+    add({
+      id: `${selector}-spare`,
+      severity: "info",
+      title: `DKIM selector ${selector} holds no key at the moment`,
+      evidence: `${selector}._domainkey.${domain} CNAME ${alias}`,
+      why: `The same provider holds a key for you under ${beside}, so this one is probably the spare for the next key change, as with Microsoft 365. Keep the record.`,
     })
   }
   for (const selector of dkim.absent) {
@@ -801,11 +1073,21 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
       id: `${selector}-absent`,
       severity: "risk",
       title: `There is no DKIM key under the selector ${selector}`,
-      why: `Nothing is published at ${selector}._domainkey.${domain}. Check the s= value in a DKIM-Signature header.`,
+      why: `No key is published at ${selector}._domainkey.${domain}. Check the s= value in a DKIM-Signature header.`,
     })
   }
-  const live = dkim.keys.some((key) => !key.revoked)
-  if (!live && !dkim.wildcard && sendsMail(report)) {
+  for (const selector of dkim.named) {
+    const key = keyUnder(dkim, selector)
+    if (!key?.revoked) continue
+    add({
+      id: `${selector}-revoked`,
+      severity: "risk",
+      title: `The DKIM key under the selector ${selector} is revoked`,
+      evidence: key.record,
+      why: "Its p= is empty, so mail signed with it fails DKIM and can land in spam. Sign with a selector that has a key.",
+    })
+  }
+  if (live.length === 0 && sendsMail(report)) {
     if (dkim.hidden === "no") {
       add({
         id: "none",
@@ -813,19 +1095,20 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
         title: `${domain} has no DKIM keys`,
         why: "Unsigned mail lands in spam more easily, and Gmail, Yahoo and Outlook.com require DKIM from anyone who sends in bulk. It also fails DMARC once it is forwarded, because forwarding breaks SPF. Turn DKIM on at your mail provider, it gives you the record.",
       })
-    } else {
+    } else if (dkim.unanswered.length < dkim.tried) {
       add({
         id: "hidden",
         severity: "unknown",
         title:
-          dkim.hidden === "yes"
-            ? "DKIM keys exist, but under a selector that is not in the list"
+          dkim.hidden === "yes" && dkim.unanswered.length === 0
+            ? `There are names under _domainkey.${domain}, but none of the usual selectors holds a key`
             : "No DKIM key was found under the usual selectors",
         why: "DNS cannot list selectors. Open a message from this domain, copy the s= value of its DKIM-Signature header, and enter it as the selector. If there is no such header, the mail is unsigned and lands in spam more easily: turn DKIM on at your mail provider.",
       })
     }
   }
-  if (dkim.unanswered.length > 0) {
+  // no name exists under _domainkey, so none of them holds a key either
+  if (dkim.unanswered.length > 0 && dkim.hidden !== "no") {
     add({
       id: "unanswered",
       severity: "unknown",
@@ -837,15 +1120,22 @@ function dkimFindings(report: EmailReport): EmailFinding[] {
   return findings
 }
 
-function mxFindings({ mx }: EmailReport): EmailFinding[] {
+function mxFindings({ domain, mx }: EmailReport): EmailFinding[] {
   const findings: EmailFinding[] = []
   const add = (finding: EmailFinding) => findings.push({ ...finding, id: `mx:${finding.id}` })
   if (mx.state === "failed") {
     add({ id: "failed", severity: "unknown", title: "The MX records could not be read" })
   }
-  if (mx.state === "none") {
+  if (mx.state === "none" && mx.fallback === null) {
+    add({
+      id: "none",
+      severity: "unknown",
+      title: "There is no MX record, and the address of the domain could not be read",
+      why: `Senders fall back to the address of ${domain}, so it may still take mail.`,
+    })
+  } else if (mx.state === "none") {
     add(
-      mx.fallback.length > 0
+      mx.fallback?.length
         ? {
             id: "none",
             severity: "improve",
@@ -1154,8 +1444,18 @@ export function zoneText(report: EmailReport): string {
     ...dmarc.steps.flatMap((step) =>
       step.record ? [txt(`_dmarc.${step.domain}`, step.record.raw)] : []
     ),
-    ...dkim.keys.map((key) => txt(`${key.selector}._domainkey.${domain}`, key.record)),
-    ...(dkim.wildcard ? [txt(`*._domainkey.${domain}`, dkim.wildcard.record)] : []),
+    ...[...dkim.keys, ...(dkim.wildcard ? [dkim.wildcard] : [])].flatMap(
+      ({ selector, record, others }) =>
+        [record, ...others].map((text) => txt(`${selector}._domainkey.${domain}`, text))
+    ),
+    ...[...dkim.broken, ...dkim.spare.map((entry) => ({ ...entry, texts: [] }))].flatMap(
+      ({ selector, alias, texts }) => {
+        const name = `${selector}._domainkey.${domain}`
+        return texts.length > 0
+          ? texts.map((text) => txt(name, text))
+          : [`${name}. CNAME ${alias}.`]
+      }
+    ),
     ...(mtaSts.record ? [txt(`_mta-sts.${domain}`, mtaSts.record)] : []),
     ...(tlsReporting.record ? [txt(`_smtp._tls.${domain}`, tlsReporting.record)] : []),
     ...dane.flatMap((host) =>

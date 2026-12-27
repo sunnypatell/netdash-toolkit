@@ -43,6 +43,8 @@ const ENDINGS = [
 interface Counted {
   // lookups inside each include, on top of the one it costs itself
   nested: Record<string, number>
+  // includes that can cost more, depending on who sends
+  partial: string[]
   // includes that hold no usable record, or gave no answer
   trouble: { name: string; text: string }[]
 }
@@ -51,6 +53,7 @@ async function countIncludes(names: readonly string[], signal: AbortSignal): Pro
   const ask = dohAsk(signal)
   const reports = await Promise.all(names.map((name) => evaluateSpf(name, ask)))
   const nested: Counted["nested"] = {}
+  const partial: Counted["partial"] = []
   const trouble: Counted["trouble"] = []
   reports.forEach((report, index) => {
     const name = names[index]
@@ -59,17 +62,20 @@ async function countIncludes(names: readonly string[], signal: AbortSignal): Pro
     if (report.state === "none") add(`${name} publishes no SPF record, which breaks yours`)
     if (report.state === "permerror") add(`${name} is broken itself: ${report.errors[0]}`)
     nested[name] = report.lookups
+    if (report.atLeast) partial.push(name)
   })
-  return { nested, trouble }
+  return { nested, partial, trouble }
 }
 
 export default function SpfPanel(props: PanelProps) {
   const [text, setText] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [known, setKnown] = useState<Counted["nested"]>({})
+  const [partial, setPartial] = useState<Counted["partial"]>([])
   const count = useRun<[string[]], Counted>(async ({ signal }, names) => {
     const counted = await countIncludes(names, signal)
     setKnown((prev) => ({ ...prev, ...counted.nested }))
+    setPartial((prev) => [...prev, ...counted.partial])
     return counted
   })
   const { state, edit, host } = useDraft<SpfState>(props, {
@@ -77,7 +83,7 @@ export default function SpfPanel(props: PanelProps) {
     read: (link) => readSpfState(link.values),
     build: buildSpf,
   })
-  const draft = buildSpf(state, host, known)
+  const draft = buildSpf(state, host, known, partial)
   const listed = new Set(state.terms.map((raw) => parseSpfTerm(raw).value?.toLowerCase()))
   const trouble = count.data?.trouble.filter(({ name }) => listed.has(name)) ?? []
 
@@ -191,7 +197,7 @@ export default function SpfPanel(props: PanelProps) {
                   </p>
                 </div>
                 <span className="tabular text-muted-foreground shrink-0 text-sm">
-                  {isLookup(raw) && costOf(raw, known)}
+                  {isLookup(raw) && costOf(raw, known, partial)}
                 </span>
                 <RemoveButton
                   label={raw}
@@ -206,7 +212,7 @@ export default function SpfPanel(props: PanelProps) {
       </div>
 
       <div className="space-y-2">
-        <LookupBudget used={draft.lookups} atLeast={draft.uncounted.length > 0} />
+        <LookupBudget used={draft.lookups} atLeast={draft.atLeast} />
         {draft.uncounted.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Button
@@ -247,15 +253,17 @@ export default function SpfPanel(props: PanelProps) {
 
 // service names hold spaces, so only a list of machine words is split
 function toSpfWords(input: string): string[] {
-  const whole = input.trim()
+  const whole = input.trim().replace(/\b(include|a|mx|ptr|ip4|ip6|exists):\s+/gi, "$1:")
   if ("term" in toSpfTerm(whole)) return [whole]
   return whole.split(/[\s,]+/).filter(Boolean)
 }
 
-function costOf(raw: string, known: Readonly<Record<string, number>>): string {
+function costOf(raw: string, known: Counted["nested"], partial: Counted["partial"]): string {
   const term = parseSpfTerm(raw)
   const follows = term.name === "include" || term.name === "redirect"
-  const inside = follows && term.value ? known[term.value.toLowerCase()] : 0
-  if (inside === undefined) return "1 or more"
+  const name = follows ? term.value?.toLowerCase() : undefined
+  const inside = name ? known[name] : 0
+  if (inside === undefined || (name && partial.includes(name)))
+    return `${1 + (inside ?? 0)} or more`
   return `${1 + inside} lookup${inside === 0 ? "" : "s"}`
 }
