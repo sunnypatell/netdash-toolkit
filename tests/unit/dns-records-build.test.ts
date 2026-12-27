@@ -153,6 +153,25 @@ describe("spf", () => {
     })
   })
 
+  it("keeps the first all of a record, the only one a receiver reads", () => {
+    // rfc 7208 section 5.1
+    expect(readSpfState(["v=spf1 mx -all ~all"])).toEqual({ terms: ["mx"], all: "-" })
+    expect(readSpfState(["v=spf1 mx -all include:a.example ~all"])!.all).toBe("-")
+    expect(readSpfState(["v=spf1 mx ~all -all"])!.all).toBe("~")
+  })
+
+  it("says when a sender it keeps stood where receivers do not look", () => {
+    const notes = (text: string) =>
+      buildSpf(readSpfState([text])!, "example.com").problems.filter(
+        ({ level }) => level === "note"
+      )
+    expect(notes("v=spf1 mx -all include:a.example exp=b.example")).toHaveLength(1)
+    expect(notes("v=spf1 mx -all include:a.example exp=b.example")[0].text).toMatch(
+      /has include:a\.example after its all term/
+    )
+    expect(notes("v=spf1 mx include:a.example -all exp=b.example")).toEqual([])
+  })
+
   it("follows a redirect only without an all term, and says so", () => {
     const terms = ["redirect=_spf.mail.example"]
     const alone = buildSpf({ terms, all: "none" }, "example.com")
@@ -182,6 +201,8 @@ describe("spf", () => {
     })
     expect(valueOf(buildSpf(state!, "example.com"))).toBe(text)
     expect(readSpfState(["nothing"])).toBeNull()
+    // two records pasted as one
+    expect(readSpfState(["v=spf1 mx v=spf1 a ~all"])).toEqual({ terms: ["mx", "a"], all: "~" })
   })
 
   it.each([
@@ -191,11 +212,23 @@ describe("spf", () => {
     ["SendGrid", "include:sendgrid.net"],
     ["spf.example.net", "include:spf.example.net"],
     ["a:mail.example.com", "a:mail.example.com"],
+    ["[2001:db8::1]", "ip6:2001:db8::1"],
+    ["ip6:[2001:db8::]/32", "ip6:2001:db8::/32"],
   ])("turns %s into a term", (input, term) => {
     expect(toSpfTerm(input)).toEqual({ term })
   })
 
-  it.each(["nonsense", "192.0.2.0/40", "include:"])("explains why %s is not one", (input) => {
+  it.each([
+    "nonsense",
+    "192.0.2.0/40",
+    "include:",
+    "a:198.51.100.7",
+    "a:mail",
+    "a:2001:db8::1",
+    "[2001:db8::1]:25",
+    // several terms are several entries
+    "include:sendgrid.net include:mailgun.org",
+  ])("explains why %s is not one", (input) => {
     expect(toSpfTerm(input)).toHaveProperty("error")
   })
 
@@ -205,11 +238,25 @@ describe("spf", () => {
     expect(before).toMatchObject({ lookups: 3, uncounted: ["a.example", "b.example"] })
     const after = buildSpf(state, "example.com", { "a.example": 6, "b.example": 2 })
     expect(after).toMatchObject({ lookups: 11, uncounted: [] })
-    expect(errors(after).join()).toMatch(/11 DNS lookups/)
+    expect(errors(after).join()).toMatch(/11 DNS lookups.*the servers listed after that fails/)
   })
 
-  it("warns about +all", () => {
+  it("gives only a minimum of lookups for an include that depends on the sender", () => {
+    const draft = buildSpf({ terms: ["include:%{i}.x.example"], all: "~" }, "example.com")
+    expect(draft).toMatchObject({ lookups: 1, atLeast: true, uncounted: [] })
+    const state = { terms: ["include:a.example"], all: "~" as const }
+    const over = buildSpf(state, "example.com", { "a.example": 10 }, ["a.example"])
+    expect(over).toMatchObject({ lookups: 11, atLeast: true, uncounted: [] })
+    expect(errors(over).join()).toMatch(/needs at least 11 DNS lookups/)
+  })
+
+  it("warns about +all, and about a sender that lets everyone in", () => {
     expect(errors(buildSpf({ terms: [], all: "+" }, "example.com")).join()).toMatch(/every server/)
+    const terms = ["exists:host.example", "ip4:0.0.0.0/0", "ip4:192.0.2.1"]
+    expect(errors(buildSpf({ terms, all: "-" }, "example.com"))).toEqual([
+      expect.stringMatching(/^exists:host.example lets every server send as you, as long as/),
+      expect.stringMatching(/^ip4:0.0.0.0\/0 lets every server that sends over IPv4 send as you/),
+    ])
   })
 })
 
@@ -456,6 +503,29 @@ describe("srv and https", () => {
     expect(errors(draft).join()).toMatch(/has to be a host name/)
   })
 
+  it("names every server that shares the lowest srv priority", () => {
+    const summary = (...values: string[]) =>
+      buildSrv({ service: "_xmpp-client._tcp", rows: readSrvRows(values)! }, "example.com").summary
+    const both = summary("10 10 5222 a.example.com.", "10 90 5222 b.example.com.")
+    expect(both).toMatch(
+      /a\.example\.com on port 5222 or b\.example\.com on port 5222, and the weights/
+    )
+    expect(both).not.toMatch(/first/)
+    expect(summary("20 0 5222 b.example.com.", "10 0 5222 a.example.com.")).toMatch(
+      /connect to a\.example\.com on port 5222 first\.$/
+    )
+  })
+
+  it("does not promise a browser anything about a plain svcb record", () => {
+    const state = { ...SVCB_START, type: "SVCB" as const, target: "dns.example.com", alpn: "dot" }
+    const draft = buildSvcb(state, "_dns.example.com")
+    expect(draft.summary).toBe(
+      "Clients of this service reach _dns.example.com at dns.example.com with DNS over TLS."
+    )
+    expect(JSON.stringify(draft)).not.toMatch(/browser|HTTPS/i)
+    expect(buildSvcb(SVCB_START, "example.com").summary).toMatch(/^Browsers.*straight to HTTPS\.$/)
+  })
+
   it("round-trips an https record and keeps parameters it has no field for", () => {
     const state = readSvcbState([
       "1 . alpn=h3,h2 ipv4hint=104.16.132.229,104.16.133.229 ipv6hint=2606:4700::6810:84e5 ech=AEX+DQ==",
@@ -470,6 +540,8 @@ describe("srv and https", () => {
     const alias = { ...SVCB_START, priority: "0", target: "cdn.example.net" }
     expect(valueOf(buildSvcb(alias, "example.com"))).toBe("0 cdn.example.net.")
     expect(errors(buildSvcb({ ...alias, target: "." }, "example.com")).join()).toMatch(/target/)
+    const bracketed = { ...SVCB_START, ipv6: "[2001:db8::1]" }
+    expect(errors(buildSvcb(bracketed, "example.com")).join()).toMatch(/not an IPv6 address/)
   })
 })
 
