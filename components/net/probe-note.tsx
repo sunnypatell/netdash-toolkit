@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { clockTime } from "@/lib/format"
 import {
   forgetToken,
   getQuota,
@@ -12,8 +13,6 @@ import {
   subscribeQuota,
 } from "@/lib/net/globalping/client"
 import { describeNetError, NetError } from "@/lib/net/request"
-
-const TIME = { hour: "numeric", minute: "2-digit" } as const
 
 function whyNotSaved(error: unknown): string {
   if (error instanceof NetError && error.status === 401)
@@ -46,7 +45,7 @@ export function ProbeNote({ measurementId }: { measurementId?: string }) {
           <span className="tabular">
             {" "}
             {quota.remaining} of {quota.limit} free tests left, refilled at{" "}
-            {new Date(quota.resetsAt).toLocaleTimeString([], TIME)}.
+            {clockTime(quota.resetsAt)}.
           </span>
         )}
       </p>
