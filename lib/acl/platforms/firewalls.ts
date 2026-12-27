@@ -6,6 +6,7 @@ import {
   bothAny,
   doubleQuoted,
   familiesOf,
+  familyNote,
   gapIn,
   hasPorts,
   isAnyProtocol,
@@ -134,6 +135,7 @@ export const PANOS_PLATFORM: AclPlatform = {
   directions: ["in", "out"],
   iface: "",
   ifaceLabel: "Zone",
+  stateful: "PAN-OS",
   extension: "txt",
   mime: "text/plain",
   nameError: plainName(40),
@@ -301,6 +303,7 @@ function buildFortios(spec: AclSpec): PlatformOutput {
     problems,
     notes: [
       ...stateful("FortiOS", replies),
+      ...familyNote(spec, "FortiOS"),
       "New policies go to the bottom. Move them above any broader policy.",
       spec.rest === "deny" &&
         "No last policy is written: FortiOS ends every list with an implicit deny, policy 0.",
@@ -315,6 +318,8 @@ export const FORTIOS_PLATFORM: AclPlatform = {
   directions: ["in", "out"],
   iface: "",
   ifaceLabel: "Interface",
+  stateful: "FortiOS",
+  otherFamily: "denied",
   extension: "conf",
   mime: "text/plain",
   // a policy name stops at 35 characters, and the rule number needs some of them

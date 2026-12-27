@@ -3,8 +3,11 @@ import type { AclSpec, IcmpType, ResolvedRule } from "../model"
 import { exceptPort } from "../resolve"
 import {
   DISCOVERY,
+  discoveryNote,
   doubleQuoted,
+  dropsDiscovery,
   familiesOf,
+  familyNote,
   gapIn,
   hasPorts,
   isIcmp,
@@ -70,12 +73,20 @@ function build(spec: AclSpec): PlatformOutput {
   const apply: string[] = []
   const problems = spec.rules.flatMap((rule) => gapIn(rule, "Junos"))
   const skipped = new Set(problems.map((problem) => problem.number))
+  const drops = dropsDiscovery(spec)
 
   for (const family of familiesOf(spec)) {
     const inet = family === 4 ? "inet" : "inet6"
     const filter = `set firewall family ${inet} filter ${spec.name}`
     const remarks: string[] = []
+    const discovery = () => {
+      const term = `${filter} term neighbor-discovery`
+      out.push(`${term} from next-header icmp6`)
+      out.push(...DISCOVERY.map((type) => `${term} from icmp-type ${type}`))
+      out.push(`${term} then accept`)
+    }
     for (const rule of rulesFor(spec, family)) {
+      if (family === 6 && rule === drops) discovery()
       if (skipped.has(rule.number)) continue
       const groups = isIcmp(rule) ? icmpGroups(rule.icmp[family] ?? []) : [[]]
       groups.forEach((types, index) => {
@@ -89,12 +100,7 @@ function build(spec: AclSpec): PlatformOutput {
         }
       })
     }
-    if (family === 6 && spec.rest !== "permit") {
-      const term = `${filter} term neighbor-discovery`
-      out.push(`${term} from next-header icmp6`)
-      out.push(...DISCOVERY.map((type) => `${term} from icmp-type ${type}`))
-      out.push(`${term} then accept`)
-    }
+    if (family === 6 && !drops && spec.rest !== "permit") discovery()
     if (spec.rest === "deny-log") out.push(`${filter} term last then log`)
     out.push(`${filter} term last then ${spec.rest === "permit" ? "accept" : "discard"}`)
     if (remarks.length > 0) {
@@ -110,6 +116,8 @@ function build(spec: AclSpec): PlatformOutput {
     problems,
     notes: [
       "A firewall filter keeps no state. Traffic going back the other way needs its own term.",
+      ...familyNote(spec),
+      ...discoveryNote(drops),
       "commit confirmed 5 rolls back after five minutes unless you commit again.",
       "Terms are added after the ones a filter of this name already has.",
     ],
@@ -122,6 +130,8 @@ export const JUNOS_PLATFORM: AclPlatform = {
   directions: ["in", "out"],
   iface: "ge-0/0/0.0",
   ifaceLabel: "Interface",
+  otherFamily: "passes",
+  discovery: DISCOVERY,
   extension: "txt",
   mime: "text/plain",
   nameError: lettersFirst(64),

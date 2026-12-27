@@ -322,6 +322,14 @@ function check(rule: AclRule, number: number): CheckedRule {
 
   const id = protocolId(rule.protocol)
   if (!id) report("protocol", { error: `"${rule.protocol}" is not an IP protocol.` })
+  // iptables reads 0 as all, and pf refuses it
+  if (id === "0") {
+    report("protocol", {
+      error:
+        "0 means every protocol on some systems, and others refuse it. Choose any (ip) for all.",
+      fix: "ip",
+    })
+  }
   const protocols = id ? protocolNumbers(id) : []
   const ported = protocols.length > 0 && protocols.every((p) => p === TCP || p === UDP)
   const icmp = protocols[0] === ICMP

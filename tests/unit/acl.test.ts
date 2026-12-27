@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest"
 import { covers, parsePacket, reviewRules, testPacket, touches } from "@/lib/acl/analyse"
 import type { AclKind, AclSpec, Direction, Rest } from "@/lib/acl/model"
 import { decodeRules, encodeRules, parseAcl, parseRuleLine, readSavedRules } from "@/lib/acl/parse"
-import { ACL_PLATFORMS, buildAcl, ifaceError, platformById } from "@/lib/acl/platforms"
+import {
+  ACL_PLATFORMS,
+  buildAcl,
+  ifaceError,
+  platformById,
+  reviewOnPlatform,
+  testOnPlatform,
+} from "@/lib/acl/platforms"
 import { checkRules, readEndpoints, readIcmp, readPorts } from "@/lib/acl/resolve"
 
 function resolve(text: string) {
@@ -28,18 +35,18 @@ interface Options {
   rest?: Rest
 }
 
+const specFor = (id: string, text: string, options: Options = {}): AclSpec => ({
+  name: "WEB-IN",
+  kind: "extended",
+  direction: platformById(id)!.directions[0],
+  iface: "",
+  rest: "deny",
+  ...options,
+  rules: resolve(text),
+})
+
 function build(id: string, text: string, options: Options = {}) {
-  const platform = platformById(id)!
-  const spec: AclSpec = {
-    name: "WEB-IN",
-    kind: "extended",
-    direction: platform.directions[0],
-    iface: "",
-    rest: "deny",
-    ...options,
-    rules: resolve(text),
-  }
-  const output = buildAcl(platform, spec)
+  const output = buildAcl(platformById(id)!, specFor(id, text, options))
   if (!output) throw new Error("the platform refused the name")
   return output
 }
@@ -85,6 +92,23 @@ describe("reading a rule", () => {
     expect(read("permit tcp any any eq 443 time-range WORK")).toMatch(/time-range/)
     expect(read("permit tcp any any 443 banana")).toMatch(/banana/)
     expect(read("hello")).toMatch(/allow or deny/)
+  })
+
+  it("keeps the family a protocol word names, and takes no line that names both", () => {
+    for (const word of ["icmp6", "ICMPv6", "ipv6-icmp", "58"]) {
+      expect(read(`permit ${word} any any 135`)).toBe("permit|icmp|any6||any6|135")
+    }
+    expect(read("deny ipv6 any any")).toBe("deny|ip|any6||any6|")
+    expect(read("permit ipv4 any any")).toBe("permit|ip|any4||any4|")
+    expect(read("permit icmpv4 any 10.0.0.5")).toBe("permit|icmp|any||10.0.0.5|")
+    expect(read("permit icmp any any")).toBe("permit|icmp|any||any|")
+    expect(read("permit icmp6 10.0.0.0/8 any")).toMatch(/"icmp6" is for IPv6 only.* for IPv4/)
+    expect(read("permit ipv4 any 2001:db8::5")).toMatch(/"ipv4" is for IPv4 only.* for IPv6/)
+    const denied = build("nftables", "deny ipv6 any any\npermit tcp any any 443").text
+    expect(denied).toMatch(/meta nfproto ipv6 drop\n +tcp dport 443 accept/)
+    expect(rows("iptables", "allow icmpv6 any any 135")).toContain(
+      "ip6tables -A WEB-IN -p ipv6-icmp --icmpv6-type 135 -j ACCEPT"
+    )
   })
 
   it("keeps a trailing note", () => {
@@ -146,6 +170,11 @@ describe("reading fields", () => {
     expect(gre.issues).toMatchObject([{ field: "port" }])
     expect(udp.issues).toMatchObject([{ field: "protocol" }])
   })
+
+  it("asks what protocol 0 means, as iptables takes it for every protocol", () => {
+    const [zero] = checkRules([{ ...rule(), protocol: "0" }])
+    expect(zero).toMatchObject({ resolved: null, issues: [{ field: "protocol", fix: "ip" }] })
+  })
 })
 
 const rule = () => {
@@ -204,6 +233,158 @@ interface GigabitEthernet0/1
       destination: "192.0.2.1",
     })
     expect(checkRules(parsed.rules)[0].issues).toEqual([])
+  })
+
+  it("reads the port words asa numbers in its own way", () => {
+    const ports = (text: string) => parseAcl(text).rules.map((r) => r.port)
+    const line = "access-list OUT extended permit tcp any any"
+    expect(ports(`${line} eq kerberos\n${line} neq cifs\n${line} eq https`)).toEqual([
+      "750",
+      "!=3020",
+      "https",
+    ])
+    expect(ports(`${line} range radius radius-acct`)).toEqual(["1645-1646"])
+    expect(checkRules(parseAcl("permit tcp any any eq kerberos").rules)[0].resolved?.ports).toEqual(
+      [{ from: 88, to: 88 }]
+    )
+  })
+
+  it("reads the protocol words of asa, where icmp and icmp6 are two", () => {
+    const line = "access-list OUT extended"
+    const parsed = parseAcl(`${line} permit icmp6 any any
+${line} deny icmp any any
+${line} permit pptp any host 192.0.2.10
+${line} permit ipsec any host 192.0.2.10
+${line} permit 0 any host 192.0.2.10
+${line} permit ssh any any
+${line} permit icmp 2001:db8::/32 any
+${line} permit ip any any`)
+    expect(parsed.rules.map((r) => [r.protocol, r.source])).toEqual([
+      ["icmp", "any6"],
+      ["icmp", "any4"],
+      ["gre", "any"],
+      ["esp", "any"],
+      ["ip", "any"],
+    ])
+    expect(parsed.rest).toBe("permit")
+    expect(parsed.unread.map((item) => item.line)).toEqual([6, 7])
+  })
+
+  it("reads an asa standard list as destinations, whatever its name", () => {
+    const parsed = parseAcl(`access-list 10 standard permit 10.0.0.0 255.0.0.0
+access-list 10 standard deny any4`)
+    expect(parsed).toMatchObject({ name: "10", kind: "extended", unread: [] })
+    expect(parsed.rules).toMatchObject([
+      { action: "permit", source: "any", destination: "10.0.0.0/255.0.0.0" },
+      { action: "deny", source: "any", destination: "any4" },
+    ])
+    expect(parseAcl("access-list 10 extended permit tcp any any eq 443").kind).toBe("extended")
+  })
+
+  const order = (text: string) => parseAcl(text).rules.map((r) => `${r.action} ${r.port}`)
+
+  it("puts a line where its number does, as the device would", () => {
+    const typed = `ip access-list extended OUTSIDE-IN
+ 10 permit tcp any host 192.0.2.10 eq 443
+ 20 permit ip any any
+ 15 deny tcp any any eq 23`
+    const twice = typed.replace("\n 15", "\n!\nip access-list extended OUTSIDE-IN\n 15")
+    for (const text of [typed, twice, typed.slice(typed.indexOf("\n"))]) {
+      expect(parseAcl(text)).toMatchObject({ rest: "permit", reordered: true, unread: [] })
+      expect(order(text)).toEqual(["permit 443", "deny 23"])
+    }
+    // a line without a number goes ten below the last one
+    const global = `access-list 101 permit tcp any any eq 80
+access-list 101 permit tcp any any eq 81
+ip access-list extended 101
+ 15 deny tcp any any eq 82
+ permit tcp any any eq 83
+ 25 deny tcp any any eq 84`
+    expect(order(global)).toEqual(["permit 80", "deny 82", "permit 81", "deny 84", "permit 83"])
+    const shown = `IPv6 access list V6
+    permit tcp any any eq 22 (3 matches) sequence 20
+    deny tcp any any eq 23 sequence 10`
+    expect(order(shown)).toEqual(["deny 23", "permit 22"])
+    expect(parseAcl("10 permit tcp any any 80\n20 deny udp any any 53").reordered).toBe(false)
+  })
+
+  it("inserts an asa line above the one that holds its place, remarks counted", () => {
+    const line = "access-list OUT"
+    const list = `${line} remark web
+${line} extended permit tcp any any eq 80
+${line} extended permit tcp any any eq 81`
+    const insert = (at: number) =>
+      order(`${list}\n${line} line ${at} extended deny tcp any any eq 82`)
+    expect(insert(1)).toEqual(["deny 82", "permit 80", "permit 81"])
+    expect(insert(3)).toEqual(["permit 80", "deny 82", "permit 81"])
+    expect(insert(4)).toEqual(["permit 80", "permit 81", "deny 82"])
+  })
+
+  const unused = (text: string) =>
+    parseAcl(text).unread.map(({ line, reason }) => `${line}: ${reason}`)
+
+  it("refuses a number that is taken, but not to an object group written out", () => {
+    const taken = (header: string) => `${header}
+ 10 permit tcp any any eq 80
+ 10 permit tcp any any eq 81
+ 20 deny ip any any`
+    expect(order(taken("ip access-list extended A"))).toEqual(["permit 80"])
+    expect(unused(taken("ip access-list extended A"))).toEqual([
+      "3: Number 10 is taken by a line above, and Cisco IOS refuses a second one.",
+    ])
+    expect(parseAcl(taken("IP access list A"))).toMatchObject({ unread: [], reordered: false })
+    expect(order(taken("IP access list A"))).toEqual(["permit 80", "permit 81"])
+    // what ios does for ipv4 is no answer for a list of another kind
+    const six = "ipv6 access-list A\n sequence 10 permit tcp any any\n sequence 10 deny udp any any"
+    expect(unused(six)).toEqual([expect.stringContaining("Devices differ")])
+  })
+
+  it("ignores a line that a cisco list already has, wherever its number would put it", () => {
+    const again = (header: string) => `${header}
+ 10 permit ip any any
+ 20 deny tcp any any eq telnet
+ 5 deny tcp any any eq 23`
+    const second = "4: The list already has this line, and Cisco IOS ignores a second one."
+    expect(order(again("ip access-list extended A"))).toEqual(["permit ", "deny telnet"])
+    expect(unused(again("ip access-list extended A"))).toEqual([second])
+    // nx-os takes the second, which is how a rule is moved there
+    expect(order(again("ip access-list A"))).toEqual(["deny 23", "permit ", "deny telnet"])
+    const asa =
+      "access-list OUT extended permit ip any any\naccess-list OUT extended deny udp any any"
+    expect(unused(`${asa}\naccess-list OUT line 1 extended deny udp any any`)).toEqual([
+      second.replace("4:", "3:").replace("IOS", "ASA"),
+    ])
+    const remarked = `ip access-list extended A\n remark web\n 10 permit tcp any any eq 443`
+    expect(checkRules(parseAcl(remarked).rules)[0].resolved?.comment).toBe("web")
+  })
+
+  it("carries out a line that takes another one out", () => {
+    const list = `ip access-list extended A
+ 10 permit tcp any any eq 80
+ 20 deny tcp any any eq 23
+ 30 permit ip any any`
+    const after = `\n no 20\n 20 deny tcp any any range 22 23`
+    expect(parseAcl(list + after)).toMatchObject({ rest: "permit", unread: [] })
+    expect(order(list + after)).toEqual(["permit 80", "deny 22-23"])
+    expect(order(`${list}\n no deny tcp any any eq telnet`)).toEqual(["permit 80"])
+    // the next line without a number goes below what is left
+    expect(order(`${list}\n no 30\n permit udp any any\n 25 deny udp any any eq 1`)).toEqual([
+      "permit 80",
+      "deny 23",
+      "deny 1",
+      "permit ",
+    ])
+    expect(unused(`${list}\n no 40`)).toEqual([expect.stringMatching(/^5: .*was not read here/)])
+    const asa = [80, 81, 82].map((at) => `access-list OUT extended permit tcp any any eq ${at}`)
+    const move = `${asa.join("\n")}\nno ${asa[1]}\naccess-list OUT line 1 extended permit tcp any any eq 81`
+    expect(order(move)).toEqual(["permit 81", "permit 80", "permit 82"])
+    // ios takes the whole of a numbered list away, even when one line is named
+    const old = "access-list 101 permit tcp any any eq 80\naccess-list 101 permit tcp any any eq 81"
+    for (const no of ["no access-list 101", "no access-list 101 permit tcp any any eq 80"]) {
+      const parsed = parseAcl(`${old}\n${no}\naccess-list 101 permit tcp any any eq 82`)
+      expect(parsed.rules.map((r) => r.port)).toEqual(["82"])
+      expect(parsed).toMatchObject({ name: "101", others: [], unread: [] })
+    }
   })
 
   it("lists what it skipped with its line, and names other lists", () => {
@@ -362,6 +543,89 @@ describe("review", () => {
     expect(review("permit tcp any 10.0.0.5 443")).toEqual([])
   })
 
+  it("names the family when a rule for anywhere covers only one", () => {
+    const [open] = reviewRules(resolve("permit ip any4 any4\ndeny tcp any6 any6 22"), "deny")
+    expect(open.title).toBe("Rule 1 permits all IPv4 traffic from anywhere to anywhere.")
+    expect(open.why).toBe("Nothing below it can block an IPv4 packet.")
+    const [admin] = reviewRules(resolve("permit tcp any6 any6 22"), "deny")
+    expect(admin.title).toBe("Rule 1 opens SSH (22) to any IPv6 source.")
+    const [hidden] = reviewRules(resolve("deny icmp any6 any6\npermit icmp any6 any6 8"), "deny")
+    expect(hidden.evidence).toContain("deny icmp any6 to any6")
+  })
+
+  it("leaves out of a warning what a rule above denies", () => {
+    const titles = (text: string) => reviewRules(resolve(text), "deny").map(({ title }) => title)
+    const low = "allow tcp any any 1-1023"
+    const rest = "Telnet (23), Windows RPC (135), NetBIOS (139) and SMB (445) to any source"
+    expect(titles(`deny tcp any any 22\n${low}`)).toEqual([`Rule 2 opens ${rest}.`])
+    // a rule for each family closes the port as well as one for both
+    expect(titles(`deny tcp any4 any4 22\ndeny tcp any6 any6 22\n${low}`)).toEqual([
+      `Rule 3 opens ${rest}.`,
+    ])
+    expect(titles("deny tcp any any 22,23\nallow tcp any any 22-25")).toEqual([])
+    const but = ", except what a rule above it denies."
+    expect(titles("deny ip any 192.0.2.10\nallow tcp any 192.0.2.10,192.0.2.11 22")).toEqual([
+      `Rule 2 opens SSH (22) to any source${but}`,
+    ])
+    expect(titles("deny tcp any any 22,23,3389\nallow tcp any 192.0.2.0/24")).toEqual([
+      `Rule 2 opens every TCP port on 192.0.2.0/24 to any source${but}`,
+    ])
+    expect(titles("deny tcp any any 23\npermit ip any any")).toEqual([
+      `Rule 2 permits everything from anywhere to anywhere${but}`,
+    ])
+    expect(titles("deny udp any any 53\nallow tcp+udp any any 22")).toEqual([
+      "Rule 2 opens SSH (22) to any source.",
+    ])
+  })
+
+  it("speaks of the rules the config holds, and of the family it is for", () => {
+    const titles = (id: string, text: string, options?: Options) =>
+      reviewOnPlatform(platformById(id)!, specFor(id, text, options)).map(({ title }) => title)
+    const telnet = "deny tcp any any 22\nallow tcp any any 22-23"
+    expect(titles("cisco-ios", telnet)).toEqual(["Rule 2 opens Telnet (23) to any source."])
+    // a deny that the config does not hold closes nothing
+    expect(titles("aws-sg", telnet)).toEqual([
+      "Rule 2 opens SSH (22) and Telnet (23) to any source.",
+    ])
+    const again = "allow tcp 10.0.0.0/8 any 22\ndeny tcp any any 22\nallow tcp any any 22"
+    const never = "Rule 3 never matches: rule 2 denies all of it first."
+    expect(titles("cisco-ios", again)).toEqual([never])
+    expect(titles("windows-firewall", again)).toEqual(["Rule 3 opens SSH (22) to any source."])
+    // aws leaves rule 3 out as well, so it opens nothing
+    expect(titles("aws-sg", again)).toEqual([never])
+    const gap =
+      "allow tcp 10.0.5.0 0.255.0.255 192.0.2.10 443\nallow tcp 10.1.5.0/24 192.0.2.10 443"
+    expect(titles("iptables", gap)).toEqual([expect.stringContaining("Rule 2 is never reached")])
+    expect(titles("pf", gap)).toEqual([])
+    // the last word on ipv6 is a deny, which no policy says
+    const open = { rest: "permit" } as const
+    const web = "allow tcp 10.0.0.0/8 any 443"
+    const every = "is blocked: every rule permits, and so does the last line."
+    expect(titles("fortinet-fortios", web, open)).toEqual([`No IPv4 traffic ${every}`])
+    expect(titles("fortinet-fortios", `${web}\nallow tcp ::/0 any 443`, open)).toEqual([
+      `Nothing ${every}`,
+    ])
+    expect(titles("azure-nsg", web, open)).toEqual([`Nothing ${every}`])
+    expect(titles("cisco-ios", "deny tcp any any 23")).toEqual([
+      "This list allows no IPv4 traffic: every rule denies, and so does the last line.",
+    ])
+  })
+
+  it("does not call a machine's own outbound rules open to others", () => {
+    const own = (id: string) => platformById(id)!.sendsOut === true
+    expect(ACL_PLATFORMS.filter(({ id }) => own(id)).map(({ id }) => id)).toEqual([
+      "mikrotik-routeros",
+      "iptables",
+      "nftables",
+      "aws-sg",
+      "azure-nsg",
+      "windows-firewall",
+    ])
+    const rules = resolve("permit tcp any any 22\npermit tcp any 10.0.0.5")
+    expect(reviewRules(rules, "deny")).toHaveLength(2)
+    expect(reviewRules(rules, "deny", { outgoing: true })).toEqual([])
+  })
+
   it("says when a list lets nothing through, unless a rule says so itself", () => {
     const block = "deny ip 192.168.50.0/24 any"
     for (const rest of ["deny", "deny-log"] as const) {
@@ -440,6 +704,245 @@ permit tcp any any established`
       error: "Add the destination port, such as 443.",
     })
     expect(parsePacket("tcp 10.0.0.1 2001:db8::1 443")).toMatchObject({ ok: false })
+    expect(parsePacket("icmpv6 10.0.0.1 10.0.0.2")).toMatchObject({ ok: false })
+    expect(parsePacket("icmpv6 2001:db8::1 2001:db8::2")).toMatchObject({ ok: true })
+  })
+
+  it("reads an icmp type and its code the way a rule does", () => {
+    const icmp = (text: string) => {
+      const read = parsePacket(text)
+      return read.ok ? read.packet.icmp : read.error
+    }
+    const four = "icmp 10.1.2.3 192.0.2.10"
+    for (const text of ["3 4", "3/4", "type 3 code 4", "unreachable 4", "packet-too-big"]) {
+      expect(icmp(`${four} ${text}`)).toEqual({ type: 3, code: 4 })
+    }
+    expect(icmp("icmp 2001:db8::1 2001:db8::2 unreachable 4")).toEqual({ type: 1, code: 4 })
+    expect(icmp(four)).toEqual({ type: 8, code: 0 })
+    expect(icmp(`${four} 3 4 5`)).toMatch(/"5" does not fit/)
+    expect(icmp(`${four} 3 400`)).toMatch(/0 to 255/)
+    expect(icmp(`${four} port-unreachable 4`)).toMatch(/already says the code/)
+    // a name reads the same with spaces, and a reply is never the request
+    const reply = { type: 0, code: 0 }
+    for (const text of ["echo reply", "ping reply", "echo-reply", "established", "reply"]) {
+      expect(icmp(`${four} ${text}`)).toEqual(reply)
+      expect(verdict("allow icmp any any echo-reply", `${four} ${text}`)).toBe("permit 1")
+    }
+    expect(icmp(`${four} echo request`)).toEqual({ type: 8, code: 0 })
+    expect(icmp(`${four} port unreachable`)).toEqual({ type: 3, code: 3 })
+    expect(icmp("icmp 2001:db8::1 2001:db8::2 time exceeded")).toEqual({ type: 3, code: 0 })
+    expect(parsePacket("udp 10.0.0.1 10.0.0.2 echo reply")).toMatchObject({
+      packet: { port: 7, established: true },
+    })
+    expect(verdict("permit icmp any any 3 4", `${four} 3 4`)).toBe("permit 1")
+    expect(verdict("permit icmp any any echo", `${four} 8 0`)).toBe("permit 1")
+  })
+
+  const answer = (id: string, text: string, packet: string, options: Options = {}) => {
+    const parsed = parsePacket(packet)
+    if (!parsed.ok) throw new Error(parsed.error)
+    return testOnPlatform(platformById(id)!, specFor(id, text, options), parsed.packet)
+  }
+  const ask = (...args: Parameters<typeof answer>) => {
+    const { action, rule: matched, because } = answer(...args)
+    return `${action}: ${because ?? matched?.number ?? "last"}`
+  }
+  const said = (...args: Parameters<typeof answer>) =>
+    [ask(...args), ...(answer(...args).asides ?? [])].join(" ")
+
+  it("gives the answer of the config when a rule is left out of it", () => {
+    const open = { rest: "permit" } as const
+    const out = "Rule 1 matches this packet, but is not in this config."
+    expect(said("aws-sg", "deny tcp any any 25", "tcp 10.0.0.1 192.0.2.10 25", open)).toBe(
+      `permit: last ${out}`
+    )
+    const web = "tcp 198.51.100.7 192.0.2.10 443"
+    const standard = { kind: "standard", name: "10" } as const
+    const list = "permit tcp any 192.0.2.10 443\npermit ip 10.0.0.0/8 any"
+    expect(said("cisco-ios", list, web, standard)).toBe(`deny: last ${out}`)
+    expect(said("cisco-ios", list, "tcp 10.0.0.7 192.0.2.10 443", standard)).toBe(
+      `permit: 2 ${out}`
+    )
+    expect(said("cisco-ios", list, web)).toBe("permit: 1")
+    expect(said("azure-nsg", "permit gre any any", "gre 10.0.0.1 10.0.0.2")).toBe(
+      `deny: last ${out}`
+    )
+    // rule 2 has no line either, as the list never reaches it
+    const three = "deny tcp any any 22\npermit tcp 10.0.0.0/8 any 22\npermit tcp 192.168.0.0/16 any"
+    expect(said("aws-sg", three, "tcp 10.1.1.1 192.0.2.10 22")).toBe(
+      "deny: last Rules 1, 2 match this packet, but are not in this config."
+    )
+    const all = "deny ip 0.0.0.0/0 any\npermit tcp any any 443"
+    expect(said("aws-sg", all, web, open)).toBe(`permit: 2 ${out}`)
+    expect(said("aws-sg", all, "tcp 10.1.1.1 192.0.2.10 22", open)).toBe(
+      "deny: 1 Rule 1 has no line of its own, but because of it the last line leaves out IPv4."
+    )
+    // the group denies this by itself, whatever the rule says
+    const six = "deny ipv6 any any\nallow tcp any any 443"
+    expect(said("aws-sg", six, "tcp 2001:db8::1 2001:db8::2 80")).toBe(`deny: last ${out}`)
+    expect(said("aws-sg", six, "tcp 2001:db8::1 2001:db8::2 443")).toBe(`permit: 2 ${out}`)
+    expect(
+      said(
+        "windows-firewall",
+        "permit tcp 10.0.0.0/8 any 3389\ndeny tcp any any 3389",
+        "tcp 192.168.1.1 192.0.2.10 3389",
+        open
+      )
+    ).toMatch(/^deny: 2 .*no config yet/)
+  })
+
+  it("agrees with what the notes say an nsg and windows leave alone", () => {
+    const six = "icmp 2001:db8::1 2001:db8::2"
+    for (const list of ["permit icmp any any", "deny ip any any"]) {
+      expect(ask("azure-nsg", list, six)).toBe("null: an NSG cannot filter ICMP for IPv6.")
+    }
+    const router = "icmp fe80::1 ff02::1 router-advertisement"
+    const dhcp = "udp 192.168.1.1:67 192.168.1.20 68"
+    const past = "Rule 1 matches this packet, but this config lets it past that rule."
+    for (const [list, packet, stopped] of [
+      ["deny icmp any any", router, six],
+      ["deny udp any any", dhcp, "udp 192.168.1.1:67 192.168.1.20 69"],
+    ]) {
+      const open = { rest: "permit" } as const
+      expect(said("windows-firewall", list, packet, open)).toContain(`permit: last ${past}`)
+      expect(said("windows-firewall", list, stopped, open)).toBe("deny: 1")
+      expect(said("windows-firewall", list, packet)).toMatch(
+        /^deny: last Rule 1 matches this packet.* An allow rule that is already on this computer/
+      )
+    }
+    // the default block is that rule here, and it gives way to the allow rules on the machine
+    expect(said("windows-firewall", "deny ip any any", dhcp, { rest: "permit" })).toBe(
+      "deny: 1 An allow rule that is already on this computer can still let it in."
+    )
+  })
+
+  it("says which traffic a cloud or a host config never filters", () => {
+    const web = "allow tcp any any 443"
+    const out = { direction: "out" } as const
+    for (const packet of [
+      "udp 10.0.0.5 169.254.169.253 53",
+      "tcp 10.0.0.5 169.254.169.254 80",
+      "udp fd00:ec2::123 2001:db8::5 50000",
+      "udp 2001:db8::5 fd00:0ec2::0253 53",
+    ]) {
+      expect(ask("aws-sg", web, packet, out)).toMatch(
+        /^null: a security group does not filter traffic to or from (?:the )?(?:Amazon|instance)/
+      )
+    }
+    expect(ask("aws-sg", web, "udp 10.0.0.5 169.254.1.1 53", out)).toBe("deny: last")
+    expect(ask("azure-nsg", web, "udp 10.0.0.5 168.63.129.16 53", out)).toMatch(
+      /^null: by default an NSG does not filter traffic to 168\.63\.129\.16/
+    )
+    // a health probe comes from there, and the rules can stop it
+    expect(ask("azure-nsg", web, "tcp 168.63.129.16 10.0.0.5 80")).toBe("deny: last")
+    // the server is the cloud's, so a request that comes in is for one of your own
+    for (const id of ["aws-sg", "azure-nsg"]) {
+      for (const packet of ["udp 0.0.0.0:68 255.255.255.255 67", "udp 10.0.0.5 10.0.0.1 67"]) {
+        expect(ask(id, web, packet, out)).toMatch(/^null: .*does not filter .*DHCP\.$/)
+        expect(ask(id, web, packet)).toBe("deny: last")
+      }
+      expect(ask(id, web, "udp 10.0.0.1:67 10.0.0.5 68")).toMatch(/^null/)
+      expect(ask(id, web, "udp 10.9.0.1:67 10.0.0.5 67", out)).toBe("deny: last")
+    }
+    const own = "tcp 127.0.0.1 127.0.0.1 5432"
+    for (const id of ["iptables", "nftables", "pf"]) {
+      expect(ask(id, web, own, { direction: "in" })).toMatch(/^null: this config does not touch/)
+      expect(ask(id, web, own.replaceAll("127.0.0.1", "::1"), { direction: "in" })).toMatch(/^null/)
+    }
+    expect(ask("iptables", web, own, { direction: "in", iface: "lo" })).toBe("deny: last")
+    // from elsewhere the address is spoofed, and a rule against that is there to be tested
+    const bogon = "deny ip 127.0.0.0/8 any\nallow ip any any"
+    for (const id of ["iptables", "nftables", "pf"]) {
+      const spoofed = "tcp 127.0.0.1 192.0.2.10 80"
+      expect(ask(id, bogon, spoofed, { direction: "in", iface: "eth0" })).toBe("deny: 1")
+      expect(ask(id, bogon, "tcp 198.51.100.7 127.0.0.1 22", { direction: "in" })).toBe("permit: 2")
+    }
+    expect(ask("nftables", bogon, own, { direction: "forward" })).toBe("deny: 1")
+    expect(ask("cisco-ios", web, own)).toBe("deny: last")
+  })
+
+  it("lets an asa reply through by itself for tcp, udp and sctp only", () => {
+    const web = "allow tcp any 192.0.2.10 443"
+    const reply = (protocol: string) => said("cisco-asa", web, `${protocol} established`)
+    for (const protocol of ["tcp 8.8.8.8:443 192.0.2.5 50000", "udp 8.8.8.8:53 192.0.2.5 50000"]) {
+      expect(reply(protocol)).toMatch(/^permit: ASA lets replies through/)
+    }
+    expect(reply("sctp 8.8.8.8 192.0.2.5")).toMatch(/^permit: ASA/)
+    for (const message of ["", " echo-reply"]) {
+      expect(reply(`icmp 8.8.8.8 192.0.2.5${message}`)).toBe(
+        "deny: last ASA lets a ping reply through without a rule only when ICMP inspection is turned on."
+      )
+    }
+    expect(reply("gre 1.1.1.1 192.0.2.5")).toBe(
+      "deny: last ASA lets replies through without a rule for TCP, UDP and SCTP only."
+    )
+    const ping = "icmp 8.8.8.8 192.0.2.5 echo-reply established"
+    expect(said("cisco-asa", "allow icmp any any echo-reply", ping)).toBe("permit: 1")
+    expect(ask("paloalto-panos", web, ping)).toMatch(/^permit: PAN-OS/)
+  })
+
+  it("gives the answer of the platform for a reply, and for a family its config leaves out", () => {
+    const web = "permit tcp any 192.0.2.10 443"
+    const reply = "tcp 203.0.113.5 443 192.0.2.10 50000 established"
+    const stateless = ACL_PLATFORMS.filter((platform) => !platform.stateful)
+    expect(stateless.map(({ id }) => id)).toEqual([
+      "cisco-ios",
+      "cisco-nxos",
+      "arista-eos",
+      "juniper-junos",
+    ])
+    for (const { id, stateful } of ACL_PLATFORMS) {
+      expect(ask(id, web, reply)).toBe(
+        stateful
+          ? `permit: ${stateful} lets replies through for every connection it allowed.`
+          : "deny: last"
+      )
+      const ping = ["echo reply", "ping reply", "echo-reply", "reply", "0"].map((message) =>
+        ask(id, web, `icmp 8.8.8.8 192.0.2.10 ${message}`)
+      )
+      expect(new Set(ping)).toEqual(
+        new Set([stateful && id !== "cisco-asa" ? ping[0] : "deny: last"])
+      )
+      expect(ping[0].startsWith("permit")).toBe(!!stateful && id !== "cisco-asa")
+      // the config says the same about a rule written for replies
+      const [note] = build(
+        id,
+        "permit tcp any any established\npermit tcp any any 443"
+      ).notes.filter((line) => line.includes("is not written"))
+      expect(note?.includes(`${stateful} already lets replies through`) ?? false).toBe(!!stateful)
+    }
+
+    const telnet = "tcp 2001:db8::1 2001:db8::2 23"
+    const open = { rest: "permit" } as const
+    // a security group cannot hold these denies
+    for (const { id, otherFamily } of ACL_PLATFORMS.filter((platform) => !platform.allowOnly)) {
+      expect(ask(id, "deny tcp any any 23", telnet, open)).toMatch(
+        otherFamily === "passes"
+          ? /^permit: this config covers IPv4 only and IPv6 traffic passes/
+          : otherFamily === "denied"
+            ? /^deny: this config covers IPv4 only and FortiOS denies IPv6/
+            : /^deny: 1$/
+      )
+      expect(ask(id, "deny tcp ::/0 any 23", telnet, open)).toBe("deny: 1")
+    }
+    // the discovery lines go in above the deny that would drop them, and no rule writes them
+    const solicit = "icmp fe80::1 2001:db8::5 nd-ns"
+    const six = "permit tcp any 2001:db8::5 443\ndeny icmp any any"
+    for (const { id, discovery } of ACL_PLATFORMS) {
+      const found = ask(id, six, solicit, { direction: "in" })
+      const typed = ask(id, `deny icmp any any nd-ns\n${six}`, solicit, { direction: "in" })
+      if (id === "azure-nsg") {
+        expect([found, typed].every((text) => text.startsWith("null"))).toBe(true)
+        continue
+      }
+      if (discovery) expect(found).toMatch(/^permit: this config lets IPv6 neighbour discovery/)
+      else expect(found).toBe(id === "windows-firewall" ? "deny: last" : "deny: 2")
+      expect(typed).toBe("deny: 1")
+    }
+    expect(ask("cisco-ios", six, "icmp fe80::1 2001:db8::5 router-advertisement")).toBe("deny: 2")
+    expect(ask("cisco-ios", "permit ip any any", telnet, { kind: "standard" })).toMatch(
+      /^permit: this/
+    )
   })
 })
 
@@ -514,6 +1017,17 @@ describe("cisco ios", () => {
       " deny ipv6 any any",
       "exit",
     ])
+  })
+
+  it("numbers the protocols an ipv6 list has no word for", () => {
+    const list =
+      "permit ospf ::/0 any\npermit gre ::/0 any\npermit esp ::/0 any\npermit pim ::/0 any"
+    const words = (id: string) =>
+      rows(id, list).flatMap((line) => /permit (\S+) any any$/.exec(line)?.[1] ?? [])
+    expect(words("cisco-ios").slice(0, 4)).toEqual(["89", "47", "esp", "103"])
+    expect(words("cisco-nxos").slice(0, 4)).toEqual(["89", "47", "esp", "103"])
+    expect(words("arista-eos").slice(0, 4)).toEqual(["ospf", "47", "50", "103"])
+    expect(build("cisco-ios", "permit ospf any any").text).toContain("permit ospf any any")
   })
 
   it.each(["cisco-ios", "cisco-nxos", "arista-eos"])(
@@ -703,6 +1217,29 @@ describe("linux and bsd", () => {
     expect(lists).toHaveLength(20)
   })
 
+  it("refuses a chain name iptables already has, which would change a live chain", () => {
+    const { nameError } = platformById("iptables")!
+    for (const name of ["INPUT", "OUTPUT", "FORWARD", "DROP", "ACCEPT", "LOG", "TEE"]) {
+      expect(nameError(name, "extended")).toMatch(/has its own/)
+    }
+    for (const name of ["WEB-IN", "INPUT-WEB", "input"]) {
+      expect(nameError(name, "extended")).toBeNull()
+    }
+    expect(build("iptables", "permit tcp any any 443").notes.join(" ")).toContain(
+      "If WEB-IN already exists"
+    )
+  })
+
+  it("keeps an nftables comment to the 128 bytes nft takes, on a whole character", () => {
+    const comment = (text: string) =>
+      /comment "([^"]*)"/.exec(build("nftables", `permit tcp any any 443 # ${text}`).text)![1]
+    const bytes = (text: string) => new TextEncoder().encode(text).length
+    expect(comment("a".repeat(300))).toBe("a".repeat(128))
+    expect(comment("\u0434".repeat(100))).toBe("\u0434".repeat(64))
+    expect(comment(`a${"\u{1f600}".repeat(40)}`)).toBe(`a${"\u{1f600}".repeat(31)}`)
+    expect(bytes(comment(`"\\${"\u65e5".repeat(60)}`))).toBeLessThanOrEqual(128)
+  })
+
   it("keeps iptables log prefixes inside the kernel's 29 characters", () => {
     const output = build("iptables", "permit tcp any any 443 log", { name: "A".repeat(28) }).text
     expect(/--log-prefix '([^']*)'/.exec(output)![1].length).toBeLessThanOrEqual(29)
@@ -730,6 +1267,61 @@ describe("linux and bsd", () => {
     ])
   })
 
+  it.each([
+    ["cisco-ios", / nd-ns$/, /^deny icmp any any$/],
+    ["cisco-nxos", / nd-ns$/, / deny icmp any any$/],
+    ["arista-eos", / neighbor-solicitation$/, / deny icmpv6 any any$/],
+    ["juniper-junos", / icmp-type 135$/, /rule-2 then discard$/],
+    ["mikrotik-routeros", /icmp-options=135/, /action=drop protocol=icmpv6$/],
+    ["iptables", /--icmpv6-type 135 -j ACCEPT$/, /-p ipv6-icmp -j DROP$/],
+    ["nftables", /nd-neighbor-solicit/, /ipv6-icmp } drop$/],
+    ["pf", /icmp6-type { 133, 134, 135, 136 }$/, /^block .* icmp6 from any to any$/],
+  ])("%s lets neighbour discovery through above a deny that would drop it", (id, permit, deny) => {
+    for (const rest of ["deny", "permit"] as const) {
+      const options = { rest, direction: "in" } as const
+      const list = "permit tcp any 2001:db8::5 443\ndeny icmp any any"
+      const output = build(id, list, options)
+      // the rule for both families is in the ipv4 list too, which comes first
+      const at = (match: RegExp) =>
+        output.text.split("\n").findLastIndex((line) => match.test(line.trim()))
+      expect(at(permit)).toBeGreaterThan(-1)
+      expect(at(permit)).toBeLessThan(at(deny))
+      expect(output.notes.join(" ")).toContain("above rule 2")
+      // one line written out, or a network denied whole, is taken at its word
+      for (const other of [
+        "deny icmp any any nd-ns",
+        "deny ip 2001:db8:bad::/48 any",
+        "deny ip 2001:db8:bad::/48 any\npermit ip any any",
+        "deny ip 2001:db8:1::66 any\npermit tcp 2001:db8:1::/64 any 22",
+      ]) {
+        expect(build(id, other, options).notes.join(" ")).not.toContain("neighbour discovery")
+      }
+      // the link itself, and a network the list lets in, both need it
+      for (const near of [
+        "permit tcp any 2001:db8::5 443\ndeny ip fe80::/10 any",
+        "permit tcp 2001:db8:1::/64 any 22\ndeny icmp 2001:db8:1::/64 any",
+        "permit tcp any 2001:db8::5 443\ndeny icmp 2001:db8:1::/64 any",
+      ]) {
+        expect(build(id, near, options).notes.join(" ")).toContain("above rule 2")
+      }
+      // two rules that never meet mean the same in either order
+      const reversed = "deny icmp 2001:db8:1::/64 any\npermit tcp 2001:db8:1::/64 any 22"
+      expect(build(id, reversed, options).notes.join(" ")).toContain("above rule 1")
+      // the last line can be what lets the network in
+      const alone = build(id, "deny icmp 2001:db8:1::/64 any", options).notes.join(" ")
+      expect(alone.includes("above rule 1")).toBe(rest === "permit")
+    }
+  })
+
+  it("matches ah for ipv6 with the module, as ip6tables never sees it as a protocol", () => {
+    expect(rows("iptables", "permit ah 10.0.0.0/8 any\npermit ah ::/0 any")).toEqual(
+      expect.arrayContaining([
+        "iptables -A WEB-IN -p ah -s 10.0.0.0/8 -j ACCEPT",
+        "ip6tables -A WEB-IN -m ah -j ACCEPT",
+      ])
+    )
+  })
+
   it("drops a prefix inside another, which nftables calls a conflict", () => {
     expect(build("nftables", "permit tcp 10.0.0.0/8,10.1.0.0/16 any 22").text).toContain(
       "ip saddr 10.0.0.0/8 tcp dport 22 accept"
@@ -737,7 +1329,11 @@ describe("linux and bsd", () => {
   })
 
   it("writes pf rules that stop at the first match", () => {
+    expect(rows("pf", "permit tcp any any 443", { direction: "out" })[0]).toBe(
+      "pass in on ! lo0 all"
+    )
     expect(rows("pf", MIXED, { iface: "em0", rest: "deny-log" })).toEqual([
+      "pass out on em0 all",
       "# web",
       "pass in log quick on em0 inet proto tcp from 10.0.0.0/8 to 192.0.2.10/32 port { 80, 443 }",
       "block in quick on em0 inet proto udp from 10.1.0.0/16 to any port 53",
@@ -803,6 +1399,69 @@ describe("clouds and windows", () => {
     expect(unsafe.problems).toMatchObject([{ number: 1 }])
   })
 
+  it("never opens an aws group past a rule that denies everything", () => {
+    const cidrs = (list: string) => {
+      const { text, problems } = build("aws-sg", list, { rest: "permit" })
+      expect(problems).toEqual([])
+      return text
+        .match(/"(?:IpProtocol|CidrIp|CidrIpv6)": "[^"]+"/g)
+        ?.map((row) => row.split('"')[3])
+    }
+    expect(cidrs("permit tcp any any 443\ndeny ip any any")).toEqual(["tcp", "0.0.0.0/0", "::/0"])
+    expect(cidrs("permit tcp any any 443\ndeny ip 0.0.0.0/0 any\ndeny ip ::/0 any")).toEqual([
+      "tcp",
+      "0.0.0.0/0",
+      "::/0",
+    ])
+    // the other family still gets what the last line says
+    expect(cidrs("deny ip 0.0.0.0/0 any")).toEqual(["-1", "::/0"])
+  })
+
+  it("does not call aws traffic denied when an earlier rule lets it in, or open when one denies it", () => {
+    const shown = build("aws-sg", "permit tcp any any 443\ndeny tcp any any 443")
+    expect(shown.problems).toEqual([])
+    expect(shown.notes.join(" ")).not.toContain("Rule 2")
+    const hidden = build("aws-sg", "deny tcp any any 22\npermit tcp 10.0.0.0/8 any 22")
+    expect([hidden.text, hidden.problems]).toEqual(["", []])
+    // there is no file to save then
+    expect(hidden.notes.join(" ")).not.toContain("Save")
+    expect(shown.notes[0]).toContain("Save the rules as WEB-IN.json")
+  })
+
+  it("tells aws to revoke the outbound default only when that blocks something", () => {
+    const notes = (list: string, rest: Rest) =>
+      build("aws-sg", list, { direction: "out", rest }).notes.join(" ")
+    const revoke = "Revoke that rule, or nothing is blocked."
+    expect(notes("permit tcp any any 443", "deny")).toContain(revoke)
+    expect(notes("deny ip ::/0 any", "permit")).toContain(revoke)
+    for (const text of [
+      notes("permit tcp any any 443", "permit"),
+      notes("permit ip any any", "deny"),
+    ]) {
+      expect(text).not.toContain(revoke)
+      expect(text).toContain("add nothing to it")
+    }
+  })
+
+  it("counts aws rules for each family, as the limit does", () => {
+    const list = (count: number) =>
+      Array.from(
+        { length: count },
+        (_, i) => `permit tcp 10.0.${i}.0/24 any 443\npermit tcp 2001:db8:${i}::/48 any 443`
+      ).join("\n")
+    expect(build("aws-sg", list(40)).notes.join(" ")).not.toContain("holds 60")
+    expect(build("aws-sg", list(61)).notes.filter((note) => note.includes("holds 60"))).toEqual([
+      expect.stringContaining("This is 61 IPv4 rules"),
+      expect.stringContaining("This is 61 IPv6 rules"),
+    ])
+  })
+
+  it("says an azure icmp rule for any to any leaves ipv6 out", () => {
+    const notes = (list: string) => build("azure-nsg", list).notes.join(" ")
+    expect(notes("deny icmp any any")).toContain("Rule 1 covers ICMP for IPv4 only")
+    expect(notes("deny icmp 10.0.0.0/8 any")).not.toContain("ICMP for IPv4 only")
+  })
+
   it("gives azure rules a priority each and a deny at the end", () => {
     const output = rows("azure-nsg", "permit tcp+udp 10.0.0.0/8 192.0.2.10 53")
     expect(output).toEqual([
@@ -833,11 +1492,146 @@ describe("clouds and windows", () => {
     expect(output.text).not.toContain("Block")
   })
 
+  it.each(["deny", "permit"] as const)(
+    "keeps a wide windows block off what the computer needs, with the rest on %s",
+    (rest) => {
+      const icmp = build("windows-firewall", "deny icmp any any", { rest })
+      expect(icmp.text).toMatch(/-Protocol ICMPv4$/m)
+      expect(icmp.text).toMatch(/-Protocol ICMPv6 -IcmpType 128$/m)
+      expect(icmp.notes.join(" ")).toMatch(/Rule 1: on IPv6 this stops only ping/)
+      const udp = (list: string, direction: Direction = "in") =>
+        build("windows-firewall", list, { rest, direction }).text.trimEnd()
+      expect(udp("deny udp any any")).toMatch(/-LocalPort 0-67,69-545,547-65535$/)
+      expect(udp("deny udp any any neq 53", "out")).toMatch(
+        /-RemotePort 0-52,54-66,68-546,548-65535$/
+      )
+      expect(udp("deny udp any any 67-68")).toMatch(/-LocalPort 67-68$/)
+      expect(udp("deny icmp any any nd-ns")).toMatch(/-IcmpType 135$/)
+      // each family gives up only its own port, and a far network none
+      expect(udp("deny udp ::/0 any")).toMatch(/-LocalPort 0-545,547-65535$/)
+      expect(udp("deny udp 0.0.0.0/0 any")).toMatch(/-LocalPort 0-67,69-65535$/)
+      expect(udp("deny udp 10.0.0.0/8 any")).toMatch(/-RemoteAddress 10.0.0.0\/8$/)
+      // a network the last line lets in may be on this link
+      expect(udp("deny icmp 2001:db8:bad::/48 any")).toMatch(
+        rest === "permit" ? /2001:db8:bad::\/48 -IcmpType 128$/ : /2001:db8:bad::\/48$/
+      )
+      expect(udp("deny icmp fe80::/10 any")).toMatch(/-IcmpType 128$/)
+      expect(udp("deny icmp 2001:db8:1::/64 any\npermit tcp 2001:db8:1::/64 any 22")).toMatch(
+        /2001:db8:1::\/64 -IcmpType 128$/m
+      )
+      expect(build("windows-firewall", "deny ip fe80::/10 any", { rest }).notes.join(" ")).toMatch(
+        /Rule 1: this also stops IPv6 from finding neighbours/
+      )
+    }
+  )
+
+  it.each([
+    ["permit icmp any any nd-ns\npermit icmp any any nd-na\ndeny icmp any any", 3],
+    ["permit udp any any 68\ndeny udp any any", 2],
+    ["permit udp any any 68\ndeny tcp+udp any any", 2],
+    ["permit icmp any any 8\ndeny icmp ::/0 any", 2],
+  ])("writes a windows block that stops nothing an earlier rule permits: %s", (list, number) => {
+    for (const rest of ["deny", "permit"] as const) {
+      const output = build("windows-firewall", list, { rest })
+      expect(output.problems).toEqual([])
+      expect(output.text).toMatch(new RegExp(`'WEB-IN ${number}[^']*' .*-Action Block`))
+    }
+  })
+
+  it("writes a windows block for one address, which the default block is no match for", () => {
+    const block = (list: string, direction: Direction) =>
+      rows("windows-firewall", list, { direction })
+    expect(block("deny ip any 192.168.1.10", "in")).toEqual([
+      expect.stringMatching(/-Action Block -Protocol Any -LocalAddress 192.168.1.10\/32$/),
+    ])
+    expect(block("deny ip 192.168.1.0/24 any", "out")).toEqual([
+      expect.stringMatching(/-Action Block -Protocol Any -LocalAddress 192.168.1.0\/24$/),
+    ])
+  })
+
+  it("says a windows block is missing where another allow rule could still let traffic in", () => {
+    const output = build(
+      "windows-firewall",
+      "permit tcp 10.0.0.0/8 any 3389\ndeny tcp any any 3389"
+    )
+    expect(output.text).not.toContain("Block")
+    expect(output.problems).toEqual([])
+    expect(output.notes.join(" ")).toMatch(/Rule 2: not written.*unless an allow rule/)
+    expect(output.notes.join(" ")).toContain("Get-NetFirewallRule -Enabled True -Direction Inbound")
+    expect(output.notes.join(" ")).not.toContain("already denied")
+  })
+
+  it("writes no windows config that would only open the computer, or only cut it off", () => {
+    const nothing = (list: string, options: Options) => {
+      const { text, apply, notes, problems } = build("windows-firewall", list, options)
+      expect([text, apply, notes]).toEqual(["", undefined, []])
+      expect(problems).toHaveLength(1)
+    }
+    nothing("deny tcp 10.0.0.0 0.0.255.0 any 445", { rest: "permit" })
+    nothing("permit tcp 10.0.0.0/8 any 3389\ndeny tcp any any 3389", { rest: "permit" })
+    nothing("permit tcp any 10.0.0.1 0.0.255.0 443", { direction: "out" })
+    // the default does what this rule asked
+    const same = build("windows-firewall", "deny tcp 10.0.0.0 0.0.255.0 any 445")
+    expect(same.text).toContain("-DefaultInboundAction Block")
+  })
+
+  it("makes a windows deny for everything the default, not a block that beats every allow", () => {
+    const alone = build("windows-firewall", "deny ip any any")
+    expect(alone.text).toMatch(/^Set-NetFirewallProfile .* -DefaultInboundAction Block\n$/)
+    expect(alone.apply).toBeUndefined()
+    expect(alone.notes.join(" ")).toMatch(/Rule 1: no line is needed.*unless an allow rule/)
+    const hidden = build("windows-firewall", "permit ip any any\ndeny ip any any")
+    expect(hidden.notes.join(" ")).not.toContain("Rule 2")
+    const last = build("windows-firewall", "permit tcp any any 443\ndeny ip any any log", {
+      rest: "permit",
+    })
+    expect(last.text).not.toContain("Block")
+    expect(last.problems).toEqual([])
+    expect(last.apply).toContain("-DefaultInboundAction Block -LogBlocked True")
+  })
+
+  it("turns windows logging on for what was asked, and off again when undone", () => {
+    const rules = "permit tcp any any 443\ndeny tcp any any 445 log"
+    const logged = build("windows-firewall", rules, { rest: "deny-log" })
+    expect(logged.apply).toContain("-LogBlocked True")
+    expect(logged.notes.at(-1)).toMatch(/-DefaultInboundAction Block -LogBlocked False$/)
+    const plain = build("windows-firewall", rules)
+    expect(plain.notes.at(-1)).not.toContain("Log")
+    expect(plain.notes.join(" ")).toContain("Set-NetFirewallProfile -LogBlocked True.")
+  })
+
   it("puts the windows default back when the rules are undone", () => {
     const output = build("windows-firewall", "deny tcp any any 445", { rest: "permit" })
     expect(output.text).toContain("-Action Block")
     expect(output.apply).toContain("-DefaultInboundAction Allow")
     expect(output.notes.at(-1)).toContain("-DefaultInboundAction Block")
+  })
+})
+
+describe("a list for each family", () => {
+  const split = ACL_PLATFORMS.filter((platform) => platform.otherFamily).map(({ id }) => id)
+  const FOUR =
+    /^(ip access-list |set firewall family inet |\/ip firewall filter|iptables -N| +set srcaddr )/m
+  const SIX =
+    /^(ipv6 access-list |set firewall family inet6 |\/ipv6 firewall filter|ip6tables -N| +set srcaddr6 )/m
+
+  it.each(split)("%s keeps the ipv4 part of any to any once a rule names ipv6", (id) => {
+    const both = build(id, "permit tcp any any 443\npermit tcp 2001:db8::/32 any 8080")
+    expect(both.text).toMatch(FOUR)
+    expect(both.text).toMatch(SIX)
+    expect(both.notes.join(" ")).not.toMatch(/IPv[46] (list|only)/)
+  })
+
+  it.each(split)("%s says which family its config leaves out, whatever the last line", (id) => {
+    for (const rest of ["deny", "permit"] as const) {
+      const four = build(id, "permit tcp any any 443", { rest, direction: "in" })
+      const six = build(id, "permit tcp 2001:db8::/32 any 443", { rest, direction: "in" })
+      expect(four.text).not.toMatch(SIX)
+      expect(six.text).not.toMatch(FOUR)
+      expect(four.notes.join(" ")).toMatch(/IPv6 traffic (passes it by|that no policy allows)/)
+      expect(six.notes.join(" ")).toMatch(/IPv4 traffic (passes it by|that no policy allows)/)
+      expect(`${four.notes} ${six.notes}`).not.toContain("Everything else is blocked")
+    }
   })
 })
 

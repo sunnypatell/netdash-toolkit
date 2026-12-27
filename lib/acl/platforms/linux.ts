@@ -5,11 +5,13 @@ import { exceptPort, formatIcmp, formatRange } from "../resolve"
 import {
   DISCOVERY,
   LOCKOUT,
-  V4_ONLY,
   bothAny,
   chunkPorts,
+  discoveryNote,
   doubleQuoted,
+  dropsDiscovery,
   familiesOf,
+  familyNote,
   gapIn,
   hasPorts,
   isAnyProtocol,
@@ -23,17 +25,21 @@ import {
   rulesFor,
   shellQuoted,
   shellWord,
+  skipsLoopback,
   splitStateful,
   stateful,
   type AclPlatform,
   type PlatformOutput,
 } from "./shared"
 
-const locks = (spec: AclSpec): string[] =>
-  spec.direction === "in" && spec.rest !== "permit" ? [LOCKOUT] : []
-
-const ipv4Only = (spec: AclSpec): string[] =>
-  spec.rest !== "permit" && !familiesOf(spec).includes(6) ? [V4_ONLY] : []
+const locks = (spec: AclSpec, families: readonly IpVersion[] = [4, 6]): string[] => {
+  if (spec.direction !== "in" || spec.rest === "permit") return []
+  return families.length > 1
+    ? [LOCKOUT]
+    : [
+        `All other IPv${families[0]} traffic is blocked, your own remote session over IPv${families[0]} included, unless a rule allows it.`,
+      ]
+}
 
 const HOOK = { in: "INPUT", out: "OUTPUT", forward: "FORWARD" } as const
 
@@ -62,11 +68,13 @@ function portFlags(side: "s" | "d", ranges: readonly PortRange[]): string[] {
   )
 }
 
+const AH = 51
+
 const IPTABLES_NAMES: Readonly<Record<number, string>> = {
   6: "tcp",
   17: "udp",
   50: "esp",
-  51: "ah",
+  [AH]: "ah",
   132: "sctp",
 }
 
@@ -82,13 +90,16 @@ function iptablesMatches(rule: ResolvedRule, family: IpVersion): string[] {
       (type) => join(protocol, from, to, type)
     )
   }
-  return rule.protocols.flatMap((protocol) =>
-    portFlags("s", hasPorts(rule) ? rule.sourcePorts : []).flatMap((source) =>
+  return rule.protocols.flatMap((protocol) => {
+    // -p never sees an ipv6 extension header, and ah is one
+    const match =
+      family === 6 && protocol === AH ? "-m ah" : `-p ${IPTABLES_NAMES[protocol] ?? protocol}`
+    return portFlags("s", hasPorts(rule) ? rule.sourcePorts : []).flatMap((source) =>
       portFlags("d", hasPorts(rule) ? rule.ports : []).map((port) =>
-        join(`-p ${IPTABLES_NAMES[protocol] ?? protocol}`, from, to, source, port)
+        join(match, from, to, source, port)
       )
     )
-  )
+  })
 }
 
 function buildIptables(spec: AclSpec): PlatformOutput {
@@ -105,21 +116,26 @@ function buildIptables(spec: AclSpec): PlatformOutput {
       : `! ${side} lo`
   // the kernel cuts a prefix at 29 characters
   const prefix = (label: string) => `'${`${chain}-${label}`.slice(0, 27)}: '`
+  const drops = dropsDiscovery(spec)
 
   for (const family of familiesOf(spec)) {
     const command = family === 4 ? "iptables" : "ip6tables"
     const add = (...parts: Array<string | false>) => out.push(join(command, "-A", chain, ...parts))
     out.push(`${command} -N ${chain}`)
     add("-m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT")
+    const discovery = () => {
+      for (const type of DISCOVERY) add(`-p ipv6-icmp --icmpv6-type ${type} -j ACCEPT`)
+    }
     for (const rule of rulesFor({ ...spec, rules: written }, family)) {
+      if (family === 6 && rule === drops) discovery()
       const comment = rule.comment && `-m comment --comment ${shellQuoted(rule.comment)}`
       for (const match of iptablesMatches(rule, family)) {
         if (rule.log) add(match, `-j LOG --log-prefix ${prefix(String(rule.number))}`)
         add(match, comment, `-j ${rule.action === "permit" ? "ACCEPT" : "DROP"}`)
       }
     }
-    if (family === 6 && spec.rest !== "permit" && spec.direction !== "forward") {
-      for (const type of DISCOVERY) add(`-p ipv6-icmp --icmpv6-type ${type} -j ACCEPT`)
+    if (family === 6 && !drops && spec.rest !== "permit" && spec.direction !== "forward") {
+      discovery()
     }
     if (spec.rest === "deny-log") add(`-j LOG --log-prefix ${prefix("last")}`)
     add(`-j ${spec.rest === "permit" ? "ACCEPT" : "DROP"}`)
@@ -131,13 +147,24 @@ function buildIptables(spec: AclSpec): PlatformOutput {
     problems,
     notes: [
       ...stateful("the chain", replies),
-      ...locks(spec),
-      ...ipv4Only(spec),
-      `The rules sit in a chain of their own, so nothing changes until ${hook} jumps to it.`,
+      ...locks(spec, familiesOf(spec)),
+      ...familyNote(spec),
+      ...discoveryNote(drops),
+      `The rules sit in a new chain, so nothing changes until ${hook} jumps to it. If ${chain} already exists, the first command fails and the next ones add to that chain, so choose another name.`,
       "Rules are gone after a reboot unless you save them with iptables-save.",
     ],
   }
 }
+
+// -N refuses these: the chains of the filter table, and every target
+const IPTABLES_TAKEN = new Set(
+  (
+    "INPUT OUTPUT FORWARD ACCEPT DROP RETURN QUEUE standard AUDIT CHECKSUM CLASSIFY CLUSTERIP " +
+    "CONNMARK CONNSECMARK CT DNAT DNPT DSCP ECN HL HMARK IDLETIMER LED LOG MARK MASQUERADE NETMAP " +
+    "NFLOG NFQUEUE NOTRACK RATEEST REDIRECT REJECT SECMARK SET SNAT SNPT SYNPROXY TCPMSS " +
+    "TCPOPTSTRIP TEE TOS TPROXY TRACE TTL ULOG"
+  ).split(" ")
+)
 
 export const IPTABLES_PLATFORM: AclPlatform = {
   id: "iptables",
@@ -145,14 +172,27 @@ export const IPTABLES_PLATFORM: AclPlatform = {
   directions: ["in", "out", "forward"],
   iface: "",
   ifaceLabel: "Interface",
+  stateful: "the chain",
+  sendsOut: true,
+  cannotFilter: skipsLoopback,
+  otherFamily: "passes",
+  discovery: DISCOVERY,
   extension: "sh",
   mime: "text/plain",
-  nameError: lettersFirst(28),
+  nameError: (name) =>
+    IPTABLES_TAKEN.has(name)
+      ? `iptables has its own ${name}. Choose another name, such as WEB-IN.`
+      : lettersFirst(28)(name),
   build: buildIptables,
 }
 
 const braced = (items: readonly string[]) =>
   items.length === 1 ? items[0] : `{ ${items.join(", ")} }`
+
+// nft refuses the whole file over a comment that is longer, and it counts bytes
+const NFT_COMMENT = new Uint8Array(128)
+const nftComment = (text: string): string =>
+  doubleQuoted(text.slice(0, new TextEncoder().encodeInto(text, NFT_COMMENT).read))
 
 // one expression per way of writing the address: a set of prefixes, then each gapped mask
 function nftAddress(side: "saddr" | "daddr", endpoints: readonly Endpoint[]): string[] {
@@ -214,7 +254,11 @@ function buildNftables(spec: AclSpec): PlatformOutput {
   // the prefix keeps the name clear of nft keywords and of a table already in use
   const table = `acl_${spec.name.toLowerCase().replaceAll("-", "_").replace(/^acl_/, "")}`
   const body = ["ct state established,related accept"]
+  const drops = dropsDiscovery(spec, true)
+  const discovery =
+    "icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept"
   for (const rule of written) {
+    if (rule === drops) body.push(discovery)
     const nfproto =
       rule.family !== null && bothAny(rule) && !isIcmp(rule) ? `meta nfproto ipv${rule.family}` : ""
     const log = rule.log && `log prefix "${spec.name}-${rule.number}: "`
@@ -229,18 +273,14 @@ function buildNftables(spec: AclSpec): PlatformOutput {
               protocol,
               log,
               rule.action === "permit" ? "accept" : "drop",
-              rule.comment && `comment ${doubleQuoted(rule.comment, 120)}`
+              rule.comment && `comment ${nftComment(rule.comment)}`
             )
           )
         }
       }
     }
   }
-  if (spec.rest !== "permit" && spec.direction !== "forward") {
-    body.push(
-      "icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept"
-    )
-  }
+  if (!drops && spec.rest !== "permit" && spec.direction !== "forward") body.push(discovery)
   body.push(
     join(
       spec.rest === "deny-log" && `log prefix "${spec.name}-last: "`,
@@ -275,6 +315,7 @@ function buildNftables(spec: AclSpec): PlatformOutput {
       `Save the config as ${spec.name}.nft first; the commands read that file.`,
       ...stateful("the chain", replies),
       ...locks(spec),
+      ...discoveryNote(drops),
       "Loading the file again replaces the table in one step. The first two lines make that work.",
     ],
   }
@@ -286,6 +327,10 @@ export const NFTABLES_PLATFORM: AclPlatform = {
   directions: ["in", "out", "forward"],
   iface: "",
   ifaceLabel: "Interface",
+  stateful: "the chain",
+  sendsOut: true,
+  cannotFilter: skipsLoopback,
+  discovery: DISCOVERY,
   extension: "nft",
   mime: "text/plain",
   nameError: lettersFirst(40),
@@ -312,9 +357,14 @@ function buildPf(spec: AclSpec): PlatformOutput {
   const on = `on ${spec.iface || "! lo0"}`
   const verdict = (action: ResolvedRule["action"], log: boolean) =>
     join(action === "permit" ? "pass" : "block", spec.direction, log && "log", "quick", on)
-  const out: string[] = []
+  // pf keeps no state for what only its default passes, and the replies would then meet the block
+  const back = `pass ${spec.direction === "in" ? "out" : "in"} ${on} all`
+  const out = [back]
+  const drops = dropsDiscovery(spec, true)
+  const discovery = `${verdict("permit", false)} inet6 proto icmp6 from any to any icmp6-type { ${DISCOVERY.join(", ")} }`
   for (const rule of written) {
     if (problems.some((problem) => problem.number === rule.number)) continue
+    if (rule === drops) out.push(discovery)
     if (rule.comment) out.push(`# ${doubleQuoted(rule.comment).slice(1, -1)}`)
     const start = verdict(rule.action, rule.log)
     const from = braced(prefixesOf(rule.sources).list ?? ["any"])
@@ -347,11 +397,7 @@ function buildPf(spec: AclSpec): PlatformOutput {
       )
     )
   }
-  if (spec.rest !== "permit") {
-    out.push(
-      `${verdict("permit", false)} inet6 proto icmp6 from any to any icmp6-type { ${DISCOVERY.join(", ")} }`
-    )
-  }
+  if (!drops && spec.rest !== "permit") out.push(discovery)
   out.push(`${verdict(spec.rest === "permit" ? "permit" : "deny", spec.rest === "deny-log")} all`)
   return {
     text: lines(out),
@@ -360,7 +406,9 @@ function buildPf(spec: AclSpec): PlatformOutput {
     notes: [
       ...stateful("pf", replies),
       ...locks(spec),
-      "Put these lines in /etc/pf.conf after its set, nat and rdr lines.",
+      ...discoveryNote(drops),
+      `The first line, ${back}, is what pf does by default. Written out, it also remembers those connections and lets their replies through.`,
+      "Put these lines in /etc/pf.conf after its set, nat and rdr lines, and above the pass and block lines you already have.",
     ],
   }
 }
@@ -371,6 +419,9 @@ export const PF_PLATFORM: AclPlatform = {
   directions: ["in", "out"],
   iface: "",
   ifaceLabel: "Interface",
+  stateful: "pf",
+  cannotFilter: skipsLoopback,
+  discovery: DISCOVERY,
   extension: "conf",
   mime: "text/plain",
   nameError: plainName(63),
@@ -410,6 +461,7 @@ function buildRouteros(spec: AclSpec): PlatformOutput {
     ? `${spec.direction === "out" ? "out" : "in"}-interface=${/^[\w./-]+$/.test(spec.iface) ? spec.iface : doubleQuoted(spec.iface)}`
     : ""
   const out: string[] = []
+  const drops = dropsDiscovery(spec)
 
   for (const family of familiesOf(spec)) {
     const menu = family === 4 ? "/ip" : "/ipv6"
@@ -427,8 +479,13 @@ function buildRouteros(spec: AclSpec): PlatformOutput {
       return `${side}-address-list=${name}`
     }
 
+    const discovery = () => {
+      for (const type of DISCOVERY) add("accept", `protocol=icmpv6 icmp-options=${type}:0-255`)
+    }
+
     add("accept", "connection-state=established,related")
     for (const rule of rulesFor({ ...spec, rules: written }, family)) {
+      if (family === 6 && rule === drops) discovery()
       if (problems.some((problem) => problem.number === rule.number)) continue
       const from = address("src", rule.sources, rule.number)
       const to = address("dst", rule.destinations, rule.number)
@@ -458,8 +515,8 @@ function buildRouteros(spec: AclSpec): PlatformOutput {
         )
       }
     }
-    if (family === 6 && spec.rest !== "permit" && spec.direction !== "forward") {
-      for (const type of DISCOVERY) add("accept", `protocol=icmpv6 icmp-options=${type}:0-255`)
+    if (family === 6 && !drops && spec.rest !== "permit" && spec.direction !== "forward") {
+      discovery()
     }
     add(
       spec.rest === "permit" ? "accept" : "drop",
@@ -473,8 +530,9 @@ function buildRouteros(spec: AclSpec): PlatformOutput {
     problems,
     notes: [
       ...stateful("the chain", replies),
-      ...locks(spec),
-      ...ipv4Only(spec),
+      ...locks(spec, familiesOf(spec)),
+      ...familyNote(spec),
+      ...discoveryNote(drops),
       "Lines are added to the end of the chain. Move them above a drop rule that is already there.",
       "Press Ctrl+X for safe mode first: RouterOS then undoes the change if the session drops.",
     ],
@@ -487,6 +545,10 @@ export const ROUTEROS_PLATFORM: AclPlatform = {
   directions: ["forward", "in", "out"],
   iface: "",
   ifaceLabel: "Interface",
+  stateful: "the chain",
+  sendsOut: true,
+  otherFamily: "passes",
+  discovery: DISCOVERY,
   extension: "rsc",
   mime: "text/plain",
   nameError: plainName(40),

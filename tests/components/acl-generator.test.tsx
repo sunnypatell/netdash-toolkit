@@ -134,6 +134,40 @@ describe("acl generator", () => {
     expect(screen.getByText("The test packet stops here.")).toBeTruthy()
   })
 
+  it("reads pasted lines by their numbers, and says so", () => {
+    open()
+    paste(`ip access-list extended BRANCH
+ 10 permit tcp any host 192.0.2.10 eq 443
+ 20 permit ip any any
+ 15 deny tcp any any eq 23`)
+    expect(config()).toContain(" 20 deny tcp any any eq 23\n 30 permit ip any any")
+    expect(screen.getByText(/Read 2 rules.*in the order of their line numbers/)).toBeTruthy()
+  })
+
+  it("warns about a port that only a rule left out of the config denies", () => {
+    const rules = "&rules=deny;tcp;any;;any;22;;%0Apermit;tcp;any;;any;22-23;;"
+    open(`?platform=cisco-ios${rules}`)
+    expect(screen.getByText("Rule 2 opens Telnet (23) to any source.")).toBeTruthy()
+    cleanup()
+    open(`?platform=aws-sg${rules}`)
+    expect(screen.getByText("Rule 2 opens SSH (22) and Telnet (23) to any source.")).toBeTruthy()
+  })
+
+  it("lets a reply through where the platform does, and stops at no rule", () => {
+    const reply = "&packet=tcp 203.0.113.5 443 192.0.2.10 50000 established"
+    const answer = (platform: string) => {
+      open(`?platform=${platform}&rules=permit;tcp;any;;192.0.2.10;443;;${reply}`)
+      const section = screen.getByRole("region", { name: "Test a packet" })
+      return within(section).getByRole("status").textContent
+    }
+    expect(answer("iptables")).toBe(
+      "Permitted without reading the rules, because the chain lets replies through for every connection it allowed."
+    )
+    expect(screen.queryByText("The test packet stops here.")).toBeNull()
+    cleanup()
+    expect(answer("cisco-ios")).toBe("Denied by the last line, because no rule matches it.")
+  })
+
   it("warns that blocking one network blocks them all, and opens the rest in one press", () => {
     open()
     add("block 192.168.50.0/24")
@@ -169,6 +203,10 @@ describe("acl generator", () => {
     open("?platform=azure-nsg&rules=permit;gre;any;;any;;;%0Apermit;tcp;any;;any;443;;")
     expect(screen.getByText(/1 rule left out, because Azure NSG has no exact match/)).toBeTruthy()
     expect(config()).toContain("--destination-port-ranges 443")
+    cleanup()
+    // two reasons, one rule
+    open("?platform=azure-nsg&rules=permit;icmp;10.0.0.1 0.0.255.0;;any;echo;;")
+    expect(screen.getByText(/1 rule left out/)).toBeTruthy()
   })
 
   it("loads a project saved by the previous version and saves one that round-trips", () => {

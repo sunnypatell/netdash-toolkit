@@ -156,7 +156,7 @@ export function Config({ platform, settings, onChange, output, blocked }: Config
           {output.problems.length > 0 && (
             <ProblemList
               id={leftOutId}
-              title={`${counted(output.problems.length, "rule")} left out, because ${platform.label} has no exact match`}
+              title={`${counted(new Set(output.problems.map(({ number }) => number)).size, "rule")} left out, because ${platform.label} has no exact match`}
               items={output.problems.map((problem) => ({
                 where: `Rule ${problem.number}`,
                 reason: problem.message,
@@ -167,7 +167,9 @@ export function Config({ platform, settings, onChange, output, blocked }: Config
             <TextOutput text={output.text} label={`${platform.label} config`} />
           ) : (
             <EmptyResult>
-              There is nothing to write: this platform denies the rest by itself.
+              {output.problems.length > 0
+                ? "There is no config yet. Change what is listed above first."
+                : "There is nothing to write: this platform denies the rest by itself."}
             </EmptyResult>
           )}
           {output.apply && output.text && (

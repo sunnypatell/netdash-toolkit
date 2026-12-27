@@ -14,13 +14,14 @@ import { ExportMenu, csvFormat } from "@/components/ui/export-menu"
 import { LoadFromProject } from "@/components/ui/load-from-project"
 import { SaveToProject } from "@/components/ui/save-to-project"
 import { ToolHeader } from "@/components/ui/tool-header"
-import { parsePacket, reviewRules, testPacket } from "@/lib/acl/analyse"
+import { parsePacket } from "@/lib/acl/analyse"
 import {
   DIRECTIONS,
   RESTS,
   blankRule,
   type AclKind,
   type AclRule,
+  type AclSpec,
   type Direction,
   type Rest,
 } from "@/lib/acl/model"
@@ -31,7 +32,13 @@ import {
   type ParsedAcl,
   type UnreadLine,
 } from "@/lib/acl/parse"
-import { ACL_PLATFORMS, buildAcl, platformById } from "@/lib/acl/platforms"
+import {
+  ACL_PLATFORMS,
+  buildAcl,
+  platformById,
+  reviewOnPlatform,
+  testOnPlatform,
+} from "@/lib/acl/platforms"
 import { checkRules } from "@/lib/acl/resolve"
 import { counted } from "@/lib/cidr-workbench"
 import { toCsv } from "@/lib/csv"
@@ -158,7 +165,7 @@ export function ACLGenerator() {
         ? sample
           ? "Your first rule replaced the example."
           : `Added as rule ${rules.length + 1}.`
-        : `Read ${found}${parsed.name ? ` from ${parsed.name}` : ""}${fresh ? "" : `, added after your ${rules.length}`}.${others}`,
+        : `Read ${found}${parsed.name ? ` from ${parsed.name}` : ""}${fresh ? "" : `, added after your ${rules.length}`}.${parsed.reordered ? " They are in the order of their line numbers." : ""}${others}`,
       undo: now,
       only: fresh || single ? undefined : parsed.rules,
       unread: parsed.unread,
@@ -202,11 +209,17 @@ export function ACLGenerator() {
   const resolved = useMemo(() => checked.flatMap((item) => item.resolved ?? []), [checked])
   const unresolved = checked.filter((item) => !item.resolved).map((item) => item.number)
   const partial = unresolved.length > 0
-  const allowOnly = platform.allowOnly === true
-  const allowsOthers = platform.allowsOthers?.includes(direction) === true
+  const spec = useMemo<AclSpec>(
+    () => ({ name, kind, direction, iface: query.if, rest: query.end, rules: resolved }),
+    [name, kind, direction, query.if, query.end, resolved]
+  )
+  const output = useMemo(
+    () => (!partial && resolved.length > 0 ? buildAcl(platform, spec) : null),
+    [partial, resolved, platform, spec]
+  )
   const findings = useMemo(
-    () => reviewRules(resolved, query.end, { partial, allowOnly, allowsOthers }),
-    [resolved, query.end, partial, allowOnly, allowsOthers]
+    () => reviewOnPlatform(platform, spec, output, partial),
+    [platform, spec, output, partial]
   )
   const permitRest = () => {
     // the button goes away with its finding
@@ -215,17 +228,6 @@ export function ACLGenerator() {
     setNotice(null)
   }
 
-  const output =
-    unresolved.length === 0 && rules.length > 0
-      ? buildAcl(platform, {
-          name,
-          kind,
-          direction,
-          iface: query.if,
-          rest: query.end,
-          rules: resolved,
-        })
-      : null
   const blocked =
     rules.length === 0
       ? "Add a rule and the config appears here."
@@ -236,7 +238,9 @@ export function ACLGenerator() {
   const packetText = query.packet ?? (sample ? SAMPLE_PACKET : "")
   const packet = packetText.trim() ? parsePacket(packetText) : null
   const verdict =
-    packet?.ok && rules.length > 0 ? testPacket(resolved, packet.packet, query.end) : null
+    packet?.ok && rules.length > 0
+      ? testOnPlatform(platform, spec, packet.packet, output ?? undefined)
+      : null
 
   const sentence = [
     `${counted(rules.length, "rule")}, then ${query.end === "permit" ? "everything else is permitted" : `everything else is denied${query.end === "deny-log" ? " and logged" : ""}`}.`,
@@ -327,9 +331,11 @@ export function ACLGenerator() {
         <Section
           title="Rules"
           description={
-            unlinked
-              ? "This list is too long for the link, so a shared link opens without it."
-              : undefined
+            unlinked && (
+              <span data-not-in-link>
+                This list is too long for the link, so a shared link opens without it.
+              </span>
+            )
           }
           aside={
             <span className="flex flex-wrap items-center gap-1">
@@ -391,7 +397,7 @@ export function ACLGenerator() {
                 checked={checked}
                 all={all}
                 onAll={() => setAll(true)}
-                matched={verdict ? (verdict.rule?.number ?? "rest") : null}
+                matched={verdict && !verdict.because ? (verdict.rule?.number ?? "rest") : null}
                 sourcePorts={withSourcePorts || rules.some((rule) => rule.sourcePort)}
                 rest={query.end}
                 onRest={(end: Rest) => void setQuery({ end })}
@@ -409,7 +415,7 @@ export function ACLGenerator() {
                 findings={findings}
                 action={({ id }) =>
                   id === "no-permit" &&
-                  !allowOnly && (
+                  !platform.allowOnly && (
                     <Button
                       type="button"
                       variant="outline"
