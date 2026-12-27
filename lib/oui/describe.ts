@@ -1,6 +1,6 @@
 import { REGISTRY } from "./registry"
 import { knownUse, type KnownUse, type UseKind } from "./special"
-import type { Registration } from "./lookup"
+import { blockName, type Registration } from "./lookup"
 
 export interface Reading {
   // for a table cell: the owner of the block, or why there is none
@@ -92,7 +92,7 @@ function owned(
         vendor: name,
         verdict: `belongs to ${spoken}.`,
         detail: local
-          ? bits === 24 && hex[1] === "A"
+          ? blockName(hex.slice(0, bits / 4)).startsWith("CID")
             ? `The prefix is a company ID, which ${name} uses for addresses its software assigns.`
             : "The local bit is set, so software may have made this address up and hit a registered prefix by chance."
           : undefined,

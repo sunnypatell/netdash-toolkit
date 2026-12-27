@@ -171,6 +171,20 @@ describe("what an address means", () => {
   })
 })
 
+describe("a company ID", () => {
+  it("is not said of digital's old blocks, which are ordinary ones with the local bit set", () => {
+    const owner = (prefix: string): Registration => ({
+      status: "assigned",
+      name: "Somebody",
+      country: "US",
+      prefix,
+      bits: 24,
+    })
+    expect(read("AA0004001234", owner("AA0004")).detail).not.toMatch(/company ID/)
+    expect(read("0A8027001234", owner("0A8027")).detail).toMatch(/company ID/)
+  })
+})
+
 describe("blocks", () => {
   it("covers 16 million, 1 million and 4096 addresses", () => {
     expect(blockRange("B827EB")).toEqual({

@@ -83,6 +83,8 @@ const HEADINGS = {
   start: /^(?:lease[ _-]?)?(?:start|starts|from|issued)(?:[ _-]?time)?$/i,
   end: /^(?:lease[ _-]?)?(?:end|ends|expires?|expiry|expiration)(?:[ _-]?(?:time|date))?$/i,
   state: /^(?:address[ _-]?)?(?:state|status)$/i,
+  // only kea has this one
+  lifetime: /^valid_lifetime$/i,
 }
 type Column = keyof typeof HEADINGS
 
@@ -141,6 +143,12 @@ function readLabel(line: string): { from: string | undefined } | null {
 
 const STAMP = /\d[/-]\d{1,2}[/-]\d+[ T]\d/
 const NOTHING_THERE = /incomplete|failed|unreachable|no entry|,\s*(?:,|$)|""/i
+// dnsmasq writes the end of the lease, the device, the address, its name and its client id
+const DNSMASQ =
+  /^\s*\d+\s+(?:[\da-f]{2}:){5}[\da-f]{2}\s+\S+\s+(\S+)\s+(?:\*|(?:[\da-f]{2}:)+[\da-f]{2})\s*$/i
+// tables without separators: cisco dhcp snooping, and windows with address, scope, client id and state
+const LEASE_ROW =
+  /\sdhcp-snooping\s|^\s*[\d.]+\s+[\d.]+\s+[\da-f-]{17}\s(?:.*\s)?(?:(?:in)?active|offered|expired|declined|\w+reservation)\b/i
 // how net-snmp prints an arp table: ipNetToMediaPhysAddress.<interface>.<address> = ...
 const SNMP = /\bipNetTo\w+\.(\d+)\.((?:\d{1,3}\.){3}\d{1,3})\s*=/
 
@@ -154,7 +162,14 @@ const vlanOf = (where: string | undefined) => /^(?:vl|vlan|irb\.)(\d{1,4})$/i.ex
 interface Lease {
   entry: ListingEntry
   start: number
+  csv?: Csv | null
 }
+
+// kea numbers its states: 1 is declined, 2 expired, 3 released. a lifetime of 0 deletes the lease
+const KEA_DECLINED = "1"
+const isPast = (state: string, lifetime: string | undefined) =>
+  /^(?:expired|free|released|inactive|declined)$/i.test(state) ||
+  (lifetime !== undefined && (/^[23]$/.test(state) || lifetime === "0"))
 
 class Reader {
   readonly entries: ListingEntry[] = []
@@ -187,6 +202,20 @@ class Reader {
 
   gap() {
     this.csv = null
+  }
+
+  private cells(line: string) {
+    const cells = this.csv ? splitRow(line, this.csv.separator) : []
+    return (column: Column) => cells[this.csv?.columns[column] ?? -1] || undefined
+  }
+
+  // kea appends every change to its file, so a row replaces the ones above it
+  private replaced(ip: string, kea: boolean): Lease[] {
+    const held = this.leases.get(ip) ?? []
+    const left = kea ? held.filter(({ csv }) => csv !== this.csv) : held
+    this.expired += held.length - left.length
+    this.leases.set(ip, left)
+    return left
   }
 
   // isc keeps every past lease in the file and appends the newest, so the last one standing counts
@@ -225,7 +254,8 @@ class Reader {
     }
     const label = readLabel(line)
     if (label) {
-      this.from = label.from
+      // the dashes under a heading name no device
+      if (/[\p{L}\p{N}]/u.test(line)) this.from = label.from
       this.section = undefined
       this.csv = null
       return
@@ -233,14 +263,23 @@ class Reader {
     this.csv = readHeadings(line) ?? this.csv
     const [ip] = findIps(line, [])
     if (!ip) return
-    if (/BAD_ADDRESS/.test(line)) this.refused.set(ip, number)
-    else if (NOTHING_THERE.test(line)) this.silent.push({ ip, line: number })
+    const cell = this.cells(line)
+    const lifetime = cell("lifetime")
+    const kea = lifetime !== undefined
+    if (kea) this.replaced(ip, true)
+    // a declined lease keeps its state when kea deletes it
+    if (kea && isPast(cell("state") ?? "", lifetime)) {
+      this.refused.delete(ip)
+      this.expired++
+    } else if ((kea && cell("state") === KEA_DECLINED) || /BAD_ADDRESS/.test(line)) {
+      this.refused.set(ip, number)
+    } else if (!kea && NOTHING_THERE.test(line)) this.silent.push({ ip, line: number })
     else this.unread.push({ text: line.trim(), line: number })
   }
 
   row(line: string, number: number, macs: readonly MacMatch[]) {
-    const cells = this.csv ? splitRow(line, this.csv.separator) : []
-    const cell = (column: Column) => cells[this.csv?.columns[column] ?? -1] || undefined
+    const cell = this.cells(line)
+    const dnsmasq = DNSMASQ.exec(line)
     const snmp = SNMP.exec(line)
     const ips = snmp ? [snmp[2]] : findIps(cell("ip") ?? line, cell("ip") ? [] : macs)
 
@@ -250,8 +289,9 @@ class Reader {
       return
     }
 
-    const where = cell("where") ?? (snmp ? `interface ${snmp[1]}` : findWhere(line)) ?? this.section
-    const listed = findMacs(cell("mac") ?? "")
+    const found = snmp ? `interface ${snmp[1]}` : dnsmasq ? undefined : findWhere(line)
+    const where = cell("where") ?? found ?? this.section
+    const listed = dnsmasq ? macs.slice(0, 1) : findMacs(cell("mac") ?? "")
     const wanted = listed.length > 0 ? listed : macs
     for (const [position, mac] of wanted.entries()) {
       const paired =
@@ -262,7 +302,12 @@ class Reader {
         continue
       }
       const vlan = cell("vlan") ?? (ip ? vlanOf(where) : findVlan(line, mac, where))
-      const leased = this.csv?.lease || mac.clientId || (/,.*,/.test(line) && STAMP.test(line))
+      const leased =
+        this.csv?.lease ||
+        dnsmasq ||
+        mac.clientId ||
+        LEASE_ROW.test(line) ||
+        (/,.*,/.test(line) && STAMP.test(line))
       const entry: ListingEntry = {
         line: number,
         hex: mac.hex,
@@ -271,16 +316,17 @@ class Reader {
         ip,
         where,
         vlan,
-        host: cell("host"),
+        host: cell("host") ?? (dnsmasq && dnsmasq[1] !== "*" ? dnsmasq[1] : undefined),
         from: this.from,
       }
       if (!ip || entry.source !== "lease") {
         this.entries.push(entry)
-      } else if (/^(?:expired|free|released|inactive|declined)$/i.test(cell("state") ?? "")) {
-        this.expired++
       } else {
-        const start = toTime(cell("start") ?? cell("end"))
-        this.leases.set(ip, [...(this.leases.get(ip) ?? []), { entry, start }])
+        const lifetime = cell("lifetime")
+        const held = this.replaced(ip, lifetime !== undefined)
+        if (isPast(cell("state") ?? "", lifetime)) this.expired++
+        else held.push({ entry, start: toTime(cell("start") ?? cell("end")), csv: this.csv })
+        if (lifetime !== undefined) this.refused.delete(ip)
       }
     }
   }
