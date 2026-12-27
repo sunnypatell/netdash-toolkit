@@ -81,6 +81,7 @@ interface EncodeTabProps {
   file: string
   server: ServerId
   isSecret: boolean
+  heldBack: boolean
   encoded: Outcome<Encoded>
   onJob: (job: JobId) => void
   onVendor: (vendor: VendorId) => void
@@ -103,7 +104,7 @@ export function EncodeTab(props: EncodeTabProps) {
     job === "routes" || job === "list" || (job === "devices" && vendor === "generic")
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" data-not-in-link={props.heldBack || undefined}>
       <div className="grid max-w-4xl gap-4 sm:grid-cols-2">
         <Field label="What do you need" className={job === "devices" ? "" : "sm:col-span-2"}>
           {(control) => (
