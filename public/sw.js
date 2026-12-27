@@ -6,13 +6,17 @@ const ASSETS = "netdash-assets-1"
 const PAYLOADS = `netdash-payloads-${BUILD}`
 
 const SLOW_MS = 3000
+const DAY_MS = 86_400_000
 const MAX_PAGES = 100
 const MAX_ASSETS = 800
 
 const HASHED = /^\/(?:_next\/static|docs\/_astro|data\/oui)\//
 const NEVER = /^\/(?:auth|_vercel)\//
 
-self.addEventListener("install", () => self.skipWaiting())
+self.addEventListener("install", (event) => {
+  self.skipWaiting()
+  event.waitUntil(markChecked())
+})
 
 self.addEventListener("activate", (event) => event.waitUntil(activate()))
 
@@ -21,8 +25,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url)
   if (retired || request.method !== "GET" || url.origin !== self.location.origin) return
   // a tool that measures the network asks for no-store and must not be answered from disk
-  if (request.cache === "no-store" || request.headers.has("range") || NEVER.test(url.pathname))
-    return
+  if (request.cache === "no-store" || request.headers.has("range")) return
+  // safari downloads these again for every page
+  if (request.destination === "manifest" || url.pathname === "/_vercel/insights/script.js")
+    return event.respondWith(fromStore(event, PAYLOADS, url.pathname, () => fetch(request)))
+  if (NEVER.test(url.pathname)) return
   if (request.mode === "navigate") event.respondWith(page(event, url.pathname))
   else if (HASHED.test(url.pathname))
     event.respondWith(fromStore(event, ASSETS, url.pathname, () => fetch(request)))
@@ -212,8 +219,17 @@ function stillPublished() {
   return published
 }
 
+const markChecked = () => save(PAYLOADS, "/sw.js", new Response(String(Date.now()))).catch(() => {})
+
+// the file is cached for a year, since each build asks for it by a new address, so the day is counted here.
+// the read in between comes from the browser's cache, and without it safari downloads the file for every page
 async function checkPublished() {
-  const response = await fetch(self.location.href).catch(() => null)
+  const checked = await savedIn(PAYLOADS, "/sw.js")
+  const recent = checked && Math.abs(Date.now() - Number(await checked.text())) < DAY_MS
+  const response = await fetch(self.location.href, {
+    cache: recent ? "default" : "no-cache",
+  }).catch(() => null)
+  if (response?.ok && !recent) await markChecked()
   if (response?.status !== 404 && response?.status !== 410) return true
   retired = true
   await removeCaches(() => true).catch(() => {})

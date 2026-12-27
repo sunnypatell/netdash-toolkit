@@ -1,14 +1,11 @@
 "use client"
 
-import { Suspense, lazy } from "react"
 import { parseAsString, useQueryStates } from "nuqs"
 import { Search } from "lucide-react"
-import { LoadingRows } from "@/components/net/run-status"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToolHeader } from "@/components/ui/tool-header"
+import BulkPanel from "./bulk"
 import LookupPanel from "./lookup"
-
-const BulkPanel = lazy(() => import("./bulk"))
 
 export function WhoisLookup() {
   const [query, setQuery] = useQueryStates(
@@ -45,9 +42,7 @@ export function WhoisLookup() {
           />
         </TabsContent>
         <TabsContent value="bulk">
-          <Suspense fallback={<LoadingRows />}>
-            <BulkPanel list={query.list} onListChange={(list) => void setQuery({ list })} />
-          </Suspense>
+          <BulkPanel list={query.list} onListChange={(list) => void setQuery({ list })} />
         </TabsContent>
       </Tabs>
     </div>
