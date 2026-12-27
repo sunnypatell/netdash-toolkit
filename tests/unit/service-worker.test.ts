@@ -25,18 +25,28 @@ function worker(network: (url: string) => Response | Promise<Response>, build = 
   const handlers: Record<string, Handler> = {}
   const unregister = vi.fn()
   const seen: string[] = []
-  const fetchMock = async (input: string | { url: string }) => {
+  const modes = new Map<string, string | undefined>()
+  const fetchMock = async (input: string | { url: string }, init?: { cache?: string }) => {
     const url = new URL(typeof input === "string" ? input : input.url, ORIGIN).href
     seen.push(url)
+    modes.set(url, init?.cache)
     return network(url)
+  }
+  const storage = { broken: false }
+  const works = () => {
+    if (storage.broken) throw new Error("UnknownError")
   }
   const caches = {
     open: async (name: string) => {
+      works()
       const found = stores.get(name) ?? new MemoryCache()
       stores.set(name, found)
       return found
     },
-    keys: async () => [...stores.keys()],
+    keys: async () => {
+      works()
+      return [...stores.keys()]
+    },
     delete: async (name: string) => stores.delete(name),
   }
   const self = {
@@ -68,7 +78,10 @@ function worker(network: (url: string) => Response | Promise<Response>, build = 
     for (let i = 0; i < work.length; i++) await work[i]
     return response
   }
-  const get = (url: string, init: { mode?: string; cache?: string; method?: string } = {}) =>
+  const get = (
+    url: string,
+    init: { mode?: string; cache?: string; method?: string; destination?: string } = {}
+  ) =>
     send("fetch", {
       request: {
         url: new URL(url, ORIGIN).href,
@@ -81,8 +94,10 @@ function worker(network: (url: string) => Response | Promise<Response>, build = 
     })
   return {
     stores,
+    storage,
     seen,
     unregister,
+    modes,
     send,
     get,
     visit: (url: string) => get(url, { mode: "navigate" }),
@@ -141,6 +156,29 @@ describe("service worker", () => {
     expect(await (await w.visit("/"))!.text()).toContain("good")
     expect((await w.visit("/about/"))!.status).toBe(502)
     expect(w.stores.get("netdash-pages-1")!.entries.size).toBe(1)
+  })
+
+  it("passes on what the network says when the browser's storage is broken", async () => {
+    let status = 200
+    const w = worker(
+      () => new Response("live", { status, headers: { "content-type": "text/html" } })
+    )
+    w.storage.broken = true
+    await w.send("install", {})
+    for (const url of ["/tools/lookup/", "/about/"])
+      expect(await (await w.visit(url))!.text()).toBe("live")
+    expect(await (await w.get("/_next/static/a.js"))!.text()).toBe("live")
+    expect(await (await w.get("/about/index.txt?_rsc=abc"))!.text()).toBe("live")
+    status = 502
+    expect((await w.visit("/"))!.status).toBe(502)
+  })
+
+  it("still removes itself when the browser's storage is broken", async () => {
+    const w = worker((url) => (url.includes("/sw.js") ? new Response("", { status: 404 }) : down()))
+    w.storage.broken = true
+    expect((await w.visit("/"))!.status).toBe(503)
+    await w.send("message", { data: { type: "opened", pathname: "/", assets: [] } })
+    expect(w.unregister).toHaveBeenCalled()
   })
 
   it("asks for a hashed file once, whatever deployment query it carries", async () => {
