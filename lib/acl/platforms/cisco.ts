@@ -1,11 +1,15 @@
 import { formatBlock, type IpVersion } from "@/lib/net/cidr"
 import { intToIpv4, prefixToNetmask } from "@/lib/network-utils"
-import type { AclSpec, Endpoint, ResolvedRule } from "../model"
+import { ICMP, TCP, UDP, type AclSpec, type Endpoint, type ResolvedRule } from "../model"
 import { EXTENDED_NUMBERS, STANDARD_NUMBERS, isExtendedNumber, isStandardNumber } from "../parse"
 import {
+  DISCOVERY,
   ciscoIcmp,
   ciscoPorts,
+  discoveryNote,
+  dropsDiscovery,
   familiesOf,
+  familyNote,
   firstAddress,
   hasPorts,
   isAnyProtocol,
@@ -42,15 +46,22 @@ function gapped(endpoint: Extract<Endpoint, { kind: "wildcard" }>): string {
   return `${intToIpv4(endpoint.address)} ${intToIpv4(endpoint.wildcard)}`
 }
 
+type Names = Readonly<Record<number, string>>
+
 const names =
-  (known: Readonly<Record<number, string>>, icmpv6: string) =>
+  (four: Names, six: Names) =>
   (protocol: number, family: IpVersion): string =>
-    protocol === 1 && family === 6 ? icmpv6 : (known[protocol] ?? String(protocol))
+    (family === 4 ? four : six)[protocol] ?? String(protocol)
 
 const COMMON = { 1: "icmp", 2: "igmp", 6: "tcp", 17: "udp", 89: "ospf", 103: "pim" }
+// an ipv6 list knows fewer words, and takes a number for every other protocol
+const CISCO_V6 = { 1: "icmp", 6: "tcp", 17: "udp", 50: "esp", 51: "ahp" }
 
 const IOS: Dialect = {
-  protocol: names({ ...COMMON, 4: "ipinip", 47: "gre", 50: "esp", 51: "ahp", 88: "eigrp" }, "icmp"),
+  protocol: names(
+    { ...COMMON, 4: "ipinip", 47: "gre", 50: "esp", 51: "ahp", 88: "eigrp" },
+    CISCO_V6
+  ),
   address: (endpoint) => {
     if (endpoint.kind === "any") return "any"
     if (endpoint.kind === "wildcard") return gapped(endpoint)
@@ -62,7 +73,7 @@ const IOS: Dialect = {
 }
 
 const NXOS: Dialect = {
-  protocol: names({ ...COMMON, 47: "gre", 50: "esp", 51: "ahp", 88: "eigrp" }, "icmp"),
+  protocol: names({ ...COMMON, 47: "gre", 50: "esp", 51: "ahp", 88: "eigrp" }, CISCO_V6),
   address: (endpoint) =>
     endpoint.kind === "any"
       ? "any"
@@ -72,7 +83,7 @@ const NXOS: Dialect = {
 }
 
 const EOS: Dialect = {
-  protocol: names({ ...COMMON, 112: "vrrp" }, "icmpv6"),
+  protocol: names({ ...COMMON, 112: "vrrp" }, { 1: "icmpv6", 6: "tcp", 17: "udp", 89: "ospf" }),
   address: (endpoint) => {
     if (endpoint.kind === "any") return "any"
     if (endpoint.kind === "wildcard") return gapped(endpoint)
@@ -80,8 +91,10 @@ const EOS: Dialect = {
   },
 }
 
+const ASA_NAMES = { ...COMMON, 4: "ipinip", 47: "gre", 50: "esp", 51: "ah", 88: "eigrp" }
+
 const ASA: Dialect = {
-  protocol: names({ ...COMMON, 4: "ipinip", 47: "gre", 50: "esp", 51: "ah", 88: "eigrp" }, "icmp6"),
+  protocol: names(ASA_NAMES, { ...ASA_NAMES, 1: "icmp6" }),
   address: (endpoint, rule) => {
     // a bare any covers ipv6 too since 9.0
     if (endpoint.kind === "any") return rule.family === null ? "any" : `any${rule.family}`
@@ -179,22 +192,23 @@ function buildIos(spec: AclSpec): PlatformOutput {
   const iface = spec.iface || "GigabitEthernet0/1"
   const out: string[] = []
   const apply = [`interface ${iface}`]
+  const drops = dropsDiscovery(spec)
 
-  for (const family of standard ? ([4] as const) : familiesOf(spec)) {
+  for (const family of familiesOf(spec)) {
     const rules = rulesFor(spec, family).filter(
       (rule) => !problems.some((problem) => problem.number === rule.number)
     )
     if (family === 6) {
       const name = nameFor(spec, 6)
+      const discovery = [" permit icmp any any nd-na", " permit icmp any any nd-ns"]
       out.push(`ipv6 access-list ${name}`)
       for (const rule of rules) {
+        if (rule === drops) out.push(...discovery)
         if (rule.comment) out.push(` remark ${oneLine(rule.comment, REMARK_MAX)}`)
         out.push(...bodies(rule, 6, IOS, "ipv6").map((body) => ` ${body}`))
       }
       // an explicit deny also stops the neighbour discovery ios permits by itself
-      if (spec.rest !== "permit") {
-        out.push(" permit icmp any any nd-na", " permit icmp any any nd-ns")
-      }
+      if (!drops && spec.rest !== "permit") out.push(...discovery)
       out.push(` ${rest(spec, "ipv6")}`, "exit")
       apply.push(` ipv6 traffic-filter ${name} ${spec.direction}`)
       continue
@@ -234,6 +248,8 @@ function buildIos(spec: AclSpec): PlatformOutput {
     problems,
     notes: [
       "Replies are not automatic. Traffic going back the other way needs its own rule, or a permit with established.",
+      ...familyNote(spec),
+      ...discoveryNote(drops),
       numbered
         ? "Numbered lines are added to the end of an ACL that already exists. Remove it first, or use a new number."
         : "If this name is already in use, the lines merge by sequence number. Build it under a new name and swap the access-group.",
@@ -252,16 +268,18 @@ function numbered(
   discovery: readonly string[]
 ): string[] {
   const out: string[] = []
+  const drops = dropsDiscovery(spec)
   for (const family of familiesOf(spec)) {
     const ip = family === 4 ? "ip" : "ipv6"
     let sequence = 0
     const add = (body: string) => out.push(`${indent}${(sequence += 10)} ${body}`)
     out.push(`${heading[family]} ${nameFor(spec, family)}`)
     for (const rule of rulesFor(spec, family)) {
+      if (family === 6 && rule === drops) discovery.forEach(add)
       if (rule.comment) add(`remark ${oneLine(rule.comment, REMARK_MAX)}`)
       bodies(rule, family, dialect, ip).forEach(add)
     }
-    if (family === 6 && spec.rest !== "permit") discovery.forEach(add)
+    if (family === 6 && !drops && spec.rest !== "permit") discovery.forEach(add)
     add(rest(spec, ip))
     out.push("exit")
   }
@@ -290,6 +308,8 @@ function buildNxos(spec: AclSpec): PlatformOutput {
     problems: [],
     notes: [
       "Replies are not automatic. Traffic going back the other way needs its own rule.",
+      ...familyNote(spec),
+      ...discoveryNote(dropsDiscovery(spec)),
       familiesOf(spec).includes(6)
         ? "On a switched port use ip port access-group and ipv6 port traffic-filter instead."
         : "On a switched port use ip port access-group instead of ip access-group.",
@@ -302,12 +322,15 @@ function buildEos(spec: AclSpec): PlatformOutput {
   const iface = spec.iface || "Ethernet1"
   const apply = lines([
     `interface ${iface}`,
-    ...(spec.kind === "standard" ? ([4] as const) : familiesOf(spec)).map(
+    ...familiesOf(spec).map(
       (family) =>
         `   ${family === 4 ? "ip" : "ipv6"} access-group ${nameFor(spec, family)} ${spec.direction}`
     ),
   ])
-  const notes = ["Replies are not automatic. Traffic going back the other way needs its own rule."]
+  const notes = [
+    "Replies are not automatic. Traffic going back the other way needs its own rule.",
+    ...familyNote(spec),
+  ]
   if (spec.kind === "standard") {
     const problems = standardProblems(spec)
     let sequence = 0
@@ -334,7 +357,7 @@ function buildEos(spec: AclSpec): PlatformOutput {
     ),
     apply,
     problems: [],
-    notes,
+    notes: [...notes, ...discoveryNote(dropsDiscovery(spec))],
   }
 }
 
@@ -370,6 +393,8 @@ function buildAsa(spec: AclSpec): PlatformOutput {
   }
 }
 
+const SCTP = 132
+
 const cisco = {
   extension: "txt",
   mime: "text/plain",
@@ -383,6 +408,8 @@ export const IOS_PLATFORM: AclPlatform = {
   label: "Cisco IOS and IOS-XE",
   iface: "GigabitEthernet0/1",
   standard: true,
+  otherFamily: "passes",
+  discovery: [135, 136],
   nameError: iosName,
   build: buildIos,
 }
@@ -392,6 +419,8 @@ export const NXOS_PLATFORM: AclPlatform = {
   id: "cisco-nxos",
   label: "Cisco NX-OS",
   iface: "Ethernet1/1",
+  otherFamily: "passes",
+  discovery: DISCOVERY,
   nameError: named,
   build: buildNxos,
 }
@@ -401,6 +430,13 @@ export const ASA_PLATFORM: AclPlatform = {
   id: "cisco-asa",
   label: "Cisco ASA",
   iface: "outside",
+  stateful: "ASA",
+  replyNeedsRule: ({ protocol }) =>
+    [TCP, UDP, SCTP].includes(protocol)
+      ? null
+      : protocol === ICMP
+        ? "ASA lets a ping reply through without a rule only when ICMP inspection is turned on."
+        : "ASA lets replies through without a rule for TCP, UDP and SCTP only.",
   nameError: plainName(241),
   build: buildAsa,
 }
@@ -411,6 +447,8 @@ export const EOS_PLATFORM: AclPlatform = {
   label: "Arista EOS",
   iface: "Ethernet1",
   standard: true,
+  otherFamily: "passes",
+  discovery: DISCOVERY,
   nameError: named,
   build: buildEos,
 }

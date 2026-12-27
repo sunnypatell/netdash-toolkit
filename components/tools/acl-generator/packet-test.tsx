@@ -16,11 +16,12 @@ interface PacketTestProps {
 
 export function PacketTest({ text, onText, parsed, verdict, skipped }: PacketTestProps) {
   const missed = verdict?.trace.filter((step) => !step.matched) ?? []
+  const asides = verdict?.asides ?? []
   const jumped = skipped.filter((number) => !verdict?.rule || number < verdict.rule.number)
   return (
     <Section
       title="Test a packet"
-      description="The list is read from the top and stops at the first match, the way a device reads it."
+      description="The list is read from the top and stops at the first match. A rule left out of the config above does not count."
     >
       <Field
         label="Packet"
@@ -44,19 +45,40 @@ export function PacketTest({ text, onText, parsed, verdict, skipped }: PacketTes
       </Field>
       {verdict && (
         <div className="space-y-2">
-          <p role="status" className="font-medium text-pretty">
-            <span className={verdict.action === "permit" ? "text-success" : "text-destructive"}>
-              {verdict.action === "permit" ? "Permitted" : "Denied"}
-            </span>{" "}
-            {verdict.rule ? (
-              <>
-                by rule {verdict.rule.number}:{" "}
-                <span className="font-mono text-sm break-words">{describeRule(verdict.rule)}</span>
-              </>
-            ) : (
-              "by the last line, because no rule matches it."
-            )}
-          </p>
+          <div role="status" className="space-y-2">
+            <p className="font-medium text-pretty">
+              {verdict.action === null ? (
+                `Not decided here, because ${verdict.because}`
+              ) : (
+                <>
+                  <span
+                    className={verdict.action === "permit" ? "text-success" : "text-destructive"}
+                  >
+                    {verdict.action === "permit" ? "Permitted" : "Denied"}
+                  </span>{" "}
+                  {verdict.because ? (
+                    `without reading the rules, because ${verdict.because}`
+                  ) : verdict.rule ? (
+                    <>
+                      by rule {verdict.rule.number}:{" "}
+                      <span className="font-mono text-sm break-words">
+                        {describeRule(verdict.rule)}
+                      </span>
+                    </>
+                  ) : asides.length > 0 ? (
+                    "by the last line."
+                  ) : (
+                    "by the last line, because no rule matches it."
+                  )}
+                </>
+              )}
+            </p>
+            {asides.map((aside) => (
+              <p key={aside} className="text-warning text-sm">
+                {aside}
+              </p>
+            ))}
+          </div>
           {jumped.length > 0 && (
             <p className="text-warning text-sm">
               {jumped.length === 1 ? "Rule" : "Rules"} {jumped.join(", ")} could not be read and{" "}

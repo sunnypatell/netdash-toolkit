@@ -137,6 +137,21 @@ const PROTOCOL_ALIASES: Readonly<Record<string, string>> = {
   ipinip: "ipip",
 }
 
+// an id covers both families, and these words mean only one
+const PROTOCOL_FAMILIES: Readonly<Record<string, IpVersion>> = {
+  1: 4,
+  icmpv4: 4,
+  ipv4: 4,
+  58: 6,
+  icmpv6: 6,
+  icmp6: 6,
+  "ipv6-icmp": 6,
+  ipv6: 6,
+}
+
+export const protocolFamily = (text: string): IpVersion | null =>
+  PROTOCOL_FAMILIES[text.trim().toLowerCase()] ?? null
+
 // the id for a name or number someone typed, null when it is not a protocol
 export function protocolId(text: string): string | null {
   const name = text.trim().toLowerCase()

@@ -14,6 +14,7 @@ import {
   SERVICE_PORTS,
   TCP,
   UDP,
+  protocolFamily,
   protocolId,
   protocolName,
   protocolNumbers,
@@ -32,13 +33,17 @@ function describeProtocol(rule: ResolvedRule): string {
 export function describeRule(rule: ResolvedRule): string {
   const ported = rule.protocols.some((protocol) => protocol === TCP || protocol === UDP)
   const icmp = rule.icmp[rule.family ?? 4] ?? rule.icmp[6] ?? []
+  // an address names the family by itself
+  const oneFamily = rule.family !== null && isAny(rule.sources) && isAny(rule.destinations)
+  const ends = (endpoints: readonly Endpoint[]) =>
+    oneFamily ? `any${rule.family}` : formatEndpoints(endpoints)
   return [
     rule.action,
     describeProtocol(rule),
-    formatEndpoints(rule.sources),
+    ends(rule.sources),
     rule.sourcePorts.length > 0 && `port ${formatPorts(rule.sourcePorts)}`,
     "to",
-    formatEndpoints(rule.destinations),
+    ends(rule.destinations),
     ported && rule.ports.length > 0 && `port ${formatPorts(rule.ports)}`,
     icmp.length > 0 && `type ${icmp.map((type) => formatIcmp(type)).join(", ")}`,
     rule.established && "established",
@@ -47,7 +52,7 @@ export function describeRule(rule: ResolvedRule): string {
     .join(" ")
 }
 
-const isAny = (endpoints: readonly Endpoint[]) =>
+export const isAny = (endpoints: readonly Endpoint[]) =>
   endpoints.some((endpoint) => endpoint.kind === "any")
 
 interface Mask {
@@ -193,6 +198,7 @@ export function touches(a: ResolvedRule, b: ResolvedRule): boolean {
   }
   if (a.protocols[0] !== ICMP || b.protocols[0] !== ICMP) return true
   return ([4, 6] as const).some((family) => {
+    if ((a.family ?? family) !== family || (b.family ?? family) !== family) return false
     const one = a.icmp[family]
     const two = b.icmp[family]
     if (!one || !two) return false
@@ -236,17 +242,43 @@ interface ReviewOptions {
   partial?: boolean
   allowOnly?: boolean
   allowsOthers?: boolean
+  // the traffic starts on the machine itself, so a permit opens nothing to others
+  outgoing?: boolean
+  // the rules the config holds, in its order, and the numbers of those it leaves out
+  config?: { rules: readonly ResolvedRule[]; leftOut: ReadonlySet<number> }
+  // the one family the config is for, and what the platform does with the other
+  only?: { family: IpVersion; other: "passes" | "denied" }
 }
 
 export function reviewRules(
-  rules: readonly ResolvedRule[],
+  list: readonly ResolvedRule[],
   rest: Rest,
-  { partial = false, allowOnly = false, allowsOthers = false }: ReviewOptions = {}
+  {
+    partial = false,
+    allowOnly = false,
+    allowsOthers = false,
+    outgoing = false,
+    config,
+    only,
+  }: ReviewOptions = {}
 ): Finding[] {
   const findings: Finding[] = []
+  // in a config for one family, any is all of that family
+  const inFamily = (from: readonly ResolvedRule[]) =>
+    only ? from.map((rule) => ({ ...rule, family: rule.family ?? only.family })) : from
+  const rules = inFamily(list)
+  const held = config ? inFamily(config.rules) : rules
+  const isOut = ({ number }: ResolvedRule) => config?.leftOut.has(number) === true
   rules.forEach((rule, index) => {
-    const at = rules.findIndex((candidate, i) => i === index || covers(candidate, rule))
-    const earlier = at < index ? rules[at] : null
+    const at = held.findIndex(({ number }) => number === rule.number)
+    // the default still does what a deny with no line asks, so no rule left out hides that one
+    const above =
+      at >= 0
+        ? held.slice(0, at)
+        : rules
+            .slice(0, index)
+            .filter((other) => rule.action === "permit" || isOut(rule) || !isOut(other))
+    const earlier = above.find((other) => covers(other, rule))
     if (earlier) {
       const twin = covers(rule, earlier)
       if (earlier.action === rule.action) {
@@ -263,51 +295,70 @@ export function reviewRules(
           id: `shadow-${rule.number}`,
           severity: "broken",
           title: `Rule ${rule.number} never matches: rule ${earlier.number} ${verb(earlier)} all of it first.`,
-          evidence: `${describeRule(earlier)}  >  ${describeRule(rule)}`,
+          evidence: [earlier, rule]
+            .map(({ number }) => describeRule(list.find((other) => other.number === number)!))
+            .join("  >  "),
           why: `An ACL stops at the first match. Move rule ${rule.number} above rule ${earlier.number}, or delete one of them.`,
         })
       }
       return
     }
-    if (rule.action !== "permit" || !isAny(rule.sources) || rule.established) return
+    // a rule the config does not hold opens nothing
+    if (at < 0 || rule.action !== "permit" || !isAny(rule.sources) || rule.established) return
+    const tcp = rule.protocols.length === 0 ? rule : { ...rule, protocols: [TCP] }
+    const denies = above.filter((other) => other.action === "deny" && touches(other, tcp))
+    const families: IpVersion[] = rule.family ? [rule.family] : [4, 6]
+    const shut = (part: ResolvedRule) =>
+      families.every((family) => denies.some((deny) => covers(deny, { ...part, family })))
+    const except = (part: ResolvedRule) =>
+      denies.some((deny) => touches(deny, part)) ? ", except what a rule above it denies" : ""
+    if (shut(tcp)) return
+    // an address names the family by itself, and what passes a list by is open as well
+    const named = only?.other === "passes" ? list[index].family : rule.family
+    const family = named && isAny(rule.destinations) ? `IPv${named} ` : ""
     if (rule.protocols.length === 0 && isAny(rule.destinations)) {
       findings.push({
         id: `open-${rule.number}`,
         severity: "risk",
-        title: `Rule ${rule.number} permits everything from anywhere to anywhere.`,
-        why: "Nothing below it can block a packet.",
+        title: `Rule ${rule.number} permits ${family ? `all ${family}traffic` : "everything"} from anywhere to anywhere${except(rule)}.`,
+        why: `Nothing below it can block ${family ? "an" : "a"} ${family}packet.`,
       })
       return
     }
     const reachable = rule.protocols.length === 0 || rule.protocols.includes(TCP)
-    if (!reachable) return
-    const where = isAny(rule.destinations) ? "any address" : formatEndpoints(rule.destinations)
+    if (!reachable || outgoing) return
+    const where = isAny(rule.destinations)
+      ? `any ${family}address`
+      : formatEndpoints(rule.destinations)
     if (rule.ports.length === 0) {
       findings.push({
         id: `ports-${rule.number}`,
         severity: "risk",
-        title: `Rule ${rule.number} opens every ${rule.protocols.length === 0 ? "protocol and port" : "TCP port"} on ${where} to any source.`,
+        title: `Rule ${rule.number} opens every ${rule.protocols.length === 0 ? "protocol and port" : "TCP port"} on ${where} to any ${family}source${except(tcp)}.`,
       })
       return
     }
-    const open = ADMIN_PORTS.filter(([port]) =>
-      rule.ports.some((range) => range.from <= port && port <= range.to)
-    )
+    const onPorts = (ports: readonly number[]): ResolvedRule => ({
+      ...tcp,
+      ports: ports.map((port) => ({ from: port, to: port })),
+    })
+    const open = ADMIN_PORTS.filter(([port]) => hasPort(rule.ports, port) && !shut(onPorts([port])))
     if (open.length > 0) {
       findings.push({
         id: `admin-${rule.number}`,
         severity: "risk",
-        title: `Rule ${rule.number} opens ${listed(open.slice(0, 4).map(([port, name]) => `${name} (${port})`))}${open.length > 4 ? ` and ${open.length - 4} more` : ""} to any source.`,
+        title: `Rule ${rule.number} opens ${listed(open.slice(0, 4).map(([port, name]) => `${name} (${port})`))}${open.length > 4 ? ` and ${open.length - 4} more` : ""} to any ${family}source${except(onPorts(open.map(([port]) => port)))}.`,
         why: "Name the networks that need it.",
       })
     }
   })
   if (partial || rules.length === 0) return findings
   if (rest === "permit" && rules.every((rule) => rule.action === "permit")) {
+    const nothing = only?.other === "denied" ? `No IPv${only.family} traffic` : "Nothing"
     findings.push({
       id: "no-deny",
       severity: "risk",
-      title: "Nothing is blocked: every rule permits, and so does the last line.",
+      title: `${nothing} is blocked: every rule permits, and so does the last line.`,
     })
   }
   // someone who wrote deny any any means it
@@ -317,10 +368,11 @@ export function reviewRules(
     rules.every((rule) => rule.action === "deny") &&
     !rules.some(deniesAll)
   ) {
+    const nothing = only?.other === "passes" ? `no IPv${only.family} traffic` : "nothing"
     findings.push({
       id: "no-permit",
       severity: "risk",
-      title: "This list allows nothing: every rule denies, and so does the last line.",
+      title: `This list allows ${nothing}: every rule denies, and so does the last line.`,
       why: allowOnly
         ? "A security group can only allow, so it cannot block just what you listed. Use a network ACL for that."
         : "To block only what you listed, permit everything else. That opens all the rest. If nothing should get through, leave it as it is.",
@@ -344,18 +396,33 @@ export interface Packet {
 
 const PACKET_HELP = "Write it like tcp 10.1.2.3 192.0.2.10 443."
 
+const SPACED_MESSAGE = new RegExp(
+  `\\b(?:${Object.keys(ICMP_MESSAGES)
+    .filter((name) => name.includes("-"))
+    .map((name) => name.replaceAll("-", "[\\s-]+"))
+    .join("|")})\\b`,
+  "g"
+)
+
+// echo reply and port unreachable are one name each, however they are spaced
+const joinMessages = (text: string): string =>
+  text
+    .replace(/\bping(?=\s+reply\b)/g, "echo")
+    .replace(SPACED_MESSAGE, (name) => name.replace(/\s+/g, "-"))
+
 export function parsePacket(
   text: string
 ): { ok: true; packet: Packet } | { ok: false; error: string } {
   const fail = (error: string) => ({ ok: false as const, error })
-  const tokens = text
-    .toLowerCase()
-    .replace(/(?:->|=>|\u2192|>|,)/g, " ")
+  const plain = text.toLowerCase().replace(/(?:->|=>|\u2192|>|,)/g, " ")
+  const isIcmp = plain.split(/\s+/).some((token) => protocolId(token) === "icmp")
+  const tokens = (isIcmp ? joinMessages(plain) : plain)
     .split(/\s+/)
-    .filter((token) => token && !/^(from|to|port|src|dst|proto|via|type)$/.test(token))
+    .filter((token) => token && !/^(from|to|port|src|dst|proto|via|type|code)$/.test(token))
   let protocol: number | null = null
   const addresses: Array<{ text: string; version: IpVersion; port: number | null }> = []
   let icmpText: string | null = null
+  let named = ""
   let established = false
 
   const setPort = (value: number) => {
@@ -389,7 +456,11 @@ export function parsePacket(
       protocol === ICMP &&
       (/^\d+([/:]\d+)?$/.test(token) || Object.hasOwn(ICMP_MESSAGES, token))
     ) {
-      icmpText = token
+      // 3 4 is a type and its code, as in a rule
+      if (icmpText !== null && (/[/:]/.test(icmpText) || !/^\d+$/.test(token))) {
+        return fail(`"${token}" does not fit. An ICMP message is a type and a code, such as 3 4.`)
+      }
+      icmpText = icmpText === null ? token : `${icmpText}/${token}`
       continue
     }
     const number = /^\d+$/.test(token) ? Number(token) : null
@@ -401,6 +472,7 @@ export function parsePacket(
     const id = protocolId(token)
     if (id && id !== "ip" && id !== "tcp+udp" && protocol === null) {
       protocol = protocolNumbers(id)[0]
+      named = token
       continue
     }
     if (Object.hasOwn(SERVICE_PORTS, token) && addresses.length > 0) {
@@ -415,6 +487,10 @@ export function parsePacket(
   if (source.version !== destination.version) {
     return fail("The two addresses are from different families.")
   }
+  const family = protocolFamily(named)
+  if (family && family !== source.version) {
+    return fail(`"${named}" is for IPv${family} only, and the addresses are IPv${source.version}.`)
+  }
   if (early !== null) destination.port ??= early
   if (protocol === null && destination.port !== null) protocol = TCP
   if (protocol === null) return fail("Say which protocol: tcp, udp, icmp or another by name.")
@@ -424,13 +500,19 @@ export function parsePacket(
 
   let icmp: IcmpType | null = null
   if (protocol === ICMP) {
-    const named = ICMP_MESSAGES[icmpText ?? "echo"]?.[source.version]
-    if (named) icmp = { type: named[0], code: named[1] ?? 0 }
-    else {
-      const [type, code] = (icmpText ?? "").split(/[/:]/).map(Number)
-      if (!Number.isInteger(type)) return fail(`${icmpText} is not a message for this family.`)
-      icmp = { type, code: code ?? 0 }
+    // a reply with no message named is the answer to a ping
+    const [message, second] = (icmpText ?? (established ? "echo-reply" : "echo")).split(/[/:]/)
+    const named = ICMP_MESSAGES[message]?.[source.version]
+    const type = named ? named[0] : Number(message)
+    const code = Number(second ?? named?.[1] ?? 0)
+    if (!Number.isInteger(type)) return fail(`${message} is not a message for this family.`)
+    if (type > 255 || code > 255) return fail("ICMP types and codes run from 0 to 255.")
+    if (second !== undefined && named?.[1] !== undefined) {
+      return fail(`${message} already says the code, so leave out ${second}.`)
     }
+    icmp = { type, code }
+    // an echo reply is only ever the answer to a ping, however it is written
+    if (type === ICMP_MESSAGES["echo-reply"][source.version]?.[0]) established = true
   }
   return {
     ok: true,
@@ -464,9 +546,14 @@ export interface TraceStep {
 }
 
 export interface PacketVerdict {
-  action: "permit" | "deny"
-  // null when the last line decided
+  // null when the platform cannot filter such a packet
+  action: "permit" | "deny" | null
+  // null when the last line decided, or the platform did
   rule: ResolvedRule | null
+  // why the platform decides without reading the list
+  because?: string
+  // what the config does otherwise than the list
+  asides?: readonly string[]
   trace: TraceStep[]
   // a rule asked about the source port and the packet did not say
   assumedSourcePort: boolean
@@ -486,7 +573,7 @@ function inEndpoints(endpoints: readonly Endpoint[], address: string): boolean {
   })
 }
 
-const hasPort = (ranges: readonly PortRange[], port: number) =>
+export const hasPort = (ranges: readonly PortRange[], port: number) =>
   ranges.length === 0 || ranges.some((range) => range.from <= port && port <= range.to)
 
 export function testPacket(

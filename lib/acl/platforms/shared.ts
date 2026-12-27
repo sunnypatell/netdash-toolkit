@@ -1,13 +1,16 @@
 import type { DownloadMime } from "@/lib/download"
 import {
   bigIntToAddress,
+  blockAt,
   contains,
   formatBlock,
+  overlaps,
   rangeOf,
   widthOf,
   type Block,
   type IpVersion,
 } from "@/lib/net/cidr"
+import { covers, isAny, touches, type Packet } from "../analyse"
 import {
   ICMP,
   PORT_MAX,
@@ -20,6 +23,7 @@ import {
   type IcmpType,
   type PortRange,
   type ResolvedRule,
+  type Rest,
 } from "../model"
 import { exceptPort, formatEndpoint, formatRange } from "../resolve"
 
@@ -35,6 +39,8 @@ export interface PlatformOutput {
   // rules the platform has no exact match for; they are left out rather than widened
   problems: RuleProblem[]
   notes: string[]
+  // what the config comes to, where that is not the list without the rules left out
+  applied?: { rules: readonly ResolvedRule[]; rest: Rest }
 }
 
 export interface AclPlatform {
@@ -50,6 +56,18 @@ export interface AclPlatform {
   allowOnly?: boolean
   // where rules from elsewhere still let traffic through, so a list of denies is no dead end
   allowsOthers?: readonly Direction[]
+  // its out direction is what the machine itself sends
+  sendsOut?: boolean
+  // why it cannot filter this packet at all, null when it can
+  cannotFilter?: (packet: Packet, spec: AclSpec) => string | null
+  // what to call it when it lets replies through by itself
+  stateful?: string
+  // why this reply still needs a rule, null when it does not
+  replyNeedsRule?: (packet: Packet) => string | null
+  // it writes a list per family, and this happens to a family without one
+  otherFamily?: "passes" | "denied"
+  // the neighbour discovery messages its config permits without being asked
+  discovery?: readonly number[]
   extension: string
   mime: DownloadMime
   nameError: (name: string, kind: AclKind) => string | null
@@ -102,10 +120,11 @@ const only = (rule: ResolvedRule, family: IpVersion): boolean =>
   rule.family === family ||
   (rule.family === null && rule.protocols[0] === ICMP && rule.icmp[family === 4 ? 6 : 4] === null)
 
-// "any to any" belongs to both families, so it does not ask for an ipv6 list by itself
+// "any to any" belongs to both families, but it does not ask for an ipv6 list by itself
 export function familiesOf(spec: AclSpec): IpVersion[] {
+  if (spec.kind === "standard") return [4]
   const six = spec.rules.some((rule) => only(rule, 6))
-  const four = !six || spec.rules.some((rule) => only(rule, 4))
+  const four = !six || spec.rules.some((rule) => !only(rule, 6))
   return [...(four ? ([4] as const) : []), ...(six ? ([6] as const) : [])]
 }
 
@@ -240,8 +259,101 @@ export function chunkPorts(ranges: readonly PortRange[], limit = 15): PortRange[
 // neighbour discovery: without these four, ipv6 stops working on the link
 export const DISCOVERY = [133, 134, 135, 136] as const
 
+const ICMPV6: ResolvedRule = {
+  number: 0,
+  action: "permit",
+  protocols: [ICMP],
+  family: 6,
+  sources: [{ kind: "any" }],
+  destinations: [{ kind: "any" }],
+  sourcePorts: [],
+  ports: [],
+  icmp: { 4: null, 6: [] },
+  established: false,
+  log: false,
+  comment: "",
+}
+
+// routers advertise from the first, and questions to the whole link go to the second
+const LINK = [blockAt(0xfe80n << 112n, 10, 6), blockAt(0xff02n << 112n, 16, 6)].map(rangeOf)
+
+export const reachesLink = (ends: readonly Endpoint[]): boolean =>
+  isAny(ends) ||
+  ends.some(
+    (end) => end.kind === "block" && LINK.some((range) => overlaps(range, rangeOf(end.block)))
+  )
+
+// a network that is denied whole loses nothing, but one the list still lets in may be on this link
+export function needsDiscovery(rule: ResolvedRule, { rules, rest, direction }: AclSpec): boolean {
+  const { family, sources, destinations } = rule
+  if (reachesLink(direction === "in" ? sources : destinations)) return true
+  const last = { ...ICMPV6, number: Infinity, protocols: [], icmp: { 4: [], 6: [] } }
+  return (rest === "permit" ? [...rules, last] : rules).some(
+    (other) =>
+      other.action === "permit" &&
+      touches(other, { ...rule, protocols: [] }) &&
+      // below the deny it only counts for what still gets there
+      (other.number < rule.number || !covers(rule, { ...other, family, sources, destinations }))
+  )
+}
+
+// the deny that would drop neighbour discovery first, so its permit has to go above that rule
+export function dropsDiscovery(
+  spec: AclSpec,
+  hasV6 = familiesOf(spec).includes(6)
+): ResolvedRule | undefined {
+  // discovery never leaves its own link
+  if (!hasV6 || spec.direction === "forward") return undefined
+  const first = spec.rules.find(
+    (rule) =>
+      // a type written out is meant
+      !rule.icmp[6]?.length &&
+      (rule.action === "permit"
+        ? covers(rule, ICMPV6)
+        : touches(rule, ICMPV6) && needsDiscovery(rule, spec))
+  )
+  return first?.action === "deny" ? first : undefined
+}
+
+// true when the lines written for discovery let through what this rule, or the last line, would drop
+export function savesDiscovery(spec: AclSpec, stopped: ResolvedRule | null): boolean {
+  const drops = dropsDiscovery(spec, true)
+  if (drops) return stopped === null || stopped.number >= drops.number
+  return stopped === null && spec.direction !== "forward"
+}
+
+export const discoveryNote = (rule: ResolvedRule | undefined): string[] =>
+  rule
+    ? [
+        `IPv6 neighbour discovery is let through above rule ${rule.number}, because IPv6 fails without it.`,
+      ]
+    : []
+
 export const LOCKOUT =
   "Everything else is blocked, your own remote session included, unless a rule allows it."
 
-export const V4_ONLY =
-  "This is an IPv4 list. IPv6 traffic passes it by until a rule names an IPv6 address."
+// the host configs match on every interface but the loopback, unless it is the one named
+export const skipsLoopback: AclPlatform["cannotFilter"] = (
+  { source, destination },
+  { iface, direction }
+) =>
+  direction !== "forward" &&
+  !/^lo\d*$/.test(iface) &&
+  // with one end elsewhere the address is spoofed, and that packet does meet the rules
+  [source, destination].every((address) => /^(?:127\.|(?:0*:)+0*1$)/.test(address))
+    ? "this config does not touch what a computer sends to itself."
+    : null
+
+// a list for one family says nothing about the other, whatever its last line is
+export function familyNote(spec: AclSpec, denies?: string): string[] {
+  const [family, ...more] = familiesOf(spec)
+  if (more.length > 0) return []
+  if (spec.kind === "standard") return ["A standard ACL is IPv4 only. IPv6 traffic passes it by."]
+  const other = family === 4 ? "IPv6" : "IPv4"
+  const until = family === 4 ? "until a rule names an IPv6 address" : "until a rule covers IPv4 too"
+  return [
+    denies
+      ? `These policies cover IPv${family} only, ${until}. ${denies} denies ${other} traffic that no policy allows.`
+      : `This is an IPv${family} list. ${other} traffic passes it by ${until}.`,
+  ]
+}

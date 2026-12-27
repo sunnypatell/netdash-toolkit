@@ -1,9 +1,12 @@
 import { isValidIPv4, isValidIPv6 } from "@/lib/network-utils"
+import type { IpVersion } from "@/lib/net/cidr"
 import { nextId } from "@/lib/id"
+import { describeRule } from "./analyse"
 import {
   ICMP_MESSAGES,
   SERVICE_PORTS,
   blankRule,
+  protocolFamily,
   protocolId,
   type AclKind,
   type AclRule,
@@ -66,7 +69,27 @@ const ASA_PORTS: Readonly<Record<string, number>> = {
   radius: 1645,
   "radius-acct": 1646,
   cifs: 3020,
+  kerberos: 750,
 }
+
+// and the protocol words only asa has, where 0 is ip
+const ASA_PROTOCOLS: Readonly<Record<string, string>> = {
+  0: "ip",
+  igrp: "9",
+  ipsec: "esp",
+  nos: "94",
+  pcp: "108",
+  pptp: "gre",
+  snp: "109",
+}
+
+const asaPorts = (text: string): string =>
+  text
+    .split(/\s+/)
+    .map((word) =>
+      Object.hasOwn(ASA_PORTS, word.toLowerCase()) ? ASA_PORTS[word.toLowerCase()] : word
+    )
+    .join(" ")
 
 const UDP_SERVICES = new Set([
   "bootpc",
@@ -96,6 +119,9 @@ const isAddress = (token: string | undefined): boolean => {
 }
 
 const isAny = (token: string): boolean => /^(any[46]?|all|\*)$/i.test(token)
+
+const versionOf = (end: string): IpVersion | null =>
+  isAny(end) ? (end.endsWith("6") ? 6 : end.endsWith("4") ? 4 : null) : end.includes(":") ? 6 : 4
 
 // 0.0.0.255 or 255.255.255.0 after an address belongs to it; 192.0.2.7 is the next address
 function isMask(token: string | undefined): boolean {
@@ -199,14 +225,11 @@ export function tidyPorts(text: string): string {
 interface LineOptions {
   // asa and junos-style masks instead of wildcards
   netmasks?: boolean
-  // the line sits in an ipv6 list, where any means ipv6 only
-  six?: boolean
+  // the family of the list the line sits in
+  list?: IpVersion
 }
 
-export function parseRuleLine(
-  line: string,
-  { netmasks = false, six = false }: LineOptions = {}
-): Reading {
+export function parseRuleLine(line: string, { netmasks = false, list }: LineOptions = {}): Reading {
   const commented = /(?:^|\s)#\s*(.*)$/.exec(line)
   const comment = commented ? commented[1].trim() : ""
   const written = commented ? line.slice(0, commented.index) : line
@@ -220,10 +243,8 @@ export function parseRuleLine(
     // 10.0.0.5:443 and [2001:db8::5]:443
     .replace(/(^|\s)(\d+(?:\.\d+){3}|\[[0-9a-f:.]+\]):(\d+|[a-z][\w-]*)(?=\s|$)/gi, "$1$2 $3")
     .replace(/(^|\s)\[([0-9a-f:.]+)\](?=\s|$)/gi, "$1$2")
-    .replace(
-      /\s(eq|neq|gt|lt)\s+(radius-acct|radius|cifs)\b/gi,
-      (text, sign: string, name: string) =>
-        netmasks ? ` ${sign} ${ASA_PORTS[name.toLowerCase()]}` : text
+    .replace(/\s(?:(?:eq|neq|gt|lt)\s+\S+|range\s+\S+\s+\S+)/gi, (text) =>
+      netmasks ? asaPorts(text) : text
     )
     .trim()
   const words = new Words(body.split(/\s+/).filter(Boolean))
@@ -241,6 +262,9 @@ export function parseRuleLine(
     comment,
   }
 
+  // the family the protocol word names, which any would otherwise lose
+  let family: IpVersion | null = null
+  let named = ""
   words.skip(NOISE)
   const joined = splitProtocolPort(words.next)
   if (joined) {
@@ -248,14 +272,20 @@ export function parseRuleLine(
     rule.protocol = joined.protocol
     rule.port = joined.port
   } else if (words.next && !isAny(words.next)) {
-    const id = protocolId(words.next)
+    const word = words.next.toLowerCase()
+    const id = protocolId(
+      netmasks && Object.hasOwn(ASA_PROTOCOLS, word) ? ASA_PROTOCOLS[word] : word
+    )
     if (id && !isAddress(words.next)) {
-      words.take()
+      named = words.take()
       rule.protocol = id
+      // asa has icmp6 for the other family
+      family = protocolFamily(word) ?? (netmasks && id === "icmp" ? 4 : null)
     } else if (UNSUPPORTED.has(words.next.toLowerCase())) {
       return no(`It uses ${words.next}, which has to be expanded first.`)
-    } else if (!isAddress(words.next) && Object.hasOwn(SERVICE_PORTS, words.next.toLowerCase())) {
-      rule.port = words.take().toLowerCase()
+    } else if (!netmasks && !isAddress(words.next) && Object.hasOwn(SERVICE_PORTS, word)) {
+      words.take()
+      rule.port = word
       rule.protocol = rule.port === "dns" ? "tcp+udp" : UDP_SERVICES.has(rule.port) ? "udp" : "tcp"
     }
   }
@@ -274,15 +304,21 @@ export function parseRuleLine(
   } else {
     rule.destination = destination || "any"
   }
-  if (six && isAny(rule.source) && isAny(rule.destination)) rule.source = rule.destination = "any6"
+  const ends = [rule.source, rule.destination]
+  const clash = [...ends.map(versionOf), list].find((version) => version && version !== family)
+  if (family && clash) {
+    return no(`"${named}" is for IPv${family} only, and the rest of the line is for IPv${clash}.`)
+  }
+  if (list === 6) family = 6
+  if (family && ends.every(isAny)) rule.source = rule.destination = `any${family}`
 
   if (rule.protocol === "icmp") {
     if (words.next && isIcmpText(words.next)) {
       rule.port = takeList(words)
       if (/^\d+$/.test(words.next ?? "")) {
-        const family = six || `${rule.source}${rule.destination}`.includes(":") ? 6 : 4
-        const named = ICMP_MESSAGES[rule.port.toLowerCase()]?.[family]
-        if (named?.length === 1) rule.port = String(named[0])
+        const version = [rule.source, rule.destination].some((end) => versionOf(end) === 6) ? 6 : 4
+        const message = ICMP_MESSAGES[rule.port.toLowerCase()]?.[version]
+        if (message?.length === 1) rule.port = String(message[0])
         if (/^\d+$/.test(rule.port)) rule.port += `/${words.take()}`
       }
     }
@@ -342,6 +378,8 @@ export interface ParsedAcl {
   unread: UnreadLine[]
   // names of further lists in the same paste, which were left alone
   others: string[]
+  // the line numbers gave another order than the paste did
+  reordered: boolean
 }
 
 const IGNORED =
@@ -357,6 +395,14 @@ const HEADERS = [
 // access-list 101 permit ..., and the asa spelling with extended and line numbers
 const GLOBAL =
   /^access-list\s+(\S+)(?:\s+line\s+(\d+))?(?:\s+(extended|standard))?\s+(?=(?:permit|deny|remark)\b)/i
+
+// a line taken out of a list, by its number or written out again
+const REMOVAL =
+  /^no\s+(?=(?:(?:sequence\s+)?\d+|permit|deny|access-list\s+\S+\s+(?:line|extended|standard))\b)/i
+
+// a whole list taken away, which ios also does when only one line of a global one is named
+const DROPPED =
+  /^no\s+(?:(ip(?:v6)?)\s+access-list\s+(?:(?:standard|extended)\s+)?|access-list\s+)(\S+)(?:\s+(?:permit|deny)\b.*)?$/i
 
 // what a line inside a list can start with
 const RULE_LINE =
@@ -377,14 +423,65 @@ export const EXTENDED_NUMBERS: readonly [number, number][] = [
 export const isStandardNumber = (name: string) => inRanges(name, STANDARD_NUMBERS)
 export const isExtendedNumber = (name: string) => inRanges(name, EXTENDED_NUMBERS)
 
+// the rules of one list, each at the number that gives its place
+interface Numbered {
+  last: number
+  // the number and action of the line before, as an object group written out repeats them
+  latest: string
+  taken: Set<number>
+  rules: Array<{ at: number; key: string | null; rule: AclRule }>
+}
+
+const numbered = (): Numbered => ({ last: 0, latest: "", taken: new Set(), rules: [] })
+
+// where a device puts the next line: at its number, or below the last one
+function putLine(list: Numbered, number: string | undefined, asa: boolean, shown: boolean): number {
+  const at = number === undefined ? list.last + (asa ? 1 : 10) : Number(number)
+  // asa moves the rest down for a line it inserts, and what it shows is in order already
+  const inserts = asa && !shown
+  if (inserts && number !== undefined) {
+    for (const entry of list.rules) if (entry.at >= at) entry.at++
+  }
+  list.last = Math.max(list.last + (inserts ? 1 : 0), at)
+  return at
+}
+
+// what a device compares to tell that it already has a line
+const lineKey = (rule: AclRule): string | null => {
+  const { resolved } = checkRule(rule, 1)
+  return resolved && `${describeRule(resolved)} ${resolved.log}`
+}
+
+const findLine = ({ rules }: Numbered, key: string | null) =>
+  key === null ? undefined : rules.find((entry) => entry.key === key)
+
+function freePlace(list: Numbered, at: number, asa: boolean): void {
+  list.rules = list.rules.filter((entry) => entry.at !== at)
+  if (asa) {
+    for (const entry of list.rules) if (entry.at > at) entry.at--
+    list.last--
+  } else {
+    list.taken.delete(at)
+    list.last = Math.max(0, ...list.taken)
+  }
+}
+
+const isReordered = ({ rules }: Numbered) =>
+  rules.some(({ at }, index) => index > 0 && at < rules[index - 1].at)
+
+const inOrder = ({ rules }: Numbered): AclRule[] =>
+  [...rules].sort((a, b) => a.at - b.at).map(({ rule }) => rule)
+
 interface Draft {
   // null for rules that were typed without a list around them
   name: string | null
   kind: AclKind | null
   // the family of the lines being read, as one name can hold a list for each
   family: "ip" | "ipv6"
-  ip: AclRule[]
-  ipv6: AclRule[]
+  // nx-os and eos leave standard and extended out, and number their lines by other rules
+  ios: boolean
+  ip: Numbered
+  ipv6: Numbered
   unread: UnreadLine[]
 }
 
@@ -392,10 +489,13 @@ const draft = (name: string | null, kind: AclKind | null): Draft => ({
   name,
   kind,
   family: "ip",
-  ip: [],
-  ipv6: [],
+  ios: true,
+  ip: numbered(),
+  ipv6: numbered(),
   unread: [],
 })
+
+const holdsRules = (list: Draft) => list.ip.rules.length + list.ipv6.rules.length > 0
 
 // one device cannot use a name for both families, so this tool adds -V6 to the second
 const withoutSuffix = (name: string) => name.replace(/^ACL-(\d+)-V6$/i, "$1").replace(/-V6$/i, "")
@@ -412,21 +512,79 @@ export function parseAcl(text: string): ParsedAcl {
     const body = line.trim()
     return GLOBAL.test(body) || HEADERS.some((header) => header.test(body))
   })
+  const asa = lines.some((line) => GLOBAL.exec(line.trim())?.[3] !== undefined)
   const loose = draft(null, null)
   const lists: Draft[] = []
   const applied: Array<{ name: string; six: boolean; direction: Direction }> = []
   let current: Draft | null = null
   let remark = ""
 
-  const open = (name: string, kind: AclKind | null, six = false) => {
+  const open = (name: string, kind: AclKind | null, six = false, ios = true) => {
     remark = ""
     current = findList(lists, name, six) ?? draft(name, kind)
     current.family = six ? "ipv6" : "ip"
+    current.ios = ios
     if (!lists.includes(current)) lists.push(current)
+  }
+
+  // spelling is what asa puts on every line: extended or standard
+  const readIn = (list: Draft, body: string, spelling: string | undefined): Reading => {
+    const netmasks = spelling !== undefined
+    const read = parseRuleLine(body, {
+      netmasks,
+      list: netmasks || list === loose ? undefined : list.family === "ipv6" ? 6 : 4,
+    })
+    // a standard list on asa names the destination, in ipv4
+    if (read.ok && spelling?.toLowerCase() === "standard") {
+      const { source } = read.rule
+      read.rule.source = "any"
+      read.rule.destination = isAny(source) ? "any4" : source
+    }
+    return read
+  }
+
+  // carries out a line that starts with no, false when what it names was not read
+  const takeOut = (body: string): boolean => {
+    const global = GLOBAL.exec(body)
+    const list = global ? findList(lists, global[1], false) : (current ?? loose)
+    if (!list) return false
+    const order = list[list.family]
+    const number = /^(?:sequence\s+)?(\d+)\b/i.exec(body)
+    const read = number ? null : readIn(list, body.slice(global?.[0].length ?? 0), global?.[3])
+    const at = number
+      ? [Number(number[1])].find((place) => order.taken.has(place))
+      : read?.ok && findLine(order, lineKey(read.rule))?.at
+    if (typeof at !== "number") return false
+    freePlace(order, at, asa)
+    return true
   }
 
   lines.forEach((raw, index) => {
     let body = raw.trim()
+    const skip = (reason: string, list = current ?? loose) =>
+      list.unread.push({
+        line: index + 1,
+        text: body.length > 80 ? `${body.slice(0, 79)}\u2026` : body,
+        reason,
+      })
+    const removal = REMOVAL.exec(body)
+    if (removal) {
+      if (!takeOut(body.slice(removal[0].length))) {
+        skip("It takes out a line that was not read here. If this page has that rule, delete it.")
+      }
+      return
+    }
+    const dropped = asa ? null : DROPPED.exec(body)
+    if (dropped) {
+      const six = dropped[1]?.toLowerCase() === "ipv6"
+      const list = findList(lists, dropped[2], six)
+      if (list) {
+        list[six ? "ipv6" : "ip"] = numbered()
+        if (!holdsRules(list)) lists.splice(lists.indexOf(list), 1)
+        current = null
+      }
+      return
+    }
     if (!body || IGNORED.test(body) || /^(?:show|sh|ip access-lists?$)\b/i.test(body)) return
     if (/^#/.test(body)) {
       remark = body.replace(/^#+\s*/, "")
@@ -438,7 +596,7 @@ export function parseAcl(text: string): ParsedAcl {
       if (!match) continue
       const named = match[1]?.toLowerCase()
       const standard = named === "standard" || (!named && isStandardNumber(match[2]))
-      open(match[2], standard ? "standard" : "extended", /^ipv6/i.test(body))
+      open(match[2], standard ? "standard" : "extended", /^ipv6/i.test(body), Boolean(named))
       return
     }
 
@@ -460,9 +618,9 @@ export function parseAcl(text: string): ParsedAcl {
     }
 
     const global = GLOBAL.exec(body)
-    const netmasks = global?.[3] !== undefined
     if (global) {
-      const standard = global[3]?.toLowerCase() === "standard" || isStandardNumber(global[1])
+      // only asa names the kind on every line
+      const standard = global[3] === undefined && isStandardNumber(global[1])
       if (current?.name !== global[1]) open(global[1], standard ? "standard" : "extended")
       // asa shows a rule with object groups first and then the same line number written out
       const next = global[2] && GLOBAL.exec(lines[index + 1]?.trim() ?? "")
@@ -476,8 +634,14 @@ export function parseAcl(text: string): ParsedAcl {
     }
 
     const list = current ?? loose
+    const order = list[list.family]
+    const own = /^(?:sequence\s+)?(\d+)\s|\ssequence\s+(\d+)$/i.exec(body)
+    const number = global?.[2] ?? own?.[1] ?? own?.[2]
+    const shown = /\(hitcnt=/i.test(body)
     const remarked = /^(?:(?:sequence\s+)?\d+\s+)?remark(?:\s+(.*))?$/i.exec(body)
     if (remarked) {
+      // ios gives a remark no number of its own
+      if (asa || number !== undefined) putLine(order, number, asa, shown)
       remark = [remark, remarked[1]?.trim()].filter(Boolean).join(" ")
       return
     }
@@ -485,25 +649,38 @@ export function parseAcl(text: string): ParsedAcl {
     // show access-lists prints "sequence 10" after an ipv6 rule
     const read = /^access-list\b/i.test(body)
       ? no("Only extended and standard lists are read.")
-      : parseRuleLine(body.replace(/\s+sequence\s+\d+\s*$/i, ""), {
-          netmasks,
-          six: list.family === "ipv6",
-        })
-    const comment = remark
+      : readIn(list, body.replace(/\s+sequence\s+\d+\s*$/i, ""), global?.[3])
+    if (read.ok && !read.rule.comment) read.rule.comment = remark
     remark = ""
-    if (!read.ok) {
-      list.unread.push({
-        line: index + 1,
-        text: body.length > 80 ? `${body.slice(0, 79)}\u2026` : body,
-        reason: read.reason,
-      })
+    // the check of a rule is kept, so by now the rule has to be whole
+    const key = read.ok ? lineKey(read.rule) : null
+    const verb = /permit|deny/i.exec(body)?.[0].toLowerCase()
+    // an object group written out repeats the number and can repeat a line, but ios shows its name
+    const inGroup = shown || ((list === loose || !list.ios) && order.latest === `${number} ${verb}`)
+    if (number !== undefined && list.ios && !inGroup && findLine(order, key)) {
+      skip(
+        `The list already has this line, and Cisco ${asa ? "ASA" : "IOS"} ignores a second one.`,
+        list
+      )
       return
     }
-    if (!read.rule.comment) read.rule.comment = comment
-    list[list.family].push(read.rule)
+    const at = putLine(order, number, asa, shown)
+    if (!asa && order.taken.has(at) && !inGroup) {
+      skip(
+        `Number ${at} is taken by a line above${list.ios ? ", and Cisco IOS refuses a second one" : ". Devices differ on what a second one does, so this one was left out"}.`,
+        list
+      )
+      return
+    }
+    order.taken.add(at)
+    order.latest = `${at} ${verb}`
+    if (!read.ok) {
+      skip(read.reason, list)
+      return
+    }
+    order.rules.push({ at, key, rule: read.rule })
   })
 
-  const holdsRules = (list: Draft) => list.ip.length + list.ipv6.length > 0
   const chosen =
     applied.map(({ name, six }) => findList(lists, name, six)).find((list) => list !== undefined) ??
     [loose, ...lists].find(holdsRules) ??
@@ -514,7 +691,8 @@ export function parseAcl(text: string): ParsedAcl {
     name: chosen.name,
     kind: chosen.kind,
     direction: place?.direction ?? null,
-    ...closeList(chosen),
+    ...closeList(inOrder(chosen.ip), inOrder(chosen.ipv6)),
+    reordered: isReordered(chosen.ip) || isReordered(chosen.ipv6),
     unread: (chosen === loose ? loose.unread : [...loose.unread, ...chosen.unread]).sort(
       (a, b) => a.line - b.line
     ),
@@ -523,7 +701,10 @@ export function parseAcl(text: string): ParsedAcl {
 }
 
 // the last line of a list becomes the setting for everything else, when it speaks for every rule
-function closeList({ ip, ipv6 }: Draft): Pick<ParsedAcl, "rest" | "rules"> {
+function closeList(
+  ip: readonly AclRule[],
+  ipv6: readonly AclRule[]
+): Pick<ParsedAcl, "rest" | "rules"> {
   const four = catchAll(ip, null)
   const six = catchAll(ipv6, 6)
   const both = ip.length > 0 && ipv6.length > 0
