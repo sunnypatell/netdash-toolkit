@@ -25,7 +25,7 @@ const route = vi.hoisted(() => ({ page: "/", search: "" }))
 vi.mock("next/navigation", () => ({
   usePathname: () => route.page,
   useSearchParams: () => new URLSearchParams(route.search),
-  useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: vi.fn() }),
 }))
 
 const seen: string[] = []

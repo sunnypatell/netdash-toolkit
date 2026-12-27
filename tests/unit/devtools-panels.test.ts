@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createElement, type ComponentType } from "react"
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import axe from "axe-core"
 
@@ -13,8 +13,6 @@ import { PasswordGenerator } from "@/components/tools/password-generator"
 import { URLEncoder } from "@/components/tools/url-encoder"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
-
-vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
 
 // the shared gates see these pages empty; this file sees them with something in them
 

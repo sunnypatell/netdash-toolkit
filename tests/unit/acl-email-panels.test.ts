@@ -15,7 +15,6 @@ import { diagnoseEmail } from "@/lib/email/report"
 vi.mock("@/components/ui/save-to-project", () => ({
   SaveToProject: () => createElement("button", {}, "Save to Project"),
 }))
-vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
 vi.mock("@/components/ui/load-from-project", () => ({
   LoadFromProject: () => createElement("button", {}, "Load from Project"),
 }))

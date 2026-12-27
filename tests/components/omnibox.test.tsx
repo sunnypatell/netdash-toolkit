@@ -21,7 +21,7 @@ import { handOff, ROUTED } from "@/lib/tool-handoff"
 
 const push = vi.fn()
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, prefetch: vi.fn() }),
+  useRouter: () => ({ push }),
   usePathname: () => "/tools/lookup/",
 }))
 
