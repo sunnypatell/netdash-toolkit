@@ -17,10 +17,14 @@ describe("cspFindings", () => {
   })
 
   it("sees handlers that stay open beside a strict rule for script tags", () => {
-    expect(ids(`script-src-elem 'self'; script-src-attr 'unsafe-inline'; ${STRICT}`)).toEqual([
+    expect(
+      ids(`script-src 'self'; script-src-elem 'self'; script-src-attr 'unsafe-inline'; ${STRICT}`)
+    ).toEqual(["csp-inline-handlers"])
+    expect(ids(`script-src-elem 'self'; script-src 'self'; ${STRICT}`)).toEqual([])
+    expect(ids(`script-src-elem 'self'; ${STRICT}`)).toEqual([
       "csp-inline-handlers",
+      "csp-unsafe-eval",
     ])
-    expect(ids(`script-src-elem 'self'; ${STRICT}`)).toEqual(["csp-inline-handlers"])
     expect(ids(`script-src 'self'; script-src-elem 'self'; ${STRICT}`)).toEqual([])
   })
 
@@ -59,12 +63,56 @@ describe("cspFindings", () => {
     expect(ids(`script-src 'unsafe-inline'; ${STRICT}`, "script-src 'self'")).toEqual([])
   })
 
+  it("knows that a sandbox runs no script unless it says so", () => {
+    expect(ids("sandbox; base-uri 'none'")).toEqual([])
+    expect(ids("sandbox allow-scripts; base-uri 'none'")).toEqual(["csp-no-script"])
+  })
+
+  it("lets strict-dynamic switch the rest off, even without a nonce", () => {
+    expect(ids(`script-src 'strict-dynamic' 'unsafe-inline' https:; ${STRICT}`)).toEqual([
+      "csp-strict-dynamic",
+    ])
+    // chromium, firefox and webkit loaded the site's own file under the first and not the second
+    expect(ids(`script-src 'strict-dynamic'; script-src-elem 'self'; ${STRICT}`)).toEqual([])
+    expect(ids(`script-src 'self'; script-src-elem 'strict-dynamic'; ${STRICT}`)).toEqual([
+      "csp-strict-dynamic",
+    ])
+  })
+
   it("catches the mistakes browsers swallow", () => {
     expect(ids(`script-src self; ${STRICT}`)).toContain("csp-unquoted")
     expect(ids(`script-src 'none' https://a.example; ${STRICT}`)).toContain("csp-none")
     expect(ids(`scripts-src 'self'; default-src 'self'; ${STRICT}`)).toContain("csp-unknown")
     expect(ids(`default-src 'self'; default-src 'none'; ${STRICT}`)).toContain("csp-repeated")
     expect(ids(`script-src 'strict-dynamic'; ${STRICT}`)).toContain("csp-strict-dynamic")
+  })
+
+  it("does not call 'none' broken for a word that only asks for reports", () => {
+    expect(ids(`script-src 'self'; script-src-attr 'none' 'report-sample'; ${STRICT}`)).toEqual([])
+  })
+
+  // chromium, firefox and webkit sent no file over plain http from an https page, only forms
+  it("says of an http address only what it lets through", () => {
+    const http = (policy: string, https = true) =>
+      cspFindings(parsePolicies([`script-src 'self'; ${policy}`]), https).find(
+        ({ id }) => id === "csp-http"
+      )
+    const file = http("style-src http://a.example")
+    expect(file?.why).toMatch(/block files from these addresses or load them over https/)
+    expect(file?.title).not.toMatch(/over plain http/)
+    expect(http("form-action http://a.example")?.title).toBe("Forms may be sent over plain http")
+    const moved = http("form-action http://a.example; upgrade-insecure-requests")
+    expect(moved?.why).toMatch(/browsers use https for these anyway/)
+    for (const local of ["http://127.0.0.1:*", "http://localhost:3103", "http://app.localhost"]) {
+      expect(http(`connect-src ${local}`)?.severity, local).toBe("info")
+    }
+    for (const away of ["http://localhost.example", "http://127.0.0.1.example.com"]) {
+      expect(http(`connect-src ${away}`)?.severity, away).toBe("improve")
+    }
+    expect(http("connect-src http://localhost http://a.example")?.evidence).toBe(
+      "connect-src http://a.example"
+    )
+    expect(http("style-src http://a.example", false)).toBeUndefined()
   })
 
   it("says nothing when nothing is enforced", () => {

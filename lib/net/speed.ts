@@ -328,7 +328,11 @@ function calling(s: Summary, down: number, up: number): Use {
   const use = { id: "call", label: "Video calls", noun: "video calls" } as const
   const slower = Math.min(down, up)
   const side = up <= down ? "upload" : "download"
-  const delay = s.loaded ?? s.idle ?? 0
+  const idle = s.idle ?? 0
+  const delay = s.loaded ?? idle
+  // the traffic is not to blame when it adds next to nothing
+  const steady = s.grade === "A+" || s.grade === "A"
+  const both = `${formatMs(idle)} idle and ${formatMs(delay)} on a busy link`
   if (slower < 1) {
     return {
       ...use,
@@ -340,7 +344,12 @@ function calling(s: Summary, down: number, up: number): Use {
     return {
       ...use,
       level: "poor",
-      detail: `Replies take ${formatMs(delay)} when the link is busy, so people talk over each other.`,
+      detail:
+        idle > 500
+          ? `Replies take ${formatMs(idle)} even on an idle link, so people talk over each other.`
+          : steady
+            ? `Replies take ${both}, so people talk over each other.`
+            : `Replies take ${formatMs(delay)} when the link is busy, so people talk over each other.`,
     }
   }
   if (slower < 4) {
@@ -354,7 +363,12 @@ function calling(s: Summary, down: number, up: number): Use {
     return {
       ...use,
       level: "limited",
-      detail: `Latency reaches ${formatMs(delay)} when the link is busy, so calls lag during large transfers.`,
+      detail:
+        idle > 200
+          ? `Latency is ${formatMs(idle)} even on an idle link, so calls lag.`
+          : steady
+            ? `Latency is ${both}, so calls lag.`
+            : `Latency reaches ${formatMs(delay)} when the link is busy, so calls lag during large transfers.`,
     }
   }
   if ((s.jitter ?? 0) > 30) {
@@ -379,10 +393,13 @@ function uploading(up: number): Use {
 }
 
 function gaming(s: Summary, idle: number): Use {
+  const levelAt = (busy: number): UseLevel =>
+    idle <= 60 && busy <= 120 ? "good" : idle <= 120 && busy <= 250 ? "limited" : "poor"
   const busy = s.loaded ?? idle
-  const level = idle <= 60 && busy <= 120 ? "good" : idle <= 120 && busy <= 250 ? "limited" : "poor"
+  const level = levelAt(busy)
+  // name the delay that decided it
   const detail =
-    level === "good" || idle > 60
+    level === levelAt(idle)
       ? `${formatMs(idle)} to the nearest Cloudflare server. Your game's server may be further.`
       : `${formatMs(idle)} when idle, but ${formatMs(busy)} while the link is busy.`
   return { id: "game", label: "Online games", noun: "online games", level, detail }
@@ -414,16 +431,15 @@ export function verdict(uses: readonly Use[]): string {
     .join(" ")
 }
 
-// the grade in one line: what happened to latency and what that feels like
+// only what a busy link adds. whether calls and games work is up to the list of uses
 export function loadSentence(s: Summary): string | null {
   if (s.idle === null || s.loaded === null || s.grade === null) return null
+  const change = `from ${formatMs(s.idle)} idle to ${formatMs(s.loaded)} when the link is busy`
   if (s.grade === "A+" || s.grade === "A") {
-    return `Latency goes from ${formatMs(s.idle)} idle to ${formatMs(s.loaded)} when the link is busy, so calls and games hold up during large transfers.`
+    return `Latency goes ${change}, so large transfers barely slow anything else.`
   }
-  const rise = `Latency rises from ${formatMs(s.idle)} idle to ${formatMs(s.loaded)} when the link is busy`
-  if (s.grade === "B") return `${rise}. Calls cope, fast games may notice.`
-  if (s.grade === "C") return `${rise}, so calls and games can lag during large transfers.`
-  return `${rise}, so calls and games stall during large transfers.`
+  const size = s.grade === "B" ? "small" : s.grade === "C" ? "clear" : "long"
+  return `Latency rises ${change}, a ${size} extra delay during large transfers.`
 }
 
 export const needsQueueFix = (grade: Grade | null) =>

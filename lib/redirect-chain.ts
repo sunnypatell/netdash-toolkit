@@ -1,5 +1,12 @@
 import type { Finding } from "@/lib/findings"
-import { blockText, firstFieldValue, hasField, type ResponseBlock } from "@/lib/http-header-parse"
+import {
+  blockText,
+  firstFieldValue,
+  hasField,
+  metaContent,
+  parseHsts,
+  type ResponseBlock,
+} from "@/lib/http-header-parse"
 import { statusName } from "@/lib/http-response"
 import { tlsErrorText } from "@/lib/net/globalping/results"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
@@ -61,8 +68,9 @@ export interface HttpTrace {
   relayReason?: string
 }
 
-// rfc 9110 15.4: 304 answers a cache check, and 305 and 306 are retired
-const REDIRECTS = new Set([300, 301, 302, 303, 307, 308])
+// the redirect statuses of the fetch standard. a 300 page is shown, even with a location
+const REDIRECTS = new Set([301, 302, 303, 307, 308])
+export const isRedirect = (status: number): boolean => REDIRECTS.has(status)
 
 export type Step =
   | { kind: "stay" }
@@ -82,11 +90,26 @@ function toStep(target: string, base: string | null, by: "location" | "page"): S
   }
 }
 
+// http clients hand over header bytes one by one, and a raw utf-8 address needs them together
+function joined(text: string): string {
+  if (/[^ -\xff]/.test(text)) return text
+  try {
+    const bytes = Uint8Array.from(text, (char) => char.charCodeAt(0))
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes)
+  } catch {
+    return text
+  }
+}
+
 export function nextStep(block: ResponseBlock, url: string | null): Step {
   const location = firstFieldValue(block, "location")
-  if (!location || !REDIRECTS.has(block.status)) return { kind: "stay" }
-  return toStep(location, url, "location")
+  if (!location || !isRedirect(block.status)) return { kind: "stay" }
+  return toStep(joined(location), url, "location")
 }
+
+// html, shared declarative refresh steps: a fraction, the word url and the quotes are all optional
+const REFRESH =
+  /^\s*(?=[\d.])(\d*)[\d.]*(?=[\s;,]|$)\s*[;,]?\s*(?:url\s*=\s*)?(?:"([^"]*)|'([^']*)|(.*))/is
 
 // a page can also move visitors on by itself, which some short links rely on
 export function pageStep(block: ResponseBlock, html: string | null | undefined, url: string): Step {
@@ -97,13 +120,17 @@ export function pageStep(block: ResponseBlock, html: string | null | undefined, 
   const tag = [...(html ?? "").replace(hidden, "").matchAll(/<meta\b[^>]*>/gi)].find(([text]) =>
     /http-equiv\s*=\s*["']?refresh/i.test(text)
   )?.[0]
-  const content = tag && /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag)
-  const refresh = firstFieldValue(block, "refresh") ?? content?.[1] ?? content?.[2]
-  const match = /^\s*(\d+)[\s;,]*url\s*=\s*["']?([^"']+)/i.exec(refresh ?? "")
+  const refresh = firstFieldValue(block, "refresh") ?? (tag && metaContent(tag))
+  const match = REFRESH.exec(refresh ?? "")
   // a longer delay is a page reloading itself, not a redirect
   if (!match || Number(match[1]) > 5) return { kind: "stay" }
-  const step = toStep(match[2].trim().replaceAll("&amp;", "&"), url, "page")
-  return step.kind === "go" && sameAddress(step.url, url) ? { kind: "stay" } : step
+  // no address means the page's own
+  const step = toStep(match[2] ?? match[3] ?? match[4], url, "page")
+  const stays =
+    (step.kind === "go" && sameAddress(step.url, url)) ||
+    // the same steps in html: a refresh never runs script
+    (step.kind === "app" && step.url.startsWith("javascript:"))
+  return stays ? { kind: "stay" } : step
 }
 
 export const addressKey = (href: string): string => href.replace(/#.*$/, "")
@@ -123,7 +150,9 @@ export function followBlocks(
   for (const [index, block] of blocks.entries()) {
     hops.push({ ...rest, url, block, raw: blockText(block) })
     if (url) seen.add(addressKey(url))
-    const step = nextStep(block, url)
+    // curl goes on after a 300, where browsers stay, and then the paste has one more answer
+    const followed = block.status === 300 && index < blocks.length - 1
+    const step = nextStep(followed ? { ...block, status: 302 } : block, url)
     next = undefined
     end = "arrived"
     if (step.kind === "stay") continue
@@ -155,13 +184,16 @@ export function traceFromPaste(blocks: readonly ResponseBlock[], start: string |
 }
 
 export const REDIRECT_WORDS: Record<number, string> = {
-  300: "Offers several addresses and suggests this one",
   301: "Moved for good. Browsers may remember it, and a form sent here arrives empty",
   302: "Moved for now. A form sent here arrives empty",
   303: "The answer is at another address, always fetched with GET",
   307: "Moved for now. A form sent here is sent on in full",
   308: "Moved for good. Browsers may remember it, and a form sent here is sent on in full",
 }
+
+// browsers write this 307 themselves, for an https rule they know, and never ask the site
+export const isOwnStep = (block: ResponseBlock): boolean =>
+  hasField(block, "non-authoritative-reason")
 
 const hostOf = (href: string) => new URL(href).hostname
 const isAddress = (host: string) => /^[\d.]+$/.test(host) || host.startsWith("[")
@@ -180,6 +212,18 @@ export function hopMark(from: string, to: string): HopMark {
   if (scheme(from) === "https:" && scheme(to) === "http:") return "downgrade"
   if (siteOf(from) !== siteOf(to)) return "other-site"
   return scheme(from) === "http:" && scheme(to) === "https:" ? "upgrade" : "same-site"
+}
+
+// rfc 6797 8.3: with a rule from an answer on the way, a browser asks for https instead
+export function staysOnHttps(way: readonly HttpExchange[], to: string): boolean {
+  const target = hostOf(to)
+  return way.some(({ url, block, tls }) => {
+    const host = url && scheme(url) === "https:" ? hostOf(url) : null
+    if (!host || isAddress(host) || tls?.trusted === false) return false
+    const hsts = parseHsts(firstFieldValue(block, "strict-transport-security") ?? "")
+    if (typeof hsts === "string" || hsts.maxAge === 0) return false
+    return target === host || (hsts.subdomains && target.endsWith(`.${host}`))
+  })
 }
 
 export const finalUrl = ({ hops, start }: HttpTrace): string | null => hops.at(-1)?.url ?? start
@@ -241,7 +285,8 @@ export function chainFindings(trace: HttpTrace): Finding[] {
   const pairs = hops.flatMap((hop, index) => {
     const step = nextStep(hop.block, hop.url)
     const to = step.kind === "go" ? step.url : hops[index + 1]?.url
-    return hop.url && to ? [{ from: hop.url, to, block: hop.block }] : []
+    const way = hops.slice(0, index + 1)
+    return hop.url && to ? [{ from: hop.url, to, block: hop.block, way }] : []
   })
   const line = ({ from, to }: { from: string; to: string }) => `${from} → ${to}`
 
@@ -297,15 +342,35 @@ export function chainFindings(trace: HttpTrace): Finding[] {
     })
   }
 
-  const downgrade = pairs.find(({ from, to }) => hopMark(from, to) === "downgrade")
-  if (downgrade) {
+  const downgrades = pairs.filter(({ from, to }) => hopMark(from, to) === "downgrade")
+  const exposed = downgrades.find(({ way, to }) => !staysOnHttps(way, to))
+  const downgrade = exposed ?? downgrades[0]
+  const secure = downgrade?.to.replace(/^http:/, "https:")
+  if (downgrade && !exposed) {
+    const been = downgrade.way.some(({ url }) => url && sameAddress(url, secure))
+    const cookies = downgrade.way.some(({ block }) => hasField(block, "set-cookie"))
+    // chromium ends this with ERR_TOO_MANY_REDIRECTS, where curl and a probe get through
+    const circle = been && !cookies && end !== "loop"
+    add({
+      id: "downgrade",
+      severity: circle ? "broken" : "improve",
+      title: circle
+        ? "Browsers go in a circle here, so the page never opens"
+        : "One step points to plain http, but browsers stay on https",
+      evidence: line(downgrade),
+      why: circle
+        ? "The redirect points to plain http, and the site's Strict-Transport-Security rule sends browsers back to https. Programs without that rule, such as curl, get through."
+        : "The site's Strict-Transport-Security rule makes them ask for https instead. Programs without that rule, such as curl, do go through plain http.",
+      fix: circle ? undefined : secure,
+    })
+  } else if (downgrade) {
     add({
       id: "downgrade",
       severity: "risk",
       title: "One step leaves https for plain http",
       evidence: line(downgrade),
       why: "From there on, anyone on the path can read the address and send the visitor elsewhere.",
-      fix: downgrade.to.replace(/^http:/, "https:"),
+      fix: secure,
     })
   }
   const final = end === "arrived" ? last.url : null
@@ -347,6 +412,7 @@ export function chainFindings(trace: HttpTrace): Finding[] {
   const soft = pairs.find(
     ({ from, to, block }) =>
       [302, 303, 307].includes(block.status) &&
+      !isOwnStep(block) &&
       scheme(from) === "http:" &&
       scheme(to) === "https:" &&
       hostOf(from) === hostOf(to)
@@ -357,7 +423,9 @@ export function chainFindings(trace: HttpTrace): Finding[] {
       severity: "improve",
       title: "The move to https is marked as temporary",
       evidence: `${statusName(soft.block)}, ${line(soft)}`,
-      why: "Browsers and search engines keep going back to the http address. Use 301 or 308.",
+      why: staysOnHttps(hops, soft.from)
+        ? "Search engines keep going back to the http address, and so do browsers that have not been here yet. Use 301 or 308."
+        : "Browsers and search engines keep going back to the http address. Use 301 or 308.",
     })
   }
 

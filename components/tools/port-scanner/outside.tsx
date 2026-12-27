@@ -17,6 +17,7 @@ import {
 import { formatMs } from "@/lib/net/globalping/results"
 import {
   STATE_LABEL,
+  isUdpOnly,
   nextSteps,
   udpOnly,
   type Exposure,
@@ -48,7 +49,9 @@ export default function OutsideResult({
   const steps = busy ? [] : nextSteps(exposure, own)
   const notes = udpOnly(checks.map((check) => check.port))
   const open = new Set([
-    ...checks.filter((check) => check.state === "open").map((check) => check.port),
+    ...checks
+      .filter((check) => check.state === "open" && !isUdpOnly(check.port))
+      .map((check) => check.port),
     ...(seen.state === "done" ? (seen.record?.ports ?? []) : []),
   ])
 
@@ -159,9 +162,9 @@ function Checks({ checks, busy }: { checks: readonly PortCheck[]; busy: boolean 
 }
 
 function viewText(view: PortView): string {
-  if (view.problem) return view.problem.toLowerCase()
+  if (view.problem) return view.problem.charAt(0).toLowerCase() + view.problem.slice(1)
   if (view.state === "open") return `connected in ${formatMs(view.ms)}`
-  if (view.state === "closed") return "refused"
+  if (view.state === "closed") return "turned away at once"
   return STATE_LABEL[view.state].toLowerCase()
 }
 

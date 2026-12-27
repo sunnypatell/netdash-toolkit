@@ -1,4 +1,5 @@
 import type { Finding } from "@/lib/findings"
+import { longForChrome, parseHsts, type Hsts } from "@/lib/http-header-parse"
 import { dateState, daysBetween, formatDay, plural, validityText } from "./dates"
 import { dateFinding, keyFinding } from "./inspect"
 import type { PublicKey } from "./keys"
@@ -98,9 +99,10 @@ export function tlsVerdict(seen: TlsObservation, now: number, revoked = false): 
 
   if (live && covered && !chain && !revoked) {
     if (seen.trust === "unchecked") {
+      const soon = state === "soon"
       return {
-        tone: "unknown",
-        sentence: `${dates} and covers ${host}. Whether browsers trust its issuer was not checked.`,
+        tone: soon ? "warning" : "unknown",
+        sentence: `${dates} and covers ${host}.${soon ? " Renew it now." : ""} Whether browsers trust its issuer was not checked.`,
       }
     }
     return state === "soon"
@@ -176,23 +178,9 @@ function protocolFindings({ protocol, protocols }: TlsObservation): Finding[] {
   return []
 }
 
-export interface Hsts {
-  maxAge: number
-  subdomains: boolean
-  preload: boolean
-}
-
-export function parseHsts(header: string): Hsts | null {
-  // rfc 6797 8.1: only the first one counts, and repeated headers arrive joined with a comma
-  const [first] = header.split(",")
-  const parts = first.split(";").map((part) => part.trim().toLowerCase())
-  const age = parts.map((part) => /^max-age\s*=\s*"?(\d+)"?$/.exec(part)).find(Boolean)
-  if (!age) return null
-  return {
-    maxAge: Number(age[1]),
-    subdomains: parts.includes("includesubdomains"),
-    preload: parts.includes("preload"),
-  }
+const readHsts = (header: string): Hsts | null => {
+  const hsts = parseHsts(header)
+  return typeof hsts === "string" ? null : hsts
 }
 
 const duration = (seconds: number) =>
@@ -202,19 +190,23 @@ const duration = (seconds: number) =>
       ? plural(Math.floor(seconds / 3600), "hour")
       : plural(Math.floor(seconds / 86400), "day")
 
-export function hstsText(header: string | null | undefined): string {
+export function hstsText(header: string | null | undefined, trust?: Trust): string {
   if (header === undefined) return "Not checked"
   if (header === null) return "Not set"
-  const hsts = parseHsts(header)
-  if (!hsts) return "Set, but unreadable"
+  const hsts = readHsts(header)
+  if (!hsts) return "Set, but not valid, so browsers ignore it"
   if (hsts.maxAge === 0) return "Turned off (max-age=0)"
+  // rfc 6797 8.1: nothing is noted from a connection with a certificate error
+  if (trust === "untrusted") return "Sent, but browsers ignore it until they trust the certificate"
   const extras = [hsts.subdomains && "subdomains", hsts.preload && "preload"].filter(Boolean)
-  return [duration(hsts.maxAge), ...extras].join(", ")
+  const span = duration(hsts.maxAge)
+  const capped = longForChrome(hsts) ? `${span} (365 in Chrome)` : span
+  return [capped, ...extras].join(", ")
 }
 
 function hstsFinding({ hsts, host, port }: TlsObservation): Finding | null {
   if (hsts === undefined || port !== 443 || isAddress(host)) return null
-  const parsed = hsts === null ? null : parseHsts(hsts)
+  const parsed = hsts === null ? null : readHsts(hsts)
   if (parsed && parsed.maxAge >= 86400 * 180) return null
   return {
     id: "hsts",
@@ -460,10 +452,15 @@ export function parseCaa(data: string): CaaRecord | null {
   return match ? { flags: Number(match[1]), tag: match[2].toLowerCase(), value: match[3] } : null
 }
 
+const isWildcard = (name: string) => name.startsWith("*.")
+
+const hasRule = ({ records }: CaaPolicy, tag: string) =>
+  records.some((record) => record.tag === tag)
+
 // cas allowed to issue for this name. issuewild replaces issue for wildcards only (rfc 8659 4.3)
-export function allowedIssuers({ records }: CaaPolicy, wildcard = false): string[] | null {
-  const pick = (tag: string) => records.filter((record) => record.tag === tag)
-  const chosen = wildcard && pick("issuewild").length > 0 ? pick("issuewild") : pick("issue")
+export function allowedIssuers(policy: CaaPolicy, wildcard = false): string[] | null {
+  const tag = wildcard && hasRule(policy, "issuewild") ? "issuewild" : "issue"
+  const chosen = policy.records.filter((record) => record.tag === tag)
   if (chosen.length === 0) return null
   return [
     ...new Set(chosen.map(({ value }) => value.split(";")[0].trim().toLowerCase()).filter(Boolean)),
@@ -475,44 +472,57 @@ export function caaFindings(
   issued: IssuedCertificate | undefined,
   host: string
 ): Finding[] {
-  const wildcard = issued?.names.some((name) => name.startsWith("*.")) ?? false
-  const allowed = allowedIssuers(policy, wildcard)
-  if (allowed === null) {
-    const ca = issued?.caaDomains[0]
-    return [
-      {
-        id: "caa",
-        severity: "improve",
-        title: "Any CA may issue certificates for this name",
-        why: "A CAA record limits that to the CAs you use, so a mistake or an attack at another one cannot produce a valid certificate. Add one record for each CA you use.",
-        // naming a ca that is not theirs would block their next renewal
-        fix: ca && `${host}. IN CAA 0 issue "${ca}"`,
-      },
-    ]
+  const findings: Finding[] = []
+  const ca = issued?.caaDomains[0]
+  if (allowedIssuers(policy) === null) {
+    findings.push({
+      id: "caa",
+      severity: "improve",
+      title: "Any CA may issue certificates for this name",
+      why: "A CAA record limits that to the CAs you use, so a mistake or an attack at another one cannot produce a valid certificate. Add one record for each CA you use.",
+      // naming a ca that is not theirs would block their next renewal
+      fix: ca && `${host}. IN CAA 0 issue "${ca}"`,
+    })
   }
-  if (
-    issued &&
-    issued.caaDomains.length > 0 &&
-    !issued.caaDomains.some((ca) => allowed.includes(ca))
-  ) {
-    return [
-      {
-        id: "caa",
-        severity: "risk",
-        title: `The CAA record does not allow ${issued.issuer}, which issued this certificate`,
-        evidence: `${policy.domain}: ${allowed.join(", ") || "no CA allowed"}`,
-        why: "The certificate stays valid, but the next renewal from the same CA will be refused.",
-        fix: `${policy.domain}. IN CAA 0 issue "${issued.caaDomains[0]}"`,
-      },
-    ]
+  if (!issued || !ca) return findings
+  // one certificate can hold names of both kinds, and a renewal has to pass both rules
+  for (const wildcard of [false, true]) {
+    const own = wildcard && hasRule(policy, "issuewild")
+    const allowed = allowedIssuers(policy, wildcard)
+    if (
+      !issued.names.some((name) => isWildcard(name) === wildcard) ||
+      allowed === null ||
+      issued.caaDomains.some((domain) => allowed.includes(domain)) ||
+      (!own && findings.some(({ id }) => id === "caa"))
+    ) {
+      continue
+    }
+    findings.push({
+      id: own ? "caa-wildcard" : "caa",
+      severity: "risk",
+      title: `The CAA record ${own ? "for wildcards " : ""}does not allow ${issued.issuer}, which issued this certificate`,
+      evidence: `${policy.domain}: ${allowed.join(", ") || "no CA allowed"}`,
+      why: "The certificate stays valid, but the next renewal from the same CA will be refused.",
+      fix: `${policy.domain}. IN CAA 0 ${own ? "issuewild" : "issue"} "${ca}"`,
+    })
   }
-  return []
+  return findings
 }
+
+const sameList = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((entry) => b.includes(entry))
 
 export function caaText(policy: CaaPolicy): string {
   const allowed = allowedIssuers(policy)
-  if (allowed === null) return "No limit: any CA may issue"
-  return allowed.length > 0 ? `Only ${listNames(allowed, 4)}` : "No CA may issue"
+  const plain =
+    allowed === null
+      ? "No limit: any CA may issue"
+      : allowed.length > 0
+        ? `Only ${listNames(allowed, 4)}`
+        : "No CA may issue"
+  const wild = allowedIssuers(policy, true) ?? []
+  if (!hasRule(policy, "issuewild") || (allowed && sameList(wild, allowed))) return plain
+  return `${plain}. Wildcards: ${wild.length > 0 ? `only ${listNames(wild, 4)}` : "no CA may issue"}`
 }
 
 export const daysLeft = (certificate: Pick<ServedCertificate, "validTo">, now: number) =>

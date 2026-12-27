@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/select"
 import { configFor, SERVER_KINDS, type HeaderLine, type ServerKind } from "@/lib/server-config"
 
+const names = new Intl.ListFormat("en", { type: "conjunction" })
+
 export function ServerConfig({
   headers,
   likely,
@@ -23,9 +25,10 @@ export function ServerConfig({
   const config = configFor(kind, headers)
   const trial = headers.some(({ name }) => name === "Content-Security-Policy-Report-Only")
   const strict = headers.some(({ name }) => name === "Strict-Transport-Security")
+  const sent = headers.filter(({ replaces }) => replaces).map(({ name }) => name)
   return (
     <Section
-      title="Headers to add"
+      title={sent.length > 0 ? "Headers to add or change" : "Headers to add"}
       aside={
         <Select value={kind} onValueChange={(next) => setKind(next as ServerKind)}>
           <SelectTrigger size="sm" aria-label="Server" className="w-44">
@@ -52,8 +55,16 @@ export function ServerConfig({
         </pre>
         <CopyButton value={config} label="configuration" className="m-1" />
       </div>
-      {(trial || strict) && (
+      {(trial || strict || sent.length > 0) && (
         <ul className="text-muted-foreground max-w-3xl space-y-1 text-sm text-pretty">
+          {sent.length > 0 && (
+            <li>
+              {names.format(sent)}{" "}
+              {sent.length === 1
+                ? "is sent already. Change that line, do not add a second one."
+                : "are sent already. Change those lines, do not add second ones."}
+            </li>
+          )}
           {trial && (
             <li>
               The content policy is on trial: it reports what it would block in the browser console

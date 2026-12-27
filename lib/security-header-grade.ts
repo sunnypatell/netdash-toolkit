@@ -1,4 +1,5 @@
 import {
+  LOOPBACK,
   enforcesSomething,
   metaPolicies,
   parsePolicies,
@@ -7,8 +8,24 @@ import {
   type CspPolicy,
 } from "@/lib/csp-policy"
 import type { Finding, Severity } from "@/lib/findings"
-import { fieldValues, hasField, type ResponseBlock } from "@/lib/http-header-parse"
-import { cookiesOf, isKept, isSessionCookie, spanWords } from "@/lib/http-response"
+import {
+  fieldValues,
+  framingValues,
+  hasField,
+  longForChrome,
+  parseHsts,
+  type ResponseBlock,
+} from "@/lib/http-header-parse"
+import {
+  cookiesOf,
+  isKept,
+  isRefused,
+  isSessionCookie,
+  spanWords,
+  type Cookie,
+  type HstsReach,
+} from "@/lib/http-response"
+import { isAddress } from "@/lib/x509/names"
 
 // scored the way mdn http observatory does it, algorithm 6
 
@@ -21,6 +38,8 @@ export interface GradeContext {
   // hsts and http: sources are judged by how the page itself was reached
   https?: boolean
   certificateOk?: boolean
+  // the name or address the answer came from, when it is known
+  host?: string | null
   // the start of the page, for a policy set in a meta tag
   html?: string
   httpEntry?: HttpEntry
@@ -42,6 +61,8 @@ export interface HeaderAssessment {
   notes: string[]
   // the header line to add, when one line fixes it
   fix?: string
+  // it takes the place of the line sent now, because a second one would not count
+  replaces?: boolean
   learnMore: string
 }
 
@@ -60,6 +81,8 @@ interface Evaluation {
   notes?: string[]
   // false when adding the usual line would not help
   fixable?: boolean
+  // browsers read a second line of this header together with the first
+  joins?: boolean
 }
 
 interface Spec {
@@ -74,50 +97,23 @@ interface Spec {
 
 export const EXTRA_CREDIT_FROM = 90
 
-// rfc 6797 6.1: directive names are case-insensitive and the value may be quoted
-function parseDirectives(value: string): Array<{ name: string; value?: string }> {
-  return value
-    .split(";")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const eq = part.indexOf("=")
-      if (eq < 0) return { name: part.toLowerCase() }
-      const raw = part.slice(eq + 1).trim()
-      const unquoted = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw
-      return { name: part.slice(0, eq).trim().toLowerCase(), value: unquoted }
-    })
-}
-
 const ONE_YEAR = 31536000
 // observatory accepts 180 days as its six months
 const SIX_MONTHS = 15552000
 
-interface Hsts {
-  maxAge: number
-  subdomains: boolean
-  preload: boolean
-}
-
-// a string says why browsers ignore the whole header
-export function parseHsts(value: string): Hsts | string {
-  const directives = parseDirectives(value)
-  const names = directives.map((directive) => directive.name)
-  const twice = names.find((name, index) => names.indexOf(name) !== index)
-  if (twice) return `"${twice}" appears more than once, so browsers ignore the whole header.`
-  const maxAge = directives.find((directive) => directive.name === "max-age")
-  if (!maxAge) return "There is no max-age, which is required, so browsers ignore the whole header."
-  if (!/^\d+$/.test(maxAge.value ?? "")) {
-    return `max-age="${maxAge.value ?? ""}" is not a number of seconds, so browsers ignore the whole header.`
-  }
-  return {
-    maxAge: Number(maxAge.value),
-    subdomains: names.includes("includesubdomains"),
-    preload: names.includes("preload"),
-  }
-}
+// rfc 6797 8.1.1 and 8.3: a host known only by its address never gets a rule
+export const isNameless = (host: string | null | undefined): boolean =>
+  typeof host === "string" && isAddress(host.replace(/^\[|\]$/g, ""))
 
 function evaluateHsts(values: string[], _: ResponseBlock, context: GradeContext): Evaluation {
+  if (context.https !== false && isNameless(context.host)) {
+    return {
+      verdict: values.length > 0 ? "ineffective" : "not-scored",
+      points: 0,
+      fixable: false,
+      detail: "Browsers apply this rule to names only, not to a bare address.",
+    }
+  }
   const off = (detail: string, notes: string[] = []): Evaluation => ({
     verdict: "ineffective",
     points: -20,
@@ -125,11 +121,14 @@ function evaluateHsts(values: string[], _: ResponseBlock, context: GradeContext)
     notes,
   })
   if (values.length === 0) {
+    const plain = context.https === false
     return {
       verdict: "missing",
       points: -20,
-      detail:
-        "Browsers may open this site over plain http, where anyone on the path can change it.",
+      fixable: !plain,
+      detail: plain
+        ? "The page came over plain http, where browsers ignore this header. Move it to https first."
+        : "Browsers may open this site over plain http, where anyone on the path can change it.",
     }
   }
   const notes =
@@ -144,10 +143,13 @@ function evaluateHsts(values: string[], _: ResponseBlock, context: GradeContext)
     }
   }
   if (context.certificateOk === false) {
-    return off(
-      "The certificate is not trusted, and browsers only accept this over a clean one.",
-      notes
-    )
+    return {
+      ...off(
+        "The certificate is not trusted, and browsers only accept this over a clean one. Fix the certificate first.",
+        notes
+      ),
+      fixable: false,
+    }
   }
   const hsts = parseHsts(values[0])
   if (typeof hsts === "string") return off(hsts, notes)
@@ -168,13 +170,24 @@ function evaluateHsts(values: string[], _: ResponseBlock, context: GradeContext)
     : {
         verdict: "effective",
         points: 0,
-        detail: `Browsers use https for ${span} after a visit${hsts.subdomains ? ", subdomains included" : ""}.`,
+        detail: `Browsers use https for ${span} after a visit${hsts.subdomains ? ", subdomains included" : ""}.${longForChrome(hsts) ? " Chrome stops at 1 year." : ""}`,
         notes,
       }
 }
 
-export const hstsInForce = (block: ResponseBlock, context: GradeContext = {}): boolean =>
-  evaluateHsts(fieldValues(block, "strict-transport-security"), block, context).points === 0
+// rfc 6797 14.4: a cookie with a domain also goes to names the https rule may not cover
+export function hstsReach(
+  block: ResponseBlock,
+  context: GradeContext = {}
+): (cookie: Cookie) => HstsReach {
+  const values = fieldValues(block, "strict-transport-security")
+  const inForce = evaluateHsts(values, block, context).verdict === "effective"
+  const hsts = inForce ? parseHsts(values[0]) : ""
+  if (typeof hsts === "string") return () => "none"
+  const own = context.host?.toLowerCase()
+  return ({ domain }) =>
+    domain === null || (hsts.subdomains && (!own || domain.toLowerCase() === own)) ? "all" : "some"
+}
 
 export function policiesOf(block: ResponseBlock, html = ""): CspPolicy[] {
   return [
@@ -206,7 +219,7 @@ function evaluateCsp(
             : "Nothing limits which scripts run, so one injected script can do anything the page can.",
     }
   }
-  const { points, says } = scoreCsp(active, https !== false)
+  const { points, says, partly } = scoreCsp(active, https !== false)
   const notes: string[] = []
   if (active.length > 1) {
     notes.push(
@@ -219,7 +232,7 @@ function evaluateCsp(
   const [first] = active
   if (first.repeated.length > 0) notes.push(`Repeated: ${first.repeated.join(", ")}.`)
   return {
-    verdict: points < 0 ? "ineffective" : "effective",
+    verdict: points < 0 && !partly ? "ineffective" : "effective",
     points,
     detail: `Enforced: ${says}.`,
     notes,
@@ -234,18 +247,24 @@ function evaluateFraming(values: string[], block: ResponseBlock): Evaluation {
     .map((policy) => sourcesFor(policy, "frame-ancestors"))
     .filter((sources) => sources !== null)
   if (ancestors.length > 0) {
-    const open = ancestors.every((sources) => sources.some((source) => ANY_FRAME.has(source)))
-    const allowed = ancestors[0].join(" ") || "'none'"
-    return open
+    const limits = ancestors
+      .filter((sources) => !sources.some((source) => ANY_FRAME.has(source)))
+      .map((sources) => sources.join(" ") || "'none'")
+    return limits.length === 0
       ? {
           verdict: "ineffective",
           points: -20,
-          detail: `frame-ancestors ${allowed} lets any site show this page in a frame.`,
+          detail: `frame-ancestors ${ancestors[0].join(" ")} lets any site show this page in a frame. Change it to 'self', or name the sites that may.`,
+          // browsers ignore x-frame-options beside it
+          fixable: false,
         }
       : {
           verdict: "effective",
           points: 5,
-          detail: `The policy's frame-ancestors decides who may frame it: ${allowed}.`,
+          detail:
+            limits.length > 1
+              ? `Each policy's frame-ancestors has to allow a site before it may frame this page: ${limits.join("; ")}.`
+              : `The policy's frame-ancestors decides who may frame it: ${limits[0]}.`,
           notes:
             values.length > 0
               ? ["Browsers ignore X-Frame-Options when frame-ancestors is set."]
@@ -261,13 +280,8 @@ function evaluateFraming(values: string[], block: ResponseBlock): Evaluation {
     }
   }
 
-  // html, "x-frame-options": the values form a set, and a conflicting set blocks every frame
-  const set = [
-    ...new Set(
-      values.flatMap((value) => value.split(",")).map((value) => value.trim().toLowerCase())
-    ),
-  ]
-  if (set.length > 1 && set.some((value) => ["deny", "allowall", "sameorigin"].includes(value))) {
+  const { values: set, conflict } = framingValues(values)
+  if (conflict) {
     return {
       verdict: "effective",
       points: 5,
@@ -284,12 +298,15 @@ function evaluateFraming(values: string[], block: ResponseBlock): Evaluation {
         value === "deny" ? "No site may frame this page." : "Only this site may frame this page.",
     }
   }
+  const named = value.startsWith("allow-from")
   return {
     verdict: "ineffective",
     points: -20,
-    detail: value.startsWith("allow-from")
-      ? "No current browser supports ALLOW-FROM, so any site can frame this page. Use frame-ancestors in the policy."
+    detail: named
+      ? "No current browser supports ALLOW-FROM, so any site can frame this page. Name the site in the policy's frame-ancestors instead."
       : `"${values[0]}" is not a value browsers know, so any site can frame this page.`,
+    // sameorigin would shut out the site this line was meant to let in
+    fixable: !named,
   }
 }
 
@@ -371,6 +388,16 @@ function evaluateReferrerPolicy(values: string[]): Evaluation {
     : { verdict: "effective", points: 5, detail: `${policy} keeps full addresses private.`, notes }
 }
 
+// rfc 9651 3.2, one member of a dictionary: feature=(allowlist)
+const SF_KEY = String.raw`[a-z*][a-z\d_.*-]*`
+const SF_ITEM = String.raw`(?:"(?:[^"\\]|\\["\\])*"|[A-Za-z*][\w!#$%&'*+.^|~:/-]*|-?\d+(?:\.\d+)?|\?[01]|:[\w+/=]*:)`
+const SF_PARAMS = `(?:; *${SF_KEY}(?:=${SF_ITEM})?)*`
+const SF_LIST = String.raw`\( *(?:${SF_ITEM}${SF_PARAMS}(?: +${SF_ITEM}${SF_PARAMS})*)? *\)`
+const SF_MEMBER = new RegExp(`^(${SF_KEY})(?:=(${SF_ITEM}|${SF_LIST}))?${SF_PARAMS}$`)
+
+const features = (count: number) =>
+  `${count} browser ${count === 1 ? "feature is" : "features are"}`
+
 function evaluatePermissionsPolicy(values: string[]): Evaluation {
   if (values.length === 0) {
     return {
@@ -379,57 +406,83 @@ function evaluatePermissionsPolicy(values: string[]): Evaluation {
       detail: "Embedded pages follow the browser's defaults for camera, microphone and location.",
     }
   }
-  // rfc 8941 dictionary of feature=allowlist entries
-  const entries = values
-    .flatMap((value) => value.split(/,(?![^(]*\))/))
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-  const valid = entries.filter((entry) => /^[a-z*][\w.*-]*=/.test(entry))
-  if (valid.length === 0) {
-    return {
-      verdict: "ineffective",
-      points: 0,
-      detail: "Nothing in it has the feature=(allowlist) form, so browsers ignore it.",
+  const nothing = (detail: string, joins = false): Evaluation => ({
+    verdict: "ineffective",
+    points: 0,
+    detail,
+    joins,
+  })
+  const text = values.join(", ").trim()
+  if (!text) return nothing("It is empty, so nothing is limited.")
+  // a later entry for the same feature replaces the earlier one
+  const rules = new Map<string, string>()
+  for (const entry of text.split(/,(?![^(]*\))/).map((part) => part.trim())) {
+    const member = SF_MEMBER.exec(entry)
+    if (!member) {
+      return nothing(
+        `Browsers drop the whole header, because ${entry ? `"${entry}" does not have the feature=(allowlist) form` : "an entry between two commas is empty"}.`
+      )
     }
+    rules.set(member[1], member[2] ?? "")
+  }
+  rules.delete("interest-cohort")
+  if (rules.size === 0) {
+    return nothing(
+      "interest-cohort was a switch for FLoC, which browsers no longer have, so nothing is limited.",
+      true
+    )
+  }
+  const open = [...rules.values()].filter((list) => /^\*$|[( ]\*[ );]/.test(list)).length
+  const limited = rules.size - open
+  if (limited === 0) {
+    return nothing(`${features(open)} opened to every site, and none is limited.`, true)
   }
   return {
     verdict: "effective",
     points: 0,
-    detail: `${valid.length} browser ${valid.length === 1 ? "feature is" : "features are"} limited.`,
-    notes:
-      valid.length < entries.length
-        ? ["One bad entry can make browsers drop the whole header. Check the syntax."]
-        : [],
+    detail: `${features(limited)} limited${open > 0 ? `, ${open} opened to every site` : ""}. Firefox and Safari ignore this header.`,
   }
 }
 
-const token = (value: string) => value.split(";")[0].trim().toLowerCase()
+// a structured field item, so small letters only, and what follows has to be a real parameter
+const SF_TOKEN = new RegExp(`^([a-z-]+)${SF_PARAMS}$`)
+
+const DEFAULT = {
+  "unsafe-none": "unsafe-none is what browsers do anyway, so it changes nothing.",
+}
 
 function isolation(
   accepted: Record<string, string>,
-  neutral: string,
-  absent: string
+  neutral: Record<string, string>,
+  absent: string,
+  // html obtains these two in a secure context only, as structured fields; fetch compares the text
+  structured = true
 ): Spec["evaluate"] {
-  return (values) => {
+  return (values, _, { https, host }) => {
     if (values.length === 0) return { verdict: "not-scored", points: 0, detail: absent }
-    const value = token(values[0])
-    if (values.length === 1 && accepted[value]) {
-      return { verdict: "effective", points: 10, detail: accepted[value] }
-    }
-    if (values.length === 1 && value === neutral) {
+    const value = structured ? (SF_TOKEN.exec(values[0])?.[1] ?? "") : values[0]
+    if (structured && https === false && !LOOPBACK.test(`http://${host}`)) {
       return {
         verdict: "ineffective",
         points: 0,
-        detail: `${value} is what browsers do anyway, so it changes nothing.`,
+        detail: "Browsers ignore it on plain http pages, except on localhost.",
       }
     }
+    if (values.length === 1 && accepted[value]) {
+      return { verdict: "effective", points: 10, detail: accepted[value] }
+    }
+    if (values.length === 1 && neutral[value]) {
+      return { verdict: "ineffective", points: 0, detail: neutral[value] }
+    }
+    const meant = values[0].split(";")[0].trim().toLowerCase()
+    const hint = accepted[meant] || neutral[meant] ? ` Write exactly ${meant}.` : ""
     return {
       verdict: "ineffective",
       points: -5,
       detail:
         values.length > 1
           ? "It was sent more than once, so browsers ignore it."
-          : `"${values[0]}" is not a value browsers know, so they ignore it.`,
+          : `"${values[0]}" is not a value browsers know, so they ignore it.${hint}`,
     }
   }
 }
@@ -439,47 +492,67 @@ function evaluateCookies(
   block: ResponseBlock,
   context: GradeContext
 ): Evaluation {
-  const cookies = cookiesOf(block).filter(isKept)
+  // observatory grades the cookies left in its jar, and a jar refuses the same ones browsers do
+  const cookies = cookiesOf(block).filter((c) => isKept(c) && !isRefused(c, context.host))
   if (cookies.length === 0) {
     return { verdict: "not-scored", points: 0, detail: "This answer leaves no cookies behind." }
   }
-  const safe = hstsInForce(block, context)
+  const reach = hstsReach(block, context)
+  // observatory counts the https rule only from six months on
+  const hsts = evaluateHsts(fieldValues(block, "strict-transport-security"), block, context)
+  const counts = hsts.verdict === "effective" && hsts.points === 0
+  const short = counts ? "" : ", and for less than six months"
   const session = cookies.filter(isSessionCookie)
-  const worst: [boolean, number, string][] = [
+  const bare = cookies.filter((c) => !c.secure)
+  const bareSession = session.filter((c) => !c.secure)
+  const says = (list: Cookie[], open: string, partly: string, only: string) =>
+    list.some((c) => reach(c) === "none")
+      ? open
+      : list.some((c) => reach(c) === "some")
+        ? partly
+        : `${only}${short}.`
+  const login = says(
+    bareSession,
+    "A login cookie is sent over plain http, because it has no Secure flag.",
+    "A login cookie has no Secure flag, and HSTS does not cover every name it goes to.",
+    "A login cookie has no Secure flag. Only HSTS protects it"
+  )
+  const any = says(
+    bare,
+    "Cookies are sent over plain http too.",
+    "Cookies have no Secure flag, and HSTS does not cover every name they go to.",
+    "Cookies have no Secure flag. Only HSTS protects them"
+  )
+  const worst: [Cookie[], number, string][] = [
+    [counts ? [] : bareSession, -40, login],
     [
-      session.some((c) => !c.secure) && !safe,
-      -40,
-      "A login cookie is sent over plain http, because it has no Secure flag.",
-    ],
-    [
-      session.some((c) => !c.httpOnly),
+      session.filter((c) => !c.httpOnly),
       -30,
       "Scripts can read a login cookie, because it has no HttpOnly flag.",
     ],
     [
-      cookies.some((c) => /csrf/i.test(c.name) && !c.sameSite),
+      cookies.filter((c) => /csrf/i.test(c.name) && !c.sameSite),
       -20,
       "An anti-forgery cookie has no SameSite value.",
     ],
     [
-      cookies.some(
+      cookies.filter(
         (c) =>
           c.sameSite !== null &&
           (!/^(?:strict|lax|none)$/i.test(c.sameSite) || (/^none$/i.test(c.sameSite) && !c.secure))
       ),
       -20,
-      "A cookie has a SameSite value browsers reject.",
+      "A cookie has a SameSite value browsers do not know, or None without Secure.",
     ],
-    [cookies.some((c) => !c.secure) && !safe, -20, "Cookies are sent over plain http too."],
-    [
-      session.some((c) => !c.secure),
-      -10,
-      "A login cookie has no Secure flag. Only HSTS protects it.",
-    ],
-    [cookies.some((c) => !c.secure), -5, "Cookies have no Secure flag. Only HSTS protects them."],
+    [counts ? [] : bare, -20, any],
+    [bareSession, -10, login],
+    [bare, -5, any],
   ]
-  const hit = worst.find(([applies]) => applies)
-  if (hit) return { verdict: "ineffective", points: hit[1], detail: hit[2] }
+  const hit = worst.find(([matches]) => matches.length > 0)
+  if (hit) {
+    const [, points, detail] = hit
+    return { verdict: "ineffective", points, detail }
+  }
   const count = `${cookies.length} ${cookies.length === 1 ? "cookie" : "cookies"}`
   return cookies.every((c) => c.sameSite)
     ? { verdict: "effective", points: 5, detail: `${count} set, with Secure and SameSite.` }
@@ -573,9 +646,10 @@ const SPECS: Spec[] = [
         "same-origin": "Windows from other sites cannot reach this page.",
         "same-origin-allow-popups":
           "Other sites cannot reach this page; its own popups still work.",
-        "noopener-allow-popups": "Any window that opens this page loses its hold on it.",
+        "noopener-allow-popups":
+          "Any window that opens this page loses its hold on it. Firefox ignores this value.",
       },
-      "unsafe-none",
+      DEFAULT,
       "Optional. Cuts the tie to windows of other sites."
     ),
   },
@@ -588,9 +662,10 @@ const SPECS: Spec[] = [
     evaluate: isolation(
       {
         "require-corp": "Only files that agree to be embedded are loaded.",
-        credentialless: "Files from other sites are loaded without cookies.",
+        credentialless:
+          "Files from other sites are loaded without cookies. Safari ignores this value.",
       },
-      "unsafe-none",
+      DEFAULT,
       "Optional, and it breaks embeds from sites that have not opted in."
     ),
   },
@@ -605,8 +680,12 @@ const SPECS: Spec[] = [
         "same-origin": "Other sites cannot embed this file.",
         "same-site": "Only this site and its subdomains can embed this file.",
       },
-      "cross-origin",
-      "Optional. Stops other sites from embedding this file."
+      {
+        "cross-origin":
+          "Any site may embed this file. Pages that only load files with permission (COEP) need it; for the rest it changes nothing.",
+      },
+      "Optional. Stops other sites from embedding this file.",
+      false
     ),
   },
   {
@@ -623,8 +702,9 @@ const SPECS: Spec[] = [
 export function assessBlock(block: ResponseBlock, context: GradeContext = {}): HeaderAssessment[] {
   const list = SPECS.map(({ evaluate, name, key, best, spec, fix, learnMore }) => {
     const values = fieldValues(block, key)
-    const { notes = [], fixable = true, ...result } = evaluate(values, block, context)
+    const { notes = [], fixable = true, joins, ...result } = evaluate(values, block, context)
     const wanted = fixable && (result.verdict !== "effective" || result.points < 0)
+    const replaces = values.length > 0 && !joins && fix?.startsWith(`${name}:`)
     return {
       name,
       key,
@@ -634,7 +714,7 @@ export function assessBlock(block: ResponseBlock, context: GradeContext = {}): H
       values,
       notes,
       ...result,
-      ...(wanted && fix ? { fix } : {}),
+      ...(wanted && fix ? { fix, ...(replaces ? { replaces } : {}) } : {}),
     }
   })
   if (!context.httpEntry) return list
@@ -713,8 +793,13 @@ const HEADLINE: Record<string, { missing: string; weak: string; ok: string }> = 
   },
   "permissions-policy": {
     missing: "No Permissions-Policy",
-    weak: "The Permissions-Policy does nothing",
+    weak: "The Permissions-Policy limits nothing",
     ok: "Permissions-Policy is set",
+  },
+  "cross-origin-resource-policy": {
+    missing: "No Cross-Origin-Resource-Policy",
+    weak: "Cross-Origin-Resource-Policy keeps no site out",
+    ok: "Cross-Origin-Resource-Policy is set",
   },
   redirection: {
     missing: "Plain http is not moved to https",
@@ -732,7 +817,7 @@ function severityOf({ verdict, points }: HeaderAssessment): Severity {
 // one finding per check worth reading; optional headers that are simply absent stay in the table
 export function gradeFindings(grade: HeaderGrade): Finding[] {
   return grade.assessments.flatMap((assessment): Finding[] => {
-    const { key, name, verdict, points, values, detail, notes, fix, spec } = assessment
+    const { key, name, verdict, points, values, detail, notes, fix, replaces, spec } = assessment
     // cookies are taken apart by their own checks
     if (verdict === "not-scored" || key === "set-cookie") return []
     const words = HEADLINE[key]
@@ -742,7 +827,9 @@ export function gradeFindings(grade: HeaderGrade): Finding[] {
         : verdict === "ineffective"
           ? (words?.weak ?? `${name} does nothing`)
           : points < 0
-            ? `${name} covers too short a time`
+            ? key === "strict-transport-security"
+              ? `${name} covers too short a time`
+              : (words?.weak ?? `${name} is weak`)
             : (words?.ok ?? `${name} is set`)
     // a long policy has a table of its own
     const evidence = key === "content-security-policy" ? "" : values.join("; ").slice(0, 300)
@@ -752,7 +839,11 @@ export function gradeFindings(grade: HeaderGrade): Finding[] {
         severity: severityOf(assessment),
         title,
         ...(evidence ? { evidence } : {}),
-        why: [detail, ...notes].join(" "),
+        why: [
+          detail,
+          ...notes,
+          ...(replaces ? ["Change the line you send now, do not add a second one."] : []),
+        ].join(" "),
         ...(fix ? { fix } : {}),
         source: spec,
       },

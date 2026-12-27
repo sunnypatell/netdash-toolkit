@@ -239,9 +239,26 @@ export interface PingSummary {
   anycast: boolean
 }
 
+type Answered = PingRow & { avg: number }
+
+const radians = (degrees: number) => (degrees * Math.PI) / 180
+
+// great circle, in km
+function distance(a: PingRow, b: PingRow): number {
+  const [from, to] = [radians(a.latitude ?? 0), radians(b.latitude ?? 0)]
+  const across = radians((b.longitude ?? 0) - (a.longitude ?? 0))
+  const chord =
+    Math.sin((to - from) / 2) ** 2 + Math.cos(from) * Math.cos(to) * Math.sin(across / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(chord))
+}
+
+// light in fibre covers about 100 km for each millisecond of a round trip
+const tooFarForOne = (a: Answered, b: Answered) =>
+  a.ip !== undefined && a.ip === b.ip && distance(a, b) > (a.avg + b.avg) * 100
+
 export function summarizePing(rows: readonly PingRow[]): PingSummary {
   const done = rows.filter((row) => !row.pending)
-  const alive = done.filter((row): row is PingRow & { avg: number } => row.avg !== null)
+  const alive = done.filter((row): row is Answered => row.avg !== null)
   const ordered = [...alive].sort((a, b) => a.avg - b.avg)
   const remote = alive.filter((row) => row.latitude !== undefined)
   return {
@@ -250,7 +267,10 @@ export function summarizePing(rows: readonly PingRow[]): PingSummary {
     median: alive.length ? middle(alive.map((row) => row.avg)) : null,
     fastest: ordered[0] ?? null,
     slowest: ordered.at(-1) ?? null,
-    anycast: remote.length >= 4 && remote.every((row) => row.avg < 30),
+    anycast:
+      remote.length >= 4 &&
+      remote.every((row) => row.avg < 30) &&
+      remote.some((row, at) => remote.slice(at + 1).some((other) => tooFarForOne(row, other))),
   }
 }
 

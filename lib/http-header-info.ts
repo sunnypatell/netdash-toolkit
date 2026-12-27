@@ -1,5 +1,15 @@
-import type { HeaderField, ResponseBlock } from "@/lib/http-header-parse"
-import { spanWords } from "@/lib/http-response"
+import { parsePolicies, sourcesFor } from "@/lib/csp-policy"
+import {
+  fieldValues,
+  framingValues,
+  longForChrome,
+  parseHsts,
+  type HeaderField,
+  type ResponseBlock,
+} from "@/lib/http-header-parse"
+import { isKept, isRefused, originFault, parseCookie, sentAt, spanWords } from "@/lib/http-response"
+import { isRedirect } from "@/lib/redirect-chain"
+import { assessBlock, isNameless, type GradeContext } from "@/lib/security-header-grade"
 
 export type HeaderGroup =
   "content" | "caching" | "security" | "cross-origin" | "server" | "network" | "other"
@@ -32,7 +42,7 @@ const INFO: Record<string, [HeaderGroup, string]> = {
   etag: ["caching", "A version tag, used to ask whether anything changed"],
   age: ["caching", "Seconds a cache has held this copy"],
   vary: ["caching", "Which request headers lead to a different copy"],
-  pragma: ["caching", "Old http/1.0 caching switch, ignored in answers"],
+  pragma: ["caching", "Old http/1.0 switch. With no-cache, browsers check before each use"],
   "cdn-cache-control": ["caching", "Caching rules only CDNs read"],
   "surrogate-control": ["caching", "Caching rules only CDNs read"],
   "surrogate-key": ["caching", "Tags a CDN uses to clear groups of pages"],
@@ -55,7 +65,10 @@ const INFO: Record<string, [HeaderGroup, string]> = {
   "x-content-type-options": ["security", "Browsers must trust the declared file type"],
   "x-xss-protection": ["security", "A filter browsers no longer have"],
   "referrer-policy": ["security", "How much of the address other sites get to see"],
-  "permissions-policy": ["security", "Which browser features the page may use"],
+  "permissions-policy": [
+    "security",
+    "Which browser features the page may use. Firefox and Safari ignore it",
+  ],
   "feature-policy": ["security", "Old name of Permissions-Policy"],
   "expect-ct": ["security", "Certificate log check, no longer used by browsers"],
   "public-key-pins": ["security", "Key pinning, removed from browsers"],
@@ -132,16 +145,22 @@ export function headerInfo(name: string): { group: HeaderGroup; meaning: string 
   return { group: "other", meaning: null }
 }
 
-const seconds = (value: string) => /max-age="?(\d+)/i.exec(value)?.[1]
-
 // what this exact value says, where that is more useful than what the header is for
-export function valueWords(name: string, value: string): string | null {
+export function valueWords(
+  name: string,
+  value: string,
+  now = Date.now(),
+  host?: string | null
+): string | null {
   switch (name.toLowerCase()) {
     case "strict-transport-security": {
-      const age = Number(seconds(value) ?? 0)
-      if (age === 0) return "Turns the https rule off"
-      return `Browsers must use https for ${spanWords(age)}${/includesubdomains/i.test(value) ? ", subdomains included" : ", on this name only"}`
+      const hsts = parseHsts(value)
+      if (typeof hsts === "string") return "Not valid, so browsers ignore it"
+      if (hsts.maxAge === 0) return "Turns the https rule off"
+      return `Browsers must use https for ${spanWords(hsts.maxAge)}${hsts.subdomains ? ", subdomains included" : ", on this name only"}${longForChrome(hsts) ? ". Chrome stops at 1 year" : ""}`
     }
+    case "x-content-type-options":
+      return /^\s*nosniff\s*(?:,|$)/i.test(value) ? null : "Not nosniff, so browsers ignore it"
     case "alt-svc":
       return /^clear$/i.test(value)
         ? "Forget the other ways to reach this site"
@@ -157,7 +176,17 @@ export function valueWords(name: string, value: string): string | null {
     case "access-control-allow-origin":
       return value === "*"
         ? "Scripts on any site may read this"
-        : `Scripts on ${value} may read this`
+        : value === "null"
+          ? "Scripts without a site of their own may read this, such as those in a sandboxed frame"
+          : `Scripts on ${value} may read this`
+    case "set-cookie": {
+      const cookie = parseCookie(value, now)
+      if (!cookie) return null
+      if (isRefused(cookie, host)) return "Browsers refuse this cookie"
+      return isKept(cookie) ? null : "Deletes a cookie"
+    }
+    case "origin-agent-cluster":
+      return /^\?0/.test(value) ? "Asks not to be kept apart from its sibling sites" : null
     case "content-disposition":
       return /^attachment/i.test(value) ? "Downloads instead of opening" : null
     case "x-robots-tag":
@@ -175,14 +204,67 @@ export interface ExplainedField extends HeaderField {
   meaning: string | null
 }
 
+// why browsers do not act on this line, when the reason is not in the line itself
+function overruled(
+  field: HeaderField,
+  block: ResponseBlock,
+  connection: GradeContext
+): string | null {
+  const key = field.name.toLowerCase()
+  if (key === "strict-transport-security") {
+    if (connection.https === false) return "Sent over plain http, where browsers ignore it"
+    if (isNameless(connection.host)) {
+      return "Ignored, because this rule works for names only, not for a bare address"
+    }
+    if (connection.certificateOk === false) {
+      return "Ignored, because browsers do not trust the certificate"
+    }
+  }
+  if (key === "strict-transport-security" || key === "x-content-type-options") {
+    const first = block.fields.find(({ name }) => name.toLowerCase() === key)
+    return first === field ? null : "Ignored, because browsers read only the first of these"
+  }
+  if (/^cross-origin-(?:opener|embedder|resource)-policy$/.test(key)) {
+    const found = assessBlock(block, connection).find((assessment) => assessment.key === key)
+    return found?.verdict === "ineffective" ? found.detail.replace(/\.$/, "") : null
+  }
+  if (key === "access-control-allow-origin") {
+    const fault = originFault(block)
+    return fault && `${fault}, so browsers let no other site read this`
+  }
+  if (key === "location") {
+    // a paste without a status line may still be a redirect
+    return block.status === 0 || isRedirect(block.status)
+      ? null
+      : "Browsers do not follow it, because this answer is not a redirect"
+  }
+  if (key === "x-frame-options") {
+    const policies = parsePolicies(fieldValues(block, "content-security-policy"))
+    if (policies.some((policy) => sourcesFor(policy, "frame-ancestors"))) {
+      return "Ignored, because the content policy has frame-ancestors"
+    }
+    return framingValues(fieldValues(block, key)).conflict
+      ? "The values contradict each other, so browsers refuse every frame"
+      : null
+  }
+  return null
+}
+
 export function groupFields(
-  block: ResponseBlock
+  block: ResponseBlock,
+  connection: GradeContext = {}
 ): { group: HeaderGroup; fields: ExplainedField[] }[] {
   const groups = new Map<HeaderGroup, ExplainedField[]>()
   for (const field of block.fields) {
     const { group, meaning } = headerInfo(field.name)
     const list = groups.get(group) ?? []
-    list.push({ ...field, meaning: valueWords(field.name, field.value) ?? meaning })
+    list.push({
+      ...field,
+      meaning:
+        overruled(field, block, connection) ??
+        valueWords(field.name, field.value, sentAt(block), connection.host) ??
+        meaning,
+    })
     groups.set(group, list)
   }
   return (Object.keys(GROUP_LABEL) as HeaderGroup[]).flatMap((group) => {

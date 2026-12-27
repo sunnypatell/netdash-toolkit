@@ -1,7 +1,6 @@
 import { FindingList } from "@/components/net/findings"
 import { Section } from "@/components/net/section"
-import { portLabel } from "@/lib/port-probe"
-import { riskOf } from "@/lib/reference/service-ports"
+import { portEntry, riskOf } from "@/lib/reference/service-ports"
 
 export function WorthClosing({
   ports,
@@ -12,7 +11,9 @@ export function WorthClosing({
 }) {
   const findings = ports.flatMap((port) => {
     const why = riskOf(port)
-    return why ? [{ id: String(port), severity: "risk" as const, title: portLabel(port), why }] : []
+    const service = portEntry(port)?.service
+    const title = service ? `${port} (${service})` : String(port)
+    return why ? [{ id: String(port), severity: "risk" as const, title, why }] : []
   })
   if (findings.length === 0) return null
   return (
