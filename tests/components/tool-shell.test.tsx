@@ -14,12 +14,12 @@ vi.mock("sonner", () => ({ toast: { success, error: vi.fn() } }))
 vi.mock("@/lib/desktop", async (original) => ({ ...(await original<object>()), desktopBridge }))
 vi.mock("@/lib/clipboard", () => ({ copyText }))
 
-function open(slug: string, text = "") {
+function open(slug: string, text = "", heldBack?: true) {
   const { icon, title } = getToolBySlug(slug)!
   return render(
     <ToolShell slug={slug}>
       <ToolHeader icon={icon} title={title} description="" />
-      <textarea aria-label="Input" defaultValue={text} />
+      <textarea aria-label="Input" defaultValue={text} data-not-in-link={heldBack} />
     </ToolShell>
   )
 }
@@ -100,6 +100,14 @@ describe("what Copy link promises", () => {
     open("jwt-decoder")
     expect(await toast()).toBe(
       `It opens this tool, without ${getToolBySlug("jwt-decoder")!.notInLink}.`
+    )
+  })
+
+  it("says when the tool held part of it back", async () => {
+    history.replaceState({}, "", "/tools/vlan-manager/?vlans=&ports=")
+    open("vlan-manager", "10 A # psk Zq9", true)
+    expect(await toast()).toBe(
+      "It opens this tool with your settings. Part of what you entered is not in the link."
     )
   })
 

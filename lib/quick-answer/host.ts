@@ -151,7 +151,14 @@ function email(address: string, name: string, host: string): QuickAnswer {
     title: `Email address ${address}`,
     facts: [
       { label: "Domain", value: host },
-      ...(plus ? [{ label: "Tag", value: `${plus[2]}, delivered to ${plus[1]}@${host}` }] : []),
+      ...(plus
+        ? [
+            {
+              label: "Tag",
+              value: `${plus[2]}, which many mail services deliver to ${plus[1]}@${host}`,
+            },
+          ]
+        : []),
     ],
     actions: [
       open("email-diagnostics", host, { label: `See if ${clip(host, 40)} can be spoofed` }),

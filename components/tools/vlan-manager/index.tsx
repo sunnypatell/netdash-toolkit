@@ -57,8 +57,10 @@ export function VLANManager() {
   // lists too long for the link, or with a key in them, live here instead
   const [long, setLong] = useState<Lists | null>(null)
 
-  const sample = long === null && query.vlans === null && query.ports === null
-  const lists: Lists = long ?? {
+  // held lists leave empty parameters behind, so a new link still replaces them
+  const held = query.vlans === "" && query.ports === "" ? long : null
+  const sample = query.vlans === null && query.ports === null
+  const lists: Lists = held ?? {
     vlans: query.vlans ?? (sample ? SAMPLE_VLANS : ""),
     ports: query.ports ?? (sample ? SAMPLE_PORTS : ""),
   }
@@ -176,9 +178,9 @@ export function VLANManager() {
           onChange={(next) => setLists({ ...lists, ports: next })}
         />
       </div>
-      {long !== null && (
-        <p className="text-muted-foreground text-sm">
-          {Object.values(long).some(holdsKey)
+      {held !== null && (
+        <p data-not-in-link className="text-muted-foreground text-sm">
+          {Object.values(held).some(holdsKey)
             ? "These lists hold a key, so they stay out of the link."
             : "These lists are too long for the link, so a shared link opens without them."}
         </p>

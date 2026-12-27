@@ -35,6 +35,7 @@ export function HttpForm({ tool, label, runLabel, examples }: HttpFormProps) {
   return (
     <form
       ref={form}
+      data-not-in-link={tool.unlinked || undefined}
       className="space-y-2"
       noValidate
       onSubmit={(event) => {

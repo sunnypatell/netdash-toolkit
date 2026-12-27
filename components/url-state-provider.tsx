@@ -9,6 +9,7 @@ import {
   type unstable_UpdateUrlFunction,
 } from "nuqs/adapters/custom"
 import { enableHistorySync } from "nuqs/adapters/react"
+import { ROUTED } from "@/lib/tool-handoff"
 
 const MOVED = "netdash:address"
 // goes in the title nobody reads, to tell our own writes from the router's
@@ -28,6 +29,7 @@ function watchHistory() {
         // nuqs drops the writes it still had queued when it sees someone else's
         nuqsReplace.call(history, history.state, "", location.href)
         window.dispatchEvent(new Event(MOVED))
+        window.dispatchEvent(new Event(ROUTED))
       })
     }
   }

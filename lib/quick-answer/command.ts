@@ -1,10 +1,10 @@
 import { parseTarget, targetText, type Target } from "@/lib/net/target"
 import { portsNamed } from "@/lib/reference/service-ports"
 import { isKnownName, withoutUser } from "./host"
-import { open, peel, type QuickAction, type QuickAnswer } from "./shared"
+import { open, peel, type InputSlug, type QuickAction, type QuickAnswer } from "./shared"
 
 // "ping 1.1.1.1", "dig example.com mx", "is example.com down", "example.com ssl"
-const INTENTS = new Map<string, string>(
+const INTENTS = new Map<string, InputSlug>(
   (
     [
       ["ping-traceroute", "ping ping6 traceroute traceroute6 tracert tracepath mtr trace latency"],
@@ -35,7 +35,7 @@ const INTENTS = new Map<string, string>(
       ["vlsm-planner", "split divide vlsm"],
       ["ip-enumerator", "list enumerate"],
     ] as const
-  ).flatMap(([slug, words]) => words.split(" ").map((word): [string, string] => [word, slug]))
+  ).flatMap(([slug, words]) => words.split(" ").map((word): [string, InputSlug] => [word, slug]))
 )
 
 const FILLER = new Set(
@@ -82,7 +82,7 @@ export function readCommand(text: string): Command | null {
   if (/^\$?\s*curl\s.*["']/i.test(text)) return null
   let target: Target | null = null
   let subject = ""
-  let slug: string | null = null
+  let slug: InputSlug | null = null
   let type: string | null = null
   const ports: string[] = []
   let usual: number[] = []
@@ -114,7 +114,10 @@ export function readCommand(text: string): Command | null {
     else if (portsNamed(word).length > 0) {
       slug ??= SCAN_SLUG
       usual = portsNamed(word).slice(0, 5)
-    } else strange++
+    }
+    // no tool here takes a range beside its target, and leaving it out would be half an answer
+    else if (/^\d+(?:\.\d+){3}[-\u2013]\d/.test(word)) return null
+    else strange++
   }
   if (strange > STRANGE_MAX) return null
   if (!target) return size && strange === 0 ? { subject: size, action: null } : null
@@ -140,6 +143,8 @@ export function readCommand(text: string): Command | null {
 
 // the command's own tool leads, then whatever else fits its target
 export function withCommand(answer: QuickAnswer, action: QuickAction): QuickAnswer {
+  // a mask is no address, so "subnet mask 255.255.255.0" keeps its own actions
+  if (answer.kind === "mask") return answer
   const others = answer.actions.filter((other) => other.slug !== action.slug)
   const more = (answer.more ?? []).filter((other) => other.slug !== action.slug)
   return {

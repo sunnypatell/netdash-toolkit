@@ -79,9 +79,17 @@ export default function BulkPanel({
   list: string
   onListChange: (list: string) => void
 }) {
-  const [text, setText] = useState(() => list.split(",").join("\n"))
+  // typed text belongs to the list it was typed over, so a new link still replaces it
+  const [typed, setTyped] = useState<{ text: string; over: string } | null>(null)
+  const text = typed?.over === list ? typed.text : list.split(",").join("\n")
   const [invalid, setInvalid] = useState<string | null>(null)
   const parsed = useMemo(() => parseDomainList(text), [text])
+  const linked = useMemo(() => parseDomainList(list).domains.join(), [list])
+  // the link takes the names that were checked, and typed ones may not have been
+  const unlinked =
+    text !== "" &&
+    typed?.over === list &&
+    (parsed.domains.join() !== linked || parsed.over + parsed.skipped.length > 0)
 
   const check = useRun<[string[]], BulkRow[]>(
     async ({ signal, update }, domains) => {
@@ -105,7 +113,9 @@ export default function BulkPanel({
       return setInvalid("Enter at least one domain, such as example.com.")
     }
     setInvalid(null)
-    onListChange(parsed.domains.join(","))
+    const next = parsed.domains.join(",")
+    setTyped({ text, over: next })
+    onListChange(next)
     check.run(parsed.domains)
   }
 
@@ -126,6 +136,7 @@ export default function BulkPanel({
     <div className="space-y-6">
       <form
         className="space-y-3"
+        data-not-in-link={unlinked || undefined}
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -138,7 +149,7 @@ export default function BulkPanel({
               {...control}
               value={text}
               onChange={(event) => {
-                setText(event.target.value)
+                setTyped({ text: event.target.value, over: list })
                 setInvalid(null)
               }}
               rows={6}

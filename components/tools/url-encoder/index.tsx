@@ -67,7 +67,9 @@ export function URLEncoder() {
   const linked = built
     ? urlFromBuilder(base ?? "https://example.com/path", params ?? "search=hello+world&page=1")
     : (q ?? "")
-  const text = local ?? linked
+  // a link opened after the text was typed is the newer of the two
+  const held = q === null && !built ? local : null
+  const text = held ?? linked
 
   const change = (next: string, undo: string | null = null) => {
     const keep = next.length > MAX_SHARED || holdsSecret(next)
@@ -122,7 +124,7 @@ export function URLEncoder() {
         }
       />
 
-      <div className="space-y-2">
+      <div className="space-y-2" data-not-in-link={held !== null || undefined}>
         <Field
           label="URL or text"
           error={error}

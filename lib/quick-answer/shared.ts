@@ -64,13 +64,14 @@ export interface QuickAnswer {
 export type Recogniser = (text: string) => QuickAnswer | null
 
 // the address parameter each tool reads its input from
-const PARAM: Record<string, string> = {
+const PARAM = {
   "blocklist-check": "q",
   "cidr-reference": "q",
   "cidr-workbench": "a",
   "color-converter": "c",
   "cron-parser": "cron",
   "cve-lookup": "q",
+  "dns-record-builder": "value",
   "dns-propagation": "name",
   "dns-tools": "name",
   "email-diagnostics": "q",
@@ -97,7 +98,9 @@ const PARAM: Record<string, string> = {
   "user-agent-parser": "ua",
   "vlsm-planner": "q",
   "whois-lookup": "q",
-}
+} as const
+
+export type InputSlug = keyof typeof PARAM
 
 const DOES: Record<string, string> = {
   "blocklist-check": "Check the blocklists",
@@ -147,7 +150,7 @@ export const link = (slug: string, params: Record<string, string> = {}) => {
 const labelOf = (slug: string) => DOES[slug] ?? `Open ${getToolBySlug(slug)?.title ?? slug}`
 
 export const open = (
-  slug: string,
+  slug: InputSlug,
   value: string,
   { label = labelOf(slug), params }: OpenOptions = {}
 ): QuickAction => ({ slug, label, href: link(slug, { [PARAM[slug]]: value, ...params }) })

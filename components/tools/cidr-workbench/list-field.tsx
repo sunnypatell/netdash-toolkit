@@ -21,7 +21,7 @@ export function ListField({ label, value, list, unlinked, onChange }: ListFieldP
   const { entries, problems } = list
   const unusable = entries.length === 0 && problems.length > 0
   return (
-    <div className="min-w-0 space-y-2">
+    <div className="min-w-0 space-y-2" data-not-in-link={unlinked || undefined}>
       <Field
         label={label}
         hint={summary(list, unlinked)}

@@ -20,7 +20,7 @@ import type { ProjectItem } from "@/contexts/project-context"
 import { formatDate, formatDateTime } from "@/lib/projects/format"
 import { itemKind } from "@/lib/projects/item-kind"
 import { openLink } from "@/lib/projects/item-link"
-import { itemReport } from "@/lib/projects/report"
+import { itemReport, linkFallsShort } from "@/lib/projects/report"
 import { readReport } from "@/lib/projects/saved-report"
 import { cn } from "@/lib/utils"
 import { ItemFormDialog, type ItemFormValues } from "./item-form-dialog"
@@ -175,8 +175,8 @@ export function ItemRow({
           <Button asChild size="sm" variant="outline">
             <AppLink href={link.href} aria-describedby={nameId}>
               <ArrowUpRight aria-hidden="true" />
-              {/* without its query the tool opens empty, and this result is only here */}
-              {report && !link.href.includes("?") ? "Open" : "Open in"} {link.tool.label}
+              {/* the tool can open without what was read, and this result is only here */}
+              {report && linkFallsShort(item, link) ? "Open" : "Open in"} {link.tool.label}
             </AppLink>
           </Button>
         )}

@@ -1,14 +1,16 @@
+import { withoutKeys } from "@/lib/net/config-keys"
 import { canonical } from "@/lib/site"
+import type { ToolDefinition } from "@/lib/tool-registry"
 import { fieldLabel, foldFlags } from "./field-label"
 import { count, formatDateTime } from "./format"
 import { itemKind } from "./item-kind"
-import { itemLink } from "./item-link"
+import { itemLink, type ItemLink } from "./item-link"
 import { isRecord, type Project, type ProjectItem } from "./model"
 import { readReport, reportTable } from "./saved-report"
 
 const INPUTS = /^(inputs?|query|request|settings|options)$/i
 const RESULTS = /^(results?|output|answer|summary|plan|generatedConfig)$/i
-const SECRET = /pass(word|phrase|wd)?$|secret|^psk$|preshared|private_?key|token$/i
+const SECRET = /pass(word|phrase|wd)?$|secret|^psk$|preshared|private_?key|auth_?key$|token$/i
 const HIDDEN = "left out of this report"
 
 const TABLE_COLUMNS = 10
@@ -41,6 +43,16 @@ function scalarText(key: string, value: Scalar): string {
   if (typeof value === "boolean") return value ? "yes" : "no"
   if (SECRET.test(key)) return HIDDEN
   return typeof value === "number" ? numberText(value) : withoutWifiKey(String(value ?? ""))
+}
+
+// they keep lines of a device config; in the others "password reset" is only somebody's comment
+const KEEPS_CONFIG = new Set(["routing", "route", "vlan", "conflict"])
+
+function hideKeys(value: unknown): unknown {
+  if (typeof value === "string") return withoutKeys(value, HIDDEN)
+  if (Array.isArray(value)) return value.map(hideKeys)
+  if (!isRecord(value)) return value
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, hideKeys(entry)]))
 }
 
 // what someone typed must not become markup in the ticket it is pasted into
@@ -144,7 +156,8 @@ function itemBlocks(item: ProjectItem): string[] {
   const inputs: Record<string, unknown> = {}
   const results: Record<string, unknown> = {}
   const rest: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(item.data)) {
+  for (const [key, saved] of Object.entries(item.data)) {
+    const value = KEEPS_CONFIG.has(item.type) ? hideKeys(saved) : saved
     const bucket = INPUTS.test(key) ? inputs : RESULTS.test(key) ? results : rest
     // "input: { address }" reads better as "Address" than as "Input, address"
     if (bucket !== rest && isRecord(value)) Object.assign(bucket, value)
@@ -165,10 +178,41 @@ function itemBlocks(item: ProjectItem): string[] {
   ]
 }
 
+// what a tool can hold back from its link, by the name it has there
+const LINKED: Record<string, (data: ProjectItem["data"]) => Record<string, unknown>> = {
+  routing: ({ inputs }) => (isRecord(inputs) ? inputs : {}),
+  acl: ({ rules }) => ({ rules }),
+  vlan: ({ vlanList, portList }) => ({ vlans: vlanList, ports: portList }),
+  vlsm: ({ list }) => ({ need: list }),
+  "ip-range": ({ input }) => ({ q: isRecord(input) ? input.cidr : null }),
+}
+
+const HTTP_TOOLS = new Set(["http-headers", "security-headers", "redirect-checker"])
+
+// a report does not hold what went in, so only its link can say that something was held back
+function reportFallsShort({ slug, notInLink }: ToolDefinition, query: URLSearchParams): boolean {
+  if (slug === "cidr-workbench") {
+    const two = ["exclude", "compare"].includes(query.get("op") ?? "")
+    return query.get("a") === "" || (two && query.get("b") === "")
+  }
+  return notInLink !== undefined || (HTTP_TOOLS.has(slug) && !query.get("url"))
+}
+
+// without its query it would open the tool empty, or on an example that is not this result
+export function linkFallsShort({ type, data }: ProjectItem, { href, tool }: ItemLink): boolean {
+  if (!href.includes("?")) return true
+  const query = new URLSearchParams(href.split("?")[1])
+  if (type === "report") return reportFallsShort(tool, query)
+  return Object.entries(LINKED[type]?.(data) ?? {}).some(([param, value]) => {
+    const given = query.get(param)
+    // 4.0.0 left such a routing field out instead of empty
+    return !isBlank(value) && (given === "" || (given === null && type === "routing"))
+  })
+}
+
 function toolLink(item: ProjectItem): string[] {
   const link = itemLink(item)
-  // without a query it would open the tool empty, or on an example that is not this result
-  if (!link?.href.includes("?")) return []
+  if (!link || linkFallsShort(item, link)) return []
   // a bracket in the query would end the markdown link early
   const url = canonical("/") + link.href.slice(1).replace(/\(/g, "%28").replace(/\)/g, "%29")
   return [`[open in ${inline(link.tool.label)}](${url})`]

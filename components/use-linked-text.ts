@@ -9,9 +9,11 @@ export function useLinkedText(
   link: (text: string) => void
 ): { text: string; setText: (text: string) => void; unlinked: boolean } {
   const [long, setLong] = useState<string | null>(null)
+  // a long paste leaves an empty link behind, so a new link still replaces it
+  const held = linked === "" ? long : null
   return {
-    text: long ?? linked,
-    unlinked: long !== null,
+    text: held ?? linked,
+    unlinked: held !== null,
     setText: (text) => {
       const fits = encodeURIComponent(text).length <= LONGEST_IN_LINK
       setLong(fits ? null : text)

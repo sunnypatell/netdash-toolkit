@@ -63,16 +63,20 @@ const PARSERS = {
   >),
 }
 
-// only the open tab travels in the link, and never a key or a table too long for one
+// a key or a table too long for the link leaves an empty parameter, or it would open on the example
 function place(all: RoutingValues, tab: RoutingTab) {
   const link: RoutingValues = {}
   const held: RoutingValues = { ...all }
   let size = 0
   for (const field of TAB_FIELDS[tab]) {
     const value = all[field]
-    if (value === undefined || holdsKey(value)) continue
-    size += new URLSearchParams({ [field]: value }).toString().length
-    if (size > LINK_MAX) continue
+    if (value === undefined) continue
+    const length = new URLSearchParams({ [field]: value }).toString().length
+    if (holdsKey(value) || size + length > LINK_MAX) {
+      link[field] = ""
+      continue
+    }
+    size += length
     link[field] = value
     delete held[field]
   }
@@ -87,7 +91,7 @@ export function RoutingTools() {
   const all: RoutingValues = { ...held }
   for (const field of FIELDS) {
     const linked = query[field]
-    if (linked !== null) all[field] = linked
+    if (linked !== null && !(linked === "" && held[field])) all[field] = linked
   }
   const write = (next: RoutingValues, nextTab: RoutingTab) => {
     const { link, held: rest } = place(next, nextTab)
@@ -95,12 +99,12 @@ export function RoutingTools() {
     void setQuery({ ...NO_FIELDS, ...link, tab: nextTab })
   }
 
-  const kept = TAB_FIELDS[tab].flatMap((field) => held[field] ?? [])
+  const kept = TAB_FIELDS[tab].flatMap((field) => (query[field] ? [] : (held[field] ?? [])))
   const panel: PanelProps = {
     values: all,
     onChange: (patch) => write({ ...all, ...patch }, tab),
     unlinked: kept.length > 0 && (
-      <p className="text-muted-foreground text-sm">
+      <p data-not-in-link className="text-muted-foreground text-sm">
         {kept.some(holdsKey)
           ? "These lines hold a key, so they stay out of the link."
           : "This is too long for the link, so a shared link opens without it."}
