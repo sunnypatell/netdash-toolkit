@@ -9,6 +9,7 @@ import {
   placesFor,
   scanFromDevice,
   scanSentence,
+  udpOnly,
   type DeviceScan,
   type Exposure,
 } from "@/lib/port-probe"
@@ -98,11 +99,13 @@ function result(answer: Answer) {
 interface World {
   ports?: Record<number, Answer[]>
   dns?: Record<string, string[]>
+  // the a lookup gets no usable answer, or neither lookup does
+  lost?: boolean | "both"
   shodan?: object | null
   limited?: boolean
 }
 
-function serve({ ports = {}, dns = {}, shodan = null, limited = false }: World) {
+function serve({ ports = {}, dns = {}, lost, shodan = null, limited = false }: World) {
   const asked: { url: string; body?: { locations: unknown[]; measurementOptions: object } }[] = []
   const reply = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
@@ -132,6 +135,7 @@ function serve({ ports = {}, dns = {}, shodan = null, limited = false }: World) 
     }
     const { searchParams } = new URL(url)
     const type = searchParams.get("type")
+    if (lost === "both" || (lost && type === "A")) return reply({ Status: 2 })
     const values = (dns[searchParams.get("name") ?? ""] ?? []).filter(
       (value) => value.includes(":") === (type === "AAAA" || type === "28")
     )
@@ -169,7 +173,7 @@ describe("checkExposure", () => {
     expect(answer.seen).toMatchObject({ state: "done", record: { ports: [22] } })
     expect(exposureSentence(answer.host, answer.checks)).toEqual({
       lead: "1 of 3 ports is open",
-      rest: " on 45.33.32.156: 22. Refused: 443. No answer: 3389.",
+      rest: " on 45.33.32.156: 22. Closed: 443. No answer: 3389.",
     })
     // one connection per place, and no more places than the form said it would spend
     const sent = asked.flatMap(({ body }) => body ?? [])
@@ -238,10 +242,32 @@ describe("checkExposure", () => {
     expect(asked.filter(({ url }) => /globalping|shodan/.test(url))).toEqual([])
   })
 
+  it("tests over ipv6 only when dns proves there is no ipv4 address", async () => {
+    const version = async (host: string, lost: boolean) => {
+      const asked = serve({ ports: { 443: ["open"] }, dns: { [host]: ["2606:4700::1111"] }, lost })
+      await check(host, [443])
+      return asked.flatMap(({ body }) => body ?? []).map((body) => body.measurementOptions)
+    }
+    expect(await version("v6.example.com", false)).toMatchObject([{ ipVersion: 6 }])
+    expect((await version("dual.example.com", true))[0]).not.toHaveProperty("ipVersion")
+  })
+
   it("fails on a name with no address before spending a probe", async () => {
     const asked = serve({})
     await expect(check("nope.example.com", [443])).rejects.toThrow(/has no address/)
     expect(asked.some(({ url }) => url.includes("globalping"))).toBe(false)
+  })
+
+  it("lets the probes try a name whose dns lookup failed, and never calls it misspelt", async () => {
+    serve({ ports: { 443: ["open", "open", "open"] }, lost: "both" })
+    const { checks, seen } = await check("broken.example.com", [443])
+    expect(checks[0].state).toBe("open")
+    expect(seen).toMatchObject({
+      state: "failed",
+      error: {
+        message: "The DNS lookup for broken.example.com failed, so its address is not known",
+      },
+    })
   })
 })
 
@@ -269,6 +295,38 @@ describe("nextSteps", () => {
   it("does not talk about routers for someone else's host", () => {
     expect(nextSteps(answer(443, "filtered"), false).join(" ")).not.toMatch(/router/)
     expect(nextSteps(answer(443, "closed"), false)).toHaveLength(1)
+  })
+
+  it("never asks for tcp when the service only speaks udp", () => {
+    const own = nextSteps(answer(51820, "filtered"), true).join(" ")
+    expect(own).toMatch(/^51820: forward UDP in the router/)
+    expect(own).not.toMatch(/TCP/)
+    // shared addresses stop udp as well
+    expect(own).toMatch(/CGNAT/)
+    expect(nextSteps(answer(19132, "closed"), true)).toEqual([
+      "19132: forward UDP in the router, allow it in the machine's own firewall, and test with the app itself.",
+    ])
+    expect(nextSteps(answer(19132, "closed"), false).join(" ")).toMatch(/^19132: allow UDP/)
+    expect(exposureSentence("192.0.2.1", answer(51820, "closed").checks).lead).toBe(
+      "TCP port 51820 is closed"
+    )
+  })
+
+  it("does not take a quick failure for proof that the host is up", () => {
+    const { rest } = exposureSentence("h", answer(443, "closed").checks)
+    expect(rest).toContain("a firewall or a missing route looks the same")
+    expect(nextSteps(answer(443, "closed"), true).join(" ")).not.toContain("address answers")
+  })
+
+  it("gives tcp advice on the traceroute numbers, where no service is meant to listen", () => {
+    for (const port of [33434, 33500, 33523]) {
+      expect(nextSteps(answer(port, "filtered"), true)[0]).toContain(`${port}: forward TCP`)
+      expect(nextSteps(answer(port, "closed"), true)[0]).toMatch(/start the service/)
+      expect(udpOnly([port])).toEqual([expect.stringContaining(`Traceroute on ${port} uses UDP`)])
+      expect(exposureSentence("192.0.2.1", answer(port, "closed").checks).lead).toBe(
+        `Port ${port} is closed`
+      )
+    }
   })
 })
 

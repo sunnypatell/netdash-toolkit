@@ -1,5 +1,5 @@
 import { runDesktop } from "@/lib/desktop"
-import { resolveValues } from "@/lib/net/doh"
+import { resolveDns } from "@/lib/net/doh"
 import { measure } from "@/lib/net/globalping/client"
 import { placeName, probeNetwork, toLocations } from "@/lib/net/globalping/locations"
 import {
@@ -14,7 +14,13 @@ import { shodanExposure, type Exposure as ShodanExposure } from "@/lib/net/provi
 import { NetError, isAbort } from "@/lib/net/request"
 import { hiddenReason } from "@/lib/net/special-use"
 import { nonPublicReason, parseHost } from "@/lib/net/target"
-import { CATEGORIZED_PORTS, portEntry, portsNamed, riskOf } from "@/lib/reference/service-ports"
+import {
+  CATEGORIZED_PORTS,
+  listenerOn,
+  portEntry,
+  portsNamed,
+  riskOf,
+} from "@/lib/reference/service-ports"
 import type { PortReport } from "@/types/desktop"
 
 // a browser cannot open a socket, so volunteer probes and shodan's weekly crawl stand in for it
@@ -141,7 +147,7 @@ const VERDICT_STATE = {
   unknown: "unknown",
 } as const satisfies Record<ReturnType<typeof tcpVerdict>, PortState>
 
-// one connection proves it open and one refusal proves the host is there; silence proves little
+// one connection proves it open, and a quick failure says more than silence
 export function combineViews(views: readonly PortView[]): PortState {
   for (const state of ["open", "closed", "filtered"] as const) {
     if (views.some((view) => view.state === state)) return state
@@ -191,17 +197,27 @@ export interface Exposure {
   seen: Seen
 }
 
-async function addressesOf(host: string, signal: AbortSignal): Promise<string[]> {
+async function addressesOf(host: string, signal: AbortSignal) {
   const target = parseHost(host)
-  if (target?.kind === "ip") return [target.ip]
+  if (target?.kind === "ip") return { addresses: [target.ip], v6Only: false }
   const [v4, v6] = await Promise.all([
-    resolveValues(host, "A", { signal }),
-    resolveValues(host, "AAAA", { signal }),
+    resolveDns(host, "A", { signal }),
+    resolveDns(host, "AAAA", { signal }),
   ])
-  if (v4.length + v6.length === 0) {
-    throw new NetError("not-found", host, `${host} has no address. Check the spelling.`)
+  const addresses = [...v4.records, ...v6.records].map((record) => record.data)
+  // a lookup that failed does not prove that there is no address
+  const settled = ({ status }: typeof v4) => status === "NOERROR" || status === "NXDOMAIN"
+  if (addresses.length === 0) {
+    throw settled(v4) && settled(v6)
+      ? new NetError("not-found", host, `${host} has no address. Check the spelling.`)
+      : new NetError(
+          "bad-response",
+          host,
+          `The DNS lookup for ${host} failed, so its address is not known`
+        )
   }
-  return [...v4, ...v6]
+  const v6Only = v4.records.length === 0 && settled(v4)
+  return { addresses, v6Only }
 }
 
 const waiting = (port: number): PortCheck => ({
@@ -222,16 +238,17 @@ export async function checkExposure(
     return { host, addresses: [], local: `${hidden}.`, checks: [], seen: { state: "pending" } }
   }
 
-  let addresses: string[] = []
+  let found = { addresses: [] as string[], v6Only: false }
   let lookupError: unknown = null
   try {
-    addresses = await addressesOf(host, signal)
+    found = await addressesOf(host, signal)
   } catch (error) {
     if (isAbort(error) || (error instanceof NetError && error.kind === "not-found")) throw error
     // the probes resolve the name themselves, so a blocked resolver only costs the shodan half
     lookupError = error
   }
 
+  const { addresses, v6Only } = found
   const ip = addresses[0] ?? null
   const reason = ip && nonPublicReason(ip)
   if (reason) {
@@ -256,7 +273,6 @@ export async function checkExposure(
   }
   publish({})
 
-  const v6Only = parseHost(host)?.kind === "domain" && Boolean(ip?.includes(":"))
   const locations = toLocations(placesFor(ports.length))
   const failures: unknown[] = []
 
@@ -380,9 +396,12 @@ export interface Sentence {
 const list = new Intl.ListFormat("en", { type: "conjunction" })
 export const listPorts = (ports: readonly number[]): string => list.format(ports.map(String))
 
+// every test here is over tcp, so a service that only speaks udp is not what answered
+export const isUdpOnly = (port: number): boolean => listenerOn(port)?.protocol === "UDP"
+
 export function portLabel(port: number): string {
-  const entry = portEntry(port)
-  return entry ? `${port} (${entry.service})` : String(port)
+  const entry = listenerOn(port)
+  return entry && !isUdpOnly(port) ? `${port} (${entry.service})` : String(port)
 }
 
 const count = (value: number, noun: string) =>
@@ -394,7 +413,7 @@ export function exposureSentence(host: string, checks: readonly PortCheck[]): Se
   }
   if (checks.length === 1) {
     const [{ port, state, views }] = checks
-    const label = `Port ${portLabel(port)}`
+    const label = `${isUdpOnly(port) ? "TCP port" : "Port"} ${portLabel(port)}`
     switch (state) {
       case "open": {
         const connected = views.filter((view) => view.state === "open").length
@@ -413,7 +432,7 @@ export function exposureSentence(host: string, checks: readonly PortCheck[]): Se
       case "closed":
         return {
           lead: `${label} is closed`,
-          rest: ` on ${host}. It was refused at once, so the address is reachable, but nothing listens on that port or a firewall rejects it.`,
+          rest: ` on ${host}. The connection was turned away at once. Usually nothing listens on that port, but a firewall or a missing route looks the same.`,
         }
       case "filtered":
         return {
@@ -429,7 +448,7 @@ export function exposureSentence(host: string, checks: readonly PortCheck[]): Se
     checks.filter((check) => check.state === state).map((check) => check.port)
   const open = inState("open")
   const others = [
-    [inState("closed"), "Refused"],
+    [inState("closed"), "Closed"],
     [inState("filtered"), "No answer"],
     [inState("unknown"), "Could not check"],
   ] as const
@@ -500,27 +519,41 @@ const HOME_BLOCKED = new Set([25, 80, 443, 445])
 
 // what to look at when a port should have been open and was not
 export function nextSteps(exposure: Exposure, own: boolean): string[] {
-  const shut = exposure.checks.filter((check) => check.state === "filtered")
-  const refused = exposure.checks.filter((check) => check.state === "closed")
+  const silent = exposure.checks.filter((check) => check.state === "filtered")
+  const shut = silent.filter((check) => !isUdpOnly(check.port))
+  const refused = exposure.checks.filter(
+    (check) => check.state === "closed" && !isUdpOnly(check.port)
+  )
+  const udp = exposure.checks.filter(
+    (check) => (check.state === "filtered" || check.state === "closed") && isUdpOnly(check.port)
+  )
   const steps: string[] = []
   if (refused.length > 0) {
     const ports = listPorts(refused.map((check) => check.port))
     steps.push(
       own
-        ? `${ports}: your address answers, so start the service, or point the port forward at the machine that runs it.`
+        ? `${ports}: start the service, or point the port forward at the machine that runs it.`
         : `${ports}: start the service, and check it listens on 0.0.0.0 or [::] and not only on 127.0.0.1.`
     )
   }
-  if (shut.length === 0) return steps
-  const ports = listPorts(shut.map((check) => check.port))
-  if (!own) {
-    return [
-      ...steps,
-      `${ports}: allow TCP in the host firewall, and in the cloud security group or edge firewall in front of it.`,
-    ]
+  if (shut.length > 0) {
+    const ports = listPorts(shut.map((check) => check.port))
+    steps.push(
+      own
+        ? `${ports}: forward TCP in the router to the machine's current local address, and allow it in that machine's own firewall.`
+        : `${ports}: allow TCP in the host firewall, and in the cloud security group or edge firewall in front of it.`
+    )
   }
+  if (udp.length > 0) {
+    const ports = listPorts(udp.map((check) => check.port))
+    steps.push(
+      own
+        ? `${ports}: forward UDP in the router, allow it in the machine's own firewall, and test with the app itself.`
+        : `${ports}: allow UDP in the firewalls in front of it, and test with the app itself.`
+    )
+  }
+  if (!own || silent.length === 0) return steps
   steps.push(
-    `${ports}: forward TCP in the router to the machine's current local address, and allow it in that machine's own firewall.`,
     `Compare your router's WAN address with ${exposure.host}. If they differ, your provider shares one address between customers (CGNAT) and port forwarding cannot work. Ask for a public address, or use a tunnel.`
   )
   const blocked = shut.filter((check) => HOME_BLOCKED.has(check.port))
@@ -536,10 +569,7 @@ export function nextSteps(exposure: Exposure, own: boolean): string[] {
 export function udpOnly(ports: readonly number[]): string[] {
   return ports.flatMap((port) => {
     const entry = portEntry(port)
-    return entry?.protocol === "UDP"
-      ? [
-          `${entry.service} on ${port} uses UDP. This is a TCP test, so it says nothing about ${entry.service}.`,
-        ]
-      : []
+    if (entry?.protocol !== "UDP") return []
+    return `${entry.service} on ${port} uses UDP. This is a TCP test, so it says nothing about ${entry.service}.`
   })
 }

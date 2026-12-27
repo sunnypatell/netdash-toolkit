@@ -19,6 +19,7 @@ import { dateState, validityText } from "@/lib/x509/dates"
 import {
   allowedIssuers,
   caaFindings,
+  caaText,
   findServed,
   hstsText,
   issuedFindings,
@@ -156,6 +157,15 @@ describe("the verdict", () => {
     expect(sentence).toContain("was not checked")
   })
 
+  it("asks for a renewal even where trust was not checked", () => {
+    const unchecked = seen("badssl.com", { error: undefined }, { trust: "unchecked" })
+    expect(tlsVerdict(unchecked, Date.UTC(2027, 1, 20))).toEqual({
+      tone: "warning",
+      sentence:
+        "Valid for 9 more days and covers badssl.com. Renew it now. Whether browsers trust its issuer was not checked.",
+    })
+  })
+
   it("does not read a common name as coverage", () => {
     const bare = seen("legacy.example.com", { ...good, subject: { CN: "legacy.example.com" } })
     expect(tlsVerdict(bare, NOW).tone).toBe("bad")
@@ -167,6 +177,8 @@ describe("what to fix", () => {
     const hsts = "max-age=31536000; includeSubDomains; preload"
     expect(servedFindings(seen("badssl.com", good, { hsts }), NOW)).toEqual([])
     expect(hstsText(hsts)).toBe("365 days, subdomains, preload")
+    // chromium keeps no rule for longer
+    expect(hstsText("max-age=63072000; preload")).toBe("730 days (365 in Chrome), preload")
   })
 
   it("explains why a wildcard misses a deeper name", () => {
@@ -185,11 +197,18 @@ describe("what to fix", () => {
     ])
   })
 
-  it("reads the first of repeated hsts headers and never rounds one down to nothing", () => {
+  it("reads hsts the way browsers do and never rounds it down to nothing", () => {
     const title = (hsts: string) =>
       servedFindings(seen("badssl.com", good, { hsts }), NOW)[0]?.title
-    expect(title("max-age=31536000, max-age=0")).toBeUndefined()
-    expect(title("max-age=0, max-age=31536000")).toBe("HSTS is not on")
+    expect(title("includeSubDomains; max-age=31536000")).toBeUndefined()
+    // rfc 6797 6.1: directives are parted by semicolons, so browsers ignore these
+    for (const line of [
+      "max-age=31536000,includeSubDomains",
+      "max-age=31536000; includeSubDomains, max-age=31536000; includeSubDomains",
+    ]) {
+      expect(hstsText(line)).toMatch(/^Set, but not valid/)
+      expect(title(line)).toBe("HSTS is not on")
+    }
     expect(title("max-age=300")).toBe("HSTS lasts only 300 seconds")
     expect(title("max-age=7200")).toBe("HSTS lasts only 2 hours")
   })
@@ -288,6 +307,31 @@ describe("the public logs", () => {
     const [unknown] = caaFindings({ domain: null, records: [] }, undefined, "x.badssl.com")
     expect(unknown.fix).toBeUndefined()
   })
+
+  it("judges plain names and wildcards by their own caa rule (rfc 8659 4.3)", () => {
+    const policy = (issue: string[], issuewild: string[]) => ({
+      domain: "badssl.com",
+      records: [
+        ...issue.map((value) => ({ flags: 0, tag: "issue", value })),
+        ...issuewild.map((value) => ({ flags: 0, tag: "issuewild", value })),
+      ],
+    })
+    const OURS = "letsencrypt.org"
+    const fixes = (issue: string[], issuewild: string[], names = ["badssl.com", "*.badssl.com"]) =>
+      caaFindings(policy(issue, issuewild), { ...live, names }, "badssl.com").map(({ fix }) => fix)
+    expect(fixes([OURS], ["pki.goog"])).toEqual([`badssl.com. IN CAA 0 issuewild "${OURS}"`])
+    expect(fixes([OURS], [";"])).toEqual([`badssl.com. IN CAA 0 issuewild "${OURS}"`])
+    expect(fixes(["pki.goog"], [OURS])).toEqual([`badssl.com. IN CAA 0 issue "${OURS}"`])
+    expect(fixes(["pki.goog"], [OURS], ["*.badssl.com"])).toEqual([])
+    expect(fixes(["pki.goog"], [])).toHaveLength(1)
+    expect(fixes(["pki.goog"], ["pki.goog"])).toHaveLength(2)
+
+    expect(caaText(policy([OURS], []))).toBe(`Only ${OURS}`)
+    expect(caaText(policy([OURS], [";"]))).toBe(`Only ${OURS}. Wildcards: no CA may issue`)
+    expect(caaText(policy([], ["pki.goog"]))).toBe(
+      "No limit: any CA may issue. Wildcards: only pki.goog"
+    )
+  })
 })
 
 describe("dates", () => {
@@ -353,6 +397,8 @@ describe("what can be checked", () => {
 
   it.each([
     ["queryA ENOTFOUND nope.example.com", "the name does not resolve"],
+    ["queryA ECONNREFUSED slow.example.com", "the DNS lookup failed (ECONNREFUSED)"],
+    ["The measurement timed out during DNS resolution.", "the DNS lookup got no answer in time"],
     ["Request timed out while establishing the TCP connection.", "nothing answers on port 8443"],
     [
       "SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure",
@@ -447,6 +493,20 @@ describe("asking the services", () => {
     expect(calls).toHaveLength(2)
   })
 
+  it("takes the first of two hsts lines, which globalping sends as a list", async () => {
+    const headers = { "strict-transport-security": ["max-age=31536000", "max-age=0"] }
+    serve((_, method) =>
+      method === "POST"
+        ? reply({ id: "m1", probesCount: 1 }, 202)
+        : reply(measured({ ...finished, headers }))
+    )
+    const { seen: answer } = await checkTls(target, "one", signal)
+    expect(answer.hsts).toBe("max-age=31536000")
+    // rfc 6797 8.1: a certificate error keeps browsers from noting the rule
+    expect(hstsText(answer.hsts, answer.trust)).toMatch(/^Sent, but browsers ignore it/)
+    expect(hstsText(answer.hsts, "trusted")).toBe("365 days")
+  })
+
   it("retries once when the probe network failed, not when the host did", async () => {
     let posts = 0
     serve((_, method) => {
@@ -485,6 +545,38 @@ describe("asking the services", () => {
     const check: TlsCheck = await checkTls(target, "three", signal)
     expect(check.seen.trust).toBe("untrusted")
     expect(ids(placeFindings(check))).toEqual(["places-differ", "places-silent"])
+  })
+
+  it("believes the places that reached the server over one that found no address", async () => {
+    serve((_, method) =>
+      method === "POST"
+        ? reply({ id: "m1", probesCount: 3 }, 202)
+        : reply(
+            measured(
+              failed("connect ECONNREFUSED 104.154.89.105:443"),
+              failed("The measurement timed out.", "internal"),
+              failed("queryA ENODATA incomplete-chain.badssl.com")
+            )
+          )
+    )
+    const { seen, places } = await checkTls(target, "three", signal)
+    expect(seen.failure).toBe("port 443 is closed")
+    expect(places[2].seen.failure).toBe("the name does not resolve")
+    // a refusal proves there is an ipv4 address, so nothing is asked again over ipv6
+    expect(calls.filter((call) => call.startsWith("POST"))).toHaveLength(1)
+  })
+
+  it("asks over ipv6 when no place got past dns", async () => {
+    let posts = 0
+    serve((_, method) => {
+      if (method === "POST") return reply({ id: `m${++posts}`, probesCount: 3 }, 202)
+      const lost = failed("queryA ESERVFAIL v6.example", "resolver")
+      const none = failed("queryA ENODATA v6.example")
+      return reply(posts === 1 ? measured(none, lost, none) : measured(finished))
+    })
+    const { seen } = await checkTls({ host: "v6.example", port: 443 }, "three", signal)
+    expect(seen.certificate).not.toBeNull()
+    expect(posts).toBe(2)
   })
 
   it("shows the certificate that ends first when every place trusts its own", async () => {

@@ -56,7 +56,7 @@ const CHECKS = [
   ["Response time", "How fast and how steadily do four unrelated networks answer?"],
   [
     "Your site",
-    "Is it down for everyone, or only for you? Three probes elsewhere try it too, and a fourth if one hears nothing.",
+    "Is it down for everyone, or only for you? Three probes elsewhere try it too, and more if they leave a doubt.",
   ],
 ] as const
 

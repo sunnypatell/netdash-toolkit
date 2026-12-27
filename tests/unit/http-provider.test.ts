@@ -9,6 +9,7 @@ interface Asked {
   protocol: string
   path?: string
   query?: string
+  ipVersion?: number
 }
 
 type Reply =
@@ -71,8 +72,8 @@ beforeEach(() => {
         return globalping(asked[index], String(index))
       }
       const body = JSON.parse(String(init.body))
-      const { request, protocol } = body.measurementOptions
-      const next: Asked = { target: body.target, protocol, ...request }
+      const { request, protocol, ipVersion } = body.measurementOptions
+      const next: Asked = { target: body.target, protocol, ipVersion, ...request }
       asked.push(next)
       const reply = answer(next)
       if ("refuse" in reply) {
@@ -284,6 +285,58 @@ describe("what happens when a probe cannot help", () => {
     expect((await follow("https://example.com/")).tests).toBe(2)
   })
 
+  it("asks over ipv6 once a probe finds no ipv4 address, and counts both tests", async () => {
+    answer = ({ target, ipVersion }) =>
+      ipVersion === 6 ? { status: 200 } : { failed: `queryA ENODATA ${target}` }
+    expect(await follow("https://v6.example/")).toMatchObject({ end: "arrived", tests: 2 })
+    // what the first run learned saves the next one a test
+    expect((await read("https://v6.example/")).tests).toBe(1)
+    expect(asked.map(({ ipVersion }) => ipVersion)).toEqual([undefined, 6, 6])
+  })
+
+  it("learns that only for the place that was asked, and only once ipv6 worked", async () => {
+    answer = ({ target, ipVersion }) =>
+      ipVersion === 6 ? { status: 200 } : { failed: `queryA ENODATA ${target}` }
+    await follow("https://v6.example/")
+    const other = await traceUrl("https://v6.example/", { method: "HEAD", from: "DE", signal })
+    expect(other.tests).toBe(2)
+
+    // an old empty answer at one probe, for a name whose ipv6 is broken
+    answer = ({ target, ipVersion }) =>
+      ipVersion === 6 ? { failed: "connect ENETUNREACH" } : { failed: `queryA ENODATA ${target}` }
+    await expect(follow("https://dual.example/")).rejects.toThrow()
+    answer = ({ ipVersion }) =>
+      ipVersion === 6 ? { failed: "connect ENETUNREACH" } : { status: 200 }
+    expect(await follow("https://dual.example/")).toMatchObject({ end: "arrived", tests: 1 })
+  })
+
+  it("spends no second test on a name that does not exist", async () => {
+    answer = () => ({ failed: "queryA ENOTFOUND nope.example" })
+    await expect(follow("https://nope.example/")).rejects.toThrow("the name does not resolve")
+    expect(asked).toHaveLength(1)
+  })
+
+  it("stops after two when the name has no address of either kind", async () => {
+    answer = ({ target }) => ({ failed: `ENODATA ${target}` })
+    await expect(follow("https://mail.example/")).rejects.toThrow("the name does not resolve")
+    expect(asked).toHaveLength(2)
+  })
+
+  it("claims no more than it knows when no probe there has ipv6", async () => {
+    answer = ({ target, ipVersion }) =>
+      ipVersion === 6 || target.includes(":")
+        ? {
+            refuse: 422,
+            type: "no_probes_found",
+            message: "No matching IPv6 probes available.",
+          }
+        : { failed: `ENODATA ${target}` }
+    // it may be a name with only an ipv6 address, or one with no address at all
+    await expect(follow("https://mail.example/")).rejects.toThrow(/^The name has no IPv4 address,/)
+    await expect(follow("https://[2606:4700::1111]/")).rejects.toThrow(/^This test needs IPv6/)
+    expect(relayed).toEqual([])
+  })
+
   it("uses a relay for deeper paths once those need a token", async () => {
     const after = Date.UTC(2027, 1, 22)
     expect(needsToken("https://example.com/a", after - 1)).toBe(false)
@@ -314,9 +367,29 @@ describe("checkHttpEntry", () => {
     expect(await entry(to("http://www.example.com/"))).toBe("stays-http")
     expect(await entry({ status: 200 })).toBe("no-redirect")
     expect(await entry({ failed: "connect ECONNREFUSED 1.2.3.4:80" })).toBe("closed")
+    expect(await entry({ failed: "The measurement timed out during DNS resolution." })).toBeNull()
     expect(await entry({ status: 403 })).toBeNull()
     expect(await entry({ refuse: 429, type: "rate_limit_exceeded" })).toBeNull()
   })
+})
+
+it("never blames a port when the probe could not look the name up", () => {
+  const late = "The measurement timed out during DNS resolution."
+  expect(siteTrouble(late, "443")).toEqual(["dns", "the DNS lookup got no answer in time"])
+  // the first is the dns server refusing the probe, the second the site doing so
+  expect(siteTrouble("queryA ECONNREFUSED x.example", "443")).toEqual([
+    "dns",
+    "the DNS lookup failed (ECONNREFUSED)",
+  ])
+  expect(siteTrouble("connect ECONNREFUSED 192.0.2.1:443", "443")[0]).toBe("closed")
+  expect(siteTrouble("queryA ESERVFAIL x.example", "443")[0]).toBe("dns")
+  // the desktop app, where a failed lookup does not prove that the name is unknown
+  expect(siteTrouble("The DNS lookup for x.example failed (EAI_AGAIN).", "443")[1]).toBe(
+    "the DNS lookup failed (EAI_AGAIN)"
+  )
+  expect(
+    siteTrouble("x.example has only an IPv6 address, and this device has no IPv6.", "443")[1]
+  ).toBe("it has only an IPv6 address, and this device has no IPv6")
 })
 
 it("puts probe failures into words", () => {

@@ -4,7 +4,13 @@ import { cached } from "@/lib/net/cache"
 import { resolveDns } from "@/lib/net/doh"
 import { measure } from "@/lib/net/globalping/client"
 import { probeLabel, probeNetwork, toLocations } from "@/lib/net/globalping/locations"
-import { failureText, isFinished, probeRows, type ProbeRow } from "@/lib/net/globalping/results"
+import {
+  failureText,
+  isFinished,
+  lookupFailure,
+  probeRows,
+  type ProbeRow,
+} from "@/lib/net/globalping/results"
 import type { MeasurementRequest, TlsInfo } from "@/lib/net/globalping/types"
 import { NetError, describeNetError, isAbort, requestRaw } from "@/lib/net/request"
 import { hiddenReason } from "@/lib/net/special-use"
@@ -201,6 +207,8 @@ export function failureClause(
   port: number
 ): string {
   const text = result.rawOutput ?? ""
+  const other = asClause(failureText(result))
+  if (lookupFailure(text)) return other
   if (/ENOTFOUND|ENODATA|NXDOMAIN/i.test(text)) return "the name does not resolve"
   if (/private ip/i.test(text)) return "the name points to a private address"
   if (/ECONNREFUSED/i.test(text)) return `port ${port} is closed`
@@ -224,8 +232,7 @@ export function failureClause(
     return "it closed the connection during the handshake"
   const reason = pastHandshake(text)
   if (reason) return `TLS works on port ${port}, but ${reason}, so the certificate was not returned`
-  const other = failureText(result)
-  return other.charAt(0).toLowerCase() + other.slice(1)
+  return other
 }
 
 function observe(target: TlsTarget, result: ProbeRow<HttpResult>["result"]): TlsObservation {
@@ -320,7 +327,8 @@ interface NetworkCalcAnswer {
 }
 
 const NETWORKCALC_FAILURES: Record<string, string> = {
-  HOST_NOT_RESOLVED: "the name does not resolve",
+  // a name with only ipv6 addresses gets this answer too
+  HOST_NOT_RESOLVED: "the name does not exist or has no IPv4 address",
   INVALID_HOST: "the service does not accept this address",
 }
 
@@ -408,7 +416,10 @@ async function fromWeb(target: TlsTarget, from: Vantage, signal: AbortSignal): P
 function desktopClause({ code, message }: DesktopError, port: number): string | null {
   if (/ECONNREFUSED/.test(message)) return `port ${port} is closed`
   if (/Nothing answered/.test(message)) return `nothing answers on port ${port}`
-  if (/EAI_/.test(message)) return "the DNS server did not answer"
+  if (/EAI_/.test(message)) return "the DNS lookup failed"
+  if (/only an IPv6 address/.test(message)) {
+    return "it has only an IPv6 address, and this device has no IPv6"
+  }
   if (code === "unresolved") return "the name does not resolve"
   if (code === "unreachable") return "there is no route to it from here"
   return null
