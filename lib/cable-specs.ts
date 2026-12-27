@@ -55,8 +55,8 @@ export interface Optic {
   reach: Partial<Record<FiberGrade, number>>
   // highest channel insertion loss in dB per grade; absent for vendor designs
   loss?: Partial<Record<FiberGrade, number>>
-  // strong enough to overload a receiver on a short run
-  strong?: true
+  // below this many metres the light can overload the receiver
+  strong?: number
 }
 
 const optic = (
@@ -65,7 +65,7 @@ const optic = (
   wavelengthNm: number,
   connector: string,
   limits: Partial<Record<FiberGrade, readonly [metres: number, db: number]>>,
-  strong?: true
+  strong?: number
 ): Optic => ({
   port,
   speed,
@@ -98,7 +98,6 @@ export const OPTICS: readonly Optic[] = [
     wavelengthNm: 1550,
     connector: LC,
     reach: { os2: 70000 },
-    strong: true,
   },
   optic("10GBASE-SR", "10", 850, LC, {
     om1: [33, 2.5],
@@ -109,25 +108,26 @@ export const OPTICS: readonly Optic[] = [
   }),
   optic("10GBASE-LRM", "10", 1300, LC, { om1: [220, 1.9], om2: [220, 1.9], om3: [220, 1.9] }),
   optic("10GBASE-LR", "10", 1310, LC, single(10000, 6.2)),
-  optic("10GBASE-ER", "10", 1550, LC, single(40000, 10.9), true),
+  // cisco asks for an attenuator below 20 km
+  optic("10GBASE-ER", "10", 1550, LC, single(40000, 10.9), 20000),
   {
     port: "10GBASE-ZR",
     speed: "10",
     wavelengthNm: 1550,
     connector: LC,
     reach: { os2: 80000 },
-    strong: true,
   },
   optic("25GBASE-SR", "25", 850, LC, { om3: [70, 1.8], om4: [100, 1.9], om5: [100, 1.9] }),
   optic("25GBASE-LR", "25", 1310, LC, single(10000, 6.3)),
-  optic("25GBASE-ER", "25", 1310, LC, single(40000, 18), true),
+  // the port asks for 10 dB of loss, and good fibre takes 0.32 dB/km. 40 gigabit asks for 9 dB
+  optic("25GBASE-ER", "25", 1310, LC, single(40000, 18), 30000),
   optic("40GBASE-SR4", "40", 850, "MPO-12", {
     om3: [100, 1.9],
     om4: [150, 1.5],
     om5: [150, 1.5],
   }),
   optic("40GBASE-LR4", "40", 1310, LC, single(10000, 6.7)),
-  optic("40GBASE-ER4", "40", 1310, LC, single(40000, 18.5), true),
+  optic("40GBASE-ER4", "40", 1310, LC, single(40000, 18.5), 28000),
   optic("100GBASE-SR4", "100", 850, "MPO-12", {
     om3: [70, 1.8],
     om4: [100, 1.9],
@@ -138,7 +138,8 @@ export const OPTICS: readonly Optic[] = [
   optic("100GBASE-FR1", "100", 1310, LC, single(2000, 4)),
   optic("100G CWDM4", "100", 1310, LC, single(2000, 5)),
   optic("100GBASE-LR4", "100", 1310, LC, single(10000, 6.3)),
-  optic("100GBASE-ER4", "100", 1310, LC, single(40000, 18), true),
+  // huawei asks for an attenuator below 25 km
+  optic("100GBASE-ER4", "100", 1310, LC, single(40000, 18), 25000),
   optic("200GBASE-SR4", "200", 850, "MPO-12", {
     om3: [70, 1.8],
     om4: [100, 1.9],
@@ -318,6 +319,12 @@ export function toMetres(length: number, unit: LengthUnit): number {
   return length * LENGTH_TO_METRES[unit]
 }
 
+// om4 and om5 are om3 and better, so a run that om3 can do gets the om3 limit as well
+const allowedLoss = ({ loss, reach }: Optic, grade: FiberGrade, metres: number) =>
+  (grade === "om4" || grade === "om5") && loss?.[grade] && metres <= (reach.om3 ?? 0)
+    ? Math.max(loss[grade], loss.om3 ?? 0)
+    : loss?.[grade]
+
 const thousandths = (value: number) => Math.round(value * 1000) / 1000
 
 export function computeFiberLink(input: {
@@ -355,7 +362,8 @@ export function computeFiberLink(input: {
 
   const connectorPairs = Number(input.connectorPairs || "0")
   const spliceCount = Number(input.spliceCount || "0")
-  const portLoss = port?.loss?.[input.grade]
+  const metres = toMetres(rawLength, input.lengthUnit)
+  const portLoss = port ? allowedLoss(port, input.grade, metres) : undefined
   const powerBudget = portLoss ?? Number(input.powerBudget)
 
   if (!Number.isInteger(connectorPairs) || connectorPairs < 0) {
@@ -368,7 +376,6 @@ export function computeFiberLink(input: {
     return fail("budget", "Enter a number of dB above 0, such as 6.2.")
   }
 
-  const metres = toMetres(rawLength, input.lengthUnit)
   const lengthKm = metres / 1000
 
   const cableLoss = lengthKm * lossPerKm
@@ -879,6 +886,13 @@ function dacOptions(need: Need): CableOption[] {
   ]
 }
 
+export const TOO_STRONG =
+  "Made for long runs. On a shorter one it needs an attenuator, or it can overload the receiver."
+export const tooStrong = ({ strong = 0 }: Optic, metres: number): boolean => metres < strong
+
+// ieee 802.3 lets an er link past this only where the fibre loses less than its worst case
+const ENGINEERED_M = 30000
+
 function fiberOption(item: Optic, grade: FiberGrade, reach: number, need: Need): CableOption {
   const old = grade === "om1" || grade === "om2"
   const judged = ((): Pick<CableOption, "verdict" | "note"> => {
@@ -891,10 +905,23 @@ function fiberOption(item: Optic, grade: FiberGrade, reach: number, need: Need):
         note: "A vendor design with no common standard. Take the reach and loss from its data sheet.",
       }
     }
-    if (item.strong && need.metres <= 10000) {
+    if (tooStrong(item, need.metres)) return { verdict: "check", note: TOO_STRONG }
+    // the same sum as the fibre loss tab, so the two never disagree
+    const { result } = computeFiberLink({
+      grade,
+      wavelengthNm: item.wavelengthNm,
+      length: String(need.metres),
+      lengthUnit: "m",
+      connectorPairs: "2",
+      spliceCount: "0",
+      spliceType: "fusion",
+      powerBudget: "",
+      port: item,
+    })
+    if (result && (!result.withinBudget || need.metres > ENGINEERED_M)) {
       return {
         verdict: "check",
-        note: "Made for long runs. On a short one it needs an attenuator, or it can overload the receiver.",
+        note: `This far out it works only if the whole link loses less than the ${result.powerBudget} dB this optic allows, so measure the fibre first.`,
       }
     }
     const notes = [

@@ -90,12 +90,44 @@ const maskOf = (block: Block) => prefixToNetmask(block.prefix)
 const isV4 = (subnet: VlanSubnet) => subnet.block.version === 4
 
 // a switch takes one word of up to 32 characters
-const safeVlanName = (vlan: Vlan): string =>
+export const safeVlanName = (vlan: Vlan): string =>
   vlan.name
     .trim()
     .replace(/[^\w.-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 32)
+
+// a repeated name is refused, or on junos makes one vlan out of two
+function vlanNames(vlans: readonly Vlan[], unnamed: (id: number) => string = () => "") {
+  const taken = new Set(["default"])
+  return new Map(
+    vlans.map((vlan) => {
+      const wanted = safeVlanName(vlan) || unnamed(vlan.id)
+      const tail = `-${vlan.id}`
+      const name =
+        vlan.id !== 1 && taken.has(wanted.toLowerCase())
+          ? wanted.slice(0, 32 - tail.length) + tail
+          : wanted
+      if (name) taken.add(name.toLowerCase())
+      return [vlan.id, name]
+    })
+  )
+}
+
+// a port set to a vlan the switch refuses would stay in vlan 1, so it goes too
+const withoutReserved = (plan: VlanPlan, reserved: (id: number) => boolean): VlanPlan => ({
+  ...plan,
+  vlans: plan.vlans.filter((vlan) => !reserved(vlan.id)),
+  ports: plan.ports.filter(
+    (port) => ![port.access, port.voice, port.native].some((id) => id !== null && reserved(id))
+  ),
+})
+
+const carries = (port: PortLine, id: number) => port.allowed === "all" || port.allowed.includes(id)
+
+// a cisco trunk with no stated native vlan sends vlan 1 untagged, so the other end has to as well
+const nativeOf = (port: PortLine, vlans: readonly Vlan[]): number | null =>
+  port.native ?? (vlans.some((vlan) => vlan.id === 1) && carries(port, 1) ? 1 : null)
 
 // text a device or a shell would act on has no place in a description
 const plain = (text: string): string => text.replace(/[\u0000-\u001f\u007f"\\?$`]+/g, " ").trim()
@@ -119,17 +151,27 @@ function allowedPieces(ids: readonly number[], limit = 40): string[] {
 
 const RENAMED_SPACES =
   "Names keep letters, digits, dots and hyphens; anything else became a hyphen."
+const REPEATED_NAME =
+  "A switch takes each VLAN name once, and VLAN 1 is already called default, so a repeated name has its VLAN ID added."
 
-function commonNotes({ vlans, ports }: VlanPlan, platform: { label: string; style: PortStyle }) {
+function commonNotes(
+  { vlans, ports }: VlanPlan,
+  platform: { label: string; style: PortStyle },
+  // only for a config that carries the names
+  names?: ReadonlyMap<number, string>
+) {
   const translated = ports.some((port) =>
     port.runs.some((run) => nameRun(run, platform.style).changed)
   )
-  const renamed = vlans.some((vlan) => vlan.name && safeVlanName(vlan) !== vlan.name.slice(0, 32))
+  const named = names ? vlans.filter((vlan) => vlan.name) : []
+  const renamed = named.some((vlan) => safeVlanName(vlan) !== vlan.name.slice(0, 32))
+  const repeated = named.some((vlan) => names!.get(vlan.id) !== safeVlanName(vlan))
   return [
     ...(translated
       ? [`Port names were turned into ${platform.label} names. Check them against your switch.`]
       : []),
     ...(renamed ? [RENAMED_SPACES] : []),
+    ...(repeated ? [REPEATED_NAME] : []),
   ]
 }
 
@@ -154,12 +196,14 @@ function iosRange(port: PortLine): string[] {
   return heads
 }
 
-function buildIos(plan: VlanPlan): VlanOutput {
-  const vlans = plan.vlans.filter((vlan) => !ciscoReserved(vlan.id))
+function buildIos(whole: VlanPlan): VlanOutput {
+  const plan = withoutReserved(whole, ciscoReserved)
+  const { vlans } = plan
+  const names = vlanNames(vlans)
   const out: string[] = []
   // the switch refuses a new name for vlan 1
   for (const vlan of vlans.filter((item) => item.id !== 1)) {
-    const name = safeVlanName(vlan)
+    const name = names.get(vlan.id)
     out.push(`vlan ${vlan.id}`, ...(name ? [` name ${name}`] : []), "!")
   }
   for (const port of plan.ports) {
@@ -216,7 +260,7 @@ function buildIos(plan: VlanPlan): VlanOutput {
     ),
     dhcp: lines(dhcp),
     notes: [
-      ...commonNotes(plan, IOS),
+      ...commonNotes(plan, IOS, names),
       ...(plan.ports.some((port) => port.mode === "trunk")
         ? [
             "A switch that also speaks ISL, such as a 3750, needs switchport trunk encapsulation dot1q before switchport mode trunk.",
@@ -241,12 +285,12 @@ function buildIndented(
   plan: VlanPlan,
   style: "nxos" | "eos",
   indent: string,
-  reserved: (id: number) => boolean
-): { ports: string[]; gateways: string[]; vlans: Vlan[] } {
-  const vlans = plan.vlans.filter((vlan) => !reserved(vlan.id))
+  names: ReadonlyMap<number, string>
+): { ports: string[]; gateways: string[] } {
+  const { vlans } = plan
   const ports: string[] = []
   for (const vlan of vlans.filter((item) => item.id !== 1)) {
-    const name = safeVlanName(vlan)
+    const name = names.get(vlan.id)
     ports.push(`vlan ${vlan.id}`, ...(name ? [`${indent}name ${name}`] : []))
   }
   for (const port of plan.ports) {
@@ -282,19 +326,21 @@ function buildIndented(
         `${indent}no shutdown`,
       ]
     })
-  return { ports, gateways, vlans }
+  return { ports, gateways }
 }
 
 const nxosReserved = (id: number) => ciscoReserved(id) || (id >= 3968 && id <= 4094)
 
-function buildNxos(plan: VlanPlan): VlanOutput {
-  const { ports, gateways } = buildIndented(plan, "nxos", "  ", nxosReserved)
+function buildNxos(whole: VlanPlan): VlanOutput {
+  const plan = withoutReserved(whole, nxosReserved)
+  const names = vlanNames(plan.vlans)
+  const { ports, gateways } = buildIndented(plan, "nxos", "  ", names)
   return {
     ports: lines(ports),
     gateways: lines(gateways.length > 0 ? ["feature interface-vlan", ...gateways] : []),
     dhcp: "",
     notes: [
-      ...commonNotes(plan, NXOS),
+      ...commonNotes(plan, NXOS, names),
       ...(voicePorts(plan.ports) ? [VOICE_AS_TAG] : []),
       "NX-OS has no DHCP server. Turn on feature dhcp and point ip dhcp relay address at yours.",
     ],
@@ -302,8 +348,9 @@ function buildNxos(plan: VlanPlan): VlanOutput {
 }
 
 function buildEos(plan: VlanPlan): VlanOutput {
-  const { ports, gateways, vlans } = buildIndented(plan, "eos", "   ", () => false)
-  const pools = poolsOf(vlans)
+  const names = vlanNames(plan.vlans)
+  const { ports, gateways } = buildIndented(plan, "eos", "   ", names)
+  const pools = poolsOf(plan.vlans)
   const served = [...new Set(pools.map((pool) => pool.vlan.id))]
   const dhcp =
     pools.length === 0
@@ -318,26 +365,23 @@ function buildEos(plan: VlanPlan): VlanOutput {
           ]),
           ...served.flatMap((id) => [`interface Vlan${id}`, "   dhcp server ipv4"]),
         ]
-  const six = vlans.some((vlan) => vlan.subnets.some((subnet) => !isV4(subnet)))
+  const six = plan.vlans.some((vlan) => vlan.subnets.some((subnet) => !isV4(subnet)))
   return {
     ports: lines(ports),
     gateways: lines(
       gateways.length > 0 ? ["ip routing", six && "ipv6 unicast-routing", ...gateways] : []
     ),
     dhcp: lines(dhcp),
-    notes: [...commonNotes(plan, EOS), ...(voicePorts(plan.ports) ? [VOICE_AS_TAG] : [])],
+    notes: [...commonNotes(plan, EOS, names), ...(voicePorts(plan.ports) ? [VOICE_AS_TAG] : [])],
   }
 }
 
-const junosName = (vlan: Vlan) =>
-  vlan.id === 1 ? "default" : safeVlanName(vlan) || `vlan${vlan.id}`
-
 function buildJunos(plan: VlanPlan): VlanOutput {
-  const names = new Map(plan.vlans.map((vlan) => [vlan.id, junosName(vlan)]))
-  const member = (id: number) => names.get(id) ?? (id === 1 ? "default" : String(id))
+  const names = vlanNames(plan.vlans, (id) => `vlan${id}`)
+  const member = (id: number) => (id === 1 ? "default" : (names.get(id) ?? String(id)))
   const out: string[] = plan.vlans
     .filter((vlan) => vlan.id !== 1)
-    .map((vlan) => `set vlans ${junosName(vlan)} vlan-id ${vlan.id}`)
+    .map((vlan) => `set vlans ${member(vlan.id)} vlan-id ${vlan.id}`)
 
   plan.ports.forEach((port, index) => {
     const all = portNames(port.runs, "junos")
@@ -369,7 +413,8 @@ function buildJunos(plan: VlanPlan): VlanOutput {
       return
     }
     out.push(`${switching} interface-mode trunk`)
-    if (port.native !== null) out.push(`${at} native-vlan-id ${port.native}`)
+    const native = nativeOf(port, plan.vlans)
+    if (native !== null) out.push(`${at} native-vlan-id ${native}`)
     out.push(
       ...(port.allowed === "all"
         ? [`${switching} vlan members all`]
@@ -380,7 +425,7 @@ function buildJunos(plan: VlanPlan): VlanOutput {
   const gateways = plan.vlans
     .filter((vlan) => vlan.subnets.length > 0)
     .flatMap((vlan) => [
-      `set vlans ${junosName(vlan)} l3-interface irb.${vlan.id}`,
+      `set vlans ${member(vlan.id)} l3-interface irb.${vlan.id}`,
       ...vlan.subnets.map(
         (subnet) =>
           `set interfaces irb unit ${vlan.id} family ${isV4(subnet) ? "inet" : "inet6"} address ${withPrefix(subnet)}`
@@ -409,7 +454,7 @@ function buildJunos(plan: VlanPlan): VlanOutput {
     gateways: lines(gateways),
     dhcp: lines(dhcp),
     notes: [
-      ...commonNotes(plan, JUNOS),
+      ...commonNotes(plan, JUNOS, names),
       "This is the ELS style that EX and QFX switches use from Junos 13.2 and 14.1.",
       "A port that already has family inet has to lose it first: delete interfaces ge-0/0/0 unit 0.",
     ],
@@ -417,9 +462,10 @@ function buildJunos(plan: VlanPlan): VlanOutput {
 }
 
 function buildCx(plan: VlanPlan): VlanOutput {
+  const names = vlanNames(plan.vlans)
   const out: string[] = []
   for (const vlan of plan.vlans.filter((item) => item.id !== 1)) {
-    const name = safeVlanName(vlan)
+    const name = names.get(vlan.id)
     out.push(`vlan ${vlan.id}`, ...(name ? [`    name ${name}`] : []))
   }
   for (const port of plan.ports) {
@@ -480,7 +526,7 @@ function buildCx(plan: VlanPlan): VlanOutput {
     gateways: lines(gateways),
     dhcp: lines(dhcp),
     notes: [
-      ...commonNotes(plan, CX),
+      ...commonNotes(plan, CX, names),
       ...(voicePorts(plan.ports) ? [VOICE_AS_TAG] : []),
       ...(dhcp.length > 0 ? ["Not every AOS-CX model has the DHCP server."] : []),
     ],
@@ -489,6 +535,7 @@ function buildCx(plan: VlanPlan): VlanOutput {
 
 function buildAosS(plan: VlanPlan): VlanOutput {
   const listed = new Set(plan.vlans.map((vlan) => vlan.id))
+  const names = vlanNames(plan.vlans)
   // both ends of a range carry the stack member: 2/1-2/5
   const portText = (ports: readonly PortLine[]) =>
     ports
@@ -509,9 +556,9 @@ function buildAosS(plan: VlanPlan): VlanOutput {
         : port.native !== id &&
           // a trunk with no native keeps vlan 1 untagged, as it left the factory
           !(id === 1 && port.native === null) &&
-          (port.allowed === "all" || port.allowed.includes(id))
+          carries(port, id)
     )
-    const name = safeVlanName(vlan)
+    const name = names.get(id)
     return [
       `vlan ${id}`,
       ...(name ? [`   name "${name}"`] : []),
@@ -557,7 +604,7 @@ function buildAosS(plan: VlanPlan): VlanOutput {
     gateways: lines(gateways.length > 0 ? ["ip routing", ...gateways] : []),
     dhcp: lines(dhcp.length > 0 ? [...dhcp, "dhcp-server enable"] : []),
     notes: [
-      ...commonNotes(plan, AOS_S),
+      ...commonNotes(plan, AOS_S, names),
       "ArubaOS-S, once ProCurve, puts ports into VLANs instead of VLANs onto ports.",
       ...(unlisted
         ? ["A VLAN missing from your list has no block here, so its ports are left out."]
@@ -568,13 +615,16 @@ function buildAosS(plan: VlanPlan): VlanOutput {
 
 function buildRouteros(plan: VlanPlan): VlanOutput {
   const quoted = (text: string) => `"${text}"`
-  const expand = plan.ports.map((port) => ({ port, names: portNames(port.runs, "routeros") }))
-  const bridgePorts = expand.flatMap(({ port, names }) => {
-    const pvid = port.mode === "access" ? port.access : port.native
+  const expand = plan.ports.map((port) => ({
+    port,
+    names: portNames(port.runs, "routeros"),
+    pvid: port.mode === "access" ? port.access : nativeOf(port, plan.vlans),
+  }))
+  const bridgePorts = expand.flatMap(({ port, names, pvid }) => {
     const frames =
       port.mode === "access" && port.voice === null
         ? "admit-only-untagged-and-priority-tagged"
-        : port.mode === "trunk" && port.native === null
+        : pvid === null
           ? "admit-only-vlan-tagged"
           : "admit-all"
     const note = noteText(port)
@@ -584,18 +634,12 @@ function buildRouteros(plan: VlanPlan): VlanOutput {
     )
   })
   const table = plan.vlans.flatMap(({ id, subnets }) => {
-    const tagged = expand.flatMap(({ port, names }) => {
-      const carries =
-        port.mode === "access"
-          ? port.voice === id
-          : port.native !== id && (port.allowed === "all" || port.allowed.includes(id))
-      return carries ? names : []
-    })
+    const tagged = expand.flatMap(({ port, names, pvid }) =>
+      (port.mode === "access" ? port.voice === id : pvid !== id && carries(port, id)) ? names : []
+    )
     // the router itself has to be a member before it can hold an address in the vlan
     const members = [...(subnets.length > 0 ? ["bridge1"] : []), ...tagged]
-    const untagged = expand.flatMap(({ port, names }) =>
-      (port.mode === "access" ? port.access : port.native) === id ? names : []
-    )
+    const untagged = expand.flatMap(({ names, pvid }) => (pvid === id ? names : []))
     if (members.length === 0 && untagged.length === 0) return []
     return [
       `add bridge=bridge1 vlan-ids=${id}${members.length > 0 ? ` tagged=${members.join(",")}` : ""}${untagged.length > 0 ? ` untagged=${untagged.join(",")}` : ""}`,
@@ -666,7 +710,7 @@ function buildBridge(plan: VlanPlan): VlanOutput {
   for (const port of plan.ports) {
     for (const name of portNames(port.runs, "linux")) {
       out.push(`ip link set dev ${name} master br0`, `ip link set dev ${name} up`)
-      const untagged = port.mode === "access" ? port.access : port.native
+      const untagged = port.mode === "access" ? port.access : nativeOf(port, plan.vlans)
       if (untagged !== null) out.push(`bridge vlan add dev ${name} vid ${untagged} pvid untagged`)
       const tagged =
         port.mode === "access"
@@ -728,32 +772,49 @@ const dnsmasq = (plan: VlanPlan): string =>
 function buildNetplan(plan: VlanPlan): VlanOutput {
   const trunk = plan.ports.find((port) => port.mode === "trunk")
   const parent = trunk ? portNames(trunk.runs, "linux")[0] : "eth0"
-  const carried = (vlan: Vlan) =>
-    vlan.id !== 1 &&
-    (!trunk || trunk.allowed === "all" || trunk.allowed.includes(vlan.id)) &&
-    vlan.id !== trunk?.native
-  const vlans = plan.vlans.filter(carried)
-  const head = (rows: string[]) =>
-    rows.length === 0
-      ? []
-      : ["network:", "  version: 2", "  ethernets:", `    ${parent}: {}`, "  vlans:", ...rows]
-  const rows = (addresses: boolean) =>
-    vlans.flatMap((vlan) => [
-      `    vlan${vlan.id}:`,
-      `      id: ${vlan.id}`,
-      `      link: ${parent}`,
-      ...(addresses && vlan.subnets.length > 0
-        ? ["      addresses:", ...vlan.subnets.map((subnet) => `        - "${withPrefix(subnet)}"`)]
-        : []),
-    ])
+  const onTrunk = plan.vlans.filter((vlan) => !trunk || carries(trunk, vlan.id))
+  // the native vlan has no tag, so its addresses belong on the port itself
+  const native = trunk?.native ?? 1
+  const untagged = onTrunk.find((vlan) => vlan.id === native)
+  const tagged = onTrunk.filter((vlan) => vlan !== untagged)
+  const missing = plan.vlans
+    .filter((vlan) => vlan.subnets.length > 0 && !onTrunk.includes(vlan))
+    .map((vlan) => vlan.id)
+  const addresses = ({ subnets }: Vlan) =>
+    subnets.length > 0
+      ? ["      addresses:", ...subnets.map((subnet) => `        - "${withPrefix(subnet)}"`)]
+      : []
+  const file = (withAddresses: boolean) => {
+    const own = withAddresses && untagged ? addresses(untagged) : []
+    return tagged.length === 0 && own.length === 0
+      ? ""
+      : lines([
+          "network:",
+          "  version: 2",
+          "  ethernets:",
+          ...(own.length > 0 ? [`    ${parent}:`, ...own] : [`    ${parent}: {}`]),
+          ...(tagged.length > 0 ? ["  vlans:"] : []),
+          ...tagged.flatMap((vlan) => [
+            `    vlan${vlan.id}:`,
+            `      id: ${vlan.id}`,
+            `      link: ${parent}`,
+            ...(withAddresses ? addresses(vlan) : []),
+          ]),
+        ])
+  }
   return {
-    ports: lines(head(rows(false))),
-    gateways: vlans.some((vlan) => vlan.subnets.length > 0) ? lines(head(rows(true))) : "",
-    dhcp: dnsmasq(plan),
+    ports: file(false),
+    gateways: onTrunk.some((vlan) => vlan.subnets.length > 0) ? file(true) : "",
+    dhcp: dnsmasq({ ...plan, vlans: onTrunk }),
     notes: [
-      `This is for a host on the trunk, not for a switch: ${parent} carries each VLAN tagged, and access ports are left out.`,
+      `This is for a host on the trunk, not for a switch: ${parent} carries each VLAN tagged${untagged ? `, except VLAN ${native}, which has no tag and sits on ${parent} itself` : ""}, and access ports are left out.`,
+      ...(missing.length > 0
+        ? [
+            `${parent} does not allow VLAN${missing.length === 1 ? "" : "s"} ${formatVlanIds(missing).replaceAll(",", ", ")}, so ${missing.length === 1 ? "it is" : "they are"} left out.`,
+          ]
+        : []),
       "Use one of the two files, not both. The second one makes this host the gateway.",
-      ...dnsmasqNote(plan),
+      ...dnsmasqNote({ ...plan, vlans: onTrunk }),
     ],
   }
 }

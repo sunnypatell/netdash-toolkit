@@ -153,6 +153,11 @@ function Candidates({ candidates }: { candidates: readonly Candidate[] }) {
                         {hopText(hop)}
                       </span>
                     ))}
+                {route.spare?.map((hop, index) => (
+                  <span key={index} className="text-muted-foreground block font-normal">
+                    {hopText(hop)} <span className="font-sans">(not selected)</span>
+                  </span>
+                ))}
               </TableCell>
               <TableCell>{route.protocol || route.code || "Not given"}</TableCell>
               <TableCell className="tabular text-right">{route.distance ?? "Not given"}</TableCell>

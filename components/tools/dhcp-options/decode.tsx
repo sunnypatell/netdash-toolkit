@@ -37,18 +37,21 @@ interface DecodeTabProps {
   readAs: string
   error: string | null
   result: Decoded | null
+  // what the paste sets besides, in words
+  left?: string
   onText: (text: string) => void
   onReadAs: (code: string) => void
 }
 
-export function DecodeTab({ text, readAs, error, result, onText, onReadAs }: DecodeTabProps) {
+export function DecodeTab(props: DecodeTabProps) {
+  const { text, readAs, error, result, left, onText, onReadAs } = props
   return (
     <div className="space-y-8">
       <div className="space-y-2">
         <div className="grid max-w-4xl items-start gap-4 md:grid-cols-[1fr_16rem]">
           <Field
             label="Hex to read"
-            hint="One option, a whole options field, a packet from Wireshark, or a line from a server config."
+            hint="One option, a whole options field, a packet from Wireshark, or lines from a server config."
             error={error}
           >
             {(control) => (
@@ -88,7 +91,7 @@ export function DecodeTab({ text, readAs, error, result, onText, onReadAs }: Dec
       </div>
 
       {result ? (
-        <DecodedResult result={result} />
+        <DecodedResult result={result} left={left} />
       ) : (
         !error && <EmptyResult>Paste some hex and every option in it is named here.</EmptyResult>
       )}
@@ -97,7 +100,7 @@ export function DecodeTab({ text, readAs, error, result, onText, onReadAs }: Dec
 }
 
 const lower = (text: string) =>
-  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text
+  /^[A-Z][a-z]+(?![A-Za-z])/.test(text) ? text[0].toLowerCase() + text.slice(1) : text
 
 export function describeDecoded({ options, how, packet }: Decoded): string {
   if (options.length === 0) return "Nothing here reads as a DHCP option."
@@ -111,7 +114,7 @@ export function describeDecoded({ options, how, packet }: Decoded): string {
   return message ? `A DHCP ${message} with ${holds}.` : `${holds}.`
 }
 
-function DecodedResult({ result }: { result: Decoded }) {
+function DecodedResult({ result, left }: { result: Decoded; left?: string }) {
   const { options, how, packet, problem } = result
   const sentence = describeDecoded(result)
   const single = options.length === 1 && how !== "packet"
@@ -143,6 +146,7 @@ function DecodedResult({ result }: { result: Decoded }) {
             another under Read it as if it looks wrong.
           </p>
         )}
+        {left && <p className="text-muted-foreground text-sm break-words">{left}</p>}
       </div>
 
       {problems.length > 0 && <FindingList findings={problems} />}

@@ -267,18 +267,31 @@ const KEYWORDS = /^(access|trunk|untagged|tagged)$/i
 export function parsePorts(text: string): ParsedPorts {
   const ports: PortLine[] = []
   const problems: LineProblem[] = []
-  let block: { line: number; port: PortLine; stated: boolean; refused: boolean } | null = null
+  let block: {
+    line: number
+    port: PortLine
+    stated: boolean
+    refused: boolean
+    // from a switchport mode line, which wins over what the other lines suggest
+    mode?: PortLine["mode"]
+  } | null = null
   // in a pasted running config the lines between interfaces are about something else
   const config = /^\s*interface\s/im.test(text)
 
   const close = () => {
     if (!block) return
     const { line, port, stated, refused } = block
+    // nx-os and eos leave the mode of an access port out, since that is the default
+    const mode = block.mode ?? (port.access === null ? port.mode : "access")
     block = null
     // an interface with no switchport lines is somebody's routed port, not a mistake
     if (!stated || refused) return
-    if (port.mode === "access" && port.access === null) port.access = 1
-    ports.push({ ...port, line })
+    // a switch keeps the settings of the other mode, and does not use them
+    const used: Partial<PortLine> =
+      mode === "trunk"
+        ? { access: null, voice: null }
+        : { access: port.access ?? 1, allowed: "all", native: null }
+    ports.push({ ...port, line, mode, ...used })
   }
 
   for (const { line, body, note } of splitLines(text)) {
@@ -303,8 +316,10 @@ export function parsePorts(text: string): ParsedPorts {
     }
     if (block) {
       const read = readSwitchport(body, block.port)
-      if (read === "stated") block.stated = true
-      else if (read !== "ignored") {
+      if (read === "stated") {
+        block.stated = true
+        if (/^switchport\s+mode\s/i.test(body)) block.mode = block.port.mode
+      } else if (read !== "ignored") {
         fail(read)
         // without its list the trunk would carry every vlan
         if (/\sallowed\s/i.test(body)) block.refused = true

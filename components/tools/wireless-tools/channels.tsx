@@ -16,6 +16,7 @@ import {
   REGION_NAMES,
   carrierWith,
   carriersFor,
+  notesOf,
   overlaps,
   regionPhrase,
   regionSource,
@@ -243,7 +244,7 @@ function ChannelTable({
             )}
             <TableCell className="tabular">{item.eirp} dBm</TableCell>
             <TableCell className="text-muted-foreground min-w-48 whitespace-normal">
-              {[item.indoor ? "Indoor use." : "", ...item.notes].filter(Boolean).join(" ")}
+              {notesOf(item)}
             </TableCell>
           </TableRow>
         ))}

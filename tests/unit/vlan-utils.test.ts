@@ -424,7 +424,101 @@ ip dhcp pool VLAN20
   )
 })
 
+describe("names, reserved ids and untagged vlans", () => {
+  it("never writes one name for two vlans", () => {
+    const list = "10 Guest WiFi\n20 Guest-WiFi\n30 vlan40\n40\n50 default"
+    const { ports, notes } = build("juniper-junos", list, "Gi1/0/1 access 20")
+    expect(ports).toContain(`set vlans Guest-WiFi vlan-id 10
+set vlans Guest-WiFi-20 vlan-id 20
+set vlans vlan40 vlan-id 30
+set vlans vlan40-40 vlan-id 40
+set vlans default-50 vlan-id 50
+`)
+    expect(ports).toContain("vlan members Guest-WiFi-20\n")
+    expect(notes.join(" ")).toMatch(/has its VLAN ID added/)
+    expect(build("cisco-ios", list, "").ports).toContain("vlan 20\n name Guest-WiFi-20\n")
+    expect(review(list)).toEqual(["broken name-10"])
+    const long = "a name that is cut after thirty two characters"
+    const cut = build("cisco-ios", `10 ${long} one\n20 ${long} two`, "").ports
+    const names = [...cut.matchAll(/^ name (\S+)$/gm)].map(([, name]) => name)
+    expect(new Set(names).size).toBe(2)
+    expect(names.every((name) => name.length <= 32)).toBe(true)
+  })
+
+  it("leaves a port out with the reserved vlan it is set to", () => {
+    const ports = "Gi1/0/1 access 1003\nGi1/0/2 access 10 voice 1003\nGi1/0/3 access 10"
+    const ios = build("cisco-ios", "10 A\n1003 X", ports).ports
+    expect(ios).not.toMatch(/1003|1\/0\/[12]\b/)
+    expect(ios).toContain("interface GigabitEthernet1/0/3\n")
+    const nxos = plan("10 A", "Eth1/1 access 3970")
+    const [finding] = reviewPlan(nxos.vlans, nxos.ports, vlanPlatform("cisco-nxos"))
+    expect(finding).toMatchObject({ id: "reserved", why: expect.stringContaining("every port") })
+  })
+
+  it("puts an untagged vlan on the netplan port itself", () => {
+    const { gateways, dhcp, notes } = build(
+      "netplan",
+      "10 A 10.0.10.0/24\n20 B 10.0.20.0/24\n99 N 10.0.99.0/24",
+      "eth0 trunk 10,99 native 99"
+    )
+    expect(gateways).toBe(`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - "10.0.99.1/24"
+  vlans:
+    vlan10:
+      id: 10
+      link: eth0
+      addresses:
+        - "10.0.10.1/24"
+`)
+    expect(dhcp).toContain("10.0.99.2")
+    // not on this trunk, so nothing hands out its addresses either
+    expect(dhcp).not.toContain("10.0.20.2")
+    expect(notes.join(" ")).toMatch(/does not allow VLAN 20/)
+  })
+
+  it("leaves vlan 1 untagged on a trunk with no native vlan, as a cisco switch does", () => {
+    const list = "1 default 192.168.1.0/24\n10 A 10.0.10.0/24"
+    const ports = (id: string) => build(id, list, "ether1 trunk all").ports
+    expect(ports("mikrotik-routeros")).toContain("interface=ether1 pvid=1 frame-types=admit-all\n")
+    expect(ports("mikrotik-routeros")).toContain("vlan-ids=1 tagged=bridge1 untagged=ether1\n")
+    expect(ports("linux-bridge")).toContain("bridge vlan add dev eth1 vid 1 pvid untagged\n")
+    expect(ports("juniper-junos")).toContain(" native-vlan-id 1\n")
+    expect(build("netplan", list, "eth0 trunk all").gateways).toContain(
+      '    eth0:\n      addresses:\n        - "192.168.1.1/24"\n'
+    )
+  })
+})
+
 describe("review", () => {
+  it("leaves out what a port keeps for the mode it is not in", () => {
+    const vlans = "10 Users 10.0.10.0/24\n20 Servers 10.0.20.0/24\n99 Native"
+    const trunk = `interface GigabitEthernet1/0/48
+ switchport access vlan 50
+ switchport voice vlan 60
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20
+ switchport mode trunk`
+    expect(review(vlans, trunk)).toEqual([])
+    expect(review(`${vlans}\n50 Old\n60 Voice`, trunk)).toEqual([])
+    const access = parsePorts(`interface Ethernet1/5
+  switchport mode access
+  switchport access vlan 10
+  switchport trunk native vlan 50
+  switchport trunk allowed vlan 20,50`).ports
+    expect(access).toMatchObject([{ mode: "access", access: 10, allowed: "all", native: null }])
+    // nx-os and eos do not print the mode of an access port, their default
+    const quiet = parsePorts(`interface Ethernet1/6
+  switchport
+  switchport access vlan 20
+  switchport trunk native vlan 50
+  switchport trunk allowed vlan 10`).ports
+    expect(quiet).toMatchObject([{ mode: "access", access: 20, allowed: "all", native: null }])
+  })
+
   it("accepts a plan that fits together", () => {
     expect(review(VLANS, PORTS)).toEqual([])
   })

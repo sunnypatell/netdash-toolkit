@@ -443,6 +443,14 @@ function readStatements(text: string): Statement[] {
       }
       return
     }
+    // linux names every path of one route on its line
+    const [head, ...paths] = /^\s*(?:sudo\s+)?ip\s/i.test(raw) ? raw.split(/\s+nexthop\s+/i) : [raw]
+    if (paths.length > 0) {
+      for (const path of paths) {
+        statements.push({ line, raw: `${head} ${path.replace(/\s*\bweight\s+\d+/i, "")}` })
+      }
+      return
+    }
     statements.push({ line, raw })
   })
   return statements
@@ -598,7 +606,7 @@ export function reviewStatic(routes: readonly StaticRoute[]): Finding[] {
         "permanent-track",
         "improve",
         `Line ${route.line} asks for both permanent and track.`,
-        "One keeps the route whatever happens and the other removes it on a failure. Track is written."
+        "One keeps the route whatever happens and the other removes it on a failure. Leave in only the one you want."
       )
     }
   }
@@ -612,6 +620,14 @@ export function reviewStatic(routes: readonly StaticRoute[]): Finding[] {
     const equal = earlier.find((other) => distanceOf(other) === distanceOf(route))
     if (twin) {
       add(route, "twice", "improve", `Lines ${twin.line} and ${route.line} are the same route.`)
+    } else if (equal && equal.drop !== route.drop) {
+      add(
+        route,
+        "equal",
+        "risk",
+        `Lines ${equal.line} and ${route.line} have the same distance, and one of them discards the traffic.`,
+        "Give the discard route a higher distance if it is only there for when the other one fails."
+      )
     } else if (equal) {
       add(
         route,

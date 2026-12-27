@@ -21,6 +21,7 @@ import {
   optionInfo,
   readPaste,
   toHex,
+  type VendorId,
 } from "@/lib/dhcp-options"
 import { SERVERS, SERVER_IDS } from "@/lib/dhcp-servers"
 import { DecodeTab, describeDecoded } from "./decode"
@@ -47,8 +48,13 @@ export function DHCPOptions() {
   const isSecret = query.job === "devices" && query.vendor === "aruba-instant"
 
   const example = query.job === "devices" ? VENDORS[query.vendor].example : JOBS[query.job].example
-  const value = (isSecret ? secret : query.v) ?? example
-  const setValue = (next: string) => (isSecret ? setSecret(next) : void setQuery({ v: next }))
+  // without it the link opens empty, and not on the example
+  const value = (isSecret ? (secret ?? (query.v === "" ? "" : null)) : query.v) ?? example
+  const setValue = (next: string) => {
+    if (isSecret) setSecret(next)
+    void setQuery({ v: isSecret ? "" : next })
+  }
+  const blank = (vendor: VendorId) => (vendor === "aruba-instant" && secret !== null ? "" : null)
 
   const encoded = useMemo(() => {
     switch (query.job) {
@@ -68,10 +74,10 @@ export function DHCPOptions() {
   const decoded = useMemo(() => {
     const paste = readPaste(query.hex)
     if (!paste.ok) return { error: paste.error || null, result: null }
-    const { data, code } = paste.value
-    if (query.as === "field") return { error: null, result: decodeAsField(data) }
+    const { data, code, left } = paste.value
+    if (query.as === "field") return { error: null, result: decodeAsField(data), left }
     const chosen = Number(query.as) || code
-    return { error: null, result: decodeBytes(data, chosen) }
+    return { error: null, result: decodeBytes(data, chosen), left }
   }, [query.hex, query.as])
 
   const decoding = query.tab === "decode"
@@ -138,7 +144,11 @@ export function DHCPOptions() {
                       ? spokenFor(encoded.value)
                       : ""
                 }
-                text={() => (config ? `${SERVERS[query.server].label}:\n${config()}` : "")}
+                text={() =>
+                  config
+                    ? `${SERVERS[query.server].label}:\n${config()}`
+                    : (decoding && decoded.left) || ""
+                }
                 table={toTable}
               />
             )}
@@ -163,9 +173,12 @@ export function DHCPOptions() {
             file={query.file}
             server={query.server}
             isSecret={isSecret}
+            heldBack={isSecret && secret !== null}
             encoded={encoded}
-            onJob={(job) => void setQuery({ job, v: null })}
-            onVendor={(vendor) => void setQuery({ vendor, v: null })}
+            onJob={(job) =>
+              void setQuery({ job, v: job === "devices" ? blank(query.vendor) : null })
+            }
+            onVendor={(vendor) => void setQuery({ vendor, v: blank(vendor) })}
             onValue={setValue}
             onFile={(file) => void setQuery({ file })}
             onServer={(server) => void setQuery({ server })}
@@ -177,6 +190,7 @@ export function DHCPOptions() {
             readAs={query.as}
             error={decoded.error}
             result={decoded.result}
+            left={decoded.left}
             onText={(hex) => void setQuery({ hex })}
             onReadAs={(as) => void setQuery({ as })}
           />

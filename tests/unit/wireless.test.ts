@@ -139,6 +139,26 @@ describe("5 GHz", () => {
     expect(widestFor("5", "jp", 149)).toBeNull()
   })
 
+  it("gives canada the 5.9 GHz limits of rss-247 issue 4", () => {
+    // 36 dBm and 20 dBm/MHz for an indoor access point, s7.3.5.3
+    for (const [channel, width, eirp] of [
+      [169, 20, 33],
+      [167, 40, 36],
+      [171, 80, 36],
+      [163, 160, 36],
+    ] as const) {
+      const found = carriersFor("5", width, "ca").find((item) => item.channel === channel)
+      expect(found, `${channel}`).toMatchObject({ allowed: true, indoor: true, eirp })
+    }
+  })
+
+  it("keeps channels 36 to 64 indoors in japan, and 100 to 144 free of that", () => {
+    // mic slide on 5.2 GHz use, main_content/001003572.pdf
+    const indoor = carriersFor("5", 20, "jp").filter((item) => item.indoor)
+    expect(indoor.map((item) => item.channel)).toEqual([36, 40, 44, 48, 52, 56, 60, 64])
+    expect(carrierWith(carriersFor("5", 80, "jp"), 36)).toMatchObject({ indoor: true, dfs: false })
+  })
+
   it("keeps channel 144 out of the eu, where the band ends at 5725 MHz", () => {
     expect(numbers("5", 20, "eu")).not.toContain(144)
     expect(numbers("5", 80, "eu")).toEqual([42, 58, 106, 122, 155])

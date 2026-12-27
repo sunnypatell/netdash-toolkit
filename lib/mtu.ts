@@ -571,6 +571,7 @@ export function clampCommand(
 ): ClampCommand {
   const kind = innermost ?? ""
   const linux = innermost ? (LINUX_NAMES[kind] ?? "tun0") : "eth0"
+  const ipv6 = (...lines: string[]) => (mtu >= IPV6_MIN_MTU ? lines : [])
   switch (platform) {
     case "linux":
       return {
@@ -579,8 +580,10 @@ export function clampCommand(
           `ip link set dev ${linux} mtu ${mtu}`,
           `iptables -t mangle -A FORWARD -o ${linux} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss ${mss.v4}`,
           `iptables -t mangle -A FORWARD -i ${linux} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss ${mss.v4}`,
-          `ip6tables -t mangle -A FORWARD -o ${linux} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss ${mss.v6}`,
-          `ip6tables -t mangle -A FORWARD -i ${linux} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss ${mss.v6}`,
+          ...ipv6(
+            `ip6tables -t mangle -A FORWARD -o ${linux} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss ${mss.v6}`,
+            `ip6tables -t mangle -A FORWARD -i ${linux} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss ${mss.v6}`
+          ),
         ].join("\n"),
       }
     case "nftables":
@@ -590,27 +593,36 @@ export function clampCommand(
           `ip link set dev ${linux} mtu ${mtu}`,
           ...(["oifname", "iifname"] as const).flatMap((direction) => [
             `nft add rule inet filter forward ${direction} "${linux}" meta nfproto ipv4 tcp flags syn tcp option maxseg size set ${mss.v4}`,
-            `nft add rule inet filter forward ${direction} "${linux}" meta nfproto ipv6 tcp flags syn tcp option maxseg size set ${mss.v6}`,
+            ...ipv6(
+              `nft add rule inet filter forward ${direction} "${linux}" meta nfproto ipv6 tcp flags syn tcp option maxseg size set ${mss.v6}`
+            ),
           ]),
         ].join("\n"),
       }
-    case "cisco":
+    case "cisco": {
+      // ios refuses adjust-mss outside this range
+      const clamps = mss.v4 >= 500 && mss.v4 <= 1460
+      const over =
+        "IOS cannot clamp to more than 1460, so on hosts that use larger frames, lower the MTU itself."
       return {
-        note: "Under the tunnel interface, or Dialer for PPPoE. Set it on both ends.",
+        note: [
+          "Under the tunnel interface, or Dialer for PPPoE. Set it on both ends.",
+          ...(clamps ? [] : [mss.v4 > 1460 ? over : "IOS cannot clamp to less than 500."]),
+        ].join(" "),
         text: [
           `interface ${kind === "pppoe" ? "Dialer1" : "Tunnel1"}`,
           ` ip mtu ${mtu}`,
-          ` ip tcp adjust-mss ${mss.v4}`,
-          ` ipv6 mtu ${mtu}`,
-          ` ipv6 tcp adjust-mss ${mss.v6}`,
+          ...(clamps ? [` ip tcp adjust-mss ${mss.v4}`] : []),
+          ...ipv6(` ipv6 mtu ${mtu}`, ...(clamps ? [` ipv6 tcp adjust-mss ${mss.v6}`] : [])),
         ].join("\n"),
       }
+    }
     case "junos":
       return {
         note: "One value covers IPv4 and IPv6 here, so this uses the smaller. Replace st0.0 with your interface.",
         text: [
           `set interfaces st0 unit 0 family inet mtu ${mtu}`,
-          `set interfaces st0 unit 0 family inet6 mtu ${mtu}`,
+          ...ipv6(`set interfaces st0 unit 0 family inet6 mtu ${mtu}`),
           `set security flow tcp-mss ${kind === "esp" ? "ipsec-vpn" : "all-tcp"} mss ${mss.v6}`,
         ].join("\n"),
       }
@@ -621,7 +633,9 @@ export function clampCommand(
           `/interface set tunnel1 mtu=${mtu}`,
           ...(["out-interface", "in-interface"] as const).flatMap((direction) => [
             `/ip firewall mangle add chain=forward ${direction}=tunnel1 protocol=tcp tcp-flags=syn tcp-mss=${mss.v4 + 1}-65535 action=change-mss new-mss=${mss.v4} passthrough=yes`,
-            `/ipv6 firewall mangle add chain=forward ${direction}=tunnel1 protocol=tcp tcp-flags=syn tcp-mss=${mss.v6 + 1}-65535 action=change-mss new-mss=${mss.v6} passthrough=yes`,
+            ...ipv6(
+              `/ipv6 firewall mangle add chain=forward ${direction}=tunnel1 protocol=tcp tcp-flags=syn tcp-mss=${mss.v6 + 1}-65535 action=change-mss new-mss=${mss.v6} passthrough=yes`
+            ),
           ]),
         ].join("\n"),
       }
@@ -650,7 +664,7 @@ export function clampCommand(
         text: [
           `set interfaces ${type} mtu ${mtu}`,
           `set interfaces ${type} ip adjust-mss ${mss.v4}`,
-          `set interfaces ${type} ipv6 adjust-mss ${mss.v6}`,
+          ...ipv6(`set interfaces ${type} ipv6 adjust-mss ${mss.v6}`),
         ].join("\n"),
       }
     }
@@ -659,9 +673,7 @@ export function clampCommand(
         note: "Run as administrator. Windows works out the MSS from the MTU; list the names with: netsh interface ipv4 show subinterfaces",
         text: [
           `netsh interface ipv4 set subinterface "Ethernet" mtu=${mtu} store=persistent`,
-          ...(mtu >= IPV6_MIN_MTU
-            ? [`netsh interface ipv6 set subinterface "Ethernet" mtu=${mtu} store=persistent`]
-            : []),
+          ...ipv6(`netsh interface ipv6 set subinterface "Ethernet" mtu=${mtu} store=persistent`),
         ].join("\n"),
       }
     case "macos":
@@ -683,12 +695,19 @@ export interface PingCommand {
 export function pingCommands(host: string, mtu: number, version: IPVersion): PingCommand[] {
   const size = mtu - IP_HEADER[version] - ICMP_HEADER
   const v6 = version === "v6"
+  // macos refuses to send more than this itself, unless told otherwise
+  const large = size + ICMP_HEADER > 8192
   return [
-    {
-      os: "Windows",
-      command: v6 ? `ping -6 -l ${size} ${host}` : `ping -4 -f -l ${size} ${host}`,
-      tooBig: "Packet needs to be fragmented but DF set",
-    },
+    // windows ping can only forbid fragmentation on ipv4
+    ...(v6
+      ? []
+      : [
+          {
+            os: "Windows",
+            command: `ping -4 -f -l ${size} ${host}`,
+            tooBig: "Packet needs to be fragmented but DF set",
+          },
+        ]),
     {
       os: "Linux",
       command: `ping ${v6 ? "-6" : "-4"} -M do -s ${size} ${host}`,
@@ -696,7 +715,9 @@ export function pingCommands(host: string, mtu: number, version: IPVersion): Pin
     },
     {
       os: "macOS",
-      command: v6 ? `ping6 -D -s ${size} ${host}` : `ping -D -s ${size} ${host}`,
+      command: v6
+        ? `ping6 ${large ? "-b 65535 " : ""}-D -s ${size} ${host}`
+        : `${large ? "sudo " : ""}ping -D -s ${size} ${host}`,
       tooBig: "Message too long, or no reply",
     },
     {

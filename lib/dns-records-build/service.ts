@@ -84,15 +84,18 @@ export function buildSrv({ service, rows }: SrvState, domain: string): Draft {
         value: `${Number(row.priority)} ${Number(row.weight)} ${Number(row.port)} ${absolute(row.target)}`,
       }))
     : []
-  const [first] = [...ready].sort((a, b) => Number(a.priority) - Number(b.priority))
+  const lowest = Math.min(...ready.map((row) => Number(row.priority)))
+  const first = ready.filter((row) => Number(row.priority) === lowest)
   const use = SRV_SERVICES[service.toLowerCase()]?.use
   return {
     records,
-    summary: first
-      ? first.target === "."
+    summary: first[0]
+      ? first[0].target === "."
         ? `${domain} says it does not offer ${service}.`
-        : `Clients looking for ${service} at ${domain} connect to ${first.target} on port ${Number(first.port)}${
-            ready.length > 1 ? " first" : ""
+        : `Clients looking for ${service} at ${domain} connect to ${first
+            .map((row) => `${row.target} on port ${Number(row.port)}`)
+            .join(" or ")}${ready.length > first.length ? " first" : ""}${
+            first.length > 1 ? ", and the weights set how often each is picked" : ""
           }.`
       : "Enter the server that runs the service, and the record appears here.",
     parts: [
@@ -169,7 +172,12 @@ export function readSvcbState(
   return null
 }
 
-const ALPN: Record<string, string> = { h3: "HTTP/3", h2: "HTTP/2", "http/1.1": "HTTP/1.1" }
+const ALPN: Record<string, string> = {
+  h3: "HTTP/3",
+  h2: "HTTP/2",
+  "http/1.1": "HTTP/1.1",
+  dot: "DNS over TLS",
+}
 
 export function buildSvcb(state: SvcbState, domain: string): Draft {
   const problems: Problem[] = []
@@ -179,6 +187,8 @@ export function buildSvcb(state: SvcbState, domain: string): Draft {
   const v4 = list(state.ipv4)
   const v6 = list(state.ipv6)
   const { target } = state
+  // only an https record is for browsers, and only it moves them to https
+  const web = state.type === "HTTPS"
 
   if (!isUint16(state.priority)) error("priority", "The priority is 0 for an alias, or 1 and up")
   const waiting = alias && target === ""
@@ -194,13 +204,14 @@ export function buildSvcb(state: SvcbState, domain: string): Draft {
   for (const address of v4)
     if (!isValidIPv4(address)) error("ipv4", `${address} is not an IPv4 address`)
   for (const address of v6)
-    if (!isValidIPv6(address)) error("ipv6", `${address} is not an IPv6 address`)
+    if (!isValidIPv6(address) || /[%[\]]/.test(address))
+      error("ipv6", `${address} is not an IPv6 address`)
   const params = [
     ...(alpn.length > 0
       ? [
           {
             text: `alpn="${alpn.join(",")}"`,
-            meaning: `The server speaks ${alpn.map((id) => ALPN[id] ?? id).join(" and ")}, so browsers start with it.`,
+            meaning: `The server speaks ${alpn.map((id) => ALPN[id] ?? id).join(" and ")}, so ${web ? "browsers" : "clients"} start with it.`,
           },
         ]
       : []),
@@ -250,9 +261,9 @@ export function buildSvcb(state: SvcbState, domain: string): Draft {
       ? "Enter the name this should point to, and the record appears here."
       : alias
         ? `${domain} is an alias of ${where}, which also works at the top of a zone, where CNAME does not.`
-        : `Browsers reach ${domain} at ${where}${state.port ? ` port ${state.port}` : ""}${
+        : `${web ? "Browsers" : "Clients of this service"} reach ${domain} at ${where}${state.port ? ` port ${state.port}` : ""}${
             alpn.length > 0 ? ` with ${alpn.map((id) => ALPN[id] ?? id).join(" or ")}` : ""
-          } and go straight to HTTPS.`,
+          }${web ? " and go straight to HTTPS" : ""}.`,
     parts: waiting
       ? []
       : [

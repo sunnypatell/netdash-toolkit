@@ -1,7 +1,7 @@
 import { bigIntToAddress, formatBlock, type Block } from "@/lib/net/cidr"
 import { prefixToNetmask } from "@/lib/network-utils"
 import { isLinkLocal, plain, word, type LineProblem } from "./lines"
-import { sameDestination, type StaticRoute } from "./static"
+import { distanceOf, sameDestination, type StaticRoute } from "./static"
 
 export interface StaticOutput {
   text: string
@@ -34,6 +34,7 @@ interface Limits {
   track?: boolean
   tag?: boolean
   name?: boolean
+  permanent?: (route: StaticRoute) => boolean
 }
 
 const address = (block: Block) => bigIntToAddress(block.base, block.version)
@@ -95,6 +96,7 @@ function sift(routes: readonly StaticRoute[], limits: Limits) {
     limits.track === false && kept.some((route) => route.track !== null) && "track",
     limits.tag === false && kept.some((route) => route.tag !== null) && "tag",
     limits.name === false && kept.some((route) => route.name) && "name",
+    kept.some((route) => route.permanent && !limits.permanent?.(route)) && "permanent setting",
   ].filter((item) => item !== false)
   return {
     kept,
@@ -108,6 +110,23 @@ function sift(routes: readonly StaticRoute[], limits: Limits) {
   }
 }
 
+// routes the review says share traffic, for the systems that need more than that
+const equals = (routes: readonly StaticRoute[]): Array<[StaticRoute, StaticRoute]> =>
+  routes.flatMap((route, index) =>
+    routes
+      .slice(0, index)
+      .filter(
+        (other) =>
+          !route.drop &&
+          !other.drop &&
+          sameDestination(other, route) &&
+          distanceOf(other) === distanceOf(route) &&
+          (other.hop !== route.hop || other.iface !== route.iface)
+      )
+      .slice(0, 1)
+      .map((other): [StaticRoute, StaticRoute] => [other, route])
+  )
+
 const IOS_NAMES =
   /^(?:[a-z-]*(?:ethernet|gige|e)|gi|te|fa|vl|vlan|lo|loopback|tu|tunnel|po|se|serial|bdi|dialer|di|cellular)[\d/.:]+$|^port-channel\d/i
 
@@ -117,7 +136,7 @@ const ios: StaticPlatform = {
   example: "Gi0/1",
   names: IOS_NAMES,
   build: (routes) => {
-    const { kept, problems, notes } = sift(routes, {})
+    const { kept, problems, notes } = sift(routes, { permanent: (route) => !isV6(route) })
     return {
       text: lines(
         kept.map((route) => {
@@ -155,7 +174,7 @@ const iosxr: StaticPlatform = {
   names:
     /^(?:(?:[a-z-]*(?:ethernet|gige)|te|gi|hu)\d+\/\w+\/\d+\/\d+(?:\/\d+)?|(?:bundle-ether|be|bvi|loopback|lo|tunnel-ip)\d+)(?:\.\d+)?$/i,
   build: (routes) => {
-    const { kept, problems, notes } = sift(routes, { track: false })
+    const { kept, problems, notes } = sift(routes, { track: false, permanent: () => true })
     const out: string[] = []
     const families = (group: StaticRoute[], pad: string) => {
       for (const version of [4, 6] as const) {
@@ -254,7 +273,12 @@ const asa: StaticPlatform = {
         })
       ),
       problems,
-      notes,
+      notes: equals(kept).some(([a, b]) => a.iface !== b.iface)
+        ? [
+            ...notes,
+            "An ASA shares traffic between equal routes on one interface. On two interfaces it needs both of them in one traffic zone.",
+          ]
+        : notes,
     }
   },
 }
@@ -315,9 +339,19 @@ const junos: StaticPlatform = {
     for (const route of kept) {
       if (done.some((other) => sameDestination(other, route))) continue
       done.push(route)
-      const group = kept
+      const all = kept
         .filter((other) => sameDestination(other, route))
         .sort((a, b) => (a.distance ?? JUNOS_USUAL) - (b.distance ?? JUNOS_USUAL))
+      const group = all.filter((item) => item.drop === all[0].drop)
+      problems.push(
+        ...all
+          .filter((item) => item.drop !== all[0].drop)
+          .map(({ line, text }) => ({
+            line,
+            text,
+            reason: `Junos cannot put a next hop and a discard on one route, so only line ${all[0].line} is written.`,
+          }))
+      )
       const instance = route.vrf ? `routing-instances ${route.vrf} ` : ""
       const rib = isV6(route) ? `rib ${route.vrf ? `${route.vrf}.` : ""}inet6.0 ` : ""
       const at = `set ${instance}routing-options ${rib}static route ${formatBlock(route.block)}`
@@ -326,8 +360,8 @@ const junos: StaticPlatform = {
         const own = item.distance ?? JUNOS_USUAL
         const exact = item.hop !== null && item.iface !== null && isLinkLocal(item.hop)
         if (item.drop) out.push(`${at} discard`)
-        else if (item.hop !== null && (exact || own !== first)) {
-          const hop = `${at} qualified-next-hop ${item.hop}`
+        else if (exact || own !== first) {
+          const hop = `${at} qualified-next-hop ${item.hop ?? junosUnit(item.iface!)}`
           if (exact) out.push(`${hop} interface ${junosUnit(item.iface!)}`)
           if (own !== first) out.push(`${hop} preference ${own}`)
         } else out.push(`${at} next-hop ${item.hop ?? junosUnit(item.iface!)}`)
@@ -342,6 +376,11 @@ const junos: StaticPlatform = {
       notes: [
         ...notes,
         ...(kept.some(needlessPort) ? [PORT_LEFT_OUT] : []),
+        ...(equals(kept).length > 0
+          ? [
+              "Junos sends everything to one of two equal next hops until a load-balance policy is exported to the forwarding table.",
+            ]
+          : []),
         "Junos gives a static route preference 5, and OSPF 10. A backup for OSPF needs a preference above 10.",
       ],
     }
@@ -444,12 +483,16 @@ const panos: StaticPlatform = {
       track: false,
       tag: false,
     })
-    const used = new Map<string, number>()
+    // a second route with the same name would replace the first one
+    const names = kept.map((route, index) => word(route.name, 28) || `route-${index + 1}`)
+    const taken = new Set(names)
     const out = kept.flatMap((route, index) => {
-      const base = word(route.name, 28) || `route-${index + 1}`
-      const count = (used.get(base) ?? 0) + 1
-      used.set(base, count)
-      const name = count === 1 ? base : `${base}-${count}`
+      let name = names[index]
+      if (names.indexOf(name) < index) {
+        for (let n = 2; taken.has(name); n++)
+          name = `${names[index].slice(0, 30 - `${n}`.length)}-${n}`
+        taken.add(name)
+      }
       const family = isV6(route) ? "ipv6" : "ip"
       const at = `set network virtual-router ${route.vrf || "default"} routing-table ${family} static-route ${name}`
       return [
@@ -465,6 +508,11 @@ const panos: StaticPlatform = {
       problems,
       notes: [
         ...notes,
+        ...(equals(kept).length > 0
+          ? [
+              "PAN-OS uses only one of two equal routes until ECMP is turned on in the virtual router.",
+            ]
+          : []),
         "PAN-OS gives a static route distance 10 when none is set, and takes 10 to 240.",
         "This is for a virtual router. With advanced routing turned on, the same settings sit under a logical router.",
       ],
@@ -513,7 +561,7 @@ const vyos: StaticPlatform = {
   example: "eth0",
   names: /^(?:eth|bond|br|wg|tun|vti|vtun|pppoe|lo|dum|vxlan)\d*(?:\.\d+)*$/i,
   build: (routes) => {
-    const { kept, problems, notes } = sift(routes, { track: false, name: false })
+    const { kept, problems, notes } = sift(routes, { track: false, name: false, tag: false })
     return {
       text: lines(
         kept.flatMap((route) => {
@@ -576,6 +624,27 @@ const frr: StaticPlatform = {
 const METRIC_NOTE =
   "The distance is written as a metric, which does the same job here: the lowest one wins."
 
+// linux refuses a second route with the same metric, so equal ones belong together
+function groupEqual(kept: readonly StaticRoute[], problems: LineProblem[]): StaticRoute[][] {
+  const metric = (route: StaticRoute) => route.distance ?? (isV6(route) ? 1024 : 0)
+  const groups: StaticRoute[][] = []
+  for (const route of kept) {
+    const group = groups.find(
+      ([first]) => sameDestination(first, route) && metric(first) === metric(route)
+    )
+    if (!group) groups.push([route])
+    else if (group[0].drop === route.drop) group.push(route)
+    else {
+      problems.push({
+        line: route.line,
+        text: route.text,
+        reason: `Line ${group[0].line} has the same distance, and Linux takes a next hop or a discard there, not both. Give this one a higher distance.`,
+      })
+    }
+  }
+  return groups
+}
+
 const linux: StaticPlatform = {
   id: "linux-iproute2",
   label: "Linux (ip route)",
@@ -589,19 +658,24 @@ const linux: StaticPlatform = {
       tag: false,
       name: false,
     })
+    const exit = ({ hop, iface }: StaticRoute) =>
+      joined(hop !== null && `via ${hop}`, iface !== null && `dev ${iface}`)
+    const groups = groupEqual(kept, problems)
     return {
       text: lines(
-        kept.map((route) =>
-          joined(
+        groups.map((group) => {
+          const [route] = group
+          const exits = [...new Set(group.map(exit))]
+          return joined(
             isV6(route) ? "ip -6 route add" : "ip route add",
             route.drop && "blackhole",
             isDefault(route) ? "default" : formatBlock(route.block),
-            !route.drop && route.hop !== null && `via ${route.hop}`,
-            !route.drop && route.iface !== null && `dev ${route.iface}`,
+            !route.drop && exits.length === 1 && exits[0],
             route.distance !== null && `metric ${route.distance}`,
-            route.vrf && `vrf ${route.vrf}`
+            route.vrf && `vrf ${route.vrf}`,
+            ...(!route.drop && exits.length > 1 ? exits.map((item) => `nexthop ${item}`) : [])
           )
-        )
+        })
       ),
       problems,
       notes: [
@@ -629,14 +703,24 @@ const netplan: StaticPlatform = {
       tag: false,
       name: false,
     })
+    // netplan has no route with two next hops, so an equal one cannot share anything
+    const spare = new Map(equals(kept).map(([first, second]) => [second, first]))
+    problems.push(
+      ...[...spare].map(([{ line, text }, first]) => ({
+        line,
+        text,
+        reason: `Netplan cannot share traffic with line ${first.line}. Give this one a higher distance to make it a backup.`,
+      }))
+    )
+    const written = kept.filter((route) => !spare.has(route))
     // a discard route still has to sit under some interface
-    const home = kept.find((route) => route.iface !== null)?.iface ?? "lo"
-    const groups = new Map<string, typeof kept>()
-    for (const route of kept) {
+    const home = written.find((route) => route.iface !== null)?.iface ?? "lo"
+    const groups = new Map<string, typeof written>()
+    for (const route of written) {
       const iface = route.iface ?? home
       groups.set(iface, [...(groups.get(iface) ?? []), route])
     }
-    const out = kept.length > 0 ? ["network:", "  version: 2", "  ethernets:"] : []
+    const out = written.length > 0 ? ["network:", "  version: 2", "  ethernets:"] : []
     for (const [iface, group] of groups) {
       out.push(`    ${iface}:`, "      routes:")
       for (const route of group) {
@@ -654,7 +738,7 @@ const netplan: StaticPlatform = {
       problems,
       notes: [
         ...notes,
-        ...(kept.some((route) => route.distance !== null) ? [METRIC_NOTE] : []),
+        ...(written.some((route) => route.distance !== null) ? [METRIC_NOTE] : []),
         "Merge this into the file you already have in /etc/netplan, then run netplan try. Bonds, bridges and VLANs go under their own heading instead of ethernets.",
       ],
     }
@@ -702,7 +786,16 @@ const windows: StaticPlatform = {
       problems,
       notes: [
         ...notes,
-        ...(kept.some((route) => route.distance !== null) ? [METRIC_NOTE] : []),
+        ...(kept.some((route) => route.distance !== null)
+          ? [
+              "The distance is written as a metric. Windows adds the metric of the interface to it, and the lowest total wins. For a backup on another interface, keep a gap larger than the difference between the two interface metrics, which Get-NetIPInterface lists.",
+            ]
+          : []),
+        ...(equals(kept).length > 0
+          ? [
+              "Windows adds the metric of the interface to that of the route, so two equal routes here can still end up as a main one and a backup.",
+            ]
+          : []),
         "Run these as administrator in PowerShell. They stay after a restart.",
       ],
     }

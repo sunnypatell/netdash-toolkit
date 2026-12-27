@@ -10,7 +10,7 @@ import {
 } from "@/lib/net/cidr"
 import { formatVlanIds } from "@/lib/vlan-utils"
 import type { PortLine, Vlan, VlanSubnet } from "./model"
-import type { VlanPlatform } from "./platforms"
+import { safeVlanName, type VlanPlatform } from "./platforms"
 import { portNames, runNames } from "./ports"
 
 // 1002 to 1005 are the fddi and token ring vlans every catalyst still carries
@@ -58,41 +58,46 @@ export function reviewPlan(
   // every switch has vlan 1 whether or not the list says so
   const defined = (id: number) => id === 1 || byId.has(id)
 
-  const legacy = vlans.map((vlan) => vlan.id).filter((id) => LEGACY.includes(id))
+  const held = new Set(
+    ports.flatMap((port) => [port.access, port.voice, port.native].filter((id) => id !== null))
+  )
+  const wanted = [...new Set([...byId.keys(), ...held])]
+  const withPorts = (ids: readonly number[]) =>
+    ids.some((id) => held.has(id)) ? ", with every port set to it" : ""
+  const legacy = wanted.filter((id) => LEGACY.includes(id))
   if (legacy.length > 0) {
     add({
       id: "legacy",
       severity: platform.reserved(legacy[0]) ? "broken" : "improve",
       title: `${named(legacy)} ${legacy.length === 1 ? "is" : "are"} reserved on Cisco switches for FDDI and Token Ring.`,
       why: platform.reserved(legacy[0])
-        ? "The switch refuses it, so it is left out of the config. Pick another ID."
+        ? `The switch refuses it, so it is left out of the config${withPorts(legacy)}. Pick another ID.`
         : "This platform takes it, but a Cisco switch on the same trunk cannot.",
     })
   }
-  const blocked = vlans
-    .map((vlan) => vlan.id)
-    .filter((id) => !LEGACY.includes(id) && platform.reserved(id))
+  const blocked = wanted.filter((id) => !LEGACY.includes(id) && platform.reserved(id))
   if (blocked.length > 0) {
     add({
       id: "reserved",
       severity: "broken",
       title: `${platform.label} keeps ${named(blocked)} for itself.`,
-      why: "It is left out of the config. Pick another ID.",
+      why: `It is left out of the config${withPorts(blocked)}. Pick another ID.`,
     })
   }
 
   const names = new Map<string, Vlan[]>()
   for (const vlan of vlans.filter((item) => item.name)) {
-    const key = vlan.name.toLowerCase()
+    const key = (safeVlanName(vlan) || vlan.name).toLowerCase()
     names.set(key, [...(names.get(key) ?? []), vlan])
   }
   for (const same of names.values()) {
     if (same.length < 2) continue
+    const alike = same.every((vlan) => vlan.name.toLowerCase() === same[0].name.toLowerCase())
     add({
       id: `name-${same[0].id}`,
       severity: "broken",
-      title: `VLANs ${some(same.map((vlan) => vlan.id))} share the name ${same[0].name}.`,
-      why: "Most switches refuse a second VLAN with the same name.",
+      title: `VLANs ${some(same.map((vlan) => vlan.id))} ${alike ? `share the name ${same[0].name}` : `come out with the same name, ${safeVlanName(same[0])}`}.`,
+      why: `${alike ? "Most" : `Names are cut to ${NAME_MAX} characters without spaces or signs, and most`} switches refuse a second VLAN with the same name.`,
     })
   }
   for (const vlan of vlans.filter((item) => item.name.length > NAME_MAX)) {

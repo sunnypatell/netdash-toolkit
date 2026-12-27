@@ -6,7 +6,7 @@ import {
   rangeOf,
   type IpVersion,
 } from "@/lib/net/cidr"
-import type { Hop, RouteEntry } from "./table"
+import { tableName, type Hop, type RouteEntry } from "./table"
 
 export interface Candidate {
   route: RouteEntry
@@ -93,25 +93,30 @@ export function lookupRoute(
   }
 }
 
-export const hopText = ({ address, iface }: Hop): string =>
-  address === null ? (iface ?? "") : iface === null ? address : `${address} on ${iface}`
+export const hopText = ({ address, iface, table }: Hop): string =>
+  address === null
+    ? (iface ?? (table ? `table ${table}` : ""))
+    : iface === null
+      ? address
+      : `${address} on ${iface}`
 
 export interface Step {
   hop: string
   route: RouteEntry
 }
 
-// a next hop with no interface has to be looked up in the same table
+// a next hop with no interface has to be looked up too, mostly in the same table
 export function resolveHop(routes: readonly RouteEntry[], first: RouteEntry): Step[] {
   const steps: Step[] = []
-  // a paste without its connected networks would send every next hop to the default route
-  if (!routes.some((r) => r.table === first.table && r.protocol === "Connected")) return steps
   const seen = new Set([first])
   let current = first
   for (let i = 0; i < 6; i++) {
     const hop = current.hops[0]
     if (!hop || hop.iface !== null || hop.address === null || current.drops) break
-    const next = lookupRoute(routes, hop.address, first.table)?.chosen[0]
+    const table = hop.table === undefined ? current.table : tableName(hop.table)
+    // a paste without its connected networks would send every next hop to the default route
+    if (!routes.some((r) => r.table === table && r.protocol === "Connected")) break
+    const next = lookupRoute(routes, hop.address, table)?.chosen[0]
     if (!next || seen.has(next) || next.block.prefix === 0) break
     steps.push({ hop: hop.address, route: next })
     seen.add(next)
@@ -146,12 +151,19 @@ export function explain(
   const [route] = chosen
   const prefix = formatBlock(route.block)
   const named = route.protocol ? ` (${route.protocol})` : ""
-  const hops = [...new Set(chosen.flatMap((item) => item.hops.map(hopText)))]
+  const out = chosen.flatMap((item) => item.hops)
+  const hops = [...new Set(out.map(hopText))]
+  const spare = [...new Set(chosen.flatMap((item) => item.spare ?? []).map(hopText))].filter(
+    (hop) => !hops.includes(hop)
+  )
   const others = candidates.filter((item) => !item.used && item.route.active)
   const shorter = others.filter((item) => item.route.block.prefix < route.block.prefix).length
 
-  const own = route.protocol === "Local" && route.block.prefix === (version === 4 ? 32 : 128)
-  const direct = chosen.every((item) => item.hops.every((hop) => hop.address === null))
+  const own =
+    route.protocol === "Local" && !route.drops && route.block.prefix === (version === 4 ? 32 : 128)
+  const bare = out.every((hop) => hop.address === null)
+  const linked =
+    /^(?:Connected|Local|Router advertisement)$/.test(route.protocol) && route.block.prefix > 0
   const answer = own
     ? `${address} is this router's own address${hops[0] ? `, on ${hops[0]}` : ""}.`
     : route.drops
@@ -160,14 +172,24 @@ export function explain(
         ? `${address} matches ${prefix}, but ${chosen.length} sources offer it and the table does not say which one wins.`
         : hops.length === 0
           ? `${address} matches ${prefix}${named}. This table gives no next hop for it.`
-          : direct
-            ? `${address} is on a directly connected network, ${prefix} on ${hops.join(" and ")}.`
-            : `${address} goes to ${hops.slice(0, 4).join(" and ")}, by ${prefix}${named}.`
+          : !bare
+            ? `${address} goes to ${hops.slice(0, 4).join(" and ")}, by ${prefix}${named}.`
+            : out.every((hop) => hop.table && !hop.iface)
+              ? `${address} is looked up again in the ${hops.join(" and ")}, by ${prefix}${named}.`
+              : route.protocol.startsWith("NAT")
+                ? `${address} is handed to NAT on this router${route.protocol === "NAT DIA" ? ", which sends it out to the internet" : ""}, by ${prefix}${named}.`
+                : route.protocol === "VPN"
+                  ? `${address} goes through the VPN on ${hops.join(" and ")}, by ${prefix}.`
+                  : linked
+                    ? `${address} is on a directly connected network, ${prefix} on ${hops.join(" and ")}.`
+                    : `${address} goes out on ${hops.join(" and ")}, by ${prefix}${named}.`
 
   const only = candidates.length === 1
   const length = route.block.prefix
-  const why =
-    length === 0
+  const unused = candidates.find((item) => item.route.block.prefix > length)
+  const why = unused
+    ? `${formatBlock(unused.route.block)} is more specific, but it is not in use.`
+    : length === 0
       ? "Only the default route contains this address."
       : only
         ? `It is the only route that contains this address: the first ${bits(length)} match.`
@@ -181,5 +203,9 @@ export function explain(
       : others.some((item) => item.verdict.startsWith("Higher metric"))
         ? ` Its metric ${route.metric} is the lowest for this prefix.`
         : ""
-  return { answer, reason: `${why}${tie}${unread}`, drops: route.drops }
+  const beside =
+    spare.length === 0
+      ? ""
+      : ` Junos lists ${spare.join(" and ")} as well, which can share the traffic only where a load-balance policy is exported to the forwarding table.`
+  return { answer, reason: `${why}${tie}${beside}${unread}`, drops: route.drops }
 }

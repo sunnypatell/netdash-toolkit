@@ -42,6 +42,20 @@ function plainText(item: EncodedOption): string | null {
   return /^[\x20-\x7e]+$/.test(text) && !/["\\$]/.test(text) ? text : null
 }
 
+// dhcpd refuses hex where it expects text, and a backslash starts an escape there
+function iscText(item: EncodedOption): string | null {
+  if (item.kind !== "text") return null
+  return Array.from(item.data, (byte) => {
+    if (byte < 32 || byte > 126) return `\\${byte.toString(8).padStart(3, "0")}`
+    return String.fromCharCode(byte).replace(/["\\]/, "\\$&")
+  }).join("")
+}
+
+function powershellText(item: EncodedOption): string | null {
+  const text = String.fromCharCode(...item.data)
+  return item.kind === "text" && /^[\x20-\x7e]+$/.test(text) ? text.replace(/[`$"]/g, "`$&") : null
+}
+
 const isAddresses = (item: EncodedOption) => item.kind === "ips" || item.kind === "ip"
 const isNumber = (item: EncodedOption) => /^[iu](?:8|16|32)$/.test(item.kind)
 
@@ -54,7 +68,7 @@ function raw({ options }: Encoded): string {
   return options
     .map((item) =>
       [
-        `option ${item.code} (${optionInfo(item.code).name}), ${item.data.length} bytes`,
+        `option ${item.code} (${optionInfo(item.code).name}), ${item.data.length} ${item.data.length === 1 ? "byte" : "bytes"}`,
         `  hex          ${toHex(item.data)}`,
         `  colons       ${colons(item.data)}`,
         `  with header  ${toHex(toWire([item]))}`,
@@ -74,7 +88,7 @@ function cisco({ options }: Encoded): string {
     if (item.code === 51) {
       const total = seconds(item)
       if (total === INFINITE) return "lease infinite"
-      const minutes = Math.floor(total / 60)
+      const minutes = Math.ceil(total / 60)
       return `lease ${Math.floor(minutes / 1440)} ${Math.floor(minutes / 60) % 24} ${minutes % 60}`
     }
     if (item.code === 61) return `client-identifier ${dottedHex(item.data)}`
@@ -113,7 +127,7 @@ function isc({ options, vendorClass }: Encoded): string {
     }
     const known = ISC_NAMES[item.code]
     const name = known ?? `option-${item.code}`
-    const text = plainText(item)
+    const text = iscText(item)
     if (!known) {
       const type = isAddresses(item) ? "array of ip-address" : text ? "text" : "string"
       define.push(`option ${name} code ${item.code} = ${type};`)
@@ -210,10 +224,12 @@ function dnsmasq({ options, vendorClass }: Encoded): string {
       return `dhcp-option=${prefix}option:domain-search,${item.values.join(",")}`
     }
     if (item.kind === "routes") return `${start},${item.values.join(",")}`
-    const text = plainText(item)
-    // unquoted digits, dots and colons would be read as numbers, addresses or hex
-    if (text && /[a-z]/i.test(text) && !/[,:]/.test(text)) return `${start},"${text}"`
+    // quotes keep text as text. most text options would send colon hex letter for letter
+    const text = item.kind === "text" ? new TextDecoder().decode(item.data) : "\0"
+    if (!/[\p{Cc}\ufffd]/u.test(text)) return `${start},"${text.replace(/["\\]/g, "\\$&")}"`
     if (item.data.length === 1) return `${start},${item.data[0]}`
+    // T1 and T2 are read as a time, where colon hex counts as 0
+    if (item.code === 58 || item.code === 59) return `${start},${seconds(item)}`
     return `${start},${colons(item.data)}`
   })
   return [...(tag ? [`dhcp-vendorclass=set:${tag},${vendorClass}`] : []), ...lines].join("\n")
@@ -238,7 +254,7 @@ function windows({ options }: Encoded): string {
         `Add-DhcpServerv4Reservation -ScopeId $scope -IPAddress 192.168.1.50 -ClientId "${toHex(item.data[0] === 1 ? item.data.slice(1) : item.data, "-")}"`,
       ]
     }
-    const text = plainText(item)
+    const text = powershellText(item)
     const type = isAddresses(item)
       ? "IPv4Address -MultiValued"
       : text
@@ -249,13 +265,15 @@ function windows({ options }: Encoded): string {
             ? "Word"
             : item.kind === "u32" || item.kind === "seconds"
               ? "DWord"
-              : "BinaryData"
+              : item.kind === "u16s"
+                ? "Word -MultiValued"
+                : "BinaryData"
     const value = isAddresses(item)
       ? item.values.map((address) => `"${address}"`).join(",")
       : text
         ? `"${text}"`
-        : isNumber(item) || item.kind === "seconds"
-          ? item.values[0]
+        : isNumber(item) || item.kind === "seconds" || item.kind === "u16s"
+          ? item.values.join(",")
           : Array.from(item.data, (byte) => `0x${toHex([byte])}`).join(",")
     return [
       ...(onWindows(item.code)
@@ -270,7 +288,10 @@ function windows({ options }: Encoded): string {
 }
 
 function mikrotik({ options }: Encoded): string {
-  const custom = options.filter((item) => ![1, 3, 6, 15, 42, 51, 61].includes(item.code))
+  const custom = options.filter(
+    (item) =>
+      ![1, 3, 6, 42, 51, 61].includes(item.code) && !(item.code === 15 && plainText(item) !== null)
+  )
   const network = options.flatMap((item) => {
     if (item.code === 1) {
       const ones = toHex(item.data).replace(/./g, (digit) => parseInt(digit, 16).toString(2))
@@ -279,7 +300,7 @@ function mikrotik({ options }: Encoded): string {
     if (item.code === 3) return [`gateway=${item.values.join(",")}`]
     if (item.code === 6) return [`dns-server=${item.values.join(",")}`]
     if (item.code === 42) return [`ntp-server=${item.values.join(",")}`]
-    if (item.code === 15) return [`domain="${plainText(item) ?? ""}"`]
+    if (item.code === 15 && plainText(item) !== null) return [`domain="${plainText(item)}"`]
     return []
   })
   if (custom.length > 0) {
@@ -381,7 +402,15 @@ function pfsense({ options }: Encoded): string {
 
 export const SERVERS: Record<ServerId, Server> = {
   raw: { label: "Raw hex", render: raw },
-  cisco: { label: "Cisco IOS and IOS XE", render: cisco, note: everyClient("IOS") },
+  cisco: {
+    label: "Cisco IOS and IOS XE",
+    render: cisco,
+    note: (encoded) =>
+      encoded.options.some((item) => item.code === 51 && seconds(item) % 60 > 0) &&
+      !encoded.options.some((item) => item.code === 51 && seconds(item) === INFINITE)
+        ? "IOS counts leases in whole minutes, so the lease is rounded up to the next one."
+        : everyClient("IOS")(encoded),
+  },
   isc: {
     label: "ISC dhcpd",
     render: isc,
@@ -391,7 +420,12 @@ export const SERVERS: Record<ServerId, Server> = {
   kea: {
     label: "Kea (JSON)",
     render: kea,
-    note: () => "Merge this into Dhcp4, or into one entry of subnet4.",
+    note: (encoded) =>
+      encoded.vendorClass
+        ? "Merge this into Dhcp4. Kea defines client classes there, not inside subnet4."
+        : has(encoded, 43)
+          ? "Put option-def in Dhcp4, since Kea defines options there, not inside subnet4. The rest fits in Dhcp4 or in one entry of subnet4."
+          : "Merge this into Dhcp4, or into one entry of subnet4.",
   },
   dnsmasq: { label: "dnsmasq", render: dnsmasq },
   windows: {
@@ -406,7 +440,9 @@ export const SERVERS: Record<ServerId, Server> = {
     note: (encoded) =>
       has(encoded, 61)
         ? "FortiOS reserves addresses by MAC address, so option 61 has no place here."
-        : everyClient("FortiGate")(encoded),
+        : encoded.options.some((item) => item.code === 3 && item.values.length > 1)
+          ? "FortiOS hands out one default gateway, so only the first router is in there."
+          : everyClient("FortiGate")(encoded),
   },
   pfsense: {
     label: "pfSense",

@@ -110,6 +110,17 @@ describe("verdicts", () => {
     says(/Fit low loss connectors: at 0\.35 dB a pair this link has 0\.35 dB to spare/)
   })
 
+  it("gives the same answer on both tabs for a 40 km optic", () => {
+    mount("?speed=10&dist=35%20km&place=outside")
+    says("OS2 single-mode fibre with 10GBASE-ER optics can carry 10 Gbit/s over 35 km.")
+    fireEvent.click(screen.getByRole("button", { name: "Work out the loss" }))
+    says(/This link loses too much: 15\.5 dB/)
+    cleanup()
+    mount("?tab=fiber&port=10GBASE-ER&length=15%20km")
+    says(/needs an attenuator/)
+    says(/Works with an attenuator/)
+  })
+
   it("does not pass a powered run on slim cable", () => {
     mount("?tab=copper&poe=at&awg=28&permanentLink=90&patchCord=10")
     says(/below the 42\.5 V it needs/)
@@ -151,6 +162,12 @@ describe("projects", () => {
     await waitFor(() => says("8.7 dB"))
     expect(screen.getByLabelText("Wavelength").textContent).toBe("1550 nm")
     expect(saved.itemName).toBe("OS2 1550 nm, 12 km")
+  })
+
+  it("reads the wavelength an older item kept on the end of its grade", async () => {
+    mount()
+    act(() => saved.load({ type: "fiber", fiberType: "os1-1550", fiberLength: "3" }))
+    await waitFor(() => expect(screen.getByLabelText("Wavelength").textContent).toBe("1550 nm"))
   })
 
   it("ignores an item it did not save", () => {

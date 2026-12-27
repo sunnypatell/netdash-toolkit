@@ -20,8 +20,10 @@ import {
   LOW_CONNECTOR_PAIR_LOSS_DB,
   MAX_CONNECTOR_PAIR_LOSS_DB,
   SPLICE_LOSS_DB,
+  TOO_STRONG,
   computeFiberLink,
   formatRun,
+  tooStrong,
   type FiberField,
   type FiberLinkResult,
   type SpliceType,
@@ -81,9 +83,14 @@ function fiberFindings(fiber: Fiber, result: FiberLinkResult): Finding[] {
         ? `Use ${other.item.port} on the same fibre: it has ${db(other.result.margin)} to spare here.`
         : `No ${port.speed} Gbit/s port in the standard list works on this run.`,
       why: other
-        ? undefined
+        ? tooStrong(other.item, result.metres)
+          ? TOO_STRONG
+          : undefined
         : "Shorten the run, remove a patch point, or change the fibre. Single-mode reaches furthest.",
     })
+  }
+  if (port && tooStrong(port, result.metres)) {
+    findings.push({ id: "strong", severity: "risk", title: TOO_STRONG })
   }
   if (!port) {
     result.warnings.forEach((title, index) =>
@@ -333,7 +340,9 @@ function PortTable({ fiber }: { fiber: Fiber }) {
             <TableCell className="tabular text-right font-mono">{db(result.powerBudget)}</TableCell>
             <TableCell className={cn(result.works ? "text-success" : "text-muted-foreground")}>
               {result.works
-                ? `Works, ${db(result.margin)} spare`
+                ? tooStrong(item, result.metres)
+                  ? "Works with an attenuator"
+                  : `Works, ${db(result.margin)} spare`
                 : result.reachM !== null && result.metres > result.reachM
                   ? "Too long"
                   : `Loses ${db(-result.margin)} too much`}
