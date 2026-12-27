@@ -21,7 +21,7 @@ Spamhaus does not answer public resolvers, so a web page cannot get a true answe
 
 ## What a listing means
 
-Each list has its own rules. Some list addresses that sent spam, others list whole ranges of home connections that should not send mail directly. A listing says that mail from an address may be refused. It does not prove that someone did wrong, and a clean result does not prove that an address is safe.
+Each list has its own rules. Some list addresses that sent spam, others list whole ranges of home connections that should not send mail directly. An entry can also just name a kind of service, such as throwaway mail. A listing says that mail from an address may be refused. It does not prove that someone did wrong, and a clean result does not prove that an address is safe.
 
 To get off a list, use the operator's own page. NetDash cannot remove an entry.
 
@@ -31,7 +31,7 @@ To get off a list, use the operator's own page. NetDash cannot remove an entry.
 
 - **SANS ISC DShield** counts firewall reports from volunteers. It covers IPv4 only.
 - **StopForumSpam** counts spam on forums and in comments.
-- **Tor** says whether an address is a relay or an exit.
+- **Tor** says whether an address is a relay or an exit, and when it last ran if it stopped within the past week.
 - **Shodan InternetDB** lists the open ports and known vulnerabilities from a weekly crawl. The vulnerabilities are guessed from version numbers, so a patched server can still have some against its name.
 
 Addresses change hands. A report from last month can be about someone else. When a source does not reply, that section says "Could not check", and the rest of the page still stands.

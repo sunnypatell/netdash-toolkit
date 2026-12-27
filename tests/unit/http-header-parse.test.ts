@@ -6,6 +6,7 @@ import {
   firstFieldValue,
   isValidFieldName,
   looksLikeHeaders,
+  metaContent,
   parsePaste,
   parseResponseBlocks,
   urlFromPaste,
@@ -88,6 +89,14 @@ describe("parseResponseBlocks", () => {
     const blocks = parseResponseBlocks("HTTP/1.1 200 OK\nX-Frame-Options: DENY")
     expect(firstFieldValue(blocks[0], "x-frame-options")).toBe("DENY")
   })
+})
+
+it("reads a meta tag in place of a header, quoted, bare or with php's entities", () => {
+  expect(metaContent(`<meta content="default-src &#039;self&#039;">`)).toBe("default-src 'self'")
+  expect(metaContent("<meta http-equiv=refresh content=0;url=/a?b=1&amp;c=2>")).toBe(
+    "0;url=/a?b=1&c=2"
+  )
+  expect(metaContent("<meta name=x>")).toBeUndefined()
 })
 
 describe("isValidFieldName", () => {

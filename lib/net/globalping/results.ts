@@ -23,16 +23,39 @@ export function probeRows<M extends Measurement>(measurement: M): ProbeRow<Resul
   }))
 }
 
+// the lookup itself broke, so the host was never asked: in "queryA ECONNREFUSED" a dns server refused
+export function lookupFailure(text: string): string | null {
+  if (/DNS resolution|\bETIMEOUT\b/.test(text)) return "The DNS lookup got no answer in time"
+  const failed = /^query\w* (?!ENOTFOUND|ENODATA)(E\w+)|\b(EAI_\w+)/.exec(text)
+  return failed && `The DNS lookup failed (${failed[1] ?? failed[2]})`
+}
+
+// the line went dead before an answer, and the text never tells who cut it
+export const wasCut = (text: string) =>
+  /ECONNRESET|socket hang up|^other side closed|disconnected before secure TLS|unexpected eof/i.test(
+    text
+  )
+
+// openssl turns away servers without rfc 5746, and browsers do not
+export const probeOnly = (text: string) => /unsafe legacy renegotiation/i.test(text)
+
 // what a failed probe said, minus the noise a reader cannot act on
 export function failureText(result: { status: string; rawOutput?: string }): string {
   if (result.status === "offline") return "Probe went offline"
   if (result.status === "in-progress") return "Still running"
   const text = (result.rawOutput ?? "").trim()
+  const lookup = lookupFailure(text)
+  if (lookup) return lookup
   if (/ENOTFOUND|NXDOMAIN|Name or service not known|ENODATA/i.test(text)) {
     return "The name does not resolve"
   }
   if (/private ip/i.test(text)) return "The name resolves to a private address"
   if (/timed? ?out|timeout/i.test(text)) return "Timed out"
+  if (wasCut(text)) return "The connection was cut before an answer"
+  if (probeOnly(text))
+    return "The probe refuses an old TLS setting of this server, and browsers accept it"
+  const tls = / routines:[^:]*:([^:\n]+)/.exec(text)
+  if (tls) return `The TLS handshake failed (${tls[1].trim()})`
   const line = text.split("\n").find((part) => part.trim())
   return line ? line.trim().slice(0, 160) : "The probe reported no reason"
 }
@@ -40,7 +63,7 @@ export function failureText(result: { status: string; rawOutput?: string }): str
 export type TcpVerdict = "open" | "refused" | "no-answer" | "unknown"
 
 // for { protocol: "TCP", packets: 1 } with timeout 5: there is no closed/filtered field, but a
-// refusal returns at once while silence runs out the clock
+// refusal, like a missing route, returns at once while silence runs out the clock
 export function tcpVerdict(result: ResultByType["ping"]): TcpVerdict {
   if (!isFinished(result)) return "unknown"
   if ((result as PingFinished).stats.rcv > 0) return "open"

@@ -16,9 +16,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import type { MxReport } from "@/lib/email/mx"
 import { explainDmarcTag, type DmarcReport, type Policy } from "@/lib/email/dmarc"
+import { sendsMail } from "@/lib/email/findings"
 import type { DkimKey } from "@/lib/email/dkim"
 import type { EmailReport } from "@/lib/email/report"
+import type { SpfReport } from "@/lib/email/spf"
 import { policyUrl } from "@/lib/email/transport"
 import { LookupBudget } from "./lookup-budget"
 import { Mark } from "./mark"
@@ -127,8 +130,18 @@ export function DmarcSection({ report: { dmarc } }: Props) {
   )
 }
 
+function allowedText({ open, openOver, ipv4Count, uncounted, unanswered }: SpfReport): string {
+  if (open && !openOver) return "Allows every address"
+  if (openOver === "IPv4") return "Allows every IPv4 address"
+  const known = `${uncounted ? "at least " : ""}${ipv4Count.toLocaleString("en-US")} IPv4 address${ipv4Count === 1 ? "" : "es"}`
+  if (openOver) return `Allows every IPv6 address and ${known}`
+  if (ipv4Count > 0 || !uncounted) return `Allows ${known}`
+  return unanswered.length > 0
+    ? "The allowed servers could not be read"
+    : "Which servers it allows depends on who is sending"
+}
+
 export function SpfSection({ report: { spf } }: Props) {
-  const partial = spf.unanswered.length > 0
   return (
     <Section title="SPF" id="spf" className="scroll-mt-20">
       {spf.records.length > 0 ? (
@@ -136,12 +149,8 @@ export function SpfSection({ report: { spf } }: Props) {
           {spf.root.state === "ok" ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                <LookupBudget used={spf.lookups} atLeast={partial} />
-                <p className="tabular text-muted-foreground text-sm">
-                  {spf.open
-                    ? "Allows every address"
-                    : `Allows ${partial ? "at least " : ""}${spf.ipv4Count.toLocaleString("en-US")} IPv4 addresses`}
-                </p>
+                <LookupBudget used={spf.lookups} atLeast={spf.atLeast} />
+                <p className="tabular text-muted-foreground text-sm">{allowedText(spf)}</p>
               </div>
               <SpfTree node={spf.root} />
             </>
@@ -173,8 +182,29 @@ function keyText({ type, bits, revoked }: DkimKey): string {
   return type === "rsa" ? `${name} ${bits ?? "unreadable"}` : name
 }
 
-export function DkimSection({ report: { dkim, domain } }: Props) {
-  const { keys, wildcard, tried, hidden } = dkim
+function noKeysText(report: EmailReport): string {
+  const { domain, dkim } = report
+  const { wildcard, hidden, tried, unanswered } = dkim
+  // a wildcard does not reach a name that has a record of its own (rfc 4592)
+  if (wildcard?.revoked) {
+    return `A wildcard revokes every selector that has no record of its own${sendsMail(report) ? "" : ", which is how a domain says it signs no mail"}.`
+  }
+  if (wildcard)
+    return "A wildcard publishes the same key under every selector without its own record."
+  if (hidden === "no")
+    return `No name exists under _domainkey.${domain}, so there are no keys at all.`
+  if (unanswered.length === tried) return "None of the lookups answered, so nothing is known."
+  const answered =
+    unanswered.length > 0
+      ? "None of the selectors that answered"
+      : "None of the selectors tried here"
+  const silent = unanswered.length > 0 ? `, and ${unanswered.length} did not answer` : ""
+  return `${hidden === "yes" ? `Names exist under _domainkey.${domain}. ` : ""}${answered} holds a key${silent}.`
+}
+
+export function DkimSection({ report }: Props) {
+  const { dkim, domain } = report
+  const { keys, tried } = dkim
   return (
     <Section title="DKIM" id="dkim" aside={`${tried} selectors tried`} className="scroll-mt-20">
       {keys.length > 0 && (
@@ -197,6 +227,9 @@ export function DkimSection({ report: { dkim, domain } }: Props) {
                   <span className="flex flex-wrap items-center gap-1.5">
                     {keyText(key)}
                     {key.testing && <Badge variant="warning">testing</Badge>}
+                    {key.others.length > 0 && (
+                      <Badge variant="warning">{key.others.length + 1} records</Badge>
+                    )}
                   </span>
                 </TableCell>
                 <TableCell className="min-w-40 text-xs whitespace-normal">
@@ -214,26 +247,14 @@ export function DkimSection({ report: { dkim, domain } }: Props) {
           </TableBody>
         </Table>
       )}
-      {keys.length === 0 && (
-        <Empty>
-          {wildcard?.revoked
-            ? "A wildcard revokes every selector, which is how a domain says it signs no mail."
-            : wildcard
-              ? "A wildcard publishes the same key under every selector."
-              : hidden === "no"
-                ? `No name exists under _domainkey.${domain}, so there are no keys at all.`
-                : hidden === "yes"
-                  ? `Names exist under _domainkey.${domain}, but none of the selectors tried here.`
-                  : "None of the selectors tried here holds a key."}
-        </Empty>
-      )}
+      {keys.length === 0 && <Empty>{noKeysText(report)}</Empty>}
     </Section>
   )
 }
 
 const MX_EMPTY = {
   ok: "",
-  none: "No MX record. Senders fall back to the address of the domain itself.",
+  none: "No MX record.",
   null: "A null MX says that this domain takes no mail.",
   failed: "The lookup did not answer.",
   "no-domain": "The domain does not exist.",
@@ -246,6 +267,11 @@ const HOST_STATE = {
   literal: "Not a name",
   private: "No public address",
   failed: "No answer",
+}
+
+function fallbackText({ fallback }: MxReport): string {
+  if (fallback?.length === 0) return " The domain has no address either, so it takes no mail."
+  return ` Senders fall back to the address of the domain itself${fallback ? "" : ", which could not be read"}.`
 }
 
 export function MxSection({ report: { mx } }: Props) {
@@ -297,7 +323,10 @@ export function MxSection({ report: { mx } }: Props) {
           </TableBody>
         </Table>
       ) : (
-        <Empty>{MX_EMPTY[mx.state]}</Empty>
+        <Empty>
+          {MX_EMPTY[mx.state]}
+          {mx.state === "none" && fallbackText(mx)}
+        </Empty>
       )}
     </Section>
   )

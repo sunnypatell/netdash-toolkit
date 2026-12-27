@@ -3,7 +3,14 @@ import { runDesktop } from "@/lib/desktop"
 import { resolveDns } from "@/lib/net/doh"
 import { measure } from "@/lib/net/globalping/client"
 import { probeLabel, probeNetwork, toLocations } from "@/lib/net/globalping/locations"
-import { failureText, formatMs, isFinished, tlsErrorText } from "@/lib/net/globalping/results"
+import {
+  failureText,
+  formatMs,
+  isFinished,
+  probeOnly,
+  tlsErrorText,
+  wasCut,
+} from "@/lib/net/globalping/results"
 import type { HttpFinished, HttpOptions, Measurement, ProbeInfo } from "@/lib/net/globalping/types"
 import {
   adapterAddresses,
@@ -18,7 +25,7 @@ import {
 import { NetError, describeNetError, getJson, requestRaw } from "@/lib/net/request"
 import { hiddenReason } from "@/lib/net/special-use"
 import { lookupHref, nonPublicReason } from "@/lib/net/target"
-import type { DesktopOps } from "@/types/desktop"
+import type { DesktopOps, Family } from "@/types/desktop"
 
 // everything the check-up learned, filled in as it lands; a missing field is still being tested
 
@@ -43,8 +50,19 @@ export interface PlaceAnswer {
   reachable: boolean
   // the probe itself failed, which says nothing about the site
   lost?: boolean
-  // silence is often the probe's own line, while the other two are an answer of a kind
-  failure?: "silence" | "name" | "refused"
+  failure?:
+    // these two are often the probe's own line
+    | "silence"
+    | "lookup"
+    | "name"
+    | "refused"
+    | "cut"
+    // the handshake broke, the server ended it, or what answered speaks no tls
+    | "tls"
+    | "alert"
+    | "plain"
+    // an answer, though not one that an http/1.1 client can read
+    | "unread"
   // asked because the first probe in that country heard nothing
   again?: boolean
   status?: number
@@ -60,7 +78,15 @@ export interface SiteCheck {
   host: string
   port?: number
   scheme: "http" | "https"
-  dns?: { status: NameStatus; addresses: readonly string[] }
+  // these two are only true when the lookup answered: a lost one says nothing about that family
+  dns?: {
+    status: NameStatus
+    addresses: readonly string[]
+    noV4?: boolean
+    noV6?: boolean
+    // what a missing name is an alias for, since then it is the target that does not exist
+    alias?: string
+  }
   here?: { answer: HereAnswer; ms?: number }
   places?: PlaceAnswer[]
   placesError?: unknown
@@ -68,8 +94,10 @@ export interface SiteCheck {
   // why a failed request from this page proves nothing about the site
   blind?: string
   certificate?: string
-  // answers plain http but not https
+  // opens over plain http but not https, and missing when nobody could tell
   plainOnly?: boolean
+  // plain http answers, only to send visitors to https at the same address
+  upgrades?: boolean
 }
 
 export interface LocalCheck {
@@ -142,11 +170,21 @@ type HttpMeasurement = Extract<Measurement, { type: "http" }>
 const headerText = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value.join(", ") : (value ?? "")
 
+const unheard = ({ failure }: PlaceAnswer) => failure === "silence" || failure === "lookup"
+const nameFailed = ({ failure }: PlaceAnswer) => failure === "name" || failure === "lookup"
+
 function failureOf(raw: string): PlaceAnswer["failure"] {
+  if (/DNS resolution|^query\w* E(?:TIMEOUT|CONNREFUSED)/.test(raw)) return "lookup"
   if (/timed? ?out|timeout|ENETUNREACH|EHOSTUNREACH/i.test(raw)) return "silence"
-  return /^(query|getaddrinfo)|ENOTFOUND|ENODATA|NXDOMAIN|not known|private ip/i.test(raw)
-    ? "name"
-    : "refused"
+  if (/^(query|getaddrinfo)|ENOTFOUND|ENODATA|NXDOMAIN|not known|private ip/i.test(raw)) {
+    return "name"
+  }
+  // rfc 7301: a server that offers only http/2 ends the handshake with that alert
+  if (/does not match the HTTP|no application protocol|Headers Overflow/i.test(raw)) return "unread"
+  if (wasCut(raw)) return "cut"
+  if (/wrong version number|packet length too long/i.test(raw)) return "plain"
+  if (/\balert\b/i.test(raw)) return "alert"
+  return / routines:|EPROTO/.test(raw) ? "tls" : "refused"
 }
 
 export function readPlaces(measurement: HttpMeasurement): PlaceAnswer[] {
@@ -156,8 +194,15 @@ export function readPlaces(measurement: HttpMeasurement): PlaceAnswer[] {
       from: probeLabel(probe),
       network: probeNetwork(probe),
     }
+    // a page that stalls halfway has answered all the same
+    if ("statusCode" in result && result.statusCode && !isFinished(result)) {
+      return { ...row, reachable: true, status: result.statusCode }
+    }
     if (!isFinished(result)) {
-      const lost = result.status !== "failed" || result.failureSource === "internal"
+      const lost =
+        result.status !== "failed" ||
+        result.failureSource === "internal" ||
+        probeOnly(result.rawOutput)
       return {
         ...row,
         reachable: false,
@@ -185,8 +230,19 @@ export function blindReason(headers: HttpFinished["headers"]): string | undefine
   return undefined
 }
 
-const onlyV6 = ({ dns }: SiteCheck) =>
-  Boolean(dns?.addresses.length && dns.addresses.every((address) => address.includes(":")))
+// plain http was asked for, and nobody tried the https it leads to
+const sentOnward = ({ scheme, upgrades }: SiteCheck) => scheme === "http" && Boolean(upgrades)
+
+function sendsToHttps(site: SiteCheck, headers: HttpFinished["headers"]): boolean {
+  const [, to] = /^https:\/\/([^/?#]+)/i.exec(headerText(headers.location)) ?? []
+  return to?.toLowerCase().replace(/:443$/, "") === siteName(site).replace(/:443$/, "")
+}
+
+// the only kind of address the site has, when dns answered for both
+function onlyFamily({ dns }: SiteCheck): Family | null {
+  if (!dns?.addresses.length) return null
+  return dns.noV4 ? 6 : dns.noV6 ? 4 : null
+}
 
 async function askPlaces(
   site: SiteCheck,
@@ -199,8 +255,8 @@ async function askPlaces(
     request: { method: "GET" },
     protocol,
     ...(site.port ? { port: site.port } : {}),
-    // probes look for an ipv4 address unless told
-    ...(onlyV6(site) ? { ipVersion: 6 as const } : {}),
+    // known from dns already, so no test is spent on finding out
+    ...(onlyFamily(site) === 6 ? { ipVersion: 6 as const } : {}),
   }
   return measure(
     {
@@ -230,6 +286,28 @@ async function askAgain(
   return readPlaces(more).map((place) => ({ ...place, id: `${place.id}-again`, again: true }))
 }
 
+// an http-only site or port would otherwise be reported as down
+async function askPlain(
+  site: SiteCheck,
+  failures: readonly PlaceAnswer["failure"][],
+  signal: AbortSignal
+): Promise<Pick<SiteCheck, "plainOnly" | "upgrades">> {
+  const plain = await askPlaces(site, "HTTP", PLACES.slice(0, 1), signal).catch(() => null)
+  signal.throwIfAborted()
+  const result = plain?.results.at(0)?.result
+  if (!plain || !result || readPlaces(plain)[0].lost) return {}
+  if (!isFinished(result)) return { plainOnly: false }
+  if (sendsToHttps(site, result.headers)) return { plainOnly: false, upgrades: true }
+  const { statusCode: status } = result
+  // an https port asked for plain http sends 400, and a cdn that does not know the name 403
+  const wrongDoor =
+    failures.includes("tls") || failures.includes("alert")
+      ? status >= 400
+      : status === 400 &&
+        (failures.includes("cut") || (Boolean(site.port) && failures.includes("silence")))
+  return { plainOnly: status < 500 && !wrongDoor }
+}
+
 async function fromElsewhere(site: SiteCheck, signal: AbortSignal): Promise<Partial<SiteCheck>> {
   try {
     const protocol = site.scheme === "http" ? "HTTP" : "HTTPS"
@@ -241,19 +319,29 @@ async function fromElsewhere(site: SiteCheck, signal: AbortSignal): Promise<Part
     const refused = reached.filter((place) => place.note)
     // a filter on one probe's line can swap the certificate for its own
     const certificate = refused.length * 2 > reached.length ? refused[0].note : undefined
-    const found: Partial<SiteCheck> = { places, measurementId: done.id, blind, certificate }
+    const upgrades =
+      site.scheme === "http" &&
+      answers.length > 0 &&
+      answers.every(({ headers }) => sendsToHttps(site, headers))
+    const found: Partial<SiteCheck> = {
+      places,
+      measurementId: done.id,
+      blind,
+      certificate,
+      ...(upgrades ? { upgrades } : {}),
+    }
     const failed = places.flatMap((place, at) => (place.reachable || place.lost ? [] : [at]))
     if (answers.length > 0) {
       const [at] = failed
-      if (failed.length !== 1 || places[at].failure !== "silence") return found
+      if (failed.length !== 1 || !unheard(places[at])) return found
       const more = await askAgain(site, protocol, done.results[at].probe, signal)
       return { ...found, places: [...places, ...more] }
     }
-    if (site.scheme === "http" || site.port || failed.length === 0) return found
-    // an http-only site would otherwise be reported as down
-    const plain = await askPlaces(site, "HTTP", PLACES.slice(0, 1), signal).catch(() => null)
-    signal.throwIfAborted()
-    return { ...found, plainOnly: plain ? readPlaces(plain).some((p) => p.reachable) : false }
+    // where only the lookup failed, https was never tried, and an unread answer came over https
+    const tried = failed.map((at) => places[at]).filter((place) => !nameFailed(place))
+    if (site.scheme === "http" || tried.every(({ failure }) => failure === "unread")) return found
+    const failures = tried.map(({ failure }) => failure)
+    return { ...found, ...(await askPlain(site, failures, signal)) }
   } catch (error) {
     signal.throwIfAborted()
     return { placesError: error }
@@ -301,18 +389,44 @@ async function nameOf(site: SiteCheck, signal: AbortSignal): Promise<SiteCheck["
         ? "missing"
         : both("NOERROR")
           ? "empty"
-          : both("SERVFAIL")
+          : sets.length === 2 && sets.some((set) => set.status === "SERVFAIL")
             ? "failing"
             : "unknown"
-  return { status, addresses }
+  const [noV4, noV6] = answers.map(
+    (answer) =>
+      answer.status === "fulfilled" &&
+      ["NOERROR", "NXDOMAIN"].includes(answer.value.status) &&
+      answer.value.records.length === 0
+  )
+  // rfc 6604: behind an alias, nxdomain is about the target
+  const alias =
+    status === "missing"
+      ? sets.flatMap((set) => set.chain).findLast((record) => record.type === "CNAME")
+      : undefined
+  return {
+    status,
+    addresses,
+    noV4,
+    noV6,
+    ...(alias ? { alias: alias.data.replace(/\.$/, "") } : {}),
+  }
 }
 
-// a public name may still point into someone's private network
-function innerAddress({ dns }: SiteCheck): string | null {
-  const addresses = dns?.addresses ?? []
-  return addresses.length > 0 && addresses.every((ip) => nonPublicReason(ip) !== null)
-    ? addresses[0]
-    : null
+type Inner = { ip: string; scope: "network" | "device" | "nowhere" }
+
+const SCOPES: Record<string, Inner["scope"]> = {
+  private: "network",
+  "carrier-grade NAT": "network",
+  loopback: "device",
+}
+
+// a public name may still point into someone's private network, or at whoever asks
+function innerAddress({ dns }: SiteCheck): Inner | null {
+  const all = (dns?.addresses ?? []).map((ip) => ({ ip, reason: nonPublicReason(ip) }))
+  if (all.some(({ reason }) => reason === null)) return null
+  const inner = all.map(({ ip, reason }) => ({ ip, scope: SCOPES[reason ?? ""] ?? "nowhere" }))
+  const nearest = (scope: Inner["scope"]) => inner.find((one) => one.scope === scope)
+  return nearest("network") ?? nearest("device") ?? inner[0] ?? null
 }
 
 const nobodyOutside = (site: SiteCheck) =>
@@ -382,6 +496,12 @@ export interface CheckupTarget {
   scheme?: "http" | "https"
 }
 
+// port 80 alone means plain http, and a scheme's own port goes without saying (rfc 9110, 4.2.3)
+function siteOf(target: CheckupTarget): SiteCheck {
+  const { host, port, scheme = port === 80 ? "http" : "https" } = target
+  return { host, port: port === (scheme === "http" ? 80 : 443) ? undefined : port, scheme }
+}
+
 export interface CheckupOptions {
   signal: AbortSignal
   update: (evidence: Evidence) => void
@@ -394,9 +514,7 @@ export async function runCheckup(
 ): Promise<Evidence> {
   let evidence: Evidence = {
     online: navigator.onLine !== false,
-    ...(target
-      ? { site: { host: target.host, port: target.port, scheme: target.scheme ?? "https" } }
-      : {}),
+    ...(target ? { site: siteOf(target) } : {}),
   }
   const learn = (part: Partial<Evidence>) => {
     evidence = { ...evidence, ...part }
@@ -474,6 +592,14 @@ export async function runCheckup(
       ]
     : []
   await Promise.all([families, timings, ...siteWork, locally])
+  // this device was sent on to https and failed, so the places have to try that too
+  const tried = evidence.site
+  if (tried && sentOnward(tried) && /^(failed|timeout)$/.test(tried.here?.answer ?? "")) {
+    const { host, port, dns, here } = tried
+    const onward: SiteCheck = { host, port, scheme: "https", dns, here }
+    learn({ site: onward })
+    learnSite(await fromElsewhere(onward, signal))
+  }
   signal.throwIfAborted()
   return evidence
 }
@@ -540,7 +666,7 @@ function reachRow(evidence: Evidence, done: boolean): CheckRow {
     return { ...row, mark: "ok", text: `${list(answered)} answered with no name lookup` }
   }
   if (namesWork(evidence)) {
-    return { ...row, mark: "ok", text: "Yes, though 1.1.1.1 and 8.8.8.8 are blocked here" }
+    return { ...row, mark: "ok", text: "Yes, though 1.1.1.1 and 8.8.8.8 did not answer" }
   }
   if (!done) return { ...row, mark: "waiting", text: "" }
   return evidence.walled
@@ -570,10 +696,33 @@ function dnsRow(evidence: Evidence, done: boolean): CheckRow {
     : { ...row, mark: "unknown", text: "Could not check, because nothing answered" }
 }
 
-function familyRow(evidence: Evidence, family: 4 | 6): CheckRow {
+type Connection = Pick<Evidence, "v4" | "v6" | "direct">
+
+// 1.1.1.1 and 8.8.8.8 are ipv4 addresses, so an answer from either proves that ipv4 works
+const familyWorks = (family: Family, { v4, v6, direct }: Connection) =>
+  family === 6
+    ? v6?.status === "found"
+    : v4?.status === "found" || Boolean(direct?.some((one) => one.ok))
+
+// the site's only kind of address, when this connection is known to lack it
+function missingFamily(site: SiteCheck, connection: Connection): Family | null {
+  const family = onlyFamily(site)
+  if (!family || site.here?.answer === "answers" || familyWorks(family, connection)) return null
+  const state = family === 4 ? connection.v4 : connection.v6
+  return state?.status === "none" || state?.status === "stalled" ? family : null
+}
+
+function familyRow(evidence: Evidence, family: Family): CheckRow {
   const row = { id: `ipv${family}`, title: `IPv${family}` }
   const state = family === 4 ? evidence.v4 : evidence.v6
   if (!state) return { ...row, mark: "waiting", text: "" }
+  if (state.status !== "found" && familyWorks(family, evidence)) {
+    return {
+      ...row,
+      mark: "ok",
+      text: "Works, though the services that show your address did not answer",
+    }
+  }
   switch (state.status) {
     case "found":
       return { ...row, mark: "ok", text: `Works. Websites see ${state.ip}` }
@@ -664,12 +813,12 @@ function localRow({ local }: Evidence, done: boolean): CheckRow {
   }
 }
 
-function siteRow(site: SiteCheck): CheckRow {
+function siteRow(site: SiteCheck, connection: Connection): CheckRow {
   const row = { id: "site", title: siteName(site) }
   if (!site.here || (!site.places && site.placesError === undefined)) {
     return { ...row, mark: "waiting", text: "" }
   }
-  const verdict = judgeSite(site)
+  const verdict = judgeSite(site, connection)
   const marks: Record<SiteVerdict["kind"], Mark> = {
     up: "ok",
     "here-only": "note",
@@ -682,6 +831,10 @@ function siteRow(site: SiteCheck): CheckRow {
     missing: "problem",
     private: "note",
     "plain-only": "note",
+    "no-https": "problem",
+    "https-refused": "problem",
+    cut: "problem",
+    unread: "note",
     blind: "note",
     unknown: "unknown",
   }
@@ -698,7 +851,7 @@ export function checkRows(evidence: Evidence, busy: boolean, desktop: boolean): 
     familyRow(evidence, 6),
     meddlingRow(evidence),
     timingRow(evidence, done),
-    ...(evidence.site ? [siteRow(evidence.site)] : []),
+    ...(evidence.site ? [siteRow(evidence.site, evidence)] : []),
   ]
   // stopped or cut short: a row that never finished is not a row that passed
   return done
@@ -721,19 +874,23 @@ export interface SiteVerdict {
     | "missing"
     | "private"
     | "plain-only"
+    | "no-https"
+    | "https-refused"
+    | "cut"
+    | "unread"
     | "blind"
     | "unknown"
   short: string
   // about the one probe that heard nothing, when that is no fault of the site
   aside?: string
-  // what the failures have in common, when that says more than a guess
+  // what the failures elsewhere have in common, when that says more than a guess
   cause?: string
 }
 
 const siteName = ({ host, port }: Pick<SiteCheck, "host" | "port">) =>
   port ? `${host}:${port}` : host
 
-export function judgeSite(site: SiteCheck): SiteVerdict {
+export function judgeSite(site: SiteCheck, connection: Connection = {}): SiteVerdict {
   const { here, dns, certificate, blind } = site
   const places = (site.places ?? []).filter((place) => !place.lost)
   const good = places.filter((place) => place.reachable)
@@ -744,7 +901,8 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
   const share = of(good.length)
   const works = here?.answer === "answers"
   const stopped = here?.answer === "blocked"
-  const nameless = failing.length > 0 && failing.every((place) => place.failure === "name")
+  const silent = stopped ? "Browsers block plain HTTP from this page" : "No answer here"
+  const nameless = failing.length > 0 && failing.every(nameFailed)
   const cause = nameless
     ? "Where it failed, the name gave no usable address. A recent DNS change or a filter on that network does this."
     : failing.length === 2 && failing.some((place) => place.again)
@@ -752,24 +910,42 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
       : undefined
   // one silence beside an answer says more about that probe than about the site
   const quiet =
-    failing.length === 1 && failing[0].failure === "silence" && (works || good.length > 0)
+    failing.length === 1 &&
+    unheard(failing[0]) &&
+    !(dns?.status === "failing" && failing[0].failure === "lookup") &&
+    (works || good.length > 0)
   const aside = quiet
     ? `One test machine, in ${failing[0].from}, got no answer, often because of its own connection.${good.some((place) => place.again) ? " A second one in the same country got through." : ""}`
     : undefined
 
   const inner = innerAddress(site)
   if (inner) {
-    return works
-      ? {
-          kind: "up",
-          short: `Answers here. Its address, ${inner}, is private, so nobody outside can`,
-        }
-      : { kind: "private", short: `Its address, ${inner}, is not on the public internet` }
+    const { ip, scope } = inner
+    const [mine, shut] = {
+      network: [
+        `Answers here. Its address, ${ip}, is private, so nobody outside can open it`,
+        `Its address, ${ip}, is not on the public internet`,
+      ],
+      device: [
+        `Answers here. Its address, ${ip}, is this device itself, so nobody else can open it`,
+        `Its address, ${ip}, always means the device you are using`,
+      ],
+      nowhere: [
+        `Answers here, though public DNS gives it ${ip}, which no website on the internet can use`,
+        `Its address, ${ip}, is one that no website on the internet can use`,
+      ],
+    }[scope]
+    return works ? { kind: "up", short: mine } : { kind: "private", short: shut }
   }
   if ((dns?.status === "missing" || dns?.status === "empty") && good.length === 0) {
     return works
       ? { kind: "up", short: "Answers here, though public DNS has no address for it" }
-      : { kind: "missing", short: "Public DNS has no address for this name" }
+      : {
+          kind: "missing",
+          short: dns.alias
+            ? `It is an alias for ${dns.alias}, which does not exist`
+            : "Public DNS has no address for this name",
+        }
   }
   if (places.length === 0) {
     if (works) {
@@ -778,20 +954,61 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
         short: `Answers here in ${formatMs(here.ms)}. Could not check from elsewhere`,
       }
     }
-    const missed = stopped ? "Browsers block plain HTTP from this page" : "No answer here"
-    return { kind: "unknown", short: `${missed}, and the outside check could not run` }
+    return { kind: "unknown", short: `${silent}, and the outside check could not run` }
   }
   if (good.length === 0) {
+    const count = (...kinds: PlaceAnswer["failure"][]) =>
+      failing.filter(({ failure }) => kinds.includes(failure)).length
+    const most = (...kinds: PlaceAnswer["failure"][]) => count(...kinds) * 2 > failing.length
+    const unread = count("unread")
+    const badTls = most("tls", "alert", "plain")
     if (works) {
+      if (most("unread")) {
+        return {
+          kind: "up",
+          short:
+            "Answers here. It answers elsewhere too, but not with a page the test machines can read",
+        }
+      }
       const short = `Answers here, but not from ${nowhere}`
-      return quiet ? { kind: "up", short, aside } : { kind: "here-only", short, cause }
+      return quiet
+        ? { kind: "up", short, aside }
+        : {
+            kind: "here-only",
+            short,
+            cause: badTls
+              ? "The test machines could not set up a secure connection, and your browser can. The site may turn them away, or its HTTPS may not suit every program."
+              : cause,
+          }
     }
     if (site.plainOnly) return { kind: "plain-only", short: "Answers plain HTTP but not HTTPS" }
+    if (badTls) {
+      return most("alert")
+        ? { kind: "https-refused", short: "The server answers, but refuses a secure connection" }
+        : { kind: "no-https", short: "The server answers, but HTTPS does not work" }
+    }
+    if (unread > 0) {
+      return {
+        kind: "unread",
+        short: `Answers from ${of(unread)}, but not with a page the test machines can read. ${silent}`,
+      }
+    }
+    const short = stopped
+      ? `No answer from ${nowhere}. ${silent}`
+      : `No answer here or from ${nowhere}`
+    const cut = count("cut")
+    if (cut > 0) {
+      return {
+        kind: "cut",
+        short,
+        cause: `in ${of(cut)} the connection was cut before a page arrived. ${
+          site.upgrades ? "Its HTTPS may be broken" : "The site may be down"
+        }, ${site.port ? "that port may not be for web pages, " : ""}or it may turn away visitors from some countries.`,
+      }
+    }
     return {
       kind: "down",
-      short: stopped
-        ? `No answer from ${nowhere}. Browsers block plain HTTP from this page`
-        : `No answer here or from ${nowhere}`,
+      short,
       cause: nameless
         ? "The name gave no usable address there, so its DNS is the likely cause."
         : undefined,
@@ -799,8 +1016,10 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
   }
   if (certificate && !works) return { kind: "certificate", short: certificate }
   const untested = stopped
-    ? "Browsers block plain HTTP from this page"
-    : blind && `This page cannot test it: ${blind}`
+    ? sentOnward(site)
+      ? "It sends visitors on to HTTPS, which was not tested"
+      : silent
+    : blind && !missingFamily(site, connection) && `This page cannot test it: ${blind}`
   const errors = good.filter((place) => (place.status ?? 0) >= 500)
   if (errors.length > 0) {
     const missed = !works && !untested
@@ -820,12 +1039,19 @@ export function judgeSite(site: SiteCheck): SiteVerdict {
       ? { kind: "blind", short: `Answers from ${share}. ${untested}`, aside }
       : { kind: "patchy", short: `Answers from only ${share}. ${untested}`, cause }
   }
-  const v6 = onlyV6(site)
-    ? "It has only an IPv6 address, which a connection without IPv6 cannot reach."
-    : undefined
-  return fine
-    ? { kind: "only-you", short: `Answers from ${share}, but not from here`, aside: v6 ?? aside }
-    : { kind: "patchy", short: `Answers from only ${share}, and not from here`, cause }
+  if (!fine) {
+    return { kind: "patchy", short: `Answers from only ${share}, and not from here`, cause }
+  }
+  const only = onlyFamily(site)
+  const maybe =
+    only && !missingFamily(site, connection) && !familyWorks(only, connection)
+      ? `It has only an IPv${only} address, which a connection without IPv${only} cannot reach.`
+      : undefined
+  return {
+    kind: "only-you",
+    short: `Answers from ${share}, but not from here`,
+    aside: maybe ?? aside,
+  }
 }
 
 export interface Step {
@@ -939,12 +1165,12 @@ export function diagnose(evidence: Evidence): Diagnosis {
   }
 
   if (site) {
-    const found = siteDiagnosis(site)
+    const found = siteDiagnosis(site, evidence)
     if (found) return found
   }
 
   const timing = networks ? overallTiming(networks) : null
-  const verdict = site && judgeSite(site)
+  const verdict = site && judgeSite(site, evidence)
   const siteNote = verdict
     ? [` ${siteName(site)} ${verdict.short.replace(/^A/, "a")}.`, verdict.aside]
         .filter(Boolean)
@@ -1026,19 +1252,85 @@ export function diagnose(evidence: Evidence): Diagnosis {
   }
 }
 
+const familySteps = (family: Family, stalled: boolean): Step[] => [
+  { text: `Try a connection that has IPv${family}. Mobile data may be one` },
+  ...(family === 4
+    ? [
+        {
+          // dns64 (rfc 6147)
+          text: "Turn off any VPN and any DNS server you set yourself. With only IPv6, the provider's own DNS is often what opens such sites",
+        },
+        { text: "Restart the router. If that does not help, ask your provider about IPv4" },
+      ]
+    : [
+        {
+          text: stalled
+            ? "Turn off any VPN and restart the router, since IPv6 is set up here but gets no answer"
+            : "Turn off any VPN, check that IPv6 is on in the router, and ask your provider whether it offers IPv6",
+        },
+      ]),
+]
+
 // null when the site is fine and the connection itself deserves the headline
-function siteDiagnosis(site: SiteCheck): Diagnosis | null {
+function siteDiagnosis(site: SiteCheck, connection: Connection): Diagnosis | null {
   const { host } = site
   const name = siteName(site)
-  const verdict = judgeSite(site)
+  const verdict = judgeSite(site, connection)
   const ping = pingStep(host)
   const lookup: Step = { text: `Look up ${host}`, href: lookupHref(host) }
-  const open = (text: string): Step => ({ text, href: `${site.scheme}://${name}/` })
-  const tryIt = open(`Open ${name} in a tab to try it yourself`)
+  const servers: Step = {
+    text: "See what its DNS servers answer",
+    href: `/tools/dns-tools/?name=${encodeURIComponent(host)}`,
+  }
   const blocked = site.here?.answer === "blocked"
+  const onward = sentOnward(site)
   const aside = verdict.aside ? ` ${verdict.aside}` : ""
+
+  const missing = missingFamily(site, connection)
+  const otherWays =
+    missing &&
+    familySteps(missing, (missing === 4 ? connection.v4 : connection.v6)?.status === "stalled")
+  const dnsFails =
+    site.dns?.status === "failing"
+      ? "Public DNS gets no usable answer for this name, so it opens only where another DNS server still finds it. The site's owner has to fix its DNS."
+      : undefined
+  // known, not guessed: why it does not open here
+  const known = missing
+    ? `It has only an IPv${missing} address, and your connection has no working IPv${missing}.`
+    : site.here?.answer === "answers"
+      ? undefined
+      : dnsFails
+  const lacking = missing ? ` ${known}` : ""
+  // and that explains nothing about the failures elsewhere
+  const elsewhere = (guess: string) =>
+    known ? `${known} Elsewhere, ${guess}` : guess.charAt(0).toUpperCase() + guess.slice(1)
+  // a tab uses the same connection
+  const open = (text: string): Step => otherWays?.[0] ?? { text, href: `${site.scheme}://${name}/` }
+  const tryIt = open(`Open ${name} in a tab to try it yourself`)
+  const later: Step = { text: "Look for the site's status page or social accounts" }
+  const upgrades = site.upgrades ? " Plain HTTP only sends visitors there." : ""
+  const httpsSteps: Step[] = [
+    ...(site.plainOnly === undefined
+      ? [{ text: `Try http://${name}`, href: `http://${name}/` }]
+      : []),
+    {
+      text: "See what is wrong with its HTTPS",
+      href: `/tools/ssl-checker/?host=${encodeURIComponent(name)}`,
+    },
+  ]
+  const mobile: Step = dnsFails
+    ? { text: "Try the site over mobile data, where another DNS server may still find it" }
+    : { text: "Try the site over mobile data to compare" }
   switch (verdict.kind) {
     case "missing":
+      if (site.dns?.alias) {
+        return {
+          tone: "problem",
+          headline: `Your connection works, but ${host} leads nowhere.`,
+          detail: `${verdict.short}. The site's owner has to fix that.`,
+          steps: [servers],
+        }
+      }
       return {
         tone: "problem",
         headline:
@@ -1056,13 +1348,23 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
           lookup,
         ],
       }
-    case "private":
+    case "private": {
+      const scope = innerAddress(site)?.scope
+      if (scope === "network") {
+        return {
+          tone: "warning",
+          headline: `Your connection works, but ${name} is on a private network.`,
+          detail: `${verdict.short}.`,
+          steps: [{ text: "Connect to that network or its VPN, then try again" }, lookup],
+        }
+      }
       return {
         tone: "warning",
-        headline: `Your connection works, but ${name} is on a private network.`,
-        detail: `${verdict.short}.`,
-        steps: [{ text: "Connect to that network or its VPN, then try again" }, lookup],
+        headline: `Your connection works, but ${name} ${scope === "device" ? "points to your own device" : "has no usable address"}.`,
+        detail: `${verdict.short}. Only the owner of the name can change that.`,
+        steps: [lookup],
       }
+    }
     case "down":
       return {
         tone: "problem",
@@ -1074,34 +1376,54 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
               : "is down for everyone"
         }.`,
         detail: `${verdict.short}.${
-          site.dns?.status === "failing"
+          dnsFails
             ? " Its DNS servers give no usable answer, which alone takes a site down."
             : verdict.cause
               ? ` ${verdict.cause}`
-              : site.port
-                ? " Nothing listens on that port, or it is not a web server."
-                : ""
-        }`,
+              : site.upgrades
+                ? " Only plain HTTP answers, and it sends visitors on to HTTPS."
+                : site.port
+                  ? ` Nothing listens on that port, a firewall blocks it, or it ${site.scheme === "http" ? "does not speak plain HTTP" : "is not a web server"}.`
+                  : ""
+        }${blocked ? lacking : ""}`,
         steps: [
           blocked ? tryIt : { text: "Nothing to fix on your side. Try again in a few minutes" },
-          { text: "Look for the site's status page or social accounts" },
-          site.dns?.status === "failing" || verdict.cause
-            ? {
-                text: "See what its DNS servers answer",
-                href: `/tools/dns-tools/?name=${encodeURIComponent(host)}`,
-              }
-            : ping,
+          later,
+          dnsFails || verdict.cause ? servers : ping,
         ],
+      }
+    case "cut":
+      return {
+        tone: "problem",
+        headline: `Your connection works, but ${name} did not open ${blocked ? "anywhere we tried" : "here or anywhere else we tried"}.`,
+        detail: `${verdict.short}. ${elsewhere(verdict.cause ?? "")}${
+          site.upgrades ? " Only plain HTTP answers, and it sends visitors on to HTTPS." : ""
+        }`,
+        steps: [blocked ? tryIt : { text: "Try again in a few minutes" }, later, ping],
+      }
+    case "unread":
+      return {
+        tone: "warning",
+        headline: `Your connection works, but the answer of ${name} could not be read.`,
+        detail: `${verdict.short}.${lacking} It may be made for apps or other programs, and not for browsers.`,
+        steps: [tryIt, ping],
       }
     case "patchy":
       return {
         tone: "warning",
         headline: `Your connection works, but ${name} answers only in some places.`,
-        detail: `${verdict.short}. ${verdict.cause ?? "The fault is probably on their side, or the site turns some networks away."}`,
+        detail: `${verdict.short}. ${
+          dnsFails ??
+          (verdict.cause
+            ? [known, verdict.cause].filter(Boolean).join(" ")
+            : elsewhere(
+                "the fault is probably on their side, or the site turns some networks away."
+              ))
+        }`,
         steps: [
-          blocked || site.blind ? tryIt : { text: "Try the site over mobile data to compare" },
+          otherWays?.[0] ?? (blocked || site.blind ? tryIt : mobile),
           { text: "Try again in a few minutes" },
-          ping,
+          dnsFails ? servers : ping,
         ],
       }
     case "broken":
@@ -1109,13 +1431,17 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
       return {
         tone: "warning",
         headline: `Your connection works, but ${name} ${verdict.kind === "broken" ? "answers with an error" : "gives an error in some places"}.`,
-        detail: `${verdict.short}. Either its server is in trouble, or it turns automated visitors away.`,
-        steps: [
-          open(`Open ${name} in a tab to see which`),
-          {
-            text: "If you get the error too, the fault is on their side. Try again in a few minutes",
-          },
-        ],
+        detail: `${verdict.short}. ${elsewhere("either its server is in trouble, or it turns automated visitors away.")}`,
+        steps:
+          otherWays ??
+          (known
+            ? [mobile, servers]
+            : [
+                open(`Open ${name} in a tab to see which`),
+                {
+                  text: "If you get the error too, the fault is on their side. Try again in a few minutes",
+                },
+              ]),
       }
     case "certificate":
       return {
@@ -1133,44 +1459,79 @@ function siteDiagnosis(site: SiteCheck): Diagnosis | null {
       return {
         tone: "problem",
         headline: `${name} is up, but not for you.`,
-        detail: `${verdict.short}. Something on your side is in the way, or the site blocks your network.${aside}`,
-        steps: [
-          open(`Open ${name} in a private window, with content blockers off`),
-          { text: "Turn off any VPN, and try mobile data to compare" },
-          { text: "Set DNS to 1.1.1.1 or 8.8.8.8, in case your resolver blocks or misplaces it" },
-          ping,
-        ],
+        detail: `${verdict.short}. ${known ?? "Something on your side is in the way, or the site blocks your network."}${aside}`,
+        steps: otherWays
+          ? [...otherWays, ping]
+          : dnsFails
+            ? [mobile, servers]
+            : [
+                open(`Open ${name} in a private window, with content blockers off`),
+                { text: "Turn off any VPN, and try mobile data to compare" },
+                {
+                  text: "Set DNS to 1.1.1.1 or 8.8.8.8, in case your resolver blocks or misplaces it",
+                },
+                ping,
+              ],
       }
     case "here-only":
       return {
         tone: "warning",
         headline: `${name} works for you, but not everywhere.`,
-        detail: `${verdict.short}. ${verdict.cause ?? "It may block some countries or automated visitors, or be partly down."}`,
-        steps: [ping],
+        detail: `${verdict.short}. ${dnsFails ?? verdict.cause ?? "It may block some countries or automated visitors, or be partly down."}`,
+        steps: [dnsFails ? servers : ping],
       }
     case "plain-only":
       return {
         tone: "warning",
         headline: `${name} is up, but only without HTTPS.`,
-        detail: "It answers plain HTTP, and nothing listens where browsers look first.",
-        steps: [{ text: `Open http://${name}`, href: `http://${name}/` }],
+        detail: `HTTPS does not work there, but plain HTTP does.${lacking}`,
+        steps: [otherWays?.[0] ?? { text: `Open http://${name}`, href: `http://${name}/` }],
+      }
+    case "no-https":
+      return {
+        tone: "problem",
+        headline: `Your connection works, but ${site.port ? `${name} does not answer with HTTPS` : `the HTTPS of ${name} does not`}.`,
+        detail: `The server answers, but no secure connection can be set up, so browsers cannot open https://${name}.${upgrades} ${
+          site.port
+            ? "Either its HTTPS is broken, or that port is for something else."
+            : "The site's owner has to fix that."
+        }`,
+        steps: httpsSteps,
+      }
+    case "https-refused":
+      return {
+        tone: "problem",
+        headline: `Your connection works, but ${name} refuses a secure connection.`,
+        detail: `The server answers and then ends the attempt, so https://${name} does not open.${upgrades} Its HTTPS may be set up wrongly, or it may only let in visitors who have a certificate of their own.`,
+        steps: httpsSteps,
       }
     case "blind":
       return {
         tone: "ok",
-        headline: `Your connection works, and ${name} is up.`,
-        detail: `${verdict.short}.${aside}`,
-        steps: [tryIt, ...(aside ? [ping] : [])],
+        headline: `Your connection works, and ${name} ${onward ? "answers over plain HTTP" : "is up"}.`,
+        detail: `${verdict.short}.${lacking}${aside}`,
+        steps: [
+          ...(onward
+            ? [{ text: `Check https://${name}`, href: `/tools/network-tester/?site=${name}` }]
+            : []),
+          tryIt,
+          ...(aside ? [ping] : []),
+        ],
       }
     case "unknown":
       return {
         tone: "unknown",
         headline: `Your connection works, but ${name} ${site.here?.answer === "blocked" ? "could not be tested" : "did not answer you"}.`,
-        detail:
+        detail: `${known ? `${known} ` : ""}${
           site.placesError === undefined
-            ? "Nobody else could be asked, so it may be the site or it may be you."
-            : `Nobody else could be asked (${describeNetError(site.placesError).title}), so it may be the site or it may be you.`,
-        steps: [{ text: "Try the site over mobile data to find out which" }, lookup],
+            ? "The test machines elsewhere could not test it"
+            : `Nobody else could be asked (${describeNetError(site.placesError).title})`
+        }, so ${known ? "whether the site is up is not known" : "it may be the site or it may be you"}.`,
+        steps: [
+          otherWays?.[0] ??
+            (dnsFails ? mobile : { text: "Try the site over mobile data to find out which" }),
+          dnsFails ? servers : lookup,
+        ],
       }
     default:
       return null

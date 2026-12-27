@@ -17,7 +17,7 @@ import {
 import {
   gradeBlock,
   gradeFindings,
-  hstsInForce,
+  hstsReach,
   policiesOf,
   preloadChecks,
   type HeaderGrade,
@@ -52,6 +52,7 @@ export interface SecurityReview {
 // each of these says why the policy lost its points
 const SAYS_WHY = new Set([
   "csp-http",
+  "csp-inline-handlers",
   "csp-no-script",
   "csp-object",
   "csp-repeated",
@@ -88,7 +89,13 @@ export function reviewSecurity({ trace, httpEntry }: SecurityCheck): SecurityRev
   const { block, url } = hop
   // a paste without an address is taken for https, or hsts could not be judged at all
   const https = url === null || url.startsWith("https:")
-  const context = { https, certificateOk: hop.tls?.trusted, html: hop.body ?? "", httpEntry }
+  const context = {
+    https,
+    certificateOk: hop.tls?.trusted,
+    host: url && new URL(url).hostname,
+    html: hop.body ?? "",
+    httpEntry,
+  }
   const grade = gradeBlock(block, context)
   const policies = policiesOf(block, context.html)
   const holes = cspFindings(policies, https)
@@ -99,8 +106,9 @@ export function reviewSecurity({ trace, httpEntry }: SecurityCheck): SecurityRev
     ...chainFindings(trace).filter(({ id }) => ["listed", "loop", "plain-http"].includes(id)),
     ...gradeFindings(grade).filter(({ id }) => id !== "content-security-policy" || !explained),
     ...holes,
-    ...cookieFindings(cookiesOf(block), { httpsOnly: hstsInForce(block, context) }),
-    ...responseFindings(block, { askedCompressed: false }),
+    ...cookieFindings(cookiesOf(block), hstsReach(block, context), context.host),
+    // an origin that lets nobody in is a fault, and no danger
+    ...responseFindings(block, { askedCompressed: false }).filter(({ id }) => id !== "cors-origin"),
   ]
   if (trace.end === "failed" || trace.end === "private") {
     findings.push({
@@ -127,7 +135,9 @@ export function reviewSecurity({ trace, httpEntry }: SecurityCheck): SecurityRev
     findings,
     policies,
     preload: preloadOf({ trace, httpEntry }, https),
-    missing: grade.assessments.flatMap(({ fix }) => (fix ? [parseHeaderLine(fix)] : [])),
+    missing: grade.assessments.flatMap(({ fix, replaces }) =>
+      fix ? [{ ...parseHeaderLine(fix), ...(replaces ? { replaces } : {}) }] : []
+    ),
     server: likelyServer(detectServers(block)),
   }
 }

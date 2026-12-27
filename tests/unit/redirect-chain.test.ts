@@ -53,6 +53,23 @@ describe("traceFromPaste", () => {
     expect(ids(paste, "https://example.com/")).toContain("not-modified")
   })
 
+  // chromium, firefox and webkit all show the page of a 300, and curl -L goes on
+  it("stays on a 300, unless the paste shows that curl went on", () => {
+    const paste = ["HTTP/1.1 300 Multiple Choices", "location: /en"]
+    expect(trace(paste, "https://example.com/").end).toBe("arrived")
+    expect(finalUrl(trace([...paste, "", "HTTP/1.1 200 OK"], "https://example.com/"))).toBe(
+      "https://example.com/en"
+    )
+  })
+
+  it("puts a raw utf-8 address back together when its bytes came one by one", () => {
+    const next = (location: string) =>
+      trace(["HTTP/1.1 302 Found", `location: ${location}`], "https://example.com/").next
+    expect(next("/caf\u00c3\u00a9")).toBe("https://example.com/caf%C3%A9")
+    expect(next("/caf\u00e9")).toBe("https://example.com/caf%C3%A9")
+    expect(next("/\u65e5")).toBe("https://example.com/%E6%97%A5")
+  })
+
   it("reports a loop once and stops walking it", () => {
     const paste = [
       "HTTP/1.1 301 Moved Permanently",
@@ -148,6 +165,29 @@ describe("chainFindings", () => {
     ).toContain("downgrade")
   })
 
+  // each run in chromium against a port that takes both http and https
+  it("knows that a browser with the site's https rule skips the plain http step (rfc 6797 8.3)", () => {
+    const step = (hsts: string, to: string, from = "https://shop.example/a") => {
+      const lines = ["HTTP/2 301", `location: ${to}`, hsts, "", "HTTP/2 200"]
+      return chainFindings(trace(lines, from)).find(({ id }) => id === "downgrade")?.severity
+    }
+    const [own, all] = ["max-age=600", "max-age=600; includeSubDomains"].map(
+      (value) => `strict-transport-security: ${value}`
+    )
+    expect(step(own, "http://shop.example/a/")).toBe("improve")
+    expect(step(all, "http://www.shop.example/")).toBe("improve")
+    expect(step(own, "http://www.shop.example/")).toBe("risk")
+    expect(step(all, "http://other.example/")).toBe("risk")
+    expect(step("strict-transport-security: max-age=0", "http://shop.example/a/")).toBe("risk")
+    expect(step(all, "http://203.0.113.9/b", "https://203.0.113.9/")).toBe("risk")
+    // back to the very address that sent it
+    expect(step(own, "http://shop.example/a")).toBe("broken")
+
+    const refused = trace(["HTTP/2 301", "location: http://a.example/b", own], "https://a.example/")
+    refused.hops[0].tls = { trusted: false, protocol: "TLSv1.3" }
+    expect(chainFindings(refused).find(({ id }) => id === "downgrade")?.severity).toBe("risk")
+  })
+
   it("flags a chain that ends on an error status", () => {
     const [error] = chainFindings(
       trace(
@@ -166,6 +206,20 @@ describe("chainFindings", () => {
       )
     expect(upgrade("302 Found")).toContain("soft-upgrade")
     expect(upgrade("308 Permanent Redirect")).toEqual([])
+    // chrome made this one itself, from an https rule it already knew
+    expect(upgrade("307 Internal Redirect\nnon-authoritative-reason: HSTS")).toEqual([])
+  })
+
+  it("does not say that browsers go back to http when the site's https rule keeps them away", () => {
+    const why = (hsts: string) =>
+      chainFindings(
+        trace(
+          ["HTTP/1.1 302 Found", "location: https://example.com/", "", "HTTP/2 200", hsts],
+          "http://example.com/"
+        )
+      ).find(({ id }) => id === "soft-upgrade")?.why
+    expect(why("x-a: 1")).toMatch(/^Browsers and search engines/)
+    expect(why("strict-transport-security: max-age=600")).toMatch(/have not been here yet/)
   })
 
   it("spots a name in front of an @ that is not the host", () => {
@@ -255,6 +309,35 @@ describe("hops", () => {
     ).toEqual({ kind: "go", url: "https://example.com/a?b=1&c=2", by: "page" })
     expect(pageStep(block, page("300;url=/news"), "https://t.co/x")).toEqual({ kind: "stay" })
     expect(pageStep(block, page("0;url=/x"), "https://t.co/x")).toEqual({ kind: "stay" })
+  })
+
+  // each form run in chromium, firefox and webkit, as a tag and as a header
+  it.each([
+    ["0; /land", "/land"],
+    ["0, /land", "/land"],
+    ["0 /land", "/land"],
+    ["0.1;url=/land", "/land"],
+    [".5;url=/land", "/land"],
+    ["0; URL = '/land' x", "/land"],
+    ["0;url=/land?it's", "/land?it%27s"],
+    ["0;url", "/url"],
+    ["0", null],
+    ["0;", null],
+    ["0 ;", null],
+    ["0;url=", null],
+    ["+0;url=/land", null],
+    ["0x;url=/land", null],
+    ["0;url=javascript:alert(1)", null],
+    ["0;url=data:text/html,hello", null],
+  ])("reads a refresh of %j the way browsers do", (value, path) => {
+    const at = "https://example.com/x"
+    const step = path
+      ? { kind: "go", url: `https://example.com${path}`, by: "page" }
+      : { kind: "stay" }
+    const [plain] = parseResponseBlocks("HTTP/2 200\ncontent-type: text/html")
+    const [sent] = parseResponseBlocks(`HTTP/2 200\nrefresh: ${value}`)
+    expect(pageStep(plain, `<meta http-equiv="refresh" content="${value}">`, at)).toEqual(step)
+    expect(pageStep(sent, null, at)).toEqual(step)
   })
 
   it("reads noscript on short links only, and never a comment", () => {

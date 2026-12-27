@@ -1,5 +1,15 @@
 import type { Ask } from "./dns"
-import { readReportAddresses, readTags, tagValue, type ReportAddress, type Tag } from "./tags"
+import {
+  hasSpecial,
+  readReportAddresses,
+  readTags,
+  spoiledTags,
+  tagValue,
+  trim,
+  withoutSpecial,
+  type ReportAddress,
+  type Tag,
+} from "./tags"
 
 export type Policy = "none" | "quarantine" | "reject"
 export type PolicyTag = "p" | "sp" | "np"
@@ -8,7 +18,18 @@ const POLICIES: readonly string[] = ["none", "quarantine", "reject"]
 // tags rfc 9989 dropped; receivers that follow it skip them
 export const LEGACY_TAGS = ["pct", "rf", "ri"] as const
 
-export const isDmarc = (text: string) => /^[vV]\s*=\s*DMARC1\s*(?:;|$)/.test(text)
+// what the tags with a short list of values may hold
+const CHOICES: Record<string, readonly string[] | undefined> = {
+  t: ["y", "n"],
+  psd: ["y", "n", "u"],
+  adkim: ["r", "s"],
+  aspf: ["r", "s"],
+}
+export const isBadChoice = ({ name, value }: Tag) =>
+  CHOICES[name]?.includes(value.toLowerCase()) === false
+
+export const isDmarc = (text: string) =>
+  /^[vV][ \t\r\n]*=[ \t\r\n]*DMARC1[ \t\r\n]*(?:;|$)/.test(text)
 export const looksLikeDmarc = (text: string) => !isDmarc(text) && /dmarc1/i.test(text)
 
 export interface DmarcRecord {
@@ -32,31 +53,85 @@ export interface DmarcRecord {
   usable: boolean
 }
 
+const dmarcTags = (text: string): Tag[] =>
+  readTags(text).map(({ name, value }) => ({ name: name.toLowerCase(), value }))
+
+// an address behind a semicolon, where only a comma keeps it in the list
+const isCutOff = (part: string) => /^[^=]*(?:@|https:)/i.test(part)
+
+// the tags as they were meant, with every comma and semicolon in its place
+export function meantTags(raw: string): Tag[] {
+  const parts: string[] = []
+  for (const part of withoutSpecial(raw).replace(/\s+/g, " ").split(";")) {
+    const last = parts.at(-1) ?? ""
+    if (isCutOff(part) && /^\s*ru[af]\s*=/i.test(last)) parts[parts.length - 1] = `${last},${part}`
+    else parts.push(part)
+  }
+  return dmarcTags(parts.join(";").replace(/[\s,]+(?=[a-z]+\s*=)/gi, ";"))
+}
+
+// the working addresses of a list, with its commas and each mailto: put right
+export function meantAddresses(lists: readonly string[]): string {
+  const uris = lists
+    .join(",")
+    .split(",")
+    .flatMap((entry) => {
+      const words = trim(entry)
+        .replace(/(mailto:)\s+/gi, "$1")
+        .split(/\s+/)
+      const meant = words.map((word) =>
+        /^https:/i.test(word) || !word.includes("@")
+          ? word
+          : `mailto:${word.replace(/^(?:mailto:|[/<])+|[/>"]+$/gi, "")}`
+      )
+      // a word that is no address can be the first half of the next one
+      return meant.every((word) => readReportAddresses(word).addresses.length > 0) ? meant : []
+    })
+  return [...new Set(uris)].join(",")
+}
+
+function missingSemicolon(value: string): string | null {
+  const next = /[\s,]([a-z]+)\s*=/i.exec(value)?.[1]
+  return next ? `needs a semicolon before ${next}=` : null
+}
+
+function addressFault(text: string): string {
+  if (/(?:@|https:)\S*\s+\S*(?:@|https:)/i.test(text)) return "needs a comma between the addresses"
+  if (!text.includes("@")) return "is not a mailbox or an https address"
+  if (/\s/.test(text) || hasSpecial(text)) return "holds a space, and an address has none"
+  return /^mailto:/i.test(text)
+    ? "is not a plain mail address after mailto:"
+    : "needs mailto: in front of the address"
+}
+
 export function readDmarc(raw: string): DmarcRecord {
-  const tags = readTags(raw)
+  const tags = dmarcTags(raw)
   const problems: string[] = []
   const policy = (name: PolicyTag): Policy | null => {
     const value = tagValue(tags, name)?.toLowerCase()
     if (value === undefined) return null
     if (POLICIES.includes(value)) return value as Policy
-    problems.push(`${name}=${value} is not a policy, use none, quarantine or reject`)
+    if (!hasSpecial(value)) {
+      const fault = missingSemicolon(value) ?? "is not a policy, use none, quarantine or reject"
+      problems.push(`${name}=${value} ${fault}`)
+    }
     return null
   }
-  const choice = <T extends string>(name: string, allowed: readonly T[], fallback: T): T => {
+  const choice = <T extends string>(name: string, fallback: T): T => {
     const value = tagValue(tags, name)?.toLowerCase()
-    if (value === undefined || allowed.includes(value as T)) return (value as T) ?? fallback
-    problems.push(`${name}=${value} is not valid, use ${allowed.join(" or ")}`)
+    if (value === undefined || !isBadChoice({ name, value })) return (value as T) ?? fallback
+    if (!hasSpecial(value)) {
+      const fault = missingSemicolon(value) ?? `is not valid, use ${CHOICES[name]?.join(" or ")}`
+      problems.push(`${name}=${value} ${fault}`)
+    }
     return fallback
   }
   const reports = (name: "rua" | "ruf") => {
-    const { addresses, invalid } = readReportAddresses(tagValue(tags, name))
-    for (const uri of invalid) {
-      problems.push(
-        uri.includes("@")
-          ? `${name}=${uri} needs mailto: in front of the address`
-          : `${name}=${uri} is not a mailbox or an https address`
-      )
-    }
+    const value = tagValue(tags, name) ?? ""
+    const { addresses, invalid } = readReportAddresses(value)
+    const fault = invalid.length > 0 ? missingSemicolon(value) : null
+    if (fault) problems.push(`${name}=${value} ${fault}`)
+    else problems.push(...invalid.map((uri) => `${name}=${uri} ${addressFault(uri)}`))
     return addresses
   }
 
@@ -65,7 +140,9 @@ export function readDmarc(raw: string): DmarcRecord {
   const np = policy("np")
   const rua = reports("rua")
   const badPolicy = p === null || hasBadPolicy(tags)
-  if (tagValue(tags, "p") === undefined)
+  // the addresses have a sentence of their own
+  problems.push(...spoiledTags(tags.filter(({ name }) => name !== "rua" && name !== "ruf")))
+  if (!tags.some(({ name }) => withoutSpecial(name) === "p"))
     problems.unshift("The p tag, which sets the policy, is missing")
   const pct = tagValue(tags, "pct")
   const seen = new Set<string>()
@@ -74,6 +151,9 @@ export function readDmarc(raw: string): DmarcRecord {
     seen.add(name)
   }
   const ruf = reports("ruf")
+  for (const part of raw.split(";").filter(isCutOff)) {
+    problems.push(`${trim(part)} is not read, because addresses go into rua= with commas between`)
+  }
 
   return {
     raw,
@@ -82,10 +162,10 @@ export function readDmarc(raw: string): DmarcRecord {
     p: badPolicy ? "none" : p,
     sp: badPolicy ? null : sp,
     np: badPolicy ? null : np,
-    testing: choice("t", ["y", "n"], "n") === "y",
-    psd: choice("psd", ["y", "n", "u"], "u"),
-    adkim: choice("adkim", ["r", "s"], "r"),
-    aspf: choice("aspf", ["r", "s"], "r"),
+    testing: choice<"y" | "n">("t", "n") === "y",
+    psd: choice<"y" | "n" | "u">("psd", "u"),
+    adkim: choice<"r" | "s">("adkim", "r"),
+    aspf: choice<"r" | "s">("aspf", "r"),
     rua,
     ruf,
     pct: pct !== undefined && /^\d{1,3}$/.test(pct) ? Math.min(100, Number(pct)) : null,

@@ -7,6 +7,7 @@ import { useRun } from "@/components/net/use-run"
 import { describeRegistration } from "@/lib/net/rdap/describe"
 import {
   holderName,
+  isPool,
   lookupNetwork,
   unregisteredReason,
   type NetworkRecord,
@@ -34,6 +35,9 @@ function spokenVerdict(result: Result): string {
   }
   if (result.kind === "unassigned") return result.text
   const { record } = result
+  if (isPool(record)) {
+    return `${record.registry} answered with ${record.range} as a whole, which does not say who holds ${record.query}, or whether anyone does.`
+  }
   return `${record.query} is registered to ${holderName(record) ?? "a holder the record does not name"} at ${record.registry}.`
 }
 

@@ -6,6 +6,8 @@ import {
   hasField,
   type ResponseBlock,
 } from "@/lib/http-header-parse"
+import { registrableDomain } from "@/lib/net/rdap/registrable"
+import { isAddress } from "@/lib/x509/names"
 
 const STATUS: Record<number, [name: string, meaning: string]> = {
   200: ["OK", "the request worked"],
@@ -222,6 +224,10 @@ export function cacheDirectives(
   return directives
 }
 
+// rfc 9111 5.2.2.4 and 5.2.2.7: with header names as a value, the rule is about those headers only
+const appliesToAll = (rules: Map<string, string>, name: "no-cache" | "private") =>
+  rules.get(name) === ""
+
 const wholeSeconds = (text: string | undefined): number | null =>
   text !== undefined && /^\d+$/.test(text.trim()) ? Number(text) : null
 
@@ -258,18 +264,26 @@ function servedFrom(block: ResponseBlock): { hit: CacheHit; served: string } {
     const value = combinedFieldValue(block, header)
     if (!value) continue
     const evidence = `(${header}: ${value.slice(0, 80)})`
+    // rfc 9211 2.2: fwd means the site was asked, whatever the reason after it
+    const forwarded = /;\s*fwd=/i.test(value) && !/;\s*hit\b/i.test(value)
+    // for vercel and next.js this word means the page was built again, for nginx a copy still good
+    const rebuilt = /^x-(?:vercel|nextjs)-cache$/.test(header) && /^revalidated$/i.test(value)
     // fastly lists every layer; one hit anywhere means the site itself was not asked
-    if (/\b(?:refresh)?hit\b|tcp_\w*hit|prerender|stale|revalidated/i.test(value)) {
+    if (
+      !forwarded &&
+      !rebuilt &&
+      /\b(?:refresh)?hit\b|tcp_\w*hit|prerender|stale|revalidated|updating/i.test(value)
+    ) {
       told.push({ hit: "hit", served: `Served from a shared cache ${evidence}.` })
     } else if (/\bbypass\b|\bpass\b|dynamic|no_?cache|no_?store/i.test(value)) {
       told.push({
         hit: "bypass",
         served: `The shared cache was told to skip this one ${evidence}.`,
       })
-    } else if (/miss|expired|fwd=/i.test(value)) {
+    } else if (rebuilt || /miss|expired|fwd=/i.test(value)) {
       told.push({
         hit: "miss",
-        served: `The shared cache had no copy and asked the site ${evidence}.`,
+        served: `The shared cache had no copy it could use and asked the site ${evidence}.`,
       })
     }
   }
@@ -290,10 +304,98 @@ function servedFrom(block: ResponseBlock): { hit: CacheHit; served: string } {
 // rfc 9111 5.3: anything that is not a date, usually "0" or "-1", means already expired
 const isHttpDate = (text: string) => /[a-z]{3}/i.test(text) && !Number.isNaN(Date.parse(text))
 
-function secondsBetween(later: string | undefined, earlier: string | undefined): number | null {
-  if (!later || !earlier) return null
-  const seconds = (Date.parse(later) - Date.parse(earlier)) / 1000
-  return Number.isFinite(seconds) ? seconds : null
+// chrome and firefox read an expiry date by the server's own clock, and a paste may be days old
+export function sentAt(block: ResponseBlock): number {
+  const date = firstFieldValue(block, "date") ?? ""
+  return isHttpDate(date) ? Date.parse(date) : Date.now()
+}
+
+// run in chromium, firefox and webkit: what each does with a status that names no lifetime
+const GUESSED = new Set([0, 200, 203, 204, 206, 304])
+const REMEMBERED = new Set([300, 301, 308, 410])
+
+function unnamedLifetime(block: ResponseBlock, age: number, mustRevalidate: boolean): string {
+  const { status } = block
+  if (REMEMBERED.has(status)) {
+    return `No lifetime is given, but some browsers keep a ${status} answer and do not ask again.`
+  }
+  const modified = firstFieldValue(block, "last-modified") ?? ""
+  // rfc 9111 4.2.2 suggests a tenth of the time since the last change
+  const guess = isHttpDate(modified)
+    ? Math.round((sentAt(block) - Date.parse(modified)) / 10000)
+    : 0
+  if (guess <= 0) {
+    return "No lifetime is given and there is nothing to guess from, so browsers ask the server each time."
+  }
+  if (!GUESSED.has(status)) {
+    return `No lifetime is given, and most browsers do not guess one for a ${status} answer, so they ask the server each time.`
+  }
+  const guessed = `No lifetime is given, so browsers guess from Last-Modified: often about ${spanWords(guess)}`
+  if (guess <= age) return `${guessed}. This copy is already older than that, so they check first.`
+  const week = guess > 7 * 86400 ? " Firefox stops at 7 days." : ""
+  return `${guessed}.${week}${mustRevalidate ? " Chrome does not guess for a page marked must-revalidate." : ""}`
+}
+
+// rfc 9111 4.1: with * in the list, no stored copy ever matches a request
+const variesOnAll = (vary: string) => vary.split(/\s*,\s*/).includes("*")
+const ALWAYS_ASK = "CDNs that follow the standard have to ask the site each time."
+
+// rfc 5861 3, and rfc 9111 4.2.4 for the rules that forbid it
+function staleSeconds(rules: Map<string, string>, shared = false): number {
+  const forbidden =
+    appliesToAll(rules, "no-cache") ||
+    rules.has("must-revalidate") ||
+    (shared && (rules.has("proxy-revalidate") || rules.has("s-maxage")))
+  return forbidden ? 0 : (wholeSeconds(rules.get("stale-while-revalidate")) ?? 0)
+}
+
+// what cdns do with an answer that is never fresh
+function neverFresh(rules: Map<string, string>): string {
+  const stale = staleSeconds(rules, true)
+  return stale > 0
+    ? `may store it, and for ${spanWords(stale)} they may hand out the old copy while they fetch a new one. Some check with the site first.`
+    : "may store it but have to check with the site before reusing it."
+}
+
+// rfc 9213 and the older edge architecture note: these replace cache-control for cdns that know them
+function cdnRules(block: ResponseBlock, neverMatches: boolean): string | null {
+  for (const header of ["cdn-cache-control", "surrogate-control"]) {
+    const rules = cacheDirectives(block, header)
+    // surrogate-control may name processing only, and then it says nothing about storing
+    const speaks =
+      header === "cdn-cache-control"
+        ? rules.size > 0
+        : rules.has("no-store") || rules.has("max-age")
+    if (!speaks) continue
+    // surrogate-control: max-age=30+60 is 30 seconds fresh, then 60 stale
+    const ttl =
+      wholeSeconds(rules.get("s-maxage")) ?? wholeSeconds(rules.get("max-age")?.split("+")[0])
+    if (rules.has("no-store") || appliesToAll(rules, "private")) {
+      return `CDNs that read ${header} must not keep a copy.`
+    }
+    if (neverMatches) return ALWAYS_ASK
+    if (appliesToAll(rules, "no-cache") || ttl === 0) {
+      return `CDNs that read ${header} ${neverFresh(rules)}`
+    }
+    return ttl === null
+      ? `${header} gives CDNs no lifetime, so each follows its own default.`
+      : `CDNs may reuse it for ${spanWords(ttl)} (${header}).`
+  }
+  return null
+}
+
+// who does not go by the lifetime, run in chromium, firefox and webkit
+function exceptions(block: ResponseBlock, immutable: boolean): string {
+  const { status } = block
+  if (status >= 400 && status !== 410) {
+    const who = status === 401 ? "Chrome and Firefox ask" : "Firefox asks"
+    return ` ${who} again each time, because the answer is an error.`
+  }
+  // reloading the page itself asks the server all the same, except in firefox
+  const page = /html/i.test(firstFieldValue(block, "content-type") ?? "")
+  return immutable && !page
+    ? " Reloading a page that uses it does not check it either, because it is marked immutable."
+    : ""
 }
 
 export function explainCache(block: ResponseBlock): CacheStory {
@@ -301,59 +403,77 @@ export function explainCache(block: ResponseBlock): CacheStory {
   const age = wholeSeconds(firstFieldValue(block, "age")) ?? 0
   const maxAge = wholeSeconds(cc.get("max-age"))
   const expires = firstFieldValue(block, "expires")
-  const date = firstFieldValue(block, "date")
   const expiresIn =
     expires === undefined
       ? null
       : isHttpDate(expires)
-        ? Math.max(0, secondsBetween(expires, date ?? new Date().toUTCString()) ?? 0)
+        ? Math.max(0, (Date.parse(expires) - sentAt(block)) / 1000)
         : 0
   const ttl = maxAge ?? expiresIn
   const sharedTtl = wholeSeconds(cc.get("s-maxage")) ?? ttl
   const validator = hasField(block, "etag") || hasField(block, "last-modified")
-  const vary = (combinedFieldValue(block, "vary") ?? "").toLowerCase()
-  const modified = firstFieldValue(block, "last-modified")
+  const neverMatches = variesOnAll(combinedFieldValue(block, "vary") ?? "")
+  const inPart = (name: "no-cache" | "private") =>
+    cc.get(name) ? `${name}="${cc.get(name)}"` : null
+  // chromium, firefox and webkit all obey it, whatever lifetime stands beside it
+  const pragma = cacheDirectives(block, "pragma").has("no-cache")
 
   const recheck = validator
     ? "Browsers keep a copy but ask the server before each use, and download it again only if it changed."
     : "Browsers ask the server before each use, and with no ETag or Last-Modified to compare they download all of it again."
 
+  const stale = staleSeconds(cc)
   let browser: string
   if (cc.has("no-store")) {
     browser = "Browsers must not keep a copy, so every visit downloads it again."
-  } else if (vary.split(/\s*,\s*/).includes("*")) {
-    browser = "Vary: * means a stored copy never matches, so nothing is reused."
-  } else if (cc.has("no-cache") || ttl === 0) {
+  } else if (neverMatches) {
+    browser = "Vary: * means a stored copy never matches, so browsers ask the server every time."
+  } else if (ttl === 0 && stale > 0 && !pragma) {
+    // firefox does this, chrome only for files inside a page, safari never
+    browser = `For ${spanWords(stale)}, some browsers show their copy at once and load a new one behind it. Others ask the server before each use.`
+  } else if (appliesToAll(cc, "no-cache") || ttl === 0) {
     browser = recheck
+  } else if (pragma) {
+    browser = `${recheck} That is because of pragma: no-cache.${cc.has("immutable") && ttl !== null && ttl > age ? " Firefox does not ask, because the answer is marked immutable." : ""}`
   } else if (ttl !== null) {
     const left = ttl - age
     const fresh =
       left <= 0
-        ? `It may be reused for ${spanWords(ttl)}, but this copy is already older than that, so browsers check first.`
+        ? `It may be reused for ${spanWords(ttl)}, but this copy is already older than that${stale > 0 ? ". Some browsers still show it and load a new one behind it, others check first." : ", so browsers check first."}`
         : `Browsers reuse it for ${spanWords(left)} without asking the server.`
     const spent =
       left > 0 && age > 0 ? ` It was allowed ${spanWords(ttl)} and is ${spanWords(age)} old.` : ""
-    browser = `${fresh}${spent}${cc.has("immutable") ? " Not even a reload checks it, because it is marked immutable." : ""}`
-  } else {
-    const since = secondsBetween(date, modified)
-    // rfc 9111 4.2.2 suggests a tenth of the time since the last change
+    browser = `${fresh}${spent}${left > 0 ? exceptions(block, cc.has("immutable")) : ""}`
+  } else if (cc.has("max-age")) {
+    // -1 is a guess to firefox and expired to the others, and all three take 600.5
     browser =
-      since !== null && since > 0
-        ? `No lifetime is given, so browsers guess from Last-Modified: often about ${spanWords(Math.round(since / 10))}.`
-        : "No lifetime is given and there is nothing to guess from, so browsers decide for themselves."
+      "max-age is not a whole number of seconds, so browsers do not agree on how long to keep it."
+  } else {
+    browser = unnamedLifetime(block, age, cc.has("must-revalidate"))
+  }
+  const reused = !cc.has("no-store") && !neverMatches && !pragma && ttl !== 0
+  if (inPart("no-cache") && reused && !/each time|check first/.test(browser)) {
+    browser += ` Some check every time all the same, because of ${inPart("no-cache")}.`
   }
 
-  // rfc 9213: this header replaces cache-control for cdns that know it
-  const cdn = wholeSeconds(cacheDirectives(block, "cdn-cache-control").get("max-age"))
   let shared: string
-  if (cdn !== null) shared = `CDNs may reuse it for ${spanWords(cdn)} (cdn-cache-control).`
+  const forCdns = cdnRules(block, neverMatches)
+  if (forCdns) shared = forCdns
   else if (cc.has("no-store")) shared = "CDNs and proxies must not keep a copy either."
-  else if (cc.has("private")) shared = "It is marked private, so CDNs and proxies must not keep it."
-  else if (cc.has("no-cache") || sharedTtl === 0)
-    shared = "CDNs may store it but have to check with the site before reusing it."
-  else if (sharedTtl !== null)
-    shared = `CDNs may reuse it for ${spanWords(sharedTtl)}${cc.has("s-maxage") ? " (s-maxage)" : ""}.`
-  else shared = "Nothing tells CDNs how long to keep it, so each follows its own default."
+  else if (appliesToAll(cc, "private"))
+    shared = "It is marked private, so CDNs and proxies must not keep it."
+  else if (neverMatches) shared = ALWAYS_ASK
+  else if (appliesToAll(cc, "no-cache") || sharedTtl === 0) shared = `CDNs ${neverFresh(cc)}`
+  else {
+    shared =
+      sharedTtl === null
+        ? "Nothing tells CDNs how long to keep it, so each follows its own default."
+        : `CDNs may reuse it for ${spanWords(sharedTtl)}${cc.has("s-maxage") ? " (s-maxage)" : ""}.`
+    const read = inPart("private") ?? inPart("no-cache")
+    if (read) {
+      shared += ` Many read ${read} as a rule for the whole answer and ${inPart("private") ? "keep no copy" : "check with the site each time"}.`
+    }
+  }
 
   return { ...servedFrom(block), browser, shared, rows: cacheRows(block, maxAge !== null) }
 }
@@ -370,6 +490,11 @@ const DIRECTIVE_WORDS: Record<string, string> = {
   "must-understand": "caches that do not know the status code may not store it",
 }
 
+const PARTIAL_WORDS: Record<string, (headers: string) => string> = {
+  "no-cache": (headers) => `a copy may be used, but not its ${headers} without checking first`,
+  private: (headers) => `shared caches may not keep its ${headers}`,
+}
+
 const TIMED_WORDS: Record<string, string> = {
   "max-age": "fresh for",
   "s-maxage": "fresh in shared caches for",
@@ -381,7 +506,12 @@ export function cacheControlWords(block: ResponseBlock): string {
   return [...cacheDirectives(block)]
     .map(([name, value]) => {
       const seconds = wholeSeconds(value)
-      if (TIMED_WORDS[name] && seconds !== null) return `${TIMED_WORDS[name]} ${spanWords(seconds)}`
+      if (TIMED_WORDS[name]) {
+        return seconds === null
+          ? `${name} has no valid number of seconds`
+          : `${TIMED_WORDS[name]} ${spanWords(seconds)}`
+      }
+      if (value && PARTIAL_WORDS[name]) return PARTIAL_WORDS[name](value.toLowerCase())
       return DIRECTIVE_WORDS[name] ?? `${name} is not a standard directive`
     })
     .join("; ")
@@ -414,11 +544,17 @@ function cacheRows(block: ResponseBlock, hasMaxAge: boolean): CacheStory["rows"]
     [
       "vary",
       (value) =>
-        value.trim() === "*"
+        variesOnAll(value)
           ? "no stored copy ever matches"
           : `a separate copy is kept for each value of ${value}`,
     ],
-    ["pragma", () => "an http/1.0 leftover that today's browsers ignore in answers"],
+    [
+      "pragma",
+      (value) =>
+        /no-cache/i.test(value)
+          ? "an old http/1.0 switch that still makes browsers check before each use"
+          : "an old http/1.0 switch, and browsers know only no-cache in it",
+    ],
     ["cdn-cache-control", () => "caching rules only CDNs read"],
     ["surrogate-control", () => "caching rules only CDNs read"],
   ]
@@ -478,6 +614,33 @@ export interface Cookie {
   partitioned: boolean
 }
 
+const MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")
+
+// rfc 6265 5.1.1: in any order, but a date without a day, month, year and time of day is ignored
+function cookieDate(text: string): number | null {
+  let time: number[] | undefined
+  let day: number | undefined
+  let month: number | undefined
+  let year: number | undefined
+  for (const token of text.split(/[\t -/;-@[-`{-~]+/)) {
+    const clock = time ? null : /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?!\d)/.exec(token)
+    const digits = Number(/^\d{1,4}(?!\d)/.exec(token)?.[0] ?? NaN)
+    const named = MONTHS.indexOf(token.slice(0, 3).toLowerCase())
+    if (clock) time = clock.slice(1).map(Number)
+    else if (day === undefined && /^\d{1,2}(?!\d)/.test(token)) day = digits
+    else if (month === undefined && named >= 0) month = named
+    else if (year === undefined && /^\d{2,4}(?!\d)/.test(token)) {
+      year = digits + (digits < 70 ? 2000 : digits < 100 ? 1900 : 0)
+    }
+  }
+  if (!time || !day || day > 31 || month === undefined || year === undefined || year < 1601) {
+    return null
+  }
+  const [hours, minutes, seconds] = time
+  if (hours > 23 || minutes > 59 || seconds > 59) return null
+  return Date.UTC(year, month, day, hours, minutes, seconds)
+}
+
 export function parseCookie(line: string, now = Date.now()): Cookie | null {
   const [pair, ...rest] = line.split(";")
   const name = pair.split("=")[0].trim()
@@ -490,7 +653,7 @@ export function parseCookie(line: string, now = Date.now()): Cookie | null {
   )
   const maxAge = attributes.get("max-age")
   const expires = attributes.get("expires")
-  const until = expires ? Date.parse(expires.replace(/(\d{2})-(\w{3})-(\d{4})/, "$1 $2 $3")) : NaN
+  const until = expires ? cookieDate(expires) : null
   return {
     name,
     secure: attributes.has("secure"),
@@ -500,7 +663,7 @@ export function parseCookie(line: string, now = Date.now()): Cookie | null {
     lifetime:
       maxAge && /^-?\d+$/.test(maxAge)
         ? Number(maxAge)
-        : Number.isNaN(until)
+        : until === null
           ? null
           : Math.round((until - now) / 1000),
     domain: attributes.get("domain")?.replace(/^\./, "") || null,
@@ -509,21 +672,44 @@ export function parseCookie(line: string, now = Date.now()): Cookie | null {
   }
 }
 
-export function cookiesOf(block: ResponseBlock, now = Date.now()): Cookie[] {
+export function cookiesOf(block: ResponseBlock, now = sentAt(block)): Cookie[] {
   return fieldValues(block, "set-cookie").flatMap((line) => parseCookie(line, now) ?? [])
 }
 
 // a server clears a cookie by sending it again already expired
 export const isKept = (cookie: Cookie): boolean => cookie.lifetime === null || cookie.lifetime > 0
 
+// rfc 6265bis 5.7: a name can demand flags, in any case, and without them the cookie is not stored
+const breaksPrefix = ({ name, secure, domain, path }: Cookie): boolean =>
+  /^__(?:host|secure)-/i.test(name) &&
+  (!secure || (/^__host-/i.test(name) && (domain !== null || path !== "/")))
+
+// the widest name a cookie from this host can be for; an address has none above it
+const widest = (host: string): string =>
+  isAddress(host.replace(/^\[|\]$/g, "")) ? host : registrableDomain(host)
+
+// rfc 6265 5.3, steps 5 and 6: the host itself, or a parent of it that is no public suffix
+function isForeign({ domain }: Cookie, host: string | null | undefined): boolean {
+  if (!domain || !host) return false
+  const [wanted, own] = [domain.toLowerCase(), host.toLowerCase()]
+  if (wanted === own) return false
+  return !own.endsWith(`.${wanted}`) || !`.${wanted}`.endsWith(`.${widest(own)}`)
+}
+
+export const isRefused = (cookie: Cookie, host: string | null | undefined): boolean =>
+  breaksPrefix(cookie) || isForeign(cookie, host)
+
 // the same name test mdn observatory uses, and like it, heroku's routing cookie does not count
 export const isSessionCookie = (cookie: Cookie): boolean =>
   /login|sess/i.test(cookie.name) && cookie.name !== "heroku-session-affinity"
 
+// how many of the names a cookie goes to are kept off plain http by the site's own hsts
+export type HstsReach = "all" | "some" | "none"
+
 export function cookieFindings(
   sent: readonly Cookie[],
-  // whether the site's own hsts already keeps browsers off plain http
-  { httpsOnly = false }: { httpsOnly?: boolean } = {}
+  reach: (cookie: Cookie) => HstsReach = () => "none",
+  host?: string | null
 ): Finding[] {
   const cookies = sent.filter(isKept)
   const list = (matches: readonly Cookie[]) => matches.map((cookie) => cookie.name).join(", ")
@@ -531,40 +717,48 @@ export function cookieFindings(
     matches.length > 0 ? [{ ...finding, evidence: list(matches) }] : []
 
   const known = (value: string) => /^(?:strict|lax|none)$/i.test(value)
-  const rejected = cookies.filter(
-    (cookie) =>
-      (cookie.name.startsWith("__Host-") &&
-        (!cookie.secure || cookie.domain !== null || cookie.path !== "/")) ||
-      (cookie.name.startsWith("__Secure-") && !cookie.secure)
-  )
+  const stored = cookies.filter((cookie) => !isRefused(cookie, host))
+  const bare = (wanted: HstsReach) =>
+    stored.filter((cookie) => !cookie.secure && reach(cookie) === wanted)
   return [
     ...some(
-      cookies.filter((cookie) => /^none$/i.test(cookie.sameSite ?? "") && !cookie.secure),
+      stored.filter((cookie) => /^none$/i.test(cookie.sameSite ?? "") && !cookie.secure),
       {
         id: "cookie-none-insecure",
         severity: "broken",
-        title: "Cookies with SameSite=None but no Secure are thrown away",
-        why: "Browsers only accept SameSite=None together with Secure.",
+        title: "Chrome and Firefox throw away cookies with SameSite=None but no Secure",
+        why: "They only accept SameSite=None together with Secure. Safari may keep such a cookie.",
         fix: "SameSite=None; Secure",
       }
     ),
-    ...some(rejected, {
+    ...some(cookies.filter(breaksPrefix), {
       id: "cookie-prefix",
       severity: "broken",
       title: "Cookies whose name promises more than they set are thrown away",
       why: "__Secure- needs Secure. __Host- also needs Path=/ and no Domain.",
     }),
+    ...(host
+      ? some(
+          cookies.filter((cookie) => isForeign(cookie, host)),
+          {
+            id: "cookie-domain",
+            severity: "broken",
+            title: "Cookies for another domain are thrown away",
+            why: `From ${host}, browsers accept only a Domain of ${host}${widest(host) === host ? "" : ` or a parent up to ${widest(host)}`}. Leave Domain out to keep the cookie on this name.`,
+          }
+        )
+      : []),
     ...some(
-      cookies.filter((cookie) => cookie.sameSite !== null && !known(cookie.sameSite)),
+      stored.filter((cookie) => cookie.sameSite !== null && !known(cookie.sameSite)),
       {
         id: "cookie-samesite-invalid",
         severity: "improve",
         title: "Cookies have a SameSite value browsers do not know",
-        why: "They fall back to Lax. Use Strict, Lax or None.",
+        why: "Chrome treats them as Lax. Firefox and Safari also send them with requests from other sites. Use Strict, Lax or None.",
       }
     ),
     ...some(
-      cookies.filter((cookie) => isSessionCookie(cookie) && !cookie.httpOnly),
+      stored.filter((cookie) => isSessionCookie(cookie) && !cookie.httpOnly),
       {
         id: "cookie-session-script",
         severity: "risk",
@@ -573,24 +767,49 @@ export function cookieFindings(
         fix: "HttpOnly",
       }
     ),
-    ...some(
-      cookies.filter((cookie) => !cookie.secure),
-      {
-        id: "cookie-insecure",
-        severity: httpsOnly ? "improve" : "risk",
-        title: httpsOnly
-          ? "Only the https rule keeps these cookies private"
-          : "Cookies are also sent over plain http",
-        why: httpsOnly
-          ? "Strict-Transport-Security protects them after a first visit. Secure protects them always."
-          : "Without Secure, anyone on the path can read them when a page is opened over http.",
-        fix: "Secure",
-      }
-    ),
+    ...some(bare("none"), {
+      id: "cookie-insecure",
+      severity: "risk",
+      title: "Cookies are also sent over plain http",
+      why: "Without Secure, anyone on the path can read them when a page is opened over http.",
+      fix: "Secure",
+    }),
+    ...some(bare("some"), {
+      id: "cookie-https-gap",
+      severity: "risk",
+      title: "The https rule does not cover every name these cookies go to",
+      why: "Their Domain sends them to other names as well, and this site's Strict-Transport-Security does not reach those. Secure protects them always.",
+      fix: "Secure",
+    }),
+    ...some(bare("all"), {
+      id: "cookie-https-rule",
+      severity: "improve",
+      title: "Only the https rule keeps these cookies private",
+      why: "Strict-Transport-Security protects them after a first visit. Secure protects them always.",
+      fix: "Secure",
+    }),
   ]
 }
 
 // ---- things worth a look that no other section covers
+
+function isOrigin(text: string): boolean {
+  // apps and browser extensions have schemes of their own
+  if (!/^https?:/i.test(text)) return /^[a-z][a-z\d+.-]*:\/\/[^\s/?#@*]*$/.test(text)
+  try {
+    return new URL(text).origin === text && !text.includes("*")
+  } catch {
+    return false
+  }
+}
+
+// fetch, "cors check": all lines joined have to be *, or the asking origin letter for letter
+export function originFault(block: ResponseBlock): string | null {
+  const origin = combinedFieldValue(block, "access-control-allow-origin")
+  if (origin === undefined || ["*", "null"].includes(origin)) return null
+  if (origin.includes(",")) return "More than one value"
+  return isOrigin(origin) ? null : "Not an exact origin such as https://example.com"
+}
 
 export interface ResponseContext {
   // whether whoever asked offered to accept compression; curl does not by default
@@ -612,19 +831,27 @@ export function responseFindings(
     })
   }
 
-  const cc = cacheDirectives(block)
-  const shareable =
-    !cc.has("no-store") &&
-    !cc.has("private") &&
-    (cc.has("public") || (wholeSeconds(cc.get("s-maxage") ?? cc.get("max-age")) ?? 0) > 0)
+  const shareable = ["Cache-Control", "CDN-Cache-Control"].find((header) => {
+    const rules = cacheDirectives(block, header)
+    const spared = (name: "no-cache" | "private") =>
+      /(?:^|[\s,])set-cookie(?:$|[\s,])/i.test(rules.get(name) ?? "")
+    return (
+      !rules.has("no-store") &&
+      !appliesToAll(rules, "private") &&
+      !spared("private") &&
+      !spared("no-cache") &&
+      (rules.has("public") ||
+        (wholeSeconds(rules.get("s-maxage") ?? rules.get("max-age")) ?? 0) > 0)
+    )
+  })
   if (shareable && cookiesOf(block).some(isKept)) {
     findings.push({
       id: "cached-cookie",
       severity: "risk",
       title: "Shared caches may keep an answer that sets cookies",
-      evidence: `cache-control: ${combinedFieldValue(block, "cache-control")}`,
+      evidence: `${shareable.toLowerCase()}: ${combinedFieldValue(block, shareable)}`,
       why: "A cache that stores the cookie with the page can hand one visitor's cookie to the next.",
-      fix: "Cache-Control: private",
+      fix: `${shareable}: private`,
     })
   }
 
@@ -638,9 +865,19 @@ export function responseFindings(
     })
   }
 
-  const origin = firstFieldValue(block, "access-control-allow-origin")?.trim()
+  const fault = originFault(block)
+  if (fault) {
+    findings.push({
+      id: "cors-origin",
+      severity: "broken",
+      title: "Scripts on other sites cannot read this",
+      evidence: `access-control-allow-origin: ${combinedFieldValue(block, "access-control-allow-origin")}`,
+      why: `${fault}. Browsers accept a single *, or the exact origin that asks, without a slash at the end.`,
+    })
+  }
+
   if (
-    origin === "*" &&
+    combinedFieldValue(block, "access-control-allow-origin") === "*" &&
     /^true$/i.test(firstFieldValue(block, "access-control-allow-credentials") ?? "")
   ) {
     findings.push({

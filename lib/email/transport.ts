@@ -3,7 +3,36 @@ import { measure } from "@/lib/net/globalping/client"
 import { failureText, isFinished, tlsErrorText } from "@/lib/net/globalping/results"
 import { NetError } from "@/lib/net/request"
 import type { Ask } from "./dns"
-import { readReportAddresses, readTags, tagValue, type ReportAddress } from "./tags"
+import {
+  hasSpecial,
+  readReportAddresses,
+  readTags,
+  spoiledTags,
+  tagValue,
+  trim,
+  withoutSpecial,
+  type ReportAddress,
+} from "./tags"
+
+const START = {
+  STSv1: /^v=STSv1[ \t]*(?:;|$)/,
+  TLSRPTv1: /^v=TLSRPTv1[ \t]*(?:;|$)/,
+  BIMI1: /^v[ \t]*=[ \t]*BIMI1[ \t]*(?:;|$)/,
+}
+type Version = keyof typeof START
+
+// a record with another start is skipped, so a near miss only counts where there is no real one
+function recordsOf(values: readonly string[], version: Version): string[] {
+  const exact = values.filter((value) => START[version].test(value))
+  const isNear = (value: string) => value.toLowerCase().includes(version.toLowerCase())
+  return exact.length > 0 ? exact : values.filter(isNear).slice(0, 1)
+}
+
+const startFault = (record: string, version: Version) =>
+  spoiledTags(readTags(record))[0] ??
+  (START[version].test(record)
+    ? null
+    : `The record has to start with exactly v=${version} and a semicolon`)
 
 // ---- mta-sts (rfc 8461)
 
@@ -27,7 +56,7 @@ export function readPolicy(text: string): MtaStsPolicy {
     const at = line.indexOf(":")
     return at === -1
       ? []
-      : [{ name: line.slice(0, at).trim().toLowerCase(), value: line.slice(at + 1).trim() }]
+      : [{ name: trim(line.slice(0, at)).toLowerCase(), value: trim(line.slice(at + 1)) }]
   })
   const first = (name: string) => fields.find((field) => field.name === name)?.value
   const problems: string[] = []
@@ -35,6 +64,16 @@ export function readPolicy(text: string): MtaStsPolicy {
   const mx = fields.filter((field) => field.name === "mx").map((field) => field.value.toLowerCase())
   const age = first("max_age")
   const maxAge = age !== undefined && /^\d+$/.test(age) ? Number(age) : null
+  const spoiled = fields.find(
+    ({ name, value }) =>
+      hasSpecial(name + value) &&
+      ["version", "mode", "mx", "max_age"].includes(withoutSpecial(name))
+  )
+  if (spoiled) {
+    problems.push(
+      `An invisible character or a special space stands next to ${withoutSpecial(spoiled.name)}:, so that line is not read`
+    )
+  }
   if (first("version") !== "STSv1") problems.push("The first line has to be version: STSv1")
   if (!mode || !MODES.includes(mode)) {
     problems.push("mode has to be enforce, testing or none")
@@ -83,7 +122,8 @@ async function askProbe(domain: string, signal: AbortSignal): Promise<PolicyFetc
     if (
       result.status !== "failed" ||
       !("failureSource" in result) ||
-      result.failureSource === "internal"
+      result.failureSource === "internal" ||
+      result.failureSource === "resolver"
     ) {
       return { state: "failed", error: new Error(reason) }
     }
@@ -140,16 +180,17 @@ export async function checkMtaSts(domain: string, ask: Ask): Promise<MtaStsRepor
   const none = { record: null, id: null, problem: null, policy: null }
   const answer = await ask(`_mta-sts.${domain}`, "TXT")
   if (!answer.ok) return { ...none, state: "failed" }
-  const records = answer.values.filter((value) => /^v\s*=\s*STSv1\s*(?:;|$)/.test(value))
+  const records = recordsOf(answer.values, "STSv1")
   if (records.length === 0) return { ...none, state: "none" }
   const [record] = records
   const id = tagValue(readTags(record), "id") ?? null
   const problem =
     records.length > 1
       ? "More than one record is published, so senders ignore all of them"
-      : id === null || !/^[a-z0-9]{1,32}$/i.test(id)
-        ? "The id has to be 1 to 32 letters and digits"
-        : null
+      : (startFault(record, "STSv1") ??
+        (id === null || !/^[a-z0-9]{1,32}$/i.test(id)
+          ? "The id has to be 1 to 32 letters and digits"
+          : null))
   return {
     state: problem ? "invalid" : "found",
     record,
@@ -172,15 +213,14 @@ export async function checkTlsReporting(domain: string, ask: Ask): Promise<TlsRe
   const answer = await ask(`_smtp._tls.${domain}`, "TXT")
   const none = { record: null, addresses: [], problem: null }
   if (!answer.ok) return { ...none, state: "failed" }
-  const records = answer.values.filter((value) => /^v\s*=\s*TLSRPTv1\s*(?:;|$)/.test(value))
+  const records = recordsOf(answer.values, "TLSRPTv1")
   if (records.length === 0) return { ...none, state: "none" }
   const { addresses } = readReportAddresses(tagValue(readTags(records[0]), "rua"))
   const problem =
     records.length > 1
       ? "More than one TLS report record is published, so senders ignore them all"
-      : addresses.length === 0
-        ? "The TLS report record names no working address"
-        : null
+      : (startFault(records[0], "TLSRPTv1") ??
+        (addresses.length === 0 ? "The TLS report record names no working address" : null))
   return { state: problem ? "invalid" : "found", record: records[0], addresses, problem }
 }
 
@@ -215,6 +255,9 @@ export async function checkDane(hosts: readonly string[], ask: Ask): Promise<Dan
 
 // ---- bimi
 
+// the draft allows svg alone, and an address without an ending says nothing about the file
+const OTHER_IMAGE = /^[^?#]*\.(?:png|jpe?g|gif|webp|avif|bmp|ico|tiff?|heic|pdf|eps)(?:[?#]|$)/i
+
 export interface BimiReport {
   state: "none" | "found" | "invalid" | "failed"
   // the domain that publishes it, which can be the top of the organization
@@ -229,10 +272,12 @@ export function readBimi(domain: string, record: string): BimiReport {
   const tags = readTags(record)
   const logo = tagValue(tags, "l") || null
   const certificate = tagValue(tags, "a") || null
-  const problems: string[] = []
+  const problems = spoiledTags(tags)
+  if (!tags.some(({ name }) => withoutSpecial(name) === "l"))
+    problems.push("The l= tag, which holds the address of the logo, is missing")
   if (logo && !/^https:\/\/[^\s]+$/i.test(logo))
     problems.push("The logo in l= has to be an https address")
-  if (logo && !/\.svgz?(?:\?|$)/i.test(logo)) problems.push("The logo in l= has to be an SVG file")
+  if (logo && OTHER_IMAGE.test(logo)) problems.push("The logo in l= has to be an SVG file")
   if (certificate && !/^https:\/\//i.test(certificate)) {
     problems.push("The certificate in a= has to be an https address")
   }
@@ -249,14 +294,24 @@ export function readBimi(domain: string, record: string): BimiReport {
 export async function checkBimi(domains: readonly string[], ask: Ask): Promise<BimiReport> {
   const none = { domain: null, record: null, logo: null, certificate: null, problems: [] }
   let failed = false
+  let near: BimiReport | null = null
   for (const domain of new Set(domains)) {
     const answer = await ask(`default._bimi.${domain}`, "TXT")
     if (!answer.ok) {
       failed = true
       continue
     }
-    const record = answer.values.find((value) => /^v\s*=\s*BIMI1\s*(?:;|$)/i.test(value))
-    if (record) return readBimi(domain, record)
+    const [record, other] = recordsOf(answer.values, "BIMI1")
+    if (!record) continue
+    if (!START.BIMI1.test(record)) {
+      const problems = ["The BIMI record has to start with exactly v=BIMI1 and a semicolon"]
+      near ??= { ...none, domain, record, problems, state: "invalid" }
+      continue
+    }
+    const report = readBimi(domain, record)
+    if (other === undefined) return report
+    const problems = ["More than one BIMI record is published, so mail apps ignore them all"]
+    return { ...report, problems, state: "invalid" }
   }
-  return { ...none, state: failed ? "failed" : "none" }
+  return near ?? { ...none, state: failed ? "failed" : "none" }
 }

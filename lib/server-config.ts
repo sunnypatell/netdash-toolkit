@@ -3,6 +3,8 @@ import type { ServerClue } from "@/lib/http-response"
 export interface HeaderLine {
   name: string
   value: string
+  // the site sends this header already, and a second one would not count
+  replaces?: boolean
 }
 
 export type ServerKind = "nginx" | "apache" | "caddy" | "cloudflare" | "vercel" | "next"

@@ -28,6 +28,7 @@ import {
   cookiesOf,
   detectServers,
   explainCache,
+  isRefused,
   responseFindings,
   spanWords,
   type Compression,
@@ -42,7 +43,7 @@ import {
   pastWarning,
   type HttpTrace,
 } from "@/lib/redirect-chain"
-import { hstsInForce } from "@/lib/security-header-grade"
+import { hstsReach } from "@/lib/security-header-grade"
 import { cn } from "@/lib/utils"
 import { AnswerPicker } from "./answer-picker"
 import { SourceLine } from "./source-line"
@@ -81,6 +82,11 @@ export default function HeadersReport({ trace, at }: { trace: HttpTrace; at: num
   const hop = trace.hops[index]
   const { block } = hop
   const host = hop.url ? new URL(hop.url).host : null
+  const connection = {
+    https: !hop.url?.startsWith("http:"),
+    certificateOk: hop.tls?.trusted,
+    host: hop.url && new URL(hop.url).hostname,
+  }
   const sentence = pastWarning(trace.hops.slice(0, index + 1), answerText(host, block))
   const servers = detectServers(block)
   const cache = explainCache(block)
@@ -91,9 +97,7 @@ export default function HeadersReport({ trace, at }: { trace: HttpTrace; at: num
     ...exchangeFindings(trace),
     // curl and the relays do not offer compression, so its absence proves nothing there
     ...responseFindings(block, { askedCompressed: hop.via === "probe" }),
-    ...cookieFindings(cookies, {
-      httpsOnly: hstsInForce(block, { https: hop.url?.startsWith("https:") }),
-    }),
+    ...cookieFindings(cookies, hstsReach(block, connection), connection.host),
   ]
 
   const savedText = () =>
@@ -228,9 +232,9 @@ export default function HeadersReport({ trace, at }: { trace: HttpTrace; at: num
         </Section>
       )}
 
-      {cookies.length > 0 && <Cookies cookies={cookies} />}
+      {cookies.length > 0 && <Cookies cookies={cookies} host={connection.host} />}
 
-      <AllHeaders block={block} />
+      <AllHeaders block={block} connection={connection} />
 
       <RawOutput text={hop.raw} label="Raw headers" />
     </div>
@@ -280,10 +284,16 @@ function Rows({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   )
 }
 
-const lasts = (seconds: number | null) =>
-  seconds === null ? "Until the browser closes" : seconds <= 0 ? "Deletes it" : spanWords(seconds)
+// rfc 6265bis 5.5 asks browsers for this limit
+const LONGEST = 400 * 86400
 
-function Cookies({ cookies }: { cookies: Cookie[] }) {
+function lasts({ lifetime }: Cookie): string {
+  if (lifetime === null) return "Until the browser closes"
+  if (lifetime <= 0) return "Deletes it"
+  return `${spanWords(lifetime)}${lifetime > LONGEST ? ", but Chrome and Firefox stop at 400 days" : ""}`
+}
+
+function Cookies({ cookies, host }: { cookies: Cookie[]; host: string | null }) {
   return (
     <Section title="Cookies" aside={`${cookies.length} set`}>
       <Rows
@@ -295,19 +305,26 @@ function Cookies({ cookies }: { cookies: Cookie[] }) {
           cookie.secure ? "Yes" : "No",
           cookie.httpOnly ? "Yes" : "No",
           cookie.sameSite ?? "Not set",
-          lasts(cookie.lifetime),
-          cookie.domain ? `${cookie.domain} and below` : "This name only",
+          ...(isRefused(cookie, host)
+            ? ["Browsers refuse it", "Nowhere"]
+            : [lasts(cookie), cookie.domain ? `${cookie.domain} and below` : "This name only"]),
         ])}
       />
     </Section>
   )
 }
 
-function AllHeaders({ block }: { block: ResponseBlock }) {
+function AllHeaders({
+  block,
+  connection,
+}: {
+  block: ResponseBlock
+  connection: Parameters<typeof groupFields>[1]
+}) {
   return (
     <Section title="All headers" aside={`${block.fields.length} sent`}>
       <div className="space-y-6">
-        {groupFields(block).map(({ group, fields }) => (
+        {groupFields(block, connection).map(({ group, fields }) => (
           <div key={group}>
             <h3 className="text-sm font-medium">{GROUP_LABEL[group]}</h3>
             <dl className="divide-y">

@@ -1,4 +1,4 @@
-import { lookup } from "dns/promises"
+import { Resolver, lookup } from "dns/promises"
 import { BlockList, isIP } from "net"
 import { networkInterfaces } from "os"
 import type { Family, NetworkAddress } from "@/types/desktop"
@@ -46,6 +46,56 @@ export const literal = (text: string): Resolved | null => {
   return family === 0 ? null : { ip: text, family: family as Family }
 }
 
+const hasFamily = (family: "IPv4" | "IPv6") =>
+  Object.values(networkInterfaces()).some((list) =>
+    list?.some((entry) => entry.family === family && /private|global/.test(scopeOf(entry.address)))
+  )
+
+const lookupFailed = (host: string, code: string) =>
+  new Failure("unresolved", `The DNS lookup for ${host} failed (${code}).`)
+
+// what the dns servers themselves say; null when none of them could tell
+async function askServers(
+  host: string,
+  signal: AbortSignal
+): Promise<Record<Family, boolean | null>> {
+  const dns = new Resolver({ timeout: 2000, tries: 1 })
+  const answers = await abortable(
+    Promise.allSettled([dns.resolve4(host), dns.resolve6(host)]),
+    signal
+  )
+  const [v4, v6] = answers.map((answer) => {
+    if (answer.status === "fulfilled") return answer.value.length > 0
+    return /^(?:ENOTFOUND|ENODATA)$/.test(errnosOf(answer.reason)[0]) ? false : null
+  })
+  return { 4: v4, 6: v6 }
+}
+
+// windows also says "unknown name" just after a failed lookup, and for an address it cannot use
+export async function whyUnknown(
+  host: string,
+  signal: AbortSignal,
+  family?: Family
+): Promise<Failure> {
+  if (family && !hasFamily(`IPv${family}`)) {
+    return new Failure("unreachable", `This device has no IPv${family}.`)
+  }
+  const has = await askServers(host, signal)
+  if (has[family ?? 4] === false && has[family ?? 6] === false) {
+    const kind = family ? `IPv${family} address` : "address"
+    return new Failure("unresolved", `${host} has no ${kind} in DNS (ENOTFOUND).`)
+  }
+  const only = has[4] === false ? 6 : has[6] === false ? 4 : null
+  if (!family && only && has[only] && !hasFamily(`IPv${only}`)) {
+    return new Failure(
+      "unreachable",
+      `${host} has only an IPv${only} address, and this device has no IPv${only}.`
+    )
+  }
+  // the code the system gives such a lookup the first time
+  return lookupFailed(host, "EAI_AGAIN")
+}
+
 // in the order the system would try them
 export async function resolveAll(
   host: string,
@@ -64,19 +114,12 @@ export async function resolveAll(
     return found.map((entry) => ({ ip: entry.address, family: entry.family as Family }))
   } catch (error) {
     if (signal.aborted) throw toFailure(error)
-    const [code = "ENOTFOUND"] = errnosOf(error)
-    if (code === "EAI_AGAIN") {
-      throw new Failure("unresolved", `No DNS server answered for ${host} (${code}).`)
-    }
-    const kind = family ? `IPv${family} address` : "address"
-    throw new Failure("unresolved", `${host} has no ${kind} in DNS (${code}).`)
+    const [code] = errnosOf(error)
+    throw code?.startsWith("EAI_")
+      ? lookupFailed(host, code)
+      : await whyUnknown(host, signal, family)
   }
 }
-
-const hasIpv4 = () =>
-  Object.values(networkInterfaces()).some((list) =>
-    list?.some((entry) => entry.family === "IPv4" && scopeOf(entry.address).match(/private|global/))
-  )
 
 // ipv4 where this device has it: more routers answer ping there, and more services listen
 export async function resolveOne(
@@ -85,6 +128,7 @@ export async function resolveOne(
   family?: Family
 ): Promise<Resolved> {
   const all = await resolveAll(host, signal, family)
-  const preferred = !family && hasIpv4() ? all.find((entry) => entry.family === 4) : undefined
+  const preferred =
+    !family && hasFamily("IPv4") ? all.find((entry) => entry.family === 4) : undefined
   return preferred ?? all[0]
 }

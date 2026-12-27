@@ -60,7 +60,8 @@ function headline({ host, trace, hop, grade, findings }: SecurityReview): string
 }
 
 const lowerFirst = (text: string) =>
-  /^[A-Z][a-z]+(?:\s|$)/.test(text) && !/^(?:Cloudflare|Globalping)/.test(text)
+  /^[A-Z][a-z]+(?:\s|$)/.test(text) &&
+  !/^(?:Chrome|Cloudflare|Firefox|Globalping|Safari)/.test(text)
     ? text.charAt(0).toLowerCase() + text.slice(1)
     : text
 
@@ -220,10 +221,10 @@ function ScoreTable({ grade }: { grade: HeaderGrade }) {
         </TableBody>
       </Table>
       <p className="text-muted-foreground max-w-3xl text-sm text-pretty">
-        The rules follow MDN HTTP Observatory, version 6, except where browsers disagree with it. A
-        max-age of 0, ALLOW-FROM and frame-ancestors with a wildcard protect nobody, so they score
-        as missing, and a cookie that is only being deleted does not count. Observatory also tests
-        script hashes and cross-origin reads, which one answer does not show.
+        The rules follow MDN HTTP Observatory, version 6. Where browsers disagree with it, the grade
+        follows the browsers, so a header can be sent and still score as missing. A cookie that is
+        only being deleted does not count. Observatory also tests script hashes and cross-origin
+        reads, which one answer does not show.
       </p>
     </Section>
   )

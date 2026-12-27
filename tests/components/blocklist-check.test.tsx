@@ -6,8 +6,9 @@ import { BlocklistCheck } from "@/components/tools/blocklist-check"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { clearCache } from "@/lib/net/cache"
+import { ZONES } from "@/lib/net/dnsbl"
 
-let answers: Record<string, () => Response>
+let answers: Record<string, (url: URL) => Response>
 let asked: URL[]
 
 const hosts = () => asked.map(({ host }) => host)
@@ -21,7 +22,7 @@ beforeEach(() => {
     const url = new URL(String(input))
     asked.push(url)
     const answer = answers[url.host]
-    return answer ? Promise.resolve(answer()) : Promise.reject(new TypeError("Failed to fetch"))
+    return answer ? Promise.resolve(answer(url)) : Promise.reject(new TypeError("Failed to fetch"))
   })
 })
 
@@ -44,6 +45,37 @@ const show = () =>
 const field = () => screen.getByLabelText("IP address or domain") as HTMLInputElement
 const checkOwn = async () =>
   userEvent.click(await screen.findByRole("button", { name: "Check my own address" }))
+
+it("does not clear an address that no list could be asked about", async () => {
+  const own: Record<string, string> = {
+    "example.com 1": "93.184.215.14",
+    "example.com 28": "2606:2800:21f:cb07:6820:80da:af6b:8b2c",
+  }
+  const canaries = ZONES.map(({ canary, zone }) => `${canary}.${zone}`)
+  answers["cloudflare-dns.com"] = ({ searchParams }) => {
+    const name = searchParams.get("name") ?? ""
+    const type = ["A", "AAAA"].indexOf(searchParams.get("type") ?? "") * 27 + 1
+    // a reversed ipv6 address is over 60 characters long
+    if (name.length > 60) return Response.json({ Status: 2 })
+    const data = canaries.includes(name) ? "127.0.0.2" : own[`${name} ${type}`]
+    return Response.json(
+      data ? { Status: 0, Answer: [{ name, type, TTL: 60, data }] } : { Status: 3 }
+    )
+  }
+  show()
+  await userEvent.type(field(), "example.com")
+  await userEvent.click(screen.getByRole("button", { name: "Check" }))
+  const verdict = await screen.findByText(
+    /No listing was found for 1 of its 2 addresses\./,
+    {},
+    { timeout: 5000 }
+  )
+  await waitFor(() =>
+    expect(verdict.textContent).toContain(
+      "2606:2800:21f:cb07:6820:80da:af6b:8b2c could not be checked on any list."
+    )
+  )
+})
 
 describe("check my own address", () => {
   it("asks for the address only when pressed, then checks it", async () => {

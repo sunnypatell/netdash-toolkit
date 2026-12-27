@@ -41,7 +41,9 @@ export function readRelays(ip: string, relays: readonly OnionooRelay[]): TorStat
   const own = relays.filter(
     (relay) => exits(relay).includes(ip) || relay.or_addresses?.some((entry) => plain(entry) === ip)
   )
-  const isExit = own.some(
+  // onionoo keeps a relay for a week after it stops, so the ones that still run decide
+  const running = own.filter((relay) => relay.running)
+  const isExit = (running.length > 0 ? running : own).some(
     (relay) =>
       exits(relay).includes(ip) || (relay.flags?.includes("Exit") && exits(relay).length === 0)
   )
@@ -56,6 +58,10 @@ export function readRelays(ip: string, relays: readonly OnionooRelay[]): TorStat
     })),
   }
 }
+
+// the dns list names no relays, and only holds exits that run
+export const hasStopped = ({ relays }: TorStatus) =>
+  relays.length > 0 && !relays.some((relay) => relay.running)
 
 // tor's own dns list: exits only, ipv4 only
 export async function exitByDns(ip: string, signal?: AbortSignal): Promise<TorStatus> {

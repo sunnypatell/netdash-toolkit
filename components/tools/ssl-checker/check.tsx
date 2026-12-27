@@ -326,7 +326,7 @@ function savedText(report: Report, { seen, source }: TlsCheck): string {
       ["Protocol", seen.protocol?.replace("TLSv", "TLS ")],
       ["Cipher", seen.cipher],
       ["Address", seen.ip],
-      ["HSTS", report.target.port === 443 ? hstsText(seen.hsts) : null],
+      ["HSTS", report.target.port === 443 ? hstsText(seen.hsts, seen.trust) : null],
       ["CAA", partText(report.caa, false, caaText)],
       ["Checked by", CHECKED_BY[source]],
     ])
@@ -360,7 +360,7 @@ function Results({ report, busy, at }: { report: Report; busy: boolean; at: numb
     ...(seen?.ip ? [{ label: "Address", value: <Entity value={seen.ip} /> }] : []),
     ...(check?.places.length === 1 ? [{ label: "Seen from", value: check.places[0].from }] : []),
     ...(target.port === 443 && !isAddress(target.host)
-      ? [{ label: "HSTS", value: hstsText(seen?.hsts) }]
+      ? [{ label: "HSTS", value: hstsText(seen?.hsts, seen?.trust) }]
       : []),
     ...(caa.state === "skipped" ? [] : [{ label: "CAA", value: partText(caa, busy, caaText) }]),
   ]

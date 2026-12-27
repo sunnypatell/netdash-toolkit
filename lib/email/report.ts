@@ -2,7 +2,7 @@ import { probeDkim, type DkimReport } from "./dkim"
 import { discoverDmarc, isDmarc, type DmarcReport } from "./dmarc"
 import { dohAsk, type Ask } from "./dns"
 import { checkMx, type MxReport } from "./mx"
-import { evaluateSpf, type SpfReport } from "./spf"
+import { correctSpf, evaluateSpf, type SpfFix, type SpfReport } from "./spf"
 import {
   checkBimi,
   checkDane,
@@ -30,6 +30,8 @@ export interface EmailReport {
   outage: { status: string; detail?: string } | null
   mx: MxReport
   spf: SpfReport
+  // null when a machine finds nothing to correct
+  spfFix: SpfFix | null
   dkim: DkimReport
   dmarc: DmarcReport
   consent: ReportConsent[]
@@ -84,9 +86,13 @@ export async function diagnoseEmail(
     return answer
   }
 
-  const [mx, spf, dkim, dmarc, mtaSts, tlsReporting] = await Promise.all([
+  const checkSpf = async () => {
+    const spf = await evaluateSpf(domain, tracked)
+    return { spf, spfFix: await correctSpf(domain, spf, tracked) }
+  }
+  const [mx, { spf, spfFix }, dkim, dmarc, mtaSts, tlsReporting] = await Promise.all([
     checkMx(domain, tracked),
-    evaluateSpf(domain, tracked),
+    checkSpf(),
     probeDkim(domain, tracked, selectors),
     discoverDmarc(domain, tracked),
     checkMtaSts(domain, tracked),
@@ -108,6 +114,7 @@ export async function diagnoseEmail(
     outage: silent ? outage : null,
     mx,
     spf,
+    spfFix,
     dkim,
     dmarc,
     consent,

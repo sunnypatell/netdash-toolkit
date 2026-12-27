@@ -51,6 +51,8 @@ const DOT = {
   unknown: "bg-muted-foreground",
 }
 
+const DUE = { early: "Not valid yet", expired: "Renew it", soon: "Renew it now" }
+
 function describeRow(
   { check, error }: Row,
   busy: boolean
@@ -75,8 +77,7 @@ function describeRow(
   )
   if (broken.length > 0) return { tone, status: broken.map(({ title }) => title).join(". "), left }
   const state = dateState(seen.certificate, at)
-  if (state !== "current")
-    return { tone, status: state === "soon" ? "Renew it now" : "Renew it", left }
+  if (state !== "current") return { tone, status: DUE[state], left }
   return { tone, status: seen.trust === "unchecked" ? "Trust not checked" : "Trusted", left }
 }
 

@@ -56,11 +56,14 @@ export function Contacts({
   contacts,
   withheld,
   unread = false,
+  relay,
 }: {
   contacts: readonly ParsedContact[]
   withheld: readonly string[]
   // the raw answer gives some, in a form this app cannot read
   unread?: boolean
+  // who read the record for us and may have left some out
+  relay?: string
 }) {
   const shown = distinctContacts(contacts)
   return (
@@ -112,7 +115,9 @@ export function Contacts({
         <p className="text-muted-foreground">
           {unread
             ? "The record gives its contacts in a form this page cannot read. See the raw answer below."
-            : "The record names no contacts."}
+            : relay
+              ? `${relay} passed on no contacts. The registry may still publish some.`
+              : "The record names no contacts."}
         </p>
       )}
     </div>

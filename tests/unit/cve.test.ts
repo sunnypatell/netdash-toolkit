@@ -214,6 +214,26 @@ describe("fromNvd", () => {
       { name: "Linux", versions: ["all except before 5.3, 6.6.17 to 6.6.*"] },
     ])
     expect(affected(linux)).toEqual([{ name: "Linux", versions: ["all versions"] }])
+    const fixed = [{ version: "0", lessThan: "1.10.2", status: "affected" }]
+    expect(affected({ ...linux, versions: fixed })).toEqual([
+      { name: "Linux", versions: ["before 1.10.2"] },
+    ])
+  })
+
+  it("names the service pack of a product without a version of its own", () => {
+    const node = (criteria: string) => ({ vulnerable: true, criteria })
+    const cpeMatch = [
+      node("cpe:2.3:o:microsoft:windows_7:-:sp1:*:*:*:*:*:*"),
+      node("cpe:2.3:o:microsoft:windows_server_2008:r2:sp1:*:*:*:*:x64:*"),
+      node("cpe:2.3:o:microsoft:windows_10:-:*:*:*:*:*:*:*"),
+    ]
+    const record = fromNvd(nvd("CVE-2019-0708", { configurations: [{ nodes: [{ cpeMatch }] }] }))
+    const versions = Object.fromEntries(record.affected.map((it) => [it.name, it.versions]))
+    expect(versions).toEqual({
+      "microsoft windows 7": ["sp1"],
+      "microsoft windows server 2008": ["r2 sp1"],
+      "microsoft windows 10": ["all versions"],
+    })
   })
 
   it("does not invent a score or an exploited flag for a new record", () => {
@@ -230,6 +250,25 @@ describe("fromCveProgram", () => {
       { name: "Palo Alto Networks PAN-OS", versions: ["from 10.2.0, before 10.2.9-h1"] },
     ])
     expect(record.exploited).toEqual({ added: "2024-04-12", due: null, action: null })
+  })
+
+  it("says where an open range was fixed", () => {
+    const record = program("CVE-2021-44228", undefined)
+    const range = (more: object) => {
+      const versions = [{ version: "2.0-beta9", status: "affected", ...more }]
+      record.containers.cna!.affected = [{ product: "Log4j", versions }]
+      return fromCveProgram(record, "CVE Program").affected[0].versions
+    }
+    const changes = [
+      { at: "2.3.1", status: "unaffected" },
+      { at: "2.4", status: "affected" },
+      { at: "2.12.2", status: "unaffected" },
+    ]
+    expect(range({ lessThan: "log4j-core*", changes })).toEqual([
+      "2.0-beta9 and later, fixed in 2.3.1 or 2.12.2",
+    ])
+    expect(range({ lessThan: "*" })).toEqual(["2.0-beta9 and later"])
+    expect(range({ lessThan: "2.*" })).toEqual(["2.0-beta9 to 2.*"])
   })
 
   it("says unknown, not unlisted, when CISA has added nothing to the record", () => {

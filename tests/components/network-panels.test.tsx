@@ -94,6 +94,23 @@ describe("panels render independently of their shell", () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
+  it("security-headers explains the grade in a short note, with no list of rare directives", async () => {
+    const { SecurityHeaders } = await import("@/components/tools/security-headers")
+    render(
+      <Providers>
+        <SecurityHeaders />
+      </Providers>
+    )
+    await userEvent.click(screen.getByLabelText("Address or raw headers"))
+    await userEvent.paste("HTTP/2 200\ncontent-security-policy: default-src 'self'")
+
+    const note = (await screen.findByText(/^The rules follow MDN HTTP Observatory/)).textContent!
+    expect(note).toContain("the grade follows the browsers")
+    expect(note).not.toMatch(/script-src|sandbox|ALLOW-FROM/)
+    // as long as the 4.0.0 note was
+    expect(note.length).toBeLessThan(343)
+  })
+
   it("redirect-checker reads the address inside a wrapped link without a request", async () => {
     const { RedirectChecker } = await import("@/components/tools/redirect-checker")
     const inner = encodeURIComponent("https://example.com/invoice")

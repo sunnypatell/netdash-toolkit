@@ -208,6 +208,12 @@ describe("address verdict", () => {
     }
   })
 
+  it("ends a sentence once after a name with its own full stop", () => {
+    expect(say({ route: "failed", organization: "Cloudflare, Inc." })).toBe(
+      "1.1.1.1 is registered to Cloudflare, Inc. Could not check who announces it."
+    )
+  })
+
   it("does not turn a failed source into a claim", () => {
     expect(say({ route: "failed" })).toBe("Could not check who announces 1.1.1.1.")
     expect(say({ route: { ...route("x"), prefix: null, origins: [] } })).toContain("not announced")
@@ -267,6 +273,25 @@ describe("address findings", () => {
       "dshield",
     ])
     expect(findings.find((finding) => finding.id === "sensitive-ports")?.evidence).toBe("3389 RDP")
+  })
+
+  it("does not call a tor relay an exit once it has stopped", () => {
+    const relay = {
+      nickname: "old",
+      fingerprint: "AA",
+      running: false,
+      firstSeen: "2020-01-01",
+      lastSeen: "2026-12-20",
+    }
+    const tor = { role: "exit" as const, relays: [relay] }
+    expect(addressFindings({ ...nothing, tor })).toMatchObject([
+      { severity: "info", title: "This was a Tor exit relay within the past week" },
+    ])
+    const [running] = addressFindings({
+      ...nothing,
+      tor: { ...tor, relays: [{ ...relay, running: true }] },
+    })
+    expect(running.severity).not.toBe("info")
   })
 
   it("does not call feeds or open web ports a risk", () => {
@@ -342,7 +367,9 @@ describe("prefix and network verdicts", () => {
         asn: 13335,
         holder: { handle: "CLOUDFLARENET", name: "Cloudflare, Inc." },
         announced: true,
+        assigned: true,
       },
+      unregistered: false,
       country: "United States",
       prefixes: null,
       providers: null,
@@ -361,6 +388,31 @@ describe("prefix and network verdicts", () => {
       )
     ).toContain(
       "It announces 1 IPv4 prefix. BGP paths suggest 2 transit providers and 7 customers."
+    )
+  })
+
+  it("keeps a free number apart from one nobody names", () => {
+    const say = (assigned: boolean, name: string | null, unregistered: boolean) =>
+      plain(
+        asnVerdict({
+          asn: 155000,
+          overview: {
+            asn: 155000,
+            holder: name ? { handle: name, name } : null,
+            announced: false,
+            assigned,
+          },
+          unregistered,
+          country: null,
+          prefixes: null,
+          providers: null,
+          customers: null,
+        })
+      )
+    expect(say(false, null, true)).toBe("AS155000 is not assigned to anyone.")
+    expect(say(true, null, false)).toBe("AS155000 is assigned, but no source names its holder.")
+    expect(say(true, "Old Co", true)).toContain(
+      "No registry has a record of AS155000 now. Older data names Old Co as its holder."
     )
   })
 })
@@ -382,6 +434,9 @@ describe("bulk verdict", () => {
       "3 of 4 entries across 2 networks. Most common: A (2), B (1). 1 could not be checked."
     )
     expect(bulkVerdict([row("A"), row("A")], false)).toBe("2 entries on one network: A.")
+    expect(bulkVerdict([row("A, Inc."), row("A, Inc.")], false)).toBe(
+      "2 entries on one network: A, Inc."
+    )
     expect(bulkVerdict([row("A"), row(null, "waiting")], true)).toBe(
       "Looking up 2 entries, 1 done."
     )

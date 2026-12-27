@@ -27,6 +27,7 @@ import {
   type RoutingStatus,
 } from "@/lib/net/providers/ripestat"
 import { toBlock } from "@/lib/net/providers/rpki"
+import { organizationOf } from "@/lib/net/rdap/network"
 import type { Target } from "@/lib/net/target"
 import { networkRecord } from "./network-record"
 import {
@@ -44,13 +45,7 @@ import {
   useSource,
   type Source,
 } from "./parts"
-import {
-  AbuseContact,
-  RegistrationSection,
-  abuseLine,
-  abuseOf,
-  organizationOf,
-} from "./registration"
+import { AbuseContact, RegistrationSection, abuseLine, abuseOf } from "./registration"
 import {
   MAX_ORIGINS,
   RpkiState,

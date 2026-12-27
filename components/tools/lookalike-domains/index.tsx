@@ -39,12 +39,20 @@ const EXAMPLES = ["wikipedia.org", "example.com", "bbc.co.uk"]
 
 const sameOwner = (item: Registered) => item.relation?.sameOwner === true
 
-const FILTERS: { id: string; label: string; keep: (item: Registered) => boolean }[] = [
+interface Filter {
+  id: string
+  label: string
+  keep: (item: Registered) => boolean
+  // only means something once the real domain could be compared with
+  compares?: boolean
+}
+
+const FILTERS: Filter[] = [
   { id: "all", label: "All registered", keep: () => true },
-  { id: "others", label: "Held by others", keep: (item) => !sameOwner(item) },
+  { id: "others", label: "Held by others", keep: (item) => !sameOwner(item), compares: true },
   { id: "mail", label: "Accepts mail", keep: (item) => item.mail.length > 0 },
   { id: "parked", label: "Likely parked", keep: (item) => item.parked !== null },
-  { id: "own", label: "Probably the same owner", keep: sameOwner },
+  { id: "own", label: "Probably the same owner", keep: sameOwner, compares: true },
 ]
 
 function readInput(text: string): DomainReading {
@@ -59,6 +67,7 @@ function readInput(text: string): DomainReading {
 }
 
 const list = (names: readonly Candidate[]) => names.map((item) => item.domain).join("\n")
+const names = ({ length }: readonly Candidate[]) => `${length} ${length === 1 ? "name" : "names"}`
 
 export function LookalikeDomains() {
   const [query, setQuery] = useQueryState(
@@ -92,7 +101,9 @@ export function LookalikeDomains() {
   }
 
   const registered = data?.registered ?? []
-  const options = FILTERS.map((option) => ({ ...option, items: registered.filter(option.keep) }))
+  const options = FILTERS.filter(({ compares }) => !compares || data?.known === "yes").map(
+    (option) => ({ ...option, items: registered.filter(option.keep) })
+  )
   const shown = options.find((option) => option.id === filter) ?? options[0]
   const partly = data !== null && data.checked < data.total
 
@@ -229,10 +240,10 @@ export function LookalikeDomains() {
 
       {data && !busy && data.checked > 0 && (
         <div className="space-y-3">
-          <RawOutput text={list(data.absent)} label={`${data.absent.length} names not in DNS`} />
+          <RawOutput text={list(data.absent)} label={`${names(data.absent)} not in DNS`} />
           <RawOutput
             text={list(data.unclear)}
-            label={`${data.unclear.length} names that could not be checked`}
+            label={`${names(data.unclear)} that could not be checked`}
           />
           <Notes report={data} partly={partly} />
         </div>
@@ -265,7 +276,7 @@ function verdictOf(report: ScanReport): Piece[] {
       ? [
           " ",
           { strong: String(mail) },
-          ` held by others ${mail === 1 ? "accepts" : "accept"} mail.`,
+          ` ${report.known === "yes" ? "held by others " : ""}${mail === 1 ? "accepts" : "accept"} mail.`,
         ]
       : []),
     unclear > 0 ? ` ${unclear} more could not be checked.` : "",
@@ -279,7 +290,7 @@ function Notes({ report, partly }: { report: ScanReport; partly: boolean }) {
         <p>
           {report.known === "no"
             ? `${report.domain} itself is not in DNS`
-            : `The name servers of ${report.domain} could not be read`}
+            : `The DNS records of ${report.domain} could not all be read`}
           , so nothing could be compared with it to tell which names have the same owner.
         </p>
       )}
@@ -295,8 +306,9 @@ function Notes({ report, partly }: { report: ScanReport; partly: boolean }) {
       </p>
       {report.unused.length > 0 && (
         <p>
-          {report.unused.length} more would sit inside a domain somebody already holds, and do not
-          exist there now: {report.unused.map((item) => item.domain).join(", ")}.
+          {report.unused.length} more would sit inside a domain somebody already holds, and{" "}
+          {report.unused.length === 1 ? "does" : "do"} not exist there now:{" "}
+          {report.unused.map((item) => item.domain).join(", ")}.
         </p>
       )}
       {report.generated > report.total && !partly && (
@@ -342,7 +354,7 @@ export function csvRows(report: ScanReport): (string | number)[][] {
       known(item.addresses, item.partial),
       known(item.mail, item.partial),
       item.parked ?? "",
-      sameOwner(item) ? "yes" : "",
+      report.known !== "yes" ? "could not check" : sameOwner(item) ? "yes" : "",
       item.relation?.reason ?? "",
     ]),
     ...report.unclear.map(plain("could not check")),

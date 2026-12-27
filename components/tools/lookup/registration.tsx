@@ -3,13 +3,8 @@ import { Entity } from "@/components/net/entity"
 import { Facts, Section, type Fact } from "@/components/net/section"
 import { SourceNote } from "@/components/net/source-note"
 import { countryName } from "@/lib/net/providers/geo"
-import { contactName } from "@/lib/rdap"
-import type { NetworkRecord } from "@/lib/net/rdap/network"
+import { organizationOf, type NetworkRecord } from "@/lib/net/rdap/network"
 import { Gate, Value, said, type Source } from "./parts"
-
-// the holder as an organisation; a registry sometimes lists only its own maintainer object
-export const organizationOf = (record: NetworkRecord | null): string | null =>
-  record?.holder?.kind === "org" ? (contactName(record.holder) ?? null) : null
 
 const day = (iso: string | undefined) => iso?.slice(0, 10)
 

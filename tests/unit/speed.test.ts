@@ -237,6 +237,32 @@ describe("verdict", () => {
     expect(usesFor(summarize(uneven)).find((u) => u.id === "call")?.detail).toContain("upload has")
   })
 
+  it("blames the delay that decided it, and never contradicts itself", () => {
+    const at = (idle: number, loaded: number) =>
+      summarize(
+        run({
+          idle: [idle, idle],
+          download: load({ latency: [loaded, loaded, loaded] }),
+          upload: load({ latency: [loaded, loaded, loaded] }),
+        })
+      )
+    const detail = (idle: number, loaded: number, id: string) =>
+      usesFor(at(idle, loaded)).find((use) => use.id === id)?.detail
+    // a satellite link: the busy line adds little, and the delay is high all the same
+    expect(detail(600, 615, "call")).toMatch(/600 ms even on an idle link/)
+    expect(loadSentence(at(600, 615))).toBe(
+      "Latency goes from 600 ms idle to 615 ms when the link is busy, so large transfers barely slow anything else."
+    )
+    expect(detail(250, 255, "call")).toMatch(/250 ms even on an idle link/)
+    expect(detail(20, 300, "call")).toMatch(/300 ms when the link is busy/)
+    expect(detail(190, 212, "call")).toBe(
+      "Latency is 190 ms idle and 212 ms on a busy link, so calls lag."
+    )
+    expect(detail(490, 510, "call")).toMatch(/^Replies take 490 ms idle and 510 ms on a busy link/)
+    expect(detail(100, 400, "game")).toMatch(/400 ms while the link is busy/)
+    expect(detail(130, 900, "game")).toMatch(/^130 ms to the nearest/)
+  })
+
   it("judges only what was measured", () => {
     const partial = run({ phase: "download", upload: null })
     expect(usesFor(summarize(partial)).map((u) => u.id)).toEqual(["stream", "game"])

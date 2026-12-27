@@ -1,3 +1,4 @@
+import { cached, peek } from "@/lib/net/cache"
 import { NetError, requestRaw, sleep } from "@/lib/net/request"
 import type {
   ApiErrorBody,
@@ -101,7 +102,11 @@ function friendlyMessage(type: string, message: string, params: Record<string, s
   if (/blacklisted/i.test(detail)) {
     return "Globalping refuses this target because it is on a phishing or malware list."
   }
-  if (type === "no_probes_found") return "No probe is online in the places you picked."
+  if (type === "no_probes_found") {
+    return message.includes("IPv6")
+      ? "This test needs IPv6, and no probe with IPv6 is online in the places you picked."
+      : "No probe is online in the places you picked."
+  }
   if (type === "unauthorized") return "Globalping did not accept the saved token."
   if (type === "validation_error" && params.target) return "Enter a public host name or IP address."
   return detail
@@ -124,14 +129,59 @@ async function toError(res: Response): Promise<GlobalpingError> {
 export interface MeasureOptions {
   signal?: AbortSignal
   onUpdate?: (measurement: Measurement) => void
+  // called for every measurement sent, since one call can take two
+  onRequest?: () => void
 }
 
 type MeasurementFor<R extends MeasurementRequest> = Extract<Measurement, { type: R["type"] }>
 
+// enodata: the name exists, without an address of the kind asked for. an unknown name is enotfound
+const lacksAddress = ({ results }: Measurement): boolean =>
+  results.some(({ result }) => result.status === "failed" && /ENODATA/.test(result.rawOutput)) &&
+  results.every(({ result }) =>
+    result.status === "failed"
+      ? // a refused or broken connection proves that this place had an address to try
+        /ENODATA|ENOTFOUND/.test(result.rawOutput) ||
+        result.failureSource === "resolver" ||
+        result.failureSource === "internal"
+      : result.status !== "finished"
+  )
+
+// probes look for an ipv4 address unless told, so a name without one is asked again over ipv6
 export async function measure<R extends MeasurementRequest>(
   body: R,
-  { signal, onUpdate }: MeasureOptions = {}
+  options: MeasureOptions = {}
 ): Promise<MeasurementFor<R>> {
+  if (body.type === "dns" || body.measurementOptions?.ipVersion) return send(body, options)
+  // one probe may see an old empty answer, so what it saw holds for its own place only
+  const key = `no-ipv4:${body.target}:${JSON.stringify(body.locations)}`
+  if (!peek(key)) {
+    const first = await send(body, options)
+    if (!lacksAddress(first)) return first
+  }
+  const second = await send(
+    { ...body, measurementOptions: { ...body.measurementOptions, ipVersion: 6 } },
+    options
+  ).catch((error: unknown) => {
+    // nobody looked for an ipv6 address, so whether the name has one is not known
+    if (error instanceof GlobalpingError && error.type === "no_probes_found") {
+      error.message =
+        "The name has no IPv4 address, and no probe with IPv6 is online in the places you picked."
+    }
+    throw error
+  })
+  // the next hop or tool skips the wasted round, for as long as a dns answer is kept
+  if (second.results.some(({ result }) => result.status === "finished")) {
+    await cached(key, { ttlMs: 60_000 }, async () => true)
+  }
+  return second
+}
+
+async function send<R extends MeasurementRequest>(
+  body: R,
+  { signal, onUpdate, onRequest }: MeasureOptions
+): Promise<MeasurementFor<R>> {
+  onRequest?.()
   const res = await requestRaw(`${GLOBALPING_API}/measurements`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authorization() },
@@ -154,7 +204,7 @@ export async function measure<R extends MeasurementRequest>(
     if (!poll.ok) throw await toError(poll)
     const measurement = (await poll.json()) as MeasurementFor<R>
     if (measurement.status !== "in-progress") return measurement
-    onUpdate?.(measurement)
+    if (!lacksAddress(measurement)) onUpdate?.(measurement)
     if (Date.now() > deadline) return measurement
     await sleep(500, signal)
   }

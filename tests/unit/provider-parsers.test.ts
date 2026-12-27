@@ -47,6 +47,13 @@ describe("team cymru", () => {
       parseAs("13335 | US | arin | 2010-07-14 | CLOUDFLARENET - Cloudflare, Inc., US")
     ).toMatchObject({ asn: 13335, holder: "CLOUDFLARENET - Cloudflare, Inc." })
   })
+
+  it("tells a free number from a new one nobody has named", () => {
+    expect(parseAs("31781 |  | arin |  |")).toBeNull()
+    for (const name of ["", " - , PE", "AS275149 - JDR23, PE"]) {
+      expect(parseAs(`275149 | PE | lacnic | 2026-12-23 | ${name}`)).toMatchObject({ holder: null })
+    }
+  })
 })
 
 describe("ripestat", () => {
@@ -56,6 +63,9 @@ describe("ripestat", () => {
       name: "Cloudflare, Inc.",
     })
     expect(splitHolder("FNAL-AS")).toEqual({ handle: "FNAL-AS", name: "FNAL-AS" })
+    // lacnic's contact handle is not the holder
+    expect(splitHolder("AS275809 - WILMA82")).toBeNull()
+    expect(splitHolder("AS18163-511 - ")).toBeNull()
   })
 
   it.each([
@@ -69,7 +79,7 @@ describe("ripestat", () => {
     ["G-Core Labs S.A.", "G-Core Labs S.A."],
     ["BT British Telecommunications Limited", "BT British Telecommunications Limited"],
   ])("reads the name out of ripe's own form: %s", (text, name) => {
-    expect(splitHolder(text).name).toBe(name)
+    expect(splitHolder(text)?.name).toBe(name)
   })
 
   it("separates prefixes that are still announced from ones withdrawn in the window", () => {

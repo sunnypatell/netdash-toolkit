@@ -3,7 +3,7 @@ import { blockText, parseResponseBlocks, type ResponseBlock } from "@/lib/http-h
 import { cached } from "@/lib/net/cache"
 import { getToken, GlobalpingError, isOpenPath, measure } from "@/lib/net/globalping/client"
 import { probeLabel, probeNetwork, toLocations } from "@/lib/net/globalping/locations"
-import { failureText, isFinished } from "@/lib/net/globalping/results"
+import { failureText, isFinished, lookupFailure } from "@/lib/net/globalping/results"
 import type { HttpOptions } from "@/lib/net/globalping/types"
 import { getText, isAbort, NetError } from "@/lib/net/request"
 import { hiddenReason } from "@/lib/net/special-use"
@@ -60,8 +60,14 @@ class SiteError extends NetError {
 }
 
 export function siteTrouble(output: string, port: string): [trouble: Trouble, clause: string] {
+  const text = failureText({ status: "failed", rawOutput: output })
+  const clause = text.charAt(0).toLowerCase() + text.slice(1).replace(/\.$/, "")
   if (/HTTP\/2 is not supported/i.test(output)) return ["no-h2", "it does not speak HTTP/2"]
-  if (/ENOTFOUND|ENODATA|NXDOMAIN|EAI_AGAIN|not known/i.test(output)) {
+  if (lookupFailure(output)) return ["dns", clause]
+  if (/only an IPv6 address/.test(output)) {
+    return ["other", "it has only an IPv6 address, and this device has no IPv6"]
+  }
+  if (/ENOTFOUND|ENODATA|NXDOMAIN|not known/i.test(output)) {
     return ["dns", "the name does not resolve"]
   }
   if (/private ip/i.test(output)) return ["private", "the name points to a private address"]
@@ -81,8 +87,7 @@ export function siteTrouble(output: string, port: string): [trouble: Trouble, cl
   if (/ECONNRESET|socket hang up/i.test(output)) {
     return ["other", "it closed the connection without answering"]
   }
-  const text = failureText({ status: "failed", rawOutput: output })
-  return ["other", text.charAt(0).toLowerCase() + text.slice(1)]
+  return ["other", clause]
 }
 
 function siteError(url: URL, output: string): SiteError {
@@ -99,7 +104,6 @@ async function askProbe(
   spend: () => void
 ): Promise<HttpExchange> {
   for (let retried = false; ; retried = true) {
-    spend()
     const measurement = await measure(
       {
         type: "http",
@@ -115,7 +119,7 @@ async function askProbe(
           },
         },
       },
-      { signal }
+      { signal, onRequest: spend }
     )
     const answer = measurement.results.at(0)
     if (!answer) throw new NetError("unreachable", "api.globalping.io", "No probe was free there")

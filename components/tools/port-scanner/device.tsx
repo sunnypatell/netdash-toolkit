@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { formatMs } from "@/lib/net/globalping/results"
-import { formatPortRanges, type DeviceScan } from "@/lib/port-probe"
+import { formatPortRanges, isUdpOnly, type DeviceScan } from "@/lib/port-probe"
 import { PortName, usePortNames } from "./port-name"
 import { StateMark } from "./state-mark"
 import { WorthClosing } from "./worth-closing"
@@ -88,7 +88,7 @@ export default function DeviceResult({ scan, busy }: { scan: DeviceScan; busy: b
       {!busy && (
         <>
           <WorthClosing
-            ports={open.map((report) => report.port)}
+            ports={open.map((report) => report.port).filter((port) => !isUdpOnly(port))}
             description="Fine on a trusted network. Make sure none of these is reachable from the internet."
           />
           {others.length > 0 && (

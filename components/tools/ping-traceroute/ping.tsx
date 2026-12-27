@@ -310,7 +310,7 @@ export default function PingPanel({
           )}
           {missing.length > 0 && (
             <p className="text-muted-foreground text-sm">
-              No probe was free in {missing.map(placeName).join(", ")}.
+              No probe could run this test in {missing.map(placeName).join(", ")}.
             </p>
           )}
           {!ping.busy && data && (

@@ -133,7 +133,7 @@ These are all the fixed outside services, and what each one learns besides your 
 
 <!-- egress:app:end -->
 
-Some hosts depend on what you look up: the registry and registrar of a domain, a site you enter in Is It Me or the Network?, and the host of a domain's BIMI logo if you choose to show it.
+Some hosts depend on what you look up: the registry and registrar of a domain, the national registry of an address or AS number, a site you enter in Is It Me or the Network?, and the host of a domain's BIMI logo if you choose to show it.
 
 The desktop app also reaches the hosts you name directly, the root and registry name servers when you trace a delegation, IANA's WHOIS server and the registry and registrar it leads to for WHOIS, and Team Cymru, through your DNS server, for the network of each router on a traceroute.
 

@@ -21,9 +21,11 @@ import {
   chainFindings,
   finalUrl,
   hopMark,
+  isOwnStep,
   pastWarning,
   REDIRECT_WORDS,
   siteOf,
+  staysOnHttps,
   totalTime,
   type HopMark,
   type HttpExchange,
@@ -79,6 +81,8 @@ const MARK: Record<HopMark, { label: string; variant: "outline" | "success" | "w
     "other-site": { label: "Another site", variant: "outline" },
     "same-site": null,
   }
+
+const STAYS = { label: "Browsers stay on https", variant: "outline" } as const
 
 export default function Chain({
   trace,
@@ -185,8 +189,12 @@ export default function Chain({
 
       <Section title="Step by step">
         <ol className="ml-1.5">
-          {hops.map((hop, index) => (
-            <Step key={index} hop={hop} next={hops[index + 1]?.url ?? trace.next ?? null} />
+          {hops.map((_, index) => (
+            <Step
+              key={index}
+              way={hops.slice(0, index + 1)}
+              next={hops[index + 1]?.url ?? trace.next ?? null}
+            />
           ))}
         </ol>
       </Section>
@@ -242,11 +250,18 @@ function Address({
   )
 }
 
-function Step({ hop, next }: { hop: HttpExchange; next: string | null }) {
+function Step({ way, next }: { way: HttpExchange[]; next: string | null }) {
+  const hop = way[way.length - 1]
   const { block, url, timings, ip } = hop
   const { meaning } = statusWords(block.status)
-  const moved = fieldValues(block, "location").length > 0 && REDIRECT_WORDS[block.status]
-  const mark = url && next && /^https?:/.test(next) ? MARK[hopMark(url, next)] : null
+  const moved =
+    fieldValues(block, "location").length > 0 &&
+    (isOwnStep(block)
+      ? "The browser made this step by itself, without asking the site"
+      : REDIRECT_WORDS[block.status])
+  const change = url && next && /^https?:/.test(next) ? hopMark(url, next) : null
+  const mark =
+    change === "downgrade" && next && staysOnHttps(way, next) ? STAYS : change && MARK[change]
   const stop = certificateStop(hop)
   const cookies = fieldValues(block, "set-cookie").length
   const facts = [

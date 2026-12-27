@@ -59,7 +59,7 @@ export function FindingList({
                 {finding.title}
               </p>
               {finding.evidence && (
-                <p className="text-muted-foreground font-mono text-xs wrap-anywhere">
+                <p className="text-muted-foreground font-mono text-xs wrap-anywhere whitespace-pre-line">
                   {finding.evidence}
                 </p>
               )}

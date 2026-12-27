@@ -47,7 +47,8 @@ export function Observatory({
           {data && data.grade !== ours.grade && (
             <p className="text-muted-foreground max-w-prose text-pretty">
               The two can differ when the site answers Mozilla&apos;s scanner in another way, when
-              you graded a page other than the front page, or because of the tests only it can run.
+              you graded a page other than the front page, because of the tests only it can run, or
+              where the grade above follows browsers instead of its rules.
             </p>
           )}
         </div>

@@ -7,6 +7,7 @@ import {
   digLine,
   digText,
   mailProvider,
+  mailRoute,
   nsProvider,
   readRecord,
   recordNote,
@@ -223,7 +224,63 @@ describe("words for people", () => {
     expect(nsProvider("ns-421.awsdns-52.com.")).toBe("Amazon Route 53")
     expect(nsProvider("dns1.p08.nsone.net")).toBe("NS1")
     expect(nsProvider("notcloudflare.com")).toBeNull()
+    expect(nsProvider("ns1-04.azure-dns.com")).toBe("Azure DNS")
+    expect(nsProvider("pdns196.ultradns.biz.")).toBe("UltraDNS")
     expect(aliasProvider("d111111abcdef8.cloudfront.net.")).toBe("Amazon CloudFront")
+  })
+
+  it("sends mail to the lowest preference, whatever the order of the answer (rfc 5321 5.1)", () => {
+    const verisign = [
+      "50 citadel.verisign.net.",
+      "15 Pigeon.verisign.com.",
+      "100 modor.verisign.net.",
+      "15 eagle.verisign.com.",
+    ]
+    expect(mailRoute(verisign).who).toBe("pigeon.verisign.com and eagle.verisign.com")
+    expect(mailRoute(verisign).hosts).toHaveLength(4)
+    expect(mailRoute(["20 aspmx.l.google.com.", "9 mx1.paypal.example."])).toMatchObject({
+      providers: [],
+      who: "mx1.paypal.example",
+    })
+    // equal rank, and only one of them recognised
+    expect(mailRoute(["5 mx1.feishu.cn.", "5 aspmx.l.google.com."]).who).toBe(
+      "mx1.feishu.cn and Google Workspace"
+    )
+    expect(mailRoute(["1 a.x.", "1 b.x.", "1 c.x.", "1 d.x."]).who).toBe("a.x and 3 more servers")
+    expect(mailRoute(["0 ."])).toEqual({ hosts: [], providers: [], who: "" })
+  })
+
+  it("says who an spf record lets in, whichever way it names them (rfc 7208)", () => {
+    const note = (value: string) => txtMeaning("example.com", value)?.note
+    expect(
+      note("v=spf1 ip4:192.0.2.0/24 include:_spf.google.com include:mail.zendesk.com -all")
+    ).toBe(
+      "Lets Google Workspace, Zendesk, and the servers it lists itself send mail for the domain. Mail from anywhere else is rejected."
+    )
+    expect(note("v=spf1 +mx ip6:2001:db8::/32 ~all")).toBe(
+      "Lets the servers it lists send mail for the domain. Mail from anywhere else is marked as suspect."
+    )
+    // "?" lets nobody in, and nothing after all counts
+    expect(
+      note("v=spf1 a:mx.example.com ?include:sent-via.netsuite.com -all include:x.example")
+    ).toBe(
+      "Lets the servers it lists send mail for the domain. Takes no position on mail from sent-via.netsuite.com. Mail from anywhere else is rejected."
+    )
+    expect(note("v=spf1 ~all")).toBe(
+      "Names no servers that may send mail. Mail from anywhere is marked as suspect."
+    )
+    expect(note("v=spf1 include:_spf.google.com redirect=_spf.example.net")).toBe(
+      "Lets Google Workspace send mail for the domain. For mail from anywhere else, the rules come from _spf.example.net."
+    )
+  })
+
+  it("does not describe a tested dmarc policy as applied (rfc 9989 4.7)", () => {
+    const note = (value: string) => txtMeaning("_dmarc.example.com", value)?.note
+    expect(note("v=DMARC1; p=quarantine; sp=none; t=y; rua=mailto:a@example.com")).toMatch(
+      /being tested \(t=y\).*delivered as usual/
+    )
+    expect(note("v=DMARC1; p=reject; t=y")).toMatch(/being tested.*to spam for now/)
+    expect(note("v=DMARC1; p=reject; t=n")).toBe("Mail that fails the checks is refused.")
   })
 
   it("labels txt records by what they are for", () => {

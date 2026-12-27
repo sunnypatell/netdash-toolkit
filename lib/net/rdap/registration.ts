@@ -3,13 +3,15 @@ import { cached } from "@/lib/net/cache"
 import { resolveDns } from "@/lib/net/doh"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { backendOf, rdapRoute, tldOf } from "@/lib/net/rdap/route"
-import { HANDLE, hostName, readWhois, type UnreadField } from "@/lib/net/rdap/whois-text"
+import { BARE_HOST, HANDLE, hostName, readWhois, type UnreadField } from "@/lib/net/rdap/whois-text"
 import { NetError, describeNetError, getJson, getText, requestRaw } from "@/lib/net/request"
 import { specialUse } from "@/lib/net/special-use"
 import { unicodeHost } from "@/lib/punycode"
 import {
+  EMAIL,
   PLACEHOLDER,
   abuseEmails,
+  addEmail,
   contactName,
   eventDate,
   findHolder,
@@ -69,6 +71,8 @@ export interface Registration {
   withheld: string[]
   // stated in the raw answer, in a form this app cannot read
   unread?: UnreadField[]
+  // the relay that read it hands on only part, so a gap says nothing about the registry
+  partial?: boolean
   // where the registrar publishes its own copy of the record
   registrarUrl?: string
   // a whois server has no page to link to
@@ -148,7 +152,6 @@ interface WhoDatContact {
   email: string | null
   phone: string | null
   address?: Record<string, string | null> | null
-  redacted?: boolean
 }
 
 export interface WhoDatResult {
@@ -167,6 +170,7 @@ export interface WhoDatResult {
   dnssec: { signed: boolean | null }
   dates: { created: string | null; updated: string | null; expires: string | null }
   contacts?: Partial<Record<"registrant" | "admin" | "tech" | "billing", WhoDatContact>>
+  meta?: { source?: string }
 }
 
 function whoDatContact(role: string, contact: WhoDatContact | undefined): ParsedContact[] {
@@ -178,12 +182,17 @@ function whoDatContact(role: string, contact: WhoDatContact | undefined): Parsed
     roles: [role],
     name: named(contact.name),
     organization: named(contact.organization),
-    emails: [keep(contact.email)].filter((value) => value !== undefined),
+    emails: [],
     phones: [keep(contact.phone)].filter((value) => value !== undefined),
     address: address.length > 0 ? address.join(", ") : undefined,
-    withheld: Boolean(contact.redacted) || PLACEHOLDER.test(pretty(contact)),
+    // its own "redacted" flag is set on every contact it read nothing for
+    withheld: [contact.name, contact.organization, contact.email, contact.phone, ...address].some(
+      (value) => value && PLACEHOLDER.test(value)
+    ),
     depth: 0,
   }
+  const email = keep(contact.email)
+  if (email) addEmail(parsed, email)
   return [parsed]
 }
 
@@ -201,6 +210,8 @@ export function registrationFromWhoDat(domain: string, data: WhoDatResult): Regi
   const { registrar } = data
   const holder = findHolder(contacts)
   const { name, organization } = data.contacts?.registrant ?? {}
+  // from a whois text it says "not signed" also when the text does not mention dnssec
+  const unsaid = !data.isRegistered || (data.meta?.source === "whois" && !data.dnssec.signed)
   return {
     ...empty(domain),
     state: data.isRegistered ? "registered" : "not-registered",
@@ -216,13 +227,18 @@ export function registrationFromWhoDat(domain: string, data: WhoDatResult): Regi
     holder,
     unread: !holder && HANDLE.test(organization ?? name ?? "") ? ["holder"] : undefined,
     contacts,
-    abuse: registrar.abuseEmail ? [registrar.abuseEmail] : [],
+    abuse: EMAIL.test(registrar.abuseEmail ?? "") ? [registrar.abuseEmail!] : [],
     created: validDate(data.dates.created),
-    updated: validDate(data.dates.updated),
+    // nic.lv stamps its whole database with one time, which is not when this name changed
+    updated: domain.endsWith(".lv") ? undefined : validDate(data.dates.updated),
     expires: validDate(data.dates.expires),
     status: unique(data.status.map(normalizeStatus)),
-    nameservers: unique(data.nameservers.map((ns) => hostName(ns.name))),
-    signed: data.isRegistered ? data.dnssec.signed : null,
+    // dns.lu puts addresses behind each host, and the relay lists those as servers too
+    nameservers: unique(
+      data.nameservers.flatMap(({ name }) => (BARE_HOST.test(name) ? hostName(name) : []))
+    ),
+    signed: unsaid ? null : data.dnssec.signed,
+    partial: data.isRegistered || undefined,
     withheld: data.isRegistered ? withheldFields({}, contacts) : [],
     source: { host, url: `${WHO_DAT_ENDPOINT}/${domain}` },
     raw: [{ host, text: pretty(data) }],

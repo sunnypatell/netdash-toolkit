@@ -99,13 +99,20 @@ function summarize(
   const live = checked.filter((check) => check.state === "resolves").length + untested
   const wild = checked.filter((check) => check.state === "catch-all").length
   const look = checked.filter((check) => check.worthChecking).length
+  const failed = checked.filter((check) => check.state === "unknown").length
   const total = `${names.length.toLocaleString("en")} ${names.length === 1 ? "name" : "names"} found.`
   const state =
-    checked.length === 0
+    failed === checked.length
       ? ""
       : checked.length === names.length
         ? ` ${live.toLocaleString("en")} ${live === 1 ? "resolves" : "resolve"} now.`
         : ` ${live.toLocaleString("en")} of the ${checked.length.toLocaleString("en")} checked so far ${live === 1 ? "resolves" : "resolve"}.`
+  const unchecked =
+    failed === 0
+      ? ""
+      : failed === names.length
+        ? ` ${failed === 1 ? "It" : "None of them"} could${failed === 1 ? " not" : ""} be checked, because DNS gave no usable answer.`
+        : ` ${failed.toLocaleString("en")} could not be checked.`
   const wildcard =
     wild === 0
       ? ""
@@ -120,7 +127,7 @@ function summarize(
       : look === 1
         ? " One broken alias is worth checking."
         : ` ${look} broken aliases are worth checking.`
-  return `${total}${state}${unsure}${wildcard}${broken}${busy ? "" : partial}`
+  return `${total}${state}${unsure}${wildcard}${unchecked}${broken}${busy ? "" : partial}`
 }
 
 // the www of a site is one of its subdomains, not the place to look for them

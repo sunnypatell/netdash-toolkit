@@ -17,7 +17,8 @@ export interface TraceStep {
   server: string
   ms: number | null
   status: string
-  kind: "referral" | "answer" | "empty"
+  // lame: named for this zone but points elsewhere. failed: an error, so it may still hold the zone
+  kind: "referral" | "answer" | "empty" | "lame" | "failed"
   // a referral's child zone and the servers it names
   child: string | null
   servers: string[]
@@ -64,6 +65,9 @@ interface RawStep {
 
 const cleanName = (name: string) => (name === "." ? name : stripDot(name).toLowerCase())
 
+const isWithin = (name: string, zone: string) =>
+  zone === "." || name === zone || name.endsWith(`.${zone}`)
+
 export function readTrace(raw: readonly RawStep[], name: string, type: string): TraceStep[] {
   const steps: TraceStep[] = []
   let zone = "."
@@ -74,7 +78,12 @@ export function readTrace(raw: readonly RawStep[], name: string, type: string): 
     const records = hop.records.filter(
       (record) => record.name === name && (record.type === type || record.type === "CNAME")
     )
-    const child = nameServers.find((record) => record.name !== zone)?.name ?? null
+    // only a zone below this one, and above the name, is a way forward
+    const child =
+      nameServers.find(
+        (record) =>
+          record.name !== zone && isWithin(record.name, zone) && isWithin(name, record.name)
+      )?.name ?? null
     const base = {
       zone,
       server: cleanName(hop.server),
@@ -83,7 +92,7 @@ export function readTrace(raw: readonly RawStep[], name: string, type: string): 
       signed: hop.records.some((record) => record.type === "DS"),
     }
     // a parent's referral looks like an answer to an ns question, except that it is not authoritative
-    if (records.length > 0 && (type !== "NS" || (hop.authoritative ?? zone === name))) {
+    if (records.length > 0 && (type !== "NS" || zone === name || hop.authoritative)) {
       steps.push({ ...base, kind: "answer", child: null, servers: [], records })
     } else if (child) {
       steps.push({
@@ -95,7 +104,10 @@ export function readTrace(raw: readonly RawStep[], name: string, type: string): 
       })
       zone = child
     } else {
-      steps.push({ ...base, kind: "empty", child: null, servers: [], records: [] })
+      const failed = !["NOERROR", "NXDOMAIN"].includes(hop.status)
+      const lame = nameServers.some((record) => record.name !== zone)
+      const kind = failed ? "failed" : lame ? "lame" : "empty"
+      steps.push({ ...base, kind, child: null, servers: [], records: [] })
     }
   })
   return steps
@@ -212,14 +224,31 @@ export function traceSentence({ steps, name, type }: Trace): string {
       ? `The delegation works: the root leads to ${zones.join(", then ")}.`
       : "The root servers answer this one themselves."
   }
+  const at = last.zone === "." ? "the root" : last.zone
   if (last.kind === "referral") {
     const dead =
       last.servers.length === 1
         ? `${last.servers[0]} for ${last.child}, which gave no answer`
         : `${last.servers.length} servers for ${last.child}, and none of them gave an answer`
-    return `The walk stops after ${last.zone === "." ? "the root" : last.zone}: it names ${dead}.`
+    return `The walk stops after ${at}: it names ${dead}.`
   }
-  return `The delegation works down to ${last.zone === "." ? "the root" : last.zone}, which has no ${type} record for ${name} (${last.status}).`
+  if (last.kind === "lame" || last.kind === "failed") {
+    const lame = last.kind === "lame"
+    const reply = lame ? "only points back up the tree" : `answers ${last.status}`
+    // a server can refuse or fail one record type and answer the rest (rfc 8906 3.1.2)
+    const meaning = lame
+      ? `That server is listed for ${at} but does not answer for it.`
+      : last.status === "REFUSED"
+        ? `A refusal can mean that the server does not hold ${at}, or only that it will not answer this record type or this asker.`
+        : "That server failed on this question, but may answer for other record types."
+    return [
+      `The walk stops at ${at}: ${last.server} ${reply}, so nothing is known about the ${type} record for ${name}.`,
+      last.zone !== "." && meaning,
+    ]
+      .filter(Boolean)
+      .join(" ")
+  }
+  return `The delegation works down to ${at}, which has no ${type} record for ${name} (${last.status}).`
 }
 
 export interface DelegationCheck {

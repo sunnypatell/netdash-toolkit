@@ -157,7 +157,7 @@ describe("sources", () => {
 describe("checkHost", () => {
   type Zone = Record<string, { Status?: number; Answer?: [type: number, data: string][] }>
 
-  // name to answer, for both A and AAAA; anything else does not exist
+  // name, or name and type, to answer; anything else does not exist
   function stubDns(zone: Zone) {
     vi.stubGlobal(
       "fetch",
@@ -165,7 +165,7 @@ describe("checkHost", () => {
         const query = new URL(url).searchParams
         const name = query.get("name") ?? ""
         const wanted = query.get("type") === "AAAA" ? 28 : query.get("type") === "NS" ? 2 : 1
-        const entry = zone[name] ?? { Status: 3 }
+        const entry = zone[`${name} ${query.get("type")}`] ?? zone[name] ?? { Status: 3 }
         const Answer = (entry.Answer ?? [])
           .filter(([type]) => type === 5 || type === wanted)
           .map(([type, data]) => ({ name, type, TTL: 60, data }))
@@ -242,6 +242,27 @@ describe("checkHost", () => {
   it("keeps a resolver failure apart from a name that is gone", async () => {
     stubDns({ "www.example.com": { Status: 2 } })
     expect((await checkHost("www.example.com", noWildcard, never)).state).toBe("unknown")
+    // no ipv4 address, and nothing known about ipv6
+    stubDns({ "v6.example.com": {}, "v6.example.com AAAA": { Status: 2 } })
+    expect((await checkHost("v6.example.com", noWildcard, never)).state).toBe("unknown")
+    stubDns({
+      "v4.example.com": { Answer: [[1, "192.0.2.1"]] },
+      "v4.example.com AAAA": { Status: 2 },
+    })
+    expect((await checkHost("v4.example.com", noWildcard, never)).state).toBe("resolves")
+  })
+
+  it("does not take a servfail in the wildcard test for no wildcard", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const name = new URL(url).searchParams.get("name") ?? ""
+        const Answer = [{ name, type: 1, TTL: 60, data: "192.0.2.1" }]
+        return Response.json(name === "www.example.com" ? { Status: 0, Answer } : { Status: 2 })
+      })
+    )
+    const probe = wildcardProbe("example.com")
+    expect((await checkHost("www.example.com", probe, never)).state).toBe("untested")
   })
 
   it("marks a broken alias to a reusable hosting name as worth checking", async () => {

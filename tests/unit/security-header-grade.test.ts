@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { reviewSecurity } from "@/components/tools/security-headers/review"
 import { sortFindings } from "@/lib/findings"
 import { parseResponseBlocks } from "@/lib/http-header-parse"
+import { parseCookie } from "@/lib/http-response"
 import { traceFromPaste } from "@/lib/redirect-chain"
 import {
   assessBlock,
@@ -9,6 +10,7 @@ import {
   gradeBlock,
   gradeFindings,
   gradeFor,
+  hstsReach,
   preloadChecks,
   type GradeContext,
 } from "@/lib/security-header-grade"
@@ -61,6 +63,54 @@ describe("strict-transport-security (rfc 6797)", () => {
     expect(assess([`${HSTS}: max-age=100; max-age=200`])(HSTS).verdict).toBe("ineffective")
   })
 
+  // chromium with a trusted certificate kept a rule for the first list and for none of the second
+  it("ignores the whole header for one bad directive, and forgives what browsers forgive", () => {
+    for (const rest of [
+      "",
+      ";",
+      "; preload; preload",
+      '; foo="a, b"; foo="c;d"',
+      " ; includeSubDomains",
+    ]) {
+      expect(points(HSTS, `max-age=31536000${rest}`), rest).toBe(0)
+    }
+    for (const rest of [
+      " includeSubDomains",
+      ", includeSubDomains",
+      "; includeSubDomains, preload",
+      "; includeSubDomains preload",
+      "; includeSubDomains, max-age=31536000; includeSubDomains",
+      "; includeSubDomains=1",
+      "; preload=a b",
+      "; foo=",
+      '; "preload"',
+    ]) {
+      expect(points(HSTS, `max-age=31536000${rest}`), rest).toBe(-20)
+    }
+  })
+
+  it("names a repair only when it is the right one", () => {
+    const hint = (value: string) =>
+      /whole header\.(.*)$/.exec(assess([`${HSTS}: ${value}`])(HSTS).detail)?.[1].trim()
+    expect(hint('"max-age=31536000; includeSubDomains"')).toBe("Remove the quotes.")
+    expect(hint('max-age=31536000; preload"')).toBe("Remove the quotes.")
+    expect(hint("max-age=31536000 includeSubDomains")).toBe("Put a semicolon between its parts.")
+    expect(hint("includeSubDomains, max-age=31536000")).toBe("Put a semicolon between its parts.")
+    expect(hint("max-age=600; preload, max-age=600")).toMatch(/^It looks like two copies/)
+    for (const value of ["max-age 31536000", "max-age=31,536,000", "max-age=1 year"]) {
+      expect(hint(value), value).toBe("")
+    }
+  })
+
+  // net-internals and the profile on disk show 365 days in chromium, whatever is sent
+  it("says when chrome forgets a long rule earlier", () => {
+    const detail = (seconds: number) => assess([`${HSTS}: max-age=${seconds}`])(HSTS).detail
+    expect(detail(63072000)).toBe(
+      "Browsers use https for 2 years after a visit. Chrome stops at 1 year."
+    )
+    expect(detail(31536000)).toBe("Browsers use https for 1 year after a visit.")
+  })
+
   it("accepts a quoted max-age and takes points off a short one", () => {
     expect(assess([`${HSTS}: max-age="600"`])(HSTS)).toMatchObject({
       verdict: "effective",
@@ -74,6 +124,16 @@ describe("strict-transport-security (rfc 6797)", () => {
     const value = "max-age=31536000"
     expect(points(HSTS, value, { https: false })).toBe(-20)
     expect(points(HSTS, value, { certificateOk: false })).toBe(-20)
+  })
+
+  it("does not ask an address for a rule that only names can have (8.1.1)", () => {
+    for (const host of ["203.0.113.9", "[2001:db8::1]"]) {
+      expect(assess([], { host })(HSTS)).toMatchObject({ verdict: "not-scored", points: 0 })
+      const sent = assess([`${HSTS}: max-age=31536000`], { host })(HSTS)
+      expect(sent).toMatchObject({ verdict: "ineffective", points: 0 })
+      expect(sent.fix).toBeUndefined()
+    }
+    expect(assess([], { host: "example.com" })(HSTS).points).toBe(-20)
   })
 })
 
@@ -124,6 +184,45 @@ describe("content-security-policy (csp level 3)", () => {
       )
     ).toBe(5)
     expect(both("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'")).toBe(-20)
+  })
+
+  // chromium ran the inline script of a page with these two headers
+  it.each([
+    ["script-src 'self' 'unsafe-inline'", -20],
+    ["script-src http://js.example", -20],
+    ["script-src 'self' 'unsafe-eval'", -10],
+  ])("is not talked out of %s by a policy that says nothing about scripts", (hole, expected) => {
+    for (const other of ["frame-ancestors 'self'", "upgrade-insecure-requests"]) {
+      const lines = [`${CSP}: ${other}`, `${CSP}: default-src 'self'; ${hole}`]
+      expect(assess(lines)(CSP).points, other).toBe(expected)
+      expect(assess(lines.toReversed())(CSP).points, other).toBe(expected)
+    }
+  })
+
+  // each of these ran, or was stopped, in chromium, firefox and webkit
+  it.each([
+    ["script-src 'self'; script-src-elem 'self' 'unsafe-inline'", -20],
+    ["script-src 'self'; script-src-elem *", -20],
+    ["script-src 'self'; script-src-attr 'unsafe-inline'", -20],
+    ["script-src-elem 'self'", -20],
+    ["script-src-elem 'self'; script-src-attr 'none'", -10],
+    ["script-src 'self' 'unsafe-inline'; script-src-elem 'self'; script-src-attr 'none'", 5],
+    ["script-src 'strict-dynamic'; script-src-elem 'self'", 5],
+    ["script-src-elem 'nonce-a' 'strict-dynamic' http:; script-src 'self'", 5],
+    ["script-src http://js.example; script-src-elem 'self'", 5],
+    ["script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'", 0],
+    ["script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'", 0],
+  ])("goes by -elem and -attr where they are set: %s", (policy, expected) => {
+    const rest = policy.includes("style-src") ? "" : "; style-src 'self'"
+    expect(points(CSP, `${policy}; object-src 'none'${rest}`)).toBe(expected)
+  })
+
+  it("scores a sandbox the same in a header of its own", () => {
+    const rules = "script-src 'self'; style-src 'self'"
+    const sandbox = "sandbox allow-scripts allow-same-origin"
+    expect(points(CSP, `${sandbox}; ${rules}`)).toBe(5)
+    expect(assess([`${CSP}: ${sandbox}`, `${CSP}: ${rules}`])(CSP).points).toBe(5)
+    expect(points(CSP, rules)).toBe(-20)
   })
 
   it("ignores a policy inside an html comment", () => {
@@ -224,6 +323,25 @@ describe("referrer-policy", () => {
 })
 
 describe("cross-origin isolation headers", () => {
+  // chromium, firefox and webkit acted on the first two and on none of the rest
+  it("accepts only the exact spelling browsers accept", () => {
+    const COOP = "cross-origin-opener-policy"
+    expect(points(COOP, 'same-origin; report-to="x"')).toBe(10)
+    expect(points("cross-origin-embedder-policy", 'require-corp;report-to="x"')).toBe(10)
+    for (const [key, value] of [
+      [COOP, "Same-Origin"],
+      [COOP, "same-origin;"],
+      [COOP, "same-origin; report-to='x'"],
+      ["cross-origin-embedder-policy", "Require-Corp"],
+      ["cross-origin-embedder-policy", "require-corp;"],
+      ["cross-origin-resource-policy", "Same-Origin"],
+      ["cross-origin-resource-policy", "same-origin;"],
+      ["cross-origin-resource-policy", 'same-origin; report-to="x"'],
+    ]) {
+      expect(points(key, value), `${key}: ${value}`).toBe(-5)
+    }
+  })
+
   it("gives extra points for real isolation only", () => {
     const COOP = "cross-origin-opener-policy"
     expect(points(COOP, "same-origin")).toBe(10)
@@ -235,6 +353,41 @@ describe("cross-origin isolation headers", () => {
     expect(points("cross-origin-embedder-policy", "credentialless")).toBe(10)
     expect(points("cross-origin-resource-policy", "cross-origin")).toBe(0)
     expect(assess([])(COOP)).toMatchObject({ verdict: "not-scored", points: 0 })
+    // html obtains the opener and embedder policies in a secure context only
+    expect(points(COOP, "same-origin", { https: false })).toBe(0)
+    expect(points(COOP, "same-origin", { https: false, host: "localhost.example.com" })).toBe(0)
+    // chromium, firefox and webkit isolate a plain http page on these
+    for (const host of ["localhost", "app.localhost", "127.0.0.1", "[::1]"]) {
+      expect(points(COOP, "same-origin", { https: false, host }), host).toBe(10)
+      expect(points("cross-origin-embedder-policy", "require-corp", { https: false, host })).toBe(
+        10
+      )
+    }
+    expect(points("cross-origin-resource-policy", "same-origin", { https: false })).toBe(10)
+  })
+})
+
+describe("permissions-policy", () => {
+  const PP = "permissions-policy"
+  const detail = (value: string) => assess([`${PP}: ${value}`])(PP).detail
+
+  it("counts a feature open to every site as no limit", () => {
+    const ignored = "Firefox and Safari ignore this header."
+    expect(detail("camera=(), usb=(self)")).toBe(`2 browser features are limited. ${ignored}`)
+    expect(detail("camera=(), usb=*;report-to=x, midi=(self *)")).toBe(
+      `1 browser feature is limited, 2 opened to every site. ${ignored}`
+    )
+    expect(assess([`${PP}: ch-ua-arch=*, ch-ua-model=*`])(PP)).toMatchObject({
+      verdict: "ineffective",
+      points: 0,
+      detail: "2 browser features are opened to every site, and none is limited.",
+    })
+  })
+
+  it("is dropped whole for one bad entry, as browsers do", () => {
+    for (const value of ["camera=(), usb 'none'", "camera=(),", "Camera=()", "usb=('self')"]) {
+      expect(detail(value), value).toMatch(/drop the whole header/)
+    }
   })
 })
 
@@ -256,6 +409,42 @@ describe("cookies", () => {
     ["sessionid=; Max-Age=0", false, 0],
   ])("scores %s, hsts %s, as %i", (line, hsts, expected) => {
     expect(cookie(line, hsts)).toBe(expected)
+  })
+
+  it("does not say a cookie goes over http while a short https rule is in force", () => {
+    const lines = [
+      "strict-transport-security: max-age=2592000",
+      "set-cookie: sessionid=1; HttpOnly",
+    ]
+    expect(assess(lines)("set-cookie")).toMatchObject({
+      points: -40,
+      detail:
+        "A login cookie has no Secure flag. Only HSTS protects it, and for less than six months.",
+    })
+  })
+
+  // rfc 6265 5.3; observatory's own cookie jar drops them too
+  it("does not grade a cookie browsers throw away", () => {
+    const grade = (line: string, host?: string) =>
+      assess([`set-cookie: ${line}`], { host })("set-cookie").points
+    const other = "session=1; Domain=other.example; Path=/"
+    expect(grade(other, "shop.example")).toBe(0)
+    // a paste that names no address cannot show it
+    expect(grade(other)).toBe(-40)
+    expect(grade("session=1; Domain=shop.example", "www.shop.example")).toBe(-40)
+    expect(grade("__Host-session=1; Secure; Domain=shop.example", "shop.example")).toBe(0)
+  })
+
+  // rfc 6797 14.4
+  it("knows which cookies the https rule cannot cover", () => {
+    const reach = (hsts: string, line: string, host?: string) =>
+      hstsReach(blockOf([`strict-transport-security: ${hsts}`]), { host })(parseCookie(line)!)
+    const [short, all] = ["max-age=2592000", "max-age=2592000; includeSubDomains"]
+    expect(reach(short, "a=1")).toBe("all")
+    expect(reach("max-age=0", "a=1")).toBe("none")
+    expect(reach(short, "a=1; Domain=example.com")).toBe("some")
+    expect(reach(all, "a=1; Domain=.Example.com", "example.com")).toBe("all")
+    expect(reach(all, "a=1; Domain=example.com", "www.example.com")).toBe("some")
   })
 })
 
@@ -360,6 +549,17 @@ describe("gradeFindings", () => {
       "No Content-Security-Policy"
     )
   })
+
+  it("offers no line that would not help or would do harm", () => {
+    const fix = (line: string, key: string, context?: GradeContext) =>
+      assess([line], context)(key).fix
+    const XFO = "x-frame-options"
+    const HSTS = "strict-transport-security"
+    expect(fix("content-security-policy: frame-ancestors *", XFO)).toBeUndefined()
+    expect(fix(`${XFO}: ALLOW-FROM https://partner.example`, XFO)).toBeUndefined()
+    expect(fix(`${HSTS}: max-age=31536000`, HSTS, { certificateOk: false })).toBeUndefined()
+    expect(fix(`${XFO}: bogus`, XFO)).toBe("X-Frame-Options: SAMEORIGIN")
+  })
 })
 
 describe("reviewSecurity", () => {
@@ -380,6 +580,13 @@ describe("reviewSecurity", () => {
       "content-security-policy"
     )
     expect(ids("script-src 'unsafe-inline'")).not.toContain("content-security-policy")
+  })
+
+  it("marks the lines that take the place of one sent already", () => {
+    const { missing } = review(["HTTP/2 200", "x-frame-options: bogus", "referrer-policy: x"])
+    const replaced = missing.filter(({ replaces }) => replaces).map(({ name }) => name)
+    expect(replaced).toEqual(["X-Frame-Options", "Referrer-Policy"])
+    expect(missing.map(({ name }) => name)).toContain("Strict-Transport-Security")
   })
 
   it("puts a refused certificate before every header", () => {

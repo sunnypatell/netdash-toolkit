@@ -8,8 +8,7 @@ import { SourceNote } from "@/components/net/source-note"
 import { Button } from "@/components/ui/button"
 import { parseCpe } from "@/lib/net/providers/cve"
 import { softwareName, type Exposure as ShodanExposure } from "@/lib/net/providers/internetdb"
-import { OUTSIDE_PORT_LIMIT, seenSentence, type Exposure } from "@/lib/port-probe"
-import { portEntry } from "@/lib/reference/service-ports"
+import { OUTSIDE_PORT_LIMIT, isUdpOnly, seenSentence, type Exposure } from "@/lib/port-probe"
 import { PortName, usePortNames } from "./port-name"
 
 const CVES_SHOWN = 12
@@ -64,9 +63,7 @@ function Record({
   const names = usePortNames(record?.ports ?? [])
   const { lead, rest } = seenSentence(host, ip, record)
   // a tcp test learns nothing from a service that only speaks udp
-  const next = (record?.ports ?? []).filter(
-    (port) => !tested.includes(port) && portEntry(port)?.protocol !== "UDP"
-  )
+  const next = (record?.ports ?? []).filter((port) => !tested.includes(port) && !isUdpOnly(port))
   const batch = next.slice(0, OUTSIDE_PORT_LIMIT)
 
   return (

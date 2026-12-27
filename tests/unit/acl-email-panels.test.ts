@@ -112,6 +112,33 @@ describe("email report states what it actually found", () => {
     expect(screen.getByText("3 of 10 DNS lookups")).toBeTruthy()
   })
 
+  it("claims no count of allowed servers when the spf record depends on the sender", async () => {
+    const zone = { ...MAIL_ZONE, "TXT example.com": ["v=spf1 include:%{i}.x.example -all"] }
+    const { container } = render(await emailReport(zone))
+    const text = container.querySelector("#spf")?.textContent
+    expect(text).toContain("At least 1 of 10 DNS lookups")
+    expect(text).toContain("Which servers it allows depends on who is sending")
+  })
+
+  it("explains the end of an included record apart from the end of the main one", async () => {
+    const { container } = render(await emailReport(MAIL_ZONE))
+    const text = container.querySelector("#spf")?.textContent ?? ""
+    expect(text.match(/Ends this list\./g)).toHaveLength(1)
+    expect(text.match(/Mail from any other server fails\./g)).toHaveLength(1)
+  })
+
+  it("does not take a revoked wildcard for a domain that signs nothing when it sends mail", async () => {
+    const revoked = { "TXT no-such-selector-7f3a._domainkey.example.com": ["v=DKIM1; p="] }
+    const dkim = async (zone: Record<string, string[]>) => {
+      const { container } = render(await emailReport({ ...zone, ...revoked }))
+      return container.querySelector("#dkim")?.textContent
+    }
+    const { "TXT s1._domainkey.example.com": _, ...sends } = MAIL_ZONE
+    expect(await dkim(sends)).toMatch(/revokes every selector that has no record of its own\.$/)
+    const silent = { "MX example.com": ["0 ."], "TXT example.com": ["v=spf1 -all"] }
+    expect(await dkim(silent)).toMatch(/of its own, which is how a domain says it signs no mail/)
+  })
+
   it("marks a dkim key in testing mode", async () => {
     render(await emailReport(MAIL_ZONE, ["s1"]))
     expect(screen.getByText("testing")).toBeTruthy()

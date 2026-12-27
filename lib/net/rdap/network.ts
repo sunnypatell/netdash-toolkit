@@ -1,6 +1,6 @@
 import { cached } from "@/lib/net/cache"
 import { addressToBigInt, bigIntToAddress, blockAt, lastAddress } from "@/lib/net/cidr"
-import { NetError, request, requestRaw } from "@/lib/net/request"
+import { NetError, request } from "@/lib/net/request"
 import { specialAsnUse } from "@/lib/net/special-use"
 import { nonPublicReason, targetText, type Target } from "@/lib/net/target"
 import {
@@ -131,12 +131,31 @@ const pathOf = (target: NetworkTarget) =>
 export const holderName = (record: NetworkRecord): string | undefined =>
   contactName(record.holder) ?? record.name
 
-async function ask(path: string, signal: AbortSignal): Promise<Response> {
+// the holder as an organisation; a registry sometimes lists only its own maintainer object
+export const organizationOf = (record: NetworkRecord | null): string | null =>
+  record?.holder?.kind === "org" ? (contactName(record.holder) ?? null) : null
+
+// apnic answers with the whole block when it has nothing on the one number, taken or free
+export const isPool = (record: NetworkRecord) =>
+  record.kind === "asn" && record.range !== undefined && !holderName(record)
+
+const isNotFound = (error: unknown) => error instanceof NetError && error.kind === "not-found"
+
+async function ask(target: NetworkTarget, signal: AbortSignal): Promise<Response> {
+  const path = pathOf(target)
   const options = { signal, timeoutMs: 10_000, headers: { Accept: "application/rdap+json" } }
-  const first = await requestRaw(`${ARIN_RDAP_ENDPOINT}/${path}`, options).catch(() => null)
-  signal.throwIfAborted()
-  if (first && first.status < 500 && first.status !== 429) return first
-  return request(`${RIPE_RDAP_ENDPOINT}/${path}`, options)
+  try {
+    return await request(`${ARIN_RDAP_ENDPOINT}/${path}`, options)
+  } catch (first) {
+    signal.throwIfAborted()
+    // neither has heard of the newest blocks the others were given, so a 404 only counts from both
+    return await request(`${RIPE_RDAP_ENDPOINT}/${path}`, options).catch((second: unknown) => {
+      if (!isNotFound(second)) throw second
+      if (!isNotFound(first)) throw first
+      const message = `No regional registry has a record of ${targetText(target)}.`
+      throw new NetError("not-found", new URL(ARIN_RDAP_ENDPOINT).host, message, { status: 404 })
+    })
+  }
 }
 
 export function lookupNetwork(target: NetworkTarget, signal?: AbortSignal): Promise<NetworkRecord> {
@@ -145,20 +164,22 @@ export function lookupNetwork(target: NetworkTarget, signal?: AbortSignal): Prom
     `rdap:${path}`,
     { ttlMs: 10 * 60_000 },
     async (inner) => {
-      const res = await ask(path, inner)
+      const res = await ask(target, inner)
       // the redirect target is the registry that answered
       const url = res.url || `${ARIN_RDAP_ENDPOINT}/${path}`
       const { host } = new URL(url)
-      if (res.status === 404) {
-        const message = `No regional registry has a record of ${targetText(target)}.`
-        throw new NetError("not-found", host, message, { status: 404 })
-      }
-      const body = res.ok ? await res.json().catch(() => null) : null
+      const body = await res.json().catch(() => null)
       if (!body) {
         const message = `${host} did not send a registration record (HTTP ${res.status})`
         throw new NetError("bad-response", host, message, { status: res.status })
       }
-      return parse(target, body as RDAPIPResponse & RDAPASNResponse, url)
+      const record = parse(target, body as RDAPIPResponse & RDAPASNResponse, url)
+      // lacnic answers for a free number with a record in its own name
+      if (record.type === "UNALLOCATED") {
+        const message = `${record.registry} lists ${targetText(target)} as unallocated, so nobody holds it.`
+        throw new NetError("not-found", host, message)
+      }
+      return record
     },
     signal
   )

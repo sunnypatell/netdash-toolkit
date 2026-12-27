@@ -28,11 +28,17 @@ export function describeDaysLeft(days: number): string {
 }
 
 export function describeAge(iso: string, now = Date.now()): string {
-  const days = Math.floor((now - Date.parse(iso)) / DAY)
+  const from = new Date(iso)
+  const to = new Date(now)
+  const days = Math.floor((now - from.getTime()) / DAY)
   if (days < 0) return "in the future"
-  if (days < 60) return `${plural(days, "day")} old`
-  if (days < 730) return `${plural(Math.round(days / 30.44), "month")} old`
-  return `${plural(Math.floor(days / 365.25), "year")} old`
+  const months =
+    (to.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+    (to.getUTCMonth() - from.getUTCMonth()) -
+    (to.getUTCDate() < from.getUTCDate() ? 1 : 0)
+  if (months < 2) return `${plural(days, "day")} old`
+  if (months < 24) return `${plural(months, "month")} old`
+  return `${plural(Math.floor(months / 12), "year")} old`
 }
 
 // a stand-in is not the owner, but "Example Private Limited" is
@@ -43,6 +49,9 @@ export const isPrivacyService = (contact: ParsedContact) =>
 
 // company names often bring their own full stop
 export const endSentence = (text: string) => (text.endsWith(".") ? text : `${text}.`)
+
+export const missingHolder = ({ withheld, partial }: Registration): string =>
+  withheld.length > 0 ? "Held back" : partial ? "Not passed on" : "Not published"
 
 export interface Flag {
   tone: "watch" | "bad"
@@ -57,18 +66,19 @@ export interface Verdict {
 }
 
 // deleted or about to be, so its expiry date no longer means anything
-const isLeaving = ({ status }: Registration) =>
-  status.includes("pending delete") || status.includes("redemption period")
+const LEAVING = ["pending delete", "redemption period", "pending restore"]
+const isLeaving = ({ status }: Registration) => status.some((code) => LEAVING.includes(code))
 
 // what the status codes say about the name's future, whatever its expiry date is
 export function statusFlag(record: Registration): (Flag & { text: string }) | undefined {
   const { status } = record
   if (record.state !== "registered") return undefined
-  if (status.includes("pending delete")) {
+  // epp keeps "pending delete" beside these two, and then theirs is the one that counts
+  if (status.includes("pending restore")) {
     return {
       tone: "bad",
-      label: "Being deleted",
-      text: "It is about to be deleted and released.",
+      label: "Being restored",
+      text: "It has been deleted, and the last owner has asked for it back.",
     }
   }
   if (status.includes("redemption period")) {
@@ -76,6 +86,13 @@ export function statusFlag(record: Registration): (Flag & { text: string }) | un
       tone: "bad",
       label: "Deleted",
       text: "It has been deleted, and only the last owner can still get it back.",
+    }
+  }
+  if (status.includes("pending delete")) {
+    return {
+      tone: "bad",
+      label: "Being deleted",
+      text: "It is about to be deleted and released.",
     }
   }
   if (status.some((code) => code.endsWith(" hold"))) {

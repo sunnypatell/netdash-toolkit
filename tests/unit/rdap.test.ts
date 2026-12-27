@@ -1,7 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { clearCache } from "@/lib/net/cache"
-import { describeBulk, describeRegistration } from "@/lib/net/rdap/describe"
-import { lookupNetwork, unregisteredReason, type NetworkTarget } from "@/lib/net/rdap/network"
+import {
+  describeAge,
+  describeBulk,
+  describeRegistration,
+  missingHolder,
+} from "@/lib/net/rdap/describe"
+import {
+  isPool,
+  lookupNetwork,
+  unregisteredReason,
+  type NetworkTarget,
+} from "@/lib/net/rdap/network"
 import { parseDomainList, parseWhoisQuery } from "@/lib/net/rdap/query"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import {
@@ -13,7 +23,6 @@ import {
   type Registration,
 } from "@/lib/net/rdap/registration"
 import { backendOf, bundledRoutes, rdapRoute } from "@/lib/net/rdap/route"
-import { NetError } from "@/lib/net/request"
 import {
   abuseEmails,
   distinctContacts,
@@ -219,6 +228,40 @@ describe("parseJCard (rfc 7095)", () => {
     expect(withheldFields({}, [contact])).toEqual(["Registrant contact details"])
   })
 
+  it("takes only an address for an email", () => {
+    const read = (text: string) =>
+      parseJCard({ vcardArray: ["vcard", [["email", {}, "text", text]]] })
+    expect(read("******")).toMatchObject({ emails: [], withheld: true })
+    expect(read("abuse@example.com ")).toMatchObject({ emails: ["abuse@example.com"] })
+  })
+
+  it("reads a contact address given as a link, a mail address or a sentence (rfc 8605)", () => {
+    const read = (text: string) =>
+      parseJCard({ vcardArray: ["vcard", [["contact-uri", {}, "uri", text]]] })
+    expect(read("https://registrar.example/contact?d=1")).toMatchObject({
+      url: "https://registrar.example/contact?d=1",
+      emails: [],
+    })
+    expect(read("mailto:owner@example.com?subject=hi")).toMatchObject({
+      emails: ["owner@example.com"],
+    })
+    expect(read("mailto:owner@example.com").url).toBeUndefined()
+    expect(read("owner@example.com")).toMatchObject({ emails: ["owner@example.com"] })
+    const twice = parseJCard({
+      vcardArray: [
+        "vcard",
+        [
+          ["email", {}, "text", "owner@example.com"],
+          ["contact-uri", {}, "uri", "mailto:owner@example.com"],
+        ],
+      ],
+    })
+    expect(twice.emails).toEqual(["owner@example.com"])
+    expect(read("Visit https://registrar.example/form")).toMatchObject({
+      url: "https://registrar.example/form",
+    })
+  })
+
   it("survives an entity with no vcard at all", () => {
     expect(parseJCard({ handle: "X" })).toMatchObject({
       handle: "X",
@@ -290,6 +333,22 @@ describe("distinctContacts", () => {
         contact({ ...shared, roles: ["technical"], emails: ["noc@example.com"] }),
       ])
     ).toHaveLength(2)
+  })
+
+  it("keeps contacts apart by their own form only when they have no mailbox in common", () => {
+    const party = (role: string, emails: string[]) =>
+      contact({
+        roles: [role],
+        organization: "Example BV",
+        emails,
+        url: `https://registrar.example/contact/${role}`,
+      })
+    const roles = (emails: string[]) =>
+      distinctContacts([party("registrant", emails), party("technical", emails)]).map(
+        (entry) => entry.roles
+      )
+    expect(roles([])).toEqual([["registrant"], ["technical"]])
+    expect(roles(["owner@example.com"])).toEqual([["registrant", "technical"]])
   })
 
   it("leaves out people it gives no way to reach, but never the holder", () => {
@@ -424,6 +483,67 @@ describe("lookupRegistration", () => {
     const record = await lookupRegistration("example.de")
     expect(record).toMatchObject({ state: "registered", expires: "2027-05-31T00:00:00Z" })
     expect(record.created).toBeUndefined()
+  })
+
+  it("does not take what a relay left out for something the registry holds back", async () => {
+    const nobody = { name: null, organization: null, email: null, phone: null, redacted: true }
+    const relayed = async (source: string) => {
+      clearCache()
+      stubNetwork({
+        "https://who-dat.as93.net/": {
+          body: {
+            isRegistered: true,
+            registrar: { name: "Fondation Restena" },
+            status: ["ok"],
+            nameservers: [{ name: "ns1.restena.lu" }, { name: "2001:a18:1::23]" }],
+            dnssec: { signed: false },
+            dates: { created: null, updated: null, expires: null },
+            contacts: { registrant: nobody, admin: nobody, tech: nobody, billing: nobody },
+            meta: { source },
+          },
+        },
+      })
+      return lookupRegistration("example.lu")
+    }
+    const read = await relayed("whois")
+    expect(read).toMatchObject({
+      withheld: [],
+      signed: null,
+      partial: true,
+      nameservers: ["ns1.restena.lu"],
+    })
+    expect(missingHolder(read)).toBe("Not passed on")
+    expect((await relayed("rdap")).signed).toBe(false)
+  })
+
+  it("links the contact forms nic.la writes in place of email addresses", async () => {
+    const form = (role: string) => `https://whois.nic.la/contact/example.la/${role}`
+    const contact = (role: string) => ({
+      name: null,
+      organization: null,
+      email: form(role),
+      phone: null,
+    })
+    stubNetwork({
+      "https://who-dat.as93.net/": {
+        body: {
+          isRegistered: true,
+          registrar: { name: "Example", abuseEmail: form("abuse") },
+          status: [],
+          nameservers: [],
+          dnssec: { signed: false },
+          dates: { created: null, updated: null, expires: null },
+          contacts: { registrant: contact("registrant"), admin: contact("admin") },
+        },
+      },
+    })
+    const { contacts, abuse } = await lookupRegistration("example.la")
+    expect(abuse).toEqual([])
+    // each form reaches somebody else, so they stay apart
+    expect(distinctContacts(contacts)).toMatchObject([
+      { roles: ["registrant"], emails: [], url: form("registrant") },
+      { roles: ["administrative"], emails: [], url: form("admin") },
+    ])
   })
 
   it("answers for special-use names without asking anyone", async () => {
@@ -575,8 +695,124 @@ describe("registrationFromWhois", () => {
     })
   })
 
+  it.each([
+    ["16-11-2035", "2035-11-16"],
+    ["05-12-2018", "2018-12-05"],
+    ["05-12-2018 11:02:02 GMT+1", "2018-12-05"],
+    ["05.12.2018", "2018-12-05"],
+    ["05/12/2018", "2018-12-05"],
+    ["05-Dec-2026", "2026-12-05"],
+    ["2027-01-05", "2027-01-05"],
+    ["2026-12-05 00:30", "2026-12-05"],
+    ["Sun Mar 28 23:59:00 2027", "2027-03-28"],
+  ])("reads %s as the same day in every time zone", (written, expected) => {
+    for (const zone of ["UTC", "Asia/Tokyo", "America/Los_Angeles"]) {
+      vi.stubEnv("TZ", zone)
+      const record = registrationFromWhois("example.tn", `Registrar: X\nExpiry Date: ${written}`)
+      expect(record?.expires?.slice(0, 10), zone).toBe(expected)
+      vi.unstubAllEnvs()
+    }
+  })
+
   // trimmed from what each registry sends over port 43
   const answers = {
+    "google.hk": `Domain Name:  GOOGLE.HK 
+Contract Version:   Refer to registrar   
+Domain Name Commencement Date: 06-04-2004
+Expiry Date: 31-03-2027 
+Domain Status: Active
+
+DNSSEC:
+  unsigned  
+
+Registrar Name: MARKMONITOR INC.
+
+Registrant Contact Information:
+
+Company English Name (It should be the same as the registered/corporation name on your Business Register Certificate or relevant documents): GOOGLE LLC
+Company Chinese name: 
+Country: United States (US)
+Email:  dns-admin@google.com 
+
+Name Servers Information:
+
+NS1.GOOGLE.COM
+NS2.GOOGLE.COM
+
+
+Status Information:
+
+Domain Prohibit Status: `,
+    "google.tn": `Domain name.........: google.tn
+Details:
+Creation date.......: 05-12-2018 11:02:02 GMT+1
+Domain status.......: Active
+Registrar...........: ELB
+
+Owner Contact
+Name................: Google LLC
+First name..........: 
+Email...............: dns-admin@google.com
+
+Technical contact
+Name................: MarkMonitor Inc.
+Email...............: ccops@markmonitor.com
+dnssec..............: unsigned
+
+DNS servers
+Name................: ns4.google.com.
+Name................: ns1.google.com.`,
+    "google.lv": `[Domain]
+Domain: google.lv
+Status: active
+
+[Holder]
+Type: Legal person
+Country: US
+Name: Google LLC
+Address: 1600 Amphitheatre Parkway, Mountain View, CA, 94043, USA
+RegNr: None
+
+[Tech]
+Type: Natural person
+Visit: https://www.nic.lv/whois/contact/google.lv to contact.
+
+[Registrar]
+Type: Legal person
+Name: MarkMonitor Inc.
+
+[Nservers]
+Nserver: ns1.google.com
+Nserver: ns2.google.com`,
+    "google.im": `Domain Name:\tgoogle.im
+Domain Owners / Registrant
+Name: Redacted
+Address
+Redacted
+Technical Contact
+Name: Redacted
+Address
+Redacted
+Domain Details
+Expiry Date: 16/08/2027 23:59:39
+Name Server:ns1.google.com.
+Name Server:ns2.google.com.`,
+    "google.kg": `Domain GOOGLE.KG (ACTIVE)
+
+Administrative Contact:
+   PID: AI-44973-KG
+   Name: Google LLC
+   Email: dns-admin@google.com
+
+
+Record created: Tue Feb 10 09:42:42 2004
+Record last updated on:  Tue Mar  3 02:52:39 2026
+Record expires on: Sun Mar 28 23:59:00 2027
+
+Name servers in the listed order:
+
+NS1.GOOGLE.COM
+NS2.GOOGLE.COM`,
     "google.jp": `[ JPRS database provides information on network administration. Its use is    ]
 Domain Information:
 [Domain Name]                   GOOGLE.JP
@@ -702,6 +938,51 @@ Tel: +1.2083895740`,
   }
 
   it.each([
+    [
+      "google.hk",
+      {
+        holder: { organization: "GOOGLE LLC", emails: ["dns-admin@google.com"] },
+        registrar: { name: "MARKMONITOR INC." },
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        created: "2004-04-06T00:00:00.000Z",
+        expires: "2027-03-31T00:00:00.000Z",
+        signed: false,
+      },
+    ],
+    [
+      "google.tn",
+      {
+        holder: { name: "Google LLC" },
+        registrar: { name: "ELB" },
+        nameservers: ["ns4.google.com", "ns1.google.com"],
+        created: expect.stringMatching(/^2018-12-05/),
+        signed: false,
+      },
+    ],
+    [
+      "google.lv",
+      {
+        holder: { name: "Google LLC" },
+        registrar: { name: "MarkMonitor Inc." },
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+      },
+    ],
+    [
+      "google.im",
+      {
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        expires: "2027-08-16T23:59:39.000Z",
+      },
+    ],
+    [
+      "google.kg",
+      {
+        nameservers: ["ns1.google.com", "ns2.google.com"],
+        created: "2004-02-10T09:42:42.000Z",
+        updated: "2026-03-03T02:52:39.000Z",
+        expires: "2027-03-28T23:59:00.000Z",
+      },
+    ],
     [
       "google.jp",
       {
@@ -935,6 +1216,27 @@ describe("describeRegistration", () => {
     const held = record({ status: ["client hold"], expires: "2028-01-01T00:00:00Z" })
     expect(describeRegistration(held, NOW).flag?.label).toBe("On hold")
   })
+
+  it("does not call a name lost while its last owner can still get it back (rfc 3915)", () => {
+    const label = (...status: string[]) => describeRegistration(record({ status }), NOW)
+    expect(label("pending delete").flag?.label).toBe("Being deleted")
+    expect(label("pending delete", "redemption period")).toMatchObject({
+      flag: { label: "Deleted" },
+      text: expect.stringContaining("only the last owner can still get it back"),
+    })
+    expect(label("pending delete", "pending restore").flag?.label).toBe("Being restored")
+  })
+})
+
+describe("describeAge", () => {
+  it("counts by the calendar, so an anniversary completes the year", () => {
+    const from = Date.parse("2024-12-24T00:00:00Z")
+    expect(describeAge("2016-12-24T00:00:00Z", NOW)).toBe("10 years old")
+    expect(describeAge("2016-12-25T00:00:00Z", NOW)).toBe("9 years old")
+    expect(describeAge("1996-12-24T00:00:00Z", NOW)).toBe("30 years old")
+    expect(describeAge("2024-10-24T00:00:00Z", from)).toBe("2 months old")
+    expect(describeAge("2024-12-23T00:00:00Z", from)).toBe("1 day old")
+  })
 })
 
 describe("describeBulk", () => {
@@ -1020,12 +1322,57 @@ describe("lookupNetwork", () => {
     ])
   })
 
-  it("goes through ripe when arin is down, and reports a 404 as no record", async () => {
-    const { urls } = stubNetwork({ "https://rdap.db.ripe.net/": { status: 404, body: {} } })
-    const error = await lookupNetwork({ kind: "asn", asn: 3333 }).catch((caught) => caught)
-    expect(error).toBeInstanceOf(NetError)
-    expect(error).toMatchObject({ kind: "not-found" })
+  it("goes through ripe when arin is down", async () => {
+    const { urls } = stubNetwork({ "https://rdap.db.ripe.net/": { body: NETWORK } })
+    await lookupNetwork({ kind: "ip", ip: "8.8.8.8", version: 4 })
     expect(urls()).toHaveLength(2)
+  })
+
+  it("says nobody has a record only when arin and ripe both say so", async () => {
+    const ask = async (arin: Reply, ripe: Reply) => {
+      clearCache()
+      stubNetwork({ "https://rdap.arin.net/": arin, "https://rdap.db.ripe.net/": ripe })
+      return lookupNetwork({ kind: "asn", asn: 329870 }).catch((caught) => caught)
+    }
+    const none = { status: 404, body: {} }
+    expect(await ask(none, none)).toMatchObject({
+      kind: "not-found",
+      message: "No regional registry has a record of AS329870.",
+    })
+    // ripe has no way to pass on a new afrinic number, and answers 404 for it
+    expect(await ask("blocked", none)).toMatchObject({ kind: "unreachable", host: "rdap.arin.net" })
+    expect(await ask({ status: 429 }, none)).toMatchObject({ kind: "rate-limited" })
+    expect(await ask(none, "blocked")).toMatchObject({ kind: "unreachable" })
+  })
+
+  it("asks ripe about a number arin has not heard of yet", async () => {
+    const fresh = {
+      startAutnum: 218071,
+      endAutnum: 218071,
+      name: "NEW-NET",
+      port43: "whois.ripe.net",
+    }
+    const { urls } = stubNetwork({
+      "https://rdap.arin.net/": { status: 404, body: {} },
+      "https://rdap.db.ripe.net/": { body: fresh },
+    })
+    const record = await lookupNetwork({ kind: "asn", asn: 218071 })
+    expect(record).toMatchObject({ registry: "RIPE NCC", name: "NEW-NET" })
+    expect(isPool(record)).toBe(false)
+    expect(urls()).toHaveLength(2)
+  })
+
+  it("does not take a registry's own free space for a holder", async () => {
+    const free = { startAutnum: 275900, endAutnum: 275900, port43: "whois.lacnic.net" }
+    stubNetwork({ "https://rdap.arin.net/": { body: { ...free, type: "UNALLOCATED" } } })
+    await expect(lookupNetwork({ kind: "asn", asn: 275900 })).rejects.toMatchObject({
+      kind: "not-found",
+      message: "LACNIC lists AS275900 as unallocated, so nobody holds it.",
+    })
+    // apnic has nothing on the one number, so it describes the whole block
+    const pool = { startAutnum: 151553, endAutnum: 155648, port43: "whois.apnic.net" }
+    stubNetwork({ "https://rdap.arin.net/": { body: pool } })
+    expect(isPool(await lookupNetwork({ kind: "asn", asn: 155000 }))).toBe(true)
   })
 
   it("explains private space instead of looking it up", () => {

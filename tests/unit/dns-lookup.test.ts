@@ -5,6 +5,7 @@ import {
   ALL,
   aliasChain,
   digOutput,
+  dnssecLabel,
   dnssecSentence,
   explainOutcome,
   lookupSentence,
@@ -269,6 +270,13 @@ describe("one lookup, read out", () => {
     expect(explainOutcome(await look(name))).toMatch(message)
   })
 
+  it("names the domain someone can register, not the suffix it sits under", async () => {
+    serve({ soa: "jp", missing: ["www.example-shop.co.jp"] })
+    expect(explainOutcome(await look("www.example-shop.co.jp"))).toMatch(
+      /^The \.jp registry has no entry for example-shop\.co\.jp/
+    )
+  })
+
   it("says a name exists when only the record type is missing", async () => {
     serve({ soa: "example.com", records: { "example.com A": ["192.0.2.1"] } })
     const result = await look("example.com", "MX")
@@ -363,6 +371,14 @@ describe("one lookup, read out", () => {
       "is dns.google, but that name could not be checked."
     )
   })
+
+  it("speaks only of the reverse names it checked", async () => {
+    const names = [1, 2, 3, 4, 5, 6, 7].map((n) => `h${n}.example.`)
+    serve({ soa: "8.8.8.in-addr.arpa", records: { "8.8.8.8.in-addr.arpa PTR": names } })
+    expect(lookupSentence(await look("8.8.8.8", "PTR"))).toBe(
+      "is h1.example and 6 more names, but none of the first 5 points back to it."
+    )
+  })
 })
 
 describe("grouped records", () => {
@@ -384,9 +400,9 @@ describe("dnssec states", () => {
 
   it("validated, with the date the signatures end", async () => {
     serve({ soa: "example.com", records, signed: true, ds: DS, keys: KEYS })
-    const { dnssec } = await look("example.com", "A")
-    expect(dnssec?.state).toBe("validated")
-    expect(dnssecSentence(dnssec!, cloudflare)).toMatch(/until 6 Jan 2027/)
+    const result = await look("example.com", "A")
+    expect(result.dnssec?.state).toBe("validated")
+    expect(dnssecSentence(result.dnssec!, result)).toMatch(/not altered.*until 6 Jan 2027/)
   })
 
   it("broken: the answer only comes with checking off, and the resolver's reason is kept", async () => {
@@ -394,7 +410,7 @@ describe("dnssec states", () => {
     const result = await look("example.com", "A")
     expect(result.dnssec?.state).toBe("broken")
     expect(lookupSentence(result)).toMatch(/^fails its DNSSEC check.* It points to 192\.0\.2\.1\.$/)
-    expect(dnssecSentence(result.dnssec!, cloudflare)).toMatch(
+    expect(dnssecSentence(result.dnssec!, result)).toMatch(
       /no key in the zone matches the parent's DS record \(no SEP\)/
     )
   })
@@ -412,7 +428,90 @@ describe("dnssec states", () => {
     expect(result.dnssec?.state).toBe("validated")
     expect(lookupSentence(result)).toBe("points to 192.0.2.1.")
     // the answer itself came with checking off, so nothing vouches for it
-    expect(dnssecSentence(result.dnssec!, cloudflare)).toMatch(/did not vouch for every answer/)
+    expect(dnssecSentence(result.dnssec!, result)).toMatch(/did not vouch for every answer/)
+  })
+
+  it("speaks only for the answers it covers", async () => {
+    const dns = serve({ soa: "example.com", records, signed: true, ds: DS, keys: KEYS })
+    const answer = dns.getMockImplementation()!
+    dns.mockImplementation(async (id, name, type, options = {}) => {
+      const reply = await answer(id, name, type, options)
+      if (type === "HTTPS") return { ...reply, status: "SERVFAIL", authenticated: false }
+      // the dmarc record is an alias to a mail service that is not signed
+      return name === "_dmarc.example.com"
+        ? { ...reply, authenticated: false, records: [{ name, type, ttl: 60, data: "v=DMARC1" }] }
+        : reply
+    })
+    const silent = await look("example.com", "HTTPS")
+    expect(lookupSentence(silent)).toBe("could not be checked for HTTPS records.")
+    expect(dnssecSentence(silent.dnssec!, silent)).toMatch(
+      /^Cloudflare .* down to example\.com\. The/
+    )
+    const all = await look("example.com")
+    expect(dnssecSentence(all.dnssec!, all)).toMatch(/Not covered: TXT of _dmarc\.example\.com\./)
+  })
+
+  it("does not say where on an alias's way the signatures stop", async () => {
+    const alias = { "www.example.com": "site.cdn.example" }
+    const dns = serve({ soa: "example.com", signed: true, ds: DS, keys: KEYS, alias })
+    const answer = dns.getMockImplementation()!
+    const unsigned = (status: string) =>
+      dns.mockImplementation(async (id, name, type, options = {}) => {
+        const reply = await answer(id, name, type, options)
+        const followed = type === "A" && reply.chain.length > 0
+        return followed ? { ...reply, status, authenticated: false } : reply
+      })
+    unsigned("NOERROR")
+    const result = await look("www.example.com", "A")
+    expect(dnssecSentence(result.dnssec!, result)).toMatch(
+      /leads to site\.cdn\.example, and not every zone on the way there is signed/
+    )
+    clearCache()
+    unsigned("SERVFAIL")
+    expect((await look("www.example.com", "A")).dnssec?.leaves).toBeNull()
+  })
+
+  it("an alias into a zone whose check fails is that zone's fault, not this one's", async () => {
+    const own = serve({
+      soa: "example.com",
+      signed: true,
+      ds: DS,
+      keys: KEYS,
+      alias: { "www.example.com": "site.cdn.example" },
+      records: { "site.cdn.example A": ["192.0.2.9"] },
+    })
+    const answer = own.getMockImplementation()!
+    own.mockImplementation(async (id, name, type, options = {}) => {
+      const reply = await answer(id, name, type, options)
+      const elsewhere = name.endsWith("cdn.example") || (name === "www.example.com" && type === "A")
+      if (elsewhere && !options.cd) {
+        return {
+          ...reply,
+          status: "SERVFAIL",
+          records: [],
+          chain: [],
+          ede: [{ code: 9, text: "" }],
+        }
+      }
+      return name.endsWith("cdn.example") && reply.records.length === 0
+        ? { ...reply, authority: reply.authority.map((soa) => ({ ...soa, name: "cdn.example" })) }
+        : reply
+    })
+    const result = await look("www.example.com", "A")
+    expect(result.dnssec).toMatchObject({
+      zone: "example.com",
+      state: "validated",
+      behindAlias: { target: "site.cdn.example" },
+    })
+    expect(dnssecLabel(result.dnssec!)).toBe("Broken behind the alias")
+    expect(lookupSentence(result)).toMatch(/^leads to site\.cdn\.example, which fails its DNSSEC/)
+    const text = dnssecSentence(result.dnssec!, result)
+    expect(text).toMatch(/Only the owner of that zone can fix it, not the owner of example\.com/)
+    // a zone below example.com gets its ds record from example.com
+    const behindAlias = { target: "site.sub.example.com", reasons: [] }
+    const near = dnssecSentence({ ...result.dnssec!, behindAlias }, result)
+    expect(near).toMatch(/or in the DS record for it in the zone above/)
+    expect(near).not.toMatch(/owner/)
   })
 
   it("keys without a ds at the parent are signed but not linked", async () => {
@@ -462,6 +561,18 @@ describe("comparing resolvers", () => {
   })
 })
 
+it("does not put a missing record down to a large site's many addresses", () => {
+  const group = (values: string[], ...from: string[]) => ({ values, from })
+  const row = {
+    type: "A",
+    groups: [group(["192.0.2.1"], "Cloudflare", "Google"), group([], "Quad9")],
+    failed: [],
+  } as unknown as Parameters<typeof comparisonSentence>[0][number]
+  const { note } = comparisonSentence([row])
+  expect(note).toMatch(/^Some have no record at all/)
+  expect(note).not.toMatch(/no fault/)
+})
+
 describe("the walk from the root", () => {
   const ns = (owner: string, ...servers: string[]): DnsRecord[] =>
     servers.map((data) => ({ name: owner, type: "NS", ttl: 172800, data }))
@@ -503,6 +614,31 @@ describe("the walk from the root", () => {
     const steps = readTrace([ROOT, TLD, PARENT], "example.com", "A")
     expect(traceSentence({ name: "example.com", type: "A", steps, from: "x", raw: "" })).toMatch(
       /stops after com: it names 2 servers for example\.com/
+    )
+  })
+
+  it.each([
+    ["REFUSED", /does not hold example\.com, or only that it will not answer this record type/],
+    ["SERVFAIL", /may answer for other record types/],
+    ["NOTIMP", /may answer for other record types/],
+  ])("does not read %s as an answer about the name or the zone", (status, meaning) => {
+    const steps = readTrace(
+      [ROOT, TLD, PARENT, hop("ns1.example.net", [], status)],
+      "example.com",
+      "A"
+    )
+    const text = traceSentence({ name: "example.com", type: "A", steps, from: "x", raw: "" })
+    expect(text).toContain(`ns1.example.net answers ${status}, so nothing is known`)
+    expect(text).toMatch(meaning)
+    expect(text).not.toMatch(/has no A record|delegation works|does not answer for/)
+  })
+
+  it("does not follow a server that points back up the tree", () => {
+    const up = hop("ns1.example.net", ns(".", "a.root-servers.net.", "b.root-servers.net."))
+    const steps = readTrace([ROOT, TLD, PARENT, up], "example.com", "A")
+    expect(steps.at(-1)).toMatchObject({ zone: "example.com", kind: "lame" })
+    expect(traceSentence({ name: "example.com", type: "A", steps, from: "x", raw: "" })).toMatch(
+      /^The walk stops at example\.com: ns1\.example\.net only points back .* does not answer for it\.$/
     )
   })
 

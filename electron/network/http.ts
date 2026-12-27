@@ -5,7 +5,7 @@ import type { Readable } from "stream"
 import type { TLSSocket } from "tls"
 import { roundMs } from "@/lib/net/globalping/results"
 import type { DesktopOps, HttpHop } from "@/types/desktop"
-import { literal } from "./address"
+import { literal, whyUnknown } from "./address"
 import { Failure, pause, toFailure } from "./failure"
 import { limiter } from "./limits"
 import { dial, handshake } from "./socket"
@@ -129,7 +129,10 @@ async function fetchHop(
   const started = performance.now()
   const left = () => Math.max(1, timeoutMs - (performance.now() - started))
 
-  const { socket: plain, dnsMs, tcpMs } = await dial(host, port, left(), signal)
+  const dialled = await dial(host, port, left(), signal).catch(async (error: unknown) => {
+    throw /ENOTFOUND/.test(toFailure(error).message) ? await whyUnknown(host, signal) : error
+  })
+  const { socket: plain, dnsMs, tcpMs } = dialled
   let socket: Socket | TLSSocket = plain
   try {
     let tls: HttpHop["tls"]

@@ -5,10 +5,12 @@ import type { Neighbours } from "@/lib/net/providers/bgpkit"
 import type { GeoPlace } from "@/lib/net/providers/geo"
 import { hostingSign } from "@/lib/net/providers/hosting"
 import type { Exposure, RankedVuln } from "@/lib/net/providers/internetdb"
-import type { AsOverview, Route, RouteOrigin, RoutingStatus } from "@/lib/net/providers/ripestat"
+import type { Route, RouteOrigin, RoutingStatus } from "@/lib/net/providers/ripestat"
 import { explainValidity, type RouteValidity } from "@/lib/net/providers/rpki"
-import type { TorStatus } from "@/lib/net/providers/tor"
+import { hasStopped, type TorStatus } from "@/lib/net/providers/tor"
+import { endSentence } from "@/lib/net/rdap/describe"
 import { COMMON_PORTS } from "@/lib/reference/ports"
+import type { AsnOwner } from "./network-record"
 
 // null while the answer is on its way, "failed" when nobody could say
 export type Known<T> = T | "failed" | null
@@ -77,7 +79,7 @@ export function addressVerdict({ ip, route, organization, place }: AddressFacts)
     return organization
       ? [
           { strong: ip },
-          ` is registered to ${organization}. Could not check who announces it.`,
+          `${endSentence(` is registered to ${organization}`)} Could not check who announces it.`,
           ...tail,
         ]
       : ["Could not check who announces ", { strong: ip }, ".", ...tail]
@@ -215,7 +217,15 @@ export function addressFindings(evidence: AddressEvidence): Finding[] {
     ...validity.map(validityFinding),
     route && moasFinding(route.origins),
   ]
-  if (tor?.role === "exit") {
+  if (tor?.role === "exit" && hasStopped(tor)) {
+    findings.push({
+      id: "tor-exit",
+      severity: "info",
+      title: "This was a Tor exit relay within the past week",
+      why: "It is not running now. Traffic from before it stopped belongs to anonymous Tor users, not to whoever runs the address.",
+      source: "Tor Project",
+    })
+  } else if (tor?.role === "exit") {
     findings.push({
       id: "tor-exit",
       severity: "risk",
@@ -349,7 +359,9 @@ export function prefixVerdict({ prefix, route, status, validity }: PrefixFacts):
 
 export interface AsnFacts {
   asn: number
-  overview: Known<AsOverview>
+  overview: Known<AsnOwner>
+  // the registries answered and hold no record, so a name comes from an older copy
+  unregistered: boolean
   country: string | null
   prefixes: { v4: number; v6: number } | null
   providers: Neighbours | null
@@ -357,17 +369,34 @@ export interface AsnFacts {
 }
 
 export function asnVerdict(facts: AsnFacts): Piece[] {
-  const { asn, overview, country, prefixes, providers, customers } = facts
+  const { asn, overview, unregistered, country, prefixes, providers, customers } = facts
   const self: Piece = { strong: `AS${asn}` }
   if (overview === null) return ["Looking up ", self]
   if (overview === "failed") return ["Could not check who holds ", self, "."]
-  if (!overview.holder) return [self, " is not assigned to anyone."]
-  const intro: Piece[] = [
-    self,
-    " is ",
-    { strong: overview.holder.name },
-    country ? ` (${country}).` : ".",
-  ]
+  if (!overview.holder) {
+    return [
+      self,
+      overview.assigned
+        ? " is assigned, but no source names its holder."
+        : " is not assigned to anyone.",
+    ]
+  }
+  const { name } = overview.holder
+  const intro: Piece[] = unregistered
+    ? [
+        "No registry has a record of ",
+        self,
+        " now. Older data names ",
+        { strong: name },
+        " as its holder.",
+      ]
+    : [
+        self,
+        " is ",
+        { strong: name },
+        // a company name can bring its own full stop
+        country ? ` (${country}).` : name.endsWith(".") ? "" : ".",
+      ]
   if (overview.announced === false || (prefixes && prefixes.v4 + prefixes.v6 === 0)) {
     return [...intro, " It announces nothing at the moment."]
   }

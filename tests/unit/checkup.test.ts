@@ -248,6 +248,91 @@ describe("one site: everyone or only you", () => {
     expect(detail([n, t, t])).not.toContain("DNS")
   })
 
+  it("takes a dns lookup without an answer for silence at one place, and for the name at all", () => {
+    const l = { ...place(false), failure: "lookup" } as const
+    const alone = diagnose({ ...healthy, site: site({ places: [l, answers.o, answers.o] }) })
+    expect(`${alone.tone}: ${alone.headline}`).toBe(up)
+    const { detail } = diagnose({ ...healthy, site: site({ here: failed, places: [l, l, l] }) })
+    expect(detail).toContain("its DNS is the likely cause")
+  })
+
+  it("tells a visitor without ipv6 why a site with only an ipv6 address stays shut", () => {
+    const dns = { status: "found", addresses: ["2606:4700::1111"], noV4: true } as const
+    const say = (v6: Evidence["v6"], part: Partial<SiteCheck> = {}) => {
+      const { detail, steps } = diagnose({
+        ...healthy,
+        v6,
+        site: site({ dns, here: failed, ...part }),
+      })
+      return [detail, ...steps.map(({ text }) => text)].join(" ")
+    }
+    const reason = "It has only an IPv6 address, and your connection has no working IPv6."
+    for (const status of ["none", "stalled"] as const) {
+      expect(say({ status })).toContain(`not from here. ${reason}`)
+      expect(say({ status })).not.toMatch(/blocks your network|Set DNS/)
+    }
+    expect(say({ status: "none" }, { places: undefined, placesError: new Error("x") })).toMatch(
+      /no working IPv6\. Nobody else could be asked .* whether the site is up is not known/
+    )
+    // a header that stops this page explains nothing when there is no way to the site at all
+    expect(say({ status: "none" }, { blind: "it redirects to plain http" })).toContain(reason)
+    // with ipv6 the address is no obstacle, and without a result it may be one
+    const working = say({ status: "found", ip: "2001:db8::7" })
+    expect(working).toContain("or the site blocks your network.")
+    expect(working).not.toContain("only an IPv6 address")
+    expect(say({ status: "unknown" })).toContain("which a connection without IPv6 cannot reach.")
+    expect(say({ status: "none" }, { dns: { ...dns, noV4: false } })).not.toContain("IPv6 address")
+    // it explains only what fails here, and a tab on the same connection cannot show more
+    const errors = say({ status: "none" }, { places: [answers.e, answers.e, answers.e] })
+    expect(errors).toContain(`${reason} Elsewhere, either its server is in trouble`)
+    expect(errors).not.toContain("in a tab")
+    expect(say({ status: "none" }, { places: [answers.r, answers.r, answers.o] })).toContain(
+      `${reason} Elsewhere, the fault is probably on their side`
+    )
+  })
+
+  it("does the same for a site with only an ipv4 address, unless ipv4 is seen to work", () => {
+    const dns = { status: "found", addresses: ["104.20.23.154"], noV6: true } as const
+    const evidence: Evidence = {
+      ...healthy,
+      v4: { status: "none" },
+      v6: { status: "found", ip: "2001:db8::7" },
+      direct: dead.direct,
+      site: site({ dns, here: failed }),
+    }
+    const reason = "It has only an IPv4 address, and your connection has no working IPv4."
+    expect(diagnose(evidence).detail).toContain(`not from here. ${reason}`)
+    expect(reportText(evidence, false)).not.toMatch(/blocks your network|Set DNS/)
+    // a blocker can stop the services that show the address, and 1.1.1.1 still answers over ipv4
+    const blocker = { ...evidence, direct: healthy.direct }
+    expect(diagnose(blocker).detail).toContain("or the site blocks your network.")
+    expect(checkRows(blocker, false, false).find((row) => row.id === "ipv4")?.mark).toBe("ok")
+  })
+
+  it("blames the site's own dns when public dns fails for the name", () => {
+    const { n, l, o } = { ...answers, l: { ...place(false), failure: "lookup" } as const }
+    const dns = { status: "failing", addresses: [] } as const
+    const reason = "Public DNS gets no usable answer for this name"
+    const works = { answer: "answers" } as const
+    for (const [here, places] of [
+      [works, [n, n, n]],
+      [works, [l, o, o]],
+      [failed, [n, n, o]],
+      [failed, [o, o, o]],
+      [failed, [answers.e, answers.e, answers.e]],
+      [failed, undefined],
+    ] as const) {
+      const about = site({ dns, here, places: places && [...places], placesError: null })
+      const { detail, steps } = diagnose({ ...healthy, site: about })
+      expect(detail).toContain(reason)
+      expect(detail).not.toMatch(/recent DNS change|blocks your network/)
+      const text = steps.map((step) => step.text).join(" ")
+      expect(text).toContain("See what its DNS servers answer")
+      // those two are the servers that failed
+      expect(text).not.toContain("1.1.1.1")
+    }
+  })
+
   it("up here and not elsewhere", () => {
     expect(says({ places: [place(true), place(false), place(false)] })).toContain("not everywhere")
     expect(says({ places: nowhere })).toContain("not everywhere")
@@ -282,6 +367,108 @@ describe("one site: everyone or only you", () => {
     const dns = { status: "found", addresses: ["10.0.0.5"] } as const
     expect(says({ dns, here: failed, places: [] })).toContain("on a private network")
     expect(judgeSite(site({ dns, places: [] })).kind).toBe("up")
+  })
+
+  it("sends nobody to a vpn for an address that is no network at all", () => {
+    const say = (...addresses: string[]) => {
+      const dns = { status: "found", addresses } as const
+      const { headline, detail, steps } = diagnose({
+        ...healthy,
+        site: site({ dns, here: failed, places: [] }),
+      })
+      return [headline, detail, ...steps.map(({ text }) => text)].join(" ")
+    }
+    for (const address of ["10.0.0.5", "100.64.1.1", "fd00::5"]) {
+      expect(say(address)).toMatch(/on a private network\. .* Connect to that network or its VPN/)
+    }
+    // whatever else is listed, the private one is the one a vpn opens
+    expect(say("127.0.0.1", "10.0.0.5")).toContain("Its address, 10.0.0.5, is not on the public")
+    for (const address of ["127.0.0.1", "::1"]) {
+      expect(say("0.0.0.0", address)).toContain(
+        `example.com points to your own device. Its address, ${address}, always means the device you are using.`
+      )
+    }
+    for (const address of ["0.0.0.0", "192.0.2.1", "224.0.0.1", "169.254.1.1", "::"]) {
+      expect(say(address)).toContain(
+        `example.com has no usable address. Its address, ${address}, is one that no website`
+      )
+      expect(say(address)).not.toMatch(/VPN|private/)
+    }
+  })
+
+  it("tells an alias with a missing target from a name that does not exist", () => {
+    const dns = { status: "missing", addresses: [], alias: "gone.example.net" } as const
+    const { headline, detail, steps } = diagnose({
+      ...healthy,
+      site: site({ dns, here: failed, places: [] }),
+    })
+    expect(`${headline} ${detail}`).toBe(
+      "Your connection works, but example.com leads nowhere. It is an alias for gone.example.net, which does not exist. The site's owner has to fix that."
+    )
+    expect(steps.map(({ text }) => text).join()).not.toContain("spelling")
+  })
+
+  it("says that https is broken when the server answers and the handshake fails", () => {
+    const tls = { ...place(false), failure: "tls" } as const
+    const say = (part: Partial<SiteCheck>) => {
+      const about = site({ here: failed, places: [tls, tls, answers.t], ...part })
+      const { headline, detail, steps } = diagnose({ ...healthy, site: about })
+      return [headline, detail, ...steps.map(({ text }) => text)].join(" ")
+    }
+    const known = say({ plainOnly: false, upgrades: true })
+    expect(known).toContain("the HTTPS of example.com does not. The server answers, but")
+    expect(known).toContain("Plain HTTP only sends visitors there. The site's owner has to fix")
+    expect(known).not.toContain("Try http://")
+    // nobody could ask over plain http, so that way in is not ruled out
+    expect(say({})).toContain("Try http://example.com")
+    expect(say({ port: 22 })).toContain("example.com:22 does not answer with HTTPS.")
+    expect(say({ plainOnly: true })).toContain("example.com is up, but only without HTTPS.")
+    expect(say({ places: [tls, answers.t, answers.t] })).toContain("down for everyone")
+  })
+
+  it("says no more than the failed handshakes and unread answers show", () => {
+    const all = (failure: NonNullable<SiteCheck["places"]>[number]["failure"]) =>
+      [1, 2, 3].map(() => ({ ...place(false), failure }))
+    const say = (part: Partial<SiteCheck>) => {
+      const { headline, detail } = diagnose({
+        ...healthy,
+        site: site({ here: failed, ...part }),
+      })
+      return `${headline} ${detail}`
+    }
+    expect(say({ places: all("alert") })).toMatch(
+      /refuses a secure connection\..*set up wrongly, or it may only let in visitors who have a certificate/
+    )
+    // nobody can tell who cut the line, whatever the other test machines heard
+    for (const places of [all("cut"), [...all("cut").slice(1), answers.t]]) {
+      expect(say({ places })).toMatch(
+        /did not open here or anywhere else we tried\..*In \d of 3 places the connection was cut.*visitors from some countries/
+      )
+    }
+    expect(say({ places: all("unread") })).toContain(
+      "example.com could not be read. Answers from 3 of 3 places, but not with a page"
+    )
+    const here = { answer: "answers" } as const
+    expect(say({ here, places: all("unread") })).toMatch(/^Your connection works, and example\.com/)
+    expect(say({ here, places: all("tls") })).toContain("and your browser can.")
+    const lost = all(undefined).map((one) => ({ ...one, lost: true }))
+    expect(say({ places: lost })).toContain(
+      "The test machines elsewhere could not test it, so it may be the site or it may be you."
+    )
+  })
+
+  it("leaves room for a firewall when nothing answers on a port", () => {
+    const silent = site({ port: 8443, here: failed, places: [answers.t, answers.t, answers.t] })
+    expect(diagnose({ ...healthy, site: silent }).detail).toBe(
+      "No answer here or from any of 3 places. Nothing listens on that port, a firewall blocks it, or it is not a web server."
+    )
+  })
+
+  it("does not call a site up on a plain answer that only leads to an untested https", () => {
+    const about = { scheme: "http", here: { answer: "blocked" }, upgrades: true } as const
+    const { headline, detail } = diagnose({ ...healthy, site: site(about) })
+    expect(headline).toBe("Your connection works, and example.com answers over plain HTTP.")
+    expect(detail).toContain("sends visitors on to HTTPS, which was not tested")
   })
 
   it("names the port when one was given", () => {
@@ -419,10 +606,11 @@ describe("runCheckup", () => {
 
   const run = async (
     answer: (url: URL, init?: RequestInit) => Response | Promise<Response>,
-    target: Parameters<typeof runCheckup>[0] = null
+    target: Parameters<typeof runCheckup>[0] = null,
+    protocol = "https:"
   ) => {
     clearCache()
-    vi.stubGlobal("window", { location: { href: "https://netdash.example/", protocol: "https:" } })
+    vi.stubGlobal("window", { location: { href: `${protocol}//netdash.example/`, protocol } })
     vi.stubGlobal("fetch", async (input: string, init?: RequestInit) =>
       answer(new URL(input), init)
     )
@@ -500,20 +688,192 @@ describe("runCheckup", () => {
     })
     // the same machine again proves nothing
     expect((await ask(silent, silent, 1)).heard).toEqual(["silence", "ok", "ok"])
+    const lookup = failed("The measurement timed out during DNS resolution.")
+    expect((await ask(lookup, ok)).heard).toEqual(["lookup", "ok", "ok", "ok"])
     const refused = await ask(failed("connect ECONNREFUSED 192.0.2.1:443"), ok)
     expect(refused).toEqual({ asked: [["US", "DE", "SG"]], heard: ["refused", "ok", "ok"] })
     expect((await ask(failed("queryA ENOTFOUND example.com"), ok)).heard?.[0]).toBe("name")
   })
 
+  it("tries plain http where https fails, and believes only an answer that opens", async () => {
+    const alert =
+      "00:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../x.c:918:SSL alert number 40\n"
+    const notTls =
+      "00:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:../x.c:78:\n"
+    const refused = "connect ECONNREFUSED 104.154.89.105:443"
+    const ask = async (typed: { port?: number }, rawOutput: string, status = 0, location = "") => {
+      const asked: [string, number | undefined][] = []
+      const { site } = await run(
+        (url, init) => {
+          const name = url.searchParams.get("name")
+          if (name === "site.example") {
+            const Answer = [{ name, type: 1, TTL: 60, data: "104.154.89.105" }]
+            return Response.json({ Status: 0, Answer })
+          }
+          if (name) return Response.json({ Status: 0 })
+          if (url.host !== "api.globalping.io") return refuse()
+          if (init?.method === "POST") {
+            const { protocol, port } = JSON.parse(String(init.body)).measurementOptions
+            asked.push([protocol, port])
+            if (protocol === "HTTP" && !status) return new Response("", { status: 500 })
+            return Response.json({ id: protocol, probesCount: 1 }, { status: 202 })
+          }
+          const result = url.pathname.endsWith("/HTTP")
+            ? { status: "finished", statusCode: status, headers: { location }, timings: {} }
+            : { status: "failed", failureSource: "target", rawOutput }
+          const results = [{ probe: { country: "US", asn: 1, city: "Somewhere" }, result }]
+          return Response.json({ id: "1", type: "http", status: "finished", results })
+        },
+        { host: "site.example", ...typed }
+      )
+      return { asked, kind: judgeSite(site!).kind, note: site?.places?.[0].note, site }
+    }
+    const https = "https://site.example/"
+    const bad = await ask({}, alert, 301, https)
+    expect(bad).toMatchObject({ kind: "https-refused", site: { plainOnly: false, upgrades: true } })
+    expect(bad.note).toBe("The TLS handshake failed (ssl/tls alert handshake failure)")
+    expect((await ask({}, refused, 301, https)).kind).toBe("down")
+    expect((await ask({}, alert, 301, "https://www.site.example/")).kind).toBe("plain-only")
+    expect((await ask({}, refused, 200)).kind).toBe("plain-only")
+    // a cdn that does not know the name, and an https port that is asked for plain http
+    expect((await ask({}, alert, 403)).kind).toBe("https-refused")
+    expect((await ask({ port: 8443 }, alert, 400)).kind).toBe("https-refused")
+    // whoever answers a handshake in plain http has no https to repair, even behind a login
+    expect((await ask({ port: 8080 }, notTls, 401)).kind).toBe("plain-only")
+    expect((await ask({ port: 8080 }, "read ECONNRESET", 401)).kind).toBe("plain-only")
+    expect((await ask({ port: 8443 }, "read ECONNRESET", 400)).kind).toBe("cut")
+    const noPage = "Request timed out while waiting for the first response byte."
+    expect((await ask({ port: 8443 }, noPage, 400)).kind).toBe("down")
+    expect(await ask({ port: 8080 }, notTls, 200)).toMatchObject({
+      kind: "plain-only",
+      asked: [
+        ["HTTPS", 8080],
+        ["HTTP", 8080],
+      ],
+    })
+    expect((await ask({ port: 8080 }, notTls)).site?.plainOnly).toBeUndefined()
+    // the lookup failed, so nobody ever tried https
+    const lookup = await ask({}, "queryA ESERVFAIL site.example", 200)
+    expect(lookup).toMatchObject({ kind: "down", asked: [["HTTPS", undefined]] })
+  })
+
+  it("tells the site's trouble from what only a probe trips over", async () => {
+    const ssl = (reason: string, library = "SSL") =>
+      `00:error:0A000152:${library} routines:some_function:${reason}:../x.c:893:\n`
+    const closed = "Client network socket disconnected before secure TLS connection was established"
+    const heard = async (result: object) => {
+      const asked: unknown[] = []
+      const { site } = await run(
+        (url, init) => {
+          const name = url.searchParams.get("name")
+          if (name)
+            return Response.json({ Status: 0, Answer: [{ name, type: 1, data: "1.1.1.1" }] })
+          if (url.host !== "api.globalping.io") return refuse()
+          if (init?.method === "POST") {
+            asked.push(JSON.parse(String(init.body)).measurementOptions.protocol)
+            if (asked.length > 1) return new Response("", { status: 500 })
+            return Response.json({ id: "1", probesCount: 1 }, { status: 202 })
+          }
+          const results = [{ probe: { country: "US", asn: 1, city: "Somewhere" }, result }]
+          return Response.json({ id: "1", type: "http", status: "finished", results })
+        },
+        { host: "site.example" }
+      )
+      return [judgeSite(site!).kind, asked.length, site?.places?.[0].note]
+    }
+    const failed = (rawOutput: string) => ({ status: "failed", failureSource: "target", rawOutput })
+    const cut = "The connection was cut before an answer"
+    expect(await heard(failed(closed))).toEqual(["cut", 2, cut])
+    expect(await heard(failed("read ECONNRESET"))).toEqual(["cut", 2, cut])
+    expect(await heard(failed(ssl("modulus too small", "Diffie-Hellman")))).toEqual([
+      "no-https",
+      2,
+      "The TLS handshake failed (modulus too small)",
+    ])
+    // browsers open a server without rfc 5746, and one that speaks only http/2
+    expect((await heard(failed(ssl("unsafe legacy renegotiation disabled")))).slice(0, 2)).toEqual([
+      "unknown",
+      1,
+    ])
+    for (const answer of [
+      "Response does not match the HTTP/1.1 protocol (Expected HTTP/, RTSP/ or ICE/)",
+      ssl("tlsv1 alert no application protocol"),
+    ]) {
+      expect((await heard(failed(answer))).slice(0, 2)).toEqual(["unread", 1])
+    }
+    const stalled = failed("Request timed out while downloading the response.")
+    expect((await heard({ ...stalled, statusCode: 200 }))[0]).toBe("only-you")
+  })
+
+  it("follows a plain address on to https only where this device did", async () => {
+    const ask = async (typed: Parameters<typeof runCheckup>[0], protocol: string) => {
+      const asked: [string, number | undefined][] = []
+      const { site } = await run(
+        (url, init) => {
+          const name = url.searchParams.get("name")
+          if (name)
+            return Response.json({ Status: 0, Answer: [{ name, type: 1, data: "1.1.1.1" }] })
+          if (url.host !== "api.globalping.io") return refuse()
+          if (init?.method === "POST") {
+            const { protocol, port } = JSON.parse(String(init.body)).measurementOptions
+            asked.push([protocol, port])
+            return Response.json({ id: protocol, probesCount: 1 }, { status: 202 })
+          }
+          const result = url.pathname.endsWith("/HTTP")
+            ? { statusCode: 301, headers: { location: "https://site.example/" } }
+            : { statusCode: 200, headers: {}, tls: { authorized: true } }
+          const probe = { country: "US", asn: 1, city: "Somewhere" }
+          const results = [{ probe, result: { status: "finished", timings: {}, ...result } }]
+          return Response.json({ id: "1", type: "http", status: "finished", results })
+        },
+        typed,
+        protocol
+      )
+      return { asked, said: diagnose({ ...healthy, site }).headline }
+    }
+    const plain = { host: "site.example", scheme: "http" } as const
+    expect(await ask(plain, "app:")).toEqual({
+      asked: [
+        ["HTTP", undefined],
+        ["HTTPS", undefined],
+      ],
+      said: "site.example is up, but not for you.",
+    })
+    // a web page cannot try plain http, and port 80 is plain http whether or not that was typed
+    for (const typed of [plain, { ...plain, port: 80 }, { host: "site.example", port: 80 }]) {
+      expect(await ask(typed, "https:")).toEqual({
+        asked: [["HTTP", undefined]],
+        said: "Your connection works, and site.example answers over plain HTTP.",
+      })
+    }
+  })
+
+  it("reads the missing target of an alias from the dns answer", async () => {
+    const cname = (name: string, data: string) => ({ name, type: 5, TTL: 60, data })
+    const Answer = [cname("site.example", "a.example.net."), cname("a.example.net", "b.example.")]
+    const { site } = await run(
+      (url) => {
+        const name = url.searchParams.get("name")
+        return name
+          ? Response.json(name === "site.example" ? { Status: 3, Answer } : { Status: 0 })
+          : refuse()
+      },
+      { host: "site.example" }
+    )
+    expect(site?.dns).toMatchObject({ status: "missing", alias: "b.example" })
+  })
+
   it("asks probes over ipv6 for a site with nothing but an ipv6 address", async () => {
-    const asked = async (type: number, data: string) => {
+    const asked = async (type: number, data: string, other: () => Response) => {
       const options: { ipVersion?: number }[] = []
       await run(
         (url, init) => {
-          if (url.searchParams.get("name") === "example.com") {
-            const Answer = [{ name: "example.com", type, TTL: 60, data }]
+          const name = url.searchParams.get("name")
+          if (name === "example.com") return Response.json({ Status: 0 })
+          if (name === "site.example") {
+            const Answer = [{ name, type, TTL: 60, data }]
             const mine = url.searchParams.get("type") === (type === 28 ? "AAAA" : "A")
-            return Response.json({ Status: 0, Answer: mine ? Answer : [] })
+            return mine ? Response.json({ Status: 0, Answer }) : other()
           }
           if (url.host !== "api.globalping.io") return refuse()
           if (init?.method === "POST") {
@@ -521,12 +881,16 @@ describe("runCheckup", () => {
           }
           return Response.json({ id: "1", type: "http", status: "finished", results: [] })
         },
-        { host: "example.com" }
+        { host: "site.example" }
       )
       return options.map(({ ipVersion }) => ipVersion)
     }
-    expect(await asked(28, "2606:4700::1111")).toEqual([6])
-    expect(await asked(1, "1.1.1.1")).toEqual([undefined])
+    const status = (Status: number) => () => Response.json({ Status })
+    expect(await asked(28, "2606:4700::1111", status(0))).toEqual([6])
+    expect(await asked(1, "1.1.1.1", status(0))).toEqual([undefined])
+    // a lost ipv4 lookup is no proof that there is no ipv4 address
+    expect(await asked(28, "2606:4700::1111", refuse)).toEqual([undefined])
+    expect(await asked(28, "2606:4700::1111", status(2))).toEqual([undefined])
   })
 })
 

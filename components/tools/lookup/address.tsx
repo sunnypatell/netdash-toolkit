@@ -14,6 +14,7 @@ import { locate, type GeoPlace } from "@/lib/net/providers/geo"
 import { shodanExposure } from "@/lib/net/providers/internetdb"
 import { routeOf } from "@/lib/net/providers/ripestat"
 import { torStatus } from "@/lib/net/providers/tor"
+import { organizationOf } from "@/lib/net/rdap/network"
 import type { Target } from "@/lib/net/target"
 import { reverseNames } from "@/lib/reverse-dns"
 import { ExposureSection, useVulns } from "./exposure"
@@ -32,14 +33,8 @@ import {
   type Source,
   type SummaryLine,
 } from "./parts"
-import {
-  AbuseContact,
-  RegistrationSection,
-  abuseLine,
-  abuseOf,
-  organizationOf,
-} from "./registration"
-import { ReputationSection, TOR_WORDS } from "./reputation"
+import { AbuseContact, RegistrationSection, abuseLine, abuseOf } from "./registration"
+import { ReputationSection, torText } from "./reputation"
 import { RpkiState, originText, originsOf, rpkiSummary, useValidity, withoutRaw } from "./routing"
 import { addressFindings, addressVerdict, placeText, plural } from "./verdict"
 
@@ -96,7 +91,7 @@ export default function AddressReport({ target }: { target: AddressTarget }) {
       "Ports seen by Shodan",
       said(exposure, (found) => (found ? found.ports.join(", ") || "none" : "no data")),
     ],
-    ["Tor", said(tor, ({ role }) => TOR_WORDS[role].toLowerCase())],
+    ["Tor", said(tor, (found) => torText(found).toLowerCase())],
     ["DShield", said(dshield, ({ reports }) => plural(reports, "report"))],
     ["StopForumSpam", said(spam, ({ listed, times }) => plural(listed ? times : 0, "report"))],
     ...findings.map((finding): SummaryLine => [SEVERITY_LABEL[finding.severity], finding.title]),
@@ -219,13 +214,13 @@ export default function AddressReport({ target }: { target: AddressTarget }) {
                   ptr.length === 0 ? (
                     <p className="text-sm">No PTR record, so the address has no name of its own.</p>
                   ) : (
-                    <ul className="space-y-1.5 text-sm">
+                    <ul className="scrollbar-slim max-h-72 space-y-1.5 overflow-y-auto text-sm">
                       {ptr.map(({ name, confirmed }) => (
                         <li key={name} className="flex flex-wrap items-baseline gap-x-3">
                           <Entity value={name} />
                           <span className="text-muted-foreground text-xs">
                             {confirmed === null
-                              ? "PTR; could not check that it points back"
+                              ? "PTR, not checked that it points back"
                               : confirmed
                                 ? "PTR, and it points back here"
                                 : "PTR, but the name does not point back here"}

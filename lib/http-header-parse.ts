@@ -235,6 +235,101 @@ export function combinedFieldValue(block: ResponseBlock, name: string): string |
   return values.length > 0 ? values.join(", ") : undefined
 }
 
+// a semicolon inside quotes does not end a directive
+const DIRECTIVE = /(?:"(?:[^"\\]|\\.)*"|[^;])+/g
+const QUOTED = /^"((?:[^"\\]|\\.)*)"$/
+
+// rfc 6797 6.1: a name, alone or with a value, both tokens, and only the value may be quoted
+function parseDirectives(header: string) {
+  return (header.match(DIRECTIVE) ?? [])
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((text) => {
+      const [name, ...rest] = text.split("=")
+      const raw = rest.length > 0 ? rest.join("=").trim() : undefined
+      const quoted = raw === undefined ? null : QUOTED.exec(raw)
+      return {
+        text,
+        name: name.trim().toLowerCase(),
+        value: quoted ? quoted[1] : raw,
+        valid:
+          isValidFieldName(name.trim()) && (raw === undefined || !!quoted || isValidFieldName(raw)),
+      }
+    })
+}
+
+export interface Hsts {
+  maxAge: number
+  subdomains: boolean
+  preload: boolean
+}
+
+// chromium's kMaxHSTSAgeSecs is 365 days, and firefox keeps the full time. a leap year is no news
+export const longForChrome = ({ maxAge }: Hsts): boolean => maxAge > 366 * 86400
+
+// parts that make sense on their own, with only a space or a comma between them
+const READABLE = String.raw`(?:max-age\s*=\s*(?:\d+|"\d+")|includeSubDomains|preload)`
+const UNSEPARATED = new RegExp(String.raw`^${READABLE}(?:[\s,]+${READABLE})+$`, "i")
+
+function repairHint(value: string, broken: string): string {
+  if (/^"|^[^"]*"$/.test(broken)) return " Remove the quotes."
+  if (/,.*max-age/i.test(broken) && (value.match(/max-age/gi)?.length ?? 0) > 1) {
+    return " It looks like two copies joined into one line. Send it once."
+  }
+  return UNSEPARATED.test(broken) ? " Put a semicolon between its parts." : ""
+}
+
+// a string says why browsers ignore the whole header
+export function parseHsts(value: string): Hsts | string {
+  const directives = parseDirectives(value)
+  const named = (wanted: string) => directives.filter(({ name }) => name === wanted)
+  const [maxAge, secondAge] = named("max-age")
+  const [subdomains, secondSubdomains] = named("includesubdomains")
+  // chrome and firefox let any other directive repeat
+  const twice = (secondAge && "max-age") ?? (secondSubdomains && "includeSubDomains")
+  if (twice) return `"${twice}" appears more than once, so browsers ignore the whole header.`
+  const broken = directives.find(({ valid }) => !valid)
+  if (broken) {
+    return `"${broken.text}" is not a part browsers can read, so they ignore the whole header.${repairHint(value, broken.text)}`
+  }
+  if (subdomains?.value !== undefined) {
+    return "includeSubDomains takes no value, so browsers ignore the whole header."
+  }
+  if (!maxAge) return "There is no max-age, which is required, so browsers ignore the whole header."
+  if (!/^\d+$/.test(maxAge.value ?? "")) {
+    return `max-age="${maxAge.value ?? ""}" is not a number of seconds, so browsers ignore the whole header.`
+  }
+  return {
+    maxAge: Number(maxAge.value),
+    subdomains: subdomains !== undefined,
+    preload: named("preload").some((directive) => directive.value === undefined),
+  }
+}
+
+// html, "x-frame-options": the values form a set, and a conflicting set blocks every frame
+export function framingValues(lines: readonly string[]): { values: string[]; conflict: boolean } {
+  const values = [
+    ...new Set(lines.flatMap((line) => line.split(",")).map((value) => value.trim().toLowerCase())),
+  ]
+  const known = values.some((value) => ["deny", "allowall", "sameorigin"].includes(value))
+  return { values, conflict: values.length > 1 && known }
+}
+
+const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'" }
+
+// what a meta tag that stands in for a header says
+export function metaContent(tag: string): string | undefined {
+  const [, double, single, bare] =
+    /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag) ?? []
+  return (double ?? single ?? bare)?.replace(
+    /&(?:#(\d{1,6})|#x([\da-f]{1,5})|(amp|quot|apos));/gi,
+    (_, decimal?: string, hex?: string, name?: string) =>
+      name
+        ? ENTITIES[name.toLowerCase()]
+        : String.fromCodePoint(decimal ? Number(decimal) : parseInt(hex ?? "", 16))
+  )
+}
+
 export function hasField(block: ResponseBlock, name: string): boolean {
   return fieldValues(block, name).length > 0
 }

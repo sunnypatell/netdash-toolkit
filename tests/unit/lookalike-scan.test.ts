@@ -93,6 +93,18 @@ describe("scanLookalikes", () => {
     expect(report.registered[0].relation).toBeNull()
   })
 
+  it.each(["NS", "MX"])("compares no owners when the real %s records fail", async (type) => {
+    Object.assign(zone.records, {
+      [`${type} example.com`]: "SERVFAIL",
+      "NS example.net": ["ns1.example.com."],
+    })
+    const { report } = await scan("example.com")
+    expect(report.known).toBe("unclear")
+    expect(report.registered.map(({ domain, relation }) => [domain, relation])).toEqual([
+      ["example.net", null],
+    ])
+  })
+
   it("fails instead of reporting every name as free when dns is unreachable", async () => {
     zone.records = { "*": "DOWN", "NS example.com": ["ns1.example.com."] }
     await expect(scan("example.com")).rejects.toThrow("down")

@@ -276,6 +276,7 @@ const exportOf = (lookup: Lookup | null) =>
     resolver: lookup.server.label,
     zone: lookup.zone,
     dnssec: lookup.dnssec?.state,
+    dnssecBrokenAt: lookup.dnssec?.behindAlias?.target,
     results: lookup.results.map(({ type, name, reply, bogus }) => ({
       type,
       name,

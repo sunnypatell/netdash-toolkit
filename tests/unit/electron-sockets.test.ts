@@ -10,6 +10,25 @@ import { scan } from "@/electron/network/scan"
 // real sockets against servers this file starts on loopback; nothing leaves the machine
 
 vi.mock("electron", () => ({}))
+vi.mock("os", async (original) => ({
+  ...(await original<typeof import("os")>()),
+  networkInterfaces: () => ({ lan: [{ family: "IPv4", address: "192.168.1.20" }] }),
+}))
+// what windows and the dns servers say about a name, on a device without ipv6
+vi.mock("dns/promises", () => {
+  const no = async (code: string): Promise<never> => {
+    throw Object.assign(new Error(code), { code })
+  }
+  const codeOf = (host: string) => (host === "broken.example" ? "ESERVFAIL" : "ENOTFOUND")
+  return {
+    lookup: () => no("ENOTFOUND"),
+    Resolver: class {
+      resolve4 = (host: string) => no({ "v6.example": "ENODATA" }[host] ?? codeOf(host))
+      resolve6 = async (host: string) =>
+        host === "v6.example" ? ["2001:db8::1"] : no(codeOf(host))
+    },
+  }
+})
 
 const closers: (() => void)[] = []
 afterEach(() => closers.splice(0).forEach((close) => close()))
@@ -36,6 +55,24 @@ describe("scan", () => {
       ports: [{ port, state: "open", banner: "220 mail ready" }],
     })
     expect(asked.emit).toHaveBeenCalledWith(result.ports[0])
+  })
+})
+
+describe("a name the system calls unknown", () => {
+  it("is only said to have no address when the dns servers say so", async () => {
+    const ask = (host: string) =>
+      scan({ host, ports: [443], timeoutMs: 100, concurrency: 1, banners: false }, context())
+    await expect(ask("v6.example")).rejects.toMatchObject({
+      code: "unreachable",
+      message: "v6.example has only an IPv6 address, and this device has no IPv6.",
+    })
+    await expect(ask("nope.example")).rejects.toMatchObject({
+      message: "nope.example has no address in DNS (ENOTFOUND).",
+    })
+    // windows remembers a failed lookup as an unknown name for a few seconds
+    await expect(ask("broken.example")).rejects.toMatchObject({
+      message: "The DNS lookup for broken.example failed (EAI_AGAIN).",
+    })
   })
 })
 
