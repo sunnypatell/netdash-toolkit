@@ -65,7 +65,8 @@ export function IOCExtractor() {
     { history: "replace" }
   )
   const [pasted, setPasted] = useState<SourceText | null>(null)
-  const source = pasted ?? { text: query.q ?? "" }
+  // a link opened after the paste is the newer of the two
+  const source = (query.q === null ? pasted : null) ?? { text: query.q ?? "" }
   const { items, progress } = useIndicators(source.text)
 
   const groups = useMemo(() => groupIndicators(items), [items])

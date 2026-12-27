@@ -656,7 +656,11 @@ export function quic(s: Scope, layer: Field): Next | void {
       note: "A short header packet gives no version, so QUIC is a guess from the port.",
     }))
     layer.value = "probably, short header"
-    packet.say("QUIC", "UDP datagram, probably QUIC", `, ${sizeText(s.end - s.start)} encrypted`)
+    packet.say(
+      "QUIC",
+      "UDP datagram, probably QUIC",
+      `, ${sizeText(s.end - s.start + packet.missing)} encrypted`
+    )
     return
   }
   const seen: string[] = []

@@ -110,6 +110,7 @@ function spfReason({ result, domain, aligned }: AuthLine): string | null {
   if (result === "temperror") return "SPF could not be checked"
   if (result === "permerror") return "the SPF record cannot be read"
   if (result === null) return null
+  if (!/^(?:hard|soft)?fail$/.test(result)) return "SPF gave no clear answer"
   const what = result === "softfail" ? "SPF soft failed" : "SPF failed"
   return aligned === false && domain ? `${what} for ${domain}` : what
 }
@@ -117,8 +118,9 @@ function spfReason({ result, domain, aligned }: AuthLine): string | null {
 function dkimReason({ result, domain }: AuthLine): string | null {
   if (result === "pass") return `the message is signed only by ${domain ?? "another name"}`
   if (result === "none") return "the message is not signed"
-  if (result === "fail" || result === "policy") return "the DKIM signature does not hold"
   if (result === null) return null
+  if (/^(?:hard)?fail$/.test(result)) return "DKIM failed"
+  if (result === "policy") return "the receiver does not accept the DKIM signature"
   return "the DKIM signature could not be checked"
 }
 
@@ -138,7 +140,7 @@ const FILTER_RESULT: Record<string, string> = {
   SFE: "let through by the reader's own safe list",
   SKA: "let through by an allow list in the policy",
   SKB: "matched a block list in the policy",
-  SKI: "not filtered: internal mail",
+  SKI: "not filtered: an allowed IP address or internal mail",
   SKN: "marked as not spam before filtering",
   SKQ: "released from quarantine",
   SKS: "marked as spam before filtering",
@@ -173,7 +175,8 @@ function spamLevel(level: number): string {
 }
 
 function compositeReason(code: string): string {
-  if (code === "000") return "failed, and the domain asks for such mail to be rejected"
+  if (code === "000")
+    return "failed, and the domain asks for such mail to be quarantined or rejected"
   if (code === "001") return "failed, though the domain publishes no usable policy"
   if (code === "002") return "a rule forbids this sender and domain together"
   if (code === "010") return "failure of a domain your organisation owns"
@@ -181,7 +184,10 @@ function compositeReason(code: string): string {
   if (code.startsWith("2")) return "passed on weaker evidence"
   if (code.startsWith("3")) return "not checked"
   if (code.startsWith("4") || code.startsWith("9")) return "check bypassed"
-  if (code.startsWith("6")) return "implicit failure of a domain your organisation owns"
+  if (code === "501" || code === "502") return "a valid bounce message, so DMARC was not enforced"
+  if (code === "601") return "implicit failure of a domain your organisation owns"
+  if (code.startsWith("6")) return "failed on weaker evidence"
+  if (code.startsWith("7")) return "passed on the history of this sending system"
   return "reason not documented"
 }
 
@@ -245,7 +251,9 @@ export function readFilters(report: MailReport): FilterNote[] {
   if (status || score) {
     const needed = /required=(-?[\d.]+)/i.exec(status ?? "")?.[1]
     const spam = /^\s*yes/i.test(status ?? "")
-    const meaning = `${status ? (spam ? "spam" : "not spam") : "points towards spam"}${needed ? `, the limit was ${needed}` : ""}`
+    const meaning = status
+      ? `${spam ? "spam" : "not spam"}${needed ? `, the limit was ${needed}` : ""}`
+      : "higher means more like spam, and the limit was not recorded"
     add("SpamAssassin style score", score ?? (spam ? "Yes" : "No"), meaning, spam)
   }
   return notes

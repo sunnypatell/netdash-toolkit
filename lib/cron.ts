@@ -2,7 +2,7 @@
 import { Cron } from "croner"
 import cronstrue from "cronstrue"
 import type { Finding } from "@/lib/findings"
-import { pad, sayInZone, zoneChanges } from "@/lib/timezones"
+import { pad, sayInZone, zoneChanges, zonedParts } from "@/lib/timezones"
 
 export type CronRole = "second" | "minute" | "hour" | "dayOfMonth" | "month" | "dayOfWeek" | "year"
 
@@ -92,10 +92,13 @@ const SPECIAL: Partial<Record<CronRole, RegExp>> = {
   dayOfWeek: /^(?:[0-7]|[a-z]{3})(?:L|#[1-5])$/i,
 }
 
+// quartz and aws number the week from sunday 1, everyone else from sunday 0
+const sundayIsOne = (dialect: CronDialect) => dialect === "quartz" || dialect === "aws"
+
 /** why a field cannot mean anything, or null */
 function fieldError(role: CronRole, value: string, dialect: CronDialect): string | null {
   const { label, max, example } = ROLES[role]
-  const firstSunday = dialect === "quartz" || dialect === "aws"
+  const firstSunday = sundayIsOne(dialect)
   const min = role === "dayOfWeek" && firstSunday ? 1 : ROLES[role].min
   const day = role === "dayOfMonth" || role === "dayOfWeek"
   if (value === "*" || (value === "?" && day)) return null
@@ -111,14 +114,25 @@ function fieldError(role: CronRole, value: string, dialect: CronDialect): string
     if (!match || (match[1] === "*" && match[2]) || numbers.includes(null)) {
       return `${label} cannot be "${token}". Use ${min} to ${max}${role === "month" ? " or JAN to DEC" : role === "dayOfWeek" ? " or SUN to SAT" : ""}, such as ${example}.`
     }
-    const outside = numbers.find((number) => number! < min || number! > max)
+    // quartz and aws have no 0, but SUN is fine there
+    const outside = bounds.find((part) => Number(part) < min || Number(part) > max)
     if (outside !== undefined) return `${label} ${outside} is out of range. Use ${min} to ${max}.`
     if (match[3] === "0") return `${label} has a step of 0. Use 1 or more, such as ${example}.`
+    // quartz checks the step only where no range is given
+    if (dialect === "quartz" && role !== "year" && !match[2] && Number(match[3]) > max) {
+      return `Quartz refuses a step of ${match[3]} in the ${label.toLowerCase()} field. Use 1 to ${max}.`
+    }
   }
-  return null
+  if (!value.includes(",")) return null
+  // quartz refuses 2#1,2#3 and 2L,6L, and runs 2,4#2 on one day only. aws documents only the # case
+  const alone =
+    role === "dayOfMonth" ? /W/i : !firstSunday ? null : dialect === "quartz" ? /[#L]/i : /#/
+  const mark = day && alone?.exec(value)?.[0].toUpperCase()
+  return mark
+    ? `A day with ${mark} has to stand alone and not in a list. Write one schedule for each day.`
+    : null
 }
 
-// quartz and aws number the week from sunday 1, everyone else from sunday 0
 const shiftWeekday = (value: string) =>
   value
     .split(",")
@@ -130,6 +144,29 @@ const shiftWeekday = (value: string) =>
     })
     .join(",")
 
+/** a step that leaves its field or range at once, so only the first value is left */
+function isLongStep(role: CronRole, token: string): boolean {
+  const match = RANGE.exec(token)
+  if (!match?.[3]) return false
+  const { min, max } = ROLES[role]
+  const top = role === "dayOfWeek" ? 6 : max
+  const start = match[1] === "*" ? min : numberOf(match[1], role)!
+  const end = match[2] ? numberOf(match[2], role)! : top
+  return Number(match[3]) > end - start + (end < start ? top - min + 1 : 0)
+}
+
+/** cron runs a long step at its first value, where the libraries here refuse it */
+const realSteps = (role: CronRole, value: string) =>
+  value
+    .split(",")
+    .map((token) => {
+      if (!isLongStep(role, token)) return token
+      if (!token.startsWith("*")) return token.split(/[-/]/)[0]
+      // a day field keeps its star, which decides how the two combine
+      return { dayOfMonth: "*/31", dayOfWeek: "*/7" }[role as string] ?? String(ROLES[role].min)
+    })
+    .join(",")
+
 /** a start with a step gets its end, a wrapping range becomes a list, and sunday is only ever 0 */
 function plainField(role: CronRole, value: string): string {
   const { min, max: top } = ROLES[role]
@@ -138,7 +175,7 @@ function plainField(role: CronRole, value: string): string {
   return value
     .split(",")
     .map((token) => {
-      if (weekday && /^7(?!\d)/.test(token)) token = `0${token.slice(1)}`
+      if (weekday) token = token.replace(/^7-7/, "0-0").replace(/^7(?!\d)/, "0")
       const match = RANGE.exec(token)
       if (!match || match[1] === "*") return token
       const start = numberOf(match[1], role)
@@ -250,15 +287,10 @@ export function readCron(expression: string, dialect: CronDialect | "auto" = "au
   for (const { role, value } of typed) {
     const error = fieldError(role, value, used)
     if (error) return { ok: false, error }
-    const shifted =
-      role === "dayOfWeek" && (used === "quartz" || used === "aws") ? shiftWeekday(value) : value
-    spoken[role] = value === "?" ? "*" : shifted.toUpperCase()
+    const shifted = role === "dayOfWeek" && sundayIsOne(used) ? shiftWeekday(value) : value
+    spoken[role] = value === "?" ? "*" : realSteps(role, shifted.toUpperCase())
   }
-  if (
-    (used === "quartz" || used === "aws") &&
-    spoken.dayOfMonth !== "*" &&
-    spoken.dayOfWeek !== "*"
-  ) {
+  if (sundayIsOne(used) && spoken.dayOfMonth !== "*" && spoken.dayOfWeek !== "*") {
     return {
       ok: false,
       error: `${DIALECT_LABEL[used]} takes only one of the two day fields. Put ? in the other.`,
@@ -267,6 +299,22 @@ export function readCron(expression: string, dialect: CronDialect | "auto" = "au
   const fields = { ...spoken }
   for (const role of STANDARD) fields[role] = plainField(role, spoken[role])
   return { ok: true, reading: { dialect: used, typed, fields, spoken, command } }
+}
+
+/** quartz and aws want ? in one day field, which one written for other systems may lack */
+const lacksMark = ({ dialect, typed }: CronReading) =>
+  sundayIsOne(dialect) && !typed.some(({ value }) => value === "?")
+
+/** the same line with some fields changed, in the format it was read from */
+function rewrite(reading: CronReading, change: Partial<CronFields>): string {
+  const { dialect, typed, spoken } = reading
+  const own = sundayIsOne(dialect)
+    ? Object.fromEntries(typed.map((f) => [f.role, f.value]))
+    : spoken
+  const fields: Partial<CronFields> = { ...own, ...change }
+  if (lacksMark(reading)) fields[fields.dayOfWeek === "*" ? "dayOfWeek" : "dayOfMonth"] = "?"
+  const line = typed.map(({ role }) => fields[role]).join(" ")
+  return dialect === "aws" ? `cron(${line})` : line
 }
 
 /** the shortest standard form: seconds and year only when they say something */
@@ -288,8 +336,30 @@ export function dayRule({ dayOfMonth, dayOfWeek }: CronFields): DayRule {
   return starred(dayOfMonth) || starred(dayOfWeek) ? "both" : "either"
 }
 
+// plain days stay together, while L, W and # each stand alone where a system takes one at a time
+function dayRules(role: "dayOfMonth" | "dayOfWeek", value: string): string[] {
+  const tokens = [...new Set(value.split(","))]
+  const plain = tokens.filter((token) => valuesOf(role, token) !== null)
+  const special = tokens.filter((token) => valuesOf(role, token) === null)
+  return plain.length > 0 ? [plain.join(","), ...special] : special
+}
+
+/** one schedule for each day rule that is enough to run it */
+export function perDayRule(fields: CronFields): CronFields[] {
+  if (dayRule(fields) === "both") return [fields]
+  const open = { ...fields, dayOfMonth: "*", dayOfWeek: "*" }
+  const parts = (["dayOfMonth", "dayOfWeek"] as const).flatMap((role) =>
+    fields[role] === "*"
+      ? []
+      : dayRules(role, fields[role]).map((day) => ({ ...open, [role]: day }))
+  )
+  return parts.length > 0 ? parts : [fields]
+}
+
 function phrase(fields: CronFields): string {
-  return cronstrue.toString(joinFields(fields), {
+  const dayOfMonth = fields.dayOfMonth.replace("*/31", "1")
+  const dayOfWeek = fields.dayOfWeek.replace("*/7", "0")
+  return cronstrue.toString(joinFields({ ...fields, dayOfMonth, dayOfWeek }), {
     throwExceptionOnParseError: true,
     use24HourTimeFormat: true,
     verbose: false,
@@ -326,21 +396,43 @@ export function describeCron(expression: string): {
   }
 }
 
+const daysIn = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate()
+
 /** the next runs of a schedule in a zone */
 export function runsOf(fields: CronFields, timeZone: string, count: number, from: Date): Date[] {
-  const project = (part: Partial<CronFields>) => {
-    const wanted = { ...fields, ...part }
+  const project = (part: CronFields) => {
+    const wanted = { ...part }
     const before = /^L-(\d+)$/i.exec(wanted.dayOfMonth)
-    if (before) wanted.dayOfMonth = "L"
-    return new Cron(joinFields(wanted), {
+    const back = Number(before?.[1] ?? 0)
+    if (before) {
+      const months = valuesOf("month", wanted.month) ?? []
+      const long = months.filter((month) => daysIn(2028, month) > back)
+      if (long.length === 0) return []
+      wanted.month = long.join(",")
+      wanted.dayOfMonth = "L"
+      // croner tests the weekday of the last day, before it counts back
+      const days = wanted.dayOfWeek === "*" ? null : valuesOf("dayOfWeek", wanted.dayOfWeek)
+      if (days) wanted.dayOfWeek = days.map((day) => (day + back) % 7).join(",")
+    }
+    const job = new Cron(joinFields(wanted), {
       timezone: timeZone,
       // the either rule is built by hand: croner's own drops a run on 1 march
       domAndDow: true,
-      ...(before ? { dayOffset: -Number(before[1]) } : {}),
-    }).nextRuns(count, from)
+      ...(before ? { dayOffset: -back } : {}),
+    })
+    if (!before) return job.nextRuns(count, from)
+    const runs: Date[] = []
+    let next = job.nextRun(from)
+    while (next && runs.length < count) {
+      const { year, month, day } = zonedParts(next.getTime(), timeZone)
+      const real = day === daysIn(year, month) - back
+      if (real) runs.push(next)
+      // croner counts L-28 in a february of 28 days back into january
+      next = job.nextRun(real ? next : new Date(next.getTime() + 86_400_000))
+    }
+    return runs
   }
-  if (dayRule(fields) !== "either") return project({})
-  const all = [...project({ dayOfWeek: "*" }), ...project({ dayOfMonth: "*" })]
+  const all = perDayRule(fields).flatMap(project)
   return [...new Map(all.map((date) => [date.getTime(), date])).values()]
     .sort((a, b) => a.getTime() - b.getTime())
     .slice(0, count)
@@ -432,18 +524,51 @@ export function fieldMeaning(role: CronRole, value: string): string {
 
 export const roleLabel = (role: CronRole) => ROLES[role].label
 
+const NEXT_UP: Partial<Record<CronRole, string>> = {
+  second: "minute",
+  minute: "hour",
+  hour: "day",
+  dayOfMonth: "month",
+  month: "year",
+  dayOfWeek: "week",
+}
+const WHOLE: Partial<Record<CronRole, number>> = {
+  second: 60,
+  minute: 60,
+  hour: 24,
+  month: 12,
+  dayOfWeek: 7,
+}
+
+// ranges such as 22-2
+const backwardsIn = (role: CronRole, value: string) =>
+  value.split(",").filter((token) => {
+    const match = RANGE.exec(token)
+    const [low, high] = [match?.[1], match?.[2]].map((part) => numberOf(part ?? "", role))
+    return low !== null && high !== null && low > high
+  })
+
 /** the traps in an expression that is valid but may not mean what was wanted */
 export function cronWarnings(reading: CronReading): Finding[] {
-  const { fields, spoken, dialect } = reading
+  const { fields, dialect } = reading
   const found: Finding[] = []
   const hours = valuesOf("hour", fields.hour) ?? []
+  if (lacksMark(reading)) {
+    found.push({
+      id: "question-mark",
+      severity: "risk",
+      title: `${DIALECT_LABEL[dialect]} refuses this without a ? in one day field`,
+      why: "It takes only one of the two day fields, and the other has to be ? and not *.",
+      fix: rewrite(reading, {}),
+    })
+  }
   if (fields.minute === "*" && fields.hour !== "*" && fields.second === "0") {
     found.push({
       id: "every-minute",
       severity: "risk",
       title: `This runs ${60 * hours.length} times a day, once a minute while the hour matches`,
       why: "A * in the minute field means all 60 minutes. To run once, put a number there.",
-      fix: joinFields({ ...spoken, minute: "0" }),
+      fix: rewrite(reading, { minute: "0" }),
     })
   }
   const rule = dayRule(fields)
@@ -461,6 +586,61 @@ export function cronWarnings(reading: CronReading): Finding[] {
       title: "Both day fields have to match",
       why: "Linux cron combines them because one starts with *. Kubernetes and GitHub may run it when either matches, so avoid setting both.",
     })
+  }
+  for (const { role, value } of reading.typed) {
+    const tokens = value.split(",")
+    const plain = role === "dayOfWeek" && sundayIsOne(dialect) ? shiftWeekday(value) : value
+    const values = plain.split(",")
+    const at = values.findIndex((token) => isLongStep(role, token))
+    const long = tokens[at]
+    const every = long?.split("/")[1]
+    // */60 does run every 60 minutes, and no month is always 31 days
+    if (long && role !== "year" && Number(every) !== WHOLE[role]) {
+      const only = fieldMeaning(role, plainField(role, realSteps(role, values[at].toUpperCase())))
+      const unit = role.startsWith("day") ? "day" : role
+      found.push({
+        id: `long-step-${role}`,
+        severity: "risk",
+        title: `This does not run every ${every} ${unit}s`,
+        why: `The count starts again every ${NEXT_UP[role]}, so ${long} means only ${/^\d/.test(only) ? `${unit} ` : ""}${only}.`,
+      })
+    }
+    const backwards = backwardsIn(role, value)[0]
+    // quartz documents 22-2 as a range over midnight
+    if (backwards && (dialect === "unix" || dialect === "seconds")) {
+      const toSunday = role === "dayOfWeek" && /-(?:0|SUN)\b/i.test(backwards)
+      // debian reads no value at all from such a field
+      const empty = (field: { role: CronRole; value: string }) =>
+        backwardsIn(field.role, field.value).length === field.value.split(",").length
+      // when neither day field starts with *, the other one is enough to run it
+      const otherDay = reading.typed.some(
+        (field) =>
+          field.role !== role &&
+          field.role.startsWith("day") &&
+          !starred(field.value) &&
+          !empty(field)
+      )
+      const never = empty({ role, value }) && !(role.startsWith("day") && otherDay)
+      found.push({
+        id: `backwards-${role}`,
+        severity: "risk",
+        title:
+          dialect === "unix"
+            ? `${backwards} may ${never ? "never run" : "be skipped"}`
+            : `Some schedulers refuse ${backwards}`,
+        why: [
+          toSunday
+            ? "Sunday counts as 0, so this range runs backwards."
+            : "This range runs backwards.",
+          dialect === "unix" &&
+            `Debian and Ubuntu accept it without an error and ${never ? "never run the job" : `skip those ${role.startsWith("day") ? "day" : role}s`}. Kubernetes refuses it.`,
+          "This form means the same and is accepted everywhere.",
+        ]
+          .filter(Boolean)
+          .join(" "),
+        fix: rewrite(reading, fields),
+      })
+    }
   }
   for (const [role, size, unit] of [
     ["second", 60, "second"],
@@ -480,7 +660,7 @@ export function cronWarnings(reading: CronReading): Finding[] {
       })
     }
   }
-  if (/^\*\/(?!1$)\d+$/.test(fields.dayOfMonth)) {
+  if (/^\*\/(?!1$|31$)\d+$/.test(fields.dayOfMonth)) {
     found.push({
       id: "uneven-day",
       severity: "info",
@@ -490,28 +670,30 @@ export function cronWarnings(reading: CronReading): Finding[] {
   }
   const days = valuesOf("dayOfMonth", fields.dayOfMonth)
   const months = valuesOf("month", fields.month) ?? []
-  const longest = Math.max(
-    ...months.map((month) => new Date(Date.UTC(2028, month, 0)).getUTCDate())
-  )
+  const longest = Math.max(...months.map((month) => daysIn(2028, month)))
   if (days && days[0] > 28 && days[0] <= longest && months.some((month) => month !== 1)) {
-    const short = months.some((month) => new Date(Date.UTC(2027, month, 0)).getUTCDate() < days[0])
+    const short = months.some((month) => daysIn(2027, month) < days[0])
     if (short) {
       found.push({
         id: "short-months",
         severity: "risk",
         title: `Months without a day ${days[0]} are skipped`,
         why: "Where the scheduler supports it, L means the last day of any month.",
-        ...(days[0] === 31 ? { fix: joinFields({ ...spoken, dayOfMonth: "L" }) } : {}),
+        ...(days[0] === 31 ? { fix: rewrite(reading, { dayOfMonth: "L" }) } : {}),
       })
     }
   }
-  if (reading.typed.some(({ value }) => /(?:^|,)[a-z\d]+\/\d/i.test(value))) {
+  // quartz and aws document 0/15
+  if (
+    !sundayIsOne(dialect) &&
+    reading.typed.some(({ value }) => /(?:^|,)[a-z\d]+\/\d/i.test(value))
+  ) {
     found.push({
       id: "open-step",
       severity: "improve",
       title: "Some crons refuse a step without a range",
       why: "This form says the same and is accepted everywhere.",
-      fix: joinFields(fields),
+      fix: rewrite(reading, fields),
     })
   }
   if (dialect === "seconds" && /\d/.test(fields.dayOfWeek.replace(/#\d|\/\d/g, ""))) {

@@ -1,4 +1,11 @@
-import { formatOffset, pad, zoneOffsetMs, zonedParts, zonedTimeToEpochMs } from "@/lib/timezones"
+import {
+  formatOffset,
+  isTimeZone,
+  pad,
+  zoneOffsetMs,
+  zonedParts,
+  zonedTimeToEpochMs,
+} from "@/lib/timezones"
 
 // instants are bigint nanoseconds since 1970: a float loses the last digits of a filetime or a snowflake
 const NS_PER_MS = 1_000_000n
@@ -334,6 +341,14 @@ const fromAlphabet = (text: string, alphabet: string) =>
     0n
   )
 
+// rfc 9562 leaves version 8 to whoever makes it, and version 2 to dce security
+const UUID_HOLDS: Record<string, string> = {
+  2: "a user or group number in place of the exact time",
+  4: "random bits, and no time",
+  8: "whatever the program that made it put there",
+}
+export const uuidHolds = (version: string): string => UUID_HOLDS[version] ?? "no time"
+
 function readStructuredId(text: string): TimestampParse | null {
   const uuid =
     /^\{?([0-9a-f]{8})-([0-9a-f]{4})-([1-8])([0-9a-f]{3})-[0-9a-f]{4}-[0-9a-f]{12}\}?$/i.exec(text)
@@ -351,7 +366,7 @@ function readStructuredId(text: string): TimestampParse | null {
     return {
       ok: false,
       meaning: true,
-      error: `This is a version ${version} UUID. It carries no time${version === "4" ? ", only random bits" : ""}.`,
+      error: `This is a version ${version} UUID. It holds ${uuidHolds(version)}.`,
     }
   }
   if (/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i.test(text)) {
@@ -489,9 +504,18 @@ function resolve(
   timeZone: string,
   kind: TimestampKind,
   label: string,
-  notes: Array<string | null> = []
+  notes: Array<string | null> = [],
+  // the zone came from the text, not from the page
+  written = false
 ): TimestampParse {
   const fractionNs = BigInt((fraction ?? "").slice(0, 9).padEnd(9, "0"))
+  if (fields.second === 60) {
+    return {
+      ok: false,
+      error:
+        "Second 60 only exists in a leap second, and Unix time has no number for one. Use second 59, or second 0 of the next minute.",
+    }
+  }
   const wrong = fieldError(fields, fractionNs)
   if (wrong) return { ok: false, error: `"${input}" is not a real date: ${wrong}.` }
   const ms = zone
@@ -499,49 +523,86 @@ function resolve(
     : zonedTimeToEpochMs(fields, timeZone)
   const all = [
     ...notes,
-    zone ? zone.note : `No offset in the text, so it was read as ${timeZone} time.`,
+    zone
+      ? zone.note
+      : written
+        ? `Read in ${timeZone} time, as the text says.`
+        : `No offset in the text, so it was read as ${timeZone} time.`,
   ]
   return single(msToNs(ms) + fractionNs, kind, label, all.filter(Boolean).join(" ") || null)
 }
 
-const ISO =
-  /^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T ]+(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9})\d*)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?|[A-Za-z]{2,4})?(?:\s+[A-Za-z]{3,4})?(?:\[[\w/+-]+\])?)?$/i
-// 20231114T221320Z, and ldap's 20231114221320.0Z
-const COMPACT =
-  /^((?:19|20)\d{2})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?(?:[.,](\d{1,9}))?(Z|[+-]\d{4})?)?$/
+/** the hour of the day a clock with am or pm shows, or null when the two do not go together */
+function hourOf(hour: number, half: string | undefined): number | null {
+  if (!half) return hour
+  if (/^a/i.test(half)) return hour > 12 ? null : hour % 12
+  return hour === 0 ? null : hour < 12 ? hour + 12 : hour
+}
 
-function readIso(text: string, timeZone: string): TimestampParse | null {
+const ISO =
+  /^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T ]+(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9})\d*)?)?(?:\s*([ap]\.?m\b\.?))?\s*(Z|[+-]\d{2}(?::?\d{2})?|[A-Za-z]{2,4})?(?:\s+[A-Za-z]{3,4})?)?$/i
+// 20231114T221320Z, and ldap's 20231114221320.0Z. the empty group stands where the other has am and pm
+const COMPACT =
+  /^((?:19|20)\d{2})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?(?:[.,](\d{1,9}))?()(Z|[+-]\d{4})?)?$/
+
+// rfc 9557: [Europe/Berlin] after a time names its zone, and [u-ca=hebrew] does not move it
+const BRACKETS = /(?:\s?\[[^\][]+\])+$/
+// browsers also take short names that are no real zone, and BST is Bangladesh to them
+const isWrittenZone = (name: string) =>
+  /^(?:[a-z]\S{3,}|utc|gmt|[cemw]et|[ehm]st)$/i.test(name) && isTimeZone(name)
+
+function readIso(input: string, timeZone: string): TimestampParse | null {
+  const brackets = BRACKETS.exec(input)?.[0] ?? ""
+  const text = input.slice(0, input.length - brackets.length)
+  const place = /\[!?([^\]=]+)\]/.exec(brackets)?.[1] ?? ""
+  const known = isWrittenZone(place)
   const compact = COMPACT.exec(text)
   const match = compact ?? ISO.exec(text)
   if (!match) return null
-  const [, y, month, day, hour, minute, second, fraction, offset] = match
+  const [, y, month, day, clock, minute, second, fraction, half, offset] = match
+  const hour = hourOf(Number(clock ?? 0), half)
+  if (hour === null)
+    return { ok: false, error: `Hour ${clock} does not go with ${half.toUpperCase()}.` }
   const fields = {
     year: Number(y),
     month: Number(month),
     day: Number(day),
-    hour: Number(hour ?? 0),
+    hour,
     minute: Number(minute ?? 0),
     second: Number(second ?? 0),
   }
   // digits alone are only a date when they make a real one
   if (compact && /^\d+$/.test(text) && fieldError(fields, 0n)) return null
-  const zone = offset ? readZone(offset) : null
+  const zone = offset ? readZone(offset) : known ? null : readZone(place)
   if (offset && !zone) {
     return {
       ok: false,
       error: `Time zone "${offset}" is not one this reads. Use an offset such as +02:00.`,
     }
   }
-  const ldap = compact && !text.includes("T") && hour
-  return resolve(
-    text,
+  const ldap = compact && !text.includes("T") && clock
+  const result = resolve(
+    input,
     fields,
     fraction,
     zone,
-    timeZone,
+    known ? place : timeZone,
     "iso",
-    ldap ? "LDAP generalized time" : "ISO 8601"
+    ldap ? "LDAP generalized time" : "ISO 8601",
+    [],
+    known
   )
+  if (!result.ok || !place) return result
+  if (!known && !readZone(place)) {
+    result.note = [result.note, `"${place}" was not understood.`].filter(Boolean).join(" ")
+  }
+  // z and -00:00 say nothing about the local clock, so they cannot disagree with a zone
+  if (known && zone && /^(?!-00:?00$)[+-]/.test(offset)) {
+    const there = zoneOffsetMs(nsToMs(result.ns), place)
+    if (there !== zone.minutes * 60_000)
+      result.note = `The offset in the text was used, although ${place} is at ${formatOffset(there)} at that moment.`
+  }
+  return result
 }
 
 // rfc 2822, http dates, syslog, `date`, access logs, cisco clocks: words in any order, but no unknown word
@@ -597,8 +658,9 @@ function readWrittenDate(text: string, timeZone: string, now: number): Timestamp
     readYear = ahead ? current.year - 1 : current.year
     notes.push(`No year in the text, so ${readYear} was assumed.`)
   }
-  let hour = Number(time?.[1] ?? 0)
-  if (half) hour = (hour % 12) + (half === "pm" ? 12 : 0)
+  const hour = hourOf(Number(time?.[1] ?? 0), half)
+  if (hour === null)
+    return { ok: false, error: `Hour ${time?.[1]} does not go with ${half.toUpperCase()}.` }
   const fields = {
     year: readYear,
     month,
@@ -615,20 +677,26 @@ const CALENDAR: Record<string, "day" | "month"> = { d: "day", w: "day", mo: "mon
 const PART =
   /(\d+(?:\.\d+)?|an?)\s*(mo(?:nths?)?|(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|years?|yrs?|[smhdwy]))(?![a-z])/gi
 
-const unitOf = (word: string) => (/^mo/i.test(word) ? "mo" : word[0].toLowerCase())
+// a single capital M is a month in elasticsearch and grafana
+const unitOf = (word: string) => (word === "M" || /^mo/i.test(word) ? "mo" : word[0].toLowerCase())
+
+// a zone has no answer before year 1, or where a Date ends
+const withinYears = (ms: number) => ms >= nsToMs(MIN_NS) && ms <= nsToMs(MAX_NS)
 
 /** wall-clock arithmetic, so a day across a clock change is still a day */
 function shift(ms: number, timeZone: string, unit: "day" | "month", by: number): number {
   const p = zonedParts(ms, timeZone)
+  // the parts stop at whole seconds
+  const rest = ((ms % 1000) + 1000) % 1000
   if (unit === "month") {
     const months = p.year * 12 + (p.month - 1) + by
     const target = { ...p, year: Math.floor(months / 12), month: (((months % 12) + 12) % 12) + 1 }
-    return zonedTimeToEpochMs(
-      { ...target, day: Math.min(p.day, daysIn(target.year, target.month)) },
-      timeZone
-    )
+    if (target.year < 1 || target.year > 9999) return by * Infinity
+    const day = Math.min(p.day, daysIn(target.year, target.month))
+    return zonedTimeToEpochMs({ ...target, day }, timeZone) + rest
   }
-  return zonedTimeToEpochMs({ ...p, day: p.day + by }, timeZone)
+  const near = ms + by * 86_400_000
+  return withinYears(near) ? zonedTimeToEpochMs({ ...p, day: p.day + by }, timeZone) + rest : near
 }
 
 function readSpan(text: string, now: number, timeZone: string): number | null {
@@ -644,13 +712,18 @@ function readSpan(text: string, now: number, timeZone: string): number | null {
   let at = now
   const parts = [...body.matchAll(PART)]
   if (parts.length === 0) return null
-  for (const [, amount, word] of parts) {
-    const unit = unitOf(word)
+  const units = parts.map(([, , word]) => unitOf(word))
+  for (const [i, [, amount, word]] of parts.entries()) {
+    // "1H 30M" and "5M 30S" still mean minutes
+    const minutes = word === "M" && (units[i - 1] === "h" || units[i + 1] === "s")
+    const unit = minutes ? "m" : units[i]
     const count = (/^an?$/i.test(amount) ? 1 : Number(amount)) * sign
     const size = unit === "w" ? 7 : unit === "y" ? 12 : 1
     if (unit in SPAN_MS) at += count * SPAN_MS[unit]
     else if (Number.isInteger(count * size)) at = shift(at, timeZone, CALENDAR[unit], count * size)
     else return null
+    // any time out of range will do
+    if (!withinYears(at)) return sign * 8e15
   }
   return at
 }
@@ -872,7 +945,16 @@ export function spanBetween(a: bigint, b: bigint, timeZone: string): Span {
   const at = shift(nsToMs(from), timeZone, "month", months)
   if (at > nsToMs(to)) months -= 1
   const reached = shift(nsToMs(from), timeZone, "month", months)
-  const days = Math.floor((nsToMs(to) - reached) / 86_400_000)
+  // counted on the wall clock, because a day has 23 or 25 hours where the clocks change
+  const dayOf = (p: typeof start) =>
+    zonedTimeToEpochMs({ year: p.year, month: p.month, day: p.day }, "UTC") / 86_400_000
+  const timeOf = (p: typeof start, ns: bigint) =>
+    p.hour * 3600 +
+    p.minute * 60 +
+    p.second +
+    Number(ns - floorDiv(ns, NS_PER_SECOND) * NS_PER_SECOND) / 1e9
+  const early = timeOf(end, to) < timeOf(start, from) ? 1 : 0
+  const days = Math.max(0, dayOf(end) - dayOf(zonedParts(reached, timeZone)) - early)
   const calendar = [
     [Math.floor(months / 12), "year"],
     [months % 12, "month"],

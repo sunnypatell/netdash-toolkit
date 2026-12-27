@@ -108,11 +108,13 @@ export function decodeWords(value: string): string {
   const joined = value.replace(/(\?=)\s+(?==\?[^?\s]+\?[bq]\?)/gi, "$1")
   return joined.replace(/(?:=\?[^?\s]+\?[bq]\?[^?]*\?=)+/gi, (run) => {
     const parts: Array<{ charset: string; bytes: number[] }> = []
-    for (const [whole, charset, encoding, text] of run.matchAll(ENCODED_WORD)) {
+    for (const [, charset, encoding, text] of run.matchAll(ENCODED_WORD)) {
       const bytes = wordBytes(encoding, text)
-      if (!bytes) return whole
+      if (!bytes) return run
       const last = parts[parts.length - 1]
-      if (last?.charset === charset.toLowerCase()) last.bytes.push(...bytes)
+      // japanese words end by switching back to ascii, and browsers reject two switches in a row
+      const closed = /2022/.test(charset) && last?.bytes.at(-3) === 0x1b
+      if (last?.charset === charset.toLowerCase() && !closed) last.bytes.push(...bytes)
       else parts.push({ charset: charset.toLowerCase(), bytes })
     }
     try {
@@ -188,11 +190,14 @@ function stripComments(text: string): { text: string; comments: string[] } {
 
 export function parseMailboxes(value: string): Mailbox[] {
   // "group: a@b, c@d;" lists its members like any other
-  const flat = value.replace(/^[^"<@:,]*:(?=[^"]*;\s*$)/, "").replace(/;\s*$/, "")
+  const grouped = /;\s*(?:,|$)/.test(value)
   const boxes: Mailbox[] = []
   // a comma outside quotes splits a name in two; mail programs show both halves as one
   let lead = ""
-  for (const part of splitTop(flat, ",")) {
+  for (const item of splitTop(value, ",")) {
+    const part = grouped
+      ? item.replace(/^\s*(?:"[^"]*"|[^"<@:(]*)\s*:/, "").replace(/;\s*$/, "")
+      : item
     if (!part.trim()) continue
     const { text, comments } = stripComments(part)
     const angle = /^(.*?)<([^<>]*)>[^<>]*$/s.exec(text)
@@ -346,7 +351,9 @@ function readClauses(line: string): Partial<Record<string, Clause>> {
 function readIp(text: string): string | null {
   const bare = text.replace(/^IPv6:/i, "").replace(/%.*$/, "")
   if (isValidIPv4(bare)) return bare
-  return bare.includes(":") && isValidIPv6(bare) ? compressIPv6(bare) : null
+  if (!bare.includes(":") || !isValidIPv6(bare)) return null
+  // a server that listens on ipv6 writes an ipv4 peer as ::ffff:a.b.c.d
+  return compressIPv6(bare).replace(/^::ffff:(?=\d+\.)/, "")
 }
 
 const IP_TEXT = /(?:IPv6:)?[0-9a-f]*[:.][0-9a-f:.]+/gi
@@ -423,7 +430,9 @@ export function parseReceived(value: string): Omit<Hop, "delay" | "trust"> {
   return {
     raw: value,
     from: clauses.from ? readFrom(clauses.from) : null,
-    by: byWord ? { host: cleanHost(byWord), software: clauses.by?.comments[0] ?? null } : null,
+    by: byWord
+      ? { host: readIp(byWord) ?? cleanHost(byWord), software: clauses.by?.comments[0] ?? null }
+      : null,
     protocol: protocol?.replace(/\s+/g, " ") ?? null,
     id: clauses.id?.text.split(" ")[0] ?? null,
     recipient: recipient?.replace(/>$/, "") ?? null,
@@ -830,7 +839,8 @@ function readSpf(result: AuthResult | null, server: string | null, from: string 
     domainPart(props["smtp.mailfrom"] ?? props["smtp.mail"] ?? props["envelope-from"]) ??
     domainPart(props["smtp.helo"] ?? props.helo) ??
     domainPart(/domain of (?:transitioning )?(\S+)/i.exec(result.comment ?? "")?.[1])
-  const ip = props["client-ip"] ?? findIp(result.comment ?? "") ?? "The sending server"
+  const ip =
+    findIp(props["client-ip"] ?? "") ?? findIp(result.comment ?? "") ?? "The sending server"
   const aligned = aligns(domain, from)
   const name = domain ?? "The envelope sender"
   const detail =
@@ -841,6 +851,10 @@ function readSpf(result: AuthResult | null, server: string | null, from: string 
       : `${name} ${SPF_WORDS[result.result] ?? `returned ${result.result}`}.`
   return { method: "SPF", result: result.result, domain, aligned, server, detail }
 }
+
+// reasons that are about the key or the date, not about the message
+const NOT_COMPARED =
+  /\bno key\b|\bkey (?:not found|query|unavailable|revoked)|\bexpired\b|\btime(?:d )?out\b/i
 
 function readDkim(result: AuthResult, server: string | null, from: string | null): AuthLine {
   const domain = domainPart(result.props["header.d"] ?? result.props["header.i"])
@@ -853,8 +867,12 @@ function readDkim(result: AuthResult, server: string | null, from: string | null
       aligned === false ? ", but that is not the domain in From" : ""
     }.`
   } else if (result.result === "none") detail = "The message is not signed."
-  else if (result.result === "fail" || result.result === "policy") {
-    detail = `The signature of ${name} does not hold${why ? ` (${why})` : ""}: the message changed on the way, or the signature is forged.`
+  else if (result.result === "policy") {
+    detail = `${domain ?? "Someone"} signed the message, but the receiver does not accept that signature${why ? ` (${why})` : ""}.`
+  } else if (/^(?:hard)?fail$/.test(result.result)) {
+    detail = NOT_COMPARED.test(why ?? "")
+      ? `The signature of ${name} could not be confirmed (${why}). That does not show that the message changed on the way.`
+      : `The signature of ${name} does not hold${why ? ` (${why})` : ""}: the message changed on the way, or the signature is forged.`
   } else if (result.result === "neutral" || result.result === "permerror") {
     detail = `The signature of ${name} could not be used${why ? ` (${why})` : ""}.`
   } else if (result.result === "temperror") {

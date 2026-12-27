@@ -2,6 +2,7 @@ import {
   WEEKDAYS,
   dayRule,
   joinFields,
+  perDayRule,
   readCron,
   valuesOf,
   type CronFields,
@@ -98,15 +99,14 @@ const isPlain = (fields: CronFields) =>
 const weekdayNumber = (token: string) =>
   /^\d$/.test(token) ? Number(token) % 7 : WEEKDAYS.indexOf(token)
 
-/** quartz and aws need `?` in one day field, so a pair becomes two schedules */
-function questionForms(fields: CronFields): CronFields[] {
+/** quartz and aws need `?` in one day field, and count sunday as 1 */
+function questionForm(fields: CronFields): CronFields {
+  if (fields.dayOfWeek === "*") return { ...fields, dayOfWeek: "?" }
   const days = valuesOf("dayOfWeek", fields.dayOfWeek)
   const dayOfWeek = days
     ? compress(days, (day) => WEEKDAYS[day])
     : fields.dayOfWeek.replace(/^(\d|[A-Z]{3})/, (day) => String(weekdayNumber(day) + 1))
-  if (fields.dayOfWeek === "*") return [{ ...fields, dayOfWeek: "?" }]
-  const weekly = { ...fields, dayOfMonth: "?", dayOfWeek }
-  return fields.dayOfMonth === "*" ? [weekly] : [{ ...fields, dayOfWeek: "?" }, weekly]
+  return { ...fields, dayOfMonth: "?", dayOfWeek }
 }
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -187,18 +187,17 @@ export function elsewhere({ fields }: CronReading, timeZone: string): Elsewhere[
   const differs = both ? " It may run when either day field matches." : ""
   const zone = UTC.test(timeZone) ? null : timeZone
 
-  const eitherDay: CronFields[] =
-    dayRule(fields) === "either"
-      ? [
-          { ...fields, dayOfWeek: "*" },
-          { ...fields, dayOfMonth: "*" },
-        ]
-      : [fields]
-  const timers = eitherDay.map((part) => onCalendar(part, timeZone))
-  const forms = questionForms(fields)
-  const pair = forms.length > 1
+  const parts = perDayRule(fields)
+  const timers = parts.map((part) => onCalendar(part, timeZone))
+  const forms = parts.map(questionForm)
+  const several = (what: string) =>
+    forms.length === 1
+      ? ""
+      : forms.length === 2 && dayRule(fields) === "either"
+        ? `Two ${what}, one for each day field. On a day that meets both, it runs twice.`
+        : `${forms.length} ${what}, one for each day rule. On a day that meets more than one, it runs more than once.`
   const aws =
-    fields.second === "0" && !both && !/^L-/.test(fields.dayOfMonth) && fields.dayOfMonth !== "LW"
+    fields.second === "0" && !both && !forms.some((form) => /^L-|^LW$/.test(form.dayOfMonth))
 
   return [
     {
@@ -239,7 +238,7 @@ export function elsewhere({ fields }: CronReading, timeZone: string): Elsewhere[
             .join("\n")
         : null,
       note: aws
-        ? `${pair ? "Two schedules, one for each day field. " : ""}Rules run in UTC. EventBridge Scheduler takes a time zone.`
+        ? `${several("schedules")} Rules run in UTC. EventBridge Scheduler takes a time zone.`.trim()
         : fields.second !== "0"
           ? "It has no seconds: once a minute is the most often it can run."
           : "It has no form for this day rule.",
@@ -256,9 +255,7 @@ export function elsewhere({ fields }: CronReading, timeZone: string): Elsewhere[
             .join("\n"),
       note: both
         ? "It has no form for this day rule."
-        : pair
-          ? "Two triggers, one for each day field."
-          : "Uses the zone set on the trigger.",
+        : several("triggers") || "Uses the zone set on the trigger.",
     },
   ]
 }

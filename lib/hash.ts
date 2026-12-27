@@ -698,6 +698,61 @@ export function algorithmsOfLength(hexLength: number): HashName[] {
   )
 }
 
+// made by other tools, mostly at the lengths used here, so length alone would call a good file wrong
+const FOREIGN =
+  /(?<![a-z0-9])(?:blake-?[23][a-z]*|b[23]sums?|ripe?md-?\d{3}|rmd-?\d{3}|sm3|md[24]|ntlm|whirlpool|streebog|gost\w*|keccak|shake-?\d{3}|xxh\w+|skein)(?:-\d{3})?(?![a-z0-9])/i
+// sha-512/256 is its own hash and not a short sha-512
+const CUT_SHA512 = /(?<![a-z0-9])sha-?(?:2-?)?512(?:[-_/]|t)(?:224|256)(?![a-z0-9])/i
+const BSD = /^([\w-]+)\s*\((.+)\)\s*=\s*(\S+)$/
+
+// a name this page does make wins
+function foreignIn(text: string): string | null {
+  if (LABEL_INSIDE.test(text.replace(CUT_SHA512, " "))) return null
+  return CUT_SHA512.exec(text)?.[0] ?? FOREIGN.exec(text)?.[0] ?? null
+}
+
+// what a line says besides its digests and its file name. after a leading digest comes only a file name
+const wordsOf = (line: string) =>
+  /^\\?[0-9a-f]{8,128}\s/i.test(line) ? "" : line.replace(HEX_RUN, " ").replace(FILE_NAME, " ")
+
+// the hash a line with a digest names when this page does not make it
+function readForeign(line: string): string | null {
+  // cksum prints a crc of its own in decimal, then the size and the name, and no other checksum
+  if (/^\d{8,10} \d+ (?!(?:.* )?[0-9a-f]{8,}(?: |$))\S/i.test(line)) return "cksum"
+  const bsd = BSD.exec(line)
+  if (bsd) {
+    const [, name, , value] = bsd
+    const known =
+      algorithmOf(name.replace(/^hmac-/i, "")) || /^(?:hash|checksum|digest)$/i.test(name)
+    return known || !readDigest(value, null) ? null : name
+  }
+  // B2SUM=..., where the = could also belong to base64
+  const text = line.replace(/=(?=[0-9a-f]{32})/i, "= ")
+  return text.search(HEX_RUN) === -1 ? null : foreignIn(wordsOf(text))
+}
+
+const cellsOf = (line: string) =>
+  line.split(line.includes("|") ? "|" : /\t+|\s{2,}/).map((cell) => cell.trim())
+
+const hashIn = (text: string) => foreignIn(text) ?? LABEL_INSIDE.exec(text)?.[0] ?? ""
+
+// a title or the header of a table, which names the hash for the lines below it
+function readTitle(line: string): { foreign: string | null; columns: string[] } | null {
+  if (/[0-9a-f]{12}/i.test(line)) return null
+  const text = wordsOf(line).replace(/^[\W_]+/, "")
+  const foreign = foreignIn(text)
+  const name = hashIn(text)
+  if (!name) return null
+  const cells = cellsOf(line)
+  if (cells.length > 1) return { foreign, columns: cells.map(hashIn) }
+  const at = text.indexOf(name)
+  const rest = text.slice(at + name.length)
+  // a sentence can mention a hash, and "blake3 1.5.0" is a program
+  const leads = at === 0 && !/^[\s_-]+v?\d+\.\d/.test(rest)
+  const ends = /^[\W_]*(?:(?:hash(?:es)?|check ?sums?|sums?|digests?)[\W_]*)?$/i.test(rest)
+  return leads || ends || line.endsWith(":") ? { foreign, columns: [] } : null
+}
+
 function candidates(entry: ExpectedHash): HashName[] {
   return entry.algorithm ? [entry.algorithm] : algorithmsOfLength(entry.hex.length)
 }
@@ -715,30 +770,97 @@ function readDigest(value: string, algorithm: HashName | null): string | null {
   return decoded.length >= 32 && fits(decoded) ? decoded : null
 }
 
-const SKIP = /^(?:[#;]|-----|hash:\s*sha|certutil:|algorithm\s+hash|-{3,}[\s-]*$)/i
+const GROUP = "(?:[0-9a-f]{2}){1,4}"
+const PRINTED = new RegExp(
+  `^(\\s*)(?:(\\S.*):\\s+)?(?:([\\w-]+)\\s*=\\s*)?(${GROUP}(?:\\s+${GROUP})+)\\s*$`,
+  "i"
+)
+const WRAPPED = new RegExp(`^(\\s*)(${GROUP})(?:\\s+${GROUP})*\\s*$`, "i")
 
-export function parseExpected(text: string): ExpectedList {
+// gpg --print-md: "name: SHA512 = 03986126 0399FECD ...", over as many lines as it takes
+function joinPrinted(text: string): string[] {
+  const lines = text.split(/\r?\n/)
+  const joined: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i]
+    // a long name has a line to itself
+    if (/:\s*$/.test(line) && FILE_NAME.test(line) && !hashIn(wordsOf(line))) {
+      const below = PRINTED.exec(lines[i + 1] ?? "")
+      if (below && !below[2]) line = `${line.trimEnd()} ${lines[++i].trim()}`
+    }
+    const printed = PRINTED.exec(line)
+    if (!printed) {
+      joined.push(line)
+      continue
+    }
+    const [, indent, name, algorithm, groups] = printed
+    const named = algorithm ? hashIn(algorithm) : name && (FILE_NAME.test(name) || hashIn(name))
+    // 64 digits with more below them are half a sha-512, and not a sha-256
+    const full = /^(?:[0-9a-f]{8}\s+){7,}[0-9a-f]{8}$/i.test(groups)
+    let hex = groups
+    for (; i + 1 < lines.length; i++) {
+      const more = WRAPPED.exec(lines[i + 1])
+      const goesOn = named || (full && more?.[2].length === 8)
+      if (!more || !(goesOn || more[1].length > indent.length)) break
+      line += ` ${more[0].trim()}`
+      hex += more[0]
+    }
+    hex = hex.replace(/\s/g, "")
+    if (!named || hex.length < 32) joined.push(line)
+    else if (algorithm) joined.push(`${algorithm} ${name ? `(${name}) ` : ""}= ${hex}`)
+    else joined.push(hashIn(wordsOf(name)) ? `${name}: ${hex}` : `${hex}  ${name}`)
+  }
+  return joined
+}
+
+const SKIP =
+  /^(?:[#;]|size\s*\(|timestamp\s*=|-----|hash:\s*sha|certutil:|algorithm\s+hash|[|:=+*\s-]+$)/i
+
+export function parseExpected(text: string, keyed = true): ExpectedList {
   const entries: ExpectedHash[] = []
   let problem: string | null = null
   let pending: { algorithm: HashName | null; file: string | null } = { algorithm: null, file: null }
   let signature = false
+  // named above the digests it is for, and the length they have
+  let foreign: { name: string; size?: number } | null = null
+  // the hash each column of a table holds
+  let columns: string[] = []
+  let notCompared: string | null = null
+  let onlyTitle: string | null = null
 
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim()
+  for (const raw of joinPrinted(text)) {
+    let line = raw.trim()
     if (line.startsWith("-----BEGIN PGP SIGNATURE")) signature = true
     if (line.startsWith("-----END PGP SIGNATURE")) signature = false
-    if (!line || signature || SKIP.test(line)) continue
+    if (!line || signature) continue
+    if (SKIP.test(line)) {
+      const title = readTitle(line)
+      if (title) foreign = title.foreign ? { name: title.foreign } : null
+      continue
+    }
+    // openssl names it, and without the key every good file would look wrong
+    if (!keyed && /^hmac-/i.test(line)) {
+      problem ??= "This is an HMAC. Open Secret key below and enter its key to compare it."
+      continue
+    }
 
     // certutil and get-filehash | format-list name the algorithm on a line of its own
-    const heading = new RegExp(`^(${LABEL}) hash of (?:file )?(.+?):?$`, "i").exec(line)
+    const heading = new RegExp(`^(${LABEL})(?: hash of (?:file )?(.+?))?:?$`, "i").exec(line)
     if (heading) {
-      pending = { algorithm: algorithmOf(heading[1]), file: baseName(heading[2]) }
+      const file = heading[2] ? baseName(heading[2]) : null
+      pending = { algorithm: algorithmOf(heading[1]), file }
+      foreign = null
+      columns = []
       continue
     }
     const field = /^(algorithm|hash|path)\s*:\s*(.+)$/i.exec(line)
     if (field) {
       const name = field[1].toLowerCase()
-      if (name === "algorithm") pending = { algorithm: algorithmOf(field[2]), file: null }
+      if (name === "algorithm") {
+        pending = { algorithm: algorithmOf(field[2]), file: null }
+        const other = foreignIn(field[2])
+        foreign = other ? { name: other } : null
+      } else if (foreign) notCompared ??= notMade(foreign.name)
       else if (name === "path" && entries.length > 0) {
         entries[entries.length - 1].file = baseName(field[2])
       } else {
@@ -748,19 +870,49 @@ export function parseExpected(text: string): ExpectedList {
       continue
     }
 
+    const cells = cellsOf(line)
+    if (cells.length === columns.length) {
+      const holds = cells.map((cell, i) => columns[i] !== "" && cell.search(HEX_RUN) !== -1)
+      if (holds.includes(true)) {
+        line = cells.map((cell, i) => (holds[i] ? `${columns[i]} ${cell}` : cell)).join(" ")
+      }
+      line = line.trim()
+    }
+
+    const other = readForeign(line)
+    if (other) {
+      notCompared ??= notMade(other)
+      // b2sums=('..' in a PKGBUILD goes on over the next lines
+      if (/\([^()]*$/.test(line)) foreign = { name: other }
+      continue
+    }
+
     const found = readLine(line, pending)
-    if (found.length > 0) entries.push(...found)
+    const title = found.length > 0 ? null : readTitle(line)
+    if (LABEL_INSIDE.test(wordsOf(line)) && found.length > 0) foreign = null
+    if (foreign && found.length > 0) {
+      foreign.size ??= found[0].hex.length
+      // another length is the start of another list
+      if (foreign.size !== found[0].hex.length) foreign = null
+    }
+    if (title) {
+      foreign = title.foreign ? { name: title.foreign } : null
+      columns = title.columns
+      onlyTitle ??= title.foreign ? notMade(title.foreign) : describeUnknown(line)
+    } else if (foreign && (found.length > 0 || /^[0-9a-f]{8,}\b/i.test(line))) {
+      notCompared ??= notMade(foreign.name)
+    } else if (found.length > 0) entries.push(...found)
     else problem ??= describeUnknown(line)
     pending = { algorithm: null, file: null }
   }
-  return { entries, problem }
+  return { entries, problem: notCompared ?? problem ?? (entries.length > 0 ? null : onlyTitle) }
 }
 
 function readLine(
   line: string,
   pending: { algorithm: HashName | null; file: string | null }
 ): ExpectedHash[] {
-  const bsd = /^([\w-]+)\s*\((.+)\)\s*=\s*(\S+)$/.exec(line)
+  const bsd = BSD.exec(line)
   if (bsd) {
     const algorithm = algorithmOf(bsd[1])
     const hex = readDigest(bsd[3], algorithm)
@@ -778,14 +930,15 @@ function readLine(
   }
 
   const labelled = new RegExp(`^(${LABEL})\\s*(?:[:=]\\s*|\\s)(\\S+)(?:\\s+(.+))?$`, "i").exec(line)
-  if (labelled) {
+  if (labelled && (line.match(HEX_RUN) ?? []).length < 2) {
     const algorithm = algorithmOf(labelled[1])
     const hex = readDigest(labelled[2], algorithm)
     if (hex) return [{ hex, algorithm, file: labelled[3] ? baseName(labelled[3]) : null }]
   }
 
   // sha256sum and friends: digest, a space, a space or an asterisk, the name
-  const gnu = /^\\?([0-9a-f]{8,128})\s+\*?(.+)$/i.exec(line)
+  // debian's .dsc and .changes put the size in between, after one space
+  const gnu = /^\\?([0-9a-f]{8,128})(?: \d+ (?=\S+$)|\s+\*?)(.+)$/i.exec(line)
   if (gnu && algorithmsOfLength(gnu[1].length).length > 0 && !/^[0-9a-f\s:]+$/i.test(gnu[2])) {
     return [{ hex: gnu[1].toLowerCase(), algorithm: null, file: baseName(gnu[2]) }]
   }
@@ -802,31 +955,42 @@ const baseName = (path: string) => path.trim().replace(/^.*[\\/]/, "")
 
 const HEX_RUN = /(?<![\w+/=])[0-9a-f]{32,128}(?![\w+/=])/gi
 const LABEL_INSIDE = new RegExp(`(?<![a-z0-9])${LABEL}(?:sum)?(?![a-z0-9])`, "i")
-const FILE_NAME = /[^\s:=,()"'@]+\.(?=\w*[a-z])\w{1,8}(?=[\s:=,)"']|$)/i
+const FILE_NAME = /(?<![^\s:=,()"'@])[^\s:=,()"'@]+\.(?=\w*[a-z])\w{1,8}(?=[\s:=,)"']|$)/i
 
 // a row of a download table, "SHA256 checksum: ...", an image reference: a digest among other words
 function findDigests(line: string): ExpectedHash[] {
-  const found = [...line.matchAll(HEX_RUN)].map(([hex]) => hex.toLowerCase())
-  const lengths = new Set(found.map((hex) => hex.length))
-  if (lengths.size !== found.length) return []
-  const rest = line.replace(HEX_RUN, " ")
-  const label = LABEL_INSIDE.exec(rest)?.[0]
-  const algorithm = found.length === 1 && label ? algorithmOf(label) : null
-  const name = FILE_NAME.exec(rest)?.[0]
-  return found.flatMap((hex) => {
+  const rest = line.replace(FILE_NAME, " ")
+  // main.0123abcd.js: a digest in the name counts only when there is no other
+  const apart = rest.search(HEX_RUN) !== -1
+  const found = [...(apart ? rest : line).matchAll(HEX_RUN)].map(([hex]) => hex.toLowerCase())
+  const name = FILE_NAME.exec(apart ? line : line.replace(HEX_RUN, " "))?.[0]
+  const file = name ? baseName(name) : null
+  // several on one line each have their name in front, as in a gentoo manifest
+  const words = rest.split(HEX_RUN)
+  const near = apart && found.length > 1 ? words : found.map(() => words.join(" "))
+  const alone = new Set(found.map((hex) => hex.length)).size === found.length
+  const named = found.every((_, i) => LABEL_INSIDE.test(near[i]) || foreignIn(near[i]))
+  if (!alone && !named) return []
+  return found.flatMap((hex, i) => {
     const fits = algorithmsOfLength(hex.length)
-    if (algorithm ? !fits.includes(algorithm) : fits.length === 0) return []
-    return [{ hex, algorithm, file: name ? baseName(name) : null }]
+    if (fits.length === 0 || foreignIn(near[i])) return []
+    const algorithm = algorithmOf(LABEL_INSIDE.exec(near[i])?.[0] ?? "")
+    if (!algorithm || fits.includes(algorithm)) return [{ hex, algorithm, file }]
+    return found.length === 1 ? [] : [{ hex, algorithm: null, file }]
   })
 }
+
+const notMade = (name: string) =>
+  `This page does not make ${name.replace(/^b([23])sums?$/i, "BLAKE$1")} hashes, so that one was not compared. Use a SHA-256 or SHA-512 checksum if there is one.`
 
 function describeUnknown(line: string): string {
   const [run] = line.match(HEX_RUN) ?? []
   const label = LABEL_INSIDE.exec(line)?.[0]
-  if (run && label) {
+  if (run && label && !algorithmsOfLength(run.length).includes(algorithmOf(label)!)) {
     return `That line says ${label} but holds ${run.length} hex characters, which is another length. Part of it may be missing.`
   }
-  const hex = line.replace(/^0x/i, "").replace(/[\s:-]/g, "")
+  const cut = run && algorithmsOfLength(run.length).length === 0
+  const hex = (cut ? run : line).replace(/^0x/i, "").replace(/[\s:-]/g, "")
   if (/^[0-9a-f]+$/i.test(hex)) {
     return `That is ${hex.length} hex characters, which fits no hash here. An MD5 has 32, a SHA-1 40 and a SHA-256 64, so part of it may be missing.`
   }
@@ -880,6 +1044,20 @@ export function compareDigests(entries: readonly ExpectedHash[], digests: Digest
     : { state: "match", algorithms: matched }
 }
 
+const AS_LONG: Partial<Record<number, string>> = {
+  40: "A RIPEMD-160 hash",
+  64: "A BLAKE2s, BLAKE3 or SM3 hash",
+  128: "A BLAKE2b hash",
+}
+
+// a digest with no name is only known by its length, which other hashes share
+export function unnamedNote(expected: readonly ExpectedHash[]): string | null {
+  const entry = expected.find(({ algorithm, hex }) => !algorithm && AS_LONG[hex.length])
+  return entry
+    ? `The checksum does not say which hash it is, so it was compared as ${candidates(entry).join(" and ")}. ${AS_LONG[entry.hex.length]} is just as long and would not match here.`
+    : null
+}
+
 // the likely algorithm first: sha-3 is slow and only needed when sha-2 did not match
 export function namesToTry(entries: readonly ExpectedHash[], digests: Digests): HashName[] {
   return [...byAlgorithm(entries).values()].flatMap((group) => {
@@ -902,11 +1080,16 @@ export function expectedFor(list: ExpectedList, fileName: string): ExpectedHash[
 export const namesNoFile = ({ entries }: ExpectedList) =>
   entries.every((entry) => entry.file === null)
 
-const CHECKSUM_FILE = /(\.(sha\d*|md5|crc|sfv|asc|sum|checksum)|sums?(\.txt)?|checksums?(\.txt)?)$/i
+const CHECKSUM_FILE =
+  /(\.(sha\d*|md5|mds|crc|sfv|asc|sum|checksum)|sums?(\.txt)?|checksums?(\.txt)?)$/i
 const MAX_CHECKSUM_FILE = 1024 * 1024
 
 export const mayListChecksums = ({ name, size }: { name: string; size: number }) =>
   CHECKSUM_FILE.test(name) && size <= MAX_CHECKSUM_FILE
+
+// lists that say which hash they hold only in their own name, such as b2sums.txt
+const FOREIGN_LIST =
+  /(?:^|[-_.])(b[23]|blake-?[23][a-z]*?(?:[-_]\d{3})?|rmd-?160|ripemd-?160|sm3|sha-?512[-_](?:224|256))[-_.]?(?:check)?sums?(?:\.txt|\.asc)*$/i
 
 // null when it holds no checksum after all, as go.sum does. a lone digest in a.iso.sha256 is for a.iso
 export function readChecksumFile(
@@ -914,8 +1097,17 @@ export function readChecksumFile(
   name: string,
   others: readonly string[]
 ): string | null {
+  const hash = FOREIGN_LIST.exec(name)?.[1].replace(/^b(?=[23]$)/i, "BLAKE")
+  if (hash) {
+    text = text.replace(
+      /^\\?([0-9a-f]{40,128})(?:[^\S\n]+\*?(.+))?$/gim,
+      (_, hex: string, file?: string) => `${hash}${file ? ` (${file.trim()}) =` : ":"} ${hex}`
+    )
+  }
   const list = parseExpected(text)
-  if (list.entries.length === 0) return null
+  if (list.entries.length === 0) {
+    return text.search(HEX_RUN) === -1 ? null : text.trimEnd()
+  }
   const stem = name.replace(/\.\w+$/, "").toLowerCase()
   const target = namesNoFile(list) && others.find((other) => other.toLowerCase() === stem)
   return target ? list.entries.map(({ hex }) => `${hex}  ${target}`).join("\n") : text.trimEnd()

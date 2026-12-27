@@ -170,12 +170,14 @@ export function RegexTester() {
   const [longText, setLongText] = useState<string | null>(null)
   const { pattern, replace } = query
   const flags = canonical(query.flags)
-  const text = longText ?? query.test
+  // empty in the link and not missing, or the link would open on the example text
+  const held = query.test === "" ? longText : null
+  const text = held ?? query.test
 
   const setText = (value: string) => {
     const long = value.length > MAX_LINKED
     setLongText(long ? value : null)
-    void setQuery({ test: long ? null : value })
+    void setQuery({ test: long ? "" : value })
   }
 
   const error = useMemo(() => (pattern ? compile(pattern, flags) : null), [pattern, flags])
@@ -310,10 +312,13 @@ export function RegexTester() {
         {translated && (
           <p className="text-sm">
             Part of this is Python, PCRE or POSIX spelling, which JavaScript reads differently.{" "}
+            {translated.note && `${translated.note} `}
             <button
               type="button"
               className="text-link focus-visible:ring-ring min-h-6 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
-              onClick={() => void setQuery(translated)}
+              onClick={() =>
+                void setQuery({ pattern: translated.pattern, flags: translated.flags })
+              }
             >
               Rewrite it for JavaScript
             </button>
@@ -341,7 +346,7 @@ export function RegexTester() {
 
         <Field
           label="Text to search"
-          hint={longText !== null ? "Text this long is not put in the page address." : undefined}
+          hint={held !== null ? "Text this long is not put in the page address." : undefined}
         >
           {(control) => (
             <Textarea
@@ -605,7 +610,7 @@ function InWords({ explained }: { explained: RegexExplanation }) {
   const [all, setAll] = useState(false)
   const { steps } = explained
   return (
-    <Section title="The pattern in words">
+    <Section title="The pattern in words" description={explained.needsUnicode}>
       <Table>
         <TableHeader>
           <TableRow>
@@ -635,6 +640,11 @@ function InWords({ explained }: { explained: RegexExplanation }) {
       {explained.unusual.length > 0 && (
         <p className="text-muted-foreground text-sm">
           Uses {explained.unusual.join(" and ")}, which Go, Rust and ripgrep leave out by default.
+        </p>
+      )}
+      {explained.groups.some(Boolean) && (
+        <p className="text-muted-foreground text-sm">
+          Python writes a named group as (?P&lt;name&gt;...) and refuses it without the P.
         </p>
       )}
     </Section>

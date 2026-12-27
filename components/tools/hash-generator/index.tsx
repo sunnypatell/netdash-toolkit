@@ -82,13 +82,13 @@ export function HashGenerator() {
   const [keyText, setKeyText] = useState("")
   const [keyFormat, setKeyFormat] = useState<KeyFormat>("text")
 
-  const expected = useMemo(() => parseExpected(expectedText), [expectedText])
   const parsedKey = useMemo(
     () => (keyText ? parseKey(keyText, keyFormat) : null),
     [keyText, keyFormat]
   )
   const key = parsedKey instanceof Uint8Array ? parsedKey : null
   const keyError = parsedKey && !(parsedKey instanceof Uint8Array) ? parsedKey.error : null
+  const expected = useMemo(() => parseExpected(expectedText, key !== null), [expectedText, key])
 
   const work = useFileHashes(files, algos, expected, key)
 
@@ -127,7 +127,9 @@ export function HashGenerator() {
           formatDigest(digests[name] ?? "", format),
           verdict?.state ?? "",
         ])
-      )
+      ),
+      // a base64 digest can start with +
+      ["Digest"]
     )
   const exports: ExportFormat[] =
     mode === "file"

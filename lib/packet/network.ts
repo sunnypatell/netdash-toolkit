@@ -3,6 +3,7 @@ import {
   hex,
   hexBytes,
   ipText,
+  listText,
   ipv6Text,
   plural,
   preview,
@@ -11,7 +12,7 @@ import {
   textOf,
 } from "./format"
 import { dscpText, ecnText, ETHERTYPES, IP_PROTOCOLS, protocolName, protocolText } from "./names"
-import { addressPart, type Packet, type Scope } from "./scope"
+import { addressPart, FRAGMENT, type Packet, type Scope } from "./scope"
 import type { Field, LayerKind, Next } from "./types"
 
 const NO_NEXT = 59
@@ -71,6 +72,7 @@ export function ipv4(s: Scope, layer: Field): Next | void {
   const { bytes } = packet
   const start = s.pos
   packet.pseudo = null
+  packet.missing = 0
   ipVersion(s, 4)
   const words = s.bits("Header length", 4, 4, (v) => ({ value: sizeText(v * 4), bad: v < 5 }))
   s.skip(1)
@@ -101,6 +103,7 @@ export function ipv4(s: Scope, layer: Field): Next | void {
   const sourceAt = s.pos
   const source = s.ip("Source", 4)
   const destination = s.ip("Destination", 4)
+  let last = bytes.subarray(sourceAt + 4, sourceAt + 8)
   packet.setAddresses(source, destination)
   layer.value = `${source} to ${destination}`
   packet.say("IPv4", `IPv4 packet carrying ${protocolName(protocol)}`)
@@ -127,9 +130,13 @@ export function ipv4(s: Scope, layer: Field): Next | void {
             if (single) return
             option.u8("Length", sizeText)
             if (type === 7 || type === 131 || type === 137) {
-              option.u8("Pointer")
+              const pointer = option.u8("Pointer")
               const hops: string[] = []
-              while (option.left >= 4) hops.push(option.ip("Address", 4))
+              while (option.left >= 4) {
+                // the transport checksum covers the final destination, not the next hop
+                if (type !== 7 && pointer < size) last = option.rest.subarray(0, 4)
+                hops.push(option.ip("Address", 4))
+              }
               item.value = hops.join(", ")
             } else if (option.left > 0) {
               option.raw("Value", option.left, (b) => (item.value = hexBytes(b, " ")))
@@ -148,18 +155,14 @@ export function ipv4(s: Scope, layer: Field): Next | void {
   const partial = flags.has("more fragments") || offset > 0
   packet.pseudo = {
     source: bytes.subarray(sourceAt, sourceAt + 4),
-    destination: bytes.subarray(sourceAt + 4, sourceAt + 8),
-    blocked: partial
-      ? "this is one fragment of a larger packet"
-      : start + total > bytes.length
-        ? "the capture is cut short"
-        : null,
+    destination: last,
+    blocked: partial ? FRAGMENT : packet.cutReason,
   }
   if (offset > 0) {
     packet.say(
       "IPv4",
       `IPv4 fragment of ${protocolName(protocol)}`,
-      `, ${sizeText(end - s.pos)} at offset ${offset} of packet ${hex(id)}`
+      `, ${sizeText(end - s.pos + packet.missing)} at offset ${offset} of packet ${hex(id)}`
     )
     return { to: "data", end }
   }
@@ -180,6 +183,7 @@ function lengthEnd(
     packet.report("info", `The ${name} length is 0, which segmentation offload leaves behind.`, {
       why: "The system handed the network card one large packet to split. The bytes on the wire had real lengths.",
     })
+    packet.missing = packet.lost
     return s.end
   }
   if (length < minimum) {
@@ -191,7 +195,9 @@ function lengthEnd(
   if (declared > s.end) {
     const have = Math.max(0, s.end - (declared - length))
     packet.bounded = false
-    if (packet.quoting) return s.end
+    packet.missing = declared - s.end
+    // a tunnel's first fragment holds only the start of the packet inside
+    if (packet.quoting || packet.continued) return s.end
     packet.report(
       "info",
       `The capture is cut short: ${name} says ${sizeText(length)} and ${have.toLocaleString("en-US")} are here.`,
@@ -205,8 +211,8 @@ function lengthEnd(
 
 export function ipv6(s: Scope, layer: Field): Next | void {
   const { packet } = s
-  const start = s.pos
   packet.pseudo = null
+  packet.missing = 0
   ipVersion(s, 6)
   s.bits("DSCP", 4, 6, dscpText)
   s.bits("ECN", 10, 2, ecnText)
@@ -232,7 +238,7 @@ export function ipv6(s: Scope, layer: Field): Next | void {
   packet.pseudo = {
     source: packet.bytes.subarray(sourceAt, sourceAt + 16),
     destination: packet.bytes.subarray(sourceAt + 16, sourceAt + 32),
-    blocked: start + 40 + length > packet.bytes.length ? "the capture is cut short" : null,
+    blocked: packet.cutReason,
   }
   return byProtocol(packet, protocol, end)
 }
@@ -263,6 +269,10 @@ export function v6Options(s: Scope, layer: Field): Next | void {
         option.u8("Length", sizeText)
         if (type === 0xc2 && option.left === 4) {
           option.u32("Payload length", (v) => (item.value = sizeText(v)))
+        } else if (type === 0xc9 && option.left === 16) {
+          // rfc 6275: checksums count this address as the source
+          if (s.packet.pseudo) s.packet.pseudo.source = option.rest
+          item.value = option.ip("Address", 16)
         } else if (option.left > 0) {
           option.raw("Value", option.left, (b) => (item.value = hexBytes(b)))
         }
@@ -298,9 +308,25 @@ export function routing(s: Scope, layer: Field): Next | void {
     for (let i = 0; i <= last && s.pos + 16 <= end; i++) {
       addresses.push(s.raw(`Segment ${i}`, 16, addressPart))
     }
+  } else if (type === 3) {
+    // rfc 6554: each address leaves out the bytes it shares with the current destination
+    const middle = 16 - s.bits("Shared bytes, middle addresses", 0, 4)
+    const final = 16 - s.bits("Shared bytes, last address", 4, 4)
+    const stop = end - s.bits("Padding", 8, 4, sizeText)
+    s.skip(4)
+    while (s.pos + final <= stop) {
+      const size = s.pos + final === stop ? final : middle
+      const full = new Uint8Array(16)
+      if (s.packet.pseudo) full.set(s.packet.pseudo.destination)
+      s.raw(`Address ${addresses.length + 1}`, size, (b) => {
+        full.set(b, 16 - size)
+        return addressPart(full)
+      })
+      addresses.push(full)
+    }
   } else {
     s.u32("Reserved")
-    while (type !== 3 && s.pos + 16 <= end) {
+    while (s.pos + 16 <= end) {
       addresses.push(s.raw(`Address ${addresses.length + 1}`, 16, addressPart))
     }
   }
@@ -320,7 +346,7 @@ export function fragment(s: Scope, layer: Field): Next | void {
   const id = s.u32("Identification", (v) => hex(v, 8))
   layer.value = `offset ${offset}, ${more ? "more follow" : "last one"}`
   if ((offset > 0 || more) && s.packet.pseudo) {
-    s.packet.pseudo.blocked = "this is one fragment of a larger packet"
+    s.packet.pseudo.blocked = FRAGMENT
   }
   if (offset === 0) {
     if (more) firstFragment(s.packet)
@@ -329,7 +355,7 @@ export function fragment(s: Scope, layer: Field): Next | void {
   s.packet.say(
     "IPv6",
     `IPv6 fragment of ${protocolName(protocol)}`,
-    `, ${sizeText(s.left)} at offset ${offset} of packet ${hex(id, 8)}`
+    `, ${sizeText(s.left + s.packet.missing)} at offset ${offset} of packet ${hex(id, 8)}`
   )
   return { to: "data" }
 }
@@ -446,7 +472,7 @@ export function icmp(s: Scope, layer: Field): Next | void {
       packet.say(
         "ICMP",
         `Ping ${type === 8 ? "request" : "reply"} (ICMP ${name})`,
-        `, sequence ${sequence}, ${sizeText(size)} of data`
+        `, sequence ${sequence}, ${packet.dataText(size + packet.missing)}`
       )
     }
     return
@@ -550,21 +576,39 @@ const ND_OPTIONS: Record<number, string> = {
 }
 const PREFERENCE = ["medium", "high", "reserved", "low"]
 
-export function plainNames(b: Uint8Array): string[] {
-  const names: string[] = []
-  let parts: string[] = []
-  for (let i = 0; i < b.length;) {
+// one dns name and where the next one starts; only dhcp option 119 may point back (rfc 3397)
+function plainName(b: Uint8Array, at: number): { name: string; next: number } {
+  const parts: string[] = []
+  let next = 0
+  let limit = at
+  for (let i = at; i < b.length;) {
     const size = b[i++]
-    if (size === 0) {
-      if (parts.length) names.push(parts.join("."))
-      parts = []
+    if (size >= 0xc0) {
+      const target = ((size & 0x3f) << 8) | (b[i] ?? 0xff)
+      next ||= i + 1
+      // always further back than before, so a circle ends
+      if (target >= limit) return { name: "", next }
+      i = limit = target
+    } else if (size === 0) {
+      return { name: parts.join("."), next: next || i }
     } else {
       parts.push(textOf(b.subarray(i, i + size)))
       i += size
     }
   }
+  return { name: "", next: next || b.length }
+}
+
+export function plainNames(b: Uint8Array): string[] {
+  const names: string[] = []
+  for (let i = 0; i < b.length;) {
+    const { name, next } = plainName(b, i)
+    if (name) names.push(name)
+    i = next
+  }
   return names
 }
+
 function ndOptions(s: Scope): Record<number, string> {
   const seen: Record<number, string> = {}
   while (s.left >= 2) {
@@ -638,7 +682,7 @@ export function icmpv6(s: Scope, layer: Field): Next | void {
     packet.say(
       "ICMPv6",
       `Ping ${type === 128 ? "request" : "reply"} (ICMPv6 ${name})`,
-      `, sequence ${sequence}, ${sizeText(size)} of data`
+      `, sequence ${sequence}, ${packet.dataText(size + packet.missing)}`
     )
   } else if (type >= 1 && type <= 4) {
     let words = 0
@@ -694,7 +738,8 @@ export function icmpv6(s: Scope, layer: Field): Next | void {
           : `, use ${target} instead`
     layer.value = `${name} for ${target}`
   } else if (type >= 130 && type <= 132) {
-    s.u16("Maximum response delay", (v) => `${v} ms`)
+    const newer = type === 130 && s.left >= 24
+    s.u16("Maximum response delay", (v) => `${newer ? floatCode(v, 12) : v} ms`)
     s.u16("Reserved")
     const group = s.ip("Group", 16)
     if (type !== 130) packet.detail = `, group ${group}`
@@ -702,7 +747,7 @@ export function icmpv6(s: Scope, layer: Field): Next | void {
       s.bits("Suppress router processing", 4, 1, (v) => (v ? "yes" : "no"))
       s.bits("Robustness", 5, 3)
       s.skip(1)
-      s.u8("Query interval code")
+      s.u8("Query interval", (v) => `${floatCode(v, 4)} s`)
       const count = s.u16("Number of sources")
       for (let i = 0; i < count; i++) s.ip("Source", 16)
     }
@@ -723,6 +768,15 @@ const RECORD_TYPES = [
   "block old sources",
 ]
 
+const sourceList = (from: readonly string[]) =>
+  from.length > 3 ? `${from.slice(0, 3).join(", ")} and ${from.length - 3} more` : listText(from)
+
+// igmpv3 and mldv2 write a large value as a small floating point number (rfc 3376, 3810)
+const floatCode = (code: number, bits: 4 | 12) => {
+  const exponent = (code >> bits) & 7
+  return code >> (bits + 3) ? ((code & (2 ** bits - 1)) | (2 ** bits)) * 2 ** (exponent + 3) : code
+}
+
 function groupRecords(s: Scope, count: number, size: 4 | 16): string[] {
   const groups: string[] = []
   for (let i = 0; i < count; i++) {
@@ -737,10 +791,14 @@ function groupRecords(s: Scope, count: number, size: 4 | 16): string[] {
         r.u8("Auxiliary length")
         r.u16("Number of sources")
         const group = r.ip("Group", size)
-        for (let j = 0; j < sources; j++) r.ip("Source", size)
+        const from: string[] = []
+        for (let j = 0; j < sources; j++) from.push(r.ip("Source", size))
         // "only these" with an empty list is how a host leaves
         const leaving = (type === 3 || type === 1) && sources === 0
-        field.value = `${leaving ? "leaving" : "joining"} ${group}`
+        field.value =
+          type === 6
+            ? `blocking ${sourceList(from)} for ${group}`
+            : `${leaving ? "leaving" : "joining"} ${group}`
         groups.push(field.value)
       }
     )
@@ -752,16 +810,28 @@ const IGMP_TYPES: Record<number, string> = {
   0x11: "membership query",
   0x12: "membership report (v1)",
   0x13: "DVMRP",
+  0x14: "PIM version 1",
+  0x15: "Cisco trace",
   0x16: "membership report",
   0x17: "leave group",
+  0x1e: "multicast traceroute answer",
+  0x1f: "multicast traceroute",
   0x22: "membership report (v3)",
+  0x30: "multicast router advertisement",
+  0x31: "multicast router solicitation",
+  0x32: "multicast router termination",
 }
+// the rest of these is a group; other protocols that borrow the header put something else there
+const ONE_GROUP = [0x11, 0x12, 0x16, 0x17]
 
 export function igmp(s: Scope, layer: Field): Next | void {
   const { packet } = s
   const start = s.pos
   const type = s.u8("Type", (v) => `${hex(v, 2)} (${IGMP_TYPES[v] ?? "unknown"})`)
-  s.u8("Maximum response time", (v) => `${v / 10} s`)
+  const newer = type === 0x11 && s.left >= 11
+  if (ONE_GROUP.includes(type))
+    s.u8("Maximum response time", (v) => `${(newer ? floatCode(v, 4) : v) / 10} s`)
+  else s.u8(type === 0x22 ? "Reserved" : "Code")
   s.checksum("IGMP", start, s.end)
   layer.value = IGMP_TYPES[type] ?? `type ${hex(type, 2)}`
   packet.say("IGMP", `IGMP ${layer.value}`)
@@ -771,13 +841,14 @@ export function igmp(s: Scope, layer: Field): Next | void {
     packet.detail = groups.length ? `, ${groups.join(", ")}` : ""
     return
   }
+  if (!ONE_GROUP.includes(type)) return
   const group = s.ip("Group", 4)
   packet.detail = group === "0.0.0.0" ? ", for every group" : `, group ${group}`
   if (type === 0x11 && s.left >= 4) {
     s.bits("Suppress router processing", 4, 1, (v) => (v ? "yes" : "no"))
     s.bits("Robustness", 5, 3)
     s.skip(1)
-    s.u8("Query interval", (v) => `${v} s`)
+    s.u8("Query interval", (v) => `${floatCode(v, 4)} s`)
     const count = s.u16("Number of sources")
     for (let i = 0; i < count; i++) s.ip("Source", 4)
   }
@@ -954,7 +1025,8 @@ export function gre(s: Scope, layer: Field): Next | void {
 function greNext(s: Scope, type: number): { name: string; to?: LayerKind } {
   const special: Record<number, { name: string; to?: LayerKind }> = {
     0x88be: { name: "ERSPAN", to: "ethernet" },
-    0x2001: { name: "CDP", to: undefined },
+    0x2000: { name: "CDP", to: "cdp" },
+    0x2001: { name: "NHRP" },
   }
   const known = special[type] ?? ETHERTYPES[type] ?? { name: hex(Math.max(type, 0)) }
   s.u16("Protocol", (v) => `${hex(v)} (${known.name})`)

@@ -7,16 +7,16 @@ export type SignatureVerdict = "valid" | "invalid" | "unchecked"
 
 type Signed = Pick<Certificate | SigningRequest, "tbs" | "signature" | "signatureAlgorithm">
 
+const KEY_TYPE = { rsa: "RSA", "rsa-pss": "RSA", ecdsa: "EC", ed25519: "Ed25519" } as const
+
 // webcrypto wants r and s side by side; certificates wrap them in der
-function rawEcdsa(signature: Uint8Array, bits: number): Uint8Array {
+function rawEcdsa(signature: Uint8Array, bits: number): Uint8Array | null {
   const size = Math.ceil(bits / 8)
   const out = new Uint8Array(size * 2)
-  parseDer(signature)
-    .children.slice(0, 2)
-    .forEach((part, index) => {
-      const value = integerBytes(part)
-      out.set(value, size * (index + 1) - value.length)
-    })
+  const values = parseDer(signature).children.slice(0, 2).map(integerBytes)
+  // made on a larger curve than this key's
+  if (values.some((value) => value.length > size)) return null
+  values.forEach((value, index) => out.set(value, size * (index + 1) - value.length))
   return out
 }
 
@@ -25,6 +25,7 @@ export async function verifySignature(
   issuerKey: PublicKey
 ): Promise<SignatureVerdict> {
   const { scheme, hash, saltLength } = signed.signatureAlgorithm
+  if (scheme !== "other" && KEY_TYPE[scheme] !== issuerKey.type) return "invalid"
   const subtle = globalThis.crypto?.subtle
   if (!subtle) return "unchecked"
   const load = (spki: Uint8Array, algorithm: Parameters<typeof subtle.importKey>[2]) =>
@@ -50,11 +51,8 @@ export async function verifySignature(
     }
     if (scheme === "ecdsa" && hash && issuerKey.curve?.subtle) {
       const key = await load(issuerKey.spki, { name: "ECDSA", namedCurve: issuerKey.curve.subtle })
-      return await check(
-        { name: "ECDSA", hash },
-        key,
-        rawEcdsa(signed.signature, issuerKey.curve.bits)
-      )
+      const raw = rawEcdsa(signed.signature, issuerKey.curve.bits)
+      return raw ? await check({ name: "ECDSA", hash }, key, raw) : "invalid"
     }
     if (scheme === "ed25519" && issuerKey.type === "Ed25519") {
       return await check({ name: "Ed25519" }, await load(issuerKey.spki, { name: "Ed25519" }))

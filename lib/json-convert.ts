@@ -1,4 +1,4 @@
-import { toCsv } from "@/lib/csv"
+import { isFormula, toCsv } from "@/lib/csv"
 import { textOf, writeJson, type JsonNode } from "@/lib/json-format"
 
 export type Converted = { ok: true; text: string; note?: string } | { ok: false; error: string }
@@ -7,7 +7,7 @@ const AMBIGUOUS = /^(?:true|false|null|yes|no|on|off|y|n|~|nan|\.nan|[-+]?\.?inf
 const PLAIN = /^[A-Za-z_/][\w ./@()+-]*$/
 
 // json lets these through as they are, and yaml reads them as line breaks or refuses them
-const UNSAFE = /[\u007f-\u009f\u2028\u2029\ufeff]/g
+const UNSAFE = /[\u007f-\u009f\u2028\u2029\ufeff\ufffe\uffff]/g
 const escapeChar = (char: string) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
 
 // quoted unless every yaml reader agrees the bare word is text
@@ -30,7 +30,7 @@ function yamlScalar(node: JsonNode, indent: string): string {
   const text = textOf(node.raw)
   const block =
     text.includes("\n") &&
-    !/^\s|^$|[^\S\n]\n|[\t\r\u0000-\u0008]|\s$/.test(text.replace(/\n$/, "")) &&
+    !/^\s|^$|[^\S\n]\n|[\u0000-\u0009\u000b-\u001f]|\s$/.test(text.replace(/\n$/, "")) &&
     text.search(UNSAFE) === -1
   if (!block) return yamlText(text)
   const ends = text.endsWith("\n")
@@ -84,6 +84,18 @@ function flatten(node: JsonNode, prefix: string, row: Map<string, string>, depth
   })
 }
 
+function table(head: string[], rows: string[][], note?: string): Converted {
+  const guarded = [head, ...rows].flat().filter(isFormula).length
+  const added =
+    guarded > 0 &&
+    `${guarded === 1 ? "1 cell starts" : `${guarded} cells start`} with =, +, - or @ and got a ' in front, so a spreadsheet does not run ${guarded === 1 ? "it as a formula" : "them as formulas"}.`
+  return {
+    ok: true,
+    note: [note, added].filter(Boolean).join(" ") || undefined,
+    text: toCsv(head, rows),
+  }
+}
+
 // a table is an array of objects, on its own or as the one list inside an object
 export function jsonToCsv(root: JsonNode): Converted {
   let list = root
@@ -116,18 +128,15 @@ export function jsonToCsv(root: JsonNode): Converted {
       return row
     })
     const names = [...headers]
-    return {
-      ok: true,
-      note,
-      text: toCsv(
-        names,
-        rows.map((row) => names.map((name) => row.get(name)))
-      ),
-    }
+    return table(
+      names,
+      rows.map((row) => names.map((name) => row.get(name) ?? "")),
+      note
+    )
   }
   if (items.every((item) => item.kind === "array")) {
     const [head, ...rest] = items.map((item) => item.children!.map(cellOf))
-    return { ok: true, note, text: toCsv(head, rest) }
+    return table(head, rest, note)
   }
   if (items.some((item) => item.children)) {
     return {
@@ -135,14 +144,11 @@ export function jsonToCsv(root: JsonNode): Converted {
       error: "The items in this list have different shapes, so they are not rows.",
     }
   }
-  return {
-    ok: true,
-    note,
-    text: toCsv(
-      ["value"],
-      items.map((item) => [cellOf(item)])
-    ),
-  }
+  return table(
+    ["value"],
+    items.map((item) => [cellOf(item)]),
+    note
+  )
 }
 
 function csvRows(source: string, separator: string): string[][] {

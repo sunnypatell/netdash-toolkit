@@ -40,6 +40,12 @@ const PANELS: Record<Kind, { label: string; Panel: ComponentType<PanelProps> }> 
 // a full certificate in a tlsa record would make a link nobody can paste
 const LONGEST_LINK = 2000
 
+// what a draft leaves in the address
+const inLink = (draft?: SavedDraft) => {
+  const long = draft?.state !== undefined && draft.value.length > LONGEST_LINK
+  return { name: draft?.name || null, value: long ? null : draft?.value || null }
+}
+
 export function DNSRecordBuilder() {
   const [query, setQuery] = useQueryStates(
     {
@@ -52,8 +58,13 @@ export function DNSRecordBuilder() {
   )
   // what each type held when its tab was left; a private key lives here and nowhere else
   const [saved, setSaved] = useState<Partial<Record<Kind, SavedDraft>>>({})
-  // what a link brought, still there after a look at another type
-  const [linked, setLinked] = useState<Partial<Record<Kind, { name: string; value: string }>>>({})
+  const { type, name, value } = query
+  const own = inLink(saved[type])
+  // a link or the search box can put another record here than the one that was typed
+  const linked =
+    Boolean(name || value) && ((own.name ?? "") !== name || (own.value ?? "") !== value)
+
+  const heldBack = !linked && Boolean(saved[type]?.value) && own.value === null
 
   return (
     <div className="tool-container">
@@ -63,13 +74,12 @@ export function DNSRecordBuilder() {
         description="Build mail, certificate and service records, checked as you type and ready to paste"
       />
       <Tabs
-        value={query.type}
+        value={type}
         onValueChange={(next) => {
           const kind = KINDS.find((id) => id === next) ?? "spf"
-          const { type, name, value } = query
-          if (name || value) setLinked((prev) => ({ ...prev, [type]: { name, value } }))
-          const draft = saved[kind] ?? linked[kind]
-          void setQuery({ type: kind, name: draft?.name || null, value: draft?.value || null })
+          // still there after a look at another type
+          if (linked) setSaved((prev) => ({ ...prev, [type]: { name, value } }))
+          void setQuery({ type: kind, ...inLink(saved[kind]) })
         }}
         className="gap-6"
       >
@@ -88,15 +98,11 @@ export function DNSRecordBuilder() {
                 <Panel
                   domain={query.domain}
                   onDomainChange={(domain) => void setQuery({ domain: domain || null })}
-                  link={{ name: query.name, values: query.value.split("\n").filter(Boolean) }}
-                  saved={saved[id]}
+                  link={{ name, values: value.split("\n").filter(Boolean) }}
+                  saved={linked ? undefined : saved[id]}
                   onEdit={(draft) => {
                     setSaved((prev) => ({ ...prev, [id]: draft }))
-                    void setQuery({
-                      type: id,
-                      name: draft.name || null,
-                      value: draft.value.length <= LONGEST_LINK ? draft.value || null : null,
-                    })
+                    void setQuery({ type: id, ...inLink(draft) })
                   }}
                 />
               </Suspense>
@@ -104,6 +110,11 @@ export function DNSRecordBuilder() {
           )
         })}
       </Tabs>
+      {heldBack && (
+        <p data-not-in-link className="text-muted-foreground text-sm">
+          This record is too long for the link, so a shared link opens without it.
+        </p>
+      )}
     </div>
   )
 }

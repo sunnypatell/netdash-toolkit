@@ -96,9 +96,26 @@ describe("links and tabs", () => {
     const table = Array.from({ length: 120 }, (_, i) => `10.0.${i}.0/24 192.0.2.${i}`).join("\n")
     type("Routing table", table)
     await settle()
-    expect(new URLSearchParams(link).get("table")).toBeNull()
+    expect(new URLSearchParams(link).get("table")).toBe("")
     expect(field("Routing table").value).toBe(table)
     said(/too long for the link/)
+    // the short field after it still goes along
+    type("Destination", "10.0.7.9")
+    await settle()
+    expect(new URLSearchParams(link).get("to")).toBe("10.0.7.9")
+  })
+
+  it("opens a link whose lines were held back empty, and not on the example", async () => {
+    open("?tab=ospf&process=77")
+    type("Networks and interfaces", "10.50.0.0/16 area 7\nGi0/1 area 7 md5 1 k3y")
+    await settle()
+    expect(document.querySelector("[data-not-in-link]")).toBeTruthy()
+    const sent = link
+    cleanup()
+    open(sent)
+    expect(field("Networks and interfaces").value).toBe("")
+    expect(field("Process ID").value).toBe("77")
+    expect(document.querySelector("[data-not-in-link]")).toBeNull()
   })
 
   it("never puts an ospf key in the link", async () => {

@@ -24,7 +24,7 @@ import { VendorSearch } from "./vendors"
 const EXAMPLES = ["b8:27:eb:1a:2b:3c", "0000.0c07.ac0a", "8C-1F-64-AF-A", "TP-Link"]
 
 export function OUILookup() {
-  const [text, setText] = useAddressText()
+  const { text, setText, unlinked } = useAddressText()
   const settled = useDeferredValue(text)
   const query = useMemo(() => readQuery(settled), [settled])
   const entries = query.kind === "addresses" ? query.entries : []
@@ -61,7 +61,7 @@ export function OUILookup() {
         }
       />
 
-      <div className="space-y-2">
+      <div className="space-y-2" data-not-in-link={unlinked || undefined}>
         <Field
           label="MAC addresses or a vendor name"
           hint={hintFor(query)}

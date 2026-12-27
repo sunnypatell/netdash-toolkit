@@ -157,6 +157,71 @@ describe("device classification", () => {
     expect(report.device.vendor).toBe("Google")
     expect(report.device.model).toMatch(/^Pixel 8/)
   })
+
+  // names from google's list of supported devices
+  it.each([
+    ["Pixel 7 Build/TQ3A.230805.001; wv", "Google", "Pixel 7"],
+    ["Pixel 4a (5G)", "Google", "Pixel 4a (5G)"],
+    ["Redmi Note 8 Pro Build/QP1A.190711.020; wv", "Xiaomi", "Redmi Note 8 Pro"],
+    ["moto g(7) power Build/QPOS30.85", "Motorola", "moto g(7) power"],
+    ["CPH2173", "OPPO or OnePlus", "CPH2173"],
+  ])("reads the whole model of %s and nothing after it", (written, vendor, model) => {
+    const { device } = parseUa(
+      `Mozilla/5.0 (Linux; Android 13; ${written}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36`
+    )
+    expect(device).toMatchObject({ type: "mobile", vendor, model })
+  })
+
+  it("does not take a phone's name for a browser, another system or a bot", () => {
+    for (const model of ["InFocus M350", "HiPad X", "TECNO BB2", "Spider 7"]) {
+      const report = parseUa(
+        `Mozilla/5.0 (Linux; Android 13; ${model}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36`
+      )
+      expect([report.browser.name, report.os.name, report.isBot], model).toEqual([
+        "Chrome",
+        "Android",
+        false,
+      ])
+    }
+  })
+
+  // models from google's list of supported devices; the last three are tablets
+  it.each([
+    ["BRAVIA 4K VH2", "tv"],
+    ["MiTV-MOOQ0", "tv"],
+    ["AI PONT", "tv"],
+    ["SmartTV 4K", "tv"],
+    ["ATV R1", "tv"],
+    ["TPM191E", "tv"],
+    ["MIBOX3", "tv"],
+    ["onn. 4K Streaming Box", "tv"],
+    ["BNTV700", "tablet"],
+    ["BTV-DL09", "tablet"],
+    ["KFSUWI", "tablet"],
+  ])("tells a television from a tablet: %s", (model, type) => {
+    const { device } = parseUa(
+      `Mozilla/5.0 (Linux; Android 11; ${model}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36`
+    )
+    expect(device.type).toBe(type)
+  })
+
+  it("says that internet explorer hides its version, and that an app is no browser", () => {
+    const old = parseUa("Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 6.1; Trident/7.0)")
+    expect(old.notes).toEqual([
+      "Compatibility View: Internet Explorer 11 presents itself here as version 7.",
+    ])
+    const app = parseUa("Dalvik/2.1.0 (Linux; U; Android 13; SM-A536B Build/TP1A.220624.014)")
+    expect(app.browser.name).not.toBe("Android Browser")
+    expect(app.device).toMatchObject({ type: "unknown", vendor: "Samsung", model: "SM-A536B" })
+    expect(app.notes).toContain("An app made this request, not a browser.")
+  })
+
+  it("names opera mini", () => {
+    const report = parseUa(
+      "Opera/9.80 (Android; Opera Mini/36.2.2254/119.132; U; id) Presto/2.12.423 Version/12.16"
+    )
+    expect(report.browser).toMatchObject({ name: "Opera Mini", version: "36.2.2254" })
+  })
 })
 
 describe("webviews and in-app browsers", () => {
@@ -311,6 +376,7 @@ describe("bot detection against real strings", () => {
     expect(report.isBot).toBe(true)
     expect(report.browser.name).toMatch(/applebot/i)
     expect(report.notes.join(" ")).toMatch(/Renders as Safari/)
+    expect(report.notes.join(" ")).not.toMatch(/iPad/)
   })
 
   it("does not emit a note that a UA identifies as Mozilla", () => {
@@ -369,6 +435,22 @@ describe("client hints brand resolution", () => {
     expect(report.browser.name).toBe("Microsoft Edge")
     expect(report.browser.version).toBe("125.0.2535.51")
   })
+
+  // these browsers send the user agent of chrome, only the brand list tells them apart
+  it.each([
+    [["Brave", "139.1.81.9"], "Brave 139.1.81.9"],
+    [["Android WebView", "139.0.7258.67"], "Android WebView 139.0.7258.67"],
+    [null, "Chromium 139.0.7258.66"],
+  ])("believes the brand over the name of Chrome: %s", (brand, name) => {
+    const { browser } = parseUa(UA.chromeWin, {
+      fullVersionList: [
+        { brand: "Not;A=Brand", version: "99.0.0.0" },
+        { brand: "Chromium", version: "139.0.7258.66" },
+        ...(brand ? [{ brand: brand[0], version: brand[1] }] : []),
+      ],
+    })
+    expect(`${browser.name} ${browser.version}`).toBe(name)
+  })
 })
 
 describe("degenerate input", () => {
@@ -381,5 +463,11 @@ describe("degenerate input", () => {
 
   it("garbage does not throw", () => {
     expect(() => parseUa("????")).not.toThrow()
+  })
+
+  it("answers 100 KB without a space at once", () => {
+    const start = performance.now()
+    expect(parseUa("1".repeat(100_000)).browser.name).toBe("Unknown")
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 })

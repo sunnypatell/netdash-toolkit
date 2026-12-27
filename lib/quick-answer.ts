@@ -1,5 +1,6 @@
 import {
   readAddress,
+  readAddressList,
   readAsn,
   readConfigLine,
   readMac,
@@ -8,7 +9,7 @@ import {
   whyNotAddress,
 } from "@/lib/quick-answer/address"
 import { readCommand, withCommand } from "@/lib/quick-answer/command"
-import { DOCUMENTS } from "@/lib/quick-answer/document"
+import { DOCUMENTS, dnsRecord } from "@/lib/quick-answer/document"
 import { readHost, unfinishedHost, whyNotHost } from "@/lib/quick-answer/host"
 import {
   readColor,
@@ -33,6 +34,8 @@ export type {
 // nothing here may touch the network: the home page promises it
 
 const SHORT: readonly Recogniser[] = [
+  // the addresses and names in a record are not what it is about
+  dnsRecord,
   readAddress,
   readAsn,
   readRange,
@@ -49,6 +52,9 @@ const SHORT: readonly Recogniser[] = [
 
 // nothing short is longer than this, bar a link
 const SHORT_MAX = 2048
+
+// "10.0.0.0/8, !10.1.0.0/16" as one network would hide what it leaves out
+const LEAVES_OUT = /[\d\])][\s,]+!\s*\[?[\d:$]/
 
 function fromCommand(text: string): QuickAnswer | null {
   const command = readCommand(text)
@@ -76,9 +82,11 @@ export function quickAnswer(raw: string): QuickAnswer | null {
   if (text.length > SHORT_MAX || /[\r\n]/.test(text)) return first(DOCUMENTS, text)
   const bare = peel(text)
   return (
-    first(SHORT, text) ??
+    // to the others a list is its first prefix or its only network
+    first([readAddressList, ...SHORT], text) ??
     (bare && bare !== text ? first(SHORT, bare) : null) ??
-    first([fromCommand, readConfigLine, ...DOCUMENTS, readSoftware], text)
+    first(LEAVES_OUT.test(text) ? [] : [fromCommand, readConfigLine], text) ??
+    first([...DOCUMENTS, readSoftware], text)
   )
 }
 

@@ -100,13 +100,13 @@ export function tcp(s: Scope, layer: Field): Next | void {
   s.u16("Urgent pointer")
   const header = start + words * 4
   const known = header > s.pos ? tcpOptions(s, header - s.pos) : {}
-  const payload = s.left
+  const payload = s.left + packet.missing
 
   const names = ["SYN", "FIN", "RST", "PSH", "URG", "ACK"].filter((flag) => flags.has(flag))
   const label =
     names.filter((flag) => flag !== "PSH").join("-") ||
     (names.length ? "PSH" : "segment with no flags")
-  layer.value = `${source} to ${destination}, ${label}${payload ? `, ${sizeText(payload)} of data` : ""}`
+  layer.value = `${source} to ${destination}, ${label}${payload ? `, ${packet.dataText(payload)}` : ""}`
   if (words < 5) {
     packet.report("broken", "The TCP header length is impossible.", {
       evidence: `${sizeText(words * 4)}, the minimum is 20`,
@@ -134,12 +134,12 @@ export function tcp(s: Scope, layer: Field): Next | void {
     detail = ", ending the connection at once"
   } else if (flags.has("FIN")) {
     detail = ", closing its side"
-  } else if (payload === 0) {
+  } else if (payload === 0 && flags.has("ACK")) {
     detail = `, acknowledging up to ${acknowledged}${window === 0 ? " and asking the sender to stop" : ""}`
   }
-  if (payload > 0) detail += `, ${sizeText(payload)} of data`
+  if (payload > 0) detail += `, ${packet.dataText(payload)}`
   packet.say("TCP", `TCP ${label}`, detail)
-  if (payload > 0) return { to: overTcp(s, source, destination) }
+  if (s.left > 0) return { to: overTcp(s, source, destination) }
 }
 
 function overTcp(s: Scope, source: number, destination: number): LayerKind {
@@ -190,13 +190,15 @@ export function udp(s: Scope, layer: Field): Next | void {
       why: "Receivers ignore the extra bytes. They are UDP options at best and hidden data at worst.",
     })
   }
-  packet.say("UDP", "UDP datagram", `, ${sizeText(payload)} of data`)
-  if (payload > 0) return { to: overUdp(s, source, destination, end), end, rest: "data" }
+  // the length covers the whole datagram, also when a capture or a fragment holds less of it
+  const size =
+    length < 8 ? payload + packet.missing : short && packet.bounded ? payload : length - 8
+  packet.say("UDP", "UDP datagram", `, ${sizeText(size)} of data`)
+  if (payload > 0) return { to: overUdp(s, source, destination, size), end, rest: "data" }
 }
 
-function overUdp(s: Scope, source: number, destination: number, end: number): LayerKind {
+function overUdp(s: Scope, source: number, destination: number, size: number): LayerKind {
   const on = (...ports: number[]) => ports.some((port) => source === port || destination === port)
-  const size = end - s.pos
   if (s.peek16(4) === 0x2112 && s.peek16(6) === 0xa442) return "stun"
   if (on(53, 5353, 5355, 137)) return "dns"
   if (on(67, 68)) return "dhcp"

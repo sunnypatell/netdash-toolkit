@@ -78,10 +78,11 @@ const FILLER: LayerKind[] = ["data", "trailer"]
 
 export function decodePacket(
   bytes: Uint8Array,
-  firstLayer: FirstLayer | "auto" = "auto"
+  firstLayer: FirstLayer | "auto" = "auto",
+  lost = 0
 ): DecodedPacket {
   const first = firstLayer === "auto" ? detectFirstLayer(bytes) : firstLayer
-  const packet = new Packet(bytes, first)
+  const packet = new Packet(bytes, first, lost)
   if (bytes.length > 0) walk(packet, first)
   packet.layers.forEach((layer, i) => number(layer, String(i)))
 

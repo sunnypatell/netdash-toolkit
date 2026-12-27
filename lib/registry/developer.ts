@@ -301,7 +301,7 @@ export const developerTools: ToolDefinition[] = [
     label: "Color Converter",
     title: "Color Converter",
     description:
-      "Turn any CSS color into HEX, RGB, HSL, OKLCH and CMYK, check its contrast and build a palette from it",
+      "Turn a CSS color into HEX, RGB, HSL, OKLCH and CMYK, check its contrast and build a palette from it",
     icon: Palette,
     category: "developer",
     features: ["HEX, RGB and OKLCH", "Contrast check", "Palette"],

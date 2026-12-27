@@ -47,7 +47,9 @@ export function useHttpTool<T>({ slug, scheme, ask, read, traceOf }: HttpToolOpt
     { history: "replace" }
   )
   // never written to the address bar: headers, curl commands and sign-in links carry secrets
-  const [pasted, setPasted] = useState<string | null>(null)
+  const [held, setHeld] = useState<{ text: string; over: string } | null>(null)
+  // it belongs to the address it was pasted over, so a new link still replaces it
+  const pasted = held?.over === query.url ? held.text : null
   // the address pasted headers answer for, when they do not say so themselves
   const [source, setSource] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -93,7 +95,10 @@ export function useHttpTool<T>({ slug, scheme, ask, read, traceOf }: HttpToolOpt
 
   const keep = (address: string) => {
     const secret = isPrivate(address)
-    setPasted(secret ? address : null)
+    // the same object again, because the effect below calls this on every render
+    setHeld((last) =>
+      !secret ? null : last?.text === address && !last.over ? last : { text: address, over: "" }
+    )
     void setQuery({ url: secret ? null : address || null, tab: null })
   }
 
@@ -115,12 +120,12 @@ export function useHttpTool<T>({ slug, scheme, ask, read, traceOf }: HttpToolOpt
       }
       setHidden(null)
       request.reset()
-      setPasted(next)
+      setHeld({ text: next, over: query.url })
       return
     }
     // an emptied field is about to receive what the curl command printed
     if (next) setHidden(null)
-    if (/\s/.test(next.trim())) setPasted(next)
+    if (/\s/.test(next.trim())) setHeld({ text: next, over: query.url })
     else keep(next)
   }
 
@@ -163,6 +168,7 @@ export function useHttpTool<T>({ slug, scheme, ask, read, traceOf }: HttpToolOpt
     user,
     // whether the address itself may open something
     isPrivate: pasted !== null && local === null && isPrivate(pasted),
+    unlinked: pasted !== null,
     // the address behind a failure, for the curl fallback
     asked: askedUrl,
     from,

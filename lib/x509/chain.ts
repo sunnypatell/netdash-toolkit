@@ -19,6 +19,17 @@ export interface Chain {
 
 const id = (certificate: Certificate) => toHex(certificate.raw)
 
+// a home-made ca and the server it signed often share one name
+export async function signsItself(certificate: Certificate): Promise<boolean> {
+  if (!certificate.selfIssued) return false
+  const verdict = await verifySignature(certificate, certificate.key)
+  if (verdict === "valid") return true
+  const { subjectKeyId, authorityKeyId } = certificate.extensions
+  if (subjectKeyId && authorityKeyId) return subjectKeyId === authorityKeyId
+  // rfc 5280 4.2.1.1: only a self-signed ca may leave its issuer's key id out
+  return verdict !== "invalid" || isCa(certificate)
+}
+
 async function findIssuer(child: Certificate, pool: readonly Certificate[]) {
   const wanted = child.extensions.authorityKeyId
   const candidates = pool
@@ -42,8 +53,12 @@ async function findIssuer(child: Certificate, pool: readonly Certificate[]) {
 export async function buildChains(input: readonly Certificate[]): Promise<Chain[]> {
   const pool = [...new Map(input.map((item) => [id(item), item])).values()]
   const above = new Map<Certificate, { issuer: Certificate; verdict: SignatureVerdict }>()
+  const tops = new Set<Certificate>()
   for (const certificate of pool) {
-    if (certificate.selfIssued) continue
+    if (await signsItself(certificate)) {
+      tops.add(certificate)
+      continue
+    }
     const found = await findIssuer(certificate, pool)
     if (found) above.set(certificate, found)
   }
@@ -58,7 +73,7 @@ export async function buildChains(input: readonly Certificate[]): Promise<Chain[
       links.push({ certificate: at, signedByNext: next?.verdict })
       at = next?.issuer
     }
-    return { links, complete: links.at(-1)!.certificate.selfIssued }
+    return { links, complete: tops.has(links.at(-1)!.certificate) }
   })
 }
 
@@ -93,10 +108,11 @@ export function chainFindings(chains: readonly Chain[], input: readonly Certific
       })
     }
     if (!chain.complete && !isCa(last)) {
+      const namesake = last.issuer.id === last.subject.id
       findings.push({
         id: `issuer-${index}`,
         severity: "info",
-        title: `The issuer of ${name} is not here: ${partyName(last.issuer)}`,
+        title: `The issuer of ${name} is not here: ${namesake ? "another certificate with the same name" : partyName(last.issuer)}`,
         why: "A server has to send that intermediate certificate too, or clients that do not already know it will refuse the connection.",
         evidence: last.extensions.issuerUrls[0],
       })

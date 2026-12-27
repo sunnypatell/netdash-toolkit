@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleHelp, OctagonAlert } from "lucide-react"
 import { Section } from "@/components/net/section"
 import { CopyButton } from "@/components/ui/copy-button"
-import { displayName, isCa, partyName, type Certificate } from "@/lib/x509/certificate"
+import { displayName, isCa, partyName } from "@/lib/x509/certificate"
 import type { Chain } from "@/lib/x509/chain"
 import { validityText } from "@/lib/x509/dates"
 import { certificatePem } from "@/lib/x509/decode"
@@ -17,9 +17,9 @@ const LINK: Record<SignatureVerdict, { icon: typeof CircleHelp; tone: string; te
   },
 }
 
-const role = (certificate: Certificate, index: number) =>
-  isCa(certificate)
-    ? certificate.selfIssued
+const role = ({ links, complete }: Chain, index: number) =>
+  isCa(links[index].certificate)
+    ? complete && index === links.length - 1
       ? "Root"
       : "Intermediate"
     : index === 0
@@ -61,9 +61,7 @@ export function ChainView({
               <div className="min-w-0 space-y-0.5">
                 <p className="font-medium break-words">
                   {displayName(certificate)}{" "}
-                  <span className="text-muted-foreground font-normal">
-                    {role(certificate, index)}
-                  </span>
+                  <span className="text-muted-foreground font-normal">{role(chain, index)}</span>
                 </p>
                 <p className="text-muted-foreground">
                   {certificate.key.label}. {validityText(certificate, now)}.

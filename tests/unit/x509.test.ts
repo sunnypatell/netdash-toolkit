@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { rootCertificates } from "node:tls"
 import { describe, expect, it } from "vitest"
 import { serverNames, type Certificate, type SigningRequest } from "@/lib/x509/certificate"
-import { buildChains, chainFindings, isInOrder, matchFindings } from "@/lib/x509/chain"
+import { buildChains, chainFindings, isInOrder, matchFindings, signsItself } from "@/lib/x509/chain"
 import { certificatePem, decodeText, fileToText, toPem, type Decoded } from "@/lib/x509/decode"
 import { encodeDer, encodeOid, fromBase64, parseDer, readTime } from "@/lib/x509/der"
 import {
@@ -174,6 +174,17 @@ describe("signatures", () => {
     const leaf = cert("leaf.pem")
     const signatureAlgorithm = { oid: "1.3.101.113", name: "Ed448", scheme: "other" as const }
     expect(await verifySignature({ ...leaf, signatureAlgorithm }, leaf.key)).toBe("unchecked")
+    // openssl accepts it: sha-256 for the message and sha-1 inside the padding
+    const mixed = cert("pss-mixed.pem")
+    expect(mixed.signatureAlgorithm.name).toBe("SHA-256 with RSA-PSS")
+    expect(await verifySignature(mixed, mixed.key)).toBe("unchecked")
+  })
+
+  it("says invalid when the key is of a kind that cannot have made it", async () => {
+    const keys = [cert("p521.pem").key, cert("ed25519.pem").key]
+    for (const key of keys) expect(await verifySignature(cert("leaf.pem"), key)).toBe("invalid")
+    const [smallCurve] = decodeText(pem("same-name.pem")) as Certificate[]
+    expect(await verifySignature(cert("p521.pem"), smallCurve.key)).toBe("invalid")
   })
 })
 
@@ -422,6 +433,33 @@ describe("chains", () => {
     const input = [cert("leaf.pem"), impostor]
     expect(ids(chainFindings(await buildChains(input), input))).toContain("signature-0-0")
   })
+
+  it("tells a server from the ca that shares its name", async () => {
+    const [leaf, ca] = decodeText(pem("same-name.pem")) as Certificate[]
+    const bare = (item: Certificate) => ({
+      ...item,
+      extensions: { ...item.extensions, subjectKeyId: undefined, authorityKeyId: undefined },
+    })
+    for (const input of [
+      [leaf, ca],
+      [bare(leaf), bare(ca)],
+    ]) {
+      const [found, ...rest] = await buildChains(input)
+      expect(rest).toEqual([])
+      expect(found.complete).toBe(true)
+      expect(found.links.map((link) => link.signedByNext)).toEqual(["valid", undefined])
+    }
+    const both = await analyse([leaf, ca], NOW)
+    expect(both.sentence).toMatch(/^This is a certificate for localhost, issued by localhost\./)
+    expect(ids(both.findings)).toEqual(["chain-ok"])
+    const alone = await analyse([leaf], NOW)
+    expect(alone.findings.map(({ title }) => title)).toEqual([
+      "The issuer of localhost is not here: another certificate with the same name",
+    ])
+    // a damaged root is still the root
+    const root = cert("root.pem")
+    expect(await signsItself({ ...root, signature: root.signature.slice().fill(1) })).toBe(true)
+  })
 })
 
 describe("what is wrong with it", () => {
@@ -452,6 +490,18 @@ describe("what is wrong with it", () => {
     const until = (days: number) => ({ validFrom, validTo: validFrom + days * 86_400_000 })
     expect(lifetimeFinding(until(200))).toBeNull()
     expect(lifetimeFinding(until(300))?.severity).toBe("improve")
+    // apple counts from 1 july 2019, so ten years from january 2019 are still fine there
+    const decade = (validFrom: number) =>
+      lifetimeFinding({ validFrom, validTo: validFrom + 3650 * 86_400_000 })?.severity
+    expect(decade(Date.UTC(2019, 0, 1))).toBe("improve")
+    expect(decade(Date.UTC(2020, 0, 1))).toBe("risk")
+  })
+
+  it("says when the signature of a request was not checked", async () => {
+    const request = one<SigningRequest>(pem("request.pem"))
+    const signatureAlgorithm = { ...request.signatureAlgorithm, scheme: "other" as const }
+    const { findings } = await analyse([{ ...request, signatureAlgorithm }], NOW)
+    expect(findings.find(({ id }) => id === "r0-proof")?.severity).toBe("unknown")
   })
 
   it("reads a signing request", () => {
@@ -459,6 +509,126 @@ describe("what is wrong with it", () => {
     expect(request.subject.text).toBe("O=Example Shop, CN=shop.example.com")
     expect(serverNames(request)).toEqual(["shop.example.com", "www.shop.example.com"])
     expect(ids(requestFindings(request))).toEqual(["challenge"])
+  })
+
+  it("offers a command only when it would make the same request with the right name", () => {
+    const request = one<SigningRequest>(pem("request.pem"))
+    const asking = (subject: Record<string, string>, extensions = {}) => {
+      const attributes = Object.entries(subject).map(([label, value]) => ({ label, value }))
+      return requestFindings({
+        ...request,
+        challengePassword: false,
+        subject: { ...request.subject, attributes },
+        extensions: { ...request.extensions, names: [], ...extensions },
+      })
+    }
+    const command = (subject: Record<string, string>) => asking(subject)[0].fix
+    expect(command({ C: "US", O: "Acme Inc", CN: "www.example.com" })).toBe(
+      'openssl req -new -key private.key -subj "/C=US/O=Acme Inc/CN=www.example.com" -addext "subjectAltName=DNS:www.example.com" -out request.csr'
+    )
+    expect(command({ CN: "192.168.1.10" })).toContain('"subjectAltName=IP:192.168.1.10"')
+    expect(command({ CN: "2001:db8::10" })).toContain('"subjectAltName=IP:2001:db8::10"')
+    expect(command({ CN: "*.example.com" })).toContain('"subjectAltName=DNS:*.example.com"')
+    for (const subject of [
+      { CN: "Alice Example" },
+      { O: "example.com" },
+      { CN: "$(whoami)" },
+      { O: "a`id`b", CN: "www.example.com" },
+      { O: "A/B", CN: "www.example.com" },
+    ])
+      expect(command(subject as Record<string, string>)).toBeUndefined()
+    const mail = [{ kind: "email", value: "alice@example.com" }]
+    expect(asking({ CN: "Alice" }, { names: mail })).toEqual([])
+    expect(asking({ CN: "a.example" }, { names: mail, purposes: ["TLS server"] })).toMatchObject([
+      { title: "It asks for no host name or address" },
+    ])
+    expect(asking({ CN: "My CA" }, { ca: { isCa: true } })).toEqual([])
+    expect(asking({ CN: "laptop" }, { purposes: ["TLS client"] })).toEqual([])
+  })
+
+  it("does not call other kinds of name missing", () => {
+    const github = cert("github.pem")
+    const named = (names: Certificate["extensions"]["names"], purposes?: string[]) =>
+      certificateFindings(
+        { ...github, extensions: { ...github.extensions, names, purposes } },
+        NOW
+      ).find(({ id }) => id === "names")
+    const mail = [{ kind: "email" as const, value: "alice@example.com" }]
+    const title = "It lists no host name or address"
+    expect(named([])?.severity).toBe("broken")
+    expect(named(mail)).toMatchObject({ severity: "info", title })
+    expect(named(mail, ["TLS server"])).toMatchObject({ severity: "broken", title })
+    expect(named(mail, ["Email protection"])).toBeUndefined()
+    const workload = [{ kind: "uri" as const, value: "spiffe://example.org/web" }]
+    expect(named(workload, ["TLS server", "TLS client"])).toMatchObject({ severity: "info", title })
+  })
+
+  it("warns of an address that is written as a dns name", () => {
+    const github = cert("github.pem")
+    const request = one<SigningRequest>(pem("request.pem"))
+    const named = (...written: string[]) => {
+      const names = written.map((entry) => {
+        const [, kind, value] = /^(dns|ip):(.+)$/.exec(entry)!
+        return { kind: kind as "dns" | "ip", value }
+      })
+      const certificate = { ...github, extensions: { ...github.extensions, names } }
+      const asked = { ...request, extensions: { ...request.extensions, names } }
+      return {
+        sentence: certificateSentence(certificate, NOW),
+        found: certificateFindings(certificate, NOW).find(({ id }) => id === "address-names"),
+        asked: requestFindings(asked).find(({ id }) => id === "address-names"),
+      }
+    }
+    const alone = named("dns:10.1.2.3")
+    expect(alone.sentence).toContain("lists 10.1.2.3 as a DNS name, not as an IP address, issued")
+    expect(alone.found).toMatchObject({
+      severity: "broken",
+      title: "It lists 10.1.2.3 as a DNS name, not as an IP address",
+    })
+    const mixed = named("dns:a.example", "dns:2001:db8::1")
+    expect(mixed.sentence).toContain("This is a certificate for a.example, issued")
+    expect(mixed.found?.severity).toBe("risk")
+    expect(mixed.asked?.fix).toContain('"subjectAltName=DNS:a.example,IP:2001:db8::1"')
+    const both = named("dns:10.1.2.3", "ip:10.1.2.3")
+    expect(both.sentence).toContain("This is a certificate for 10.1.2.3, issued")
+    expect([both.found, both.asked]).toEqual([undefined, undefined])
+  })
+
+  it("does not pass over a server certificate because it is a ca too", () => {
+    // what openssl req -x509 makes when nothing else is asked for
+    const github = cert("github.pem")
+    const made = (extensions: Partial<Certificate["extensions"]>, days = 90) =>
+      certificateFindings(
+        {
+          ...github,
+          selfIssued: true,
+          validTo: github.validFrom + days * 86_400_000,
+          extensions: {
+            ...github.extensions,
+            purposes: undefined,
+            ca: { isCa: true },
+            ...extensions,
+          },
+        },
+        github.validFrom
+      )
+    const address = [{ kind: "dns" as const, value: "10.1.2.3" }]
+    const found = made({ names: address })
+    expect(ids(found)).toEqual(["address-names", "self-signed"])
+    expect(found[0].severity).toBe("broken")
+    expect(made({ names: address, purposes: ["TLS client"] })).toEqual([])
+    expect(made({ names: [] }, 3650)).toEqual([])
+    const host = [{ kind: "dns" as const, value: "nas.example" }]
+    expect(made({ names: host })).toMatchObject([{ id: "self-signed", severity: "info" }])
+    expect(made({ names: host }, 3650)[0].why).toContain("this one is valid for 3,650 days")
+
+    const request = one<SigningRequest>(pem("request.pem"))
+    const asked = requestFindings({
+      ...request,
+      extensions: { ...request.extensions, names: address, ca: { isCa: true } },
+    }).find(({ id }) => id === "address-names")
+    expect(asked?.severity).toBe("risk")
+    expect(asked?.fix).toBeUndefined()
   })
 
   it("puts who, by whom and how long in one sentence", () => {

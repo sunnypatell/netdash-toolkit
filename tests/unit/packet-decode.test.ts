@@ -399,6 +399,30 @@ describe("packets that are fine must not be called broken", () => {
     expect(packet.verdict).toContain("BOOTP request")
   })
 
+  it.each([
+    [
+      "ipv4 source route with a hop left",
+      `001b213c9df8525400123456080048000034123440004006b13e0a0000050a000001830b040a0000fe5db8d8
+           220013880050000003e8000000005002faf05d520000`,
+    ],
+    [
+      "ipv6 home address (rfc 6275)",
+      `001b213c9df852540012345686dd60000000002c3c4020010db8000000000000000000000005260628000220
+           00010000000000000001060201020000c91020010db8aaaa0000000000000000000713880050000003e80000
+           00005002faf0749f0000`,
+    ],
+    [
+      "rpl source route (rfc 6554)",
+      `001b213c9df852540012345686dd6000000000342b4020010db800000000000000000000000520010db80000
+           0000000000000000001006030302880000000000000000000011000000000000001200000000000000131388
+           0050000003e8000000005002faf041a80000`,
+    ],
+  ])("a tcp checksum over the addresses behind an %s", (_, bytes) => {
+    const packet = decodePacket(hex(bytes))
+    expect(titles(packet, "broken")).toEqual([])
+    expect(titles(packet, "ok")[0]).toMatch(/^Checksums are correct: .*TCP\.$/)
+  })
+
   it("an ethernet frame captured with its frame check", () => {
     const packet = decodePacket(
       hex(
@@ -426,6 +450,91 @@ describe("what wraps what", () => {
     expect(packet.verdict).toMatch(
       /inside GRE \(key 7\) from 2\.2\.2\.1 to 2\.2\.2\.2, inside IP in IP from 1\.1\.1\.1 to 1\.1\.1\.2\.$/
     )
+  })
+})
+
+describe("fields that change meaning with the version or the type", () => {
+  it.each([
+    [
+      "a bridge inside an mst region, which is not its root",
+      `0180c20000005254001234560089424203000003027c80000011223344550000000080000011223344558001
+           0000140002000f0000006000726567696f6e3100000000000000000000000000000000000000000000000000
+           0007000102030405060708090a0b0c0d0e0f00004e20800000deadbeef01147c800100112233445500004e20
+           8080137c800200deadbeef0100000000808013`,
+      "MSTP: bridge 32768/00:de:ad:be:ef:01 reaches root 32768/00:11:22:33:44:55 at cost 0 outside its region and 20000 inside.",
+    ],
+    [
+      "an igmp record that blocks sources",
+      `01005e00001652540012345608004600003c123440000102e86c0a000005e000001694040000220024e40000
+           000106000005e8010101c0000201c0000202c0000203c0000204c0000205`,
+      "IGMP membership report (v3) from 10.0.0.5 to 224.0.0.22, blocking 192.0.2.1, 192.0.2.2, 192.0.2.3 and 2 more for 232.1.1.1.",
+    ],
+    [
+      "a reverse arp reply",
+      `ffffffffffff52540012345680350001080006040004001b213c9df80a0000015254001234560a0000090000
+           00000000000000000000000000000000`,
+      "Reverse ARP reply: 52:54:00:12:34:56 is 10.0.0.9.",
+    ],
+    [
+      "a segment with no flags, which acknowledges nothing",
+      `001b213c9df8525400123456080045000028123440004006e8bc0a0000055db8d82213880050000003e80000
+           00005000faf05d540000`,
+      "TCP segment with no flags from 10.0.0.5:5000 to 93.184.216.34:80.",
+    ],
+    [
+      "lacp with nobody at the other end",
+      `0180c20000025254001234568809010101148000525400123456000d80000001450000000214800000000000
+           0000000080000001000000000310000000000000000000000000000000000000000000000000000000000000
+           000000000000000000000000000000000000000000000000000000000000000000000000`,
+      "LACP: 52:54:00:12:34:56 (not in sync) offers to bundle links, and has heard no partner yet.",
+    ],
+    [
+      "igmp messages for a router, which name no group (iana igmp type numbers)",
+      `c20132480000c2003248000008004500001c00ea0000ff02acf10a000001020202021305e8e4000a040c`,
+      "IGMP DVMRP from 10.0.0.1 to 2.2.2.2.",
+    ],
+    [
+      "nhrp in gre, one number away from cdp",
+      "4500002000010000402f4eac0a000c020a000c01000020010001080000000000",
+      "GRE tunnel carrying NHRP from 10.0.12.2 to 10.0.12.1.",
+    ],
+  ])("%s", (_, bytes, verdict) => {
+    expect(decodePacket(hex(bytes)).verdict).toBe(verdict)
+  })
+
+  it("times in igmpv3 and mldv2 queries", () => {
+    const igmp = decodePacket(
+      hex(`01005e000016525400123456080046000024123440000102e8990a000005e000000194040000118febe10000
+           0000028f0000`)
+    )
+    expect(valueOf(igmp, "IGMP", "Maximum response time")).toBe("24.8 s")
+    expect(valueOf(igmp, "IGMP", "Query interval")).toBe("248 s")
+    const mld = decodePacket(
+      hex(`001b213c9df852540012345686dd60000000001c3a01fe800000000000000000000000000001ff0200000000
+           000000000000000000018200ed948fff000000000000000000000000000000000000028f0000`)
+    )
+    expect(valueOf(mld, "ICMPv6", "Maximum response delay")).toBe("65528 ms")
+    expect(valueOf(mld, "ICMPv6", "Query interval")).toBe("248 s")
+  })
+
+  it("dhcp search domains that point back, into an earlier option too (rfc 3397)", () => {
+    const search = (...options: string[]) => {
+      const body = new Uint8Array(300)
+      body.set([2, 1, 6])
+      const parts = options.map(
+        (part) => `77${(part.length / 2).toString(16).padStart(2, "0")}${part}`
+      )
+      body.set(hex(`63825363 350102 ${parts.join("")} ff`), 236)
+      return decodePacket(udp(67, 68, body))
+        .layers.flatMap((layer) => every([layer]))
+        .filter((field) => field.label === "Domain search")
+        .map((field) => field.value)
+    }
+    const first = "03656e67056170706c6503636f6d00"
+    const second = "096d61726b6574696e67c004"
+    const both = ["eng.apple.com", "marketing.apple.com"]
+    expect(search(first + second)).toEqual([both.join(", ")])
+    expect(search(first, second)).toEqual(both)
   })
 })
 
@@ -474,6 +583,27 @@ describe("bytes that stop early", () => {
       "The bytes stop inside the TCP header: Sequence number needs 2 more bytes."
     )
     expect(packet.layers.map((layer) => layer.label)).toEqual(["Ethernet", "IPv4", "TCP"])
+  })
+
+  // tcpdump -s keeps the start of each packet, and prints the size that was sent
+  it("gives the size that was sent, not the size that was kept", () => {
+    const data = new Uint8Array(1000).fill(0x61)
+    const ping = new Uint8Array(1008)
+    ping.set([8, 0, 0, 0, 0, 1, 0, 1])
+    new DataView(ping.buffer).setUint16(2, checksum(ping))
+    for (const [whole, headers] of [
+      [tcp(51000, 9999, data), 40],
+      [udp(51000, 9999, data), 28],
+      [ipv4(1, ping), 28],
+    ] as const) {
+      const { verdict } = decodePacket(whole)
+      expect(verdict).toContain("1,000 bytes")
+      for (const kept of [headers, headers + 1, headers + 54]) {
+        const cut = decodePacket(whole.subarray(0, kept))
+        expect(cut.verdict, `${kept}`).toContain("1,000 bytes")
+        expect(titles(cut, "broken")).toEqual([])
+      }
+    }
   })
 
   it("has a sentence for nothing at all", () => {

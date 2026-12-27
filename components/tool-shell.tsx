@@ -120,6 +120,9 @@ function linkCarries(tool: ToolDefinition, search: string, body: HTMLElement | n
     return "It opens this tool. What you entered may hold a password or token, so it is not in the link."
   const what = search ? "It opens this tool with your settings" : "It opens this tool"
   if (tool.notInLink) return `${what}, without ${tool.notInLink}.`
+  // a tool marks the place where it holds something back
+  if (body?.querySelector("[data-not-in-link]"))
+    return `${what}. Part of what you entered is not in the link.`
   const boxes = [...(body?.querySelectorAll<HTMLTextAreaElement>("textarea:not([readonly])") ?? [])]
   if (boxes.some(({ value }) => value.length > Math.max(LONG_TEXT, search.length)))
     return `${what}. The text is too long for a link, so it is not in it.`

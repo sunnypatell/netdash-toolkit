@@ -12,6 +12,7 @@ import { isKnownName } from "./host"
 import {
   clip,
   count,
+  link,
   many,
   open,
   paste,
@@ -142,9 +143,13 @@ function mailHeaders(text: string): QuickAnswer | null {
   }
 }
 
+// "curl 7.68.0 cve" asks about a version. the first was 4, so "curl 127.1" and "curl 1.1" are addresses
+const CURL_VERSION =
+  /^\s*(?:\$\s*)?curl\s+(?:version\s+)?v?[4-9](?:\.\d+){1,2}\w*(?=$|[-+~\s])(?![\s\S]*(?:\s--?[a-z#:]|:\/\/))/i
+
 function httpHeaders(text: string): QuickAnswer | null {
   const response = /^HTTP\/[\d.]+\s+(\d{3})[^\r\n]*/m.exec(text)
-  const curl = /^\s*(?:\$\s*)?curl\s+\S/.test(text)
+  const curl = /^\s*(?:\$\s*)?curl\s+\S/.test(text) && !CURL_VERSION.test(text)
   if (!response && !curl) return null
   return {
     kind: "http-headers",
@@ -178,7 +183,7 @@ const POLICY: Record<string, string> = {
   reject: "Failing mail is refused",
 }
 
-function dnsRecord(text: string): QuickAnswer | null {
+export function dnsRecord(text: string): QuickAnswer | null {
   const value = text.replace(/"\s+"/g, "").replace(/^"|"$/g, "").trim()
   const kind = RECORDS.find(([shape]) => shape.test(value))
   if (!kind) return null
@@ -187,17 +192,31 @@ function dnsRecord(text: string): QuickAnswer | null {
   const policy = type === "dmarc" ? /;\s*p\s*=\s*(\w+)/i.exec(value)?.[1].toLowerCase() : undefined
   if (policy && POLICY[policy]) facts.push({ label: "Policy", value: POLICY[policy] })
   if (type === "spf") {
-    const terms = value.match(/\s[+?~-]?(?:include|a|mx|ptr|exists|redirect)(?=[:=/\s]|$)/gi) ?? []
-    facts.push({ label: "DNS lookups", value: `At least ${terms.length}, of 10 allowed` })
+    // rfc 7208 5.1: no mechanism after "all" is ever tested, nor a redirect on either side of it
+    const [tested, ...after] = value.split(/\s[+?~-]?all(?=\s|$)/i)
+    const terms = (
+      tested.match(/\s[+?~-]?(?:include|a|mx|ptr|exists|redirect)(?=[:=/\s]|$)/gi) ?? []
+    ).filter((term) => !(after.length > 0 && /redirect/i.test(term)))
+    // only these two lead to a record with lookups of its own
+    const more = terms.some((term) => /include|redirect/i.test(term))
+    facts.push({
+      label: "DNS lookups",
+      value: `${more ? `At least ${terms.length},` : terms.length} of 10 allowed`,
+    })
+    const late = after.join(" ").match(/(?<=\s)[^\s=]+(?=\s|$)/g)
+    if (late)
+      facts.push({ label: "Never read", value: `${clip(late.join(" "))}, after the all term` })
   }
-  return {
-    kind: "dns-record",
-    title,
-    facts,
-    actions: [
-      open("dns-record-builder", value, { label: "Check and edit it", params: { type, value } }),
-    ],
-  }
+  // this one only announces a policy file, so there is nothing in it to edit
+  const action =
+    type === "mta-sts"
+      ? {
+          slug: "dns-record-builder",
+          label: "Build the policy file behind it",
+          href: link("dns-record-builder", { type }),
+        }
+      : open("dns-record-builder", value, { label: "Check and edit it", params: { type } })
+  return { kind: "dns-record", title, facts, actions: [action] }
 }
 
 const HEX_ROW = /^\s*(?:(?:0x)?[0-9a-f]{3,8}[:\s]\s*)?(?:[0-9a-f]{2}[\s-]){7,}/i

@@ -8,7 +8,8 @@ export interface RegexPreset {
 const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)`
 const V4 = String.raw`(?:${OCTET}\.){3}${OCTET}`
 const H = "[0-9a-f]{1,4}"
-// every place the :: can fall, then the two forms that end in a dotted quad
+const PAIR = String.raw`\([^\s"'<>()]*\)`
+// every place the :: can fall, then the same with a dotted quad at the end
 const V6 = [
   `(?:${H}:){7}${H}`,
   `(?:${H}:){1,7}:`,
@@ -16,7 +17,12 @@ const V6 = [
   ...[2, 3, 4, 5].map((n) => `(?:${H}:){1,${7 - n}}(?::${H}){1,${n}}`),
   `${H}:(?::${H}){1,6}`,
   `:(?::${H}){1,7}`,
-  `::(?:ffff(?::0{1,4})?:)?${V4}`,
+  `(?:${[
+    `(?:${H}:){6}`,
+    `(?:${H}:){1,5}:`,
+    ...[1, 2, 3, 4].map((n) => `(?:${H}:){1,${5 - n}}(?::${H}){1,${n}}:`),
+    `:(?::${H}){0,5}:`,
+  ].join("|")})${V4}`,
   "::",
 ].join("|")
 
@@ -37,7 +43,8 @@ export const REGEX_PRESETS: readonly RegexPreset[] = [
   },
   {
     label: "IPv6 address",
-    pattern: String.raw`(?<![\w:.])(?:${V6})(?![\w:.])`,
+    // a full stop may follow, or a colon and a space, as in "from ::1: icmp_seq=1"
+    pattern: String.raw`(?<![\w:.])(?:${V6})(?!\w|:\S|\.\w)`,
     flags: "gi",
     sample:
       "2001:db8::1 answered fe80::1\n::1 and ::ffff:192.0.2.1 are local\n2001:0db8:0000:0000:0000:ff00:0042:8329\nNot addresses: 12:34:56, 2001:db8::1::2, 00:0c:29:11:22:33",
@@ -58,14 +65,15 @@ export const REGEX_PRESETS: readonly RegexPreset[] = [
   },
   {
     label: "URL",
-    pattern: String.raw`\bhttps?:\/\/[^\s"'<>]*[^\s"'<>.,;:!?)\]]`,
+    // a closing bracket is part of the address when the opening one is: /wiki/Bridge_(networking)
+    pattern: String.raw`\bhttps?:\/\/(?:${PAIR}|[^\s"'<>()])*(?:${PAIR}|[^\s"'<>.,;:!?()\]])`,
     flags: "gi",
     sample:
       'See https://example.com/a?b=1&c=2#d, or <a href="http://192.0.2.10:8080/">this</a>.\n(https://example.org/path)',
   },
   {
     label: "Email address",
-    pattern: String.raw`[\w.%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}\b`,
+    pattern: String.raw`[\w.%+-]+@(?:[a-z0-9-]+\.)+(?:xn--[a-z0-9-]{2,59}|[a-z]{2,63})\b`,
     flags: "gi",
     sample: "Write to abuse@example.com or noc+tickets@mail.example.net.",
   },
@@ -99,7 +107,7 @@ export const REGEX_PRESETS: readonly RegexPreset[] = [
   },
   {
     label: "ISO 8601 time",
-    pattern: String.raw`\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?`,
+    pattern: String.raw`\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?`,
     flags: "g",
     sample: "start=2026-01-05T09:00:00Z end=2026-01-05 09:30:12.250+01:00 bad=2026-13-05T09:00",
   },

@@ -3,9 +3,16 @@
 let waiting: { slug: string; text: string } | null = null
 const listeners = new Set<() => void>()
 
+// sent once the router has written an address
+export const ROUTED = "netdash:routed"
+
+// call it before the move: a tool that writes to its address in the same turn as the router loses it
 export function handOff(slug: string, text: string): void {
-  waiting = { slug, text }
-  for (const listener of listeners) listener()
+  const arrive = () => {
+    waiting = { slug, text }
+    for (const listener of listeners) listener()
+  }
+  window.addEventListener(ROUTED, () => setTimeout(arrive, 0), { once: true })
 }
 
 function subscribe(listener: () => void): () => void {

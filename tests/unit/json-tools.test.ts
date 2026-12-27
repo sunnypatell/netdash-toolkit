@@ -53,11 +53,37 @@ describe("repair", () => {
     ['Here you go:\n```json\n{"a": 1,}\n```\nDone.', '{"a":1}', /code around it/],
     ['{"a":1}\n{"a":2}\n', '[{"a":1},{"a":2}]', /2 documents put into one array/],
     ["{'a' => 1}", '{"a":1}', /colon/],
+    ['{"port": 8080// main, backup\n}', '{"port":8080}', /^1 comment removed$/],
+    ['{"on": true/* yes */, "x": 1}', '{"on":true,"x":1}', /^1 comment removed$/],
+    ["{port/* a */: 0// b\n}", '{"port":0}', /2 comments removed/],
+    ["{u: http://a.b, v: 10.0.0.0/8}", '{"u":"http://a.b","v":"10.0.0.0/8"}', /2 bare values/],
+    ['{"a": "it\\\'s"}', '{"a":"it\'s"}', /^1 backslash removed/],
+    ['{"a": 1},', '{"a":1}', /^1 extra comma removed$/],
+    ['{"a":\u00a01}', '{"a":1}', /^1 space removed/],
   ])("%j", (source, expected, said) => {
     const result = fixed(source)
     expect(result.text).toBe(expected)
     expect(result.said).toMatch(said)
   })
+
+  it.each([
+    [String.raw`{\"user\":\"bob\",\"id\":7}`, '{"user":"bob","id":7}'],
+    // inside two texts, in a line of log, and with escaped line breaks between the keys
+    [String.raw`{\\\"a\\\":1}`, '{"a":1}'],
+    [String.raw`INFO body={\"a\":\"C:\\\\new\"} 5ms`, String.raw`{"a":"C:\\new"}`],
+    [String.raw`{\n  "a": "x\\ny"\n}`, String.raw`{"a":"x\ny"}`],
+  ])("undoes the escapes of json copied out of a text: %s", (source, expected) => {
+    const result = fixed(source)
+    expect(result.text).toBe(expected)
+    expect(result.said).toMatch(/escapes such as/)
+  })
+
+  it.each([String.raw`{\"a\":1}"`, String.raw`[\"a\", "b"]`, String.raw`{\"a\": \"C:\Users\"}`])(
+    "makes no key or value out of a stray backslash: %s",
+    (source) => {
+      expect(repairJson(source)).toBeNull()
+    }
+  )
 
   it("keeps the digits of a big number", () => {
     expect(fixed("{id: 12345678901234567890}").text).toBe('{"id":12345678901234567890}')
@@ -101,6 +127,51 @@ describe("repair", () => {
         }
       )
     )
+  })
+})
+
+// each of these came back with another value in it, checked against python's own reader
+describe("repair keeps what was written", () => {
+  it.each([
+    ["{'at': (1, 2), 'b': (3,)}", '{"at":[1,2],"b":[3]}'],
+    ["{'ids': {1, 2}}", '{"ids":[1,2]}'],
+    ["{color: #fff, size: 12}", '{"color":"#fff","size":12}'],
+    ["{'a': '''x\ny'''}", '{"a":"x\\ny"}'],
+    // pprint wraps a long text as several side by side
+    ["{'a': 'one two '\n      'three', 'b': 1}", '{"a":"one two three","b":1}'],
+    ["{'a': ['one '\n       \"isn't \"\n       'two', 'b']}", '{"a":["one isn\'t two","b"]}'],
+    ["{'a': (b'ab'\n       b'cd')}", '{"a":"abcd"}'],
+    ["{'a': {'one '\n       'two', None, True}}", '{"a":["one two",null,true]}'],
+    ["{'a': ('x' 'y'), 'b': (1)}", '{"a":"xy","b":1}'],
+    // node puts a + between the lines
+    [
+      `{ a: 'one\\n' +\n    "isn't\\n" +\n    'two', b: 1 }`,
+      String.raw`{"a":"one\nisn't\ntwo","b":1}`,
+    ],
+    ['["a" + "b", "c"]', '["ab","c"]'],
+    ['{"a": "say "x" + "y" now"}', String.raw`{"a":"say \"x\" + \"y\" now"}`],
+    // an escape json does not have made the \n behind it count for nothing
+    [String.raw`{'a': '\U0001f3f4\U000e0067 goal\n1-0'}`, '{"a":"\u{1f3f4}\u{e0067} goal\\n1-0"}'],
+    [String.raw`{a: '\u{1F600}\n'}`, '{"a":"\u{1f600}\\n"}'],
+    [String.raw`{'a': r'\bfoo\n'}`, String.raw`{"a":"\\bfoo\\n"}`],
+    // and here it is a comma that is missing
+    ['{"a": "x " "b": "y"}', '{"a":"x ","b":"y"}'],
+    ['["one\\n" "two\\n"]', '["one\\n","two\\n"]'],
+    ['{"p": [#fff, #000], "n": 1}', '{"p":["#fff","#000"],"n":1}'],
+    ["{color: #fff; back: #000; width: 5}", '{"color":"#fff","back":"#000","width":5}'],
+    ["{\n  color: #fff\n  back: #000\n}", '{"color":"#fff","back":"#000"}'],
+    ["[1, #abc\n 2, #def\n]", "[1,2]"],
+    ['{""a"": """", ""b"": """"}', '{"\\"a\\"":"\\"\\"","\\"b\\"":"\\"\\""}'],
+  ])("%j", (source, text) => {
+    expect(writeJson(repairJson(source)!.root)).toBe(text)
+  })
+
+  it("says that it joined pieces of text", () => {
+    expect(repairJson("{'a': 'x ' 'y ' 'z'}")!.changes).toContain("3 pieces of text joined")
+  })
+
+  it("repairs nothing where it would invent keys", () => {
+    expect(repairJson("{'a': {date(2020, 1, 1), date(2021, 1, 1)}}")).toBeNull()
   })
 })
 
@@ -170,6 +241,40 @@ describe("json path", () => {
   })
 })
 
+// rfc 9535 section 2.3.5, and the compliance suite that goes with it
+describe("json path filters", () => {
+  const values = (source: string, path: string) => {
+    const found = queryJson(root(source), path)
+    return found.ok ? found.matches.map((match) => writeJson(match.node)) : found.error
+  }
+
+  it("compares long whole numbers exactly", () => {
+    const ids = '[{"id":9007199254740993},{"id":9007199254740992}]'
+    expect(values(ids, "$[?@.id == 9007199254740993]")).toEqual(['{"id":9007199254740993}'])
+    expect(values(ids, "$[?@.id > 9007199254740992]")).toEqual(['{"id":9007199254740993}'])
+  })
+
+  it("takes the length of what value() gives, and of nothing else", () => {
+    const rows =
+      '[{"id":1,"t":["a","b"]},{"id":2,"o":{"t":{"x":1,"y":2}}},{"id":3,"t":"ab"},{"id":4}]'
+    const ids = (path: string) => values(rows, path).length
+    expect(ids("$[?length(value(@.t)) == 2]")).toBe(2)
+    expect(ids("$[?length(value(@..t)) == 2]")).toBe(3)
+    expect(ids("$[?length(@.t) == 2]")).toBe(2)
+    expect(ids("$[?length(value(@.id)) == 1]")).toBe(0)
+  })
+
+  it("compares objects and lists by value, not by spelling", () => {
+    const rows = '[{"a":{"x":1,"y":[2.0]},"b":{"y":[2],"x":1.0}},{"a":{"x":1},"b":{"x":2}}]'
+    expect(values(rows, "$[?@.a == @.b]")).toHaveLength(1)
+    expect(values(rows, "$[?@.a <= @.b]")).toHaveLength(1)
+  })
+
+  it("says which part of the standard it does not read", () => {
+    expect(values("[1]", "$[?match(@.a, 'x')]")).toMatch(/match\(\) and search\(\)/)
+  })
+})
+
 describe("yaml", () => {
   const yaml = (source: string) => {
     const converted = toYaml(root(source))
@@ -202,6 +307,12 @@ describe("yaml", () => {
     )
   })
 
+  it("quotes several lines that hold a control character", () => {
+    expect(yaml('{"a":"one\\r\\ntwo","b":"x\\u0001\\ny","c":"p\\nq\\uffff"}')).toBe(
+      'a: "one\\r\\ntwo"\nb: "x\\u0001\\ny"\nc: "p\\nq\\uffff"\n'
+    )
+  })
+
   it("keeps a number as it was written", () => {
     expect(yaml('{"id":12345678901234567890,"v":1.10}')).toBe("id: 12345678901234567890\nv: 1.10\n")
   })
@@ -219,6 +330,14 @@ describe("csv", () => {
   it("finds the one list inside an object and says so", () => {
     const converted = jsonToCsv(root('{"total":2,"items":[{"a":1},{"a":2}]}'))
     expect(converted).toMatchObject({ ok: true, note: expect.stringContaining('"items"') })
+  })
+
+  it("says when a cell got a character in front", () => {
+    const converted = jsonToCsv(root('[{"tel":"+1 555 0100","n":-5.0e10},{"tel":"2","n":1}]'))
+    expect(converted).toMatchObject({
+      text: "tel,n\r\n'+1 555 0100,-5.0e10\r\n2,1\r\n",
+      note: expect.stringMatching(/^1 cell starts with =, \+, - or @ and got a '/),
+    })
   })
 
   it("explains what cannot be a table", () => {

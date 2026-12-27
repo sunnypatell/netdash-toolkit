@@ -32,8 +32,9 @@ import {
   summarizeUa,
   userAgentIn,
   type UaCount,
+  type UaInput,
 } from "@/lib/ua-input"
-import { deviceLabel, parseUa, readClientHints, type UaClientHints } from "@/lib/ua-parse"
+import { APP_NOTE, deviceLabel, parseUa, readClientHints, type UaClientHints } from "@/lib/ua-parse"
 
 const EXAMPLES = [
   {
@@ -71,7 +72,8 @@ export function UserAgentParser() {
   // log lines and headers can hold addresses and cookies, so only a bare user agent goes in the link
   const [held, setHeld] = useState<SourceText | null>(null)
   const [own, setOwn] = useState<{ ua: string; hints: UaClientHints | null } | null>(null)
-  const source = held ?? { text: query.ua }
+  // a link opened after the paste is the newer of the two
+  const source = (query.ua === "" ? held : null) ?? { text: query.ua }
   const live = source.text.trim() === ""
 
   useEffect(() => {
@@ -109,12 +111,12 @@ export function UserAgentParser() {
             <>
               <ExportMenu
                 name="user-agents"
-                formats={[csvFormat(() => rowsToCsv(rows)), jsonFormat(() => rows)]}
+                formats={[csvFormat(() => rowsToCsv(rows, input.unit)), jsonFormat(() => rows)]}
               />
               <SaveReport
                 name={source.name ?? `${rows.length.toLocaleString("en-US")} user agents`}
-                summary={Object.values(manyAnswer(rows)).join("")}
-                table={() => rowsToCsv(rows)}
+                summary={Object.values(manyAnswer(rows, input.unit)).join("")}
+                table={() => rowsToCsv(rows, input.unit)}
               />
             </>
           )
@@ -141,17 +143,23 @@ export function UserAgentParser() {
           <Whole ua={single.ua} />
           {single.count > 1 && (
             <p className="text-sm">
-              The same user agent is on {single.count.toLocaleString("en-US")} lines.
+              The same user agent is {input.unit === "line" ? "on" : "in"}{" "}
+              {single.count.toLocaleString("en-US")} {UNITS[input.unit]}.
             </p>
           )}
-          <Skipped count={input.skipped} />
+          <Skipped count={input.skipped} unit={input.unit} />
         </div>
       )}
       {only && <Report ua={only.ua} hints={only.hints} live={live} />}
-      {!live && rows.length > 1 && <Many rows={rows} skipped={input.skipped} />}
+      {!live && rows.length > 1 && <Many rows={rows} skipped={input.skipped} unit={input.unit} />}
     </div>
   )
 }
+
+type Unit = UaInput["unit"]
+
+const UNITS: Record<Unit, string> = { line: "lines", entry: "entries" }
+const COUNTED: Record<Unit, string> = { line: "Lines", entry: "Entries" }
 
 interface UaRow extends UaCount {
   name: string
@@ -175,18 +183,18 @@ function rowOf({ ua, count }: UaCount): UaRow {
   }
 }
 
-const rowsToCsv = (rows: readonly UaRow[]) =>
+const rowsToCsv = (rows: readonly UaRow[], unit: Unit) =>
   toCsv(
-    ["Lines", "Name", "Version", "System", "Device", "User agent"],
+    [COUNTED[unit], "Name", "Version", "System", "Device", "User agent"],
     rows.map((row) => [row.count, row.name, row.version, row.system, row.device, row.ua])
   )
 
-function manyAnswer(rows: readonly UaRow[]): { lead: string; rest: string } {
+function manyAnswer(rows: readonly UaRow[], unit: Unit): { lead: string; rest: string } {
   const total = rows.reduce((sum, row) => sum + row.count, 0)
   const bots = rows.reduce((sum, row) => sum + (row.bot ? row.count : 0), 0)
   return {
-    lead: `${rows.length.toLocaleString("en-US")} user agents in ${total.toLocaleString("en-US")} lines`,
-    rest: `, and ${automatedShare(bots, total)} of the lines name an automated client`,
+    lead: `${rows.length.toLocaleString("en-US")} user agents in ${total.toLocaleString("en-US")} ${UNITS[unit]}`,
+    rest: `, and ${automatedShare(bots, total)} of the ${UNITS[unit]} name an automated client${bots === total ? "" : " this tool knows"}`,
   }
 }
 
@@ -197,8 +205,9 @@ function Report({ ua, hints, live }: { ua: string; hints: UaClientHints | null; 
   const lead = live && claim ? found.replace("Claims", "claims") : found
   const intro = live ? `This browser ${claim ? "" : "is "}` : ""
   const browser = claim ? disguise(ua) : report.browser
+  const kind = report.notes.includes(APP_NOTE) ? "Program" : "Browser"
   const facts = [
-    { label: claim ? "Dressed as" : "Browser", ...browser },
+    { label: claim ? "Dressed as" : kind, ...browser },
     // a crawler that names no browser gives no sign of an engine either
     { label: "Engine", ...(!claim || BROWSER.test(ua) ? report.engine : browser) },
     { label: "System", ...report.os },
@@ -265,11 +274,12 @@ function Report({ ua, hints, live }: { ua: string; hints: UaClientHints | null; 
   )
 }
 
-function Skipped({ count }: { count: number }) {
+function Skipped({ count, unit }: { count: number; unit: Unit }) {
   if (count === 0) return null
   return (
     <p className="text-muted-foreground text-sm">
-      {count.toLocaleString("en-US")} {count === 1 ? "line has" : "lines have"} no user agent.
+      {count.toLocaleString("en-US")} {count === 1 ? `${unit} has` : `${UNITS[unit]} have`} no user
+      agent that this tool can find.
     </p>
   )
 }
@@ -372,10 +382,10 @@ function Hints({ hints }: { hints: UaClientHints }) {
   )
 }
 
-function Many({ rows, skipped }: { rows: UaRow[]; skipped: number }) {
+function Many({ rows, skipped, unit }: { rows: UaRow[]; skipped: number; unit: Unit }) {
   const [all, setAll] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
-  const { lead, rest } = manyAnswer(rows)
+  const { lead, rest } = manyAnswer(rows, unit)
   const shown = rows.find((row) => row.ua === picked)
 
   return (
@@ -385,14 +395,14 @@ function Many({ rows, skipped }: { rows: UaRow[]; skipped: number }) {
           <strong>{lead}</strong>
           {rest}
         </Answer>
-        <Skipped count={skipped} />
+        <Skipped count={skipped} unit={unit} />
       </div>
       <Section title="User agents" description="Choose a name to see all it says.">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead scope="col" className="text-right">
-                Lines
+                {COUNTED[unit]}
               </TableHead>
               <TableHead scope="col">Claims to be</TableHead>
               <TableHead scope="col">System</TableHead>

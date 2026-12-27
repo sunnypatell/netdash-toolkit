@@ -94,11 +94,18 @@ function passwordError(security: WifiSecurity, password: string): string | undef
       : "A WEP key is 5 or 13 characters, or 10 or 26 hex digits."
   }
   if (isRawHexKey(security, password)) return undefined
-  if (password.length < 8 || password.length > 63) {
-    return `A Wi-Fi password is 8 to 63 characters. This one is ${password.length}.`
+  if (security === "wpa3") {
+    return password.length > 128
+      ? `Linux and Android take at most 128 characters. This one is ${password.length}.`
+      : undefined
   }
-  return undefined
+  return usualLength(password)
+    ? undefined
+    : `A password for WPA2 is 8 to 63 characters. This one is ${password.length}.`
 }
+
+// wpa2 insists on it; sae has no such rule, as hostapd.conf says
+const usualLength = (password: string) => password.length >= 8 && password.length <= 63
 
 // the ssid limit is 32 octets, not characters (802.11-2020 9.4.2.2); passwords follow annex j.4.1
 export function validateWifiConfig(config: WifiConfig): WifiValidation {
@@ -116,6 +123,11 @@ export function validateWifiConfig(config: WifiConfig): WifiValidation {
   const password = passwordError(config.security, config.password)
   if (password) errors.password = password
 
+  if (config.security === "wpa3" && !password && !usualLength(config.password)) {
+    warnings.push(
+      "WPA3 allows a password of this length, but some routers and phones still insist on 8 to 63 characters."
+    )
+  }
   if (config.security === "wep") {
     warnings.push("WEP can be broken in minutes. Move this network to WPA2 or WPA3.")
   } else if (config.security !== "open" && !isPrintableAscii(config.password)) {

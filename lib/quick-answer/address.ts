@@ -1,6 +1,6 @@
-import { parseCidrList } from "@/lib/cidr-list"
+import { parseCidrList, plainDashes, type ListEntry } from "@/lib/cidr-list"
 import { classifyIPv6 } from "@/lib/ipv6-address"
-import { linkLocalOf, macFromEui64, parseMac, writeMac } from "@/lib/mac-format"
+import { findMacs, linkLocalOf, macFromEui64, macInfo, parseMac, writeMac } from "@/lib/mac-format"
 import {
   aggregate,
   bigIntToAddress,
@@ -9,10 +9,11 @@ import {
   formatBlock,
   lastAddress,
   parsePrefix,
+  rangeOf,
   type Block,
 } from "@/lib/net/cidr"
 import { specialAsnUse } from "@/lib/net/special-use"
-import { nonPublicReason, parseTarget, refang, reverseName } from "@/lib/net/target"
+import { nonPublicBlock, nonPublicReason, parseTarget, refang, reverseName } from "@/lib/net/target"
 import {
   calculateIPv4Subnet,
   compressIPv6,
@@ -22,7 +23,16 @@ import {
   isValidIPv4,
   netmaskToPrefix,
 } from "@/lib/network-utils"
-import { count, many, open, paste, sentence, type QuickAction, type QuickAnswer } from "./shared"
+import {
+  clip,
+  count,
+  many,
+  open,
+  paste,
+  sentence,
+  type QuickAction,
+  type QuickAnswer,
+} from "./shared"
 
 const scopeOf = (ip: string) => {
   const reason = nonPublicReason(ip)
@@ -64,7 +74,7 @@ function ipv4Network(ip: string, prefix: number): QuickAnswer {
   if (prefix === 32) return ipv4Address(ip)
   const r = calculateIPv4Subnet(ip, prefix)
   const cidr = `${r.network}/${prefix}`
-  const scope = nonPublicReason(r.network) === nonPublicReason(r.broadcast) ? r.network : null
+  const reason = nonPublicBlock({ version: 4, base: BigInt(ipv4ToInt(r.network)), prefix })
   const facts = [
     { label: "Network", value: cidr },
     { label: "Mask", value: r.netmask },
@@ -76,8 +86,8 @@ function ipv4Network(ip: string, prefix: number): QuickAnswer {
     )
   }
   facts.push({ label: "Usable hosts", value: count(r.hostCount) })
-  if (scope) facts.push({ label: "Scope", value: scopeOf(scope) })
-  const isPublic = scope !== null && nonPublicReason(scope) === null
+  if (reason !== "mixed") facts.push({ label: "Scope", value: scopeOf(r.network) })
+  const isPublic = reason === null
   return {
     kind: "ipv4-network",
     title: `IPv4 network ${cidr}`,
@@ -99,7 +109,9 @@ function ipv4Network(ip: string, prefix: number): QuickAnswer {
 function ipv6(address: string, block: Block | null): QuickAnswer {
   const plain = address.replace(/%.*$/, "")
   const compressed = compressIPv6(plain)
-  const facts = [{ label: "Type", value: classifyIPv6(plain).type }]
+  // fe80::1/64 is still about the address, and only 2001::/16 about the network
+  const whole = block && bigIntToAddress(block.base, 6) === compressed ? block.prefix : 128
+  const facts = [{ label: "Type", value: classifyIPv6(plain, whole).type }]
   if (block && block.prefix < 128) {
     facts.push(
       { label: "Network", value: formatBlock(block) },
@@ -114,11 +126,12 @@ function ipv6(address: string, block: Block | null): QuickAnswer {
       { label: "Expanded", value: expandIPv6(plain) }
     )
     const mac = macFromEui64(plain)
-    if (mac) facts.push({ label: "Made from MAC", value: writeMac(mac, "colon") })
+    if (mac && !macInfo(mac).isMulticast)
+      facts.push({ label: "Made from MAC", value: writeMac(mac, "colon") })
   }
-  const isPublic = nonPublicReason(plain) === null
+  const isPublic = (block ? nonPublicBlock(block) : nonPublicReason(plain)) === null
   const text = block && block.prefix < 128 ? `${compressed}/${block.prefix}` : compressed
-  const local = [open("ipv6-tools", compressed), open("subnet-calculator", text)]
+  const local = [open("ipv6-tools", text), open("subnet-calculator", text)]
   return {
     kind: "ipv6",
     title: `IPv6 ${block && block.prefix < 128 ? "network" : "address"} ${text}`,
@@ -202,17 +215,27 @@ export function readAddress(input: string): QuickAnswer | null {
   return bare ? ipv4Address(address) : ipv4Network(address, block.prefix)
 }
 
+const isNetwork = ({ range }: ListEntry) => range.start !== range.end
+
 // an interface, a route or an access list entry: one line of a config around one network
 export function readConfigLine(text: string): QuickAnswer | null {
   if (!/\s/.test(text) || text.length > 300) return null
   const plain = text
+    .replace(/\b(?:0x|(?:net)?mask:?\s+)([0-9a-f]{8})\b/gi, (_, hex: string) =>
+      intToIpv4(Number.parseInt(hex, 16))
+    )
     .replace(/\b(?:net)?mask:?\s+/gi, "")
-    .replace(/\b0x([0-9a-f]{8})\b/gi, (_, hex: string) => intToIpv4(Number.parseInt(hex, 16)))
-  const networks = parseCidrList(plain).entries.filter(({ range }) => range.start !== range.end)
-  return networks.length === 1 ? readAddress(networks[0].text) : null
+  const { entries } = parseCidrList(plain)
+  const networks = entries.filter(isNetwork)
+  const answer = networks.length === 1 ? readAddress(networks[0].text) : null
+  const others = entries.filter((entry) => !isNetwork(entry)).map((entry) => entry.text)
+  if (others.length > 0)
+    answer?.facts.splice(1, 0, { label: "Also on the line", value: clip(others.join(", ")) })
+  return answer
 }
 
-const RANGE = /^[0-9a-f.:]+\s*(?:-|\u2013|\u2014|\s+to\s+|\s+through\s+)\s*[0-9a-f.:]+$/i
+const RANGE =
+  /^[0-9a-f.:]+(?:\s*(?:[-\u2013\u2014,;]|\.{2,3})\s*|\s+(?:(?:to|through|thru)\s+)?)[0-9a-f.:]+$/i
 
 const joined = (blocks: readonly Block[]) => {
   const shown = blocks.slice(0, 4).map(formatBlock).join(", ")
@@ -228,10 +251,12 @@ export function readRange(text: string): QuickAnswer | null {
     const [block, ...others] = entry ? aggregate([entry.range]) : []
     return block && others.length === 0 ? readAddress(formatBlock(block)) : null
   }
-  if (!RANGE.test(text)) return null
+  if (!RANGE.test(plainDashes(text))) return null
   const { entries, problems } = parseCidrList(text)
   if (entries.length !== 1 || problems.length > 0) return null
-  const { range } = entries[0]
+  const { range, span, text: written } = entries[0]
+  // "10.0.0.0,255.255.255.0" and "10.0.0.0,24" are one network
+  if (!span) return range.start === range.end ? null : readAddress(written)
   const from = bigIntToAddress(range.start, range.version)
   const to = bigIntToAddress(range.end, range.version)
   const blocks = aggregate([range])
@@ -285,17 +310,19 @@ export function readMac(text: string): QuickAnswer | null {
   const info = parseMac(text)
   if (info) {
     const group = info.isMulticast ? "Multicast" : "Unicast"
+    const kind = `${group}, ${info.isLocallyAdministered ? "locally administered, set by software" : "vendor assigned"}`
     return {
       kind: "mac",
       title: `MAC address ${info.colon}`,
       facts: [
         {
           label: "Kind",
-          value: `${group}, ${info.isLocallyAdministered ? "locally administered, set by software" : "vendor assigned"}`,
+          value: info.isBroadcast ? "Broadcast, every device on the network" : kind,
         },
         { label: "OUI", value: info.oui },
         { label: "Cisco", value: info.cisco },
-        { label: "Link-local IPv6", value: linkLocalOf(info) },
+        // rfc 2464 makes it from the interface's own address, and a group has no interface
+        ...(info.isMulticast ? [] : [{ label: "Link-local IPv6", value: linkLocalOf(info) }]),
       ],
       actions: [open("oui-lookup", info.colon), open("mac-formatter", info.colon)],
     }
@@ -359,22 +386,38 @@ export const lookupMany = (targets: readonly string[]): QuickAction =>
 const isPublicStart = (value: bigint, version: 4 | 6) =>
   nonPublicReason(bigIntToAddress(value, version)) === null
 
-// one answer for a pasted column of addresses, prefixes and ranges
+// one answer for a pasted list of addresses, prefixes and ranges
 export function readAddressList(text: string): QuickAnswer | null {
   if (!/[\s,;]/.test(text) || text.length > LIST_MAX) return null
   // the list reader finds addresses in anything, and a log is not a list
-  const rest = text.replace(/#.*$/gm, "").replace(/[0-9a-f.:/]+|\bto\b/gi, "")
-  if (/[a-z]/i.test(rest)) return null
+  const rest = text.replace(/#.*$/gm, "").replace(/\b(?:to|through|thru|and)\b|[0-9a-f.:/]+/gi, "")
+  // two addresses with their devices are an arp table
+  if (/[a-z]/i.test(rest) || findMacs(text).length > 1) return null
   const { entries, problems } = parseCidrList(text)
   if (entries.length < 2 || problems.length > 0) return null
+  if (!/[\r\n]/.test(text)) {
+    const [head, ...rest] = entries
+    const repeated = rest.every((entry) => entry.text === head.text) && readAddress(head.text)
+    if (repeated) return repeated
+    // "10.0.0.5 255.255.255.0 10.0.0.1" is a network and its gateway
+    const masked = isNetwork(head) && / (?:255\.|0\.0\.0\.0$)/.test(head.text)
+    if (masked && !/[,;]/.test(text) && !rest.some(isNetwork)) return null
+  }
   const ranges = entries.map((entry) => entry.range)
   const blocks = aggregate(ranges)
   const single = ranges.every((range) => range.start === range.end)
   const facts = [
-    { label: "Addresses", value: count(countAddresses(ranges)) },
+    { label: "Addresses", value: count(countAddresses(blocks.map(rangeOf))) },
     { label: "Merged", value: joined(blocks) },
   ]
-  const outside = entries.filter(({ range }) => isPublicStart(range.start, range.version))
+  const outside = entries.flatMap(({ range }) => {
+    const [block, ...more] = aggregate([range])
+    // a lookup takes an address or a prefix, and most ranges are neither
+    if (more.length > 0 || !isPublicStart(range.start, range.version)) return []
+    return range.start === range.end
+      ? bigIntToAddress(range.start, range.version)
+      : formatBlock(block)
+  })
   const merge = paste("cidr-workbench", text, { params: { op: "merge" } })
   return {
     kind: "address-list",
@@ -382,6 +425,6 @@ export function readAddressList(text: string): QuickAnswer | null {
       ? `List of ${many(entries.length, "address", "addresses")}`
       : `List of ${many(entries.length, "address, prefix or range", "addresses, prefixes and ranges")}`,
     facts,
-    actions: outside.length > 0 ? [lookupMany(outside.map((entry) => entry.text)), merge] : [merge],
+    actions: outside.length > 0 ? [lookupMany([...new Set(outside)]), merge] : [merge],
   }
 }

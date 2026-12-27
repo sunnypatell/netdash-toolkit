@@ -43,7 +43,7 @@ const FORMATS = NOTATIONS.map(({ id }) => id) as [MacFormat, ...MacFormat[]]
 const CASES = ["usual", "lower", "upper"] as const
 
 export function MACFormatter() {
-  const [text, setText] = useAddressText()
+  const { text, setText, unlinked } = useAddressText()
   const input = useMemo(() => read(text), [text])
   const [first] = input.hexes
 
@@ -74,7 +74,7 @@ export function MACFormatter() {
         }
       />
 
-      <div className="space-y-2">
+      <div className="space-y-2" data-not-in-link={unlinked || undefined}>
         <Field
           label="MAC addresses"
           hint={

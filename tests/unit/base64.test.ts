@@ -212,6 +212,23 @@ describe("data urls", () => {
     expect(readDataUrl("not a data url")).toBeNull()
   })
 
+  // each checked against what fetch() makes of the same text
+  it.each([
+    ["data:text/plain,100%", "100%"],
+    ["data:text/plain,%zz%20x", "%zz x"],
+    ["data:text/plain,don't\")", "don't\")"],
+    ["data:text/plain;charset=windows-1252,caf%E9", "café"],
+    ["data:text/plain;charset=utf-8; base64 ,SGk", "Hi"],
+  ])("reads %s the way a browser does", (url, text) => {
+    const { decoded, charset } = readDataUrl(url)!
+    expect(decoded.ok && readText(decoded.bytes, charset)).toMatchObject({ ok: true, text })
+  })
+
+  it("says when a # cut the rest off", () => {
+    const { decoded } = readDataUrl('data:image/svg+xml,<svg fill="#fff"/>')!
+    expect(decoded.ok && decoded.note).toMatch(/first #.*%23/)
+  })
+
   it("counts the position of an error from the start of what was pasted", () => {
     expect(readDataUrl("data:,;base64,Zm9v!")?.mime).toBe("text/plain")
     const text = "data:text/plain;base64,Zm9v!"

@@ -86,7 +86,7 @@ const DEFANG = new RegExp(
     `(?<scheme>${startsAfter("a-z0-9")}(?:h[tx*_]{2}ps?|f[tx]ps?|sftp|wss?|ldaps?) ?(?:\\[:\\/\\/\\]|[\\[(]?:[\\])]?(?:${SLASHES}|\\[\\/\\/\\]|\\[\\/\\]\\[\\/\\])))`,
     "(?<dot>(?<=\\S)(?: ?(?:\\[ ?(?:\\.|dot) ?\\]|[({] ?dot ?[)}]) ?|[({]\\.[)}])(?=\\S)|(?<=[\\w-])(?:\\[\\.|\\.\\])(?=[\\w-]))",
     "(?<at>(?<=\\S) ?(?:\\[ ?(?:@|at) ?\\]|[({] ?(?:@|at) ?[)}]) ?(?=\\S))",
-    "(?<colon>\\[:\\])",
+    "(?<colon>\\[:\\]|(?<=[0-9a-f])\\[::\\](?=[0-9a-f]))",
     "(?<slash>\\[\\/\\])",
     `(?<soft>${SOFT})`,
     "(?<hidden>[\\u200b-\\u200d\\u2060\\ufeff\\u00ad])",
@@ -114,7 +114,7 @@ function clean(raw: string, scanning: boolean): Clean {
     if (scheme) put = isPlainScheme(scheme) ? scheme : plainScheme(scheme)
     else if (dot) put = "."
     else if (at) put = "@"
-    else if (colon) put = ":"
+    else if (colon) put = colon.slice(1, -1)
     else if (slash) put = "/"
     else if (!scanning) continue
     text += raw.slice(from, match.index)
@@ -241,13 +241,13 @@ const PATTERN = new RegExp(
     `(?<encoded>${startsAfter("a-z0-9")}https?%(?:25)?3a%(?:25)?2f%(?:25)?2f[^\\s&"'<>]+)`,
     `(?<email>${startsAfter("\\w.+%-")}[a-z0-9_](?:[\\w.+%'=-]{0,62}[\\w+=-])?@${NAME})`,
     `(?<registry>${startsAfter("\\w")}(?:HKEY_(?:LOCAL_MACHINE|CURRENT_USER|CLASSES_ROOT|USERS|CURRENT_CONFIG)|HK(?:LM|CU|CR|CC|U)):?${SEGMENTS})`,
-    `(?<winpath>(?<![a-z0-9])[a-z]:(?:\\/[^\\s"'<>|*?:,;)\\]\\\\]+)+|(?:${startsAfter("a-z0-9")}[a-z]:|%[a-z_()0-9]{2,40}%|(?<![\\\\:\\w])\\\\{2}[\\w.$-]+)${SEGMENTS})`,
+    `(?<winpath>(?<![a-z0-9])[a-z]:(?:\\/[^\\s"'<>|*?:,;)\\]\\\\]+)+|(?:${startsAfter("a-z0-9")}[a-z]:|%[a-z_()0-9]{2,40}%|(?<![\\\\:\\w])(?:\\\\{2}){1,2}[\\w.$-]+(?:@\\w+){0,2})${SEGMENTS})`,
     `(?<unixpath>${startsAfter("\\w.:/~-")}(?:\\/(?:${ROOTS})(?:\\/[\\w.@%+~-]+)+|~(?:\\/[\\w.@%+-]+)+))`,
     `(?<ssdeep>${startsAfter("\\w:")}\\d{1,9}:[a-z0-9/+]{6,64}:[a-z0-9/+]{3,64}(?![\\w:+/]))`,
     `(?<eth>${startsAfter("a-z0-9")}0x[a-f0-9]{40}(?![a-z0-9]))`,
     `(?<hash>${startsAfter("a-z0-9")}(?:[a-f0-9]{128}|[a-f0-9]{64}|[a-f0-9]{40}|[a-f0-9]{32})(?![a-z0-9]))`,
     `(?<btc>${startsAfter("a-z0-9")}(?:bc1[a-z0-9]{11,71}|[13][a-z1-9]{25,34})(?![a-z0-9]))`,
-    `(?<xmr>${startsAfter("a-z0-9")}[48][0-9ab][a-z1-9]{93}(?:[a-z1-9]{11})?(?![a-z0-9]))`,
+    `(?<xmr>${startsAfter("a-z0-9")}(?:4[a-z1-9]{105}|[48][0-9a-c][a-z1-9]{93})(?![a-z0-9]))`,
     `(?<cve>${startsAfter("a-z0-9")}cve[-_ \\u2010-\\u2014]?\\d{4}[-_\\u2010-\\u2014]\\d{4,19}(?!\\d))`,
     `(?<attack>${startsAfter("\\w.-")}(?:T1\\d{3}(?:\\.\\d{3})?|TA\\d{4}|[GSM][01]\\d{3}|C00\\d{2})(?![\\w-]))`,
     `(?<asn>${startsAfter("\\w.-")}asn?[ :#]{0,2}\\d{1,10}(?!\\w|\\.\\d))`,
@@ -341,8 +341,12 @@ function readHost(written: string): HostKind | null {
   const host = written.replace(/\.$/, "")
   if (isValidIPv4(host)) return { kind: "ip", ip: host, version: 4 }
   if (host.startsWith("[")) {
-    const ip = host.slice(1, -1)
-    return isValidIPv6(ip) ? { kind: "ip", ip: compressIPv6(ip), version: 6 } : null
+    if (!isValidIPv6(host.slice(1, -1))) return null
+    const ip = compressIPv6(host.slice(1, -1))
+    const inner = mappedIpv4(ip)
+    return inner
+      ? { kind: "ip", ip: inner, version: 4, note: `written as ${ip}` }
+      : { kind: "ip", ip, version: 6 }
   }
   // http://3232235777/ and http://0x7f.1/ are addresses to a browser
   if (/^(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+)){0,3}$/i.test(host)) {
@@ -417,6 +421,8 @@ function scan(text: string, emit: (hit: Hit) => void) {
     span: Pick<Hit, "start" | "end">
   ): boolean => {
     if (length > (version === 4 ? 32 : 128)) return false
+    const inner = version === 6 && length > 96 ? mappedIpv4(ip) : null
+    if (inner) return blockHit(inner, 4, length - 96, span)
     const base = bigIntToAddress(blockAt(addressToBigInt(ip)!.value, length, version).base, version)
     const scope = length === 0 ? "every address" : (nonPublicReason(base) ?? undefined)
     emit({ type: "cidr", value: `${base}/${length}`, scope, ...span })
@@ -566,17 +572,19 @@ function scan(text: string, emit: (hit: Hit) => void) {
       const before = text[start - 1]
       const closing = before === '"' ? '"' : before === "[" && groups.registry ? "]" : null
       const close = closing ? text.indexOf(closing, start) : -1
-      const whole =
-        close > start && close - start < 400 && !text.slice(start, close).includes("\n")
-          ? text.slice(start, close)
-          : cutPath(raw)
+      const closed = close > start && close - start < 400 ? text.slice(start, close) : "\n"
+      const whole = closed.includes("\n") || NEXT_ROOT.test(closed) ? cutPath(raw) : closed
       const value = whole
         .replaceAll("\\\\", "\\")
         .replace(/^\\(?=[^\\])/, "\\\\")
         .replace(/^(HK\w+):/i, "$1")
         .replace(/[\s.,;:)\]'\\]+$/, "")
       const type = groups.registry ? "registry" : "path"
-      emit({ type, value, key: shortHive(value).toLowerCase(), start, end: start + whole.length })
+      const at = { start, end: start + whole.length }
+      emit({ type, value, key: shortHive(value).toLowerCase(), ...at })
+      const share = SHARE.exec(value)
+      const host = share && readHost(share[1])
+      if (host) nameHit(host, { ...at, derived: true }, share[2] ? Number(share[2]) : undefined)
       return whole.length
     }
     if (groups.unixpath) {
@@ -698,13 +706,18 @@ function scan(text: string, emit: (hit: Hit) => void) {
   }
 }
 
+// the server of "\\server@SSL@8443\share"
+const SHARE = /^\\\\([^\\@]+)(?:@SSL)?(?:@(\d+))?\\/i
+
+// where the next path of a list starts
+const NEXT_ROOT = /[\s,;]+(?:HK[A-Z_]+:?\\|[a-z]:\\|%[\w()]+%\\|\\\\\w)/i
+
 // "C:\Windows\a.exe and \\server\b" reads as one path because folder names may hold spaces
 function cutPath(path: string): string {
-  const cut =
-    /\.(?!net\s)[a-z][a-z0-9]{1,4}(?=\s)|\s+(?=HK[A-Z_]+:?\\|[a-z]:\\|(?:and|or|to|was|is)\s)/i
-  const match = cut.exec(path)
-  if (!match) return path
-  return path.slice(0, match.index + (match[0].startsWith(".") ? match[0].length : 0))
+  const own = /\.(?!net\s)[a-z][a-z0-9]{1,4}(?=[\s,;])|\s+(?=(?:and|or|to|was|is)\s)/i.exec(path)
+  const ownEnd = own ? own.index + (own[0].startsWith(".") ? own[0].length : 0) : path.length
+  const next = path.search(NEXT_ROOT)
+  return path.slice(0, next < 0 ? ownEnd : Math.min(next, ownEnd))
 }
 
 const HIVES: Record<string, string> = {
@@ -864,6 +877,8 @@ export function defangValue(type: IocType, value: string): string {
       const at = value.lastIndexOf("@")
       return `${value.slice(0, at)}[@]${breakDots(value.slice(at + 1))}`
     }
+    case "path":
+      return value.replace(/^(?:\\\\){1,2}[^\\]{2,}/, breakDots)
     case "url": {
       const { scheme, host } = splitUrl(value)
       const hostAt = value.indexOf(host, scheme ? scheme.length + 3 : 0)

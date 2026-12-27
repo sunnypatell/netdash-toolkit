@@ -1,8 +1,9 @@
-import { useRef, useState } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { hostOr, type Draft } from "@/lib/dns-records-build/record"
 
 export interface SavedDraft {
-  state: unknown
+  // left out for a record that came in a link and was never edited
+  state?: unknown
   // the part of the owner name that is not the domain: selector, port or service
   name: string
   value: string
@@ -28,13 +29,16 @@ export function useDraft<S>(
   { domain, link, saved, onEdit }: PanelProps,
   { start, read, build, nameOf }: DraftOptions<S>
 ) {
-  const [state, setState] = useState<S>(() => (saved ? (saved.state as S) : (read(link) ?? start)))
+  // read on every render: the first one has no address yet, and the search box can bring another record
+  const state = (saved?.state as S | undefined) ?? read(link) ?? start
   const newest = useRef(state)
+  useLayoutEffect(() => {
+    newest.current = state
+  })
   const host = hostOr(domain)
 
   const edit = (next: S) => {
     newest.current = next
-    setState(next)
     onEdit({
       state: next,
       name: nameOf?.(next) ?? "",

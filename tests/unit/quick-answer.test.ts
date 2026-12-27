@@ -104,6 +104,22 @@ describe("what each kind of input is taken for", () => {
     ["#3b82f6", "color"],
     ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36", "user-agent"],
     ["v=spf1 include:_spf.google.com -all", "dns-record"],
+    ["v=spf1 ip4:203.0.113.0/24 -all", "dns-record"],
+    ["v=DMARC1; p=reject; rua=mailto:d@example.com", "dns-record"],
+    ["v=DMARC1;p=reject;rua=mailto:d@example.com", "dns-record"],
+    ["v=TLSRPTv1; rua=mailto:x@example.com", "dns-record"],
+    ["curl 7.68.0", "software"],
+    ["curl 7.68.0-1ubuntu2.22", "software"],
+    ["curl version 7.68.0", "software"],
+    ["curl 7.68.0 cve", "software"],
+    ["curl 7.68.0 released 2020-01-08", "software"],
+    // short for 127.0.0.1 and 1.0.0.1
+    ["curl 127.1", "http-headers"],
+    ["curl 1.1", "http-headers"],
+    ["curl 8.8 -I", "http-headers"],
+    ["libxml2 2.9.10+dfsg-5ubuntu0.20.04.6", "software"],
+    ["curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13", "software"],
+    ["OpenSSL 3.0.13 30 Jan 2024", "software"],
     ['{"a":1,"b":[2]}', "json"],
     [PEM, "pem"],
     [MAIL, "mail-headers"],
@@ -111,8 +127,31 @@ describe("what each kind of input is taken for", () => {
     [TCPDUMP, "packet"],
     ["HTTP/1.1 301 Moved Permanently\r\nLocation: https://example.com/", "http-headers"],
     ["curl -H 'Accept: text/html' https://example.com/", "http-headers"],
+    ["10.0.0.0 10.0.0.255", "range"],
+    ["10.0.0.0,10.0.0.255", "range"],
+    ["192.168.1.10 to 20", "range"],
+    ["192.168.1.10 thru 20", "range"],
+    ["192.168.1.100 ~ 192.168.1.199", "range"],
+    ["192.168.1.100 \u2212 192.168.1.199", "range"],
+    ["192.168.1.100 -- 192.168.1.199", "range"],
+    ["10.0.0.0,255.255.255.0", "ipv4-network"],
+    ["10.10.10.0 192.168.1.255", "address-list"],
     ["10.0.0.0/24\n10.0.1.0/24", "address-list"],
     ["8.8.8.8, 1.1.1.1", "address-list"],
+    ["10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", "address-list"],
+    ["10.0.0.0-10.0.0.255, 10.0.1.5", "address-list"],
+    // one network would hide what the "!" leaves out
+    ["10.0.0.0/8, !10.1.0.0/16", "text"],
+    ["10.0.0.1 00:1a:2b:3c:4d:5e 10.0.0.2 3c:d9:2b:11:22:33", "mac-table"],
+    ["203.0.113.5, 198.51.100.0/24", "address-list"],
+    ["198.51.100.0/24,203.0.113.5", "address-list"],
+    ["203.0.113.5 198.51.100.0/24", "address-list"],
+    ["203.0.113.5 and 198.51.100.0/24", "address-list"],
+    ["203.0.113.5, 198.51.100.1-198.51.100.9", "address-list"],
+    ["2001:db8::1, 2001:db8:1::/48", "address-list"],
+    ["8.8.8.8, 8.8.8.8", "ipv4-address"],
+    ["10.0.0.5 255.255.255.0 10.0.0.1", "ipv4-network"],
+    ["*> 172.16.0.0       192.0.2.1       0      0 65001 ?", "ipv4-network"],
     ["example.com\nexample.org", "address-list"],
     ["Failed password for root from 45.33.32.156 port 22 ssh2", "text"],
   ])("takes %j for %s", (q, kind) => {
@@ -150,17 +189,38 @@ describe("the instant fact", () => {
     expect(fact("10.0.0.0/22", "Usable hosts")).toBe("1,022")
     expect(fact("192.0.2.77 255.255.255.0", "Network")).toBe("192.0.2.0/24")
     expect(fact("192.0.2.77 0.0.0.255", "Network")).toBe("192.0.2.0/24")
+    expect(fact("inet 192.0.2.77 netmask ffffff00 broadcast 192.0.2.255", "Network")).toBe(
+      "192.0.2.0/24"
+    )
   })
 
   it("only gives a scope when the whole block shares one", () => {
     expect(fact("10.0.0.0/22", "Scope")).toBe("Private (RFC 1918)")
     expect(fact("8.8.8.0/24", "Scope")).toBe("Public")
     expect(fact("10.0.0.0/7", "Scope")).toBeUndefined()
+    // both ends are public, and 10.0.0.0/8 is in the middle
+    expect(fact("8.0.0.0/6", "Scope")).toBeUndefined()
+  })
+
+  it("names the block of an ipv6 network only when it holds the whole network", () => {
+    expect(fact("2001::/16", "Type")).toBe("Global unicast")
+    expect(fact("2001:db8::/48", "Type")).toBe("Documentation")
+    expect(fact("::1/64", "Type")).toBe("Loopback")
   })
 
   it("turns a range into the prefixes that cover it", () => {
     expect(fact("10.0.0.0-10.0.0.255", "As CIDR")).toBe("10.0.0.0/24")
     expect(fact("10.0.0.1-10.0.0.50", "Addresses")).toBe("50")
+  })
+
+  it("answers a list on one line as it does on two, and leaves nothing out", () => {
+    const list = ["203.0.113.5", "198.51.100.0/24"]
+    expect(fact(list.join(", "), "Addresses")).toBe("257")
+    expect(fact(list.join(", "), "Merged")).toBe("198.51.100.0/24, 203.0.113.5/32")
+    expect(ask(list.join(", ")).facts).toEqual(ask(list.join("\n")).facts)
+    expect(fact("10.0.0.5 255.255.255.0 10.0.0.1", "Also on the line")).toBe("10.0.0.1")
+    expect(fact("block 203.0.113.5, 198.51.100.0/24", "Also on the line")).toBe("203.0.113.5")
+    expect(ask("block 203.0.113.5, 198.51.100.1-198.51.100.9").kind).toBe("text")
   })
 
   it("reads both forms of a mask", () => {
@@ -172,6 +232,35 @@ describe("the instant fact", () => {
   it("reads the local bit of a mac", () => {
     expect(fact("02:00:5e:00:53:01", "Kind")).toMatch(/locally administered/)
     expect(fact("00:1b:63:84:45:e6", "Kind")).toMatch(/vendor assigned/)
+  })
+
+  it("gives a link-local address to a card, and never to a group", () => {
+    // rfc 2464 section 4 with a unicast address
+    expect(fact("34:56:78:9a:bc:de", "Link-local IPv6")).toBe("fe80::3656:78ff:fe9a:bcde")
+    for (const group of ["ff:ff:ff:ff:ff:ff", "01:00:5e:00:00:fb", "33:33:00:00:00:01"]) {
+      expect(fact(group, "Link-local IPv6"), group).toBeUndefined()
+    }
+    expect(fact("ff:ff:ff:ff:ff:ff", "Kind")).toMatch(/^Broadcast/)
+  })
+
+  it("counts the lookups of an spf record, and says when there can be more", () => {
+    expect(fact("v=spf1 mx a ip4:203.0.113.0/24 -all", "DNS lookups")).toBe("2 of 10 allowed")
+    expect(fact("v=spf1 include:a.example -all", "DNS lookups")).toBe("At least 1, of 10 allowed")
+    // rfc 7208 section 6.1: a redirect beside an "all" is ignored
+    expect(fact("v=spf1 mx redirect=a.example -all", "DNS lookups")).toBe("1 of 10 allowed")
+    // section 5.1: a mechanism after "all" is never tested
+    const late = "v=spf1 mx -all include:a.example exp=b.example"
+    expect(fact(late, "DNS lookups")).toBe("1 of 10 allowed")
+    expect(fact(late, "Never read")).toBe("include:a.example, after the all term")
+    expect(fact("v=spf1 mx -all", "Never read")).toBeUndefined()
+  })
+
+  it("says when a cron schedule has no date left to run on", () => {
+    expect(fact("0 0 31 2 *", "Runs")).toMatch(/^Never/)
+    expect(fact("0 0 29 2 *", "Runs")).toMatch(/only in February/)
+    expect(fact("0 0 31 2 1", "Runs")).toMatch(/on Monday/)
+    expect(fact("0 0 L-29 2 *", "Runs")).toMatch(/^Never/)
+    expect(fact("@reboot", "Runs")).toBe("Once at startup")
   })
 
   it("knows which as numbers are nobody's", () => {
@@ -192,6 +281,22 @@ describe("the instant fact", () => {
     expect(fact("1764300000", "UTC")).toBe("2025-11-28T03:20:00Z")
     expect(fact("1764300000123456", "UTC")).toBe("2025-11-28T03:20:00.123Z")
     expect(ask("3232235777").title).toBe("IPv4 address 192.168.1.1")
+  })
+
+  it("says how far off a time is without naming a day it is not", () => {
+    const inHours = (hours: number) =>
+      fact(String(Math.floor(Date.now() / 1000) + hours * 3600 + 30), "Relative")
+    expect(inHours(35)).toBe("in about 1 day")
+    expect(inHours(24 * 45)).toMatch(/^in about \d months?$/)
+  })
+
+  it("claims nothing about an id or a mailbox that only its maker or its server knows", () => {
+    // rfc 9562 appendix b.1: a version 8 with a time in it
+    expect(fact("2489E9AD-2EE2-8E00-8EC9-32D5F69181C0", "Holds")).toMatch(/program that made it/)
+    expect(fact("5df41881-3aed-3515-88a7-2f4a814cf09e", "Holds")).toBe("No time")
+    expect(fact("bob+news@example.com", "Tag")).toMatch(/many mail services/)
+    // reserved in 2013
+    expect(ask("CVE-2014-0160").facts).toEqual([])
   })
 
   it("says who the token is from and that it has expired", () => {
@@ -241,10 +346,15 @@ describe("the tool it opens", () => {
     ["*/5 * * * *", "cron-parser", { cron: "*/5 * * * *" }],
     ["CVE-2021-44228", "cve-lookup", { q: "CVE-2021-44228" }],
     ["fe80::1", "ipv6-tools", { q: "fe80::1" }],
+    ["2001:db8::/32", "ipv6-tools", { q: "2001:db8::/32" }],
+    ["::/0", "ipv6-tools", { q: "::/0" }],
+    ["8.8.8.0 255.255.255.0, 1.1.1.1", "lookup", { q: "8.8.8.0/24 1.1.1.1" }],
     ["3232235777", "ip-converter", { q: "3232235777" }],
     ["vlan 10,20,30-40", "vlan-manager", { vlans: "vlan 10,20,30-40" }],
     ["10.0.0.1-10.0.0.50", "cidr-workbench", { a: "10.0.0.1-10.0.0.50", op: "merge" }],
     ["8.8.8.8, 1.1.1.1", "lookup", { q: "8.8.8.8 1.1.1.1" }],
+    ["v=spf1 mx -all", "dns-record-builder", { type: "spf", value: "v=spf1 mx -all" }],
+    ["v=STSv1; id=20260101", "dns-record-builder", { type: "mta-sts" }],
   ])("%j goes to %s with the input filled in", (q, slug, params) => {
     expect(opens(q)).toEqual({ slug, params, paste: undefined })
   })
@@ -436,5 +546,11 @@ describe("why not", () => {
     expect(quickAnswer(query)).toBeNull()
     expect(whyNot(query)).toBeNull()
     expect(unfinished(query)).toMatch(hint)
+  })
+
+  it("offers the mask tools for a mask, also when the question says subnet", () => {
+    for (const text of ["subnet mask 255.255.255.0", "netmask 255.255.255.0", "255.255.255.0"]) {
+      expect(quickAnswer(text)?.actions[0].slug, text).toBe("subnet-mask-converter")
+    }
   })
 })

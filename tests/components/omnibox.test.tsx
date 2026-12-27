@@ -17,7 +17,7 @@ import { setSlashKey } from "@/components/use-slash-key"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
 import { NAV_BOOT, NAV_BOOT_STYLE } from "@/lib/nav-state"
-import { handOff } from "@/lib/tool-handoff"
+import { handOff, ROUTED } from "@/lib/tool-handoff"
 
 const push = vi.fn()
 vi.mock("next/navigation", () => ({
@@ -33,6 +33,12 @@ function show(children: React.ReactNode) {
       </AuthProvider>
     </NuqsTestingAdapter>
   )
+}
+
+// what the address provider says once the router has moved
+const arrive = async () => {
+  window.dispatchEvent(new Event(ROUTED))
+  await new Promise((done) => setTimeout(done, 5))
 }
 
 const box = () => screen.getByRole("combobox")
@@ -84,6 +90,9 @@ describe("the search box", () => {
         <textarea aria-label="text" onInput={(event) => onInput(event.currentTarget.value)} />
       </ToolShell>
     )
+    // the tool writes to its address, and a write made before the router's is lost
+    expect(onInput).not.toHaveBeenCalled()
+    await arrive()
     expect(onInput).toHaveBeenCalledWith(text)
   })
 
@@ -266,15 +275,20 @@ describe("the tool shell", () => {
     quiet.mockRestore()
   })
 
-  it("hands text to the tool it was meant for and to no other", () => {
+  it("hands text to the tool it was meant for and to no other", async () => {
     handOff("jwt-decoder", "token")
+    await arrive()
     const seen = vi.fn()
-    show(
-      <ToolShell slug="json-formatter">
-        <textarea aria-label="json" onInput={seen} />
+    const page = (slug: string) => (
+      <ToolShell slug={slug}>
+        <textarea aria-label="text" onInput={seen} />
       </ToolShell>
     )
+    show(page("json-formatter"))
     expect(seen).not.toHaveBeenCalled()
+    cleanup()
+    show(page("jwt-decoder"))
+    expect(seen).toHaveBeenCalledOnce()
   })
 })
 

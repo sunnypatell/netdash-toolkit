@@ -1,8 +1,8 @@
-import { describeCron, isCronMacro } from "@/lib/cron"
+import { analyzeCron, describeCron, isCronMacro } from "@/lib/cron"
 import { statusWords } from "@/lib/http-response"
 import { bigIntToAddress } from "@/lib/net/cidr"
 import { portEntry, portsNamed, searchPorts } from "@/lib/reference/service-ports"
-import { nsToMs, parseTimestampInput } from "@/lib/timestamp"
+import { formatRelativeToNow, nsToMs, parseTimestampInput, uuidHolds } from "@/lib/timestamp"
 import { isValidVLANId, parseVLANList } from "@/lib/vlan-utils"
 import { portFacts } from "./host"
 import {
@@ -64,20 +64,6 @@ function port(n: number): QuickAnswer {
   }
 }
 
-const SPANS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 31_557_600_000],
-  ["month", 2_629_800_000],
-  ["day", 86_400_000],
-  ["hour", 3_600_000],
-  ["minute", 60_000],
-  ["second", 1000],
-]
-
-function relative(ms: number): string {
-  const [unit, size] = SPANS.find(([, span]) => Math.abs(ms) >= span) ?? ["second", 1000]
-  return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(Math.round(ms / size), unit)
-}
-
 const UNIT_NAME = { s: "seconds", ms: "milliseconds", us: "microseconds", ns: "nanoseconds" }
 
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -94,7 +80,7 @@ function instant(ms: number, title: string, text: string) {
         label: "Your time",
         value: date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "long" }),
       },
-      { label: "Relative", value: relative(ms - Date.now()) },
+      { label: "Relative", value: formatRelativeToNow(ms, Date.now()) },
     ],
     actions: [open("timestamp-converter", text)],
   } satisfies QuickAnswer
@@ -172,9 +158,7 @@ function uuid(text: string): QuickAnswer | null {
   return {
     kind: "text",
     title: `UUID version ${version}`,
-    facts: [
-      { label: "Holds", value: version === "4" ? "Random bits, no time or place" : "No time" },
-    ],
+    facts: [{ label: "Holds", value: sentence(uuidHolds(version)) }],
     actions: [
       {
         slug: "random-generator",
@@ -340,11 +324,15 @@ export function readCron(text: string): QuickAnswer | null {
   if (!isCronMacro(text) && !shaped) return null
   const { description } = describeCron(text)
   if (!description) return null
+  const { startup, noRuns } = analyzeCron(text, { count: 1 })
+  const never = noRuns !== null && !startup
   return {
     kind: "cron",
     title: "Cron schedule",
-    facts: [{ label: "Runs", value: description }],
-    actions: [open("cron-parser", text)],
+    facts: [
+      { label: "Runs", value: never ? "Never, no date from now on matches it" : description },
+    ],
+    actions: [open("cron-parser", text, never ? { label: "Read it field by field" } : {})],
   }
 }
 
@@ -360,7 +348,8 @@ export function readCve(text: string): QuickAnswer | null {
   return {
     kind: "cve",
     title: one ? ids[0] : `List of ${many(ids.length, "vulnerability", "vulnerabilities")}`,
-    facts: one ? [{ label: "Reserved in", value: ids[0].slice(4, 8) }] : [],
+    // the year in an id is not always the year it was reserved, so nothing is said about it
+    facts: [],
     actions: [
       open("cve-lookup", ids.join(" "), {
         label: one ? "See how bad it is and whether it is exploited" : "See which matter most",

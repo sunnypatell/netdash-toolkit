@@ -69,15 +69,17 @@ export function Lookup() {
         title="Lookup"
         description="Everything public about a domain, IP address, prefix or AS number, on one page"
       />
-      <TargetForm
-        label="Domain, address, prefix or AS number"
-        value={text}
-        onChange={(value) => setDraft({ from: q, text: value, error: null })}
-        onRun={run}
-        runLabel="Look up"
-        placeholder="example.com"
-        error={error}
-      />
+      <div data-not-in-link={(text !== "" && text !== q) || undefined}>
+        <TargetForm
+          label="Domain, address, prefix or AS number"
+          value={text}
+          onChange={(value) => setDraft({ from: q, text: value, error: null })}
+          onRun={run}
+          runLabel="Look up"
+          placeholder="example.com"
+          error={error}
+        />
+      </div>
       {/* a followed link swaps the report in place, which nothing else would announce */}
       <p role="status" className="sr-only">
         {request.kind === "one"

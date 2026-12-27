@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { toCsv } from "@/lib/csv"
 import {
   buildCharset,
   characterClasses,
@@ -274,6 +275,14 @@ describe("generated passwords are uniform over the charset", () => {
     expect(chiSquare).toBeLessThan(144)
     // every character must actually be reachable
     expect([...counts.values()].every((c) => c > 0)).toBe(true)
+  })
+
+  it("goes into a csv file as it is, where other text gets a guard against formulas", () => {
+    const rows = [["=1+1"], ["-x"], ["@a"], ['a,"b']]
+    expect(toCsv(["Password"], rows, ["Password"])).toBe(
+      'Password\r\n=1+1\r\n-x\r\n@a\r\n"a,""b"\r\n'
+    )
+    expect(toCsv(["Password"], rows)).toContain("'=1+1")
   })
 
   it("honours the requested length and charset", () => {

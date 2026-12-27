@@ -13,17 +13,20 @@ export interface RegexExplanation {
   nested: string | null
   // parts that go and rust engines leave out
   unusual: string[]
+  // what the pattern would mean with the u flag that it lacks
+  needsUnicode: string | null
 }
 
 const ESCAPES: Record<string, string> = {
   d: "a digit",
   D: "anything but a digit",
-  w: "a letter, digit or underscore",
-  W: "anything but a letter, digit or underscore",
+  // javascript leaves out é and every other script here, with the u flag too
+  w: "a letter from a to z or A to Z, a digit or an underscore",
+  W: "anything but a letter from a to z or A to Z, a digit or an underscore",
   s: "a space, tab or line break",
   S: "anything but a space, tab or line break",
-  b: "the edge of a word",
-  B: "not the edge of a word",
+  b: "the edge of a word (only a to z, A to Z, 0 to 9 and _ count)",
+  B: "not the edge of a word (only a to z, A to Z, 0 to 9 and _ count)",
   n: "a line break",
   r: "a carriage return",
   t: "a tab",
@@ -35,15 +38,48 @@ const ESCAPES: Record<string, string> = {
 const IN_CLASS: Record<string, string> = {
   d: "digits",
   D: "non-digits",
-  w: "letters, digits, underscore",
-  W: "anything but letters, digits, underscore",
+  w: "a to z, A to Z, digits, underscore",
+  W: "anything but a to z, A to Z, digits, underscore",
   s: "spaces and line breaks",
   S: "anything but spaces",
   n: "line break",
   r: "carriage return",
   t: "tab",
   b: "backspace",
+  f: "form feed",
+  v: "vertical tab",
+  "0": "null character",
 }
+
+// what ecma-262 annex b makes of an escape depends on the flags and on the groups around it
+interface Context {
+  unicode: boolean
+  groups: number
+  named: boolean
+}
+
+const codeName = (point: number) => `U+${point.toString(16).toUpperCase().padStart(4, "0")}`
+
+// \x41, \u0041, \cJ, \u{41} with u or v, and \101 without. null when an escape is not a code
+function codeAt(
+  rest: string,
+  unicode: boolean,
+  inClass = false
+): { text: string; name: string } | null {
+  const hex = /^\\(?:u\{([\da-fA-F]+)\}|u([\da-fA-F]{4})|x([\da-fA-F]{2}))/.exec(rest)
+  if (hex && (unicode || !hex[1])) {
+    return { text: hex[0], name: codeName(parseInt(hex[1] ?? hex[2] ?? hex[3], 16)) }
+  }
+  const control = (inClass && !unicode ? /^\\c(\w)/ : /^\\c([a-zA-Z])/).exec(rest)
+  if (control) return { text: control[0], name: codeName(control[1].charCodeAt(0) % 32) }
+  const octal = unicode ? null : /^\\([0-3][0-7]{0,2}|[4-7][0-7]?)/.exec(rest)
+  return octal && octal[1] !== "0"
+    ? { text: octal[0], name: codeName(parseInt(octal[1], 8)) }
+    : null
+}
+
+// a set of characters, which cannot be the end of a range
+const A_SET = /^\\(?:[dDwWsS]|[pP]\{)/
 
 const RANGE_NAMES: Record<string, string> = {
   "a-z": "a to z",
@@ -94,66 +130,120 @@ function classEnd(pattern: string, start: number, sets: boolean): number {
   return pattern.length
 }
 
-function explainClass(text: string): string {
+function explainClass(text: string, unicode: boolean): string {
   const inverted = text[1] === "^"
   const body = text.slice(inverted ? 2 : 1, -1)
   if (/^\[|&&|--/.test(body)) return "one character from this set"
   if (!body) return inverted ? "any character at all" : "nothing, so this never matches"
   const parts: string[] = []
-  const singles: string[] = []
-  const member = /\\p\{([^}]+)\}|\\u\{[^}]+\}|\\u[\da-f]{4}|\\x[\da-f]{2}|\\(.)|([\s\S])/giu
-  const items = [...body.matchAll(member)].map((match) => match[0])
+  const singles = new Set<string>()
+  const items: string[] = []
+  for (let at = 0; at < body.length; at += items[items.length - 1].length) {
+    const rest = body.slice(at)
+    const property = unicode ? /^\\[pP]\{[^}]+\}/.exec(rest)?.[0] : undefined
+    items.push(
+      property ?? codeAt(rest, unicode, true)?.text ?? /^(?:\\(?!c)[\s\S]|[\s\S])/u.exec(rest)![0]
+    )
+  }
+  const nameOf = (item: string) =>
+    codeAt(item, unicode, true)?.name ??
+    (item === " " ? "space" : item.length === 2 && item[0] === "\\" ? IN_CLASS[item[1]] : null)
+  const plain = (item: string) => (item[0] === "\\" && item.length === 2 ? item[1] : item)
+  const add = (item: string) => {
+    const name = nameOf(item)
+    if (name) parts.push(name)
+    else if (/^\\[pP]\{/.test(item)) {
+      parts.push(`${item[1] === "P" ? "anything but " : ""}Unicode ${item.slice(3, -1)}`)
+    } else singles.add(plain(item))
+  }
   for (let i = 0; i < items.length; i++) {
-    const item = items[i]
-    if (items[i + 1] === "-" && items[i + 2] !== undefined) {
-      const range = `${item}-${items[i + 2]}`
-      parts.push(RANGE_NAMES[range] ?? `${item} to ${items[i + 2]}`)
-      i += 2
-    } else if (item.startsWith("\\p")) parts.push(`Unicode ${item.slice(3, -1)}`)
-    else if (item[0] === "\\" && IN_CLASS[item[1]]) parts.push(IN_CLASS[item[1]])
-    else if (item === " ") parts.push("space")
-    else singles.push(item[0] === "\\" && item.length === 2 ? item[1] : item)
+    const [from, dash, to] = items.slice(i, i + 3)
+    if (dash !== "-" || to === undefined) {
+      add(from)
+      continue
+    }
+    // [\w-.] is \w, the dash and the dot
+    if (A_SET.test(from) || A_SET.test(to)) [from, dash, to].forEach(add)
+    else {
+      const ends = [from, to].map((item) => nameOf(item) ?? plain(item))
+      parts.push(RANGE_NAMES[`${from}-${to}`] ?? ends.join(" to "))
+    }
+    i += 2
   }
   // a lone full stop or comma would read as part of the sentence
-  const alone = singles.length === 1 && singles[0] !== '"' ? `"${singles[0]}"` : singles.join(" ")
+  const loose = [...singles]
+  const alone = loose.length === 1 && loose[0] !== '"' ? `"${loose[0]}"` : loose.join(" ")
   const all = [...parts, ...(alone ? [alone] : [])].join(", ")
   return inverted ? `any character except ${all}` : `one of ${all}`
 }
 
+const PROPERTIES: Record<string, string> = {
+  L: "a letter, in any script",
+  N: "a number, in any script",
+  P: "punctuation, in any script",
+  Lu: "a capital letter, in any script",
+}
+
+function propertyName(property: string): string {
+  const script = /^(?:script|sc|scx|script_extensions)=(.+)$/i.exec(property)
+  if (script) return `a character of the ${script[1]} script`
+  return PROPERTIES[property] ?? `a character with the Unicode property ${property}`
+}
+
 function explainEscape(
   pattern: string,
-  at: number
+  at: number,
+  { unicode, groups, named }: Context
 ): { text: string; says: string; literal?: string } {
   const rest = pattern.slice(at)
-  const property = /^\\([pP])\{([^}]+)\}/.exec(rest)
+  const property = unicode ? /^\\([pP])\{([^}]+)\}/.exec(rest) : null
   if (property) {
     const not = property[1] === "P" ? "anything but " : ""
-    const known: Record<string, string> = {
-      L: "a letter",
-      N: "a number",
-      P: "punctuation",
-      Lu: "a capital letter",
-    }
-    return {
-      text: property[0],
-      says: `${not}${known[property[2]] ?? `a character with ${property[2]}`}, in any script`,
-    }
+    return { text: property[0], says: `${not}${propertyName(property[2])}` }
   }
-  const code = /^\\(?:u\{([\da-f]+)\}|u([\da-f]{4})|x([\da-f]{2}))/i.exec(rest)
-  if (code) {
-    const point = parseInt(code[1] ?? code[2] ?? code[3], 16)
-    const name = `U+${point.toString(16).toUpperCase().padStart(4, "0")}`
-    return { text: code[0], says: `the character ${name}` }
-  }
-  const named = /^\\k<([^>]+)>/.exec(rest)
-  if (named) return { text: named[0], says: `the same text group ${named[1]} matched` }
+  const name = unicode || named ? /^\\k<([^>]+)>/.exec(rest) : null
+  if (name) return { text: name[0], says: `the same text group ${name[1]} matched` }
   const back = /^\\([1-9]\d*)/.exec(rest)
-  if (back) return { text: back[0], says: `the same text group ${back[1]} matched` }
+  if (back && (unicode || Number(back[1]) <= groups)) {
+    return { text: back[0], says: `the same text group ${back[1]} matched` }
+  }
+  const code = codeAt(rest, unicode)
+  if (code) return { text: code.text, says: `the character ${code.name}` }
   const char = rest[1] ?? ""
+  // \c without a letter behind it is a backslash and then a c
+  if (char === "c") return { text: "\\", says: quote("\\"), literal: "\\" }
   const says = ESCAPES[char]
   return says
     ? { text: rest.slice(0, 2), says }
     : { text: rest.slice(0, 2), says: quote(char), literal: char }
+}
+
+function contextOf(pattern: string, flags: string): Context {
+  const outside = pattern.replace(/\\[\s\S]|\[(?:[^\]\\]|\\[\s\S])*\]/g, "")
+  const named = outside.match(/\(\?<(?![=!])/g)?.length ?? 0
+  const plain = outside.match(/\((?!\?)/g)?.length ?? 0
+  return { unicode: /[uv]/.test(flags), groups: named + plain, named: named > 0 }
+}
+
+const ASTRAL = /[\u{10000}-\u{10ffff}]/u
+
+// \p{L} and an emoji are read in pieces without the u flag, which is rarely what was meant
+function unicodeHint(pattern: string, steps: readonly RegexStep[]): string | null {
+  const escape = [...pattern.matchAll(/\\\\|(\\(?:[pP]\{[^}]+\}|u\{[\da-fA-F]+\}))/g)].find(
+    (match) => match[1]
+  )
+  if (escape) {
+    const [, code] = escape
+    return code[1] === "u"
+      ? `Without the u flag, ${code} is not a character code. Tick u to match that character.`
+      : `Without the u flag, ${code} is only the plain text ${code.slice(1)}. Tick u to match by Unicode property.`
+  }
+  const split = steps.find(
+    ({ text }) => ASTRAL.test(text) && (text[0] === "[" || /[*+?}]$/.test(text))
+  )
+  return split
+    ? `Without the u flag, ${ASTRAL.exec(split.text)![0]} counts as two characters and ${split.text} takes it apart. Tick u to keep it whole.`
+    : null
 }
 
 /** a valid pattern in words, one part at a time */
@@ -163,6 +253,7 @@ export function explainRegex(pattern: string, flags = ""): RegexExplanation {
   const unusual = new Set<string>()
   let nested: string | null = null
   let at = 0
+  const context = contextOf(pattern, flags)
 
   // returns whether anything inside repeats without limit
   function sequence(depth: number): boolean {
@@ -230,12 +321,12 @@ export function explainRegex(pattern: string, flags = ""): RegexExplanation {
       let plain: string | undefined
       if (char === "[") {
         text = pattern.slice(at, classEnd(pattern, at, flags.includes("v")))
-        says = explainClass(text)
+        says = explainClass(text, context.unicode)
       } else if (char === "\\") {
-        const escape = explainEscape(pattern, at)
+        const escape = explainEscape(pattern, at, context)
         ;({ text, says } = escape)
         plain = escape.literal
-        if (/^\\(?:[1-9]|k<)/.test(text)) unusual.add("backreferences")
+        if (says.startsWith("the same text")) unusual.add("backreferences")
       } else if (char === ".") {
         says = flags.includes("s") ? "any character" : "any character except a line break"
       } else if (char === "^") {
@@ -275,7 +366,8 @@ export function explainRegex(pattern: string, flags = ""): RegexExplanation {
     // only an unbalanced bracket gets here
     at++
   }
-  return { steps, groups, nested, unusual: [...unusual] }
+  const needsUnicode = context.unicode ? null : unicodeHint(pattern, steps)
+  return { steps, groups, nested, unusual: [...unusual], needsUnicode }
 }
 
 const POSIX: Record<string, string> = {
@@ -293,8 +385,11 @@ const POSIX: Record<string, string> = {
 export function fromOtherDialect(
   pattern: string,
   flags: string
-): { pattern: string; flags: string } | null {
+): { pattern: string; flags: string; note: string | null } | null {
   let extra = ""
+  let note: string | null = null
+  // pcre takes these names too, but python has no other
+  const python = /\(\?P[<=]/.test(pattern)
   const perLine = flags.includes("m") || /^\(\?[a-z]*m/i.test(pattern)
   const next = pattern
     .replace(/^\(\?([imsu]+)\)/, (_, letters: string) => {
@@ -305,11 +400,17 @@ export function fromOtherDialect(
     .replace(/\(\?P=(\w+)\)/g, "\\k<$1>")
     .replace(/\[:(\w+):\]/g, (whole, name: string) => POSIX[name] ?? whole)
     .replace(/(\\\\)|\\A/g, (whole, escaped) => escaped ?? (perLine ? "(?<![\\s\\S])" : "^"))
-    .replace(/(\\\\)|\\Z/g, (whole, escaped) => escaped ?? "(?=\\n?(?![\\s\\S]))")
+    .replace(/(\\\\)|\\Z/g, (whole, escaped) => {
+      if (escaped) return escaped
+      note = python
+        ? "\\Z is read as in Python, as the very end of the text. In PCRE and Java it also allows a line break after it."
+        : "\\Z is read as in PCRE and Java, where a line break may follow it. In Python it is the very end of the text."
+      return python ? "(?![\\s\\S])" : "(?=\\n?(?![\\s\\S]))"
+    })
     .replace(/(\\\\)|\\z/g, (whole, escaped) => escaped ?? (perLine ? "(?![\\s\\S])" : "$"))
   if (next === pattern) return null
   const merged = [...new Set(flags + extra)].join("")
-  return { pattern: next, flags: merged }
+  return { pattern: next, flags: merged, note }
 }
 
 const ERRORS: Array<[RegExp, string]> = [

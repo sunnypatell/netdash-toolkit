@@ -74,6 +74,31 @@ describe("parseTimestampInput", () => {
     expect(result.note).toMatch(/America\/New_York/)
   })
 
+  // rfc 9557, section 4.1
+  it("reads the zone a time names in brackets", () => {
+    const read = (text: string) => {
+      const result = parseTimestampInput(text, { timeZone: "America/New_York" })
+      return result.ok ? [Number(nsToMs(result.ns)) / 1000, result.note] : [result.error]
+    }
+    const berlin = [1767600000, "Read in Europe/Berlin time, as the text says."]
+    expect(read("2026-01-05T09:00:00[Europe/Berlin]")).toEqual(berlin)
+    expect(read("2026-01-05T09:00:00[!Europe/Berlin][u-ca=hebrew]")).toEqual(berlin)
+    expect(read("2026-01-05T09:00:00[+09:00]")).toEqual([1767571200, null])
+    // a browser knows BST as bangladesh
+    expect(read("2026-01-05T09:00:00[BST]")).toEqual([1767600000, "BST read as UTC+01:00."])
+    // an offset decides, and only a different one is worth a word
+    expect(read("2026-01-05T09:00:00+01:00[Europe/Berlin]")).toEqual([1767600000, null])
+    expect(read("2022-07-08T00:14:07Z[Europe/Paris]")).toEqual([1657239247, null])
+    expect(read("2022-07-08T00:14:07+01:00[Europe/Paris]")).toEqual([
+      1657235647,
+      "The offset in the text was used, although Europe/Paris is at UTC+02:00 at that moment.",
+    ])
+    expect(read("2026-01-05T09:00:00[Foo/Bar]")).toEqual([
+      1767621600,
+      'No offset in the text, so it was read as America/New_York time. "Foo/Bar" was not understood.',
+    ])
+  })
+
   it("treats a bare iso date as midnight in the selected zone", () => {
     expect(nsToMs(read("2021-01-01").ns)).toBe(1609459200000)
     expect(nsToMs(read("2021-01-01", "auto", "Asia/Tokyo").ns)).toBe(1609459200000 - 9 * 3600000)
@@ -222,6 +247,9 @@ describe("ids that carry a time", () => {
     expect(iso("507f1f77bcf86cd799439011")).toBe("2012-10-17T21:13:27.000Z")
     const random = parseTimestampInput("919108f7-52d1-4320-9bac-f847db4148a8", { now: NOW })
     expect(random).toMatchObject({ ok: false, meaning: true })
+    // appendix b.1 puts a time in a version 8, so only its maker can say
+    const custom = parseTimestampInput("2489E9AD-2EE2-8E00-8EC9-32D5F69181C0", { now: NOW })
+    expect(custom).toMatchObject({ error: expect.stringMatching(/program that made it/) })
   })
 
   it("gives the smallest id for a moment, which reads back as that moment", () => {
@@ -244,6 +272,8 @@ describe("written dates", () => {
     ["2023/11/14 22:13:20", "UTC"],
     ["2023-11-14 22:13:20.000 +0000 UTC", "UTC"],
     ["2023-11-14 22:13:20+00", "UTC"],
+    ["2023-11-14 10:13:20 PM", "UTC"],
+    ["2023-11-14 5:13:20 p.m. EST", "UTC"],
     ["11/14/2023 22:13:20", "UTC"],
     ["14.11.2023 22:13:20", "UTC"],
     ["20231114T221320Z", "UTC"],
@@ -255,6 +285,16 @@ describe("written dates", () => {
 
   it("reads a date with no zone in the chosen zone, never the browser's", () => {
     expect(iso("Jan 5 2024 10:00", "auto", "Asia/Tokyo")).toBe("2024-01-05T01:00:00.000Z")
+  })
+
+  it("does not guess at a clock that contradicts itself", () => {
+    expect(iso("2024-01-05 12:30 AM")).toBe("2024-01-05T00:30:00.000Z")
+    for (const input of ["2024-01-05 14:00 AM", "Jan 5 2024 14:00 AM"]) {
+      expect(parseTimestampInput(input), input).toMatchObject({
+        ok: false,
+        error: expect.stringMatching(/14 .* AM/i),
+      })
+    }
   })
 
   it("says what it assumed", () => {
@@ -310,6 +350,37 @@ describe("relative times", () => {
     expect(result.ok && isoIn(result.ns, "UTC")).toBe("2026-02-28T12:00:00.000Z")
   })
 
+  it.each([
+    "300000 years ago",
+    "in 99999999 years",
+    "999999999 days ago",
+    "now-99999y",
+    // the zone has no era, so this one came out as the year 2564
+    "2900 years 112 days ago",
+    "30000000 hours and 1 day ago",
+    `${"9".repeat(320)} seconds ago`,
+  ])("says that %s is out of range", (input) => {
+    for (const timeZone of ["UTC", "America/New_York"]) {
+      expect(parseTimestampInput(input, { now: NOW, timeZone })).toMatchObject({
+        ok: false,
+        error: expect.stringMatching(/out of range/),
+      })
+    }
+  })
+
+  it("tells a capital M, a month, from a small one", () => {
+    const at = (text: string) => {
+      const result = parseTimestampInput(text, { now: Date.parse("2026-12-26T15:00:00Z") })
+      return result.ok ? new Date(nsToMs(result.ns)).toISOString().slice(0, 16) : result.error
+    }
+    expect(at("now-1M")).toBe("2026-11-26T15:00")
+    expect(at("now-1m")).toBe("2026-12-26T14:59")
+    expect(at("in 1Y 2M")).toBe("2028-02-26T15:00")
+    // capitals all the way still mean minutes
+    expect(at("1H 30M ago")).toBe("2026-12-26T13:30")
+    expect(at("3 MINUTES AGO")).toBe("2026-12-26T14:57")
+  })
+
   it("does not guess a direction or a word it does not know", () => {
     for (const input of ["3 hours", "in 3 parsecs", "someday", "friday-ish", "25:00"]) {
       expect(parseTimestampInput(input, { now: NOW }).ok, input).toBe(false)
@@ -336,6 +407,19 @@ describe("output", () => {
       elapsed: "no time at all",
       calendar: null,
     })
+  })
+})
+
+// the same clock time at both ends is a whole number of days, whatever the clocks did in between
+describe("calendar spans over a clock change", () => {
+  it.each([
+    ["America/New_York", "2026-02-07T17:00:00Z", "2026-03-08T16:00:00Z", "1 month 1 day"],
+    ["Europe/London", "2026-02-28T09:00:00Z", "2026-03-30T08:00:00Z", "1 month 2 days"],
+    ["Europe/London", "2026-09-20T08:00:00Z", "2026-10-25T08:30:00Z", "1 month 4 days"],
+    ["UTC", "2026-01-05T10:00:00.900Z", "2026-02-07T10:00:00.100Z", "1 month 1 day"],
+    ["UTC", "2026-01-05T10:00:00.900Z", "2026-03-05T10:00:00.100Z", "1 month 27 days"],
+  ])("%s, %s to %s", (zone, from, to, calendar) => {
+    expect(spanBetween(read(from).ns, read(to).ns, zone).calendar).toBe(calendar)
   })
 })
 
@@ -494,6 +578,11 @@ describe("out-of-range iso fields are rejected, not rolled over", () => {
     // ecma-262 date time string format allows 24:00:00 as the end of the day
     expect(iso("2024-01-01T24:00:00")).toBe("2024-01-02T00:00:00.000Z")
     rejects("2024-01-01T24:00:01", /hour 24/i)
+  })
+
+  it("does not call a leap second a date that never was", () => {
+    rejects("2016-12-31T23:59:60Z", /^Second 60 only exists in a leap second/)
+    rejects("2016-12-31T23:59:61Z", /second 61 is out of range/i)
   })
 
   it("reads a comma fraction with an offset, as it already did without one", () => {
