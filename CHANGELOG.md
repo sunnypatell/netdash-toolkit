@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.2] - 2026-12-27
+
+two ways to end up without a page are gone, and the site asks its host for less. every tool answers as it did in 4.0.1.
+
+### Fixed
+
+- **an empty page after a quick click.** on a first visit, pointing at a tool and clicking it a moment later could change the address and show nothing
+- **a site that would not open** in chromium and safari's engine when the browser's own storage is full or damaged. it now loads from the network, and a browser that was stuck repairs itself within about a day
+- **the documentation** shows the current logo in the browser tab
+- **sign-in** says when its free daily limit is used up, in place of a general error
+
+### Changed
+
+- **coming back to a page asks for that page and nothing else,** where it could take four requests. icons and the offline worker's own file are kept for months, and the worker still checks once a day whether it has been withdrawn
+- **ssl, ping, whois and bandwidth** open sooner, and their second tab appears at once
+- **safari** no longer fetches links that scroll under a still pointer, or the same small files again for every page
+- **the sitemap** no longer claims that every page changed with each release
+
 ## [4.0.1] - 2026-12-27
 
 every tool was compared with an independent reference after 4.0.0, such as the rfcs, vendor documentation, real browsers and other programs, and the wrong answers that turned up were corrected.

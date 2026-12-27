@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "4.0.2",
+      "type": "patch",
+      "title": "No more empty pages, and fewer requests",
+      "changes": [
+        "A quick click on a tool during a first visit no longer ends on an empty page",
+        "The site opens when the browser's storage is full or damaged. Before, Chromium browsers and Safari's engine could refuse to load it",
+        "SSL/TLS Checker, Ping & Traceroute, WHOIS Lookup and Bandwidth Calculator open sooner, and their second tab appears at once",
+        "Coming back to a page asks for that page and nothing else",
+        "The documentation shows the current logo in the browser tab",
+        "Sign-in says when its free daily limit is used up"
+      ],
+      "technical": [
+        "Links are fetched ahead only through the offline worker, not by the router",
+        "The offline worker treats a failed read from cache storage as nothing saved, and lets the network answer",
+        "Icons and the worker's own file are cached for months. The worker checks once a day whether it has been withdrawn",
+        "Links, saved projects and exports open as before"
+      ]
+    },
+    {
       "version": "4.0.1",
       "type": "patch",
       "title": "Every tool checked against an independent reference",
