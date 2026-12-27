@@ -93,6 +93,22 @@ describe("no accessibility violations once there is a result", () => {
   })
 })
 
+describe("making a password", () => {
+  it("keeps the export advice to two short sentences, and only where it matters", () => {
+    const note = (search: string) => {
+      const { unmount } = mount(PasswordGenerator, search)
+      const text = screen.getByText(/random number source/).textContent!
+      unmount()
+      return text.split("before you leave.")[1]
+    }
+    expect(note("")).toBe(
+      " Exported files hold each password exactly as shown. In a spreadsheet, set the column to text first."
+    )
+    expect(note("?kind=pin")).toMatch(/hold each PIN exactly as shown/)
+    expect(note("?kind=passphrase")).toBe("")
+  })
+})
+
 describe("hashing files", () => {
   it("checks each file against the list dropped with it", async () => {
     const { container } = mount(HashGenerator)
