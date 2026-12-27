@@ -1,6 +1,6 @@
 {
   "name": "netdash-toolkit",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "private": true,
   "description": "Network and OSINT tools that run in the browser with no backend, plus a desktop app with native ping, traceroute, port scanning and DNS",
   "author": {

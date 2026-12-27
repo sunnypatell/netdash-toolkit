@@ -1,6 +1,27 @@
 {
   "releases": [
     {
+      "version": "4.0.1",
+      "type": "patch",
+      "title": "Every tool checked against an independent reference",
+      "changes": [
+        "Access lists: a Windows rule that denies ICMP no longer cuts off IPv6, and the page says when a rule cannot be written on a platform",
+        "Email Diagnostics agrees with mail receivers on lookup limits, wildcard keys and report addresses, and its corrected records keep every server that could send",
+        "Pasted lists, ranges, masks and routing tables are read the way their source wrote them",
+        "DHCP options, static routes and web server header lines do what the page says on each system",
+        "Checksums and certificates that are fine are no longer called bad",
+        "JSON, YAML, CSV and data URLs keep every character you pasted",
+        "WHOIS reads dates written day first and names their owner can still get back",
+        "Checks that failed are no longer counted as results",
+        "Sites with only an IPv6 address are tested over IPv6",
+        "Links and the search box open a tool with what you typed"
+      ],
+      "technical": [
+        "Each tool was compared with RFCs, vendor documentation, real browsers or a second program",
+        "Links, saved projects and exports from 4.0.0 open as before"
+      ]
+    },
+    {
       "version": "4.0.0",
       "type": "major",
       "title": "Rebuilt, with every tool working in the browser",
