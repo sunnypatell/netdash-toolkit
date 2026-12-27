@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { itemLink } from "@/lib/projects/item-link"
 import type { Project, ProjectItem } from "@/lib/projects/model"
 import { projectReport } from "@/lib/projects/report"
 import { matchesProject, matchingItems } from "@/lib/projects/search"
@@ -9,6 +10,10 @@ import {
   planImport,
   readImport,
 } from "@/lib/projects/transfer"
+import { OSPF_PLATFORMS } from "@/lib/routing/ospf"
+import { planOspf } from "@/lib/routing/plan"
+import { parsePorts, parseVlans } from "@/lib/vlan/parse"
+import { VLAN_PLATFORMS } from "@/lib/vlan/platforms"
 
 const item = (over: Partial<ProjectItem> = {}): ProjectItem => ({
   id: "i1",
@@ -213,6 +218,78 @@ describe("the report for a ticket", () => {
     )
     expect(text).toContain("Office")
     expect(text).not.toContain("hunter2")
+  })
+
+  it.each(OSPF_PLATFORMS.map(({ id }) => id))("leaves the keys of a %s config out", (os) => {
+    const ospf = "Gi0/1 area 0 md5 1 k3y\nGi0/2 area 0 password pl4in"
+    const generatedConfig = planOspf({ ospf, os }).config
+    expect(generatedConfig).toMatch(/k3y[\s\S]*pl4in|pl4in[\s\S]*k3y/)
+    const text = report(item({ type: "routing", data: { inputs: { ospf, os }, generatedConfig } }))
+    expect(text).toContain("Gi0/1 area 0 md5 left out of this report")
+    expect(text).not.toMatch(/k3y|pl4in/)
+  })
+
+  it("keeps the words of an acl comment, which hold no key", () => {
+    const comment = "Self-service password reset portal"
+    const rule = { action: "permit", protocol: "tcp", port: "443", comment }
+    const generatedConfig = `-A EDGE-IN -p tcp --comment '${comment}' -j ACCEPT`
+    const text = report(item({ type: "acl", data: { rules: [rule], generatedConfig } }))
+    expect(text).toContain(generatedConfig)
+    expect(text).toContain(`| ${comment} |`)
+  })
+
+  it.each(VLAN_PLATFORMS.map((platform) => [platform.id, platform] as const))(
+    "leaves the key in a port note out of a %s config, and no quote open",
+    (_, platform) => {
+      const portList = "Gi1/0/1 access 10 # psk Zq9 b"
+      const { vlans } = parseVlans("10 A 192.0.2.0/24")
+      const built = platform.build({ vlans, ports: parsePorts(portList).ports, dns: [] })
+      const config = [built.ports, built.gateways, built.dhcp].join("\n")
+      const text = report(item({ type: "vlan", data: { portList, config } }))
+      expect(text).toContain("# psk left out of this report")
+      expect(text).not.toContain("Zq9")
+      for (const line of text.split("\n")) expect(line.split('"').length % 2, line).toBe(1)
+    }
+  )
+
+  it("leaves out the key an older routing item has in a field of its own", () => {
+    const areas = [{ type: "stub", authKeyId: "1", authKey: "k3y" }]
+    const text = report(item({ type: "routing", data: { protocol: "ospf", config: { areas } } }))
+    expect(text).toContain("| stub | 1 | left out of this report |")
+  })
+
+  it.each<[ProjectItem["type"], string, Record<string, unknown>, boolean]>([
+    [
+      "routing",
+      "tab=ospf&process=77",
+      { inputs: { process: "77", ospf: "10.0.0.0/8 area 0" } },
+      false,
+    ],
+    ["routing", "tab=ospf&process=77&ospf=", { inputs: { process: "77", ospf: "x" } }, false],
+    ["routing", "tab=ospf&process=77", { inputs: { process: "77", ospf: undefined } }, true],
+    ["acl", "rules=&name=A", { rules: [{ action: "deny" }] }, false],
+    ["vlan", "vlans=&ports=", { vlanList: "10 A", portList: "" }, false],
+    ["vlan", "vlans=10+A&ports=", { vlanList: "10 A", portList: "" }, true],
+    ["vlan", "vendor=junos", { vlanList: "10 A", portList: "x" }, true],
+  ])("links a %s item saved at ?%s only when that opens the item", (type, query, data, linked) => {
+    const href = `${itemLink({ type })!.href}?${query}`
+    const text = report(item({ type, data, href }))
+    expect(text.includes("open in")).toBe(linked)
+  })
+
+  it.each([
+    ["cidr-workbench/?op=merge&a=", false],
+    ["cidr-workbench/?op=compare&a=192.0.2.0%2F24&b=", false],
+    ["cidr-workbench/?a=192.0.2.0%2F24&b=", true],
+    ["hash-generator/?mode=file", false],
+    ["http-headers/?from=DE", false],
+    ["http-headers/?url=example.com&from=DE", true],
+    // an empty field is part of the question here
+    ["network-calculator/?bandwidth=1+Gbps&loss=", true],
+  ])("links a report saved at %s only when that holds what went in", (address, linked) => {
+    const data = { summary: "s", text: "", table: "" }
+    const text = report(item({ type: "report", data, href: `/tools/${address}` }))
+    expect(text.includes("open in")).toBe(linked)
   })
 })
 
