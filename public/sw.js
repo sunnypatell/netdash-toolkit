@@ -64,16 +64,26 @@ const isPage = (response) =>
 
 const running = new Map()
 
+// a full disk or a damaged profile makes storage fail, and then the network has to answer
+async function savedIn(store, key) {
+  try {
+    return await (await caches.open(store)).match(key, { ignoreVary: true })
+  } catch {
+    return undefined
+  }
+}
+
+const save = async (store, key, response) => (await caches.open(store)).put(key, response)
+
 async function fromStore(event, store, key, download) {
-  const cache = await caches.open(store)
-  const saved = await cache.match(key, { ignoreVary: true })
+  const saved = await savedIn(store, key)
   if (saved) return saved
   // a link pointed at and then clicked asks again before the first answer is stored
   const id = store + key
   if (!running.has(id)) {
     const answer = download()
     running.set(id, answer)
-    const stored = answer.then((r) => r.status === 200 && cache.put(key, r.clone()))
+    const stored = answer.then((r) => r.status === 200 && save(store, key, r.clone()))
     event.waitUntil(stored.catch(() => {}).finally(() => running.delete(id)))
   }
   return (await running.get(id)).clone()
@@ -88,7 +98,7 @@ const keepFiles = (event, paths) =>
 
 // the html of a page in this build
 async function documentOf(event, key) {
-  const saved = await (await caches.open(PAGES)).match(key, { ignoreVary: true })
+  const saved = await savedIn(PAGES, key)
   if (saved && (await saved.clone().text()).includes(BUILD)) return saved
   return fromStore(event, PAYLOADS, key, async () => {
     const response = await fetch(key, { cache: "no-cache" })
@@ -134,14 +144,11 @@ async function page(event, pathname) {
   const copied = network.then((response) => (isPage(response) ? response.clone() : null))
   event.waitUntil(
     copied
-      .then(
-        async (copy) =>
-          copy && (await stillPublished()) && (await caches.open(PAGES)).put(key, copy)
-      )
+      .then(async (copy) => copy && (await stillPublished()) && save(PAGES, key, copy))
       .catch(() => {})
   )
 
-  const saved = await (await caches.open(PAGES)).match(key, { ignoreVary: true })
+  const saved = await savedIn(PAGES, key)
   if (!saved) return network.catch(offlinePage)
   const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS, saved))
   return Promise.race([network.then((r) => (r.status >= 500 ? saved : r)), slow]).catch(() => saved)
@@ -151,14 +158,12 @@ async function page(event, pathname) {
 async function keepOpened(event) {
   const { pathname, fromDocument, assets } = event.data
   if (NEVER.test(pathname) || !(await stillPublished())) return
-  const pages = await caches.open(PAGES)
   const key = pageKey(pathname)
   const response = fromDocument
-    ? ((await pages.match(key, { ignoreVary: true })) ??
-      (await fetch(key, { cache: "force-cache" })))
+    ? ((await savedIn(PAGES, key)) ?? (await fetch(key, { cache: "force-cache" })))
     : await documentOf(event, key)
   if (!isPage(response)) return
-  await pages.put(key, response.clone())
+  await save(PAGES, key, response.clone())
   await keepFiles(event, [...assets, ...assetsIn(await response.text())])
 }
 
@@ -211,13 +216,13 @@ async function checkPublished() {
   const response = await fetch(self.location.href).catch(() => null)
   if (response?.status !== 404 && response?.status !== 410) return true
   retired = true
-  await removeCaches(() => true)
+  await removeCaches(() => true).catch(() => {})
   await self.registration.unregister()
   return false
 }
 
 async function offlinePage() {
-  const links = (await savedPages())
+  const links = (await savedPages().catch(() => []))
     .map(({ path, html }) => {
       const title = /<title>([^<]*)/.exec(html)?.[1].split(" | ")[0] || path
       return `<li><a href="${path}">${title}</a></li>`
