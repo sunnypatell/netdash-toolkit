@@ -1,4 +1,15 @@
 import {
+  addressToBigInt,
+  contains,
+  excludeRanges,
+  overlaps,
+  parsePrefix,
+  rangeOf,
+  widthOf,
+  type AddressRange,
+  type Block,
+} from "@/lib/net/cidr"
+import {
   compressIPv6,
   ipv4ToInt,
   isValidIPv4,
@@ -123,44 +134,60 @@ export function parseHost(input: string): Extract<Target, { kind: "domain" | "ip
   return target && (target.kind === "domain" || target.kind === "ip") ? target : null
 }
 
-const NON_PUBLIC_V4: [string, number, string][] = [
-  ["0.0.0.0", 8, "this network"],
-  ["10.0.0.0", 8, "private"],
-  ["100.64.0.0", 10, "carrier-grade NAT"],
-  ["127.0.0.0", 8, "loopback"],
-  ["169.254.0.0", 16, "link-local"],
-  ["172.16.0.0", 12, "private"],
-  ["192.0.0.0", 24, "protocol assignments"],
-  ["192.0.2.0", 24, "documentation"],
-  ["192.88.99.0", 24, "a retired 6to4 relay"],
-  ["192.168.0.0", 16, "private"],
-  ["198.18.0.0", 15, "benchmarking"],
-  ["198.51.100.0", 24, "documentation"],
-  ["203.0.113.0", 24, "documentation"],
-  ["224.0.0.0", 4, "multicast"],
-  ["240.0.0.0", 4, "reserved"],
+const rangesOf = (blocks: string): AddressRange[] =>
+  blocks.split(" ").flatMap((text) => {
+    const parsed = parsePrefix(text, { 4: 32, 6: 128 })
+    return parsed.ok ? [rangeOf(parsed.block)] : []
+  })
+
+// from the iana special-purpose registries, a block inside another one first
+const REGISTERED = (
+  [
+    ["this network", "0.0.0.0/8"],
+    ["private", "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7"],
+    ["carrier-grade NAT", "100.64.0.0/10"],
+    ["loopback", "127.0.0.0/8 ::1/128"],
+    ["unspecified", "::/128"],
+    ["link-local", "169.254.0.0/16 fe80::/10"],
+    ["documentation", "192.0.2.0/24 198.51.100.0/24 203.0.113.0/24 2001:db8::/32 3fff::/20"],
+    ["a retired 6to4 relay", "192.88.99.0/24"],
+    ["benchmarking", "198.18.0.0/15 2001:2::/48"],
+    ["protocol assignments", "192.0.0.0/24 2001::/23"],
+    ["multicast", "224.0.0.0/4 ff00::/8"],
+    ["reserved", "240.0.0.0/4"],
+  ] as const
+).flatMap(([reason, blocks]) => rangesOf(blocks).map((range) => ({ reason, range })))
+
+// everything handed out so far sits in 2000::/3, and 64:ff9b is nat64 in front of it
+const UNASSIGNED = excludeRanges(rangesOf("::/0"), [
+  ...rangesOf("2000::/3 64:ff9b::/96"),
+  ...REGISTERED.map(({ range }) => range),
+])
+const SPECIAL = [
+  ...REGISTERED,
+  ...UNASSIGNED.map((range) => ({ reason: "reserved" as const, range })),
 ]
+
+// what the registries call globally reachable inside the protocol assignments, and teredo
+const REACHABLE = rangesOf(
+  "192.0.0.9/32 192.0.0.10/32 2001::/32 2001:1::1/128 2001:1::2/128 2001:1::3/128 2001:3::/32 2001:4:112::/48 2001:20::/28 2001:30::/28"
+)
+
+// why a block has no public answer, "mixed" when only a part of it has none, null when it is public
+export function nonPublicBlock(block: Block): string | null {
+  const range = rangeOf(block)
+  if (REACHABLE.some((outer) => contains(outer, range))) return null
+  const special = SPECIAL.filter((entry) => overlaps(entry.range, range))
+  if (special.length === 0) return null
+  return special.find((entry) => contains(entry.range, range))?.reason ?? "mixed"
+}
 
 // why an address has no public answer; null for routable addresses and for host names
 export function nonPublicReason(ip: string): string | null {
-  if (isValidIPv4(ip)) {
-    const value = ipv4ToInt(ip)
-    const match = NON_PUBLIC_V4.find(
-      ([base, length]) => (value & prefixToMaskInt(length)) >>> 0 === ipv4ToInt(base)
-    )
-    return match ? match[2] : null
-  }
-  if (!isValidIPv6(ip)) return null
-  const text = ip.toLowerCase()
-  if (text === "::1") return "loopback"
-  if (text === "::") return "unspecified"
-  if (/^f[cd]/.test(text)) return "private"
-  if (/^fe[89ab]/.test(text)) return "link-local"
-  if (/^ff/.test(text)) return "multicast"
-  if (/^2001:db8:/.test(text) || /^3fff:/.test(text)) return "documentation"
-  // everything handed out so far sits in 2000::/3, and 64:ff9b is nat64 in front of it
-  if (!/^[23]/.test(text) && !/^64:ff9b:/.test(text)) return "reserved"
-  return null
+  const parsed = addressToBigInt(ip.replace(/%.*$/, ""))
+  if (!parsed) return null
+  const { version, value } = parsed
+  return nonPublicBlock({ version, base: value, prefix: widthOf(version) })
 }
 
 export function reverseName(ip: string): string {

@@ -5,9 +5,11 @@ import {
   eui64Address,
   eui64InterfaceId,
   groupMac,
+  lengthOf,
   linkLocalFromMac,
   multicastGroupName,
   planLengths,
+  readIPv6Input,
   readInterfaceId,
   solicitedNode,
   subnetAt,
@@ -101,6 +103,9 @@ describe("where an interface id came from", () => {
     ["fe80::211:22ff:fe33:4455", "eui-64"],
     ["2001:db8::", "anycast"],
     ["2001:db8::fdff:ffff:ffff:fffe", "anycast"],
+    // rfc 2464 section 4 starts from the address of an interface, and these would be groups
+    ["fe80::fdff:ffff:feff:ffff", "by-hand"],
+    ["fe80::300:5eff:fe00:fb", "by-hand"],
     ["fe80::200:5efe:c000:22d", "isatap"],
     ["2001:db8::192:168:1:1", "written-ipv4"],
     ["2001:db8::53", "low"],
@@ -117,8 +122,58 @@ describe("where an interface id came from", () => {
   })
 
   it("does not judge the base address of a network", () => {
-    expect(describeIPv6("2001:db8::", true).interfaceId).toBeNull()
-    expect(describeIPv6("2001:db8::", true).solicitedNode).toBeNull()
+    expect(describeIPv6("2001:db8::", 32).interfaceId).toBeNull()
+    expect(describeIPv6("2001:db8::", 32).solicitedNode).toBeNull()
+  })
+})
+
+describe("a network", () => {
+  it("is what a length asks about only when the address is its first one", () => {
+    const length = (text: string) => {
+      const input = readIPv6Input(text)
+      return input.ok && input.address && lengthOf(input.address)
+    }
+    expect(length("fc00::/6")).toBe(6)
+    expect(length("::/0")).toBe(0)
+    expect(length("::1/64")).toBe(128)
+    expect(length("2001:db8::")).toBe(128)
+  })
+
+  it.each([
+    ["2001::", 16, "2000::/3", "Global unicast"],
+    ["2001::", 23, "2001::/23", "IETF protocol assignments"],
+    ["2001:db8::", 29, "2000::/3", "Global unicast"],
+    ["2001:db8::", 48, "2001:db8::/32", "Documentation"],
+    ["::", 0, "::/0", "Several blocks"],
+    ["::", 96, "::/96", "IPv4-compatible (deprecated)"],
+    ["fe80::", 9, "::/0", "Several blocks"],
+    ["6000::", 3, "::/0", "Reserved by IETF"],
+    ["4000::", 3, "::/0", "Reserved by IETF"],
+    ["100::", 8, "::/0", "Reserved by IETF"],
+  ])("%s/%i is only in a block that can hold it", (address, length, range, name) => {
+    expect(describeIPv6(address, length).kind).toMatchObject({ range, name })
+  })
+
+  it.each([
+    // rfc 3849, rfc 9637 and rfc 3056 blocks sit inside these
+    ["2001:db8::", 29, "Varies"],
+    ["3fff::", 16, "Varies"],
+    ["2002::", 15, "Varies"],
+    ["::", 0, "Varies"],
+    ["2600::", 12, "Yes"],
+    ["2001:db8::", 32, "No"],
+    ["4000::", 3, "No"],
+  ])("%s/%i is routed: %s", (address, length, routable) => {
+    expect(describeIPv6(address, length).routable).toBe(routable)
+  })
+
+  it("has no fields or embedded addresses in the bits it leaves open", () => {
+    expect(describeIPv6("2001::", 32).embedded).toEqual([])
+    expect(describeIPv6("2001::", 32).parts.map((part) => part.label)).toEqual(["Prefix"])
+    expect(describeIPv6("2002:c000:204::", 48).embedded).toEqual([
+      { label: "Site IPv4 address", address: "192.0.2.4" },
+    ])
+    expect(describeIPv6("ff00::", 8)).toMatchObject({ scope: "Varies", routable: "Varies" })
   })
 })
 

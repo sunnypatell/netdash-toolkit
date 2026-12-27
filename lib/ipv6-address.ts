@@ -47,8 +47,36 @@ const UNASSIGNED: IPv6RangeEntry = {
   description: "Outside every block handed out so far",
 }
 
-const kindOf = (value: bigint): IPv6RangeEntry =>
-  IPV6_KINDS.find(({ block }) => blockAt(value, block.prefix, 6).base === block.base) ?? UNASSIGNED
+export const SEVERAL_BLOCKS = "Several blocks"
+// global unicast, unique local, link-local, site-local and multicast; the rest are small assignments
+const LARGE_BLOCK = 10
+
+// a network is in a block only when the block is at least as large
+function kindOf(value: bigint, length = 128): IPv6RangeEntry {
+  const outer = IPV6_KINDS.find(
+    ({ block }) => block.prefix <= length && blockAt(value, block.prefix, 6).base === block.base
+  )
+  const around = outer ?? UNASSIGNED
+  const inside = IPV6_KINDS.filter(
+    ({ block }) => block.prefix > length && blockAt(block.base, length, 6).base === value
+  )
+  if (inside.length === 0) return around
+  const routable = inside.every((kind) => kind.routable === around.routable)
+    ? around.routable
+    : "Varies"
+  if (outer) return { ...outer, routable }
+  const several = inside.some(({ block }) => block.prefix <= LARGE_BLOCK)
+  return {
+    ...UNASSIGNED,
+    routable,
+    ...(several
+      ? {
+          name: SEVERAL_BLOCKS,
+          description: "Wider than any one block, and each block inside it has its own rules",
+        }
+      : { description: "Not handed out, apart from special assignments inside it" }),
+  }
+}
 
 const parse = (address: string): bigint => {
   const parsed = addressToBigInt(address.replace(/%.*$/, ""))
@@ -56,8 +84,9 @@ const parse = (address: string): bigint => {
   return parsed.value
 }
 
-export function classifyIPv6(address: string): IPv6Classification {
-  const kind = kindOf(parse(address))
+// a length asks about the whole network that starts at the address
+export function classifyIPv6(address: string, length?: number): IPv6Classification {
+  const kind = kindOf(parse(address), length)
   return { type: kind.name, prefix: kind.range, source: kind.rfc }
 }
 
@@ -160,6 +189,14 @@ export function readInterfaceId(address: string): InterfaceIdReading {
   if (((id >> 24n) & 0xffffn) === 0xfffen) {
     const flipped = (((id >> 40n) & 0xffffffn) << 24n) | (id & 0xffffffn)
     const mac = hexPair(flipped ^ 0x020000000000n, 6)
+    // rfc 2464 4: made from the address of the interface itself, and a group has no interface
+    if ((flipped >> 40n) & 1n) {
+      return {
+        kind: "by-hand",
+        says: "has a pattern",
+        why: `The ff:fe in the middle marks an ID made from a MAC address, but this one would come from ${mac}, a group address that no device has. Set by hand, handed out by DHCPv6, or random and alike by chance.`,
+      }
+    }
     return {
       kind: "eui-64",
       mac,
@@ -337,7 +374,7 @@ function partsOf(value: bigint, kind: IPv6RangeEntry): AddressPart[] {
         part(value, 28, 128, "Identifier", "Derived from a key, not a place on a network"),
       ]
     default:
-      if (kind === UNASSIGNED) return []
+      if (kind.range === "::/0") return []
       return [part(value, 0, 64, "Network", "The first 64 bits route to it"), interfacePart(value)]
   }
 }
@@ -354,20 +391,21 @@ const HAS_INTERFACE_ID = new Set([
   "fec0::/10",
 ])
 
-function embeddedIn(value: bigint, kind: IPv6RangeEntry): EmbeddedIPv4[] {
+function embeddedIn(value: bigint, kind: IPv6RangeEntry, length: number): EmbeddedIPv4[] {
+  const upTo = (to: number, label: string, address: bigint) =>
+    to <= length ? [{ label, address: ipv4(address) }] : []
   switch (kind.range) {
     case "::ffff:0:0/96":
-      return [{ label: "IPv4 address", address: ipv4(value) }]
     case "::/96":
     case "64:ff9b::/96":
-      return [{ label: "IPv4 address", address: ipv4(value) }]
+      return upTo(128, "IPv4 address", value)
     case "2001::/32":
       return [
-        { label: "Client IPv4 address", address: ipv4(value ^ 0xffffffffn) },
-        { label: "Teredo server", address: ipv4(bits(value, 32, 64)) },
+        ...upTo(128, "Client IPv4 address", value ^ 0xffffffffn),
+        ...upTo(64, "Teredo server", bits(value, 32, 64)),
       ]
     case "2002::/16":
-      return [{ label: "Site IPv4 address", address: ipv4(bits(value, 16, 48)) }]
+      return upTo(48, "Site IPv4 address", bits(value, 16, 48))
     default:
       return []
   }
@@ -404,30 +442,37 @@ export interface IPv6Report {
   reverse: string
 }
 
-export function describeIPv6(address: string, isNetwork = false): IPv6Report {
+// a length below 128 describes the network that starts at the address, so only the bits it fixes
+export function describeIPv6(address: string, length = 128): IPv6Report {
   const value = parse(address)
-  const kind = kindOf(value)
+  const kind = kindOf(value, length)
   const compressed = bigIntToAddress(value, 6)
   const multicast = kind.range === "ff00::/8"
-  const onLink = HAS_INTERFACE_ID.has(kind.range) && !isNetwork
+  const single = length === 128
+  const onLink = HAS_INTERFACE_ID.has(kind.range) && single
+  // the reserved space that starts at :: holds :: and ::1
+  const mixed = kind.name === SEVERAL_BLOCKS || (kind.range === "::/0" && value === 0n)
+  const varies = mixed || (multicast && length < 16)
   return {
     compressed,
     expanded: expandIPv6(compressed),
     kind,
-    scope: multicast
-      ? (scopeOf(Number(bits(value, 12, 16)))?.name ?? "Not assigned")
-      : kind.range === "fe80::/10" || kind.range === "::1/128"
-        ? "Link-local"
-        : kind.range === "::/128"
-          ? "None"
-          : "Global",
-    routable: multicast && Number(bits(value, 12, 16)) < 14 ? "No" : kind.routable,
-    parts: partsOf(value, kind),
-    embedded: embeddedIn(value, kind),
+    scope: varies
+      ? "Varies"
+      : multicast
+        ? (scopeOf(Number(bits(value, 12, 16)))?.name ?? "Not assigned")
+        : kind.range === "fe80::/10" || kind.range === "::1/128"
+          ? "Link-local"
+          : kind.range === "::/128"
+            ? "None"
+            : "Global",
+    routable: multicast && !varies && Number(bits(value, 12, 16)) < 14 ? "No" : kind.routable,
+    parts: partsOf(value, kind).filter((item) => item.to <= length),
+    embedded: embeddedIn(value, kind, length),
     interfaceId: onLink ? readInterfaceId(compressed) : null,
     solicitedNode: onLink ? solicitedNodeMulticast(compressed) : null,
     group: multicast ? multicastGroupName(compressed) : null,
-    groupMac: multicast ? groupMac(compressed) : null,
+    groupMac: multicast && single ? groupMac(compressed) : null,
     reverse: reverseName(expandIPv6(compressed)),
   }
 }
@@ -456,6 +501,10 @@ export const holds = (block: Block, value: bigint): boolean => {
   const range = rangeOf(block)
   return value >= range.start && value <= range.end
 }
+
+// the base of a block names the block, not a device in it
+export const lengthOf = ({ value, prefix }: NonNullable<IPv6Input["address"]>): number =>
+  prefix !== null && prefix < 127 && blockAt(value, prefix, 6).base === value ? prefix : 128
 
 export interface IPv6Input {
   // null when only a mac was given

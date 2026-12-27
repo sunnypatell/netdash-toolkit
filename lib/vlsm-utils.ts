@@ -91,8 +91,8 @@ export type PlanResult =
 export const MAX_SUBNETS = 2000
 
 const UNITS = /^(?:hosts?|users?|devices?|clients?|seats?|people|ips?|addresses|needed|required)$/i
-const FILLER = /^(?:needs|x|for|with|=|:|-|\u2013|\u2014)$/i
-const COPIES = /^x(\d{1,4})$/i
+const FILLER = /^(?:needs|x|\u00d7|for|with|=|:|-|\u2013|\u2014)$/i
+const COPIES = /^[x\u00d7](\d{1,4})$/i
 const COPIES_FIRST = /^(\d{1,4})\s*[x\u00d7]\s+(?=\S)/i
 const BULLET = /^[-*\u2022]\s+/
 const NETWORK = /^(?:\d+(?:\.\d+){3}|[0-9a-f]*:[0-9a-f]*:[0-9a-f:.]*)(?:\/|\s+\d)/i
@@ -105,6 +105,8 @@ export function parseRequests(text: string): {
   const requests: SubnetRequest[] = []
   const problems: RequestProblem[] = []
   let unnamed = 0
+  let sheet: Sheet | null = null
+  let unused: RequestProblem | null = null
 
   text.split(/\r\n|\r|\n/).forEach((raw, index) => {
     const line = raw.trim().replace(BULLET, "")
@@ -112,8 +114,19 @@ export function parseRequests(text: string): {
     const fail = (reason: string) => problems.push({ line: index + 1, text: line, reason })
 
     const [body, comment] = splitNote(line)
-    const read = readDelimited(body) ?? readWords(body)
-    if (!read) return void fail("No host count or prefix. Write it as Sales 50 or Links /30.")
+    const heading = requests.length === 0 ? readSheet(body) : null
+    if (heading) {
+      if (unused) problems.push(unused)
+      sheet = heading
+      unused = { line: index + 1, text: line, reason: NO_SIZE }
+      return
+    }
+    // the rule under the heading of a markdown table
+    if (sheet && /^[\s|:=+-]+$/.test(body)) return
+    const row = sheet && readRow(body, sheet)
+    if (row) unused = null
+    const read = row ?? readDelimited(body) ?? readWords(body)
+    if (!read) return void fail(NO_SIZE)
     if ("reason" in read) return void fail(read.reason)
 
     const note = [read.note, comment].filter(Boolean).join(", ") || undefined
@@ -132,8 +145,12 @@ export function parseRequests(text: string): {
       })
     }
   })
-  return { requests, problems }
+  if (unused) problems.push(unused)
+  return { requests, problems: problems.sort((a, b) => a.line - b.line) }
 }
+
+const NO_SIZE = "No host count or prefix. Write it as Sales 50 or Links /30."
+const SEVERAL = "This reads as several subnets. Put each one on a line of its own."
 
 type Size = Pick<SubnetRequest, "hosts" | "prefix" | "at">
 type ReadLine = { name: string; size: Size; note?: string; copies?: number } | { reason: string }
@@ -148,31 +165,113 @@ function splitNote(line: string): [string, string | undefined] {
 
 const ungroup = (text: string) => text.replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
 
+const DELIMITERS = ["\t", "|", ";", ","]
+const fieldsOf = (line: string, delimiter: string): string[] =>
+  line
+    // "Sales, east" in quotes is one cell, and so is "1,000"
+    .replace(/"[^"]*"/g, (cell) => ungroup(cell).split(delimiter).join(" ").replace(/\s+/g, " "))
+    .split(delimiter)
+    .map((field) => field.trim().replace(/^"([^"]*)"$/, "$1"))
+
+const COUNT_COLUMN =
+  /\b(?:hosts|users|devices|clients|seats|people|ips|addresses)\b|\b(?:host|user|device|client) (?:count|number)\b|^(?:size|count|quantity|needed|required)$/i
+const PREFIX_COLUMN = /^(?:prefix|cidr)(?: ?len(?:gth)?)?$/i
+
+// a heading such as "Name  VLAN  Hosts", which says what each column of the rows below holds
+interface Sheet {
+  delimiter: string
+  fields: string[]
+  size: number
+}
+
+function readSheet(line: string): Sheet | null {
+  const delimiter = DELIMITERS.find((mark) => line.includes(mark))
+  if (!delimiter || /\d/.test(line.replace(/ipv[46]/gi, ""))) return null
+  const fields = fieldsOf(line, delimiter)
+  const count = fields.findIndex((field) => COUNT_COLUMN.test(field))
+  const size = count >= 0 ? count : fields.findIndex((field) => PREFIX_COLUMN.test(field))
+  return size < 0 ? null : { delimiter, fields, size }
+}
+
+function readRow(line: string, { delimiter, fields: names, size: at }: Sheet): ReadLine | null {
+  if (!line.includes(delimiter)) return null
+  let fields = fieldsOf(line, delimiter)
+  // "Lab,20,120" has a vlan and 120 hosts, and "Lab,20,1,000" one comma more than the heading
+  if (fields.length > names.length) fields = fieldsOf(ungroup(line), delimiter)
+  const cell = fields[at] ?? ""
+  if (PREFIX_COLUMN.test(names[at]) && /^\d+$/.test(cell)) fields[at] = `/${cell}`
+  // a row without a count can have a prefix instead
+  const spare = cell ? -1 : fields.findIndex((field) => field.startsWith("/"))
+  const network = fields.findIndex((field) => NETWORK.test(field))
+  const used = [...new Set([at, spare, network])].filter((index) => fields[index])
+  const size = readSizes(used.map((index) => fields[index]))
+  if ("reason" in size) return size
+
+  const rest = fields.map((_, index) => index).filter((i) => fields[i] && !used.includes(i))
+  const words = rest.filter((index) => !/^[\d.]+$|:[\da-f]*:/i.test(fields[index]))
+  const before = words.filter((index) => index < at)
+  const named = before.length > 0 ? before : words.slice(0, 1)
+  const note = rest
+    .filter((index) => !named.includes(index))
+    .map((i) => (/^\d+$/.test(fields[i]) ? `${names[i] ?? ""} ${fields[i]}`.trim() : fields[i]))
+  return withNote({ name: named.map((index) => fields[index]).join(" "), size }, note)
+}
+
+const withNote = (read: { name: string; size: Size }, note: readonly string[]): ReadLine =>
+  note.length > 0 ? { ...read, note: note.join(", ") } : read
+
+// a host count, a subnet that exists, or both
+function readSizes(texts: readonly string[]): Size | { reason: string } {
+  const size: Size = {}
+  for (const text of texts) {
+    const read = readSize(text) ?? { reason: NO_SIZE }
+    if ("reason" in read) return read
+    Object.assign(size, read)
+  }
+  return texts.length > 0 ? size : { reason: NO_SIZE }
+}
+
+// "VLAN 10, Sales 50" is one subnet, and "Lab 20, Sales 50" is two
+const PLACE =
+  /^(?:vlan|floor|level|building|bldg|block|room|rack|row|site|unit|suite|zone|branch|wing|hall|store|area|group|team|phase|pod)\s*#?\d+$/i
+
+const isCounts = (fields: readonly string[]) =>
+  fields.length > 2 && fields.every((field) => /^\d+$/.test(field))
+
+function isSeveral(fields: readonly string[]): boolean {
+  if (isCounts(fields)) return true
+  if (fields.length < 2 || fields.slice(0, -1).some((field) => PLACE.test(field))) return false
+  return fields.every((field) => {
+    const read = readWords(field)
+    return read && !("reason" in read) && (read.name || read.copies)
+  })
+}
+
 // rows pasted from a spreadsheet: name, size, anything else
 function readDelimited(line: string): ReadLine | null {
-  const delimiter = ["\t", "|", ";", ","].find((mark) => line.includes(mark))
+  const delimiter = DELIMITERS.find((mark) => line.includes(mark))
   if (!delimiter) return null
-  const source = delimiter === "," ? ungroup(line) : line
-  const fields = source.split(delimiter).map((field) => field.trim())
+  const fields = fieldsOf(delimiter === "," ? ungroup(line) : line, delimiter)
+  if (delimiter !== "\t" && isSeveral(fields.filter(Boolean))) return { reason: SEVERAL }
   const network = fields.findIndex((field, index) => index > 0 && NETWORK.test(field))
   const count = fields.findIndex((field, index) => index > 0 && readSize(field) !== null)
   if (count === -1) return null
   // "Sales, 50, 10.0.4.0/24" is a subnet that exists already, with the hosts it holds
   const used = network > count ? [count, network] : [count]
-  const size: Size = {}
-  for (const index of used) {
-    const read = readSize(fields[index])!
-    if ("reason" in read) return read
-    Object.assign(size, read)
-  }
-  const name = fields.slice(0, count).filter(Boolean).join(" ")
+  const size = readSizes(used.map((index) => fields[index]))
+  if ("reason" in size) return size
   const note = fields.filter((field, index) => index > count && field && !used.includes(index))
-  return { name, size, ...(note.length > 0 ? { note: note.join(", ") } : {}) }
+  const words = fields.slice(0, count).join(" ").split(/\s+/).filter(Boolean)
+  // "Old LAN 10.0.4.0/24, 60" exists already as well
+  const at = size.at || size.prefix !== undefined ? null : takeNetwork(words)
+  if (at && "reason" in at) return at
+  return withNote({ name: words.join(" "), size: { ...at, ...size } }, note)
 }
 
 function readWords(line: string): ReadLine | null {
   const first = COPIES_FIRST.exec(line)
   const words = (first ? line.slice(first[0].length) : line).split(/\s+/)
+  if (isCounts(words)) return { reason: SEVERAL }
   const copies = first ? Number(first[1]) : takeCopies(words)
   trimEnd(words, UNITS)
   const size = takeNetwork(words) ?? takeSize(words)
@@ -188,6 +287,10 @@ function trimEnd(words: string[], pattern: RegExp): void {
 
 // "Rack x4" on its own has no size, so the x4 stays in the name
 function takeCopies(words: string[]): number | undefined {
+  // "Links /30 x 4" is four of them, but "VLAN 10 users x 50" is 50 hosts
+  const [size = "", times = "", count = ""] = words.slice(-3)
+  if (size.startsWith("/") && /^[x\u00d7]$/i.test(times) && /^\d{1,4}$/.test(count))
+    words.splice(-2, 2, `x${count}`)
   const repeat = COPIES.exec(words.at(-1)!)
   if (!repeat) return undefined
   const sized = words.slice(0, -1).findLast((word) => !UNITS.test(word))
@@ -235,7 +338,11 @@ function readSize(text: string): Size | { reason: string } | null {
       .replace(/^\((.+)\)$/, "$1")
       .replace(/[.;,]$/, "")
   ).replace(/\s+(?:hosts?|users?|devices?|ips?|addresses)$/i, "")
-  if (/^-?\d+(?:\.\d+)?$/.test(word)) {
+  // much of europe writes a thousand as 1.000, which is also how a program writes 1
+  if (/^-?\d+\.\d+$/.test(word)) {
+    return { reason: "A host count must be a whole number, written without a dot." }
+  }
+  if (/^-?\d+$/.test(word)) {
     const hosts = Number(word)
     if (!Number.isSafeInteger(hosts) || hosts < 1) {
       return { reason: "A host count must be a whole number of at least 1." }
@@ -277,7 +384,9 @@ function sizeRequest(
         reason: `${request.name} is an IPv${request.at.version} subnet, and the parent is IPv${version}.`,
       }
     }
-    return { prefix: request.at.prefix, needed: neededHosts(request, growth, extra) }
+    // a /31 or /32 has no room for a gateway of its own, and the plan gives it none
+    const room = request.at.prefix >= width - 1 ? 0 : extra
+    return { prefix: request.at.prefix, needed: neededHosts(request, growth, room) }
   }
   if (request.prefix !== undefined) {
     return request.prefix <= width
@@ -520,15 +629,28 @@ export function planSentence(plan: Plan): string {
     null
   )
   const { version } = parent
-  const small = subnets.filter((subnet) => subnet.spare !== null && subnet.spare < 0)
+  const short = subnets.filter((subnet) => subnet.spare !== null && subnet.spare < 0)
+  const isSmall = ({ hosts = 0, gateway, usable }: PlannedSubnet) =>
+    hosts + (gateway === null ? 0 : 1) > usable!
+  const listed = (some: PlannedSubnet[], one: string, several: string) =>
+    some.length === 0
+      ? ""
+      : ` ${some.map(({ name }) => name).join(", ")} ${some.length === 1 ? one : several}.`
   return (
     `${counted(subnets.length, "subnet")} ${subnets.length === 1 ? "fits" : "fit"} in ${formatBlock(parent)}, using ` +
     (used === whole
       ? "all of it."
       : `${formatSpace(used, version)} of ${addresses(whole, version)} (${percentOf(used, whole)}).`) +
     (largest ? ` The largest free block is ${formatBlock(largest)}.` : "") +
-    (small.length > 0
-      ? ` ${small.map((subnet) => subnet.name).join(", ")} ${small.length === 1 ? "is" : "are"} already there and too small for the hosts given.`
-      : "")
+    listed(
+      short.filter(isSmall),
+      "is already there and too small for the hosts given",
+      "are already there and too small for the hosts given"
+    ) +
+    listed(
+      short.filter((subnet) => !isSmall(subnet)),
+      "is already there and has no room for the growth",
+      "are already there and have no room for the growth"
+    )
   )
 }

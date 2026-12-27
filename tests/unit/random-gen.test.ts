@@ -82,6 +82,11 @@ describe("wide draws", () => {
     expect(() => randomBelow(0n)).toThrow()
   })
 
+  it("draws from both ends of a range, and not from those of a prefix", () => {
+    expect(poolOf("10.0.0.4-10.0.0.7").size).toBe(4n)
+    expect(poolOf("10.0.0.4/30").size).toBe(2n)
+  })
+
   it("reaches every value of a small pool about equally", () => {
     const seen = new Map<bigint, number>()
     for (let i = 0; i < 30_000; i++) {

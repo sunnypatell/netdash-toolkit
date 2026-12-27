@@ -209,6 +209,102 @@ describe("leases", () => {
     expect(kinds(text)).toEqual([])
   })
 
+  it("compares a dnsmasq lease file with the devices that answer", () => {
+    const text =
+      "1766570000 00:1a:2b:3c:4d:5e 10.0.0.50 lan-pc 01:00:1a:2b:3c:4d:5e\n0 08:00:27:1a:2b:3c 10.0.0.51 * *\n\n10.0.0.50 dev eth0 lladdr 3c:d9:2b:11:22:33 REACHABLE"
+    expect(readListing(text).entries).toMatchObject([
+      { source: "lease", host: "lan-pc", where: undefined },
+      { source: "lease", host: undefined },
+      { source: "table" },
+    ])
+    expect(check(text).conflicts).toMatchObject([
+      { kind: "lease", users: [{ hex: B }], leased: { hex: A } },
+    ])
+    // a switch prints an age, a device, an address and a port
+    expect(readListing("10 00:1a:2b:3c:4d:5e 10.0.0.50 Gi0/1 dynamic").entries[0].source).toBe(
+      "table"
+    )
+  })
+
+  it.each([
+    [
+      "windows",
+      `IPAddress       ScopeId         ClientId             HostName             AddressState         LeaseExpiryTime
+---------       -------         --------             --------             ------------         ---------------
+10.0.5.21       10.0.5.0        00-1b-21-3a-4b-5c    finance-pc.corp.local Active              12/27/2026 9:00:00 AM
+10.0.5.22       10.0.5.0        00-1a-2b-3c-4d-5e    print-room.corp.local ActiveReservation`,
+      undefined,
+    ],
+    [
+      "cisco snooping",
+      `sw1#show ip dhcp snooping binding
+MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface
+------------------  ---------------  ----------  -------------  ----  --------------------
+00:1B:21:3A:4B:5C   10.0.5.21        85235       dhcp-snooping   5     GigabitEthernet1/0/5
+00:1A:2B:3C:4D:5E   10.0.5.22        85235       dhcp-snooping   5     GigabitEthernet1/0/6`,
+      "sw1",
+    ],
+  ])("compares a printed %s lease table with the devices that answer", (_name, leases, from) => {
+    const text = `${leases}
+
+Interface: 10.0.5.9 --- 0xb
+  Internet Address      Physical Address      Type
+  10.0.5.21             00-1b-21-3a-4b-5c     dynamic
+  10.0.5.22             3c-d9-2b-11-22-33     dynamic`
+    expect(readListing(text).entries.map(({ source }) => source)).toEqual([
+      "lease",
+      "lease",
+      "table",
+      "table",
+    ])
+    expect(readListing(text).entries[0].from).toBe(from)
+    expect(check(text).conflicts).toMatchObject([
+      { kind: "lease", ip: "10.0.5.22", users: [{ hex: B }], leased: { hex: A } },
+    ])
+    expect(conflictVerdict(check(text)).sentence).toBe(
+      "No address answers twice, but 1 DHCP lease does not match."
+    )
+  })
+
+  describe("in a kea file", () => {
+    const kea = (...rows: string[]) =>
+      ["address,hwaddr,client_id,valid_lifetime,expire,subnet_id,hostname,state", ...rows].join(
+        "\n"
+      )
+    const row = (mac: string, state: number, lifetime = 4000) =>
+      `10.0.0.50,${mac},,${lifetime},1766570000,1,pc,${state}`
+    const seen = "\n\n10.0.0.50 dev eth0 lladdr 3c:d9:2b:11:22:33 REACHABLE"
+    const mac = "00:1a:2b:3c:4d:5e"
+
+    it.each([
+      ["in use", [row(mac, 0)], ["lease"]],
+      ["expired", [row(mac, 2)], []],
+      ["released", [row(mac, 3)], []],
+      ["renewed and then released", [row(mac, 0), row(mac, 0), row(mac, 3)], []],
+      ["deleted", [row(mac, 0), row(mac, 0, 0)], []],
+      ["given to another device since", [row(mac, 0), row("3c:d9:2b:11:22:33", 0)], []],
+      // kea drops the device of a declined address
+      ["declined", [row(mac, 0), row("", 1)], ["refused"]],
+      ["declined and then leased", [row("", 1), row(mac, 0)], ["lease"]],
+      // the deleted row keeps the state, and stays until the file is cleaned up
+      ["declined and then deleted", [row("", 1), row("", 1, 0)], []],
+      ["leased, declined and deleted", [row(mac, 0), row("", 1, 0)], []],
+    ])("reads a lease that is %s", (_name, rows, expected) => {
+      expect(kinds(kea(...rows) + seen)).toEqual(expected)
+    })
+
+    it("counts a deleted lease as past, and one with no MAC address as unread", () => {
+      const listing = readListing(kea(row("", 1, 0), row("", 0).replace("0.50", "0.51")))
+      expect(listing).toMatchObject({ refused: [], silent: [], expired: 1, unread: [{ line: 3 }] })
+    })
+
+    it("keeps the files of two servers apart", () => {
+      expect(kinds(`${kea(row(mac, 0))}\n\n${kea(row("08:00:27:1a:2b:3c", 0))}`)).toEqual([
+        "leases",
+      ])
+    })
+  })
+
   it("reports a device that uses someone else's lease once", () => {
     const text = `ip,mac,lease start
 192.0.2.5,00:1a:2b:3c:4d:5e,2026-07-01 09:00

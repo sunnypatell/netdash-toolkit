@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import fc from "fast-check"
+import { parsePrefix } from "@/lib/net/cidr"
+import { nonPublicBlock, nonPublicReason } from "@/lib/net/target"
 import {
   ipv4ToInt,
   intToIpv4,
@@ -132,6 +134,45 @@ describe("ipv6 text forms", () => {
       }),
       RUNS
     )
+  })
+})
+
+// the iana special-purpose registries, column globally reachable
+describe("space without a public answer", () => {
+  it.each([
+    ["2001:db8::1", "documentation"],
+    ["2001:db8:10::1", "documentation"],
+    ["2001:2::1", "benchmarking"],
+    ["2001:5::1", "protocol assignments"],
+    ["2001:20::1", null],
+    ["64:ff9b::1", null],
+    ["64:ff9b:1::1", "reserved"],
+    ["2002::1", null],
+    ["2::1", "reserved"],
+    ["::1", "loopback"],
+    ["fd::1", "reserved"],
+    ["fd00::1", "private"],
+    ["fe80::1", "link-local"],
+    ["2606:4700::1", null],
+  ])("%s, short or written out, is %s", (address, reason) => {
+    expect(nonPublicReason(address)).toBe(reason)
+    expect(nonPublicReason(expandIPv6(address))).toBe(reason)
+    expect(nonPublicReason(`${address}%eth0`)).toBe(reason)
+  })
+
+  it.each([
+    ["10.0.0.0/8", "private"],
+    ["192.168.0.0/15", "mixed"],
+    ["8.0.0.0/6", "mixed"],
+    ["0.0.0.0/0", "mixed"],
+    ["8.8.8.0/24", null],
+    ["192.0.0.0/24", "protocol assignments"],
+    ["2001::/16", "mixed"],
+    ["2001:db8::/48", "documentation"],
+    ["2606:4700::/32", null],
+  ])("%s is %s as a block", (text, reason) => {
+    const parsed = parsePrefix(text, { 4: 32, 6: 128 })
+    expect(parsed.ok && nonPublicBlock(parsed.block)).toBe(reason)
   })
 })
 

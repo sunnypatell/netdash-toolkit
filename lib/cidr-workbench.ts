@@ -83,7 +83,9 @@ export function formatCount(value: bigint | number): string {
   const number = BigInt(value)
   if (number < HUGE) return number.toLocaleString("en-US")
   const power = number.toString(2).length - 1
-  return number === 1n << BigInt(power) ? `2^${power}` : `about 2^${power}`
+  if (number === 1n << BigInt(power)) return `2^${power}`
+  // the nearest power: 2^64 - 1 is about 2^64, not half of it
+  return `about 2^${number * number > 1n << BigInt(2 * power + 1) ? power + 1 : power}`
 }
 
 export const counted = (value: bigint | number, one: string, many = `${one}s`): string =>
@@ -104,7 +106,7 @@ export function readingNotes({
   if (anyLines > 0) notes.push(`"any" was left out on ${counted(anyLines, "line")}.`)
   if (asides > 0) {
     notes.push(
-      `${counted(asides, "next hop, gateway or broadcast address was", "next hop, gateway or broadcast addresses were")} left out.`
+      `${counted(asides, "next hop, gateway, broadcast or area number was", "next hops, gateways, broadcasts or area numbers were")} left out.`
     )
   }
   return notes

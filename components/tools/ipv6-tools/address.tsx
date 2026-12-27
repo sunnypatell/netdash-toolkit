@@ -14,7 +14,9 @@ import {
 import {
   describeIPv6,
   eui64Address,
+  lengthOf,
   linkLocalFromMac,
+  SEVERAL_BLOCKS,
   type AddressPart,
   type IPv6Input,
   type IPv6Report,
@@ -32,10 +34,6 @@ import {
 import { SubnetPlan } from "./subnet-plan"
 
 type Address = NonNullable<IPv6Input["address"]>
-
-// the base of a block names the block, not a device in it
-export const isNetwork = ({ value, prefix }: Address): boolean =>
-  prefix !== null && prefix < 127 && blockAt(value, prefix, 6).base === value
 
 const ROUTED = {
   Yes: "Yes, if its network is announced",
@@ -80,15 +78,23 @@ const count = (value: bigint) =>
   value < 10n ** 15n ? value.toLocaleString("en-US") : `2^${value.toString(2).length - 1}`
 
 function whatNetwork(block: Block, { kind }: IPv6Report): string {
-  const inside = `a /${block.prefix} network in ${kind.range}, ${kind.name}`
+  const inside =
+    block.prefix === 0
+      ? "every IPv6 address, the default route"
+      : kind.name === SEVERAL_BLOCKS
+        ? `a /${block.prefix} network that spans several blocks, each with its own rules`
+        : kind.range === "::/0"
+          ? `a /${block.prefix} network in space reserved by the IETF`
+          : `a /${block.prefix} network in ${kind.range}, ${kind.name}`
   if (block.prefix > 64) return `${inside}. It holds ${count(blockSize(block))} addresses`
   if (block.prefix === 64) return `${inside}. It is one standard subnet`
   return `${inside}. It holds ${count(1n << BigInt(64 - block.prefix))} subnets of /64`
 }
 
 export function addressAnswer(address: Address): { subject: string; sentence: string } {
-  const network = isNetwork(address)
-  const report = describeIPv6(address.text, network)
+  const length = lengthOf(address)
+  const network = length < 128
+  const report = describeIPv6(address.text, length)
   const { interfaceId } = report
   const block = blockAt(address.value, address.prefix ?? 64, 6)
   const device =
@@ -102,8 +108,7 @@ export function addressAnswer(address: Address): { subject: string; sentence: st
 }
 
 export function AddressReport({ address, mac }: { address: Address; mac: MacInfo | null }) {
-  const network = isNetwork(address)
-  const report = describeIPv6(address.text, network)
+  const report = describeIPv6(address.text, lengthOf(address))
   const { interfaceId, kind } = report
   const block = blockAt(address.value, address.prefix ?? 64, 6)
   const { subject, sentence } = addressAnswer(address)
