@@ -346,7 +346,7 @@ export function arp(s: Scope, layer: Field): Next | void {
   const ipSize = s.u8("Protocol address length")
   const op = s.u16(
     "Operation",
-    (v) => `${v} (${v === 1 ? "request" : v === 2 ? "reply" : "other"})`
+    (v) => `${v} (${["", "request", "reply", "reverse request", "reverse reply"][v] || "other"})`
   )
   const readMac = (label: string) =>
     macSize === 6 ? s.mac(label) : hexBytes(s.raw(label, macSize, (b) => hexBytes(b) || "none"))
@@ -356,11 +356,17 @@ export function arp(s: Scope, layer: Field): Next | void {
       : hexBytes(s.raw(label, ipSize, (b) => hexBytes(b) || "none"))
   const senderMac = readMac("Sender MAC")
   const sender = readIp("Sender IP")
-  readMac("Target MAC")
+  const targetMac = readMac("Target MAC")
   const target = readIp("Target IP")
 
   let sentence = `ARP message ${op} from ${sender} about ${target}`
-  if (op === 1 && sender === "0.0.0.0") {
+  // rfc 903: a machine that does not know its own address, so the ip fields say nothing yet
+  if (op === 3) {
+    const whose = targetMac === senderMac ? "its own IP address" : `the IP address of ${targetMac}`
+    sentence = `Reverse ARP request: ${senderMac} asks for ${whose}`
+  } else if (op === 4) {
+    sentence = `Reverse ARP reply: ${targetMac} is ${target}`
+  } else if (op === 1 && sender === "0.0.0.0") {
     sentence = `ARP probe: ${senderMac} asks whether ${target} is free`
   } else if (sender === target) {
     sentence = `ARP announcement: ${sender} is at ${senderMac}`
@@ -370,7 +376,7 @@ export function arp(s: Scope, layer: Field): Next | void {
     sentence = `ARP reply: ${sender} is at ${senderMac}`
   }
   layer.value = sentence.slice(sentence.indexOf(": ") + 2)
-  s.packet.say("ARP", sentence)
+  s.packet.say(op === 3 || op === 4 ? "RARP" : "ARP", sentence)
   s.packet.sentence = sentence
   s.packet.name(sender, target)
   return { to: "trailer" }
@@ -419,31 +425,55 @@ export function stp(s: Scope, layer: Field): Next | void {
     inner.skip(1)
     field.value = `${hex(raw, 2)}${type === 2 ? `, ${PORT_ROLES[role]} port` : ""}${change ? ", topology change" : ""}`
   })
+  // from version 3 on, this place names the root of the sender's region, and the sender comes later
+  const regional = version >= 3 && type === 2
   const root = bridge("Root bridge")(s)
-  const cost = s.u32("Path cost to root")
-  const self = bridge("Sending bridge")(s)
+  const cost = s.u32(regional ? "Path cost to root, outside the region" : "Path cost to root")
+  let self = bridge(regional ? "Regional root" : "Sending bridge")(s)
+  let inside = 0
   s.u16("Port ID", (v) => `${hex(v)} (priority ${(v >> 12) * 16}, port ${v & 0xfff})`)
   s.u16("Message age", seconds256)
   s.u16("Max age", seconds256)
   s.u16("Hello time", seconds256)
   s.u16("Forward delay", seconds256)
+  const about = change ? " and signals a topology change" : ""
+  layer.value = `root ${root}, cost ${cost}`
+  if (regional) {
+    s.packet.say(name, `${name} message`)
+    s.packet.sentence = `${name}: a bridge in the region of ${self} reaches root ${root}${about}`
+  }
   if (version >= 2 && s.left > 0) s.u8("Version 1 length")
-  if (version >= 3 && s.left > 2) {
+  if (regional) {
+    if (s.left < 2) return { to: "trailer" }
     const size = s.u16("Version 3 length", sizeText)
-    if (size >= 51 && s.left >= 51) {
-      s.u8("Configuration format")
-      s.raw("Region name", 32, (b) => textOf(b).replace(/\.+$/, "") || "none")
-      s.u16("Revision")
-      s.raw("VLAN mapping digest", 16, (b) => hexBytes(b))
+    if (size < 64) return { to: "trailer" }
+    const end = Math.min(s.end, s.pos + size)
+    s.u8("Configuration format")
+    s.raw("Region name", 32, (b) => textOf(b).replace(/\.+$/, "") || "none")
+    s.u16("Revision")
+    s.raw("VLAN mapping digest", 16, (b) => hexBytes(b))
+    inside = s.u32("Path cost inside the region")
+    self = bridge("Sending bridge")(s)
+    s.u8("Remaining hops")
+    while (s.pos + 16 <= end) {
+      s.group(`Instance ${s.peek16(1) & 0xfff}`, 16, "", (instance, field) => {
+        instance.u8("Flags", (v) => hex(v, 2))
+        const regionalRoot = bridge("Regional root")(instance)
+        const path = instance.u32("Path cost inside the region")
+        instance.u8("Bridge priority", (v) => String((v >> 4) * 4096))
+        instance.u8("Port priority", (v) => String((v >> 4) * 16))
+        instance.u8("Remaining hops")
+        field.value = `root ${regionalRoot}, cost ${path}`
+      })
     }
   }
   const isRoot = root === self
-  layer.value = isRoot ? `root is ${root}` : `root ${root}, cost ${cost}`
-  const about = change ? " and signals a topology change" : ""
+  const path = regional ? `${cost} outside its region and ${inside} inside` : String(cost)
+  layer.value = isRoot ? `root is ${root}` : `root ${root}, cost ${path}`
   s.packet.say(name, `${name} from ${self}`)
   s.packet.sentence = isRoot
     ? `${name}: bridge ${self} says it is the root${about}`
-    : `${name}: bridge ${self} reaches root ${root} at cost ${cost}${about}`
+    : `${name}: bridge ${self} reaches root ${root} at cost ${path}${about}`
   return { to: "trailer" }
 }
 
@@ -693,6 +723,9 @@ export function lacp(s: Scope, layer: Field): Next | void {
   }
   layer.value = `${seen[0]} with ${seen[1]}`
   s.packet.say("LACP", "LACP")
-  s.packet.sentence = `LACP: ${seen[0]} is bundling links with ${seen[1]}`
+  // 802.1ax: a system of zeros stands for a partner that has not been heard yet
+  s.packet.sentence = seen[1].startsWith("00:00:00:00:00:00")
+    ? `LACP: ${seen[0]} offers to bundle links, and has heard no partner yet`
+    : `LACP: ${seen[0]} is bundling links with ${seen[1]}`
   if (s.left > 0) s.raw("Collector and padding", s.left, (b) => preview(b))
 }

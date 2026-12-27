@@ -123,12 +123,15 @@ export function readAlgorithm(node: DerNode): SignatureAlgorithm {
   const parameters = node.children[1]?.children ?? []
   const field = (n: number) => parameters.find((child) => child.tag === context(n))?.children[0]
   const hash = field(0)
+  const mask = field(1)?.children[1]
   const salt = field(2)
   const name = hash ? HASH_OIDS[readOid(hash.children[0])] : "SHA-1"
+  const maskName = mask ? HASH_OIDS[readOid(mask.children[0])] : "SHA-1"
   return {
     ...algorithm,
     name: `${name ?? "Unknown hash"} with RSA-PSS`,
-    scheme: name ? "rsa-pss" : "other",
+    // rfc 4055 lets the mask use another hash; webcrypto cannot check that
+    scheme: name && name === maskName ? "rsa-pss" : "other",
     hash: name,
     saltLength: salt ? readSmallInteger(salt) : 20,
     broken: name === "SHA-1",
@@ -358,9 +361,8 @@ export function readSigningRequest(node: DerNode): SigningRequest {
 
 // names a client matches against; browsers stopped reading the common name in 2017
 export function serverNames(item: Pick<Signed, "extensions">): string[] {
-  return item.extensions.names.flatMap(({ kind, value }) =>
-    kind === "dns" || kind === "ip" ? [value] : []
-  )
+  const names = item.extensions.names.filter(({ kind }) => kind === "dns" || kind === "ip")
+  return [...new Set(names.map(({ value }) => value))]
 }
 
 export function displayName(item: Pick<Signed, "extensions" | "subject">): string {

@@ -1,15 +1,18 @@
 import type { Finding } from "@/lib/findings"
 import {
+  attribute,
   displayName,
   isCa,
   partyName,
   serverNames,
   type Certificate,
+  type DistinguishedName,
+  type Extensions,
   type SigningRequest,
 } from "./certificate"
 import { dateState, formatDay, formatMinute, lifetimeDays, plural, validityText } from "./dates"
 import type { PublicKey } from "./keys"
-import { listNames } from "./names"
+import { coversHost, isAddress, listNames } from "./names"
 
 export function keyFinding(key: Pick<PublicKey, "type" | "bits" | "label">): Finding | null {
   const weak =
@@ -40,7 +43,9 @@ export function lifetimeLimit(issuedAt: number): number | null {
   return LIFETIMES.find(([since]) => issuedAt >= since)?.[1] ?? null
 }
 
-const APPLE_LIMIT = 825
+// support.apple.com/103769: counted for certificates issued after 1 july 2019
+const overAppleLimit = (validity: { validFrom: number; validTo: number }) =>
+  lifetimeDays(validity) > 825 && validity.validFrom > Date.UTC(2019, 6, 1)
 
 export function lifetimeFinding(validity: { validFrom: number; validTo: number }): Finding | null {
   const days = lifetimeDays(validity)
@@ -48,12 +53,11 @@ export function lifetimeFinding(validity: { validFrom: number; validTo: number }
   if (limit === null || days <= limit) return null
   return {
     id: "lifetime",
-    severity: days > APPLE_LIMIT ? "risk" : "improve",
+    severity: overAppleLimit(validity) ? "risk" : "improve",
     title: `It is valid for ${plural(days, "day")}, longer than the ${limit} a public CA may issue`,
-    why:
-      days > APPLE_LIMIT
-        ? "A private CA can do this, but Apple devices refuse any server certificate over 825 days."
-        : "Fine from a private CA. From a public one, browsers would reject it.",
+    why: overAppleLimit(validity)
+      ? "A private CA can do this, but Apple devices refuse any server certificate over 825 days."
+      : "Fine from a private CA. From a public one, browsers would reject it.",
   }
 }
 
@@ -85,12 +89,34 @@ export function dateFinding(
   }
 }
 
+const isForServers = ({ purposes }: Extensions) => purposes?.includes("TLS server") === true
+
+// openssl req -x509 makes every certificate a ca, also one meant for a single server
+const allowsServers = (extensions: Extensions) =>
+  !extensions.purposes || isForServers(extensions) || extensions.purposes.includes("Any purpose")
+
+const mayServe = (extensions: Extensions) => !extensions.ca?.isCa && allowsServers(extensions)
+
+// spiffe asks for the server purpose too, and names a workload, not a host
+const needsHost = (extensions: Extensions) =>
+  isForServers(extensions) && !extensions.names.some(({ value }) => value.startsWith("spiffe://"))
+
+// rfc 9110 4.3.5: a client looks for an address only among the ip address entries
+function strayAddresses({ names }: Extensions): string[] {
+  const of = (wanted: string) =>
+    names.filter(({ kind }) => kind === wanted).map(({ value }) => value)
+  return of("dns").filter((name) => isAddress(name) && !coversHost(of("ip"), name))
+}
+
+const asDnsName = (addresses: readonly string[]) =>
+  `${listNames(addresses)} as ${addresses.length > 1 ? "DNS names, not as IP addresses" : "a DNS name, not as an IP address"}`
+
+const ADDRESS_ENTRIES = "Clients look for an address only among the IP address entries"
+
 export function certificateFindings(certificate: Certificate, now: number): Finding[] {
   const { extensions, signatureAlgorithm } = certificate
-  const { purposes } = extensions
   const ca = isCa(certificate)
-  const server =
-    !ca && (!purposes || purposes.includes("TLS server") || purposes.includes("Any purpose"))
+  const server = mayServe(extensions)
   const dates = dateFinding(certificate, now)
   const findings: (Finding | null)[] = [
     dates && ca && now > certificate.validTo
@@ -117,11 +143,36 @@ export function certificateFindings(certificate: Certificate, now: number): Find
     })
   }
   if (server && serverNames(certificate).length === 0) {
+    findings.push(
+      extensions.names.length === 0
+        ? {
+            id: "names",
+            severity: "broken",
+            title: "It lists no subject alternative names",
+            why: "Browsers ignore the common name and match only this list, so they refuse it for every site.",
+          }
+        : needsHost(extensions)
+          ? {
+              id: "names",
+              severity: "broken",
+              title: "It lists no host name or address",
+              why: "It is meant for TLS servers, but browsers ignore the common name and the names it lists are of another kind, so they refuse it for every site.",
+            }
+          : {
+              id: "names",
+              severity: "info",
+              title: "It lists no host name or address",
+              why: "Browsers refuse it for every site. A certificate for a person or a service does not need one.",
+            }
+    )
+  }
+  const stray = strayAddresses(extensions)
+  if (allowsServers(extensions) && stray.length > 0) {
     findings.push({
-      id: "names",
-      severity: "broken",
-      title: "It lists no subject alternative names",
-      why: "Browsers ignore the common name and match only this list, so they refuse it for every site.",
+      id: "address-names",
+      severity: stray.length === serverNames(certificate).length ? "broken" : "risk",
+      title: `It lists ${asDnsName(stray)}`,
+      why: `${ADDRESS_ENTRIES}, so they refuse this certificate when they connect to ${listNames(stray)}. Have it reissued with ${listNames(stray.map((address) => `IP:${address}`))}.`,
     })
   }
   if (certificate.selfIssued && !ca) {
@@ -130,6 +181,18 @@ export function certificateFindings(certificate: Certificate, now: number): Find
       severity: "risk",
       title: "It is self-signed",
       why: "Only devices that were told to trust this exact certificate will accept it.",
+    })
+  }
+  if (certificate.selfIssued && ca && allowsServers(extensions) && serverNames(certificate)[0]) {
+    findings.push({
+      id: "self-signed",
+      severity: "info",
+      title: "It is self-signed and also names a host",
+      why: `If a server uses it, only devices that were told to trust it will accept it.${
+        overAppleLimit(certificate)
+          ? ` Apple devices refuse any server certificate over 825 days, and this one is valid for ${plural(lifetimeDays(certificate), "day")}.`
+          : ""
+      }`,
     })
   }
   if (extensions.mustStaple) {
@@ -153,15 +216,55 @@ export function certificateFindings(certificate: Certificate, now: number): Find
   return findings.filter((finding): finding is Finding => finding !== null)
 }
 
+const HOST_NAME =
+  /^(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/i
+// anything else means something to a shell or to -subj itself
+const PLAIN = /^[\w .,:@*()&'-]+$/
+
+// none when the name is not a host, or cannot be put in a command safely
+function requestCommand(
+  { attributes }: DistinguishedName,
+  hosts: readonly string[]
+): string | undefined {
+  if (!hosts.every((host) => isAddress(host) || HOST_NAME.test(host))) return undefined
+  if (!attributes.every(({ value }) => PLAIN.test(value))) return undefined
+  const subject = attributes.map(({ label, value }) => `/${label}=${value}`).join("")
+  const names = hosts.map((host) => `${isAddress(host) ? "IP" : "DNS"}:${host}`).join(",")
+  return `openssl req -new -key private.key -subj "${subject}" -addext "subjectAltName=${names}" -out request.csr`
+}
+
 export function requestFindings(request: SigningRequest): Finding[] {
   const findings: (Finding | null)[] = [keyFinding(request.key)]
-  if (serverNames(request).length === 0) {
+  const { extensions } = request
+  const none = extensions.names.length === 0
+  if (
+    mayServe(extensions) &&
+    serverNames(request).length === 0 &&
+    (none || needsHost(extensions))
+  ) {
     findings.push({
       id: "names",
       severity: "improve",
-      title: "It asks for no subject alternative names",
-      why: "Many CAs copy the common name over, but a private CA may not, and browsers match only this list.",
-      fix: `openssl req -new -key private.key -subj "/CN=${displayName(request)}" -addext "subjectAltName=DNS:${displayName(request)}" -out request.csr`,
+      title: `It asks for no ${none ? "subject alternative names" : "host name or address"}`,
+      why: none
+        ? "Many CAs copy the common name over, but a private CA may not, and browsers match only this list."
+        : "It asks for a TLS server certificate, but the names it lists are of another kind, and browsers match only host names and addresses.",
+      fix: requestCommand(request.subject, [attribute(request.subject, "CN") ?? ""]),
+    })
+  }
+  const stray = strayAddresses(extensions)
+  if (allowsServers(extensions) && stray.length > 0) {
+    findings.push({
+      id: "address-names",
+      severity: "risk",
+      title: `It asks for ${asDnsName(stray)}`,
+      why: `${ADDRESS_ENTRIES}, so a certificate made from this request is refused when they connect to ${listNames(stray)}.`,
+      // the command would leave out a ca flag and any other kind of name
+      fix:
+        !extensions.ca?.isCa &&
+        extensions.names.every(({ kind }) => kind === "dns" || kind === "ip")
+          ? requestCommand(request.subject, serverNames(request))
+          : undefined,
     })
   }
   if (request.challengePassword) {
@@ -183,15 +286,21 @@ export function requestFindings(request: SigningRequest): Finding[] {
   return findings.filter((finding): finding is Finding => finding !== null)
 }
 
+/** "for a.com and b.com", from the names a client accepts */
+export function purposeOf(item: Certificate | SigningRequest): string {
+  const stray = strayAddresses(item.extensions)
+  const names = serverNames(item).filter((name) => !stray.includes(name))
+  if (names.length === 0 && stray.length > 0) return `that lists ${asDnsName(stray)}`
+  return `for ${names.length > 0 ? listNames(names) : displayName(item)}`
+}
+
 export function certificateSentence(certificate: Certificate, now: number): string {
-  const names = serverNames(certificate)
-  const who = names.length > 0 ? listNames(names) : displayName(certificate)
   const issuer = certificate.selfIssued
     ? "signed by itself"
     : `issued by ${partyName(certificate.issuer)}`
-  const role = isCa(certificate) ? "a CA certificate for" : "a certificate for"
+  const role = isCa(certificate) ? "a CA certificate" : "a certificate"
   const state = dateState(certificate, now)
   const until =
     state === "current" || state === "soon" ? `, until ${formatDay(certificate.validTo)}` : ""
-  return `This is ${role} ${who}, ${issuer}. ${validityText(certificate, now)}${until}.`
+  return `This is ${role} ${purposeOf(certificate)}, ${issuer}. ${validityText(certificate, now)}${until}.`
 }

@@ -227,7 +227,8 @@ export function decodeCaptured(
   const size = end - start
   const packet = decodePacket(
     bytes.subarray(start, end),
-    first === "auto" ? linkLayer(link) : first
+    first === "auto" ? linkLayer(link) : first,
+    Math.max(0, original - size)
   )
   if (first === "auto" && packet.firstLayer === "unknown" && link !== NO_LINK) {
     packet.protocol = LINKS[link]?.[0] ?? `Link type ${link}`

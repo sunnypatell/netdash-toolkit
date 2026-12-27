@@ -72,6 +72,14 @@ describe("digests", () => {
     expect(isMoneroAddress(monero)).toBe(true)
     expect(isMoneroAddress(`${monero.slice(0, -1)}B`)).toBe(false)
   })
+
+  it("finds monero addresses that carry a payment id", () => {
+    // the example in monero's own documentation
+    const integrated =
+      "4LL9oSLmtpccfufTMvppY6JwXNouMBzSkbLYfpAV5Usx3skxNgYeYTRj5UzqtReoS44qo9mtmXCqY45DJ852K5Jv2bYXZKKQePHES9khPK"
+    expect(find(`pay ${integrated} now`, "xmr")).toMatchObject([{ value: integrated }])
+    expect(find(`pay ${integrated.slice(0, -1)}L now`, "xmr")).toEqual([])
+  })
 })
 
 describe("undoing disguises", () => {
@@ -87,6 +95,7 @@ describe("undoing disguises", () => {
     ["admin (at) evil (dot) com", "admin@evil.com"],
     ["1.2.3[.]4", "1.2.3.4"],
     ["2001[:]db8[:]:1", "2001:db8::1"],
+    ["2001[:]db8[::]1", "2001:db8::1"],
   ])("%s", (written, plain) => {
     expect(refangText(written)).toBe(plain)
   })
@@ -200,6 +209,8 @@ describe("network indicators", () => {
 
   it("reads the other ways to write an address", () => {
     expect(find("::ffff:45.155.205.9", "ipv4")).toMatchObject([{ value: "45.155.205.9" }])
+    expect(values("http://[::ffff:45.155.205.9]/a", "ipv4")).toEqual(["45.155.205.9"])
+    expect(values("::ffff:45.155.205.0/120", "cidr")).toEqual(["45.155.205.0/24"])
     expect(find("9.205.155.45.in-addr.arpa", "ipv4")).toMatchObject([{ value: "45.155.205.9" }])
     expect(kept("7.0.0.45.static.isp.net")).toEqual(["7.0.0.45.static.isp.net"])
     expect(find("[2a0b:f4c2::7]:443", "ipv6")).toMatchObject([
@@ -346,6 +357,26 @@ describe("hashes, ids and paths", () => {
       "C:\\Users\\J D\\Desktop\\Invoice 2024.exe",
     ])
     expect(values("C:\\Temp\\a.exe then b.exe", "path")).toEqual(["C:\\Temp\\a.exe"])
+    const oddFolder = "C:\\Program Files\\Acme, Inc\\run.exe"
+    expect(values(oddFolder, "path")).toEqual([oddFolder])
+  })
+
+  it("splits a list of paths and reads the server of a share", () => {
+    const paths = ["C:\\ProgramData\\a.dll", "\\\\45.77.1.2\\c$\\a.dll", "%APPDATA%\\b.dll"]
+    for (const list of [
+      paths.join(", "),
+      paths.join("; "),
+      paths.join(","),
+      `"${paths.join(", ")}"`,
+    ]) {
+      expect(values(`Dropped files: ${list}`, "path")).toEqual(paths)
+      expect(values(list, "ipv4")).toEqual(["45.77.1.2"])
+    }
+    expect(find("\\\\evil.com@SSL@8443\\DavWWWRoot\\x.js", "domain")).toMatchObject([
+      { value: "evil.com", ports: [8443] },
+    ])
+    expect(values("\\\\fileserver\\share\\a.dll", "domain")).toEqual([])
+    expect(defangText(paths[1])).toBe("\\\\45[.]77[.]1[.]2\\c$\\a.dll")
   })
 })
 

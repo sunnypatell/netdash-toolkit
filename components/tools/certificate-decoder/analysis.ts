@@ -1,10 +1,21 @@
 import type { Finding } from "@/lib/findings"
 import { displayName, isCa, partyName, serverNames, type Certificate } from "@/lib/x509/certificate"
-import { buildChains, chainFindings, isInOrder, matchFindings, type Chain } from "@/lib/x509/chain"
+import {
+  buildChains,
+  chainFindings,
+  isInOrder,
+  matchFindings,
+  signsItself,
+  type Chain,
+} from "@/lib/x509/chain"
 import { daysBetween, formatMinute, plural, validityText } from "@/lib/x509/dates"
 import type { Decoded } from "@/lib/x509/decode"
-import { certificateFindings, certificateSentence, requestFindings } from "@/lib/x509/inspect"
-import { listNames } from "@/lib/x509/names"
+import {
+  certificateFindings,
+  certificateSentence,
+  purposeOf,
+  requestFindings,
+} from "@/lib/x509/inspect"
 import { fingerprintsOf, verifySignature, type Fingerprints } from "@/lib/x509/verify"
 
 export interface Entry {
@@ -70,10 +81,8 @@ function severalSentence(certificates: readonly Certificate[], chains: number, n
 function sentenceFor(items: Entry["item"][]): string {
   const request = items.find((item) => item.kind === "request")
   if (request) {
-    const names = serverNames(request)
-    const who = names.length > 0 ? listNames(names) : displayName(request)
     const { label } = request.key
-    return `This is a signing request for ${who}, with ${article(label)} ${label} key.`
+    return `This is a signing request ${purposeOf(request)}, with ${article(label)} ${label} key.`
   }
   const [first] = items
   if (first.kind === "private-key") {
@@ -87,7 +96,15 @@ function sentenceFor(items: Entry["item"][]): string {
 }
 
 export async function analyse(items: readonly Decoded[], now: number): Promise<Analysis> {
-  const readable = items.filter((item) => item.kind !== "unreadable")
+  const readable = await Promise.all(
+    items
+      .filter((item) => item.kind !== "unreadable")
+      .map(async (item) =>
+        isCertificate(item) && item.selfIssued && !(await signsItself(item))
+          ? { ...item, selfIssued: false }
+          : item
+      )
+  )
   const broken = items.filter((item) => item.kind === "unreadable")
   if (readable.length === 0) {
     const [first] = broken
@@ -134,7 +151,16 @@ export async function analyse(items: readonly Decoded[], now: number): Promise<A
     findings.push(
       ...requestFindings(item).map((finding) => ({ ...finding, id: `r${index}-${finding.id}` }))
     )
-    if ((await verifySignature(item, item.key)) === "invalid") {
+    const proof = await verifySignature(item, item.key)
+    if (proof === "unchecked") {
+      findings.push({
+        id: `r${index}-proof`,
+        severity: "unknown",
+        title: "This browser cannot check the signature of the request",
+        why: "A change made after it was signed would not show here.",
+      })
+    }
+    if (proof === "invalid") {
       findings.push({
         id: `r${index}-proof`,
         severity: "broken",

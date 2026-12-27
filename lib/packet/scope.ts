@@ -1,7 +1,7 @@
 import type { Finding, Severity } from "@/lib/findings"
 import { nonPublicReason } from "@/lib/net/target"
 import { onesSum, pseudoSum } from "./checksum"
-import { endpointText, hex, ipText, macText, plural } from "./format"
+import { endpointText, hex, ipText, macText, plural, sizeText } from "./format"
 import { macNote } from "./mac"
 import type { Field, FirstLayer } from "./types"
 
@@ -35,6 +35,8 @@ interface Flow {
   destination: Endpoint
 }
 
+export const FRAGMENT = "this is one fragment of a larger packet"
+
 interface PseudoHeader {
   source: Uint8Array
   destination: Uint8Array
@@ -67,6 +69,8 @@ export class Packet {
   private whole: string | null = null
   // an ip length that fits proves the bytes after it are not cut by the capture
   bounded = false
+  // bytes the ip length counts past the end of the capture
+  missing = 0
   // what carries the rest of the message, when a short read is expected
   continued: "segment" | "fragment" | null = null
   // broken structures so far; past a few, the header is noise and reading on helps nobody
@@ -76,7 +80,9 @@ export class Packet {
 
   constructor(
     readonly bytes: Uint8Array,
-    readonly firstLayer: FirstLayer
+    readonly firstLayer: FirstLayer,
+    // bytes the capture file says it left out
+    readonly lost = 0
   ) {}
 
   get detail() {
@@ -103,6 +109,16 @@ export class Packet {
     this.what = what
     this.detail = detail
     this.sentence = null
+  }
+
+  // why a checksum over the rest of the ip packet cannot be checked
+  get cutReason() {
+    if (this.missing === 0) return null
+    return this.continued ? "the rest is in a later fragment" : "the capture is cut short"
+  }
+
+  dataText(size: number) {
+    return `${sizeText(size)} of data${this.pseudo?.blocked === FRAGMENT ? " in this fragment" : ""}`
   }
 
   report(severity: Severity, title: string, extra: Partial<Finding> = {}) {

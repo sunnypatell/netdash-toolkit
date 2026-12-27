@@ -70,6 +70,9 @@ const OPTIONS: Record<number, [name: string, kind?: Kind]> = {
 }
 const optionName = (code: number) => OPTIONS[code]?.[0] ?? `Option ${code}`
 
+// a client may send only the start of its name, without the zero that ends it (rfc 4702)
+const partialName = (b: Uint8Array) => plainNames(Uint8Array.from([...b, 0]))[0] ?? "empty"
+
 const RELAY: Record<number, string> = {
   1: "Circuit ID",
   2: "Remote ID",
@@ -78,7 +81,8 @@ const RELAY: Record<number, string> = {
   11: "Server override",
 }
 
-function readValue(s: Scope, code: number, item: Field) {
+// search: the bytes of option 119 so far, since a long list goes on in a second one (rfc 3397)
+function readValue(s: Scope, code: number, item: Field, search: number[]) {
   const kind = OPTIONS[code]?.[1]
   const size = s.left
   if (size === 0) return
@@ -102,9 +106,9 @@ function readValue(s: Scope, code: number, item: Field) {
     s.u8("Hardware type", () => "1 (Ethernet)")
     item.value = s.mac("MAC")
   } else if (code === 81 && size > 3) {
-    s.u8("Flags", (v) => hex(v, 2))
+    const flags = s.u8("Flags", (v) => hex(v, 2))
     s.u16("Response codes", (v) => hex(v))
-    s.raw("Name", s.left, (b) => (item.value = textOf(b)))
+    s.raw("Name", s.left, (b) => (item.value = flags & 4 ? partialName(b) : textOf(b)))
   } else if (code === 82) {
     const parts: string[] = []
     while (s.left >= 2) {
@@ -119,7 +123,12 @@ function readValue(s: Scope, code: number, item: Field) {
     }
     item.value = parts.join(", ")
   } else if (code === 119) {
-    s.raw("Domains", size, (b) => (item.value = plainNames(b).join(", ")))
+    const before = plainNames(Uint8Array.from(search)).length
+    s.raw("Domains", size, (b) => {
+      search.push(...b)
+      const names = plainNames(Uint8Array.from(search)).slice(before)
+      return (item.value = names.join(", ") || "goes on in the next option")
+    })
   } else if (code === 121 || code === 249) {
     const routes: string[] = []
     while (s.left > 0) {
@@ -180,6 +189,7 @@ export function dhcp(s: Scope, layer: Field): Next | void {
   s.u32("Magic cookie", (v) => `${hex(v, 8)} (DHCP)`)
 
   const seen: Record<number, string> = {}
+  const search: number[] = []
   while (s.left > 0) {
     const code = s.peek()
     if (code === 0) {
@@ -198,7 +208,7 @@ export function dhcp(s: Scope, layer: Field): Next | void {
     s.group(optionName(code), s.peek(1) + 2, "", (option, item) => {
       option.u8("Option")
       option.u8("Length", sizeText)
-      readValue(option, code, item)
+      readValue(option, code, item, search)
     })
     seen[code] ??= s.fields[s.fields.length - 1].value
   }
@@ -305,13 +315,17 @@ function v6Options(s: Scope, found: string[], depth = 0) {
         const status = option.u16("Code")
         item.value = status === 0 ? "success" : `code ${status}`
         if (option.left > 0) item.value += `, ${textOf(option.raw("Message", option.left, textOf))}`
+      } else if (code === 39 && option.left > 1) {
+        option.u8("Flags", (v) => hex(v, 2))
+        option.raw("Name", option.left, (b) => (item.value = partialName(b)))
       } else if (option.left > 0) {
         const id = code === 1 || code === 2
         option.raw("Value", option.left, (b) => (item.value = id ? hexBytes(b) : preview(b)))
       }
       if ([3, 4, 5, 25, 26].includes(code) && option.left >= 4 && depth < 4) {
+        const before = found.length
         v6Options(option, found, depth + 1)
-        if (!item.value) item.value = found.join(", ")
+        if (!item.value) item.value = found.slice(before).join(", ")
       }
     })
   }

@@ -107,6 +107,10 @@ describe("header fields", () => {
     expect(decodeWords("=?UTF-8?Q?caf=C3?=\n =?UTF-8?Q?=A9_bar?= open")).toBe("café bar open")
     expect(decodeWords("=?iso-8859-1?q?Andr=E9?= x")).toBe("André x")
     expect(decodeWords("=?iso-2022-jp?B?GyRCRnxLXBsoQg==?=")).toBe("日本")
+    // each japanese word switches back to ascii, and joining two would leave a stray character
+    expect(
+      decodeWords("=?iso-2022-jp?B?GyRCRnxLXBsoQg==?=\n =?iso-2022-jp?B?GyRCRnxLXBsoQg==?=")
+    ).toBe("日本日本")
     expect(decodeWords("=?no-such-charset?Q?abc?=")).toBe("=?no-such-charset?Q?abc?=")
   })
 
@@ -118,6 +122,13 @@ describe("header fields", () => {
     expect(parseMailboxes("<>")).toEqual([{ name: "", address: "", domain: null }])
     expect(parseMailboxes("undisclosed-recipients:;")).toEqual([])
     expect(parseMailboxes("team: a@x.example, b@x.example;")).toHaveLength(2)
+    expect(
+      parseMailboxes(`c@x.example, "The team": "Doe, Jane" <a@x.example>, b@x.example;`)
+    ).toMatchObject([
+      { name: "", address: "c@x.example" },
+      { name: "Doe, Jane", address: "a@x.example" },
+      { name: "", address: "b@x.example" },
+    ])
     expect(parseMailboxes("Doe, Jane <jane@example.com>")).toEqual([
       { name: "Doe, Jane", address: "jane@example.com", domain: "example.com" },
     ])
@@ -233,6 +244,16 @@ describe("received lines", () => {
       "qmail",
       `from unknown (HELO mail.example.org) (198.51.100.7) by mx.example.net with SMTP; 5 Mar 2024 12:00:00 -0000`,
       { from: { helo: "mail.example.org", reverse: null, ip: "198.51.100.7" }, protocol: "SMTP" },
+    ],
+    [
+      "an ipv4 peer of a server that listens on ipv6",
+      `from mail.example.org (mail.example.org [::ffff:198.51.100.7]) by mx.example.net with ESMTPS id 1; Tue, 5 Mar 2024 12:00:00 +0000`,
+      { from: { ip: "198.51.100.7", scope: "documentation" } },
+    ],
+    [
+      "a private peer written the same way",
+      `from app (unknown [IPv6:::ffff:10.0.0.5]) by mx.example.net with ESMTP id 1; Tue, 5 Mar 2024 12:00:00 +0000`,
+      { from: { ip: "10.0.0.5", scope: "private" } },
     ],
     [
       "fetchmail, address without parentheses",
@@ -379,6 +400,45 @@ describe("what the headers cannot settle", () => {
     const verdict = readVerdict(report)
     expect(verdict.state).toBe("unconfirmed")
     expect(verdict.sentence).toContain("SPF passed only for mailer.example.org")
+  })
+
+  it("tells a signature that failed from one that could not be compared", () => {
+    const detail = (result: string) =>
+      readMessage(
+        [
+          `Authentication-Results: mx.example.net; dkim=${result} header.d=example.org`,
+          "Received: from a.example.org (a.example.org [198.2.128.4]) by mx.example.net with ESMTPS id 1; Tue, 5 Mar 2024 12:00:00 +0000",
+          "From: a@example.org",
+        ].join("\n")
+      )!.auth.dkim[0].detail
+    expect(detail("fail (body hash did not verify)")).toContain("the message changed on the way")
+    expect(detail("fail (no key for signature)")).toBe(
+      "The signature of example.org could not be confirmed (no key for signature). That does not show that the message changed on the way."
+    )
+    expect(detail("policy (weak key)")).toContain("the receiver does not accept that signature")
+  })
+
+  it("explains microsoft's codes the way microsoft does", () => {
+    const meanings = (codes: string) =>
+      readFilters(
+        readMessage(
+          [
+            `Authentication-Results: spf=pass; compauth=${codes}`,
+            "Received: from a.example.org (198.2.128.4) by AM0.mail.protection.outlook.com (10.1.1.1) with Microsoft SMTP Server; Tue, 5 Mar 2024 12:00:00 +0000",
+            "X-Forefront-Antispam-Report: SFV:SKI;SCL:-1;",
+            "From: a@example.org",
+          ].join("\n")
+        )!
+      ).map((note) => note.meaning)
+    expect(meanings("fail reason=000")).toContain(
+      "failed, and the domain asks for such mail to be quarantined or rejected"
+    )
+    expect(meanings("pass reason=703")).toEqual(
+      expect.arrayContaining([
+        "passed on the history of this sending system",
+        "not filtered: an allowed IP address or internal mail",
+      ])
+    )
   })
 
   it("lets the reader claim the filter in front of their mail server", () => {
