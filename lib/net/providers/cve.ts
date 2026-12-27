@@ -109,6 +109,7 @@ interface CnaVersion {
   lessThan?: string
   lessThanOrEqual?: string
   status?: string
+  changes?: { at: string; status: string }[]
 }
 
 interface CnaAffected {
@@ -194,8 +195,8 @@ function versionText(match: CpeMatch, exact: string | undefined, update: string 
   if (until) return `before ${until}`
   if (last) return `up to ${last}`
   if (from) return after ? `${after}${from}` : `${from} and later`
-  if (isAny(exact)) return "all versions"
-  return isAny(update) ? exact! : `${exact} ${update}`
+  // windows 7 has no version of its own there, only a service pack
+  return [exact, update].filter((part) => !isAny(part)).join(" ") || "all versions"
 }
 
 const byVersion = new Intl.Collator("en", { numeric: true })
@@ -232,17 +233,33 @@ function cpeAffected(configurations: NvdCve["configurations"] = []): AffectedPro
 const isPlaceholder = (text: string | undefined) =>
   !text || /^(?:n\/a|unspecified|unknown|\*|-)$/i.test(text)
 
-function cnaVersion({ version, lessThan, lessThanOrEqual }: CnaVersion): string {
+const either = new Intl.ListFormat("en", { type: "disjunction" })
+
+function cnaVersion({ version, lessThan, lessThanOrEqual, status, changes }: CnaVersion): string {
   const from = isPlaceholder(version) || version === "0" ? null : version
-  if (lessThan && lessThan !== "*") {
+  if (lessThan && !lessThan.endsWith("*")) {
     return from ? `from ${from}, before ${lessThan}` : `before ${lessThan}`
   }
-  if (lessThanOrEqual && lessThanOrEqual !== "*") {
+  if (lessThanOrEqual && !lessThanOrEqual.endsWith("*")) {
     return from ? `${from} to ${lessThanOrEqual}` : `up to ${lessThanOrEqual}`
   }
-  if (lessThan || lessThanOrEqual) return from ? `${from} and later` : "all versions"
-  return from ?? "versions not stated"
+  const end = lessThan ?? lessThanOrEqual
+  if (!end) return from ?? "versions not stated"
+  // a range without an end says where it was fixed in a list beside it
+  const fixes = (changes ?? []).filter((change) => change.status === "unaffected")
+  const fixed =
+    status === "affected" && fixes.length > 0
+      ? `, fixed in ${either.format(fixes.map(({ at }) => at))}`
+      : ""
+  // "1.*" is the whole 1.x branch; other patterns, such as "log4j-core*", are no version
+  if (/^v?\d/i.test(end)) return `${from ? `${from} to` : "up to"} ${end}${fixed}`
+  return `${from ? `${from} and later` : "all versions"}${fixed}`
 }
+
+const endsSomewhere = ({ lessThan, lessThanOrEqual, status, changes = [] }: CnaVersion) =>
+  status === "affected" &&
+  (/\d/.test(lessThan ?? lessThanOrEqual ?? "") ||
+    changes.some((change) => change.status === "unaffected"))
 
 function cnaAffected(entries: readonly CnaAffected[] = []): AffectedProduct[] {
   return group(
@@ -252,12 +269,14 @@ function cnaAffected(entries: readonly CnaAffected[] = []): AffectedProduct[] {
       const name = isPlaceholder(vendor) ? named! : productName(vendor!, named!)
       const inState = (status: string) =>
         versions.filter((version) => version.status === status).map(cnaVersion)
-      if (defaultStatus !== "affected") {
+      // here the record lists what is safe, and everything it leaves out is affected
+      const safe = defaultStatus === "affected" ? inState("unaffected") : []
+      if (safe.length > 0) return [[name, `all except ${safe.join(", ")}`] as const]
+      // some list what is affected and where that ends instead, which says more than the default
+      if (defaultStatus !== "affected" || versions.some(endsSomewhere)) {
         return inState("affected").map((version) => [name, version] as const)
       }
-      // here the record lists what is safe, and everything it leaves out is affected
-      const safe = inState("unaffected")
-      return [[name, safe.length > 0 ? `all except ${safe.join(", ")}` : "all versions"] as const]
+      return [[name, "all versions"] as const]
     })
   )
 }

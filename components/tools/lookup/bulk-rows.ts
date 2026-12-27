@@ -3,8 +3,10 @@ import { cymruAs, cymruOrigin, lengthOf } from "@/lib/net/providers/cymru"
 import { countryName } from "@/lib/net/providers/geo"
 import { routeOf, splitHolder } from "@/lib/net/providers/ripestat"
 import { limiter } from "@/lib/net/providers/shared"
+import { endSentence } from "@/lib/net/rdap/describe"
 import { NetError, describeNetError } from "@/lib/net/request"
 import { targetText, type Target } from "@/lib/net/target"
+import { asnOwner } from "./network-record"
 import { specialAsn, specialSpace } from "./request"
 
 export interface BulkRow {
@@ -34,7 +36,7 @@ const blank = (text: string): BulkRow => ({
 async function holderOf(asn: number, signal: AbortSignal): Promise<string | null> {
   const known = await cymruAs(asn, signal).catch(() => null)
   signal.throwIfAborted()
-  return known && splitHolder(known.holder).name
+  return splitHolder(known?.holder)?.name ?? null
 }
 
 async function addressRow(row: BulkRow, address: string, signal: AbortSignal): Promise<BulkRow> {
@@ -90,14 +92,17 @@ async function lookUp(target: Target, signal: AbortSignal): Promise<BulkRow> {
     case "asn": {
       const special = specialAsn(target.asn)
       if (special) return { ...row, state: "done", note: "Reserved number" }
-      const known = await cymruAs(target.asn, signal)
-      if (!known) return { ...row, state: "done", note: "Not assigned" }
+      const [{ assigned, holder }, known] = await Promise.all([
+        asnOwner(target.asn, signal),
+        cymruAs(target.asn, signal).catch(() => null),
+      ])
+      if (!assigned) return { ...row, state: "done", note: "Not assigned" }
       return {
         ...row,
         state: "done",
         asns: [target.asn],
-        holder: splitHolder(known.holder).name,
-        country: known.country && countryName(known.country),
+        holder: holder?.name ?? null,
+        country: known?.country ? countryName(known.country) : null,
       }
     }
     case "domain": {
@@ -156,7 +161,7 @@ export function bulkVerdict(rows: readonly BulkRow[], busy: boolean): string {
     top.length > 1
       ? `${share} across ${top.length} networks. Most common: ${leaders.join(", ")}.`
       : top.length === 1
-        ? `${share} on one network: ${top[0][0]}.`
+        ? endSentence(`${share} on one network: ${top[0][0]}`)
         : total > waiting + failed && "None of the entries checked is on a public network.",
     failed > 0 && `${failed} could not be checked.`,
     waiting > 0 && `Stopped with ${waiting} left to check.`,

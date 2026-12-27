@@ -396,6 +396,11 @@ export const VARIABLE_HOSTS: readonly Omit<Service, "host" | "home" | "credit">[
     receives: "the domain you look up",
   },
   {
+    name: "The national address registry",
+    purpose: "who holds an address or AS number of Brazil, Indonesia, Japan, South Korea or Taiwan",
+    receives: "the address, prefix or AS number you look up",
+  },
+  {
     name: "The site you enter",
     purpose: "whether your own browser can reach it, in Is It Me or the Network?",
     receives: "one or two page requests from your browser",

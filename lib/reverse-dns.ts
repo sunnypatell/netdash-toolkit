@@ -13,11 +13,11 @@ export function reverseDnsName(input: string): string | null {
 
 export interface PtrName {
   name: string
-  // the name resolves back to the address; null when that could not be checked
+  // the name resolves back to the address; null when that was not or could not be checked
   confirmed: boolean | null
 }
 
-const MAX_NAMES = 8
+const MAX_CHECKED = 8
 
 const canonical = (ip: string) => (ip.includes(":") ? compressIPv6(ip) : ip)
 
@@ -33,7 +33,8 @@ export async function reverseNames(ip: string, signal?: AbortSignal): Promise<Pt
   }
   const names = [...new Set(answer.records.map((record) => record.data.replace(/\.$/, "")))]
   return Promise.all(
-    names.slice(0, MAX_NAMES).map(async (name) => {
+    names.map(async (name, index) => {
+      if (index >= MAX_CHECKED) return { name, confirmed: null }
       try {
         const forward = await resolveDns(name, ip.includes(":") ? "AAAA" : "A", { signal })
         const answered = forward.status === "NOERROR" || forward.status === "NXDOMAIN"

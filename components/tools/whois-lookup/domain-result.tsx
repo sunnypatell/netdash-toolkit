@@ -21,6 +21,7 @@ import {
   describeAge,
   describeDaysLeft,
   describeRegistration,
+  missingHolder,
   formatDay,
 } from "@/lib/net/rdap/describe"
 import type { Registration } from "@/lib/net/rdap/registration"
@@ -91,9 +92,7 @@ function factsOf(record: Registration): Fact[] {
         : []),
     {
       label: "Holder",
-      value:
-        holderText ??
-        otherwise("holder", record.withheld.length > 0 ? "Held back" : "Not published"),
+      value: holderText ?? otherwise("holder", missingHolder(record)),
     },
     {
       label: "Expires",
@@ -250,6 +249,7 @@ export function DomainResult({
             contacts={record.contacts}
             withheld={record.withheld}
             unread={record.unread?.includes("contacts")}
+            relay={record.partial ? record.source?.host : undefined}
           />
         </Section>
       )}

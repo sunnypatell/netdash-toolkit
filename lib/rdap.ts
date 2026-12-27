@@ -104,6 +104,18 @@ export interface ParsedContact {
 export const PLACEHOLDER =
   /\bredacted|not disclosed|withheld for privacy|^statutory masking|^not shown\b|^hidden(?: upon\b|$)|^private person$|^ano nymous$|^data protected\b|^gdpr masked/i
 
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// some registries write a contact form's address, or only asterisks, where the email belongs
+export function addEmail(contact: ParsedContact, text: string): void {
+  const value = text.trim().replace(/^mailto:([^?]*).*$/i, "$1")
+  // "Visit https://..." is still a link
+  const [link] = /https?:\/\/\S*[^\s.,;)]/i.exec(value) ?? []
+  if (EMAIL.test(value)) contact.emails = union(contact.emails, [value])
+  else if (link) contact.url ??= link
+  else contact.withheld = true
+}
+
 // adr components can be arrays of street lines, and some servers only fill the label parameter
 function textOf(value: unknown): string[] {
   const flat: unknown[] = Array.isArray(value) ? value.flat(2) : [value]
@@ -144,13 +156,14 @@ export function parseJCard(entity: RDAPEntity, depth = 0): ParsedContact {
         contact.organization ??= shown.join(" ")
         break
       case "email":
-        contact.emails.push(...shown)
+        shown.forEach((text) => addEmail(contact, text))
         break
       case "tel":
         contact.phones.push(...shown.map((phone) => phone.replace(/^tel:/i, "")))
         break
+      // rfc 8605 2.1: a mailbox or a web page
       case "contact-uri":
-        contact.url ??= shown[0]
+        shown.forEach((text) => addEmail(contact, text))
         break
     }
   }
@@ -186,7 +199,9 @@ function sameParty(a: ParsedContact, b: ParsedContact): boolean {
     a.name === b.name &&
     a.organization === b.organization &&
     a.emails.join() === b.emails.join() &&
-    a.phones.join() === b.phones.join()
+    a.phones.join() === b.phones.join() &&
+    // each contact can have a form of its own, and nothing else to tell them apart
+    (a.emails.length > 0 || !a.url || !b.url || a.url === b.url)
   )
 }
 
@@ -326,7 +341,7 @@ const STATUS: Record<string, [StatusTone, string]> = {
   ],
   "pending delete": [
     "problem",
-    "About to be deleted and released, usually within 5 days. It can no longer be renewed.",
+    "Deleted, and can no longer be renewed. It is released within about 5 days, unless a redemption or restore status stands beside it.",
   ],
   "pending restore": ["watch", "The last owner has asked for it back after deletion."],
   removed: ["problem", "The registration has been removed."],

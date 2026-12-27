@@ -18,8 +18,14 @@ export interface CymruAs {
   country: string | null
   registry: string | null
   allocated: string | null
-  holder: string
+  // null for a number so new that nobody has named its holder yet
+  holder: string | null
 }
+
+// all there is for a new number: nothing, a dash, or the handle of a contact ("AS275149 - JDR23")
+const UNNAMED = /^(?:|-|\S+ -|AS\d+ - [A-Z]{2,5}\d+)$/
+
+export const isNamed = (holder: string) => !UNNAMED.test(holder.trim())
 
 const fields = (txt: string) => txt.split("|").map((part) => part.trim())
 
@@ -40,13 +46,15 @@ export function parseOrigin(txt: string): CymruOrigin | null {
 
 export function parseAs(txt: string): CymruAs | null {
   const [asn, country, registry, allocated, ...name] = fields(txt)
-  if (!Number(asn) || name.length === 0) return null
+  // it lists free numbers too, without a country or a date
+  if (!Number(asn) || (!country && !allocated)) return null
+  const holder = name.join("|").replace(/,\s*[A-Z]{2}$/, "")
   return {
     asn: Number(asn),
     country: country || null,
     registry: registry || null,
     allocated: allocated || null,
-    holder: name.join("|").replace(/,\s*[A-Z]{2}$/, ""),
+    holder: isNamed(holder) ? holder : null,
   }
 }
 

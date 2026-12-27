@@ -1,5 +1,5 @@
 import { cached } from "@/lib/net/cache"
-import { cymruAs, cymruOrigin, lengthOf } from "@/lib/net/providers/cymru"
+import { cymruAs, cymruOrigin, isNamed, lengthOf } from "@/lib/net/providers/cymru"
 import { hedge, limiter } from "@/lib/net/providers/shared"
 import { NetError, getJson } from "@/lib/net/request"
 
@@ -53,7 +53,8 @@ const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, 
 const HANDLE = /^(?:[A-Z\d]+(?:[-_][A-Z\d]+)+|[a-z\d]+(?:[-_][a-z\d]+)+|[A-Z]{2,}\d{2,}|\S+-ASN?)$/
 
 // "CLOUDFLARENET - Cloudflare, Inc."; ripe writes "HETZNER-AS Hetzner Online GmbH", or no handle
-export function splitHolder(holder: string): Holder {
+export function splitHolder(holder: string | null | undefined): Holder | null {
+  if (!holder || !isNamed(holder)) return null
   const text = holder.trim()
   const dashed = /^(.+?) - (.+)$/.exec(text)
   if (dashed) return { handle: dashed[1], name: dashed[2] }
@@ -92,7 +93,7 @@ async function ripestatRoute(resource: string, signal?: AbortSignal): Promise<Ro
     prefix: data.announced ? data.resource : null,
     origins: data.asns.map(({ asn, holder }) => ({
       asn,
-      holder: holder ? splitHolder(holder) : null,
+      holder: splitHolder(holder),
     })),
     related: data.related_prefixes ?? [],
     source: "RIPEstat",
@@ -109,7 +110,7 @@ async function cymruRoute(resource: string, signal?: AbortSignal): Promise<Route
   const origins = await Promise.all(
     (origin?.asns ?? []).map(async (asn) => {
       const known = await cymruAs(asn, signal).catch(() => null)
-      return { asn, holder: known ? splitHolder(known.holder) : null }
+      return { asn, holder: splitHolder(known?.holder) }
     })
   )
   return { prefix: origin?.prefix ?? null, origins, related: [], source: "Team Cymru" }
@@ -126,7 +127,7 @@ export function routeOf(resource: string, signal?: AbortSignal): Promise<Route> 
 
 export interface AsOverview {
   asn: number
-  // null when the number is not assigned to anyone
+  // null when the number is not assigned to anyone, or was only days ago
   holder: Holder | null
   // null when the source does not say
   announced: boolean | null
@@ -142,13 +143,13 @@ export function asOverview(asn: number, signal?: AbortSignal): Promise<AsOvervie
       )
       return {
         asn,
-        holder: data.holder ? splitHolder(data.holder) : null,
+        holder: splitHolder(data.holder),
         announced: data.announced,
       }
     },
     async () => {
       const known = await cymruAs(asn, signal)
-      return { asn, holder: known ? splitHolder(known.holder) : null, announced: null }
+      return { asn, holder: splitHolder(known?.holder), announced: null }
     },
     signal
   )
@@ -170,8 +171,9 @@ export async function asNames(
         { resource: chunk.map((asn) => `AS${asn}`).join(",") },
         signal
       )
-      for (const [asn, holder] of Object.entries(data.names)) {
-        if (holder) names.set(Number(asn), splitHolder(holder))
+      for (const [asn, text] of Object.entries(data.names)) {
+        const holder = splitHolder(text)
+        if (holder) names.set(Number(asn), holder)
       }
     })
   )

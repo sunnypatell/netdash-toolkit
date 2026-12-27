@@ -29,12 +29,7 @@ import {
 } from "@/lib/net/providers/bgpkit"
 import { countryName } from "@/lib/net/providers/geo"
 import { exchangePorts, peeringNetwork, type ExchangePort } from "@/lib/net/providers/peeringdb"
-import {
-  announcedPrefixes,
-  asNames,
-  asOverview,
-  type AnnouncedPrefixes,
-} from "@/lib/net/providers/ripestat"
+import { announcedPrefixes, asNames, type AnnouncedPrefixes } from "@/lib/net/providers/ripestat"
 import {
   distinctSize,
   signedPrefixes,
@@ -44,7 +39,7 @@ import {
 } from "@/lib/net/providers/rpki"
 import { limiter } from "@/lib/net/providers/shared"
 import { parseHost, targetText } from "@/lib/net/target"
-import { networkRecord } from "./network-record"
+import { asnOwner, networkRecord, type AsnOwner } from "./network-record"
 import {
   Gate,
   OutLinks,
@@ -62,7 +57,7 @@ import {
 } from "./parts"
 import { AbuseContact, RegistrationSection, abuseLine, abuseOf } from "./registration"
 import { RpkiState, withoutRaw } from "./routing"
-import { asnVerdict } from "./verdict"
+import { asnVerdict, plural } from "./verdict"
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const whole = (value: number) => value.toLocaleString("en")
@@ -71,7 +66,7 @@ const isV6 = (prefix: string) => prefix.includes(":")
 
 export default function AsnReport({ asn }: { asn: number }) {
   const key = String(asn)
-  const overview = useSource(key, (signal) => asOverview(asn, signal))
+  const overview = useSource(key, (signal) => asnOwner(asn, signal))
   const facts = useSource(key, (signal) => asFacts(asn, signal))
   const announced = useSource(key, (signal) => announcedPrefixes(asn, signal))
   const roas = useSource(key, (signal) => roasOf(asn, signal))
@@ -93,6 +88,7 @@ export default function AsnReport({ asn }: { asn: number }) {
   const pieces = asnVerdict({
     asn,
     overview: knownOf(overview),
+    unregistered: registration.status === "done" && registration.data === null,
     country: countryCode ? countryName(countryCode) : null,
     prefixes: prefixes && { v4: prefixes.length - v6, v6 },
     providers: dataOf(providers),
@@ -126,7 +122,7 @@ export default function AsnReport({ asn }: { asn: number }) {
           ])}
           summary={[
             ["AS number", `AS${asn}`],
-            ["Holder", said(overview, ({ holder }) => holder?.name ?? "not assigned")],
+            ["Holder", said(overview, (owner) => owner.holder?.name ?? nameless(owner))],
             ["Country", countryCode ? countryName(countryCode) : null],
             ["IPv4 prefixes", said(announced, ({ current }) => whole(current.length - v6))],
             ["IPv6 prefixes", said(announced, () => whole(v6))],
@@ -171,7 +167,7 @@ export default function AsnReport({ asn }: { asn: number }) {
             {
               label: "Name",
               value: (
-                <Value source={overview}>{(data) => data.holder?.handle ?? "Not assigned"}</Value>
+                <Value source={overview}>{(data) => data.holder?.handle ?? nameless(data)}</Value>
               ),
               mono: true,
             },
@@ -300,6 +296,8 @@ export default function AsnReport({ asn }: { asn: number }) {
   )
 }
 
+const nameless = ({ assigned }: AsnOwner) => (assigned ? "Not named by any source" : "Not assigned")
+
 const fact = (label: string, value: string | null) => (value ? [{ label, value }] : [])
 
 function signedText(signed: Set<string> | null, roas: OriginRoas | null, prefix: string) {
@@ -324,7 +322,7 @@ function Coverage({
         const total = dataOf(announced)?.current.length
         if (total === undefined || !signed) return "Counting"
         if (total === 0) return "Nothing to sign"
-        const share = `${whole(signed.size)} of ${whole(total)} prefixes`
+        const share = `${whole(signed.size)} of ${plural(total, "prefix", "prefixes")}`
         return complete
           ? `${share} (${Math.floor((signed.size / total) * 100)}%)`
           : `At least ${share}`
@@ -456,7 +454,7 @@ function PrefixTable({
       <p className="text-sm">
         It announces nothing right now.
         {withdrawn > 0 &&
-          ` ${whole(withdrawn)} prefixes were seen in the last two weeks and are gone.`}
+          ` ${whole(withdrawn)} ${withdrawn === 1 ? "prefix was" : "prefixes were"} seen in the last two weeks and ${withdrawn === 1 ? "is" : "are"} gone.`}
       </p>
     )
   }
@@ -530,7 +528,11 @@ function PrefixTable({
             disabled={busy}
             onClick={() => void check(open)}
           >
-            {busy ? "Checking" : `Check RPKI for these ${open.length}`}
+            {busy
+              ? "Checking"
+              : open.length === 1
+                ? "Check RPKI for this one"
+                : `Check RPKI for these ${open.length}`}
           </Button>
         )}
       </div>

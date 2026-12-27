@@ -140,8 +140,8 @@ export default function BulkReport({
         </TableBody>
       </Table>
       <SourceNote source="Team Cymru IP to ASN" href="https://www.team-cymru.com/ip-asn-mapping">
-        Prefixes it cannot answer for come from RIPEstat. A block can be registered in one country
-        and used in another.
+        AS numbers you list, and prefixes it cannot answer for, come from RIPEstat and the
+        registries. A block can be registered in one country and used in another.
       </SourceNote>
     </div>
   )

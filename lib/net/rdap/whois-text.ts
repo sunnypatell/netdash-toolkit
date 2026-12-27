@@ -1,4 +1,4 @@
-import { PLACEHOLDER, findHolder, normalizeStatus, type ParsedContact } from "@/lib/rdap"
+import { EMAIL, PLACEHOLDER, findHolder, normalizeStatus, type ParsedContact } from "@/lib/rdap"
 
 export type UnreadField = "registrar" | "holder" | "expires" | "signed" | "nameservers" | "contacts"
 
@@ -29,13 +29,19 @@ interface Field {
 }
 
 const HEADING: [Heading, RegExp][] = [
-  ["registrant", /^(?:registrant|(?:domain )?(?:holder|owner)|holder of domain name)$/],
-  ["administrative", /^admin(?:istrative)?(?: contacts?)?$/],
+  [
+    "registrant",
+    /^(?:(?:registrant|(?:domain )?(?:holder|owner))(?: contact(?: information)?)?|holder of domain name)$/,
+  ],
+  ["administrative", /^admin(?:istrative?)?(?: contacts?)?$/],
   ["technical", /^tech(?:nical)?(?: contacts?)?$/],
   ["billing", /^billing(?: contacts?)?$/],
   ["contact", /^contact information$/],
   ["registrar", /^registrar$/],
-  ["nameservers", /^(?:(?:domain|primary|secondary) )?(?:name ?servers?|servers)$/],
+  [
+    "nameservers",
+    /^(?:(?:domain|primary|secondary|dns) )?(?:name ?servers?|servers)(?: information| in the listed order)?$/,
+  ],
   ["keys", /^(?:dnssec(?: ds records)?|keys)$/],
   ["flags", /^flags$/],
 ]
@@ -58,10 +64,12 @@ const JAPANESE: Record<string, string> = {
 }
 
 const NOTICE = /^\s*(?:[%#;*]|>>>|--|\[ )/
-// "label: value", "label.....: value", "[label] value" and jprs's "p. [label] value"
-const LABELLED = /^(?:[a-z]\. )?(?:\[([^\]]+)\]|([^\s:[][^:]{0,50}?)[\s.]*:(?!\/\/))\s*(.*)$/
+// "label: value", "label.....: value", "label:.....value", "[label] value" and jprs's "p. [label] value"
+const LABELLED =
+  /^(?:[a-z]\. )?(?:\[([^\]]+)\]|([^\s:[][^:]{0,50}?(?: \([^:)]*\))?)[\s.]*:(?!\/\/))[\s.]*(.*)$/
 const UNPUNCTUATED = /^(nserver|name ?servers?)\s+(\S+\.\S+)$/i
 
+export const BARE_HOST = /^(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]*\.?$/i
 const isBlank = (line: string | undefined) => !line?.trim()
 const indentOf = (line: string) => line.length - line.trimStart().length
 
@@ -86,7 +94,8 @@ function opens(here: string, below: string, apart: boolean): boolean {
   const next = split(below)
   if (headingOf(next.text.replace(/:$/, "").toLowerCase())) return false
   if (!here.trimEnd().endsWith(":")) return true
-  if (apart) return false
+  // hkirc leaves a line free below each "... Information:"
+  if (apart) return /information:\s*$/i.test(here) || BARE_HOST.test(next.text)
   // an empty "Registrant Fax:" is followed by the next label, and holds nothing
   return next.label === undefined || next.bracketed || /^(?:name|organi[sz]ation)$/.test(next.label)
 }
@@ -120,8 +129,10 @@ function readFields(answer: string): Field[] {
     const indent = indentOf(line)
     const { text, label, value, bracketed } = split(line)
     if (under?.nested && indent <= under.indent) under = undefined
-    const heading = value || bracketed ? undefined : headingOf((label ?? text).toLowerCase())
     const below = following[index]
+    // jprs gives every line its own brackets, so an empty one there heads nothing
+    const empty = !value && !(bracketed && split(below ?? "").bracketed)
+    const heading = empty ? headingOf((label ?? text).toLowerCase()) : undefined
     if (heading && below !== undefined && opens(raw, below, isBlank(lines[index + 1]))) {
       under = { heading, indent, nested: indentOf(below) > indent }
       last = undefined
@@ -142,7 +153,6 @@ function readFields(answer: string): Field[] {
 }
 
 const EMPTY = /^(?:n\/a|none|null|not applicable|[-.*]*)$/i
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // a sentence where a name belongs, such as "please visit ..."
 const PROSE = /\bplease\b|\bwww\.|https?:|.{100}/i
 // a registry's own number for a contact, such as "mmr8008-171440"
@@ -156,14 +166,16 @@ function whoisDate(text: string | undefined): string | undefined {
     // registro.br puts a ticket number behind the date
     .replace(/\s+#\d+$/, "")
     .replace(/^(\d{4})(\d{2})(\d{2})(?!\d)/, "$1-$2-$3")
-    .replace(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/, "$3-$2-$1")
+    // registries write the day first, whatever stands between the numbers
+    .replace(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/, "$3-$2-$1")
     .replace(/^(\d{4})-([a-z]{3})-(\d{1,2})\.?$/i, "$3 $2 $1")
     .replace(/^(\d{4})[./-] ?(\d{1,2})[./-] ?(\d{1,2})\.?/, (_, y: string, m: string, d: string) =>
       [y, m.padStart(2, "0"), d.padStart(2, "0")].join("-")
     )
-    .replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})\b.*$/, "$1T$2Z")
+    .replace(/^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}(?::\d{2})?)\b.*|T([\d:.]+))$/, "$1T$2$3Z")
   // "Tue Dec 12 2000" would otherwise be midnight in the visitor's own zone
-  const at = Date.parse(/^\d{4}-|[+-]\d{4}$|\b(?:GMT|UTC|Z)\b/.test(iso) ? iso : `${iso} UTC`)
+  const zoned = /^\d{4}-\d{2}-\d{2}(?:T|$)|:\d{2} ?[+-]\d{4}$|\b(?:GMT|UTC|Z)\b/.test(iso)
+  const at = Date.parse(zoned ? iso : `${iso} UTC`)
   return Number.isNaN(at) ? undefined : new Date(at).toISOString()
 }
 
@@ -177,7 +189,7 @@ const ROLE: [Role, RegExp][] = [
 type Slot = "name" | "organization" | "email" | "phone" | "address" | "url" | "kind" | "handle"
 
 const SLOT: [Slot, RegExp][] = [
-  ["organization", /^(?:organi[sz]ation(?: name)?|org)$/],
+  ["organization", /^(?:organi[sz]ation(?: name)?|org|company english name)$/],
   ["name", /^(?:name|person(?:name)?|contact)$/],
   ["email", /^e-?mail$/],
   ["phone", /^phone(?: number)?$/],
@@ -339,8 +351,11 @@ export const hostName = (name: string) => name.trim().toLowerCase().replace(/\.$
 
 function readNameservers(own: readonly Field[]): string[] {
   const names = own.flatMap(({ label, value, under }) => {
-    const listed = under === "nameservers" && /^(?:|dns|host ?name)$/.test(label)
-    const labelled = /^(?:nserver|(?:domain )?name ?servers?)$/.test(label)
+    const listed = under === "nameservers" && /^(?:|name|dns|host ?name)$/.test(label)
+    const labelled =
+      /^(?:nserver|(?:domain )?name ?servers?)$/.test(label) ||
+      // .rs writes "DNS: host - address", and .dk repeats the domain under that label
+      (label === "dns" && /^\S+ -/.test(value))
     return listed || labelled ? (HOST.exec(value) ?? []) : []
   })
   return [...new Set(names.map(hostName))]
@@ -388,7 +403,9 @@ function readStatus(own: readonly Field[]): string[] {
 function readSigned(own: readonly Field[]): boolean | null | undefined {
   const stated = own.filter(
     ({ label, under, value }) =>
-      under !== "registrar" && /^(?:dnssec|signed)$/.test(label) && value !== ""
+      under !== "registrar" &&
+      (/^(?:dnssec|signed|dnssec signed)$/.test(label) || (under === "keys" && label === "")) &&
+      value !== ""
   )
   for (const { value } of stated) {
     if (/^(?:unsigned|not signed|no|n|inactive)\b/i.test(value)) return false
@@ -410,24 +427,26 @@ function readSigned(own: readonly Field[]): boolean | null | undefined {
 }
 
 const CREATED =
-  /^(?:(?:record )?created(?: on)?|creation date|registered(?: on| date)?|registration (?:date|time)|domain registered)$/
-const UPDATED = /^(?:changed|modified|updated date|last[ -]?(?:modified|updated?)(?: on| date)?)$/
+  /^(?:(?:record |domain )?created(?: on)?|creation date|registered(?: on| date)?|registration (?:date|time)|domain name commencement date)$/
+const UPDATED =
+  /^(?:changed|modified|updated? date|modification date|(?:record )?last[ -]?(?:modified|updated?)(?: on| date)?)$/
 const EXPIRES =
-  /^(?:expires?(?: on| date)?|(?:registry )?expiry date|expiration (?:date|time)|paid-till|renewal date|valid until)$/
+  /^(?:(?:record )?expires?(?: on| date)?|(?:registry )?expiry date|(?:registrar registration )?expiration(?: date| time)?|paid-till|renewal date|valid until)$/
 
 // no two registries lay whois out alike, so whatever is stated but not understood is reported as such
 export function readWhois(text: string): WhoisText {
   const { contacts, own, mentioned } = readParties(readFields(text))
   const outside = own.filter(({ under }) => !under)
-  const date = (label: RegExp) =>
-    outside.flatMap((field) => (label.test(field.label) ? (whoisDate(field.value) ?? []) : []))[0]
+  const date = (label: RegExp, from = outside) =>
+    from.flatMap((field) => (label.test(field.label) ? (whoisDate(field.value) ?? []) : []))[0]
   // jprs puts the expiry date of a co.jp name behind its state
   const inState = own.flatMap(({ value }) =>
     [/^(?:connected|registered) \((\d{4}\/\d{2}\/\d{2})\)$/i.exec(value)?.[1]].filter(Boolean)
   )[0]
   const registrar = readRegistrar(own)
   const nameservers = readNameservers(own)
-  const expires = date(EXPIRES) ?? whoisDate(inState)
+  // nic.im writes the domain's expiry below its last contact, and no contact expires
+  const expires = date(EXPIRES) ?? date(EXPIRES, own) ?? whoisDate(inState)
   const signed = readSigned(own)
   const states = (label: RegExp) =>
     own.some((field) => label.test(field.label) && !EMPTY.test(field.value))
