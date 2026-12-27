@@ -15,9 +15,6 @@ import { IPv6Tools } from "@/components/tools/ipv6-tools"
 import { IPConverter } from "@/components/tools/ip-converter"
 import { IPEnumerator } from "@/components/tools/ip-enumerator"
 
-// links prefetch through the router, which only exists inside next
-vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
-
 // every panel mounted alone with no shell handing it state, since the tool suites see only tab one
 
 vi.mock("@/lib/firebase", () => ({

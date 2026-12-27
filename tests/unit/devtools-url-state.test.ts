@@ -15,8 +15,6 @@ import { ColorConverter } from "@/components/tools/color-converter"
 import { JWTDecoder } from "@/components/tools/jwt-decoder"
 import { UserAgentParser } from "@/components/tools/user-agent-parser"
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
-
 // mode and options go in the url; base64 input, a pasted json document and a jwt stay local
 
 function mount(node: ReactElement, searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) {

@@ -6,9 +6,6 @@ import axe from "axe-core"
 import { CodesPanel } from "@/components/tools/protocol-reference/codes"
 import { HeadersPanel } from "@/components/tools/protocol-reference/headers"
 
-// links prefetch through the router, which only exists inside next
-vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
-
 // each panel mounted alone: no parent, no Tabs root, no nuqs adapter, so a state leak fails here
 
 // happy-dom lacks the browser apis radix touches on mount

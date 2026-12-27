@@ -15,9 +15,6 @@ import { ProtocolReference } from "@/components/tools/protocol-reference"
 import { VLSMPlanner } from "@/components/tools/vlsm-planner"
 import { VLANManager } from "@/components/tools/vlan-manager"
 
-// links prefetch through the router, which only exists inside next
-vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: vi.fn() }) }))
-
 // every input in the query string, bar long vlsm lists and the vlan/port tables, which are unbounded
 
 for (const name of ["ResizeObserver", "IntersectionObserver"] as const) {

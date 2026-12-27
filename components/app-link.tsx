@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ComponentProps } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 
 type AppLinkProps = Omit<ComponentProps<typeof Link>, "prefetch" | "href"> & { href: string }
 
@@ -19,14 +18,8 @@ export const isMetered = () => {
   return Boolean(connection?.saveData) || /2g$/.test(connection?.effectiveType ?? "")
 }
 
-// one request through the worker, which keeps the page for offline use as well; the router alone needs three
-function fetchAhead(address: string, prefetch: (href: string) => void) {
-  const worker = navigator.serviceWorker?.controller
-  if (worker) worker.postMessage({ type: "expected", pathname: address.split("?")[0] })
-  else prefetch(address)
-}
-
-// next prefetches every link in view; resting on one is intent and still beats the click
+// next prefetches every link in view; resting on one is intent and still beats the click.
+// only through the worker: a click while the router's own prefetch is under way opens an empty page
 export function AppLink({
   href,
   onPointerMove,
@@ -36,19 +29,19 @@ export function AppLink({
   onBlur,
   ...props
 }: AppLinkProps) {
-  const router = useRouter()
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const cancel = () => clearTimeout(timer.current)
   useEffect(() => cancel, [])
 
   const prefetch = () => {
     cancel()
-    const [address] = href.split("#")
-    const route = address.split("?")[0].replace(/\/$/, "")
-    if (!route || fetched.has(route) || isMetered()) return
+    const worker = navigator.serviceWorker?.controller
+    const [pathname] = href.split(/[?#]/)
+    const route = pathname.replace(/\/$/, "")
+    if (!worker || !route || fetched.has(route) || isMetered()) return
     if (route === window.location.pathname.replace(/\/$/, "")) return
     fetched.add(route)
-    fetchAhead(address, router.prefetch)
+    worker.postMessage({ type: "expected", pathname })
   }
   const prefetchAfter = (rest: number) => {
     cancel()
@@ -62,7 +55,10 @@ export function AppLink({
       prefetch={false}
       // not enter: a page scrolling under a still pointer enters every link it passes
       onPointerMove={(event) => {
-        if (event.pointerType === "mouse") prefetchAfter(POINTER_REST_MS)
+        // zero is safari scrolling a link under a still pointer; react's event says it for "unknown" too
+        const { movementX, movementY } = event.nativeEvent
+        const moved = movementX !== 0 || movementY !== 0
+        if (event.pointerType === "mouse" && moved) prefetchAfter(POINTER_REST_MS)
         onPointerMove?.(event)
       }}
       onPointerLeave={(event) => {

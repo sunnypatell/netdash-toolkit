@@ -11,7 +11,7 @@ afterEach(() => forgetRuns(""))
 // happy-dom lacks the browser apis tools touch on mount, so a crash for any other reason still fails
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 }))
