@@ -2,7 +2,7 @@ import {
   caaSentence,
   digLine,
   joinList,
-  mailProvider,
+  mailRoute,
   nsProvider,
   stripDot,
   ttlText,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/net/dns-records"
 import { askServer, type DnsQuery, type DnsServer } from "@/lib/net/dns-query"
 import type { DnsAnswerSet, DnsRecord, ExtendedError, ResolverReply } from "@/lib/net/doh"
+import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { isLocalEnding, specialUse } from "@/lib/net/special-use"
 
 export const ALL = "ALL"
@@ -74,10 +75,10 @@ export interface Dnssec {
   // when the current signatures stop being valid
   expires: Date | null
   reasons: ExtendedError[]
-  // an alias that leads out of the signed zone into an unsigned one
+  // an alias that leads out of the signed zone, through or into an unsigned one
   leaves: string | null
-  // the resolver vouched for the answers themselves, not only for the zone
-  covered: boolean
+  // the check fails in the zone an alias leads to, which is not this zone's doing
+  behindAlias: { target: string; reasons: ExtendedError[] } | null
 }
 
 export interface ReverseCheck {
@@ -155,6 +156,58 @@ function signatureEnd(reply: ResolverReply | null): Date | null {
   return new Date(Date.UTC(year, month - 1, day, hour, minute, second))
 }
 
+const failuresOf = (results: readonly TypeResult[]) =>
+  results.flatMap((result) => (result.bogus ? [result.bogus] : []))
+
+// servers that were slow for a moment are not a bad signature
+export const failsCheck = (failures: readonly ExtendedError[][], signed: boolean) =>
+  failures.flat().some(isValidationError) ||
+  (signed && failures.some((errors) => !errors.some(({ code }) => REACH_CODES.has(code))))
+
+const distinct = (errors: readonly ExtendedError[]) =>
+  errors.filter((error, index) => errors.findIndex(({ code }) => code === error.code) === index)
+
+const replyFrom =
+  (server: DnsServer, signal: AbortSignal) =>
+  async (name: string, type: string): Promise<ResolverReply> => {
+    const { reply, error } = await askType(server, name, type, signal)
+    if (!reply) throw error
+    return reply
+  }
+
+async function checkAlias(
+  server: DnsServer,
+  zone: string,
+  failing: readonly TypeResult[],
+  signal: AbortSignal
+): Promise<Dnssec["behindAlias"]> {
+  const [first] = failing
+  const targets = (first?.reply?.chain ?? []).map(({ data }) => stripDot(data).toLowerCase())
+  if (targets.length === 0) return null
+  const ask = replyFrom(server, signal)
+  const [alias, ...hops] = await Promise.all([
+    // the alias is a record of this zone, and its own signature can be the bad one
+    askType(server, first.name, "CNAME", signal),
+    ...targets.map(async (target) => {
+      const theirs = await findZone(target, ask).catch(() => null)
+      if (!theirs || theirs === zone) return { target, theirs }
+      const [soa, ds] = await Promise.all([
+        askType(server, theirs, "SOA", signal),
+        askType(server, theirs, "DS", signal),
+      ])
+      return { target, theirs, broken: Boolean(soa.bogus), signed: ds.reply?.records.length }
+    }),
+  ])
+  signal.throwIfAborted()
+  // a chain can cross several zones, and the first broken one stops it
+  const hop = hops.find(({ broken }) => broken) ?? hops.at(-1)
+  if (alias.bogus || !hop || hop.theirs === zone) return null
+  const failures = failuresOf(failing)
+  return failsCheck(failures, Boolean(hop.signed))
+    ? { target: hop.target, reasons: distinct(failures.flat()) }
+    : null
+}
+
 async function checkDnssec(
   server: DnsServer,
   zone: string,
@@ -167,20 +220,22 @@ async function checkDnssec(
     askType(server, zone, "DNSKEY", signal),
   ])
   const links = ds.reply?.records ?? []
-  const failures = [...results, soa].flatMap((result) => (result.bogus ? [result.bogus] : []))
-  const reasons = failures.flat().filter((error, index, all) => {
-    return all.findIndex((other) => other.code === error.code) === index
-  })
+  const failing = [...results, soa].filter((result) => result.bogus)
+  const aliased = failing.filter((result) => result.reply?.chain.length)
+  const behindAlias =
+    aliased.length === failing.length ? await checkAlias(server, zone, aliased, signal) : null
+  const failures = behindAlias ? [] : failuresOf(failing)
   const state = ((): DnssecState => {
-    // servers that were slow for a moment are not a bad signature
-    const suspicious = failures.some((errors) => !errors.some(({ code }) => REACH_CODES.has(code)))
-    if (reasons.some(isValidationError) || (suspicious && links.length > 0)) return "broken"
+    if (failsCheck(failures, links.length > 0)) return "broken"
     if (!ds.reply || !answered(ds.reply)) return "unknown"
     if (links.length > 0) return soa.reply?.authenticated ? "validated" : "unconfirmed"
     if (!keys.reply || !answered(keys.reply)) return "unknown"
     return keys.reply.records.length > 0 ? "unlinked" : "unsigned"
   })()
-  const followed = results.find((result) => (result.reply?.chain.length ?? 0) > 0)?.reply
+  // a failed answer, or one fetched with checking off, says nothing about the way there
+  const followed = results.find(
+    (result) => isAnswered(result) && !result.bogus && result.reply!.chain.length > 0
+  )?.reply
   const target = followed?.chain.at(-1)
   return {
     state,
@@ -188,12 +243,12 @@ async function checkDnssec(
     ds: links,
     keys: keys.reply?.records ?? [],
     expires: signatureEnd(soa.reply),
-    reasons,
+    reasons: distinct(failures.flat()),
     leaves:
-      state === "validated" && followed && !followed.authenticated && target
+      state === "validated" && !behindAlias && followed && !followed.authenticated && target
         ? stripDot(target.data)
         : null,
-    covered: results.every((result) => !isAnswered(result) || result.reply!.authenticated),
+    behindAlias,
   }
 }
 
@@ -246,11 +301,7 @@ export async function runLookup(
   const exists = main.some((result) => result.reply?.status === "NOERROR")
   await Promise.all([
     (async () => {
-      const zone = await findZone(name, async (at, each) => {
-        const { reply, error } = await askType(server, at, each, signal)
-        if (!reply) throw error
-        return reply
-      }).catch(() => null)
+      const zone = await findZone(name, replyFrom(server, signal)).catch(() => null)
       signal.throwIfAborted()
       // a registry's own signatures say nothing about a name it does not hold
       const registry = zone !== name && !zone?.includes(".")
@@ -260,7 +311,7 @@ export async function runLookup(
         zone,
         dnssec,
         results:
-          dnssec.state === "broken"
+          dnssec.state === "broken" || dnssec.behindAlias
             ? lookup.results
             : lookup.results.map((result) => ({ ...result, bogus: undefined })),
       })
@@ -342,12 +393,10 @@ function addressPhrase(v4: readonly string[], v6: readonly string[]): string {
   return `${v4[0]}, with ${joinList(rest)} address${all.length - 1 === 1 ? "" : "es"}`
 }
 
-function mailPhrase(hosts: readonly string[]): string {
-  const targets = hosts.map((data) => stripDot(data.split(/\s+/)[1] ?? ""))
-  if (targets.length === 0) return "It has no MX record."
-  if (targets.every((host) => host === "." || host === "")) return "It accepts no mail."
-  const providers = unique(targets.map(mailProvider))
-  return `Mail goes to ${providers.length > 0 ? joinList(providers) : targets[0]}.`
+function mailPhrase(records: readonly string[]): string {
+  if (records.length === 0) return "It has no MX record."
+  const { who } = mailRoute(records)
+  return who ? `Mail goes to ${who}.` : "It accepts no mail."
 }
 
 // dangling is an alias whose target does not exist
@@ -367,6 +416,10 @@ export function outcomeOf(lookup: Lookup): Outcome {
 // follows the name in the sentence on the page
 export function lookupSentence(lookup: Lookup): string {
   const sentence = plainSentence(lookup)
+  const alias = lookup.dnssec?.behindAlias
+  if (alias) {
+    return `leads to ${alias.target}, which fails its DNSSEC check, so many resolvers refuse to answer. It ${sentence}`
+  }
   return lookup.dnssec?.state === "broken"
     ? `fails its DNSSEC check, so many resolvers refuse to answer for it. It ${sentence}`
     : sentence
@@ -380,13 +433,19 @@ function reversePhrase(names: readonly string[], reverse: readonly ReverseCheck[
       ? ", and that name points back to it"
       : `, and ${match.name} points back to it`
   }
-  if (reverse.some((check) => check.matches === null)) {
-    return `, but ${names.length === 1 ? "that name" : "those names"} could not be checked`
+  const failed = reverse.filter((check) => check.matches === null).length
+  if (names.length === 1) {
+    return `, but that name ${failed > 0 ? "could not be checked" : "does not point back to it"}`
   }
-  return names.length === 1
-    ? ", but that name does not point back to it"
-    : ", but none of them points back to it"
+  const asked = reverse.length < names.length ? `the first ${reverse.length}` : "them"
+  if (failed === reverse.length) return `, but none of ${asked} could be checked`
+  return failed > 0
+    ? `, but none of ${asked} is known to point back to it, and ${failed} could not be checked`
+    : `, but none of ${asked} points back to it`
 }
+
+// a server can fail on one record type and answer the rest (rfc 8906 3.1.2)
+const speaksForName = (type: LookupType) => type === ALL || type === "A"
 
 function plainSentence(lookup: Lookup): string {
   const { type, reverse, query } = lookup
@@ -397,7 +456,10 @@ function plainSentence(lookup: Lookup): string {
   }
   if (outcome === "blocked") return `is blocked by ${inSentence(lookup.server)}.`
   if (outcome === "missing") return query.address ? "has no reverse name." : "does not exist."
-  if (outcome === "failed") return "could not be resolved."
+  if (outcome === "failed") {
+    if (speaksForName(type)) return "could not be resolved."
+    return `could not be checked for ${type === "PTR" ? "a reverse name" : `${type} records`}.`
+  }
 
   if (type === "PTR") {
     const names = values(lookup, "PTR").map(stripDot)
@@ -527,7 +589,7 @@ export function explainOutcome(lookup: Lookup): string | null {
     // a direct query cannot ask again with checking off, so both causes stay open
     const cause = direct
       ? "the servers are down or misconfigured, or DNSSEC is broken. Ask Cloudflare to tell the two apart, or run a trace to see where it stops."
-      : "the servers are down, unreachable or misconfigured. Run a trace to see where it stops."
+      : `the servers are down, unreachable or misconfigured${speaksForName(lookup.type) ? "" : ", or cannot handle this record type"}. Run a trace to see where it stops.`
     return `${label} got no usable answer from the domain's name servers (${reply.status}).${reason} The record may well exist: ${cause}`
   }
   if (outcome === "empty") {
@@ -552,8 +614,7 @@ export function explainOutcome(lookup: Lookup): string | null {
   if (owner === ".") return noTldText(name.split(".").at(-1)!)
   // a registry's zone answers for names nobody has delegated
   if (owner && !owner.includes(".")) {
-    const domain = name.split(".").slice(-2).join(".")
-    return `The .${owner} registry has no entry for ${domain} (NXDOMAIN): it is not registered, or the registration has lapsed or is on hold.${remembered}`
+    return `The .${owner} registry has no entry for ${registrableDomain(name)} (NXDOMAIN): it is not registered, or the registration has lapsed or is on hold.${remembered}`
   }
   return owner
     ? `The zone ${owner} answers, but holds nothing by this name (NXDOMAIN).${remembered}`
@@ -562,7 +623,7 @@ export function explainOutcome(lookup: Lookup): string | null {
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" })
 
-export const DNSSEC_LABEL: Record<DnssecState, string> = {
+const DNSSEC_LABEL: Record<DnssecState, string> = {
   validated: "Signed and valid",
   unsigned: "Not signed",
   unlinked: "Signed, but not linked",
@@ -571,28 +632,59 @@ export const DNSSEC_LABEL: Record<DnssecState, string> = {
   unknown: "Could not check",
 }
 
-export function dnssecSentence(dnssec: Dnssec, server: DnsServer): string {
-  const { zone, expires, reasons, leaves, covered } = dnssec
+export const dnssecLabel = ({ state, behindAlias }: Dnssec): string =>
+  behindAlias ? "Broken behind the alias" : DNSSEC_LABEL[state]
+
+const reasonText = (reasons: readonly ExtendedError[]) =>
+  reasons.length > 0 ? `: ${joinList(reasons.map(edeText))}` : ""
+
+const REFUSED_BY =
+  "Resolvers that validate, such as 1.1.1.1 and 8.8.8.8, refuse to answer, so the name is down for many people. The records shown here were fetched with checking off."
+
+type Answers = Pick<Lookup, "server" | "results">
+
+export function dnssecSentence(dnssec: Dnssec, answers: Answers): string {
+  const { zone, behindAlias } = dnssec
+  const own = zoneSentence(dnssec, answers)
+  if (!behindAlias) return own
+  const { target, reasons } = behindAlias
+  // a delegated subdomain gets its ds record from the domain above, which may be this one
+  const fix =
+    registrableDomain(target) === registrableDomain(zone)
+      ? "The fault is in the zone that name belongs to, or in the DS record for it in the zone above."
+      : `Only the owner of that zone can fix it, not the owner of ${zone}.`
+  return `The alias leads to ${target}, and the check fails there${reasonText(reasons)}. ${REFUSED_BY} ${fix} ${own}`
+}
+
+function zoneSentence(dnssec: Dnssec, { server, results }: Answers): string {
+  const { zone, expires, reasons, leaves } = dnssec
   const by = inSentence(server)
   const until = expires ? ` The current signatures run until ${day.format(expires)}.` : ""
   switch (dnssec.state) {
-    case "validated":
+    case "validated": {
       if (leaves) {
-        return `${zone} is signed and ${by} validated it, but the alias leads to ${leaves}, which is not signed, so the final address is not protected.${until}`
+        return `${zone} is signed and ${by} validated it, but the alias leads to ${leaves}, and not every zone on the way there is signed, so the final address is not protected.${until}`
       }
-      return covered
-        ? `${server.label} checked the signatures from the root down to ${zone}, so the answer was not altered on the way.${until}`
-        : `${zone} is signed and ${by} validated it, but did not vouch for every answer shown here.${until}`
+      const given = results.filter(isAnswered)
+      const open = given.filter(({ reply }) => !reply!.authenticated)
+      if (open.length > 0) {
+        const which =
+          open.length <= 3
+            ? ` Not covered: ${joinList(open.map(({ name, type }) => `${type} of ${name}`))}.`
+            : ""
+        return `${zone} is signed and ${by} validated it, but did not vouch for every answer shown here.${which}${until}`
+      }
+      const proof = given.length > 0 ? ", so the answer was not altered on the way" : ""
+      return `${server.label} checked the signatures from the root down to ${zone}${proof}.${until}`
+    }
     case "unsigned":
       return `${zone} is not signed. That is common and nothing is wrong, but a forged answer could not be detected.`
     case "unlinked":
       return `${zone} publishes keys, but its parent has no DS record for it, so nobody checks them. Add the DS record at the registrar to finish the setup.`
     case "unconfirmed":
       return `${zone} is signed, but ${by} did not say that it checked the signatures.`
-    case "broken": {
-      const why = reasons.length > 0 ? joinList(reasons.map(edeText)) : null
-      return `${zone} is signed and the check fails${why ? `: ${why}` : ""}. Resolvers that validate, such as 1.1.1.1 and 8.8.8.8, refuse to answer, so the name is down for many people. The records shown here were fetched with checking off.`
-    }
+    case "broken":
+      return `${zone} is signed and the check fails${reasonText(reasons)}. ${REFUSED_BY}`
     case "unknown":
       return `${server.label} could not fetch the DNSSEC records for ${zone}.`
   }

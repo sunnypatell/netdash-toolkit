@@ -134,8 +134,11 @@ export async function scanLookalikes(
     resolveDns(parts.registrable, "NS", { signal }),
     recordsOf(parts.registrable, signal),
   ])
-  report.known = delegation(parts.registrable, realServers)
   const real = { ...realRecords, nameservers: nameserversOf(realServers) }
+  const itself = delegation(parts.registrable, realServers)
+  // owners are told apart by name servers and mail servers, so both have to be known
+  const readable = real.nameservers.length > 0 && (real.mail.length > 0 || !real.partial)
+  report.known = itself === "yes" && !readable ? "unclear" : itself
 
   let painted = Date.now()
   let anyAnswer = false

@@ -1,4 +1,5 @@
 import { runDesktop } from "@/lib/desktop"
+import { VARIES_BY_PLACE } from "@/lib/net/dns-compare"
 import { findZone } from "@/lib/net/dns-lookup"
 import type { DnsQuery } from "@/lib/net/dns-query"
 import { canonicalValues, joinList, stripDot, ttlText } from "@/lib/net/dns-records"
@@ -303,6 +304,18 @@ export function judge(run: Propagation, busy = false): Verdict {
         .join(", ")}. Until they match, visitors get either answer.`,
     }
   }
+  // both were asked from one place, and two providers each keep an soa record of their own
+  if (truth.size > 1 && !byAlias && !VARIES_BY_PLACE.has(type) && type !== "SOA") {
+    return {
+      ...base,
+      kind: "out-of-sync",
+      sentence: `The domain's own name servers disagree: ${authorities
+        .flatMap(({ server, answer }) =>
+          answer ? `${server} has ${describeValues({ ...answer, key: keyOf(answer, false) })}` : []
+        )
+        .join(", ")}. Until they match, visitors get either answer.`,
+    }
+  }
 
   if (counted.length === 1) {
     const [only] = counted
@@ -492,6 +505,8 @@ async function askAuthorityFromHere(
   }
 }
 
+const soaFields = (answer: Answer | null) => answer?.values[0]?.split(" ") ?? []
+
 async function withSerial(
   entry: Authority,
   zone: string,
@@ -499,7 +514,7 @@ async function withSerial(
   signal: AbortSignal
 ) {
   const soa = await askAuthority(entry.server, { name: zone }, "SOA", location, signal)
-  const [primary, , serial] = soa.answer?.values[0]?.split(" ") ?? []
+  const [primary, , serial] = soaFields(soa.answer)
   return { ...entry, primary, serial }
 }
 
@@ -674,6 +689,15 @@ export async function runPropagation(
       )
       publish({ checks })
     }
+  }
+  if (zone && judge(run).groups.some(({ state, longestTtl }) => state === "old" && !longestTtl)) {
+    const [{ server }] = answering
+    const { answer } = desktop
+      ? await askAuthorityFromHere(server, { name: zone }, "SOA", signal)
+      : await askAuthority(server, { name: zone }, "SOA", home, signal)
+    const minimum = Number(soaFields(answer)[6])
+    // rfc 2308 5: the smaller of the two, from the zone itself because a resolver's copy counts down
+    if (answer?.ttl && minimum) publish({ absenceTtl: Math.min(answer.ttl, minimum) })
   }
   return { ...run, complete: true }
 }

@@ -17,9 +17,14 @@ export const WEIGHT_LABEL: Record<Weight, string> = {
   fact: "Not a complaint",
 }
 
+// what an entry means, what gets something listed and how it ends
+type About = Pick<Zone, "means" | "why" | "leave">
+
 export interface ZoneCode {
   label: string
   weight?: Weight
+  // where one code means something else than the rest of the list
+  about?: Partial<About>
 }
 
 export interface Zone {
@@ -44,7 +49,7 @@ export interface Zone {
   v6?: string
   codes?: Record<string, ZoneCode>
   // the last octet is a set of flags rather than one code
-  flags?: Record<number, string>
+  flags?: Record<number, ZoneCode>
   // answers in 127/8 that mean "not talking to you"
   refusals?: string[]
   // refuses public resolvers, so only the machine's own resolver may ask
@@ -288,7 +293,7 @@ export const ZONES: readonly Zone[] = [
     zone: "multi.surbl.org",
     name: "SURBL",
     weight: "high",
-    covers: "Domains found in spam, phishing and malware",
+    covers: "Domains in spam, phishing and malware, and throwaway mail services",
     means: "Mail that links to a listed domain is often refused or filed as spam.",
     why: "The domain appeared in unwanted mail, or the site was broken into and used by someone else.",
     leave: "Clean the site if it was broken into, then ask through their lookup page.",
@@ -297,11 +302,29 @@ export const ZONES: readonly Zone[] = [
     canary: "test.surbl.org",
     refusals: ["127.0.0.1"],
     flags: {
-      4: "Disposable mail domain",
-      8: "Phishing",
-      16: "Malware",
-      64: "Spam and abuse",
-      128: "Cracked site",
+      4: {
+        label: "Disposable mail domain",
+        weight: "fact",
+        about: {
+          means: "Some sign-up forms refuse its addresses, and some mail filters add spam points.",
+          why: "The domain offers throwaway mail addresses. That is a kind of service, not an accusation.",
+          leave:
+            "There is nothing to clean up. If it is no such service, say so on their lookup page.",
+        },
+      },
+      8: { label: "Phishing" },
+      16: { label: "Malware" },
+      32: {
+        label: "Click tracker domain",
+        weight: "medium",
+        about: {
+          means: "Some mail filters add spam points to mail that links to it.",
+          why: "It tracks clicks in mail from senders who write to people who never confirmed they want it.",
+          leave: "Stop mailing people who did not confirm, then ask through their lookup page.",
+        },
+      },
+      64: { label: "Spam and abuse" },
+      128: { label: "Cracked site" },
     },
   },
   {
@@ -327,6 +350,17 @@ export const ZONES: readonly Zone[] = [
     leave: "Contact them through their site.",
     link: () => "https://abuse.ro/",
     linkLabel: "Open abuse.ro",
+    codes: {
+      "127.0.0.2": { label: "Heavily advertised in spam" },
+      "127.0.0.4": { label: "Advertised in spam" },
+      "127.0.0.9": {
+        label: "Dynamic DNS domain",
+        weight: "fact",
+        about: {
+          why: "The domain gives people names of their own under it. Spammers use those too, but that alone is no accusation.",
+        },
+      },
+    },
   },
   {
     ...NAME_TEST,
@@ -339,6 +373,12 @@ export const ZONES: readonly Zone[] = [
     leave: "Contact them through their site.",
     link: () => "https://suomispam.net/",
     linkLabel: "Open suomispam.net",
+    codes: {
+      "127.0.0.2": { label: "Spam source" },
+      "127.0.0.3": { label: "Wider listing around a spam problem" },
+      "127.0.0.4": { label: "Site that spam leads to" },
+      "127.0.0.5": { label: "Suspicious activity" },
+    },
   },
 ]
 
@@ -430,6 +470,8 @@ export type Verdict =
       codes: string[]
       labels: string[]
       weight: Weight
+      // set when these codes mean something else than the list as a whole
+      about?: Partial<About>
       // the list's own words
       reason: string | null
     }
@@ -446,7 +488,7 @@ function labelsFor(zone: Zone, code: string): ZoneCode[] {
     const last = Number(code.split(".")[3])
     return Object.entries(zone.flags)
       .filter(([bit]) => last & Number(bit))
-      .map(([, label]) => ({ label }))
+      .map(([, code]) => code)
   }
   return zone.codes?.[code] ? [zone.codes[code]] : []
 }
@@ -463,12 +505,15 @@ export function judge(zone: Zone, answer: DnsblAnswer): Verdict {
   if (!answer.data.every((ip) => ip.startsWith("127.")))
     return { state: "unchecked", why: "canary" }
   const found = answer.data.flatMap((code) => labelsFor(zone, code))
+  const weightOf = (code: ZoneCode) => code.weight ?? zone.weight
+  const weight = found.length > 0 ? heaviest(found.map(weightOf)) : zone.weight
   return {
     state: "listed",
     codes: answer.data,
     labels: [...new Set(found.map((code) => code.label))],
-    weight:
-      found.length > 0 ? heaviest(found.map((code) => code.weight ?? zone.weight)) : zone.weight,
+    weight,
+    // the gravest entry decides what the listing means
+    about: found.find((code) => weightOf(code) === weight)?.about,
     reason: null,
   }
 }

@@ -251,6 +251,24 @@ describe("bulk rows", () => {
     expect(inside).toMatchObject({ asns: [6269], prefix: "12.0.0.0/22" })
   })
 
+  it("asks the registry about an as number ripestat has no name for yet", async () => {
+    const nameless = { body: { status: "ok", data: { holder: "", announced: false } } }
+    const record = { startAutnum: 154081, endAutnum: 154081, name: "NEWCO-AS-AP" }
+    serve([
+      [/as-overview/, nameless],
+      [/autnum\/154081/, { body: record }],
+      [/as154081/i, doh(16, "154081 | IN | apnic | 2026-12-22 | NEWCO-AS-AP New Co, IN")],
+      [/autnum\/400000/, { status: 404, body: {} }],
+      [/as400000/i, doh(16, "400000 |  | arin |  | ")],
+      [/autnum\/155215/, { body: { startAutnum: 151553, endAutnum: 155648 } }],
+      [/as155215/i, doh(16, "155215 | ID | apnic | 2026-12-01 | ")],
+    ])
+    const [named, free, unnamed] = await rows("AS154081", "AS400000", "AS155215")
+    expect(named).toMatchObject({ asns: [154081], holder: "NEWCO-AS-AP", country: "India" })
+    expect(free).toMatchObject({ asns: [], state: "done", note: "Not assigned" })
+    expect(unnamed).toMatchObject({ asns: [155215], holder: null, note: null, state: "done" })
+  })
+
   it("keeps a broken zone apart from a name without an address", async () => {
     serve([
       [/broken\.example/, { body: { Status: 2 } }],
@@ -340,6 +358,17 @@ describe("reverse names", () => {
       { name: "dns.google", confirmed: true },
       { name: "fake.example", confirmed: false },
     ])
+  })
+
+  it("lists every name, also the ones it does not check", async () => {
+    const all = Array.from({ length: 12 }, (_, at) => `h${at}.example.`)
+    serve([
+      [/in-addr/, doh(12, ...all)],
+      [/h\d+\.example/, doh(1, "8.8.8.8")],
+    ])
+    const names = await reverseNames("8.8.8.8")
+    expect(names.map(({ name }) => `${name}.`)).toEqual(all)
+    expect(names.filter(({ confirmed }) => confirmed === null)).toHaveLength(4)
   })
 
   it("does not say a name points elsewhere when its zone is broken", async () => {

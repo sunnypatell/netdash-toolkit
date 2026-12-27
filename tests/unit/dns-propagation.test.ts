@@ -134,6 +134,19 @@ describe("the propagation verdict", () => {
     expect(judge(run({ votes, authorities: same })).kind).toBe("regional")
   })
 
+  it("does not call own servers with different mail records a design", () => {
+    const own = (server: string, value: string) => ({ server, answer: answer([value]) })
+    const authorities = [own("ns1.example.net", "10 new.mx"), own("ns2.example.org", "10 old.mx")]
+    const votes = [...places(3, answer(["10 new.mx"])), ...places(2, answer(["10 old.mx"]))]
+    const verdict = judge(run({ type: "MX", votes, authorities }))
+    expect(verdict.kind).toBe("out-of-sync")
+    expect(verdict.sentence).toMatch(
+      /ns1\.example\.net has 10 new\.mx, ns2\.example\.org has 10 old/
+    )
+    // each of two providers keeps an soa record of its own
+    expect(judge(run({ type: "SOA", votes, authorities })).kind).not.toBe("out-of-sync")
+  })
+
   it("compares the alias itself, since the addresses behind it belong to someone else", () => {
     const alias = (values: string[]) => answer(values, 300, { alias: "site.cdn.example" })
     const verdict = judge(
@@ -230,7 +243,8 @@ describe("answers that prove nothing about a change", () => {
 describe("what a run asks", () => {
   const DS = "2371 13 2 32996839A6D808AFE3EB4A795A0E6A7A39A76FC52FF228B22B76F6D63826F2B9"
 
-  it("asks the parent's servers for a ds record, which the zone itself does not hold", async () => {
+  // what one probe gets back from dig, by the question it was sent
+  const probes = (reply: (body: MeasurementRequest, country?: string) => object) => {
     vi.spyOn(doh, "resolveDns").mockImplementation(async (name, type) => ({
       name,
       type,
@@ -244,7 +258,7 @@ describe("what a run asks", () => {
           data:
             type === "NS"
               ? `ns.${name}-servers.example.`
-              : "a.example. b.example. 1 1800 900 604800 900",
+              : "a.example. b.example. 1 1800 900 604800 86400",
         },
       ],
       chain: [],
@@ -261,14 +275,19 @@ describe("what a run asks", () => {
         status: "finished",
         results: (body.locations as GpLocation[]).map((location) => ({
           probe: { country: "US", city: "x", asn: 1, network: "x", resolvers: [], ...location },
-          result: {
-            status: "finished",
-            statusCodeName: "NOERROR",
-            answers: [{ name: "example.com.", type: "DS", ttl: 60, class: "IN", value: DS }],
-          },
+          result: { status: "finished", ...reply(body, location.country) },
         })),
       } as unknown as Extract<Measurement, { type: "dns" }> as never
     })
+    return sent
+  }
+  const holds = (type: string, value: string, ttl = 60) => ({
+    statusCodeName: "NOERROR",
+    answers: [{ name: "example.com.", type, ttl, class: "IN", value }],
+  })
+
+  it("asks the parent's servers for a ds record, which the zone itself does not hold", async () => {
+    const sent = probes(() => holds("DS", DS))
     const result = await runPropagation(
       { name: "example.com" },
       "DS",
@@ -282,6 +301,30 @@ describe("what a run asks", () => {
     expect(judge(result).kind).toBe("agree")
     // everyone agreed, so nothing more was spent
     expect(sent).toHaveLength(2)
+  })
+
+  it("remembers a missing record no longer than the zone's own soa allows (rfc 2308)", async () => {
+    probes((body, country) => {
+      const { query } = body.measurementOptions as { query?: { type?: string } }
+      if (query?.type === "SOA") {
+        return holds("SOA", "a.example. b.example. 1 1800 900 604800 86400", 900)
+      }
+      const own = "resolver" in body.measurementOptions!
+      return !own && country === "DE"
+        ? { statusCodeName: "NXDOMAIN", answers: [] }
+        : holds("TXT", '"new"')
+    })
+    const result = await runPropagation(
+      { name: "example.com" },
+      "TXT",
+      ["US", "DE"],
+      { signal: new AbortController().signal, update: () => {} },
+      false
+    )
+    expect(result.absenceTtl).toBe(900)
+    expect(judge(result).sentence).toBe(
+      "1 of 2 still has the old answer. Resolvers may remember that a record is missing for up to 15 min."
+    )
   })
 })
 

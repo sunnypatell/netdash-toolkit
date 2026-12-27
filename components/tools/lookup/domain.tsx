@@ -36,6 +36,7 @@ import {
   describeDaysLeft,
   describeRegistration,
   formatDay,
+  missingHolder,
 } from "@/lib/net/rdap/describe"
 import { registrableDomain } from "@/lib/net/rdap/registrable"
 import { isUnread, lookupRegistration, type Registration } from "@/lib/net/rdap/registration"
@@ -305,9 +306,15 @@ function Pointing({ data }: { data: Addresses }) {
   if (data.addresses.length === 0) {
     return (
       <p>
-        {data.exists
-          ? "The name exists, but it has no A or AAAA record."
-          : "The name does not exist in DNS."}
+        {data.cname ? (
+          <>
+            Alias of <Entity value={data.cname} />, which has no A or AAAA record.
+          </>
+        ) : data.exists ? (
+          "The name exists, but it has no A or AAAA record."
+        ) : (
+          "The name does not exist in DNS."
+        )}
       </p>
     )
   }
@@ -389,9 +396,7 @@ function RegistrationFacts({ record, onRetry }: { record: Registration; onRetry:
     },
     {
       label: "Holder",
-      value:
-        contactName(record.holder) ??
-        otherwise("holder", record.withheld.length > 0 ? "Held back" : "Not published"),
+      value: contactName(record.holder) ?? otherwise("holder", missingHolder(record)),
     },
     {
       label: "Expires",
@@ -480,13 +485,13 @@ function Nameservers({ data }: { data: NameserverFacts }) {
 }
 
 function Mail({ data, host }: { data: MailFacts; host: string }) {
-  const { exchanges, providers } = data
+  const { exchanges, providers, receivers } = data
   return (
     <>
       {exchanges.length > 0 ? (
         <div>
           <p>
-            <strong>{providers.length > 0 ? providers.join(", ") : "Mail servers"}</strong>
+            <strong>{providers.length > 0 ? receivers : "Mail servers"}</strong>
             {data.domain !== host && ` for ${data.domain}`}
           </p>
           <ul>

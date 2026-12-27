@@ -3,12 +3,10 @@ import { clearCache } from "@/lib/net/cache"
 import {
   describeDmarc,
   describeSpf,
-  dnsHost,
   findAddresses,
   findMail,
   findNameservers,
   firstCapture,
-  mailHost,
   popularity,
   reportVerdict,
   verifiedServices,
@@ -17,7 +15,12 @@ import type { Registration } from "@/lib/net/rdap/registration"
 
 const signal = new AbortController().signal
 
-type Answer = { Status?: number; AD?: boolean; records?: [type: number, data: string][] }
+type Answer = {
+  Status?: number
+  AD?: boolean
+  records?: [type: number, data: string][]
+  ede?: { info_code: number }[]
+}
 
 // keyed "name TYPE"; a name that is not listed exists with no such record
 function stubDns(zone: Record<string, Answer>) {
@@ -27,12 +30,13 @@ function stubDns(zone: Record<string, Answer>) {
       const query = new URL(url).searchParams
       const name = query.get("name")
       const key = `${name} ${query.get("type")}${query.get("cd") ? " cd" : ""}`
-      const { Status = 0, AD, records = [] } = zone[key] ?? {}
+      const { Status = 0, AD, records = [], ede } = zone[key] ?? {}
       return new Response(
         JSON.stringify({
           Status,
           AD,
           Answer: records.map(([type, data]) => ({ name, type, TTL: 60, data })),
+          extended_dns_errors: ede,
         })
       )
     })
@@ -43,15 +47,6 @@ beforeEach(() => clearCache())
 afterEach(() => vi.unstubAllGlobals())
 
 describe("naming the operator", () => {
-  it("matches on whole labels", () => {
-    expect(mailHost("aspmx.l.google.com.")).toBe("Google Workspace")
-    expect(mailHost("contoso-com.mail.protection.outlook.com")).toBe("Microsoft 365")
-    expect(mailHost("mx.notgoogle.com")).toBeUndefined()
-    expect(dnsHost("ns-421.awsdns-52.com.")).toBe("Amazon Route 53")
-    expect(dnsHost("ns1-04.azure-dns.com")).toBe("Azure DNS")
-    expect(dnsHost("dana.ns.cloudflare.com")).toBe("Cloudflare")
-  })
-
   it("lists services from verification records only", () => {
     expect(
       verifiedServices(["google-site-verification=abc", "MS=ms123456", "v=spf1 -all", "hello"])
@@ -62,7 +57,9 @@ describe("naming the operator", () => {
 describe("mail policy in words", () => {
   it("reads the spf ending, not the mechanisms", () => {
     expect(describeSpf(["v=spf1 include:_spf.google.com ~all"])).toMatch(/suspect/)
-    expect(describeSpf(["v=spf1 -all"])).toMatch(/rejects/)
+    expect(describeSpf(["v=spf1 mx -all"])).toBe("SPF rejects other senders (-all)")
+    // nobody is let in, so there are no "others"
+    expect(describeSpf(["v=spf1 -all"])).toBe("SPF rejects every sender (-all)")
     expect(describeSpf(["v=spf1 +all"])).toMatch(/anyone/)
     expect(describeSpf(["v=spf1 redirect=_spf.example.com"])).toMatch(/redirect/)
     expect(describeSpf(["v=spf1 -all", "v=spf1 ~all"])).toMatch(/invalid/)
@@ -77,6 +74,37 @@ describe("mail policy in words", () => {
     const mail = await findMail("mail.example.com", "example.com", signal)
     expect(mail.dmarc).toMatchObject({ policy: "none", inherited: true })
     expect(describeDmarc(mail)).toMatch(/only watches.*inherited/)
+  })
+
+  it("does not describe a tested policy as applied (rfc 9989 4.7)", async () => {
+    stubDns({
+      "_dmarc.a.example TXT": {
+        records: [[16, '"v=DMARC1; p=quarantine; sp=none; t=y; pct=100"']],
+      },
+      "_dmarc.b.example TXT": { records: [[16, '"v=DMARC1; p=reject; t=y"']] },
+      "_dmarc.c.example TXT": { records: [[16, '"v=DMARC1; p=reject; t=n"']] },
+    })
+    const says = async (domain: string) => describeDmarc(await findMail(domain, domain, signal))
+    expect(await says("a.example")).toMatch(/^DMARC only watches while its policy is tested/)
+    expect(await says("b.example")).toMatch(/^DMARC sends forged mail to spam while/)
+    expect(await says("c.example")).toBe("DMARC rejects forged mail (p=reject)")
+  })
+
+  it("names who gets the mail, not who stands in for them", async () => {
+    stubDns({
+      "fedex.example MX": {
+        records: [
+          [15, "200 mxa-0002ee02.gslb.pphosted.com."],
+          [15, "100 mapper.gslb.fedex.example."],
+        ],
+      },
+    })
+    const mail = await findMail("fedex.example", "fedex.example", signal)
+    expect(mail).toMatchObject({ providers: [], receivers: "mapper.gslb.fedex.example" })
+    expect(mail.exchanges).toHaveLength(2)
+    expect(reportVerdict({ host: "fedex.example", domain: "fedex.example", mail })).toBe(
+      "takes mail at mapper.gslb.fedex.example."
+    )
   })
 
   it("does not call two clashing dmarc records none", async () => {
@@ -132,6 +160,16 @@ describe("findAddresses", () => {
       "points at a private address, which the internet cannot reach."
     )
   })
+
+  it("does not call a name missing because the target of its alias is", async () => {
+    const gone = { Status: 3, records: [[5, "gone.example.net."]] as [number, string][] }
+    stubDns({ "old.example.com A": gone, "old.example.com AAAA": gone })
+    const found = await findAddresses("old.example.com", signal)
+    expect(found).toEqual({ exists: true, cname: "gone.example.net", addresses: [] })
+    expect(
+      reportVerdict({ host: "old.example.com", domain: "example.com", addresses: found })
+    ).toBe("is an alias for gone.example.net, which has no address.")
+  })
 })
 
 describe("findNameservers", () => {
@@ -153,6 +191,19 @@ describe("findNameservers", () => {
       dnssec: "broken",
       nameservers: ["ns1.example.net"],
     })
+  })
+
+  it("does not blame the signatures for servers that do not answer", async () => {
+    stubDns({
+      "dead.example NS": { Status: 2, ede: [{ info_code: 22 }] },
+      "dead.example NS cd": { Status: 2 },
+      "dead.example DS": { records: ds },
+      "slow.example NS": { Status: 2, ede: [{ info_code: 23 }] },
+      "slow.example NS cd": { records: ns },
+      "slow.example DS": { records: ds },
+    })
+    await expect(findNameservers("dead.example", signal)).rejects.toThrow("SERVFAIL")
+    expect((await findNameservers("slow.example", signal)).dnssec).toBe("unvalidated")
   })
 })
 

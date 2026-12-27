@@ -78,6 +78,8 @@ export function claimableService(target: string): string | undefined {
 
 const clean = (name: string) => name.toLowerCase().replace(/\.$/, "")
 
+const isAnswer = (status: string) => status === "NOERROR" || status === "NXDOMAIN"
+
 async function lookup(name: string, signal: AbortSignal) {
   const [v4, v6] = await Promise.all([
     resolveDns(name, "A", { signal }),
@@ -85,7 +87,8 @@ async function lookup(name: string, signal: AbortSignal) {
   ])
   const last = (v4.chain.length > 0 ? v4 : v6).chain.findLast((record) => record.type === "CNAME")
   return {
-    status: v4.status,
+    // half an answer cannot say that there is no address, but one nxdomain covers every type
+    status: v4.status === "NOERROR" && !isAnswer(v6.status) ? v6.status : v4.status,
     addresses: [...v4.records, ...v6.records].map((record) => record.data),
     cname: last && clean(last.data),
   }
@@ -115,9 +118,11 @@ export function wildcardProbe(domain: string): WildcardProbe {
     const parent = name.slice(name.indexOf(".") + 1)
     let probe = levels.get(parent)
     if (!probe) {
-      probe = lookup(`${randomLabel()}.${parent}`, signal).then(({ addresses, cname }) =>
-        addresses.length > 0 ? { addresses, cname } : null
-      )
+      probe = lookup(`${randomLabel()}.${parent}`, signal).then(({ status, addresses, cname }) => {
+        if (addresses.length > 0) return { addresses, cname }
+        if (!isAnswer(status)) throw new Error(`DNS answered ${status}`)
+        return null
+      })
       levels.set(parent, probe)
     }
     try {

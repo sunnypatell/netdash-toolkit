@@ -358,10 +358,14 @@ function verdictOf(report: Report): Piece[] {
   const onLists = askedFor.filter((one) => listingsOf(one).length > 0)
   const subject = (onLists.length > 0 ? onLists : askedFor).map((one) => one.value)
   const isAre = subject.length > 1 ? "are" : "is"
-  const total = new Set(addresses.map((one) => one.value)).size
-  const reached = tally(
-    addresses.flatMap((one) => one.checks.map(({ verdict }) => verdict))
-  ).checked
+  const all = [...new Set(addresses.map((one) => one.value))]
+  const total = all.length
+  const reached = new Set(
+    addresses
+      .filter((one) => tally(one.checks.map(({ verdict }) => verdict)).checked > 0)
+      .map((one) => one.value)
+  )
+  const silent = all.filter((value) => !reached.has(value))
   const listed = new Set(
     addresses.filter((one) => listingsOf(one).length > 0).map((one) => one.value)
   ).size
@@ -399,11 +403,11 @@ function verdictOf(report: Report): Piece[] {
   if (report.missing) {
     sentences.push([`${report.missing} does not exist in DNS, so check the spelling.`])
   }
-  if (reached > 0 && listed === 0) {
+  if (reached.size > 0 && listed === 0) {
     sentences.push([
       total === 1
         ? "No listing was found for its address."
-        : `No listing was found for its ${total} addresses.`,
+        : `No listing was found for ${silent.length > 0 ? `${reached.size} of ` : ""}its ${total} addresses.`,
     ])
   }
   if (listed > 0) {
@@ -416,6 +420,13 @@ function verdictOf(report: Report): Piece[] {
             ` ${listed === 1 ? "is" : "are"} listed.`,
           ]
     )
+  }
+  if (report.settled && silent.length > 0) {
+    sentences.push([
+      silent.length > 2
+        ? `${silent.length} of the addresses could not be checked on any list.`
+        : `${silent.join(" and ")} could not be checked on any list.`,
+    ])
   }
   const effect = consequence(askedFor, addresses)
   if (effect) sentences.push([effect])
@@ -438,7 +449,7 @@ function consequence(askedFor: readonly Subject[], addresses: readonly Subject[]
   if (own === null && theirs === null) return ""
   return own === "low" || theirs === "low"
     ? "That is minor. Few systems act on it alone."
-    : "That describes the address. It does not accuse it of anything."
+    : `The listing only describes the ${own && askedFor[0].kind === "domain" ? "domain" : "address"}. It does not accuse it of anything.`
 }
 
 function Advice({ report }: { report: Report }) {

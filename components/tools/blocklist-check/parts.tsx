@@ -77,6 +77,7 @@ export function OutLink({ href, children }: { href: string; children: string }) 
 export function ListingItem({ listing, showSubject }: { listing: Listing; showSubject: boolean }) {
   const { subject, zone, verdict } = listing
   const { icon: Icon, tone } = MARK[verdict.weight]
+  const { means, why, leave } = { ...zone, ...verdict.about }
   const labels = verdict.labels.filter((label) => !verdict.reason?.includes(label))
   return (
     <li className="flex gap-3 py-4 first:pt-0 last:pb-0">
@@ -105,10 +106,10 @@ export function ListingItem({ listing, showSubject }: { listing: Listing; showSu
           </p>
         )}
         <dl className="max-w-prose space-y-1 text-pretty">
-          <Line label="Effect">{zone.means}</Line>
-          <Line label="Usual cause">{zone.why}</Line>
+          <Line label="Effect">{means}</Line>
+          <Line label="Usual cause">{why}</Line>
           <Line label="Getting off">
-            {zone.leave} <OutLink href={zone.link(subject.value)}>{zone.linkLabel}</OutLink>
+            {leave} <OutLink href={zone.link(subject.value)}>{zone.linkLabel}</OutLink>
           </Line>
         </dl>
       </div>

@@ -19,7 +19,7 @@ import { compareResolvers, comparisonSentence, type Comparison } from "@/lib/net
 import {
   ALL,
   COMMON_TYPES,
-  DNSSEC_LABEL,
+  dnssecLabel,
   dnssecSentence,
   outcomeOf,
   resultOf,
@@ -53,7 +53,7 @@ const STATE: Record<DnssecState, [typeof ShieldCheck, string]> = {
 }
 
 export function DnssecSection({ lookup, busy }: { lookup: Lookup; busy: boolean }) {
-  const { dnssec, server } = lookup
+  const { dnssec } = lookup
   if (!dnssec) {
     if (!busy && (lookup.zone !== null || outcomeOf(lookup) === "failed")) return null
     return (
@@ -68,7 +68,7 @@ export function DnssecSection({ lookup, busy }: { lookup: Lookup; busy: boolean 
       </Section>
     )
   }
-  const [Icon, tone] = STATE[dnssec.state]
+  const [Icon, tone] = STATE[dnssec.behindAlias ? "broken" : dnssec.state]
   const fieldOf = (type: string, data: string, label: string) =>
     readRecord(type, data).fields.find((field) => field.label === label)
   const facts: Fact[] = [
@@ -85,9 +85,9 @@ export function DnssecSection({ lookup, busy }: { lookup: Lookup; busy: boolean 
     <Section title="DNSSEC">
       <p className="flex items-center gap-2 font-medium">
         <Icon className={cn("size-4 shrink-0", tone)} aria-hidden="true" />
-        {DNSSEC_LABEL[dnssec.state]}
+        {dnssecLabel(dnssec)}
       </p>
-      <p className="max-w-prose text-sm text-pretty">{dnssecSentence(dnssec, server)}</p>
+      <p className="max-w-prose text-sm text-pretty">{dnssecSentence(dnssec, lookup)}</p>
       <Facts items={facts.map((fact, index) => ({ ...fact, label: numbered(facts, index) }))} />
     </Section>
   )
@@ -355,11 +355,13 @@ function Step({ step, type }: { step: TraceStep; type: string }) {
             <span className="text-muted-foreground font-sans">TTL {ttlText(record.ttl)}</span>
           </p>
         ))}
-      {step.kind === "empty" && (
+      {["empty", "lame", "failed"].includes(step.kind) && (
         <p>
-          {step.status === "NOERROR"
-            ? `Answers, but has no ${type} record.`
-            : `Answers ${step.status}.`}
+          {step.status !== "NOERROR"
+            ? `Answers ${step.status}.`
+            : step.kind === "lame"
+              ? "Only points back up the tree, so it does not serve this zone."
+              : `Answers, but has no ${type} record.`}
         </p>
       )}
       <p className="text-muted-foreground text-xs break-all">

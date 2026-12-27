@@ -36,6 +36,7 @@ export function toSaved(lookup: Lookup): Record<string, unknown> {
     result: {
       answer: `${target(lookup)} ${lookupSentence(lookup)}`,
       dnssec: lookup.dnssec?.state,
+      dnssecBrokenAt: lookup.dnssec?.behindAlias?.target,
       ...(silent.length > 0 && { noReplyFor: silent }),
       records: recordGroups(lookup).flatMap(({ records }) =>
         records.map(({ name, type, ttl, data }) => ({ name, type, ttl, value: data }))

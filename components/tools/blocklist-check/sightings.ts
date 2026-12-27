@@ -33,7 +33,7 @@ export function describeDshield({ reports, targets, lastSeen, feeds }: DshieldRe
   }
   return {
     state: "seen",
-    text: `${count(reports)} unwanted packets logged at ${count(targets)} targets${lastSeen ? `, last on ${lastSeen}` : ""}.${named}`,
+    text: `${count(reports)} unwanted ${reports === 1 ? "packet" : "packets"} logged at ${count(targets)} ${targets === 1 ? "target" : "targets"}${lastSeen ? `, last on ${lastSeen}` : ""}.${named}`,
   }
 }
 

@@ -60,7 +60,7 @@ export async function compareResolvers(
 }
 
 // answers that legitimately depend on where the resolver asks from
-const VARIES_BY_PLACE = new Set(["A", "AAAA", "HTTPS", "CNAME"])
+export const VARIES_BY_PLACE = new Set(["A", "AAAA", "HTTPS", "CNAME"])
 
 export function comparisonSentence(rows: readonly Comparison[]): { text: string; note?: string } {
   const split = rows.filter((row) => row.groups.length > 1)
@@ -82,13 +82,16 @@ export function comparisonSentence(rows: readonly Comparison[]): { text: string;
       note: missing,
     }
   }
-  const natural = split.every((row) => VARIES_BY_PLACE.has(row.type))
+  const missingSome = split.some((row) => row.groups.some((group) => group.values.length === 0))
+  const natural = !missingSome && split.every((row) => VARIES_BY_PLACE.has(row.type))
   return {
     text: `Resolvers disagree on ${joinList(split.map((row) => row.type))}.`,
     note: [
       natural
         ? "Large sites hand out different addresses by place and by turn, so this alone is no fault. The propagation checker compares with the domain's own name servers."
-        : "One of them probably still holds an older copy, which clears when its TTL runs out.",
+        : missingSome
+          ? "Some have no record at all. Either they still remember that it was missing, or the others still hold one that was removed. Both clear when the TTL runs out."
+          : "Some probably still hold an older copy, which clears when its TTL runs out.",
       missing,
     ]
       .filter(Boolean)

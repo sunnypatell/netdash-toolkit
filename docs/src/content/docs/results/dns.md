@@ -28,13 +28,14 @@ None of them blocks ads or malware: for Control D and DNS4EU, NetDash uses the u
 
 ## DNSSEC
 
-| Shown                  | Meaning                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| Signed and valid       | The resolver checked the signatures and they are correct                                                |
-| Not signed             | The domain does not use DNSSEC. Common, and not an error                                                |
-| Signed, but not linked | The domain has keys, but the registry has no DS record for them, so nobody checks                       |
-| Signed, not confirmed  | The resolver did not say that it checked                                                                |
-| Broken                 | The signatures do not check out. Resolvers that validate refuse the name, so it is down for many people |
+| Shown                   | Meaning                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Signed and valid        | The resolver checked the signatures and they are correct                                                                    |
+| Not signed              | The domain does not use DNSSEC. Common, and not an error                                                                    |
+| Signed, but not linked  | The domain has keys, but the registry has no DS record for them, so nobody checks                                           |
+| Signed, not confirmed   | The resolver did not say that it checked                                                                                    |
+| Broken                  | The signatures do not check out. Resolvers that validate refuse the name, so it is down for many people                     |
+| Broken behind the alias | The name is an alias, and the signatures fail in the zone it leads to. If that is another domain, only its owner can fix it |
 
 The resolver does the checking, and NetDash reports its verdict, with its reason if it gives one.
 
@@ -46,4 +47,4 @@ Different answers are not always a problem. Large sites send each region to a ne
 
 ## Trace
 
-A trace follows a name from the root servers down to the servers that hold it. On the website a Globalping probe does this, and in the desktop app your own device does.
+A trace follows a name from the root servers down to the servers that hold it. On the website a Globalping probe does this, and in the desktop app your own device does. It stops where a server refuses, fails or points back up the tree. That says nothing about the record itself. A server that points back up the tree does not hold the domain. One that refuses or fails may only be unable to answer for this record type, and still answer for others.

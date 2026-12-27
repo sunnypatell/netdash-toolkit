@@ -94,6 +94,19 @@ describe("judge", () => {
     })
   })
 
+  it("does not give a kind of service the cause and weight of a spammer", () => {
+    const about = (...codes: string[]) => {
+      const verdict = judge(surbl, yes(...codes))
+      return verdict.state === "listed" ? [verdict.weight, verdict.about?.why] : []
+    }
+    expect(about("127.0.0.4")).toEqual(["fact", expect.stringMatching(/throwaway mail/)])
+    expect(about("127.0.0.32")).toEqual(["medium", expect.stringMatching(/tracks clicks/)])
+    expect(about("127.0.0.36")).toEqual(["medium", expect.stringMatching(/tracks clicks/)])
+    // beside a real complaint, the complaint speaks
+    expect(about("127.0.0.68")).toEqual(["high", undefined])
+    expect(judge(zone("uribl.abuse.ro"), yes("127.0.0.9"))).toMatchObject({ weight: "fact" })
+  })
+
   it("keeps an unknown code as a listing", () => {
     expect(judge(zone("dnsbl.dronebl.org"), yes("127.0.0.77"))).toMatchObject({
       state: "listed",
@@ -237,6 +250,9 @@ describe("sightings", () => {
     expect(describeDshield(never).state).toBe("none")
     expect(describeDshield({ ...never, feeds }).text).toMatch(
       /^No unwanted packets.*openresolver.*harmless/
+    )
+    expect(describeDshield({ ...never, reports: 1, targets: 1, lastSeen: "2026-12-23" }).text).toBe(
+      "1 unwanted packet logged at 1 target, last on 2026-12-23."
     )
     expect(
       describeDshield({ ...never, reports: 1200, targets: 33, lastSeen: "2026-12-23" }).text

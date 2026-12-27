@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { AppLink } from "@/components/app-link"
 import { Section } from "@/components/net/section"
 import type { DshieldReport, SpamReport } from "@/lib/net/providers/abuse"
-import type { TorStatus } from "@/lib/net/providers/tor"
+import { hasStopped, type TorStatus } from "@/lib/net/providers/tor"
 import { Gate, State, type Source } from "./parts"
 import { plural } from "./verdict"
 
@@ -19,12 +19,15 @@ const Detail = ({ children }: { children: ReactNode }) => (
   <span className="text-muted-foreground block max-w-prose text-pretty">{children}</span>
 )
 
-export const TOR_WORDS: Record<TorStatus["role"], string> = {
+const TOR_WORDS: Record<TorStatus["role"], string> = {
   none: "Not a relay",
   "not-exit": "Not an exit relay",
   exit: "Exit relay",
   relay: "Relay, but not an exit",
 }
+
+export const torText = (status: TorStatus) =>
+  `${TOR_WORDS[status.role]}${hasStopped(status) ? ", not running now" : ""}`
 
 export function ReputationSection({
   ip,
@@ -103,11 +106,16 @@ function TorRow({ status }: { status: TorStatus }) {
       </>
     )
   }
-  const [relay] = relays
+  const stopped = hasStopped(status)
+  const first = relays.flatMap((relay) => relay.firstSeen ?? []).sort()[0]
+  const last = relays
+    .flatMap((relay) => relay.lastSeen ?? [])
+    .sort()
+    .at(-1)
   return (
     <>
-      <State tone={role === "exit" ? "bad" : "neutral"}>{TOR_WORDS[role]}</State>
-      {relay && (
+      <State tone={role === "exit" && !stopped ? "bad" : "neutral"}>{torText(status)}</State>
+      {relays.length > 0 && (
         <Detail>
           {plural(relays.length, "relay")}:{" "}
           {relays
@@ -115,8 +123,8 @@ function TorRow({ status }: { status: TorStatus }) {
             .map((entry) => entry.nickname)
             .join(", ")}
           {relays.length > 5 && ` and ${relays.length - 5} more`}.{" "}
-          {relay.firstSeen && `Running since ${relays.map((r) => r.firstSeen ?? "9").sort()[0]}. `}
-          {!relays.some((entry) => entry.running) && "Not running at the moment."}
+          {first && `First seen on ${first}. `}
+          {stopped && last && `Last seen on ${last}.`}
         </Detail>
       )}
     </>

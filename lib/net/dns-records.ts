@@ -1,4 +1,5 @@
 import { providerOfMx, serviceOfInclude } from "@/lib/email/providers"
+import { spfTerms } from "@/lib/email/spf"
 import { fromHex, quote, rdataText, type DnsRecord } from "@/lib/net/dns-wire"
 import { nonPublicReason } from "@/lib/net/target"
 
@@ -256,7 +257,11 @@ const FIELDS: Record<string, (t: Tokens) => RecordField[] | null> = {
       timer("Refresh", t[3].value),
       timer("Retry", t[4].value),
       timer("Expire", t[5].value),
-      timer("Negative TTL", t[6].value, "how long an NXDOMAIN is cached (RFC 2308)"),
+      timer(
+        "Negative TTL",
+        t[6].value,
+        "the longest a missing name is cached; a shorter TTL on this record wins (RFC 2308)"
+      ),
     ]
   },
   CAA: (t) => {
@@ -517,12 +522,9 @@ type Suffixes = readonly (readonly [string, string])[]
 const NS_HOSTS: Suffixes = [
   ["cloudflare.com", "Cloudflare"],
   ["domaincontrol.com", "GoDaddy"],
-  ["googledomains.com", "Google"],
+  ["googledomains.com", "Google Cloud DNS"],
   ["google.com", "Google"],
   ["nsone.net", "NS1"],
-  ["ultradns.net", "UltraDNS"],
-  ["ultradns.com", "UltraDNS"],
-  ["ultradns.org", "UltraDNS"],
   ["dynect.net", "Oracle Dyn"],
   ["akam.net", "Akamai"],
   ["registrar-servers.com", "Namecheap"],
@@ -545,6 +547,12 @@ const NS_HOSTS: Suffixes = [
   ["name-services.com", "Enom"],
   ["worldnic.com", "Network Solutions"],
   ["dns-parking.com", "Hostinger"],
+  ["hostinger.com", "Hostinger"],
+  ["ui-dns.com", "IONOS"],
+  ["ui-dns.org", "IONOS"],
+  ["ui-dns.de", "IONOS"],
+  ["ui-dns.biz", "IONOS"],
+  ["markmonitor.com", "MarkMonitor"],
   ["bluehost.com", "Bluehost"],
   ["hostgator.com", "HostGator"],
   ["dreamhost.com", "DreamHost"],
@@ -630,6 +638,7 @@ function ownerOf(table: Suffixes, host: string): string | null {
 export function nsProvider(host: string): string | null {
   if (/\.awsdns-\d+\./i.test(host)) return "Amazon Route 53"
   if (/\.azure-dns\./i.test(host)) return "Azure DNS"
+  if (/\.ultradns\./i.test(host)) return "UltraDNS"
   return ownerOf(NS_HOSTS, host)
 }
 
@@ -637,6 +646,34 @@ export const aliasProvider = (host: string) => ownerOf(ALIAS_HOSTS, host)
 
 export const mailProvider = (host: string) =>
   providerOfMx(stripDot(host).toLowerCase())?.name ?? null
+
+export interface MailRoute {
+  // in the order senders try them, without the "." of a null mx
+  hosts: string[]
+  // who runs the hosts with the lowest preference; the others only stand in for them (rfc 5321 5.1)
+  providers: string[]
+  // the same hosts in words, by their own names where nobody is recognised
+  who: string
+}
+
+export function mailRoute(records: readonly string[]): MailRoute {
+  const found = records
+    .map((data) => data.trim().split(/\s+/))
+    .map(([preference, host = "."]) => ({
+      preference: Number(preference),
+      host: stripDot(host).toLowerCase(),
+    }))
+    .filter(({ host }) => host !== ".")
+    .sort((a, b) => a.preference - b.preference)
+  const first = found.filter(({ preference }) => preference === found[0].preference)
+  const names = [...new Set(first.map(({ host }) => mailProvider(host) ?? host))]
+  const hosts = found.map(({ host }) => host)
+  return {
+    hosts,
+    providers: names.filter((name) => !hosts.includes(name)),
+    who: names.length > 3 ? `${names[0]} and ${names.length - 1} more servers` : joinList(names),
+  }
+}
 
 const CA_NAMES: Record<string, string> = {
   "letsencrypt.org": "Let's Encrypt",
@@ -709,11 +746,10 @@ export interface TxtMeaning {
   proof?: true
 }
 
-const SPF_ALL: Record<string, string> = {
-  "-": "Mail from anywhere else is rejected.",
-  "~": "Mail from anywhere else is marked as suspect.",
-  "?": "Mail from anywhere else is neither trusted nor refused.",
-  "+": "Mail from anywhere at all is accepted, which defeats the record.",
+const SPF_REST: Record<string, string> = {
+  "-": "is rejected",
+  "~": "is marked as suspect",
+  "?": "is neither trusted nor refused",
 }
 
 const DMARC_POLICY: Record<string, string> = {
@@ -721,27 +757,53 @@ const DMARC_POLICY: Record<string, string> = {
   quarantine: "Mail that fails the checks goes to spam.",
   reject: "Mail that fails the checks is refused.",
 }
+// t=y asks for the next softer policy (rfc 9989 4.7)
+const DMARC_TESTED: Record<string, string> = {
+  quarantine:
+    "The policy is being tested (t=y), so mail that fails the checks is still to be delivered as usual, not sent to spam.",
+  reject:
+    "The policy is being tested (t=y), so mail that fails the checks is to go to spam for now, not to be refused.",
+}
+
+const SPF_OWN = new Set(["a", "mx", "ip4", "ip6", "exists", "ptr"])
 
 function spfMeaning(value: string): TxtMeaning {
-  const senders = [...value.matchAll(/\binclude:(\S+)/gi)].map(
-    ([, domain]) => serviceOfInclude(domain.toLowerCase()) ?? domain
-  )
-  const all = /(?:^|\s)([-~?+]?)all\b/i.exec(value)
-  if (/^v=spf1\s+-all\s*$/i.test(value)) {
+  const terms = spfTerms(value)
+  const end = terms.findIndex((term) => term.name === "all" && !term.modifier)
+  const all = terms[end]?.qualifier
+  // nothing after all is looked at (rfc 7208 5.1)
+  const senders = (all ? terms.slice(0, end) : terms).filter((term) => !term.modifier)
+  if (all === "-" && senders.length === 0) {
     return {
       label: "SPF",
       note: "The domain sends no mail, and mail claiming to be from it is rejected.",
     }
   }
-  const redirect = /(?:^|\s)redirect=(\S+)/i.exec(value)?.[1]
-  const rest = redirect
-    ? `The rules come from ${serviceOfInclude(redirect.toLowerCase()) ?? redirect}.`
-    : "It has no all term, so mail from anywhere else is neither trusted nor refused."
+  const services = (qualifier: string) =>
+    senders
+      .filter((term) => term.name === "include" && term.value && term.qualifier === qualifier)
+      .map(({ value: domain = "" }) => serviceOfInclude(domain.toLowerCase()) ?? domain)
+  const allowed = [...new Set(services("+"))]
+  const neutral = [...new Set(services("?"))]
+  if (senders.some((term) => SPF_OWN.has(term.name) && term.qualifier === "+")) {
+    allowed.push(allowed.length > 0 ? "the servers it lists itself" : "the servers it lists")
+  }
+  const others = allowed.length + neutral.length > 0 ? "anywhere else" : "anywhere"
+  const redirect = terms.find((term) => term.modifier && term.name === "redirect")?.value
+  const source = redirect && (serviceOfInclude(redirect.toLowerCase()) ?? redirect)
+  let rest = `It has no all term, so mail from ${others} is neither trusted nor refused.`
+  if (all === "+") rest = "Mail from anywhere at all is accepted, which defeats the record."
+  else if (all) rest = `Mail from ${others} ${SPF_REST[all]}.`
+  else if (source && allowed.length > 0) {
+    rest = `For mail from anywhere else, the rules come from ${source}.`
+  } else if (source) rest = `The rules come from ${source}.`
   return {
     label: "SPF",
     note: [
-      senders.length > 0 && `Lets ${joinList([...new Set(senders)])} send mail for the domain.`,
-      all ? SPF_ALL[all[1] || "+"] : rest,
+      allowed.length > 0 && `Lets ${joinList(allowed)} send mail for the domain.`,
+      neutral.length > 0 && `Takes no position on mail from ${joinList(neutral)}.`,
+      others === "anywhere" && all && all !== "+" && "Names no servers that may send mail.",
+      rest,
     ]
       .filter(Boolean)
       .join(" "),
@@ -778,7 +840,9 @@ export function txtMeaning(owner: string, value: string): TxtMeaning | null {
   }
   if (/^v=dmarc1/i.test(value)) {
     const policy = /;\s*p\s*=\s*(\w+)/i.exec(value)?.[1].toLowerCase()
-    return { label: "DMARC", note: policy ? DMARC_POLICY[policy] : undefined }
+    const testing = /;\s*t\s*=\s*y\s*(?:;|$)/i.test(value)
+    const note = policy && ((testing && DMARC_TESTED[policy]) || DMARC_POLICY[policy])
+    return { label: "DMARC", note: note || undefined }
   }
   if (/^v=dkim1/i.test(value) || /\._domainkey\./i.test(owner)) {
     if (/(?:^|;)\s*p=\s*(?:;|$)/i.test(value)) {
