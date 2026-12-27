@@ -493,6 +493,69 @@ describe("choosing a cable", () => {
     expect(answer({ speed: "400", metres: 50000 }).sentence).toMatch(/No common port/)
   })
 
+  it.each([
+    ["10", 35000, "10GBASE-ER-os2", "10.9 dB"],
+    ["10", 25000, "10GBASE-ER-os2", "10.9 dB"],
+    ["100", 35000, "100GBASE-ER4-os2", "18 dB"],
+    ["40", 150, "40GBASE-SR4-om4", "1.5 dB"],
+  ] as const)("asks for the loss of a %s gigabit run of %i m", (speed, metres, id, allowed) => {
+    const { pick, sentence, next } = answer({ speed, metres, place: "outside" })
+    const option = findCables(need({ speed, metres })).find((item) => item.id === id)
+    expect(option?.verdict).toBe("check")
+    expect(option?.note).toContain(allowed)
+    if (metres > 1000) {
+      expect(pick?.id).toBe(id)
+      expect(sentence).not.toMatch(/to spare/)
+      expect(next).toMatch(/measure the fibre first/)
+    }
+  })
+
+  it("never says a fibre run works where the loss tab says it fails", () => {
+    for (const speed of SPEEDS) {
+      for (const metres of [5, 50, 100, 101, 150, 300, 400, 2000, 10000, 20000, 29000, 40000]) {
+        for (const option of findCables(need({ speed, metres }))) {
+          const port = opticFor(option.port)
+          if (!port || option.verdict !== "works") continue
+          const { result } = computeFiberLink({
+            grade: option.grade!,
+            wavelengthNm: port.wavelengthNm,
+            length: String(metres),
+            lengthUnit: "m",
+            connectorPairs: "2",
+            spliceCount: "0",
+            spliceType: "fusion",
+            powerBudget: "",
+            port,
+          })
+          expect(result?.works, `${option.id} at ${metres} m`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it("does not hold om4 to a tighter loss than om3 on the same short run", () => {
+    expect(verdict("40GBASE-SR4-om4", { speed: "40", metres: 100 })).toBe("works")
+    expect(verdict("40GBASE-SR4-om3", { speed: "40", metres: 100 })).toBe("works")
+  })
+
+  it.each([
+    ["10GBASE-ER", "10", 20000],
+    ["25GBASE-ER", "25", 30000],
+    ["40GBASE-ER4", "40", 28000],
+    ["100GBASE-ER4", "100", 25000],
+  ] as const)(
+    "asks for an attenuator on %s until the fibre takes enough light away",
+    (port, speed, enough) => {
+      const at = (metres: number) =>
+        findCables(need({ speed, metres })).find((option) => option.port === port)
+      expect(at(enough - 1)).toMatchObject({
+        verdict: "check",
+        note: expect.stringMatching(/attenuator/),
+      })
+      expect(at(enough)?.verdict).toBe("works")
+    }
+  )
+
   it("does not promise a vendor design or a 40 gigabit copper port outright", () => {
     expect(answer({ speed: "10", metres: 70000 }).pick?.verdict).toBe("check")
     expect(verdict("cat8", { speed: "40", metres: 20 })).toBe("check")

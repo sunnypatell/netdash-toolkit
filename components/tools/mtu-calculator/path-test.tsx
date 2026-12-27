@@ -80,6 +80,12 @@ export function PathTest({ host, onHostChange, mtu, onUse }: PathTestProps) {
                 </li>
               ))}
             </ul>
+            {version === "v6" && (
+              <p className="text-muted-foreground text-sm text-pretty">
+                Windows is not listed: its ping cannot forbid splitting on IPv6, so a reply there
+                proves nothing.
+              </p>
+            )}
             <p className="text-muted-foreground text-sm text-pretty">
               A reply means {mtu}-byte packets fit. If none comes, lower the size until one does,
               then add {headers} for the headers: that is the path MTU. A host that never answers

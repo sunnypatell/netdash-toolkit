@@ -165,6 +165,14 @@ describe("results arrive from the link, with no Calculate button", () => {
     expect(await screen.findByText("pcsync-https")).toBeTruthy()
   })
 
+  it("port reference finds a program on either transport, whatever the port is for", async () => {
+    // syslog is udp 514, and tcp 514 belongs to another service
+    mount(PortReference, "?q=514")
+    expect(await screen.findByText(/Get-NetTCPConnection -LocalPort 514 /)).toBeTruthy()
+    expect(screen.getByText(/Get-NetUDPEndpoint -LocalPort 514\b/)).toBeTruthy()
+    expect(screen.queryByRole("link", { name: /Test port 514/ })).toBeNull()
+  })
+
   it("protocol reference opens the icmp tab from the link", async () => {
     mount(ProtocolReference, "?tab=icmp&q=Timestamp")
     expect(await screen.findByText("Timestamp Reply")).toBeTruthy()

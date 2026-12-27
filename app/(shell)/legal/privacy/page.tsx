@@ -336,9 +336,9 @@ export default function PrivacyPage() {
           AdGuard or a server you name, and its trace asks the root servers and each name server
           after them. <ToolLink slug="blocklist-check" /> can ask your own resolver, and{" "}
           <ToolLink slug="my-connection" /> traces the first steps to Cloudflare&apos;s 1.1.1.1.{" "}
-          <ToolLink slug="whois-lookup" /> can ask IANA&apos;s WHOIS server, then the registry and
-          registrar it leads to. A traceroute asks Team Cymru, through your DNS server, which
-          network each public router belongs to.
+          <ToolLink slug="lookup" /> and <ToolLink slug="whois-lookup" /> can ask IANA&apos;s WHOIS
+          server, then the registry and registrar it leads to. A traceroute asks Team Cymru, through
+          your DNS server, which network each public router belongs to.
         </p>
         <p>
           Signing in also contacts Google: the sign-in script and window, the services that hold

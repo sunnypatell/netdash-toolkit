@@ -120,7 +120,7 @@ Gateway of last resort:
                       AS path: 65001 I, validation-state: unverified
                     >  to 192.0.2.13 via ge-0/0/3.0`,
     to: "10.1.2.3",
-    via: "192.0.2.5 on ge-0/0/1.0 and 192.0.2.9 on ge-0/0/2.0",
+    via: "192.0.2.5 on ge-0/0/1.0",
     by: "10.1.0.0/16",
     count: 3,
     source: "OSPF",
@@ -242,6 +242,19 @@ Persistent Routes:
     count: 2,
     source: "",
   },
+  "Get-NetRoute in powershell": {
+    table: `ifIndex DestinationPrefix          NextHop         RouteMetric ifMetric PolicyStore
+------- -----------------          -------         ----------- -------- -----------
+12      192.168.1.0/24             0.0.0.0                 256 25       ActiveStore
+14      0.0.0.0/0                  10.0.0.1                  0 50       ActiveStore
+12      0.0.0.0/0                  192.168.1.254             0 25       ActiveStore
+12      fe80::/64                  ::                      256 25       ActiveStore`,
+    to: "8.8.8.8",
+    via: "192.168.1.254 on if 12",
+    by: "0.0.0.0/0",
+    count: 4,
+    source: "",
+  },
   "ip route commands": {
     table: `ip route 0.0.0.0 0.0.0.0 192.0.2.1
 ip route 10.0.0.0 255.0.0.0 192.0.2.5 200
@@ -251,6 +264,137 @@ ip route 10.0.0.0 255.0.0.0 192.0.2.9 name MAIN`,
     by: "10.0.0.0/8",
     count: 3,
     source: "Static",
+  },
+  "frr 10.3, which names the address family": {
+    table: `IPv4 unicast VRF default:
+K>* 0.0.0.0/0 [0/100] via 192.0.2.1, eth0, src 192.0.2.10, weight 1, 00:10:00
+O>* 10.1.0.0/16 [110/20] via 10.0.1.2, eth1, weight 1, 00:01:02`,
+    to: "10.1.2.3",
+    via: "10.0.1.2 on eth1",
+    by: "10.1.0.0/16",
+    count: 2,
+    source: "OSPF",
+  },
+  "routeros 7 with a table column": {
+    table: `Flags: D - DYNAMIC; A - ACTIVE; c - CONNECT, s - STATIC, d - DHCP; + - ECMP
+Columns: DST-ADDRESS, GATEWAY, ROUTING-TABLE, DISTANCE
+#     DST-ADDRESS      GATEWAY       ROUTING-TABLE  DISTANCE
+0  As 0.0.0.0/0        203.0.113.1   main                  1
+  DAc 192.168.88.0/24  bridge        main                  0
+1  As 10.9.0.0/16      10.0.0.2      cust-b                1`,
+    to: "8.8.8.8",
+    via: "203.0.113.1",
+    by: "0.0.0.0/0",
+    count: 3,
+    source: "Static",
+  },
+  "routeros 7 routing route": {
+    table: `Columns: DST-ADDRESS, GATEWAY, AFI, DISTANCE, SCOPE, TARGET-SCOPE, IMMEDIATE-GW
+   DST-ADDRESS    GATEWAY      AFI  DISTANCE  SCOPE  TARGET-SCOPE  IMMEDIATE-GW
+As 0.0.0.0/0      10.155.101.1 ip4         1     30            10  10.155.101.1%ether1
+Ac 10.155.101.0/24 ether1      ip4         0     10                ether1`,
+    to: "8.8.8.8",
+    via: "10.155.101.1 on ether1",
+    by: "0.0.0.0/0",
+    count: 2,
+    source: "Static",
+  },
+  "nx-os with a backup path": {
+    table: `99.0.0.0/24, ubest/mbest: 1/0
+    *via 1.1.1.6, [20/0], 00:00:51, bgp-100, external, tag 200
+     via 2.2.2.6, [200/0], 00:00:51, bgp-100, internal, tag 200 (backup)`,
+    to: "99.0.0.5",
+    via: "1.1.1.6",
+    by: "99.0.0.0/24",
+    count: 1,
+    source: "BGP",
+  },
+  "nx-os with next hops from a losing protocol": {
+    table: `'*' denotes best ucast next-hop
+10.1.1.0/24, ubest/mbest: 1/0
+    *via 10.1.10.250, Vlan344, [1/0], 1w2d, static
+     via 192.168.1.78, Eth18/18, [110/62], 1w2d, ospf-1, intra
+     via Null0, [250/0], 1w2d, static, discard`,
+    to: "10.1.1.250",
+    via: "10.1.10.250 on Vlan344",
+    by: "10.1.1.0/24",
+    count: 1,
+    source: "Static",
+  },
+  "nx-os 4 and 5, which count the next hops in words": {
+    table: `IP Route Table for Context "default"
+'*' denotes best ucast next-hop '**' denotes best mcast next-hop
+0.0.0.0/0, 1 ucast next-hops, 0 mcast next-hops
+ *via 10.1.1.1, mgmt0, [1/0], 5d21h, static`,
+    to: "8.8.8.8",
+    via: "10.1.1.1 on mgmt0",
+    by: "0.0.0.0/0",
+    count: 1,
+    source: "Static",
+  },
+  "junos, where the marked next hop comes second": {
+    table: `10.60.0.0/16       *[OSPF/10] 00:10:11, metric 2
+                      to 10.0.0.2 via ge-0/0/0.0
+                    > to 10.0.1.2 via ge-0/0/1.0`,
+    to: "10.60.1.1",
+    via: "10.0.1.2 on ge-0/0/1.0",
+    by: "10.60.0.0/16",
+    count: 1,
+    source: "OSPF",
+  },
+  "junos, with one route for routing and one for forwarding": {
+    table: `@ = Routing Use Only, # = Forwarding Use Only
++ = Active Route, - = Last Active, * = Both
+102.102.102.102/32 @[OSPF/150] 00:03:56, metric 0, tag 0
+                    > to 192.168.46.4 via em0.0
+                   #[LDP/9] 00:00:02, metric 1
+                    > to 192.168.46.5 via em1.0, Push 28`,
+    to: "102.102.102.102",
+    via: "192.168.46.5 on em1.0",
+    by: "102.102.102.102/32",
+    count: 2,
+    source: "",
+  },
+  "junos terse, with an as path behind the metric": {
+    table: `A V Destination        P Prf   Metric 1   Metric 2  Next hop        AS path
+* V 2.2.0.2/32         B 170        110                             200 I
+  valid                                            >10.0.0.2
+* ? 10.1.1.1/32        S   5                        10.0.0.6
+                                                   >10.0.0.10`,
+    to: "2.2.0.2",
+    via: "10.0.0.2",
+    by: "2.2.0.2/32",
+    count: 2,
+    source: "BGP",
+  },
+  "ios xr with a backup path": {
+    table: `O    10.1.1.1/32 [110/2] via 10.1.2.2, 00:03:11, GigabitEthernet0/0/0/1
+                 [110/0] via 10.1.3.2, 00:03:11, GigabitEthernet0/0/0/2 (!)`,
+    to: "10.1.1.1",
+    via: "10.1.2.2 on GigabitEthernet0/0/0/1",
+    by: "10.1.1.1/32",
+    count: 1,
+    source: "OSPF",
+  },
+  "fortios, where the lower priority wins": {
+    table: `Routing table for VRF=0
+S*    0.0.0.0/0 [10/0] via 192.168.2.1, port2
+                [10/0] via 172.16.151.1, port1, [5/0]
+C    172.16.151.0/24 is directly connected, port1`,
+    to: "8.8.8.8",
+    via: "192.168.2.1 on port2",
+    by: "0.0.0.0/0",
+    count: 2,
+    source: "Static",
+  },
+  "fortios bgp over two links": {
+    table: `B       10.100.10.0/24 [20/200] via 10.100.100.1 (recursive via 172.16.200.55, port9), 00:00:07
+                                                 (recursive via 172.16.203.2, agg1), 00:00:07`,
+    to: "10.100.10.9",
+    via: "172.16.200.55 on port9 and 172.16.203.2 on agg1",
+    by: "10.100.10.0/24",
+    count: 1,
+    source: "BGP",
   },
   "a plain list": {
     table: "10.0.0.0/8 192.0.2.1\n10.1.0.0/16 192.0.2.5",
@@ -349,10 +493,139 @@ default            10.8.0.1           UGScIg          utun4`,
       "10.1.1.1",
       /10\.0\.0\.2 on Vlanif10 and 10\.0\.0\.3 on Vlanif10/,
     ],
+    [
+      "a linux next hop that is down",
+      `default proto static metric 100
+	nexthop via 10.0.0.1 dev eth0 weight 1
+	nexthop via 10.0.1.1 dev eth1 weight 1 dead linkdown`,
+      "8.8.8.8",
+      /goes to 10\.0\.0\.1 on eth0, by/,
+    ],
+    [
+      "linux next hops of another family, and a bare ipv6 default",
+      `10.0.0.0/8 proto bgp
+	nexthop via inet6 fe80::1 dev wan weight 1
+default proto static metric 1024 pref medium
+	nexthop via fe80::2 dev wan weight 1
+	nexthop dev ppp0 weight 1`,
+      "2001:db8::1",
+      /goes to fe80::2 on wan and ppp0, by ::\/0/,
+    ],
+    [
+      "a junos route into another table",
+      `0.0.0.0/0          *[Static/5] 00:00:07
+                      to table inet.0`,
+      "8.8.8.8",
+      "8.8.8.8 is looked up again in the table inet.0, by 0.0.0.0/0 (Static).",
+    ],
+    [
+      "a vpn route on an asa",
+      "V        10.88.0.0 255.255.0.0 connected by VPN (advertised), outside",
+      "10.88.1.1",
+      "10.88.1.1 goes through the VPN on outside, by 10.88.0.0/16.",
+    ],
+    [
+      "a vpn route an asa wrapped",
+      `V        10.88.1.1 255.255.255.255
+           connected by VPN (advertised), outside`,
+      "10.88.1.1",
+      /goes through the VPN on outside/,
+    ],
+    [
+      "a static route that names only a tunnel",
+      "S     10.88.0.0/16 is directly connected, Tunnel0",
+      "10.88.1.1",
+      "10.88.1.1 goes out on Tunnel0, by 10.88.0.0/16 (Static).",
+    ],
+    [
+      "a fortios tunnel and its far gateway",
+      "S       10.11.0.0/16 [10/0] via HQ-vpn tunnel 203.0.113.1, [1/0]",
+      "10.11.1.1",
+      /goes to 203\.0\.113\.1 on HQ-vpn, by/,
+    ],
+    [
+      "a vxlan path on nx-os",
+      `10.1.1.0/24, ubest/mbest: 1/0
+    *via 10.1.1.2%default, [200/0], 00:00:10, bgp-65535, internal, tag 65535, segid: 50000 tunnelid: 0xa00010d encap: VXLAN`,
+      "10.1.1.9",
+      "10.1.1.9 goes to 10.1.1.2, by 10.1.1.0/24 (BGP).",
+    ],
+    [
+      "a fortios port with a name of its own",
+      "S*      0.0.0.0/0 [10/0] via 192.0.2.1, wan, [1/0]",
+      "8.8.8.8",
+      "8.8.8.8 goes to 192.0.2.1 on wan, by 0.0.0.0/0 (Static).",
+    ],
+    [
+      "a fortios port called internal",
+      "O       10.2.0.0/16 [110/20] via 10.0.0.2, internal, 00:12:13, [1/0]",
+      "10.2.1.1",
+      "10.2.1.1 goes to 10.0.0.2 on internal, by 10.2.0.0/16 (OSPF).",
+    ],
+    [
+      "internet access through nat on an sd-wan edge",
+      "n*Nd  0.0.0.0/0 [6/0], 01:41:46, Null0",
+      "8.8.8.8",
+      "8.8.8.8 is handed to NAT on this router, which sends it out to the internet, by 0.0.0.0/0 (NAT DIA).",
+    ],
+    [
+      "a pool of nat addresses on an sd-wan edge",
+      "n Ni     172.16.2.0 255.255.255.0 [7/0], 00:01:02, Null0",
+      "172.16.2.9",
+      "172.16.2.9 is handed to NAT on this router, by 172.16.2.0/24 (NAT).",
+    ],
+    [
+      "a connected ipv6 route ios xr wrapped, under its clock",
+      `Mon Jan 29 19:00:32.892 UTC
+C    2001:db8:1::/64 is directly connected,
+      01:52:24, GigabitEthernet0/0/0/1`,
+      "2001:db8:1::5",
+      "2001:db8:1::5 is on a directly connected network, 2001:db8:1::/64 on GigabitEthernet0/0/0/1.",
+    ],
+    [
+      "the vrf name and the legend of eos",
+      `VRF name: default
+Codes: C - connected, S - static, K - kernel,
+       DH - DHCP client installed default route,
+
+ S        10.0.0.0/8 [1/0] via 192.0.2.1, Ethernet1`,
+      "10.1.1.1",
+      "10.1.1.1 goes to 192.0.2.1 on Ethernet1, by 10.0.0.0/8 (Static).",
+    ],
   ])("reads %s", (_, table, to, expected) => {
     const result = answer(table, to)
     expect(result.problems).toEqual([])
-    expect(result.answer).toMatch(expected)
+    if (typeof expected === "string") expect(result.answer).toBe(expected)
+    else expect(result.answer).toMatch(expected)
+  })
+
+  it("reads 0.0.0.0 from Get-NetRoute as directly connected", () => {
+    const { table } = TABLES["Get-NetRoute in powershell"]
+    for (const rows of [table, table.split("\n").slice(2).join("\n")]) {
+      const said = answer(rows, "192.168.1.77").answer
+      expect(said).toMatch(/directly connected/)
+      expect(said).not.toMatch(/ActiveStore|0\.0\.0\.0/)
+    }
+  })
+
+  it("says what a junos next hop without the mark needs before it is used", () => {
+    const { answer: said, reason } = answer(TABLES.junos.table, "10.1.2.3")
+    expect(said).not.toContain("192.0.2.9")
+    expect(reason).toMatch(/lists 192\.0\.2\.9 on ge-0\/0\/2\.0 as well.*load-balance policy/)
+  })
+
+  it("does not follow a route the kernel refused to take from frr", () => {
+    const refused = `S>r 10.7.0.0/16 [1/0] via 10.1.0.2, eth0, weight 1, 00:00:05
+  r                  via 10.1.0.3, eth0, weight 1, 00:00:05`
+    const alone = answer(refused, "10.7.0.1")
+    expect(alone.problems).toEqual([])
+    expect(alone).toMatchObject({ drops: true })
+    const { answer: said, reason } = answer(
+      `${refused}\nS>* 0.0.0.0/0 [1/0] via 10.1.0.1, eth0, weight 1, 00:00:05`,
+      "10.7.0.1"
+    )
+    expect(said).toContain("goes to 10.1.0.1 on eth0, by 0.0.0.0/0")
+    expect(reason).toBe("10.7.0.0/16 is more specific, but it is not in use.")
   })
 
   it("does not mix a linux policy table into main", () => {
@@ -375,6 +648,35 @@ IP Route Table for VRF "BLUE"
     expect(tablesFor(routes, 4)).toHaveLength(2)
     expect(answer(table, "10.1.2.3", "BLUE").answer).toContain("198.51.100.1 on Eth1/9")
     expect(answer(table, "10.1.2.3").answer).toContain("192.0.2.5 on Eth1/1")
+  })
+
+  it.each([
+    ["IPv4 unicast VRF default:", "IPv4 unicast VRF red:", "red"],
+    ["VRF default:", "VRF red:", "red"],
+    ["VRF name: default", "VRF name: red", "red"],
+    ["IPv4 unicast VRF default:", "IPv4 unicast VRF default table 100:", "table 100"],
+    ["IPv4 unicast VRF default table 254:", "table 100:", "table 100"],
+    ["Routing Tables: Public", "Routing Tables: red", "red"],
+    ['IPv6 Routing Table for VRF "default"', 'IPv6 Routing Table for VRF "red"', "red"],
+  ])("keeps %s apart from %s", (first, second, name) => {
+    const table = `${first}
+O>* 10.1.0.0/16 [110/20] via 10.0.1.2, eth1, weight 1, 00:01:02
+
+${second}
+S>* 10.1.0.0/16 [1/0] via 172.16.0.1, eth5, weight 1, 00:01:02`
+    const main = answer(table, "10.1.2.3")
+    expect(main.problems).toEqual([])
+    expect(tablesFor(main.routes, 4)).toEqual(["", name])
+    expect(main.answer).toContain("10.0.1.2 on eth1")
+    expect(answer(table, "10.1.2.3", name).answer).toContain("172.16.0.1 on eth5")
+  })
+
+  it("keeps every path of a fortios route whose priorities are the same", () => {
+    const table = `S*      0.0.0.0/0 [10/0] via 203.0.113.1, wan1, [1/0]
+                  [10/0] via 198.51.100.1, wan2, [1/0]`
+    expect(answer(table, "8.8.8.8").answer).toContain(
+      "203.0.113.1 on wan1 and 198.51.100.1 on wan2"
+    )
   })
 })
 
@@ -427,6 +729,19 @@ C 192.0.2.0/30 is directly connected, GigabitEthernet0/0`
       "S* 0.0.0.0/0 [1/0] via 192.0.2.1, eth0\nS 10.0.0.0/8 [1/0] via 198.51.100.1\nC 192.0.2.0/30 is directly connected, eth0"
     ).routes
     expect(resolveHop(lost, lost[1])).toEqual([])
+  })
+
+  it("follows a next hop into the vrf the router names for it", () => {
+    const { routes } = parseRouteTable(`IP Route Table for VRF "default"
+10.200.0.0/16, ubest/mbest: 1/0, attached
+    *via 10.200.0.1, Eth1/1, [0/0], 1d02h, direct
+IP Route Table for VRF "red"
+10.200.200.0/24, ubest/mbest: 1/0, attached
+    *via 10.200.200.1, Vlan10, [0/0], 1d02h, direct
+10.1.1.0/24, ubest/mbest: 1/0
+    *via 10.200.200.9%default, [200/0], 1d02h, bgp-65535, internal, tag 65535`)
+    const steps = resolveHop(routes, routes[2])
+    expect(steps.map((step) => formatBlock(step.route.block))).toEqual(["10.200.0.0/16"])
   })
 
   it("explains a bad destination instead of guessing", () => {
@@ -726,6 +1041,80 @@ set routing-options static route 10.0.0.0/8 qualified-next-hop 192.0.2.2 prefere
       "The track you gave is left out of this config."
     )
     expect(foreignNames(["Gi0/1"], staticPlatform("juniper-junos"))).toMatch(/ge-0\/0\/1\.0/)
+  })
+
+  it("keeps a junos backup a backup, and names what one route cannot hold", () => {
+    const junos = (lines: string) =>
+      staticPlatform("juniper-junos").build(parseStaticRoutes(lines).routes)
+    const at = "set routing-options static route 10.0.0.0/8"
+    expect(
+      junos("10.0.0.0/8 via 192.0.2.1 dev ge-0/0/0\n10.0.0.0/8 dev st0.0 distance 200").text
+    ).toBe(text(`${at} next-hop 192.0.2.1`, `${at} qualified-next-hop st0.0 preference 200`))
+    const mixed = junos("10.0.0.0/8 via 192.0.2.1\n10.0.0.0/8 discard distance 250")
+    expect(mixed.text).toBe(text(`${at} next-hop 192.0.2.1`))
+    expect(mixed.problems).toEqual([
+      expect.objectContaining({ line: 2, reason: expect.stringContaining("discard") }),
+    ])
+  })
+
+  it("shares traffic only where the system does", () => {
+    const { routes } = parseStaticRoutes(
+      "0.0.0.0/0 via 192.0.2.1 dev eth0\n0.0.0.0/0 via 198.51.100.1 dev eth1"
+    )
+    const linux = staticPlatform("linux-iproute2").build(routes)
+    expect(linux.text).toBe(
+      text("ip route add default nexthop via 192.0.2.1 dev eth0 nexthop via 198.51.100.1 dev eth1")
+    )
+    const again = parseStaticRoutes(linux.text)
+    expect(again.problems).toEqual([])
+    expect(again.routes.map(({ hop, iface }) => [hop, iface])).toEqual([
+      ["192.0.2.1", "eth0"],
+      ["198.51.100.1", "eth1"],
+    ])
+    const plan = staticPlatform("netplan").build(routes)
+    expect(plan.text).not.toContain("198.51.100.1")
+    expect(plan.problems[0]).toMatchObject({ line: 2 })
+    expect(staticPlatform("paloalto-panos").build(routes).notes.join(" ")).toMatch(/ECMP/)
+  })
+
+  it("does not promise that the lowest metric wins on windows", () => {
+    const { routes } = parseStaticRoutes(
+      "0.0.0.0/0 via 192.0.2.1 dev Wi-Fi\n0.0.0.0/0 via 198.51.100.1 dev Ethernet distance 10"
+    )
+    const notes = (id: string) => staticPlatform(id).build(routes).notes.join(" ")
+    expect(notes("windows")).toMatch(/adds the metric of the interface/)
+    expect(notes("windows")).not.toMatch(/the lowest one wins/)
+    expect(notes("linux-iproute2")).toMatch(/the lowest one wins/)
+  })
+
+  it("gives every pan-os route a name of its own", () => {
+    const names = (lines: string) =>
+      [
+        ...staticPlatform("paloalto-panos")
+          .build(parseStaticRoutes(lines).routes)
+          .text.matchAll(/static-route (\S+) destination/g),
+      ].map(([, name]) => name)
+    expect(names("10.1.0.0/16 via 192.0.2.1 # route-2\n10.2.0.0/16 via 192.0.2.2")).toEqual([
+      "route-2",
+      "route-2-2",
+    ])
+    expect(
+      names(`10.1.0.0/16 via 192.0.2.1 # wan
+10.2.0.0/16 via 192.0.2.2 # wan
+10.3.0.0/16 via 192.0.2.3 # wan-2`)
+    ).toEqual(["wan", "wan-3", "wan-2"])
+  })
+
+  it("says where permanent is left out", () => {
+    const { routes } = parseStaticRoutes("10.0.0.0/8 via 192.0.2.1 permanent")
+    expect(staticPlatform("cisco-ios").build(routes).text).toContain(" permanent")
+    expect(staticPlatform("cisco-nxos").build(routes).notes.join(" ")).toMatch(/permanent/)
+  })
+
+  it("does not call a next hop and a discard a shared route", () => {
+    const { routes } = parseStaticRoutes("10.0.0.0/8 via 192.0.2.1\n10.0.0.0/8 discard")
+    const finding = reviewStatic(routes).find(({ id }) => id === "equal-2")
+    expect(finding?.title).toMatch(/one of them discards the traffic/)
   })
 
   it("points out risky routes", () => {

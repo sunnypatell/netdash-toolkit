@@ -15,6 +15,10 @@ import { readStaticRoute } from "./static"
 export interface Hop {
   address: string | null
   iface: string | null
+  // the table or vrf to look it up in, when that is not the route's own
+  table?: string
+  // while reading: only the lowest carries traffic, the rest are held in reserve
+  rank?: number
 }
 
 export interface RouteEntry {
@@ -27,6 +31,8 @@ export interface RouteEntry {
   distance: number | null
   metric: number | null
   hops: Hop[]
+  // junos: listed, and used only where a load-balance policy says so
+  spare?: Hop[]
   // false for a route the table lists and does not use
   active: boolean
   // null0, blackhole, reject
@@ -57,6 +63,9 @@ const LETTERS: Readonly<Record<string, string>> = {
   K: "Kernel",
   P: "Static",
   T: "Table",
+  // the asa, for routes from another vrf
+  SI: "Static",
+  BI: "BGP",
 }
 
 const WORDS: ReadonlyArray<[RegExp, string]> = [
@@ -69,7 +78,7 @@ const WORDS: ReadonlyArray<[RegExp, string]> = [
   [/^(?:ospf|ospf3|ospfv3|o_intra|ospf_intra)\b/i, "OSPF"],
   [/^(?:o_inter)$/i, "OSPF inter-area"],
   [/^(?:o_ase\d?|o_nssa\d?)$/i, "OSPF external"],
-  [/^(?:[ei]?bgp|bgp-\d+)$/i, "BGP"],
+  [/^(?:[ei]?bgp|bgp-[\d.]+)$/i, "BGP"],
   [/^eigrp/i, "EIGRP"],
   [/^(?:is-?is|isis-l[12])/i, "IS-IS"],
   [/^rip/i, "RIP"],
@@ -83,11 +92,13 @@ const inWords = (text: string): string | null =>
 // "O IA", "D EX", "i L1", "B E", "O>*"
 function protocolOf(code: string): string {
   const parts = code
-    .replace(/[*>+%=&]/g, " ")
+    .replace(/[*>+%=&]|\[\d+\]/g, " ")
     .trim()
     .split(/\s+/)
   const [first = "", second = ""] = parts
   if (first === "o") return "ODR"
+  // ios xe on sd-wan: n Nd, n Ni and n No
+  if (first === "n") return second === "Nd" ? "NAT DIA" : "NAT"
   if (first === "i") return "IS-IS"
   if (first === "D" && second === "EX") return "EIGRP external"
   if (first === "A" && second === "B") return "BGP aggregate"
@@ -97,18 +108,21 @@ function protocolOf(code: string): string {
   return LETTERS[first] ?? inWords(first) ?? ""
 }
 
-const MAIN_TABLE = /^(?:default|global|main|inet6?\.0|vrf=0|0)$/i
+const MAIN_TABLE = /^(?:default|global|main|public|_public_|inet6?\.0|vrf=0|0|table 254)$/i
+
+export const tableName = (name: string): string => (MAIN_TABLE.test(name) ? "" : name)
 
 function tableHeading(line: string): string | null {
   const match =
-    /^routing table: (\S+)/i.exec(line) ??
-    /^ip(?:v6)? route table for vrf "([^"]+)"/i.exec(line) ??
+    /^routing tables? ?: (\S+)/i.exec(line) ??
+    /^ip(?:v6)? rout(?:e|ing) table for (?:vrf|context) "([^"]+)"/i.exec(line) ??
     /^(?:ipv6 )?routing table for (vrf=\d+)/i.exec(line) ??
-    /^vrf:? ([\w.-]+):?$/i.exec(line) ??
+    // frr 10.3 puts the family in front, and names a table outside the vrfs by its number
+    /^(?:ipv[46] [\w-]+ )?(?:vrf default )?(table \d+):$/i.exec(line) ??
+    /^(?:ipv[46] [\w-]+ )?vrf(?: name)?:? ([\w.-]+)(?: table \d+)?:?$/i.exec(line) ??
     /^virtual router: (\S+)/i.exec(line) ??
-    /^((?:[\w-]+\.)?(?:inet6?|inetflow|mpls|bgp|iso)\S*\.\d+): \d+ destinations/i.exec(line)
-  if (!match) return null
-  return MAIN_TABLE.test(match[1]) ? "" : match[1]
+    /^((?:\S+\.)?(?:inet6?|inetflow|mpls|bgp|iso)\S*\.\d+): \d+ destinations/i.exec(line)
+  return match && tableName(match[1])
 }
 
 const QUIET = [
@@ -126,15 +140,24 @@ const QUIET = [
   /^(?:active|persistent) routes:/i,
 ]
 
-const ADDRESS_LIKE = /\d+\.\d+\.\d+\.\d+|[0-9a-f]*:[0-9a-f:]*:|\bdefault\b/i
+const ADDRESS_LIKE = /\d+\.\d+\.\d+\.\d+|[0-9a-f]*:[0-9a-f:]*:|^(?:[^\s-]\S*\s+){0,2}default\s+\S/i
+const CLOCK = /(?<![\w:])\d{1,2}:\d\d:\d\d(?![\w:])/g
 const BRACKETS = /\[(\d+)\/(\d+)\]/
+const ALL_BRACKETS = /\[\d+\/\d+\]/g
+const CONNECTED_BY_VPN = /\bconnected by vpn\b/i
 const DISCARDS = /\b(?:null0?|blackhole|discard|reject|unreachable|prohibit)\b/i
 
 // what the lines after a route can say about it
 const CONTINUES =
-  /^(?:[>*]\s*)*(?:\[\d+\/\d+\],?\s*)?(?:(?:nexthop|local)\s+)?(?:via|to|directly connected|discard|reject|receive)\b/i
+  /^(?:[bdoqrt][*doqrt]?\s+)?(?:[>*]\s*)*(?:\[\d+\/\d+\],?\s*)?(?:(?:nexthop|local|is)\s+)?(?:via|to|directly connected|connected by vpn|nexthop dev|discard|reject|receive)\b/i
 
-const clean = (token: string) => token.replace(/^>+(?=\S)/, "").replace(/[,;]+$/, "")
+const AGE = String.raw`(?:[\d:]+|(?:\d+[ywdhm])+)`
+// ios xr breaks a connected ipv6 route before the age and the interface
+const WRAPPED = new RegExp(`^${AGE},\\s+([A-Za-z]\\S*)$`)
+// comware leaves the rest of the row out for an equal next hop
+const BARE_HOP = /^(\S+)\s+([A-Za-z][\w./-]*)$/
+
+const clean = (token: string) => token.replace(/^>+(?=\S)/, "").replace(/[,;)]+$/, "")
 
 // the address and interface in "via 192.0.2.1, 00:00:12, GigabitEthernet0/0"
 function readHop(text: string): Hop | null {
@@ -142,31 +165,72 @@ function readHop(text: string): Hop | null {
   const terse = /(?:^|\s)>(\S+)/.exec(text)?.[1]
   if (terse)
     return isAddress(terse) ? { address: terse, iface: null } : { address: null, iface: terse }
+  // junos hands the lookup to another table
+  const next = /\bto table (\S+)/i.exec(text)?.[1]
+  if (next) return { address: null, iface: null, table: next }
+  const linux = /^nexthop (?:via (?:inet6 )?(\S+) )?dev (\S+)/i.exec(text)
+  if (linux) return { address: linux[1] ?? null, iface: linux[2] }
+  // fortios names the tunnel, then the gateway at its other end
+  const tunnel = /\bvia (\S+) tunnel ([^\s,]+)/i.exec(text)
+  if (tunnel) return { address: isAddress(tunnel[2]) ? tunnel[2] : null, iface: tunnel[1] }
   const tokens = joinInterfaceNames(text.split(/\s+/).map(clean).filter(Boolean))
   const from = tokens.findIndex((token) => /^(?:via|to|nexthop)$/i.test(token))
   const rest = tokens.slice(from + 1)
-  const address = rest.map((token) => token.split("%")[0]).find(isAddress) ?? null
+  const [address = null, vrf] =
+    rest.map((token) => token.split("%")).find(([head]) => isAddress(head)) ?? []
   const dev = rest.findIndex((token) => /^(?:dev|via)$/i.test(token))
   const named = dev === -1 ? undefined : rest[dev + 1]
   const iface =
     named !== undefined && !isAddress(named)
       ? named
-      : (rest.find((token) => !isAddress(token) && isPort(token)) ?? zoneAtEnd(rest))
-  return address === null && iface === null ? null : { address, iface }
+      : (rest.find((token) => !isAddress(token) && isPort(token)) ??
+        zoneBeside(text) ??
+        zoneAtEnd(rest))
+  if (address === null && iface === null) return null
+  // nx-os puts the vrf behind the address, ios xr in brackets
+  const table = /\(nexthop in vrf ([^\s)]+)/i.exec(text)?.[1] ?? (address?.includes(".") && vrf)
+  return { address, iface, ...(table ? { table } : {}) }
+}
+
+// nx-os, ios xr and frr mark a path they hold back
+const RESERVED = /\((?:backup|!)\)$|\binactive\b|^b\S?\s+via\b/i
+// fortios ends a route with [priority/weight], and leaves it out when both are zero
+const PRIORITY = /\[\d+\/\d+\].*[\s,]\[(\d+)\/\d+\]$/
+
+function withRank(hop: Hop, line: string): Hop {
+  const rank = RESERVED.test(line) ? Infinity : Number(PRIORITY.exec(line)?.[1] ?? 0)
+  return rank > 0 ? { ...hop, rank } : hop
+}
+
+const HOP_STATE = /^(?:recursive|onlink|inactive|weight)$/i
+const BESIDE = new RegExp(
+  String.raw`\bvia ([^\s,]+),? ([A-Za-z][\w.-]*)(?=,|\s*$|\s+(?:${AGE}|weight \d+)\b)`
+)
+
+// fortios can call a port anything, such as wan or internal: "via 192.0.2.1, wan, 00:12:13"
+function zoneBeside(text: string): string | null {
+  const [, address, name] = BESIDE.exec(text) ?? []
+  return isAddress(address) && !HOP_STATE.test(name) ? name : null
 }
 
 // the asa names an interface after its zone: "via 10.1.1.2, 00:12:13, inside"
 function zoneAtEnd(tokens: readonly string[]): string | null {
   const last = tokens.at(-1)
   if (tokens.length < 2 || !last || !/^[A-Za-z][\w-]*$/.test(last)) return null
-  const said = /^(?:intra|inter|external|internal|recursive|onlink|inactive|type-\d|nssa.*)$/i
-  return said.test(last) || inWords(last) !== null ? null : last
+  const before = tokens.at(-2)!
+  // "encap: VXLAN" on nx-os
+  if (before.endsWith(":") || HOP_STATE.test(last)) return null
+  // nx-os says the kind of route behind its protocol: "ospf-1, intra"
+  if (/^(?:intra|inter|external|internal|type-\d|nssa.*)$/i.test(last)) {
+    return /^\w+-./.test(before) ? null : last
+  }
+  return inWords(last) !== null && !/^wan$/i.test(last) ? null : last
 }
 
 // 1d02h, 5w6d and ospf-1 also have digits in them
 const isPort = (token: string): boolean =>
   looksLikeInterface(token) &&
-  !/^(?:ospf|eigrp|bgp|isis|static|rip|as|metric|localpref|weight|tag|segid|asn|nhid)\b/i.test(
+  !/^(?:ospf|eigrp|bgp|isis|static|rip|as|metric|localpref|weight|tag|segid|asn|nhid|type)\b/i.test(
     token
   )
 
@@ -177,7 +241,11 @@ interface Reader {
   current: RouteEntry | null
   // the last next hop of that route has to be looked up, and the line after it says the answer
   recursive: boolean
-  format: "bgp" | "routeros" | "netstat" | "panos" | null
+  // nx-os: whether a next hop of that route had the star that marks the ones in use
+  starred: boolean | null
+  format: "bgp" | "routeros" | "netstat" | "panos" | "terse" | "netroute" | null
+  // what routeros 7 prints after the prefix, in order
+  columns: string[]
   // windows repeats its saved routes after the ones in use
   skipping: boolean
   // ip -6 route prints a bare default
@@ -194,13 +262,16 @@ export function parseRouteTable(text: string): RouteTable {
     inherited: null,
     current: null,
     recursive: false,
+    starred: null,
     format: null,
+    columns: [],
     skipping: false,
     family: /^\s*(?:[0-9a-f]*:){2,}\S*\/\d+\s+(?:dev|via|proto)/im.test(text) ? 6 : 4,
   }
 
   text.split(/\r\n|\r|\n/).forEach((raw, index) => {
-    const line = raw.trim()
+    // fortios puts the hop it resolved in brackets, and a second one alone on the next line
+    const line = raw.trim().replace(/(?:^|\bvia \S+ )\(recursive via /i, "via ")
     if (!line || /^[!#]\s*$/.test(line)) return
     const heading = tableHeading(line)
     if (heading !== null) {
@@ -213,14 +284,14 @@ export function parseRouteTable(text: string): RouteTable {
     if (readHeader(line, reader)) return
     if (QUIET.some((pattern) => pattern.test(line))) return
 
-    if (reader.current && continueRoute(line, reader.current, reader.recursive)) {
+    if (reader.current && continueRoute(line, reader.current, reader)) {
       reader.recursive = RECURSIVE.test(line)
       return
     }
     const found = readLine(line, index + 1, reader)
     if (found === "used") return
     if (!found) {
-      if (ADDRESS_LIKE.test(line)) {
+      if (ADDRESS_LIKE.test(line.replace(CLOCK, ""))) {
         problems.push({ line: index + 1, text: line, reason: "No destination prefix found here." })
       }
       return
@@ -241,11 +312,32 @@ export function parseRouteTable(text: string): RouteTable {
       block,
     }
     reader.recursive = RECURSIVE.test(line)
+    reader.starred = NEXUS.test(line) ? false : null
     routes.push(reader.current)
   })
 
+  dropReserves(routes)
   settle(routes)
   return { routes, problems }
+}
+
+// compared per prefix and distance, since fortios can print each path as a route of its own
+function dropReserves(routes: readonly RouteEntry[]): void {
+  if (!routes.some((route) => route.hops.some((hop) => hop.rank))) return
+  const keyOf = ({ table, block, distance }: RouteEntry) =>
+    `${table} ${block.version} ${block.base}/${block.prefix} ${distance}`
+  const best = new Map<string, number>()
+  for (const route of routes) {
+    if (!route.active) continue
+    const ranks = route.hops.map((hop) => hop.rank ?? 0)
+    best.set(keyOf(route), Math.min(best.get(keyOf(route)) ?? Infinity, ...ranks))
+  }
+  for (const route of routes) {
+    const kept = route.hops.filter((hop) => (hop.rank ?? 0) <= (best.get(keyOf(route)) ?? Infinity))
+    if (kept.length === 0 && route.hops.length > 0) route.active = false
+    else route.hops = kept
+    for (const hop of route.hops) delete hop.rank
+  }
 }
 
 // a table that marks the routes in use says the unmarked ones are not
@@ -255,9 +347,11 @@ function settle(routes: readonly RouteEntry[]): void {
   )
   for (const route of routes) {
     if (marked.has(route.table) && !route.code.includes(">")) route.active = false
+    // frr chose it, and the kernel refused it
+    if (/>b?r$/.test(route.code)) route.active = false
     route.code = route.code.replace(/[>*]/g, " ").replace(/\s+/g, " ").trim()
     ownAddress(route)
-    for (const hop of route.hops) {
+    for (const hop of [...route.hops, ...(route.spare ?? [])]) {
       const parsed = hop.address === null ? null : addressToBigInt(hop.address)
       if (parsed) hop.address = bigIntToAddress(parsed.value, parsed.version)
     }
@@ -276,9 +370,18 @@ function ownAddress(route: RouteEntry): void {
 
 // column headings, which also say what the rows below mean
 function readHeader(line: string, reader: Reader): boolean {
+  const columns =
+    /^columns:\s*dst-address,\s*(.+)$/i.exec(line) ??
+    /^#?\s*dst-address\s+(.*\b(?:routing-table|afi)\b.*)$/i.exec(line)
+  if (columns) {
+    reader.format = "routeros"
+    reader.columns = columns[1].toLowerCase().split(/[,\s]+/)
+    return true
+  }
   if (/^network\s+next hop\b/i.test(line)) reader.format = "bgp"
   else if (/^destination\s+nexthop\s+metric\s+flags/i.test(line)) reader.format = "panos"
   else if (/dst-address\s.*gateway/i.test(line)) reader.format = "routeros"
+  else if (/^ifindex\s+destinationprefix\b/i.test(line)) reader.format = "netroute"
   else if (/^(?:kernel ip|destination\s+gateway)/i.test(line)) {
     reader.format = /\bmss\b/i.test(line) || /^kernel/i.test(line) ? "netstat" : reader.format
     if (/\bmetric\b/i.test(line)) reader.format = null
@@ -295,10 +398,40 @@ function readHeader(line: string, reader: Reader): boolean {
   return true
 }
 
-const RECURSIVE = /\(recursive/i
+// "(recursive is directly connected, port1)" already holds its answer
+const RECURSIVE = /\(recursive\)/i
 
-function continueRoute(line: string, route: RouteEntry, answers: boolean): boolean {
+const NEXUS = /\bubest\/mbest\b|\b\d+ ucast next-hops\b/i
+
+// junos marks the next hop it picked, and lists the others without the mark
+function addHop(route: RouteEntry, hop: Hop, picked: boolean): void {
+  if (picked) Object.assign(route, { spare: route.hops, hops: [hop] })
+  else (route.spare ?? route.hops).push(hop)
+}
+
+function continueRoute(line: string, route: RouteEntry, reader: Reader): boolean {
+  const wrapped = WRAPPED.exec(line)?.[1]
+  if (wrapped && route.hops.length === 0 && !route.drops) {
+    if (DISCARDS.test(wrapped)) route.drops = true
+    else route.hops.push({ address: null, iface: wrapped })
+    return true
+  }
+  const [, address, iface] = BARE_HOP.exec(line) ?? []
+  if (isAddress(address) && route.hops.at(-1)?.address && route.hops.at(-1)?.iface) {
+    route.hops.push({ address, iface })
+    return true
+  }
   if (!CONTINUES.test(line)) return false
+  if (reader.starred !== null) {
+    const star = /^\*(?!\*)/.test(line)
+    if (reader.starred && !star) return true
+    // whatever came before the first star is not in use
+    if (star && !reader.starred) {
+      const blank = { code: "", protocol: "", distance: null, metric: null, drops: false }
+      Object.assign(route, { ...blank, hops: [] })
+      reader.starred = true
+    }
+  }
   const numbers = BRACKETS.exec(line)
   if (numbers) {
     route.distance ??= Number(numbers[1])
@@ -318,10 +451,24 @@ function continueRoute(line: string, route: RouteEntry, answers: boolean): boole
     }
   }
   if (DISCARDS.test(line)) route.drops = true
-  const hop = readHop(line.replace(BRACKETS, " "))
+  if (CONNECTED_BY_VPN.test(line)) route.protocol = "VPN"
+  const linux = /^nexthop\b/i.test(line)
+  // linux still lists a next hop that is down, and does not use it
+  if (linux && /\sdead\b/.test(line)) {
+    if (route.hops.length === 0) route.active = false
+    return true
+  }
+  const hop = readHop(line.replace(ALL_BRACKETS, " "))
   if (hop) {
-    if (answers) route.hops.pop()
-    route.hops.push(hop)
+    if (reader.recursive) route.hops.pop()
+    addHop(route, withRank(hop, line), line.startsWith(">"))
+  }
+  if (linux && hop) {
+    route.active = true
+    // "default proto static" leaves the family to its next hops
+    if (route.block.prefix === 0 && hop.address && !/\bvia inet6\b/.test(line)) {
+      route.block = defaultRoute(hop.address.includes(":") ? 6 : 4)
+    }
   }
   return true
 }
@@ -358,7 +505,7 @@ function readConfig(line: string, number: number): Fields | null {
   }
 }
 
-const JUNOS_PATH = /([*+-]?)\[([A-Za-z][\w-]*)\/(\d+)(?:\/\d+)?\]/
+const JUNOS_PATH = /([*+@#-]?)\[([A-Za-z][\w-]*)\/(\d+)(?:\/\d+)?\]/
 
 // "*[OSPF/10]" after a prefix, or alone when a second protocol knows the same prefix
 function readJunosPath(line: string, reader: Reader): Fields | null {
@@ -373,7 +520,8 @@ function readJunosPath(line: string, reader: Reader): Fields | null {
     code: path[2],
     distance: Number(path[3]),
     metric: metric ? Number(metric[1]) : null,
-    active: path[1] === "*" || path[1] === "+",
+    // "@" is for routing only, and "#" is what the traffic follows
+    active: /[*+#]/.test(path[1]),
     drops: DISCARDS.test(line.slice(path.index)),
   }
 }
@@ -390,6 +538,7 @@ function readBgp(line: string, reader: Reader): Fields | "used" | null {
   const row = BGP_ROW.exec(line)
   // "* 10.0.0.0/8 S 5 >192.0.2.1" is junos terse, and "* via" was read before this
   if (!row || /^\s*[A-Za-z]\s+\d|\[\d+\/|\bvia\b|\bconnected\b/.test(row[3])) {
+    if (reader.format === "terse" && reader.current) return readTerseHop(line, reader.current)
     if (reader.format !== "bgp" || !reader.current) return null
     const alone = line.split(/\s+/)[0]
     if (!isAddress(alone) || reader.current.hops.length > 0) return null
@@ -417,6 +566,25 @@ function readBgp(line: string, reader: Reader): Fields | "used" | null {
     block: reader.current.block,
     hops: [{ address: destination, iface: null }],
   }
+}
+
+// ">10.0.0.2" under its route, behind "valid" or "unverified" for a bgp one
+function readTerseHop(line: string, route: RouteEntry): "used" | null {
+  const [, mark, hop] =
+    /^(?:(?:valid|invalid|unknown|unverified)\s+)?(>?)([\w.:/-]+)$/.exec(line) ?? []
+  if (!hop || !(isAddress(hop) || mark)) return null
+  addHop(
+    route,
+    isAddress(hop) ? { address: hop, iface: null } : { address: null, iface: hop },
+    !!mark
+  )
+  return "used"
+}
+
+// an as path ends a terse row, and is not an interface
+const readTerse = (row: string): Pick<RouteEntry, "hops" | "spare"> => {
+  const hop = readHop(row.replace(/(?:\s+\d+)*\s+[IE?]$/, ""))
+  return { hops: hop ? [hop] : [], ...(/\s>\S/.test(row) ? { spare: [] } : {}) }
 }
 
 const isNumber = (token: string | undefined): token is string =>
@@ -472,6 +640,18 @@ function readColumns(line: string, reader: Reader): Fields | null {
       }
     }
   }
+  // powershell ends a row with the store it was read from, which is not an interface
+  const stored = reader.format === "netroute" || /\s(?:Active|Persistent)Store$/.test(line)
+  const listed = stored && isNumber(first) && isAddress(third) ? readCidr(second) : null
+  if (listed) {
+    const linked = /^(?:0\.0\.0\.0|::)$/.test(third)
+    return {
+      block: listed.block,
+      code: linked ? "Connected" : "",
+      metric: isNumber(fourth) && isNumber(fifth) ? Number(fourth) + Number(fifth) : null,
+      hops: [{ address: linked ? null : third, iface: `if ${first}` }],
+    }
+  }
   // windows prints the interface number and the metric before an ipv6 prefix
   if (isNumber(first) && isNumber(second) && third?.includes(":")) {
     const read = readCidr(third)
@@ -486,14 +666,13 @@ function readColumns(line: string, reader: Reader): Fields | null {
     }
   }
   // a second source for the prefix above, in junos terse
-  const other = /^\?\s+([A-Z])\s+(\d+)\s+(.*)$/.exec(line)
+  const other = /^[?INV]\s+([A-Z])\s+(\d+)\s+(.*)$/.exec(line)
   if (other && reader.current) {
-    const hop = readHop(other[3])
     return {
       block: reader.current.block,
       code: TERSE[other[1]] ?? other[1],
       distance: Number(other[2]),
-      hops: hop ? [hop] : [],
+      ...readTerse(` ${other[3]}`),
       active: false,
     }
   }
@@ -505,8 +684,11 @@ function readColumns(line: string, reader: Reader): Fields | null {
       .filter((token) => !isNumber(token))
       .join("")
     const after = tokens.slice(at + 1)
-    const distance = after.findLast(isNumber)
-    const gateway = after.filter((token) => !isNumber(token)).at(-1)
+    // a scope column puts more numbers after the distance
+    const distance = reader.columns.includes("scope")
+      ? after.find(isNumber)
+      : after.findLast(isNumber)
+    const { gateway, routing } = readRouterOsCells(after, reader.columns, flags.includes("B"))
     const [address, zone] = (gateway ?? "").split("%")
     return {
       block: readCidr(tokens[at])!.block,
@@ -522,6 +704,7 @@ function readColumns(line: string, reader: Reader): Fields | null {
       distance: distance === undefined ? null : Number(distance),
       active: flags.includes("A"),
       drops: /B/.test(flags),
+      ...(routing && !MAIN_TABLE.test(routing) ? { table: routing } : {}),
       hops: !gateway
         ? []
         : [
@@ -532,6 +715,25 @@ function readColumns(line: string, reader: Reader): Fields | null {
     }
   }
   return null
+}
+
+function readRouterOsCells(
+  cells: readonly string[],
+  columns: readonly string[],
+  isBlackhole: boolean
+): { gateway?: string; routing?: string } {
+  const words = cells.filter((token) => !isNumber(token))
+  const plain = (gateway?: string) => gateway?.replace(/@.*$/, "")
+  if (cells.length === columns.length) {
+    const cell = (name: string): string | undefined => cells[columns.indexOf(name)]
+    return {
+      gateway: plain(cell("immediate-gw") ?? cell("gateway")),
+      routing: cell("routing-table"),
+    }
+  }
+  if (!columns.includes("routing-table")) return { gateway: plain(words.at(-1)) }
+  // a row with an empty cell. a blackhole has no gateway, so its table comes first
+  return isBlackhole ? { routing: words[0] } : { gateway: plain(words[0]), routing: words[1] }
 }
 
 const PANOS_FLAG = /^(?:[A?CHS~ROBEM]|O[io12])$/
@@ -680,7 +882,7 @@ function readGeneric(line: string, reader: Reader): Fields | null {
     distance: numbers ? Number(numbers[1]) : null,
     metric: numbers ? Number(numbers[2]) : null,
     drops: DISCARDS.test(text),
-    ...(/\bconnected by VPN\b/i.test(text) ? { protocol: "VPN" } : {}),
+    ...(CONNECTED_BY_VPN.test(text) ? { protocol: "VPN" } : {}),
   }
 
   // "Static 60 0 RD 192.0.2.1 Vlanif10", or junos terse with ">" on the next hop
@@ -689,17 +891,28 @@ function readGeneric(line: string, reader: Reader): Fields | null {
     fields.distance = Number(after[1])
     if (isNumber(after[2])) fields.metric = Number(after[2])
     fields.active = !tokens.slice(0, at).includes("-")
+    if (after[0].length === 1) {
+      reader.format = "terse"
+      return { ...fields, ...(fields.drops ? {} : readTerse(text)) }
+    }
   }
-  if (/\bubest\/mbest\b/i.test(text)) return fields
+  if (NEXUS.test(text)) return fields
+  // these point at null0 and are translated before they get there
+  if (fields.drops && protocolOf(code).startsWith("NAT")) {
+    return { ...fields, drops: false, hops: [{ address: null, iface: "NAT" }] }
+  }
 
-  if (/is directly connected|^directly connected/i.test(text)) {
-    // ios xr puts the age of the route in between
+  if (/^(?:\[\S+ )?(?:is )?directly connected/i.test(text)) {
+    // ios xr puts the age of the route in between, and ios the vrf it came from
     const iface =
-      /directly connected,?\s+(?:(?:[\d:]+|(?:\d+[ywdhm])+),?\s+)?([A-Za-z][^\s,]*)/i.exec(
+      /directly connected,?\s+(?:\([^)]*\),?\s+)?(?:(?:[\d:]+|(?:\d+[ywdhm])+),?\s+)?([A-Za-z][^\s,]*)/i.exec(
         text
       )?.[1] ?? null
-    return { ...fields, hops: iface && !fields.drops ? [{ address: null, iface }] : [] }
+    return {
+      ...fields,
+      hops: iface && !fields.drops ? [withRank({ address: null, iface }, text)] : [],
+    }
   }
-  const hop = readHop(text.replace(BRACKETS, " "))
-  return { ...fields, hops: hop && !fields.drops ? [hop] : [] }
+  const hop = readHop(text.replace(ALL_BRACKETS, " "))
+  return { ...fields, hops: hop && !fields.drops ? [withRank(hop, text)] : [] }
 }

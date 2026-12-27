@@ -78,7 +78,8 @@ export function fromSaved(data: Record<string, unknown>) {
       port: asText(data.port) ?? CUSTOM_PORT,
       // the oldest ones kept the wavelength on the end of the grade
       grade: oneOf(FIBER_GRADES, asText(data.fiberType)?.replace(/-\d+$/, "")),
-      wavelength: asText(data.wavelengthNm),
+      wavelength:
+        asText(data.wavelengthNm) ?? /-(\d+)$/.exec(asText(data.fiberType) ?? "")?.[1] ?? null,
       length: asText(data.fiberLength),
       lengthUnit: oneOf(LENGTH_UNITS, data.lengthUnit),
       connectors: asText(data.connectorPairs),

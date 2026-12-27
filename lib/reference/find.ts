@@ -1,6 +1,6 @@
 import {
-  addressToBigInt,
   contains,
+  formatBlock,
   parsePrefix,
   rangeOf,
   widthOf,
@@ -28,6 +28,8 @@ export interface Found {
   tables: TableId[]
   // set when the search was one ip address
   address?: string
+  // set when it was a network with its length: "10.0.0.0/7"
+  network?: string
 }
 
 interface Indexed {
@@ -79,9 +81,15 @@ function index(entry: ReferenceEntry, position: number): Indexed {
     words: new Set(words),
     wordList: words,
     span: span ? [Number(span[1]), Number(span[2])] : null,
-    block: parsed?.ok
-      ? { version: parsed.block.version, prefix: parsed.block.prefix, range: rangeOf(parsed.block) }
-      : null,
+    // the default route holds every address and says nothing about any
+    block:
+      parsed?.ok && parsed.block.prefix > 0
+        ? {
+            version: parsed.block.version,
+            prefix: parsed.block.prefix,
+            range: rangeOf(parsed.block),
+          }
+        : null,
   }
 }
 
@@ -101,8 +109,8 @@ export function normalize(query: string): string {
   return refang(query.trim())
     .toLowerCase()
     .replace(/^:(?=\d+$)/, "")
-    .replace(/\b(\d+)\/(tcp|udp)\b/g, "$2 $1")
-    .replace(/\b(tcp|udp)\/(\d+)\b/g, "$1 $2")
+    .replace(/\b(\d+)\/(tcp|udp|sctp)\b/g, "$2 $1")
+    .replace(/\b(tcp|udp|sctp)\/(\d+)\b/g, "$1 $2")
     .replace(/\brfc[- ]?(\d+)/g, "rfc $1")
     .replace(/\s+/g, " ")
 }
@@ -111,6 +119,7 @@ interface Wanted {
   version: IpVersion
   range: AddressRange
   address: string | null
+  network: string | null
 }
 
 // a whole address, a prefix, or the first two or three octets of one
@@ -125,10 +134,13 @@ function readAddress(query: string): Wanted | null {
     : parsePrefix(text, { 4: 32, 6: 128 })
   if (!parsed.ok) return null
   const { version, prefix } = parsed.block
+  const address = prefix === widthOf(version) ? parsed.address : null
   return {
     version,
     range: rangeOf(parsed.block),
-    address: addressToBigInt(text) && prefix === widthOf(version) ? text : null,
+    address,
+    // 1.3 is more often a version than a network
+    network: address || octets || prefix === 0 ? null : formatBlock(parsed.block),
   }
 }
 
@@ -160,11 +172,9 @@ function scoreToken(row: Indexed, token: string, tokens: readonly string[]): num
 }
 
 function rank(row: Indexed, query: string, tokens: readonly string[], ports: ReadonlySet<string>) {
-  if (
-    row.terms.includes(query) ||
-    row.name === query ||
-    (row.entry.table === "ports" && ports.has(row.entry.key))
-  ) {
+  // 0.0.0.0 is the mask of /0, and only the wildcard of /32
+  if (row.name === query) return { exact: true, total: PHRASE + 1 }
+  if (row.terms.includes(query) || (row.entry.table === "ports" && ports.has(row.entry.key))) {
     return { exact: true, total: PHRASE }
   }
   const scores = tokens.map((token) => scoreToken(row, token, tokens))
@@ -190,7 +200,11 @@ const inOrder = (hits: Hit[], byScore: boolean): ReferenceEntry[] =>
     )
     .map(({ row }) => row.entry)
 
-export function find(entries: readonly ReferenceEntry[], input: string): Found {
+export function find(
+  entries: readonly ReferenceEntry[],
+  input: string,
+  table: TableId | null = null
+): Found {
   const query = normalize(input)
   if (!query) return { exact: [], related: [], tables: [] }
   const tokens = query.split(/[\s,]+/).filter(Boolean)
@@ -200,6 +214,7 @@ export function find(entries: readonly ReferenceEntry[], input: string): Found {
 
   let exact: Hit[] = []
   const related: Hit[] = []
+  const inside: Hit[] = []
   for (const row of indexOf(entries)) {
     const ranked = rank(row, query, tokens, ports)
     if (ranked?.exact) {
@@ -213,21 +228,33 @@ export function find(entries: readonly ReferenceEntry[], input: string): Found {
       exact.push({ row, score: row.block.prefix })
     } else if (ranked) {
       related.push({ row, score: ranked.total })
+    } else if (
+      wanted?.network &&
+      row.block?.version === wanted.version &&
+      contains(wanted.range, row.block.range)
+    ) {
+      inside.push({ row, score: 0 })
     }
   }
-  // 255.255.240.0 is a mask, not an address in the reserved block
-  if (exact.some(({ row }) => row.entry.table === "masks")) {
+  // 255.255.240.0 is a mask, not an address in the reserved block. 0.0.0.0 can be either
+  if (
+    table !== "ipv4" &&
+    wanted?.address?.startsWith("255.") &&
+    exact.some(({ row }) => row.entry.table === "masks")
+  ) {
     exact = exact.filter(({ row }) => !row.block || row.block.prefix === 32)
   }
 
   return {
     // equal claims keep table order: a port before a dhcp option of the same number
     exact: inOrder(exact, wanted !== null),
-    related: inOrder(related, true),
+    // no one range holds 10.0.0.0/7, so the ones inside it are the answer
+    related: inOrder(exact.length === 0 ? [...related, ...inside] : related, true),
     tables: REFERENCE_TABLES.filter(({ label, words }) =>
       tokens.every((token) => words.includes(token) || split(label.toLowerCase()).includes(token))
     ).map(({ id }) => id),
     ...(wanted?.address && { address: wanted.address }),
+    ...(wanted?.network && { network: wanted.network }),
   }
 }
 

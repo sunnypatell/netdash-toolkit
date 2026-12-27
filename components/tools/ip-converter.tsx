@@ -164,7 +164,7 @@ function reachOf(reading: Reading, kind: string): string {
   const routable =
     reading.version === 4
       ? specialUseScope(Number(reading.value)).routable
-      : describeIPv6(reading.address, false).routable
+      : describeIPv6(reading.address).routable
   // some blocks, such as teredo and multicast, are public in one network and not in another
   if (routable === "Varies") return kind
   return `${routable === true || routable === "Yes" ? "Public" : "Not public"}: ${kind}`

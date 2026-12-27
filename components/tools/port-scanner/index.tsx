@@ -42,7 +42,7 @@ import {
   type Sentence,
 } from "@/lib/port-probe"
 import { factText } from "@/lib/projects/saved-report"
-import { portEntry } from "@/lib/reference/service-ports"
+import { listenerOn } from "@/lib/reference/service-ports"
 
 const OutsideResult = lazy(() => import("./outside"))
 const DeviceResult = lazy(() => import("./device"))
@@ -385,7 +385,7 @@ function Pick({
   )
 }
 
-const shortName = (port: number) => portEntry(port)?.service.split(/[ ,]/)[0] ?? ""
+const shortName = (port: number) => listenerOn(port)?.service.split(/[ ,]/)[0] ?? ""
 
 function cost(count: number, device: boolean): string {
   if (device) {
@@ -439,13 +439,13 @@ function rows(exposure: Exposure | null, scan: DeviceScan | null): string {
       [
         ...scan.open.map((report) => [
           report.port,
-          portEntry(report.port)?.service ?? "",
+          listenerOn(report.port)?.service ?? "",
           "open",
           report.ms ?? "",
           report.banner ?? "",
         ]),
         ...Object.entries(scan.rest).flatMap(([state, ports]) =>
-          ports.map((port) => [port, portEntry(port)?.service ?? "", state, "", ""])
+          ports.map((port) => [port, listenerOn(port)?.service ?? "", state, "", ""])
         ),
       ]
     )
@@ -455,7 +455,7 @@ function rows(exposure: Exposure | null, scan: DeviceScan | null): string {
     ["port", "service", "state", "source", "from", "ms"],
     [
       ...(exposure?.checks ?? []).flatMap((check) => {
-        const service = portEntry(check.port)?.service ?? ""
+        const service = listenerOn(check.port)?.service ?? ""
         if (check.views.length === 0) {
           const state = check.pending ? "not tested" : STATE_LABEL.unknown.toLowerCase()
           return [[check.port, service, state, "Globalping", "", ""]]
@@ -471,7 +471,7 @@ function rows(exposure: Exposure | null, scan: DeviceScan | null): string {
       }),
       ...(record?.ports ?? []).map((port) => [
         port,
-        portEntry(port)?.service ?? "",
+        listenerOn(port)?.service ?? "",
         "seen open",
         "Shodan InternetDB, weekly",
         "",

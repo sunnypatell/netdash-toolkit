@@ -13,7 +13,7 @@ import {
   type ListOptions,
 } from "@/lib/ip-enumerate"
 import { writeList } from "@/lib/list-format"
-import { bigIntToAddress } from "@/lib/net/cidr"
+import { bigIntToAddress, formatBlock } from "@/lib/net/cidr"
 
 const HOSTS: ListOptions = { ...EVERYTHING, includeNetwork: false, includeBroadcast: false }
 
@@ -50,6 +50,8 @@ describe("what people paste", () => {
     ["10.0.0.5-10.0.0.9", 5n, "10.0.0.5"],
     ["10.0.0.5 to 10.0.0.9", 5n, "10.0.0.5"],
     ["10.0.0.5-9", 5n, "10.0.0.5"],
+    ["10.0.0.5 to 9", 5n, "10.0.0.5"],
+    ["10.0.0.5 ~ 10.0.0.9", 5n, "10.0.0.5"],
     ["10.0.*.*", 65534n, "10.0.0.1"],
     ["10.0.*", 65534n, "10.0.0.1"],
     ["10[.]0[.]0[.]0/30", 2n, "10.0.0.1"],
@@ -108,9 +110,29 @@ describe("network and broadcast addresses", () => {
       expect(hasEnds(entriesOf(text)[0]), text).toBe(false)
   })
 
-  it("treats a range or a wildcard that is a whole prefix as that prefix", () => {
-    expect(countOf("10.0.0.0-10.0.0.255")).toBe(254n)
+  it("lists both ends of a range, also of one that is a whole prefix", () => {
+    expect(countOf("10.0.0.0-10.0.0.255")).toBe(256n)
+    expect(list("192.0.2.100-103")).toHaveLength(4)
+    expect(countOf("10.0.0-3.*")).toBe(1024n)
     expect(countOf("10.0.0.*")).toBe(254n)
+  })
+
+  it("takes a star on its own for a bullet, and leaves comments alone", () => {
+    expect(list("* 10.0.0.5\n* 10.0.0.6\n# not 10.0.9.*")).toEqual(["10.0.0.5", "10.0.0.6"])
+    expect(list("10.0.0.5 # was 10.0.9.*\n10.0.0.6 ! 10.0.1-3.1")).toEqual(["10.0.0.5", "10.0.0.6"])
+  })
+
+  it("does not list what a line leaves out without a word", () => {
+    const { entries, problems } = readRanges("10.0.1.*, !10.0.1.5")
+    expect(entries).toHaveLength(1)
+    expect(problems).toMatchObject([{ text: "!10.0.1.5" }])
+  })
+
+  it("reads a routing table as one piece, for the length its heading gives", () => {
+    const table = "172.16.0.0/30 is subnetted, 1 subnets\nC 172.16.1.0 is directly connected, Gi0/0"
+    expect(readRanges(table).entries.map(({ block }) => block && formatBlock(block))).toEqual([
+      "172.16.1.0/30",
+    ])
   })
 
   it("survives both edges of the address space", () => {

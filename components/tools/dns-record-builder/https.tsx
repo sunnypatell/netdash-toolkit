@@ -24,6 +24,7 @@ export default function HttpsPanel(props: PanelProps) {
   const draft = buildSvcb(state, host)
   const set = (part: Partial<SvcbState>) => edit({ ...state, ...part })
   const alias = Number(state.priority) === 0
+  const web = state.type === "HTTPS"
 
   return (
     <Frame
@@ -55,7 +56,7 @@ export default function HttpsPanel(props: PanelProps) {
           )
         }
         options={[
-          { id: "service", label: "Tells browsers how to connect" },
+          { id: "service", label: `Tells ${web ? "browsers" : "clients"} how to connect` },
           { id: "alias", label: "Points this name at another one" },
         ]}
         hint={
@@ -90,7 +91,7 @@ export default function HttpsPanel(props: PanelProps) {
               onChange={(port) => set({ port: port.trim() })}
               inputMode="numeric"
               error={errorFor(draft, "port")}
-              hint="Leave empty for 443."
+              hint={web ? "Leave empty for 443." : "Leave empty for the usual port of the service."}
             />
             <TextField
               label="IPv4 hints"

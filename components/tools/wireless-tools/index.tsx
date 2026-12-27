@@ -14,6 +14,7 @@ import {
   STANDARDS,
   STANDARD_NAMES,
   carriersFor,
+  notesOf,
   linkBudget,
   parsePower,
   parseSnr,
@@ -105,7 +106,7 @@ export function WirelessTools() {
         allowed: item.allowed ? "yes" : "no",
         dfs: item.dfs ? "yes" : "no",
         limitDbm: item.eirp ?? "",
-        notes: item.notes.join(" "),
+        notes: notesOf(item),
       }))
     }
     if (tab === "rates") {

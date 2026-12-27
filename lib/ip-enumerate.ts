@@ -1,4 +1,4 @@
-import { parseCidrList, type ParsedList } from "@/lib/cidr-list"
+import { COMMENT_LINE, parseCidrList, TRAILING_COMMENT, type ParsedList } from "@/lib/cidr-list"
 import {
   bigIntToAddress,
   blockAt,
@@ -21,7 +21,7 @@ export const PAGE_SIZE = 256n
 export interface RangeEntry {
   text: string
   range: AddressRange
-  // set when the entry is exactly one prefix
+  // set when the entry was written as one prefix, not as a first and a last address
   block: Block | null
   // set when the octets vary on their own, as in 10.0.1-3.1: the range is only its outline
   octets: number[][] | null
@@ -46,6 +46,8 @@ const numbersBetween = (first: number, last: number) =>
 // 10.0.1-3.*, the way nmap writes targets; plain addresses are left to the list parser
 function readPattern(token: string): RangeEntry | RangeProblem | null {
   const parts = token.split(".")
+  // a star on its own is a bullet
+  if (parts.length === 1) return null
   if (parts.length === 4 && parts.every((part) => /^\d+$/.test(part))) return null
   const short = parts.length < 4 && parts.at(-1) === "*"
   const full = short ? [...parts, "*", "*", "*"].slice(0, 4) : parts
@@ -70,7 +72,7 @@ function readPattern(token: string): RangeEntry | RangeProblem | null {
   return {
     text: token,
     range,
-    block: contiguous ? asBlock(range) : null,
+    block: contiguous && !token.includes("-") ? asBlock(range) : null,
     octets: contiguous ? null : octets,
   }
 }
@@ -87,28 +89,37 @@ export interface RangeList extends Pick<ParsedList, "hostBits" | "anyLines" | "a
 }
 
 export function readRanges(text: string): RangeList {
-  const entries: RangeEntry[] = []
-  const problems: RangeProblem[] = []
-  const beside = { hostBits: 0, anyLines: 0, asides: 0 }
-  for (const raw of refang(text).split(/\r\n|\r|\n/)) {
-    const rest: string[] = []
-    for (const token of raw.split(/[\s,;]+/)) {
-      const pattern = readPattern(token)
-      if (!pattern) rest.push(token)
-      else if ("reason" in pattern) problems.push(pattern)
-      else entries.push(pattern)
-    }
-    // with no pattern on the line, its own separators still mean something to the list parser
-    const list = parseCidrList(rest.length === raw.split(/[\s,;]+/).length ? raw : rest.join(" "))
-    for (const { text: written, range } of list.entries) {
-      entries.push({ text: written, range, block: asBlock(range), octets: null })
-    }
-    problems.push(...list.problems.map(({ text: written, reason }) => ({ text: written, reason })))
-    beside.hostBits += list.hostBits
-    beside.anyLines += list.anyLines
-    beside.asides += list.asides
+  const found: Array<{ line: number; read: RangeEntry | RangeProblem }> = []
+  const rest = refang(text)
+    .split(/\r\n|\r|\n/)
+    .map((raw, index) => {
+      if (COMMENT_LINE.test(raw)) return raw
+      const tokens = raw.replace(TRAILING_COMMENT, "").split(/[\s,;]+/)
+      const left = tokens.filter((token) => {
+        const read = readPattern(token)
+        if (read) found.push({ line: index + 1, read })
+        return !read
+      })
+      // with no pattern on the line, its own separators still mean something to the list parser
+      return left.length === tokens.length ? raw : left.join(" ")
+    })
+  // read in one piece: a routing table says some things once for the lines below
+  const { entries, problems, hostBits, anyLines, asides } = parseCidrList(rest.join("\n"))
+  for (const { line, text: written, range, span } of entries) {
+    const block = span ? null : asBlock(range)
+    found.push({ line, read: { text: written, range, block, octets: null } })
   }
-  return { entries, problems, ...beside }
+  for (const { line, text: written, reason } of problems) {
+    found.push({ line, read: { text: written, reason } })
+  }
+  found.sort((a, b) => a.line - b.line)
+  return {
+    entries: found.flatMap(({ read }) => ("range" in read ? [read] : [])),
+    problems: found.flatMap(({ read }) => ("reason" in read ? [read] : [])),
+    hostBits,
+    anyLines,
+    asides,
+  }
 }
 
 // a /31 is a point-to-point link (rfc 3021) and a /32 is one host: neither has ends to leave out

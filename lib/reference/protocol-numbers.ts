@@ -5,7 +5,13 @@ type Row = readonly [number: number, name: string, description: string, rfc: str
 // seen on networks today. iana keywords; the rfc column names the current document, not an
 // obsoleted one
 const IN_USE: readonly Row[] = [
-  [0, "HOPOPT", "IPv6 hop-by-hop options, read by every router on the path", "RFC 8200", 1],
+  [
+    0,
+    "HOPOPT",
+    "IPv6 hop-by-hop options, which routers on the path may read or skip",
+    "RFC 8200",
+    1,
+  ],
   [1, "ICMP", "Ping and error messages for IPv4", "RFC 792"],
   [2, "IGMP", "Hosts tell the local router which multicast groups they want", "RFC 1112"],
   [4, "IPv4", "IPv4 inside IP, the plain IP in IP tunnel", "RFC 2003"],

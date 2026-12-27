@@ -3,6 +3,9 @@ import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import { afterEach, describe, expect, it } from "vitest"
 import { CIDRReference } from "@/components/tools/cidr-reference"
 import { CIDRWorkbench } from "@/components/tools/cidr-workbench"
+import { IPv6Tools } from "@/components/tools/ipv6-tools"
+import { NetworkCalculator } from "@/components/tools/network-calculator"
+import { SubnetCalculator } from "@/components/tools/subnet-calculator"
 import { VLSMPlanner } from "@/components/tools/vlsm-planner"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ProjectProvider } from "@/contexts/project-context"
@@ -163,5 +166,53 @@ describe("cidr reference", () => {
         within(screen.getByRole("table", { name: "IPv4 prefixes" })).getAllByRole("row")
       ).toHaveLength(34)
     )
+  })
+})
+
+describe("subnet calculator", () => {
+  it.each([
+    ["8.8.8.8/24", true],
+    ["192.169.0.0/15", false],
+    ["8.8.8.8/0", false],
+    ["2001:0db8:85a3:0000:0000:8a2e:0370:7334/64", false],
+    ["2606:4700::1/32", true],
+  ])("calls %s public space: %s", async (q, isPublic) => {
+    mount(SubnetCalculator, { q })
+    await screen.findByText("Around it")
+    expect(screen.queryByText(/This is public space/) !== null).toBe(isPublic)
+  })
+
+  it("reads an address with a zone", async () => {
+    mount(SubnetCalculator, { q: "fe80::1%eth0/64" })
+    await says(/fe80::\/64/)
+  })
+})
+
+describe("ipv6 tools", () => {
+  it("does not put a network inside a smaller block", async () => {
+    mount(IPv6Tools, { q: "2001::/16" })
+    await says(/is a \/16 network in 2000::\/3, Global unicast/)
+    expect(screen.queryByText(/Teredo/)).toBeNull()
+    cleanup()
+    mount(IPv6Tools, { q: "::/0" })
+    await says(/is every IPv6 address, the default route/)
+    cleanup()
+    mount(IPv6Tools, { q: "4000::/3" })
+    await says(/is a \/3 network in space reserved by the IETF/)
+  })
+})
+
+describe("tcp throughput", () => {
+  it("never writes a linux limit below the one linux has", async () => {
+    mount(NetworkCalculator, { bandwidth: "10 Gbps", rtt: "10", window: "64 KiB" })
+    const commands = await screen.findByLabelText("buffer sizes for Linux")
+    const limits = commands.textContent!.match(/\d{7,}/g)!.map(Number)
+    expect(limits).toEqual([25165824, 25165824, 33554432, 25165824])
+  })
+
+  it("has no command when linux allows the window already", async () => {
+    mount(NetworkCalculator, { bandwidth: "1 Gbps", rtt: "10", window: "64 KiB" })
+    expect(await screen.findByText(/Linux already allows a window this large/)).toBeTruthy()
+    expect(screen.queryByLabelText("buffer sizes for Linux")).toBeNull()
   })
 })

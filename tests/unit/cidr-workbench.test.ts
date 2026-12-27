@@ -209,6 +209,7 @@ describe("numbers", () => {
     expect(formatCount(16777216)).toBe("16,777,216")
     expect(formatCount(1n << 80n)).toBe("2^80")
     expect(formatCount((1n << 80n) + 5n)).toBe("about 2^80")
+    expect(formatCount((1n << 64n) - 1n)).toBe("about 2^64")
   })
 })
 

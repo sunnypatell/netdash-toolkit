@@ -220,6 +220,9 @@ function Advice({ path, limits }: { path: TcpPath; limits: TcpLimits }) {
   const needed = limits.bdpBytes / path.connections
   // half of a socket buffer goes to bookkeeping, so it has to be twice the window
   const buffer = Math.min(2 ** 31 - 1, Math.ceil((2 * needed) / MIB) * MIB)
+  // the defaults on linux, which a command must not lower (docs.kernel.org, ip-sysctl)
+  const send = Math.max(4 * MIB, buffer)
+  const receive = Math.max(32 * MIB, buffer)
   return (
     <div className="max-w-3xl space-y-3 text-sm">
       <p className="text-pretty">
@@ -228,14 +231,22 @@ function Advice({ path, limits }: { path: TcpPath; limits: TcpLimits }) {
         decides.{parallel}
       </p>
       <h3 className="font-medium">Linux</h3>
-      <CommandBlock
-        label="buffer sizes for Linux"
-        text={[
-          `sudo sysctl -w net.core.rmem_max=${buffer} net.core.wmem_max=${buffer}`,
-          `sudo sysctl -w net.ipv4.tcp_rmem="4096 131072 ${buffer}"`,
-          `sudo sysctl -w net.ipv4.tcp_wmem="4096 16384 ${buffer}"`,
-        ].join("\n")}
-      />
+      {buffer <= 4 * MIB ? (
+        <p className="text-pretty">
+          Linux already allows a window this large by itself, so there is no limit to raise. If
+          yours stays smaller, the program sets its own buffer size, or a device on the path removes
+          the window scaling option.
+        </p>
+      ) : (
+        <CommandBlock
+          label="buffer sizes for Linux"
+          text={[
+            `sudo sysctl -w net.core.rmem_max=${send} net.core.wmem_max=${send}`,
+            `sudo sysctl -w net.ipv4.tcp_rmem="4096 131072 ${receive}"`,
+            `sudo sysctl -w net.ipv4.tcp_wmem="4096 16384 ${send}"`,
+          ].join("\n")}
+        />
+      )}
       <h3 className="font-medium">Windows, as administrator</h3>
       <CommandBlock
         label="window tuning for Windows"

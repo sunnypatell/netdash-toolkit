@@ -156,7 +156,7 @@ export function PortReference() {
           registry={registered.state}
           category={category}
         />
-        {query.kind === "port" && <OnePort port={query.port} />}
+        {query.kind === "port" && <OnePort port={query.port} registered={registered.rows} />}
 
         {rows.length > 0 && query.kind !== "port" && (
           <Section
@@ -309,10 +309,16 @@ function describePort(
     }
   }
   const [registered] = others
+  if (registered && !registered.name) {
+    return {
+      lead: `Port ${port} is set aside for ${registered.description}.`,
+      rest: " IANA names no service for it, and no common use is known here.",
+    }
+  }
   if (registered) {
     return {
       lead: `Port ${port} is registered to ${registered.name}`,
-      rest: ", but no widely used service is known for it.",
+      rest: ", but no common use is known here.",
     }
   }
   return rangeOf(port)?.start === 49152
@@ -323,20 +329,31 @@ function describePort(
     : { lead: `Port ${port} has no registered service`, rest: " and no common use known here." }
 }
 
-function OnePort({ port }: { port: number }) {
+function OnePort({ port, registered }: { port: number; registered: readonly RegisteredPort[] }) {
   const entry = portEntry(port)
+  const transports: readonly string[] = entry
+    ? transportsOf(entry.protocol)
+    : registered.flatMap((row) => row.transports)
+  // a number nobody registered can still have a program on it
+  const overTcp = transports.length === 0 || transports.includes("TCP")
+  // a program can take either one, whatever the number is registered for
+  const tcpOrUdp = overTcp || transports.includes("UDP")
   const risk = riskOf(port)
   const commands = [
-    {
-      where: "Windows PowerShell",
-      text:
-        entry?.protocol === "UDP"
-          ? `Get-Process -Id (Get-NetUDPEndpoint -LocalPort ${port}).OwningProcess`
-          : `Get-Process -Id (Get-NetTCPConnection -LocalPort ${port} -State Listen).OwningProcess`,
+    tcpOrUdp && {
+      where: "Windows PowerShell, TCP",
+      text: `Get-Process -Id (Get-NetTCPConnection -LocalPort ${port} -State Listen).OwningProcess`,
     },
-    { where: "Linux", text: `sudo ss -tulpn 'sport = :${port}'` },
-    { where: "macOS", text: `sudo lsof -nP -i :${port}` },
-  ]
+    tcpOrUdp && {
+      where: "Windows PowerShell, UDP",
+      text: `Get-Process -Id (Get-NetUDPEndpoint -LocalPort ${port}).OwningProcess`,
+    },
+    {
+      where: "Linux",
+      text: `sudo ss -tulpn${transports.includes("SCTP") ? "S" : ""} 'sport = :${port}'`,
+    },
+    tcpOrUdp && { where: "macOS", text: `sudo lsof -nP -i :${port}` },
+  ].filter((command) => command !== false)
   return (
     <>
       {entry && (
@@ -353,13 +370,20 @@ function OnePort({ port }: { port: number }) {
           )}
         </div>
       )}
-      {port > 0 && entry?.protocol !== "UDP" && (
+      {port > 0 && overTcp && (
         <p className="text-sm">
           <TestLink port={port}>Test port {port} on a host</TestLink>
         </p>
       )}
       {port > 0 && (
-        <Section title="What is using it on this computer">
+        <Section
+          title="What is using it on this computer"
+          description={
+            tcpOrUdp
+              ? "Windows has one command for TCP and one for UDP. An error from one of them means nothing is listening that way."
+              : `This port is registered for ${transports.join(" and ")} only. The usual Windows and macOS commands list TCP and UDP, so they cannot show it.`
+          }
+        >
           <CommandList commands={commands} />
         </Section>
       )}
@@ -455,13 +479,15 @@ function RegisteredTable({ rows }: { rows: readonly RegisteredPort[] }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map(({ start, end, protocol, name, description }) => (
+        {rows.map(({ start, end, transports, name, description }) => (
           <TableRow key={`${start}-${name}`}>
             <TableCell>
               <span className="tabular font-mono">{start === end ? start : `${start}-${end}`}</span>
-              <span className="text-muted-foreground ml-2 text-xs">{protocol}</span>
+              <span className="text-muted-foreground ml-2 text-xs">{transports.join("/")}</span>
             </TableCell>
-            <TableCell className="font-mono text-xs break-all whitespace-normal">{name}</TableCell>
+            <TableCell className="font-mono text-xs break-all whitespace-normal">
+              {name || <span className="text-muted-foreground font-sans">none</span>}
+            </TableCell>
             <TableCell className="whitespace-normal md:min-w-48">{description}</TableCell>
           </TableRow>
         ))}

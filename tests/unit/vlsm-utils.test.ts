@@ -60,8 +60,28 @@ describe("reading the list", () => {
     ["Old LAN, 60, 10.0.4.0/24", { name: "Old LAN", at: "10.0.4.0/24", hosts: 60 }],
     ["Old LAN,10.0.4.0/24,60", { name: "Old LAN", at: "10.0.4.0/24", note: "60" }],
     ["- Sales (50)", { name: "Sales", hosts: 50 }],
+    // an x before a count is not a number of copies
+    ["Guest users x 50", { name: "Guest users", hosts: 50 }],
+    ["Floor 2 users x 40", { name: "Floor 2 users", hosts: 40 }],
+    ["VLAN 10, Sales 50", { name: "VLAN 10, Sales", hosts: 50 }],
+    ["Old LAN 10.0.4.0/24, 60", { name: "Old LAN", at: "10.0.4.0/24", hosts: 60 }],
   ])("%j", (line, expected) => {
     expect(one(line)).toEqual(expected)
+  })
+
+  it.each([
+    "Name\tVLAN\tHosts\nSales\t10\t50\nLab\t20\t120",
+    "Name,VLAN,Hosts\nSales,10,50\nLab,20,120",
+    "VLAN;Name;Number of hosts\n10;Sales;50\n20;Lab;120",
+    "| Name | VLAN | Hosts |\n|---|---:|---:|\n| Sales | 10 | 50 |\n| Lab | 20 | 120 |",
+  ])("takes the host count from the column that %j names", (text) => {
+    expect(parseRequests(text)).toEqual({
+      requests: [
+        { name: "Sales", hosts: 50, note: "VLAN 10" },
+        { name: "Lab", hosts: 120, note: "VLAN 20" },
+      ],
+      problems: [],
+    })
   })
 
   it("repeats a line and numbers the copies", () => {
@@ -71,6 +91,8 @@ describe("reading the list", () => {
       "Link 3",
     ])
     expect(parseRequests("Desk 50 hosts x2").requests).toHaveLength(2)
+    expect(parseRequests("Link /31 x 3").requests).toEqual(parseRequests("Link /31 x3").requests)
+    expect(parseRequests("VLAN 10 x 50").requests).toEqual([{ name: "VLAN 10", hosts: 50 }])
     expect(parseRequests("2 x /31\n/30").requests.map((request) => request.name)).toEqual([
       "Subnet 1",
       "Subnet 2",
@@ -83,11 +105,16 @@ describe("reading the list", () => {
     ["Sales 0", /at least 1/],
     ["Sales -5", /at least 1/],
     ["Sales 1.5", /whole number/],
+    // a thousand in much of europe, and 1 to a program
+    ["Sales 1.000", /without a dot/],
     ["Links /200", /not a prefix length/],
     ["Links /31 x0", /at least once/],
     ["Links /31 x9999", /up to 2,000/],
     ["Old 10.0.0.300/24", /IPv4 address/],
     ["Old 10.0.4.0/24 x2", /only be listed once/],
+    ["60, 28, 12, 2", /several subnets/],
+    ["60 28 12 2", /several subnets/],
+    ["Sales 50, Lab 20, DMZ 10", /several subnets/],
   ])("reports %j with its line number", (line, reason) => {
     const { requests, problems } = parseRequests(`Ok 10\n\n# note\n${line}`)
     expect(requests).toHaveLength(1)
@@ -148,6 +175,21 @@ describe("known plans", () => {
     const result = plan("10.0.0.0/30", "a 2\nb 2")
     expect(result.free).toEqual([])
     expect(planSentence(result)).toBe("2 subnets fit in 10.0.0.0/30, using all of it.")
+  })
+
+  it("calls an existing subnet too small only when the hosts given do not fit", () => {
+    const first = { growth: 0, gateway: "first" } as const
+    // rfc 3021: a /31 holds two hosts, and the plan gives it no gateway
+    expect(
+      planSentence(plan("10.0.0.0/24", "link 10.0.0.0/31 2\nlo 10.0.0.2/32 1", first))
+    ).not.toMatch(/too small/)
+    expect(planSentence(plan("10.0.0.0/24", "link 10.0.0.0/31 3", first))).toMatch(
+      /link is already there and too small for the hosts given\./
+    )
+    expect(planSentence(plan("10.0.0.0/16", "HQ 10.0.0.0/24 254", first))).toMatch(/too small/)
+    expect(
+      planSentence(plan("10.0.0.0/16", "HQ 10.0.0.0/24 250", { growth: 20, gateway: "first" }))
+    ).toMatch(/HQ is already there and has no room for the growth\./)
   })
 
   it("counts ipv6 in networks", () => {
@@ -227,5 +269,10 @@ describe("exports", () => {
     expect(text).toContain('"a" = ')
     expect(text).toContain('"a_2" = ')
     expect(text).toContain('"$${var.x}" = ')
+  })
+
+  it("does not number a repeated name into one that was typed", () => {
+    const keys = terraformMap(plan("10.0.0.0/24", "Lab 50\nLab 30\nLab_2 20")).match(/"Lab\w*"/g)
+    expect(keys).toEqual(['"Lab"', '"Lab_3"', '"Lab_2"'])
   })
 })

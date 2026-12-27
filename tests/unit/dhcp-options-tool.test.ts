@@ -63,6 +63,13 @@ describe("encoding", () => {
     for (const [update] of onUrlUpdate.mock.calls) {
       expect(update.searchParams.toString()).not.toContain("s3cret")
     }
+    expect(document.querySelector("[data-not-in-link]")).toBeTruthy()
+    // and the link does not pass the example off as what was typed
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
+    const link = onUrlUpdate.mock.lastCall![0].queryString
+    cleanup()
+    mount(link)
+    expect(screen.getAllByRole<HTMLInputElement>("textbox")[0].value).toBe("")
   })
 })
 
@@ -72,5 +79,12 @@ describe("decoding", () => {
     says(/Subnet mask/i)
     says("255.255.255.0")
     says("192.168.1.1")
+  })
+
+  it("names what a config sets that could not be read", () => {
+    const lines = "option ubnt.controller 10.0.0.5;\noption routers 10.0.0.1;"
+    mount(`?tab=decode&hex=${encodeURIComponent(lines)}`)
+    says(/^Option 3, .*: 10\.0\.0\.1$/)
+    says(/^Left out: ubnt\.controller/)
   })
 })

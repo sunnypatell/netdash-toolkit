@@ -209,6 +209,36 @@ describe("commands", () => {
     expect(windows.command).toBe("ping -4 -f -l 1472 example.com")
     expect(linux.command).toBe("ping -4 -M do -s 1472 example.com")
     expect(mac.command).toBe("ping -D -s 1472 example.com")
-    expect(pingCommands("2001:db8::1", 1500, "v6")[1].command).toContain("-s 1452")
+    // windows can only forbid fragmentation on ipv4
+    expect(pingCommands("2001:db8::1", 1500, "v6").map(({ command }) => command)).toEqual([
+      "ping -6 -M do -s 1452 2001:db8::1",
+      "ping6 -D -s 1452 2001:db8::1",
+      "tracepath -6 -n 2001:db8::1",
+    ])
+  })
+
+  it("gets a jumbo ping past the 8192 bytes macos allows by itself", () => {
+    const mac = (version: "v4" | "v6", mtu: number) =>
+      pingCommands("host", mtu, version).find(({ os }) => os === "macOS")!.command
+    expect(mac("v4", 8212)).toBe("ping -D -s 8184 host")
+    expect(mac("v4", 9000)).toBe("sudo ping -D -s 8972 host")
+    expect(mac("v6", 9000)).toBe("ping6 -b 65535 -D -s 8952 host")
+  })
+
+  it("keeps the ios clamp inside the 500 to 1460 the command takes", () => {
+    const jumbo = clampCommand("cisco", inside("vxlan", 9000), "vxlan")
+    expect(jumbo.text).toContain(" ip mtu 8950\n ipv6 mtu 8950")
+    expect(jumbo.text).not.toContain("adjust-mss")
+    expect(jumbo.note).toMatch(/1460/)
+    expect(clampCommand("cisco", inside("gre"), "gre").text).toContain(" ip tcp adjust-mss 1436\n")
+  })
+
+  it("leaves ipv6 out of every platform where the link is too small for it", () => {
+    const small = inside("gre", 1300)
+    for (const { id } of PLATFORMS) {
+      const { text } = clampCommand(id, small, "gre")
+      expect(text, id).toMatch(/1276|1236/)
+      expect(text, id).not.toMatch(/ipv6|inet6|ip6tables/)
+    }
   })
 })

@@ -1,6 +1,12 @@
 import { rfc, toolLink, type ReferenceEntry, type ReferenceLink } from "../entry"
 
-type Row = readonly [code: number, name: string, text: string, check: string | null, rfc: number]
+type Row = readonly [
+  code: number,
+  name: string,
+  text: string,
+  check: string | null,
+  rfc: number | null,
+]
 
 const ROWS: readonly Row[] = [
   [100, "Continue", "The headers are fine, send the body.", null, 9110],
@@ -13,6 +19,13 @@ const ROWS: readonly Row[] = [
   ],
   [102, "Processing", "Still working on it. No longer used.", null, 2518],
   [103, "Early Hints", "Links to load while the real answer is prepared.", null, 8297],
+  [
+    104,
+    "Upload Resumption Supported",
+    "If the upload breaks off, it can go on from where it stopped. A temporary entry, for a draft.",
+    null,
+    null,
+  ],
   [200, "OK", "It worked.", null, 9110],
   [201, "Created", "Something new was created, the Location header says where.", null, 9110],
   [202, "Accepted", "The work was queued, not finished.", null, 9110],
@@ -47,6 +60,7 @@ const ROWS: readonly Row[] = [
   [303, "See Other", "The answer is at another address, fetch it with GET.", null, 9110],
   [304, "Not Modified", "Your cached copy is still current.", null, 9110],
   [305, "Use Proxy", "Deprecated. Browsers ignore it.", null, 9110],
+  [306, "Unused", "From an older version of HTTP. The number stays reserved.", null, 9110],
   [307, "Temporary Redirect", "Like 302, and the method and body stay the same.", null, 9110],
   [
     308,
@@ -209,6 +223,61 @@ const GROUPS = ["Interim", "Success", "Redirects", "Client errors", "Server erro
 
 type Unofficial = readonly [code: number, name: string, text: string, check: string | null]
 
+const nginx = (page: string): ReferenceLink => ({
+  label: "nginx",
+  href: `https://nginx.org/en/docs/${page}`,
+})
+
+const ONLY_INSIDE = "Visitors and logs get 400. Only an error_page rule sees this number."
+
+const NGINX_ROWS: readonly (readonly [...Unofficial, source: ReferenceLink])[] = [
+  [
+    444,
+    "No Response",
+    "nginx closed the connection without an answer. It appears in logs, never on the wire.",
+    "A return 444 rule does this, for example to drop requests that name no host.",
+    nginx("http/ngx_http_rewrite_module.html#return"),
+  ],
+  [
+    494,
+    "Request Header Too Large",
+    "A header line was over the limit, usually cookies.",
+    ONLY_INSIDE,
+    nginx("http/ngx_http_core_module.html#large_client_header_buffers"),
+  ],
+  [
+    495,
+    "SSL Certificate Error",
+    "The client's own certificate did not pass the check.",
+    ONLY_INSIDE,
+    nginx("http/ngx_http_ssl_module.html#errors"),
+  ],
+  [
+    496,
+    "SSL Certificate Required",
+    "The server wants a certificate from the client and got none.",
+    ONLY_INSIDE,
+    nginx("http/ngx_http_ssl_module.html#errors"),
+  ],
+  [
+    497,
+    "HTTP Request Sent to HTTPS Port",
+    "Plain HTTP reached a port that expects HTTPS.",
+    ONLY_INSIDE,
+    nginx("http/ngx_http_ssl_module.html#errors"),
+  ],
+  [
+    499,
+    "Client Closed Request",
+    "The client hung up before it had the whole answer. It appears in logs, never on the wire.",
+    "Many of these mean the application is slower than its clients will wait.",
+    {
+      label: "Cloudflare error 499",
+      href: "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/4xx-client-error/error-499/",
+    },
+  ],
+]
+
 const CLOUDFLARE: ReferenceLink = {
   label: "Cloudflare 5xx errors",
   href: "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/",
@@ -237,6 +306,12 @@ const CLOUDFLARE_ROWS: readonly Unofficial[] = [
     null,
   ],
   [526, "Invalid SSL Certificate", "The site's own certificate is expired or not trusted.", null],
+  [
+    530,
+    "Origin DNS Error",
+    "Cloudflare could not find the site's own server. The page shows a second code that says why.",
+    "1016 is a missing or wrong DNS record, 1033 a Cloudflare Tunnel that is not connected.",
+  ],
 ]
 
 export const entries: readonly ReferenceEntry[] = [
@@ -246,22 +321,23 @@ export const entries: readonly ReferenceEntry[] = [
     name,
     text,
     ...(check && { check }),
-    source: rfc(source),
+    ...(source && { source: rfc(source) }),
     group: GROUPS[Math.floor(code / 100) - 1],
     ...(code >= 300 &&
       code < 400 &&
-      code !== 304 && { tool: toolLink("redirect-checker", "Redirect Checker") }),
+      code !== 304 &&
+      code !== 306 && { tool: toolLink("redirect-checker", "Redirect Checker") }),
   })),
-  {
+  ...NGINX_ROWS.map(([code, name, text, check, source]): ReferenceEntry => ({
     table: "http",
-    key: "499",
-    name: "Client Closed Request",
-    note: "nginx only",
-    text: "The client hung up before nginx could answer. It appears in logs, never on the wire.",
-    check: "Many of these mean the application is slower than its clients will wait.",
-    source: { label: "nginx", href: "https://nginx.org/en/docs/" },
+    key: String(code),
+    name,
+    note: code === 499 ? "nginx and Cloudflare" : "nginx only",
+    text,
+    ...(check && { check }),
+    source,
     group: "Not standard",
-  },
+  })),
   ...CLOUDFLARE_ROWS.map(([code, name, text, check]): ReferenceEntry => ({
     table: "http",
     key: String(code),

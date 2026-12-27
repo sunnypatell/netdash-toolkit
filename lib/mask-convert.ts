@@ -82,17 +82,31 @@ function readHosts(hosts: number): MaskReading {
   return { kind: "mask", prefix, form: "hosts", hosts }
 }
 
+// "/24", "10.0.0.0/24 dev eth0", "10/8", "mask 24", "mask-length 24"; the 1 of GigabitEthernet0/1 is not a length
+const LENGTHS = [
+  /(?:(?:^|\s)|(?:^|[^\w.])\d+(?:\.\d+)+\s*)\/\s*(\d+)(?=[\s,;)"'\]]|$)/,
+  /^(?:net(?:work)?\s+)?[\da-f.]+\s*\/\s*(\d+)$/i,
+  /(?:mask|(?:mask|prefix)-?len(?:gth)?):?\s+(\d{1,2})(?=\s|$)/i,
+]
+
+// a keypad in much of europe types a comma for the dot, and no host count has four such groups
+const COMMA_QUAD = /^(?![1-4](?:,\d{3}){3}$)\d{1,3}(?:,\d{1,3}){3}$/
+// "permit 10.0.0.0 3.255.255.255": in an access list the second number is always a wildcard
+const SHORT_WILDCARD =
+  /\b(?:permit|deny)\b.*?\s\d+(?:\.\d+){3}\s+((?:1|3|7|15|31|63|127)(?:\.255){3})(?=\s|$)/i
+
 // any way a mask gets written down, or null while there is nothing to read
 export function readMask(input: string): MaskReading | null {
-  const text = input.trim()
+  const typed = input.trim()
+  const text = COMMA_QUAD.test(typed) ? typed.replaceAll(",", ".") : typed
   if (!text) return null
 
-  const slash = /(?:^|[\d.\s])\/\s*(\d+)$/.exec(text)
-  if (slash) {
-    const prefix = Number(slash[1])
+  const length = LENGTHS.map((pattern) => pattern.exec(text)?.[1]).find(Boolean)
+  if (length) {
+    const prefix = Number(length)
     return prefix <= 32
       ? { kind: "mask", prefix, form: "prefix" }
-      : error(`/${slash[1]} is too long: IPv4 prefix lengths run from /0 to /32.`)
+      : error(`/${length} is too long: IPv4 prefix lengths run from /0 to /32.`)
   }
 
   const bits = text.replace(/^0b/i, "").replace(/[.\s_]/g, "")
@@ -102,7 +116,8 @@ export function readMask(input: string): MaskReading | null {
       : error(`A binary mask has 32 digits, and this one has ${bits.length}.`)
   }
 
-  const count = /^([\d,]+)\s*(hosts?|users?|devices?|ips?|addresses)?$/i.exec(text)
+  const count =
+    /^([1-9]\d{0,2}(?:,\d{3})+|\d+)[\s,]*(hosts?|users?|devices?|ips?|addresses)?$/i.exec(text)
   if (count) {
     const number = Number(count[1].replaceAll(",", ""))
     if (count[2]) return readHosts(number)
@@ -117,17 +132,41 @@ export function readMask(input: string): MaskReading | null {
     return readBits(parseInt(hex.slice(1).join(""), 16), "hex")
   }
 
-  const bsd = /\s0x([0-9a-f]{8})$/i.exec(text)
+  const bsd = /(?:\s0x|mask:?\s+)([0-9a-f]{8})(?=\s|$)/i.exec(text)
   if (bsd) return readBits(parseInt(bsd[1], 16), "hex")
 
-  // "ip address 10.0.0.1 255.255.255.0" or "10.0.0.0/0.0.0.255": the mask comes second
-  const quads = [...text.matchAll(/(?:^|[\s/])(\d+(?:\.\d+){3})(?=[\s/]|$)/g)]
-  const dotted = (quads[1] ?? quads[0])?.[1]
-  if (dotted) return readDotted(dotted)
+  const short = SHORT_WILDCARD.exec(text)
+  if (short) return readDotted(short[1])
+
+  const quads = [...text.matchAll(/(?:^|[\s/:])(\d+(?:\.\d+){3})(?=[\s/]|$)/g)].map(
+    ([, quad]) => quad
+  )
+  const [first, ...others] = quads
+  // the mask comes second, or third in a line of route -n and of busybox ifconfig
+  const mask =
+    others.find((quad, index) => isMaskOf(quads[index], quad)) ??
+    others.find((quad) => quad === "0.0.0.0") ??
+    quads.find((quad) => quad.startsWith("255."))
+  if (mask) return readDotted(mask)
+  if (first) return others.length > 0 ? notMask(others[0]) : readDotted(first)
   if (/^\d+(?:\.\d+)+$/.test(text))
     return error("A dotted mask has four numbers, such as 255.255.255.0.")
   return error("Not a mask. Try /24, 255.255.255.0, 0.0.0.255, 0xffffff00 or 500 hosts.")
 }
+
+// 3.255.255.255 after 3.0.0.0 is the end of a block, and 0.0.0.0 may be a gateway that is not set
+function isMaskOf(address: string, quad: string): boolean {
+  if (/^(?:0|255)\./.test(quad)) return quad !== "0.0.0.0"
+  if (!isValidIPv4(address) || !isValidIPv4(quad)) return false
+  const value = ipv4ToInt(quad)
+  if (value >= 0x80000000) return prefixOf(value) !== null
+  return prefixOf(~value >>> 0) !== null && (ipv4ToInt(address) & value) === 0
+}
+
+const notMask = (text: string): MaskReading =>
+  isValidIPv4(text)
+    ? error(`${text} looks like an address, not a mask. Add its length, such as ${text}/24.`)
+    : readDotted(text)
 
 function readDotted(text: string): MaskReading {
   if (!isValidIPv4(text)) {
@@ -140,10 +179,7 @@ function readDotted(text: string): MaskReading {
   }
   const value = ipv4ToInt(text)
   const read = readBits(value, "netmask")
-  if (read.kind === "gaps" && !/^(?:0|255)\./.test(text)) {
-    return error(`${text} looks like an address, not a mask. Add its length, such as ${text}/24.`)
-  }
-  return read
+  return read.kind === "gaps" && !/^(?:0|255)\./.test(text) ? notMask(text) : read
 }
 
 export interface WildcardOctet {

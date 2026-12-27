@@ -104,12 +104,15 @@ export function planMarkdown(plan: Plan): string {
 
 // config names are short and plain, and two subnets may share one
 function uniqueNames(subnets: readonly PlannedSubnet[], clean: (name: string) => string): string[] {
-  const seen = new Map<string, number>()
-  return subnets.map((subnet) => {
-    const name = clean(subnet.name)
-    const count = (seen.get(name) ?? 0) + 1
-    seen.set(name, count)
-    return count === 1 ? name : `${name}_${count}`
+  const names = subnets.map((subnet) => clean(subnet.name))
+  // a number must not lead to a name that somebody typed
+  const taken = new Set(names)
+  return names.map((name, index) => {
+    if (names.indexOf(name) === index) return name
+    let count = 2
+    while (taken.has(`${name}_${count}`)) count++
+    taken.add(`${name}_${count}`)
+    return `${name}_${count}`
   })
 }
 

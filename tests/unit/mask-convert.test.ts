@@ -101,7 +101,25 @@ describe("reading", () => {
     ["10.0.0.0/255.255.252.0", 22],
     ["netmask 255.255.255.0", 24],
     ["inet 10.0.0.5 netmask 0xffffff80", 25],
+    ["inet 10.0.0.5 netmask 0xffffff80 broadcast 10.0.0.127", 25],
+    ["inet 10.0.0.5/25 brd 10.0.0.127 scope global eth0", 25],
+    ["inet addr:10.0.0.5  Bcast:10.0.0.127  Mask:255.255.255.128", 25],
+    ["10.0.0.0     0.0.0.0     255.255.255.128   U   0 0 0 eth0", 25],
     ["0b11111111111111111111111100000000", 24],
+    // the 0/1 of an interface is not a prefix length
+    ["interface GigabitEthernet0/1 ip address 10.0.0.1 255.255.255.0", 24],
+    ["GigabitEthernet0/1 10.0.0.1 255.255.255.0", 24],
+    ["ip route 10.0.0.0 255.255.0.0 GigabitEthernet0/1 192.0.2.1", 16],
+    ["mask /24", 24],
+    ["netmask 25", 25],
+    ["inet 10.0.0.5 netmask ffffff80 broadcast 10.0.0.127", 25],
+    ["permit udp 10.0.0.0 0.0.255.255 host 255.255.255.255 eq 67", 16],
+    ["10.0.0.5 255.255.255.255", 32],
+    ["192.0.2.1 mask-length 24", 24],
+    ["access-list 1 permit 10.0.0.0 3.255.255.255", 6],
+    // a numeric keypad with a comma where the dot should be
+    ["255,255,255,0", 24],
+    ["0,0,0,255", 24],
   ])("finds the mask in %j", (text, prefix) => {
     expect(prefixOf(text)).toBe(prefix)
   })
@@ -132,10 +150,12 @@ describe("reading", () => {
     ["1.2.3", /four numbers/],
     ["24.5", /four numbers/],
     ["192.168.1.1", /looks like an address/],
+    ["3.0.0.0 3.255.255.255", /looks like an address/],
     ["1111111111111111", /has 16/],
     ["0 hosts", /between 1 and/],
     ["5000000000", /between 1 and/],
     ["-1", /Not a mask/],
+    ["12,24", /Not a mask/],
     ["abc", /Not a mask/],
   ])("explains %j", (text, message) => {
     expect(readMask(text)).toMatchObject({ kind: "error", message: expect.stringMatching(message) })

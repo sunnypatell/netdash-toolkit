@@ -54,7 +54,7 @@ const ALLOWED: Record<Region, Allowance[]> = {
     { low: 5250, high: 5350, eirp: 30, dfs: true },
     { low: 5470, high: 5730, eirp: 30, dfs: true },
     { low: 5730, high: 5850, eirp: 36 },
-    { low: 5850, high: 5895, eirp: 27 },
+    { low: 5850, high: 5895, eirp: 36, perMhz: 20, indoor: true },
     { low: 5925, high: 7125, eirp: 30, perMhz: 5, indoor: true },
   ],
   eu: [
@@ -80,7 +80,8 @@ const ALLOWED: Record<Region, Allowance[]> = {
   ],
   jp: [
     { low: 2400, high: 2483.5, eirp: 20 },
-    { low: 5170, high: 5250, eirp: 23 },
+    // outdoors only a registered station may use it
+    { low: 5170, high: 5250, eirp: 23, indoor: true },
     { low: 5250, high: 5330, eirp: 23, dfs: true, indoor: true },
     { low: 5490, high: 5730, eirp: 30, dfs: true },
     { low: 5925, high: 6425, eirp: 23, indoor: true },
@@ -212,6 +213,9 @@ function carrier(
     psc: band === "6" ? (members.find((member) => member % 16 === 5) ?? null) : null,
   }
 }
+
+export const notesOf = ({ indoor, notes }: Carrier): string =>
+  [indoor ? "Indoor use." : "", ...notes].filter(Boolean).join(" ")
 
 export const widthsIn = (band: WirelessBand): ChannelWidth[] =>
   WIDTHS.filter((width) => CENTRES[band][width] !== undefined)

@@ -184,6 +184,15 @@ describe("tool registry", () => {
     }
   })
 
+  // arin and ripe pass the question on to whichever registry holds the address
+  it.each(["lookup", "whois-lookup"])("%s names every registry an address can reach", (slug) => {
+    const sent = getToolBySlug(slug)?.runtime?.thirdParty
+    for (const registry of ["arin.net", "db.ripe.net", "apnic.net", "lacnic.net", "afrinic.net"]) {
+      expect(sent).toContain(`rdap.${registry}`)
+    }
+    expect(sent).toContain("the national address registry")
+  })
+
   it("counts offline tools honestly", () => {
     expect(offlineToolCount()).toBe(tools.filter(isOffline).length)
     expect(offlineToolCount()).toBeLessThan(tools.length)

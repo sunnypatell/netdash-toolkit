@@ -230,9 +230,9 @@ function toFinding(conflict: Conflict, report: ConflictReport, names: Names): Fi
       return {
         id: `refused-${conflict.ip}`,
         severity: "broken",
-        title: `The DHCP server found ${conflict.ip} already in use`,
+        title: `The DHCP server set ${conflict.ip} aside as already in use`,
         evidence: `line ${conflict.line}`,
-        why: "Something answered at this address when the server was about to hand it out, usually a device with an address set by hand. Find it in the ARP table, then reserve the address or take it out of the pool.",
+        why: "The server, or the device it offered this address to, found something already using it, usually a device with an address set by hand. Find it in the ARP table, then reserve the address or take it out of the pool.",
       }
     case "leases":
       return {
@@ -317,7 +317,7 @@ export function conflictVerdict(report: ConflictReport): Verdict {
     }
   }
   if (refused.length > 0) {
-    return { sentence: `The DHCP server found ${listOf(refused, 3)} already in use.` }
+    return { sentence: `The DHCP server set ${listOf(refused, 3)} aside as already in use.` }
   }
   if (leases.length > 0) {
     return {

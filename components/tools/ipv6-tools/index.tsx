@@ -15,13 +15,14 @@ import { toCsv } from "@/lib/csv"
 import {
   describeIPv6,
   eui64Address,
+  lengthOf,
   linkLocalFromMac,
   readIPv6Input,
   type IPv6Input,
 } from "@/lib/ipv6-address"
 import { fieldLabel } from "@/lib/projects/field-label"
 import { factText } from "@/lib/projects/saved-report"
-import { AddressReport, addressAnswer, isNetwork } from "./address"
+import { AddressReport, addressAnswer } from "./address"
 import { MacReport, macSentence } from "./mac"
 
 const DEFAULT = "2001:db8:0:1:211:22ff:fe33:4455/64"
@@ -160,7 +161,7 @@ function record({ address, mac }: IPv6Input): Record<string, string> {
     ...(device ? { linkLocal: linkLocalFromMac(device.colon) } : {}),
   }
   if (!address) return fromMac
-  const report = describeIPv6(address.text, isNetwork(address))
+  const report = describeIPv6(address.text, lengthOf(address))
   return {
     compressed: report.compressed,
     expanded: report.expanded,

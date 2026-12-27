@@ -29,7 +29,7 @@ import {
   widthOf,
   type Block,
 } from "@/lib/net/cidr"
-import { nonPublicReason } from "@/lib/net/target"
+import { nonPublicBlock } from "@/lib/net/target"
 import {
   calculateIPv4Subnet,
   calculateIPv6Subnet,
@@ -59,7 +59,8 @@ export function SubnetCalculator() {
   const setText = (q: string) =>
     void setQuery({ q, tab: null, ip: null, prefix: null, ip6: null, prefix6: null })
 
-  const parsed = text.trim() ? parsePrefix(text, BARE) : null
+  // the zone in fe80::1%eth0/64 names an interface and changes no number
+  const parsed = text.trim() ? parsePrefix(text.replace(/%[^\s/]+/, ""), BARE) : null
   const subnet = parsed?.ok ? describe(parsed.address, parsed.block) : null
 
   const resize = (by: number) => {
@@ -174,7 +175,7 @@ export function SubnetCalculator() {
             <Around block={subnet.block} onPick={(block) => setText(formatBlock(block))} />
           </Section>
 
-          {nonPublicReason(subnet.address) === null && (
+          {nonPublicBlock(subnet.block) === null && (
             <p className="text-muted-foreground text-sm">
               This is public space. Look up who announces <Entity value={subnet.cidr} />.
             </p>
@@ -198,6 +199,8 @@ const count = (value: bigint | number) => value.toLocaleString("en-US")
 function describe(address: string, block: Block) {
   const cidr = formatBlock(block)
   const total = blockSize(block)
+  // a badge is about the network, and 10.0.0.0/7 is only half private
+  const mixed = nonPublicBlock(block) === "mixed"
   const zones = reverseZones(block)
   const reverse = {
     label: zones.length === 1 ? "Reverse zone" : "Reverse zones",
@@ -216,7 +219,7 @@ function describe(address: string, block: Block) {
         raw.hostCount === 1
           ? `${cidr} is the single address ${raw.firstHost}.`
           : `${cidr} has ${count(raw.hostCount)} usable hosts, ${range}.`,
-      badges: ipv4Badges(raw),
+      badges: mixed ? [] : ipv4Badges(raw),
       network: [
         { label: "Network", value: raw.network },
         // rfc 3021: a /31 or /32 has no broadcast address
@@ -248,7 +251,7 @@ function describe(address: string, block: Block) {
         : subnets > 1n
           ? `${cidr} holds ${count(subnets)} networks of /64 size.`
           : `${cidr} ${block.prefix === 64 ? "is one standard network" : `leaves ${raw.hostBits} host bits`}, ${raw.compressed} to ${last}.`,
-    badges: ipv6Badges(raw),
+    badges: mixed ? [] : ipv6Badges(raw),
     network: [
       { label: "Network", value: raw.compressed },
       { label: "Last address", value: last },

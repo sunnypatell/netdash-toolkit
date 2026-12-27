@@ -24,6 +24,7 @@ import {
   answerCables,
   findCables,
   formatRun,
+  opticFor,
   type CableOption,
   type Need,
   type Place,
@@ -96,7 +97,7 @@ export default function FinderPanel() {
 
       <Section
         title="Longest reach by cable and speed"
-        description="The longest run a standard promises, in metres. Optics decide the fibre distances, so a longer reach costs more at both ends."
+        description="The longest run a standard allows, in metres. Optics decide the fibre distances, so a longer reach costs more at both ends, and past 30 km the fibre has to lose less than usual."
       >
         <ReachMatrix speed={pick.speed} />
       </Section>
@@ -136,7 +137,9 @@ function Found({ need }: { need: Need }) {
   }
 
   // a vendor design has no published loss limit to work against
-  const canOpen = pick !== null && pick.kind !== "dac" && pick.verdict === "works"
+  const canOpen =
+    pick !== null &&
+    (opticFor(pick.port) !== null || (pick.kind === "copper" && pick.verdict === "works"))
 
   return (
     <>

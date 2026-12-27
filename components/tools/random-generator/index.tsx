@@ -242,7 +242,7 @@ export function RandomGenerator() {
             value={from}
             placeholder={DEFAULT_POOL}
             examples={POOLS}
-            hint="Network and broadcast addresses are left out."
+            hint="The network and broadcast addresses of a prefix are left out. A range is used whole."
             error={tab === "address" ? error : null}
             onChange={(next) => change({ from: next, tab: null, ip4: null, ip6: null })}
           />
