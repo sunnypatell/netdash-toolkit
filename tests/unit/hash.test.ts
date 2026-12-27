@@ -186,6 +186,11 @@ describe("reading an expected checksum", () => {
     expect(one(text)).toEqual({ hex: sha256, algorithm, file: "notes.txt" })
   })
 
+  it("reads the size between digest and name that debian writes", () => {
+    const { entries } = parseExpected(`Checksums-Sha256:\n ${sha256} 1234 notes.txt`)
+    expect(entries).toEqual([{ hex: sha256, algorithm: null, file: "notes.txt" }])
+  })
+
   it("reads an sfv line as a crc32", () => {
     expect(one("; made by a tool\nnotes.txt CBF43926")).toEqual({
       hex: "cbf43926",
@@ -214,6 +219,60 @@ describe("reading an expected checksum", () => {
     expect(one(text)).toEqual({ hex: text.includes(md5) ? md5 : sha256, algorithm, file })
   })
 
+  // apache publishes its .sha512 files this way, and the last line alone looked like an md5
+  describe("gpg --print-md, which wraps a digest over several lines", () => {
+    const sha512 = hashText("SHA-512", "abc")
+    const groups = (hex: string, size: number) =>
+      hex.toUpperCase().match(new RegExp(`.{${size}}`, "g"))!
+    const wrapped = (name: string, perLine: number) =>
+      groups(sha512, 8)
+        .join(" ")
+        .match(new RegExp(`.{1,${perLine * 9}}`, "g"))!
+        .map((line, i) => (i === 0 ? name : " ".repeat(name.length)) + line.trimEnd())
+        .join("\n")
+
+    it.each([
+      [
+        "a name and three lines",
+        wrapped("kafka_2.13-3.6.0.tgz: ", 6),
+        null,
+        "kafka_2.13-3.6.0.tgz",
+      ],
+      [
+        "first line as long as a sha-1",
+        wrapped("spark-3.0.0-bin.tgz: ", 5),
+        null,
+        "spark-3.0.0-bin.tgz",
+      ],
+      ["the algorithm", wrapped("a.tgz: SHA512 = ", 6), "SHA-512", "a.tgz"],
+      ["a long name on its own line", `a.tgz: \n${wrapped("", 8)}`, null, "a.tgz"],
+      ["the indentation lost", wrapped("a.tgz: ", 5).replace(/^ +/gm, ""), null, "a.tgz"],
+      ["no name", wrapped("", 8), null, null],
+    ])("%s", (_label, text, algorithm, file) => {
+      expect(one(text)).toEqual({ hex: sha512, algorithm, file })
+    })
+
+    it("reads the one line forms, and every hash of --print-mds", () => {
+      expect(one(`a.tgz: ${groups(md5, 2).join(" ")}`)).toMatchObject({ hex: md5, file: "a.tgz" })
+      const { entries, problem } = parseExpected(
+        `a.tgz:    MD5 = ${groups(md5, 2).join(" ")}\na.tgz: RMD160 = ${groups(sha512.slice(0, 40), 4).join(" ")}\n${wrapped("a.tgz: SHA512 = ", 6)}`
+      )
+      expect(entries.map(({ algorithm }) => algorithm)).toEqual(["MD5", "SHA-512"])
+      expect(problem).toMatch(/does not make RMD160/)
+      expect(mayListChecksums({ name: "a.tgz.mds", size: 100 })).toBe(true)
+    })
+
+    it("does not take the fingerprint of a key for a sha-1", () => {
+      const print = groups(sha512.slice(0, 40), 4).join(" ")
+      expect(parseExpected(`Primary key fingerprint: ${print}`).entries).toEqual([])
+    })
+  })
+
+  it("does not count a digest inside a file name as a second one", () => {
+    expect(one(`main.${md5}.js: ${sha256}`)).toMatchObject({ hex: sha256, file: `main.${md5}.js` })
+    expect(() => parseExpected(`x ${md5} ${md5}-${md5}-a.tgz: MD5`)).not.toThrow()
+  })
+
   it("does not take a digest for an algorithm it is the wrong length for", () => {
     const { entries, problem } = parseExpected(`SHA-512 checksum: ${sha256}`)
     expect(entries).toEqual([])
@@ -231,6 +290,7 @@ describe("reading an expected checksum", () => {
 
   it("says how long a cut off digest is instead of calling it a mismatch", () => {
     expect(parseExpected(sha256.slice(0, 60)).problem).toMatch(/60 hex characters/)
+    expect(parseExpected(`a.iso: ${"AB12CD34 ".repeat(6)}`).problem).toMatch(/48 hex characters/)
     expect(parseExpected("not a hash at all").problem).toMatch(/is not a checksum/)
     expect(parseExpected("   ")).toEqual({ entries: [], problem: null })
   })
@@ -239,6 +299,125 @@ describe("reading an expected checksum", () => {
     expect(algorithmsOfLength(64)).toEqual(["SHA-256", "SHA3-256"])
     expect(algorithmsOfLength(32)).toEqual(["MD5"])
     expect(algorithmsOfLength(33)).toEqual([])
+  })
+})
+
+describe("checksums this page cannot make", () => {
+  const all = Object.fromEntries(HASH_NAMES.map((name) => [name, hashText(name, "abc")]))
+  const blake2 = createHash("blake2b512").update("abc").digest("hex")
+  const ripemd = createHash("ripemd160").update("abc").digest("hex")
+
+  it.each([
+    ["openssl", `RIPEMD160(a.tgz)= ${ripemd}`, /RIPEMD-?160/i],
+    ["bsd tags", `BLAKE2b (a.tgz) = ${blake2}`, /BLAKE2b/],
+    ["a label", `BLAKE2b: ${blake2}`, /BLAKE2b/],
+  ])("%s: names the algorithm and compares nothing", (_label, text, name) => {
+    const list = parseExpected(text)
+    expect(list.entries).toEqual([])
+    expect(list.problem).toMatch(name)
+  })
+
+  it("does not take what cksum prints for a crc32", () => {
+    // its number is decimal and eight digits long now and then, and its crc is another one
+    for (const text of ["95711087 9 f110.bin", "4038471504 75 f.bin", "95711087 9 my file.bin"]) {
+      const list = parseExpected(text)
+      expect(list.entries, text).toEqual([])
+      expect(list.problem, text).toMatch(/does not make cksum hashes/)
+    }
+  })
+
+  it("does not take a digest that starts with numbers for what cksum prints", () => {
+    const md5 = "90 01 50 98 3c d2 4f b0 d6 96 3f 7d 28 e1 7f 72"
+    const eights = "12345678 90123456 78901234 56789012 34567890 12345678 90123456 78901234"
+    for (const text of [
+      `MD5 hash of file a.tgz:\n${md5}`,
+      `a.tgz: SHA256 = ${eights}`,
+      eights,
+      "20240112 12 backup.zip 1a2b3c4d",
+      `20240112 1024 ${md5.replaceAll(" ", "")} a.tgz`,
+    ]) {
+      expect(parseExpected(text), text).toMatchObject({ entries: [{}], problem: null })
+    }
+  })
+
+  it("still compares the lines it can, beside those it cannot", () => {
+    const list = parseExpected(
+      `RMD160 (a.tgz) = ${ripemd}\nSHA512 (a.tgz) = ${all["SHA-512"]}\nSize (a.tgz) = 11861234 bytes`
+    )
+    expect(compareDigests(list.entries, all)).toEqual({ state: "match", algorithms: ["SHA-512"] })
+    // gentoo writes them all on one line
+    const { entries } = parseExpected(`DIST a.tgz 11861 BLAKE2B ${blake2} SHA512 ${all["SHA-512"]}`)
+    expect(compareDigests(entries, all)).toEqual({ state: "match", algorithms: ["SHA-512"] })
+  })
+
+  it.each([
+    ["a title", `BLAKE2b:\n${blake2}  a.tgz\n${blake2.replace(/./g, "0")}  b.tgz`],
+    ["a markdown title", `## BLAKE2b checksums\n\n${blake2}  a.tgz`],
+    ["a comment", `# BLAKE2b\n${blake2} *a.tgz`],
+    ["a title after the name", `Checksums (BLAKE2b)\n${blake2}  a.tgz`],
+    ["a table", `| File | BLAKE2b |\n|---|---|\n| a.tgz | ${blake2} |`],
+    ["a line for the type", `Checksum type: BLAKE2b\nChecksum: ${blake2}`],
+    ["an algorithm line", `Algorithm: BLAKE2b\nChecksum: ${blake2}`],
+    ["a pkgbuild", `b2sums=('${blake2.replace(/./g, "0")}'\n        '${blake2}')`],
+  ])("keeps the hash named above for every line under it: %s", (_label, text) => {
+    const list = parseExpected(text)
+    expect(list.entries).toEqual([])
+    expect(list.problem).toMatch(/does not make BLAKE2b? hashes/)
+    const sha512 = all["SHA-512"]
+    for (const both of [
+      `SHA512\n${sha512}  a.tgz\n\n${text}`,
+      `${text}\n\nSHA512\n${sha512}  a.tgz`,
+    ]) {
+      const { entries } = parseExpected(both)
+      expect(compareDigests(entries, all)).toEqual({ state: "match", algorithms: ["SHA-512"] })
+      expect(compareDigests(entries, { ...all, "SHA-512": blake2 }).state).toBe("mismatch")
+    }
+  })
+
+  it("takes the hash of each column from the head of a table", () => {
+    const list = parseExpected(
+      `| File | SHA-512 | BLAKE2b |\n|---|---|---|\n| a.tgz | ${all["SHA-512"]} | ${blake2} |`
+    )
+    expect(list).toEqual({
+      entries: [{ hex: all["SHA-512"], algorithm: "SHA-512", file: "a.tgz" }],
+      problem: null,
+    })
+  })
+
+  it("takes a program or a sentence that names a hash for neither", () => {
+    for (const line of ["blake3 1.5.0", "It stores BLAKE3 hashes inside each archive."]) {
+      const { entries } = parseExpected(`${line}\n${all["SHA-256"]}  a.tgz`)
+      expect(compareDigests(entries, all)).toMatchObject({ state: "match" })
+    }
+  })
+
+  it.each([
+    "b2sums.txt",
+    "a.tgz.b2sum",
+    "a-1.0-b2sums.txt",
+    "release.b2sums",
+    "BLAKE2B_CHECKSUMS",
+    "B2SUMS.asc",
+  ])("reads %s as blake2, by its name", (name) => {
+    const list = readChecksumFile(`${blake2}  a.tgz\n`, name, ["a.tgz"])
+    expect(parseExpected(list!)).toMatchObject({
+      entries: [],
+      problem: expect.stringMatching(/BLAKE2/i),
+    })
+  })
+
+  it("asks for the key of an hmac instead of calling the file wrong", () => {
+    const line = `HMAC-SHA2-256(a.tgz)= ${all["SHA-256"]}`
+    expect(parseExpected(line, false)).toMatchObject({
+      entries: [],
+      problem: expect.stringMatching(/key/),
+    })
+    expect(parseExpected(line, true).entries).toHaveLength(1)
+  })
+
+  it("does not take a file name for an algorithm", () => {
+    const text = `blake3-1.5.0.tar.gz: ${all["SHA-256"]}`
+    expect(compareDigests(parseExpected(text).entries, all)).toMatchObject({ state: "match" })
   })
 })
 

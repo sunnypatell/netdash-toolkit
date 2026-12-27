@@ -209,6 +209,25 @@ describe("reading every dialect into one shape", () => {
     expect(standard("0 9 * * 7#2")).toBe("0 9 * * 0#2")
   })
 
+  // cronie and robfig both run these at the first value, and croner refuses them
+  it.each([
+    ["*/90 * * * *", "0 * * * *", "Every hour"],
+    ["0 */36 * * *", "0 0 * * *", "At 00:00, every day"],
+    ["10-20/15 * * * *", "10 * * * *", "At 10 minutes past the hour"],
+    ["0 0 */40 * *", "0 0 */31 * *", "At 00:00, on day 1 of the month"],
+    ["0 0 * * */9", "0 0 * * */7", "At 00:00, only on Sunday"],
+    ["0 0 * * 7-7", "0 0 * * 0-0", "At 00:00, only on Sunday"],
+  ])("runs a step longer than its field once: %s", (expression, plain, words) => {
+    expect(standard(expression)).toBe(plain)
+    expect(describeCron(expression).description).toBe(words)
+    expect(nextCronRuns(expression).runs).not.toHaveLength(0)
+  })
+
+  it("keeps the star of a day field, which decides how the two combine", () => {
+    const { runs } = nextCronRuns("0 0 */40 * 5", { count: 2 })
+    expect(runs.map((r) => r.date.toISOString().slice(0, 10))).toEqual(["2027-01-01", "2027-10-01"])
+  })
+
   it("tells the six field dialects apart", () => {
     expect(reading("*/30 * * * * *").dialect).toBe("seconds")
     expect(reading("0 0 9 ? * 2-6").dialect).toBe("quartz")
@@ -223,6 +242,9 @@ describe("reading every dialect into one shape", () => {
     expect(standard("0 0 9 ? * 6#3")).toBe("0 9 * * 5#3")
     expect(standard("0 0 9 ? * L")).toBe("0 9 * * 6")
     expect(standard("0 0 9 * * 2-6", "quartz")).toBe("0 9 * * 1-5")
+    // the name is fine there, only 0 is not
+    expect(standard("0 0 9 ? * SUN")).toBe("0 9 * * SUN")
+    expect(standard("cron(0 9 ? * SUN-THU *)")).toBe("0 9 * * SUN-THU")
   })
 
   it("reads a year at the end the way it describes it", () => {
@@ -252,7 +274,27 @@ describe("reading every dialect into one shape", () => {
     expect(errorOf("1 2 3")).toMatch(/3 fields/)
     expect(errorOf("0 9 * * *", "quartz")).toMatch(/Quartz takes 6 or 7 fields/)
     expect(errorOf("0 0 9 13 * 6", "quartz")).toMatch(/only one of the two day fields/)
+    expect(errorOf("0 0 9 ? * 0", "quartz")).toMatch(/Day of week 0/)
+    // CronExpression.checkIncrementRange, which looks at a step only where no range is given
+    expect(errorOf("0 */60 * * * ?")).toMatch(/Quartz refuses a step of 60 .* Use 1 to 59/)
+    expect(errorOf("0 0-10/60 * * * ?")).toBe("")
     expect(errorOf("@fortnightly")).toMatch(/not a macro/)
+  })
+
+  it("refuses the lists of days that quartz and aws refuse", () => {
+    const read = (expression: string) => readCron(expression)
+    // quartz runs 2,4#2 on the second monday only
+    for (const expression of [
+      "0 0 9 ? * 2#1,2#3",
+      "0 0 9 ? * 2,4#2",
+      "cron(0 9 ? * 3#1,6#3 *)",
+      "0 0 9 ? * 2L,6L",
+      "0 0 1W,15W * *",
+    ]) {
+      expect(read(expression), expression).toMatchObject({ error: /has to stand alone/ })
+    }
+    expect(standard("0 9 * * 1#1,1#3")).toBe("0 9 * * 1#1,1#3")
+    expect(standard("0 0 9 ? * MON,WED")).toBe("0 9 * * MON,WED")
   })
 })
 
@@ -310,6 +352,29 @@ describe("analyzeCron", () => {
       "2026-03-29",
       "2026-04-28",
     ])
+  })
+
+  it("projects a list that mixes days with ones counted from the end", () => {
+    const { runs } = analyzeCron("0 0 1,L-3 * *", {
+      count: 3,
+      from: new Date("2026-02-01T12:00:00Z"),
+    })
+    expect(runs.map((date) => date.toISOString().slice(0, 10))).toEqual([
+      "2026-02-25",
+      "2026-03-01",
+      "2026-03-28",
+    ])
+  })
+
+  it("skips a month that is too short to count that far back in", () => {
+    const from = new Date("2026-12-27T00:00:00Z")
+    const days = (text: string) =>
+      analyzeCron(text, { count: 3, from }).runs.map((date) => date.toISOString().slice(0, 10))
+    expect(days("0 0 L-29 2 *")).toEqual([])
+    expect(days("0 0 L-28 2 *")).toEqual(["2028-02-01", "2032-02-01", "2036-02-01"])
+    expect(days("0 0 L-30 * *")).toEqual(["2027-01-01", "2027-03-01", "2027-05-01"])
+    // the other day field still counts
+    expect(days("0 0 L-29 2 1")).toEqual(["2027-02-01", "2027-02-08", "2027-02-15"])
   })
 
   it("is invalid, but does not throw, for junk and empty input", () => {
@@ -483,11 +548,75 @@ describe("warnings", () => {
     expect(ids("0 0 9 * * 1")).toEqual(["weekday-count"])
   })
 
+  it("explains a step longer than its field, unless it does what it says", () => {
+    const [warning] = cronWarnings(reading("*/90 * * * *"))
+    expect(warning.title).toBe("This does not run every 90 minutes")
+    expect(warning.why).toMatch(/\*\/90 means only minute 0\.$/)
+    expect(ids("0 0 */31 * *")).toEqual(["long-step-dayOfMonth"])
+    expect(ids("*/60 * * * *")).toEqual([])
+    expect(ids("0 */24 * * *")).toEqual([])
+  })
+
+  it("says that a backwards range may never run", () => {
+    const [warning] = cronWarnings(reading("0 22-2 * * *"))
+    expect(warning).toMatchObject({ id: "backwards-hour", fix: "0 22,23,0,1,2 * * *" })
+    expect(warning.why).toMatch(/Debian and Ubuntu accept it without an error and never run/)
+    // debian's parser takes these too and matches no day
+    for (const [range, fix] of [
+      ["SAT-SUN", "6,0"],
+      ["FRI-SUN", "5,6,0"],
+      ["6-0", "6,0"],
+      ["5-1", "5,6,0,1"],
+    ]) {
+      const [weekend] = cronWarnings(reading(`0 9 * * ${range}`))
+      expect(weekend).toMatchObject({ id: "backwards-dayOfWeek", fix: `0 9 * * ${fix}` })
+    }
+    expect(ids("0 9 * * 6-7")).toEqual([])
+    expect(ids("0 9 * * SUN-SAT")).toEqual([])
+    // the job still runs on what is left, checked against debian's own parser
+    for (const [expression, skipped] of [
+      ["0 9 * * 1,6-0", "days"],
+      ["0 9 1 * 6-0", "days"],
+      ["0 9 1-31 * 6-0", "days"],
+      ["0 22-2,12 * * *", "hours"],
+    ]) {
+      const { why } = cronWarnings(reading(expression)).find(({ id }) => id.startsWith("back"))!
+      expect(why, expression).toMatch(
+        new RegExp(`accept it without an error and skip those ${skipped}`)
+      )
+    }
+    for (const expression of ["0 9 */2 * 6-0", "0 9 28-3 * 6-0", "0 22-2,23-1 * * *"]) {
+      const { why } = cronWarnings(reading(expression)).find(({ id }) => id.startsWith("back"))!
+      expect(why, expression).toMatch(/never run the job/)
+    }
+    // quartz reads over midnight
+    expect(ids("0 0 22-2 ? * *")).toEqual([])
+    expect(ids("0 0 12 ? * SAT-SUN")).toEqual([])
+  })
+
   it("offers the fix in full", () => {
     const [warning] = cronWarnings(reading("* 9 * * *"))
     expect(warning.title).toMatch(/60 times a day/)
     expect(warning.fix).toBe("0 9 * * *")
     expect(cronWarnings(reading("*/7 * * * *"))[0].why).toMatch(/run at 56 .* 4 minutes later/)
+  })
+
+  // quartz answers "Unexpected end of expression" to a line of five fields
+  it("writes the fix in the format it read", () => {
+    const fixes = (expression: string, dialect?: CronDialect) =>
+      cronWarnings(reading(expression, dialect)).map(({ fix }) => fix)
+    expect(fixes("0 * 9 ? * 2-6")).toEqual(["0 0 9 ? * 2-6"])
+    expect(fixes("cron(* 9 * * ? *)")).toEqual(["cron(0 9 * * ? *)"])
+    expect(fixes("0 0 0 31 * ?")).toEqual(["0 0 0 L * ?"])
+    expect(fixes("cron(0 0 31 * ? *)")).toEqual(["cron(0 0 L * ? *)"])
+    expect(fixes("0 5/15 * * * *")).toEqual(["0 5-59/15 * * * *"])
+    expect(fixes("0 0 22-2 * * *")).toEqual(["0 0 22,23,0,1,2 * * *"])
+    // both document 0/15
+    expect(fixes("0 0/15 * * * ?")).toEqual([])
+    expect(fixes("cron(0/15 * * * ? *)")).toEqual([])
+    // and refuse a line with no ? in it
+    expect(fixes("0 0 9 * * 2-6", "quartz")).toEqual(["0 0 9 ? * 2-6"])
+    expect(fixes("cron(0 9 * * * *)")).toEqual(["cron(0 9 * * ? *)"])
   })
 })
 
@@ -568,6 +697,35 @@ describe("the same schedule elsewhere", () => {
     expect(both["systemd timer"]).toBe(
       "OnCalendar=*-*-13 00:00:00 UTC\nOnCalendar=Fri *-*-* 00:00:00 UTC"
     )
+  })
+
+  it("says when the two halves of a pair both run", () => {
+    const rows = elsewhere(reading("0 0 13 * 5"), "UTC")
+    for (const system of ["AWS EventBridge", "Quartz"]) {
+      expect(rows.find((row) => row.system === system)?.note).toMatch(/runs twice/)
+    }
+  })
+
+  it("gives each L, W or # day a schedule of its own", () => {
+    const first = forms("0 9 * * 1#1,1#3")
+    expect(first.Quartz).toBe("0 0 9 ? * 2#1\n0 0 9 ? * 2#3")
+    expect(first["AWS EventBridge"]).toBe("cron(0 9 ? * 2#1 *)\ncron(0 9 ? * 2#3 *)")
+    expect(first["systemd timer"]).toBe(
+      "OnCalendar=Mon *-*-01..07 09:00:00 UTC\nOnCalendar=Mon *-*-15..21 09:00:00 UTC"
+    )
+    expect(forms("0 8 * * 5L,1L").Quartz).toBe("0 0 8 ? * 6L\n0 0 8 ? * 2L")
+    expect(forms("0 9 * * 1,5,3#2").Quartz).toBe("0 0 9 ? * MON,FRI\n0 0 9 ? * 4#2")
+    expect(forms("0 0 1,L-3 * 1#1")).toMatchObject({
+      Quartz: "0 0 0 1 * ?\n0 0 0 L-3 * ?\n0 0 0 ? * 2#1",
+      "AWS EventBridge": null,
+    })
+    const rows = elsewhere(reading("0 9 * * 1#1,1#3"), "UTC")
+    expect(rows.find(({ system }) => system === "Quartz")?.note).toMatch(/^2 triggers/)
+  })
+
+  it("does not hand quartz a step it refuses", () => {
+    expect(forms("0 */24 * * *").Quartz).toBe("0 0 0 * * ?")
+    expect(forms("*/60 * * * *").Quartz).toBe("0 0 * * * ?")
   })
 
   it("writes month ends and nth weekdays where they exist", () => {

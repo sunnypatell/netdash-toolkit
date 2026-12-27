@@ -1,7 +1,7 @@
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { formatBytes } from "@/lib/format"
-import { HASH_ALGORITHMS, type DigestFormat } from "@/lib/hash"
+import { HASH_ALGORITHMS, unnamedNote, type DigestFormat } from "@/lib/hash"
 import { cn } from "@/lib/utils"
 import { DigestList, type DigestRow } from "./digest-list"
 import type { HashedFile } from "./use-file-hashes"
@@ -43,6 +43,7 @@ export function FileResults({ files, format, hmac, listed, onRemove }: FileResul
       {files.map((file) => {
         const verdict = verdictOf(file, listed)
         const { verdict: outcome } = file
+        const unnamed = outcome?.state === "mismatch" && unnamedNote(outcome.expected)
         const matches =
           outcome?.state === "match"
             ? outcome.algorithms
@@ -94,6 +95,7 @@ export function FileResults({ files, format, hmac, listed, onRemove }: FileResul
                   </p>
                 ))
               ))}
+            {unnamed && <p className="text-muted-foreground text-xs">{unnamed}</p>}
             <DigestList
               rows={rows}
               format={format}

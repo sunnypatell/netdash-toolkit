@@ -155,7 +155,9 @@ export function JSONFormatter() {
                 </p>
               )}
             </div>
-            {!table && repair && <Changes title="What it would change" notes={repair.changes} />}
+            {!table && repair && repair.changes.length > 0 && (
+              <Changes title="What it would change" notes={repair.changes} />
+            )}
           </div>
         )}
         {change && change.notes.length > 0 && !problem && (

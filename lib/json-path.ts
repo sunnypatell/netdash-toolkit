@@ -21,7 +21,7 @@ interface Segment {
   selectors: Selector[]
 }
 
-type Value = string | number | boolean | null | undefined | JsonNode
+type Value = string | number | bigint | boolean | null | undefined | JsonNode
 type Operand = (node: JsonNode, root: JsonNode) => { nodes: JsonNode[] | null; value: Value }
 
 // only what every jsonpath reader takes after a dot, so a copied path works elsewhere
@@ -32,10 +32,17 @@ export function childPath(parent: string, key: string | number): string {
   return PLAIN.test(key) ? `${parent}.${key}` : `${parent}[${JSON.stringify(key)}]`
 }
 
+// a double rounds long ids, and this page keeps their digits
+function numberOf(raw: string): number | bigint {
+  const value = Number(raw)
+  const whole = /^-?\d+(?=(?:\.0+)?$)/.exec(raw)
+  return whole && !Number.isSafeInteger(value) ? BigInt(whole[0]) : value
+}
+
 function valueOf(node: JsonNode | undefined): Value {
   if (!node) return undefined
   if (node.kind === "string") return textOf(node.raw)
-  if (node.kind === "number") return Number(node.raw)
+  if (node.kind === "number") return numberOf(node.raw)
   if (node.kind === "boolean") return node.raw === "true"
   return node.kind === "null" ? null : node
 }
@@ -90,6 +97,7 @@ class PathReader {
   private segments(): Segment[] {
     const out: Segment[] = []
     for (;;) {
+      if (/^\s+[.[]/.test(this.s.slice(this.i))) this.space()
       const descend = this.s.startsWith("..", this.i)
       if (descend) this.i += 2
       else if (this.s[this.i] === ".") {
@@ -222,20 +230,30 @@ class PathReader {
       const value = this.quoted()
       return () => ({ nodes: null, value })
     }
+    if (this.match(/(?:match|search)\(/)) {
+      this.fail("match() and search() are not read here. Write @.name =~ /^web/i")
+    }
     const call = this.match(/(?:length|count|value)\(/)
     if (call) {
       const inner = this.operand()
       if (!this.take(")")) this.fail("Expected ) here")
-      if (call === "value(") return inner
       return (node, root) => {
         const { nodes, value } = inner(node, root)
+        // several nodes have no one value
+        if (call === "value(")
+          return { nodes: null, value: nodes?.length === 1 ? value : undefined }
         if (call === "count(") return { nodes: null, value: nodes?.length }
-        const size = typeof value === "string" ? [...value].length : nodes?.[0]?.children?.length
+        const size =
+          typeof value === "string"
+            ? [...value].length
+            : isNode(value)
+              ? value.children?.length
+              : undefined
         return { nodes: null, value: size }
       }
     }
     const number = this.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)
-    if (number) return () => ({ nodes: null, value: Number(number) })
+    if (number) return () => ({ nodes: null, value: numberOf(number) })
     const word = this.match(/true|false|null/)
     if (word) return () => ({ nodes: null, value: JSON.parse(word) as Value })
     return this.fail("Expected @.key, a number or quoted text")
@@ -244,22 +262,46 @@ class PathReader {
 
 const isNode = (value: Value): value is JsonNode => typeof value === "object" && value !== null
 
-const same = (left: Value, right: Value): boolean =>
-  isNode(left) && isNode(right)
-    ? writeJson(sortKeys(left)) === writeJson(sortKeys(right))
-    : left === right
+const isNumber = (value: Value): value is number | bigint =>
+  typeof value === "number" || typeof value === "bigint"
+
+// one spelling for what is equal: 1.0 and 1, "\u0061" and "a", keys in any order
+function canonical(root: JsonNode): string {
+  const top = sortKeys(root)
+  const stack = [top]
+  while (stack.length > 0) {
+    const node = stack.pop()!
+    if (node.kind === "number") node.raw = String(numberOf(node.raw))
+    else if (node.kind === "string") node.raw = JSON.stringify(textOf(node.raw))
+    node.keys = node.keys?.map((key) => JSON.stringify(textOf(key)))
+    for (const child of node.children ?? []) stack.push(child)
+  }
+  return writeJson(top)
+}
+
+const same = (left: Value, right: Value): boolean => {
+  if (isNode(left) && isNode(right)) return canonical(left) === canonical(right)
+  // < and > compare a number with a bigint exactly, === never matches the two
+  return isNumber(left) && isNumber(right) ? !(left < right || left > right) : left === right
+}
+
+// rfc 9535 orders text by code point, < by utf-16 unit
+const orderOf = (value: number | bigint | string) =>
+  typeof value === "string"
+    ? Array.from(value, (char) => char.codePointAt(0)!.toString(16).padStart(6, "0")).join("")
+    : value
+
+function less(left: Value, right: Value): boolean {
+  const comparable =
+    (isNumber(left) && isNumber(right)) || (typeof left === "string" && typeof right === "string")
+  return comparable && orderOf(left as string) < orderOf(right as string)
+}
 
 function compare(left: Value, operator: string, right: Value): boolean {
   if (operator === "==") return same(left, right)
   if (operator === "!=") return !same(left, right)
-  const comparable =
-    (typeof left === "number" && typeof right === "number") ||
-    (typeof left === "string" && typeof right === "string")
-  if (!comparable) return false
-  const [a, b] = [left as number, right as number]
-  if (operator === "<") return a < b
-  if (operator === "<=") return a <= b
-  return operator === ">" ? a > b : a >= b
+  const strict = operator[0] === "<" ? less(left, right) : less(right, left)
+  return strict || (operator.length === 2 && same(left, right))
 }
 
 function* children({ path, node }: JsonMatch): Generator<JsonMatch> {

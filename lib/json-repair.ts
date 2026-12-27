@@ -28,6 +28,10 @@ type Fix =
   | "bracket"
   | "call"
   | "joined"
+  | "pieces"
+  | "escaped"
+  | "undone"
+  | "space"
 
 const SAID: Record<Fix, (count: number) => string> = {
   comma: (n) => `${plural(n, "extra comma")} removed`,
@@ -49,6 +53,10 @@ const SAID: Record<Fix, (count: number) => string> = {
   call: (n) => `${plural(n, "call")} such as ObjectId() replaced with the value in it`,
   bracket: (n) => `${plural(n, "bracket")} of the wrong kind changed or removed`,
   joined: (n) => `${plural(n, "document")} put into one array`,
+  pieces: (n) => `${plural(n, "piece")} of text joined`,
+  escaped: () => 'escapes such as \\" and \\n undone',
+  undone: (n) => `${plural(n, "backslash", "backslashes")} removed that JSON does not allow`,
+  space: (n) => `${plural(n, "space")} removed of a kind JSON does not allow`,
 }
 
 const MAX_DEPTH = 1500
@@ -62,15 +70,40 @@ const QUOTES: Record<string, string> = {
   "’": "’'",
 }
 
+// a backslash where json has none: the whole of it was copied out of a text
+const ESCAPED = /^[^"'`“”‘’]*(?:(\\")|[{[]\s*\\+[nrt])/
 // an object or list that starts part way through a line of log
 const INSIDE = /\{(?=\s*["'“])|\[(?=\s*[{["'])/g
+// a finished value with a comment behind it. "item #4" and http://a.b are text
+const NOTED =
+  /^(?:[+-]?\.?\d[\w.+-]*|true|false|null|None|True|TRUE|False|FALSE|NULL|Null|nil|NaN|nan|undefined|[+-]?(?:Infinity|inf))(?=[^\S\n]+#|\/[/*])/
+const TEXT = String.raw`(?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")`
+// python wraps a long text after a space, and bytes anywhere
+const WRAPPED = String.raw`[bBuUrR]{0,2}${TEXT}(?:\s+[bB]${TEXT}|(?<=(?:\s|\\\w{1,5})["'])\s+${TEXT})*`
+const LITERAL = String.raw`(?:${WRAPPED}|[+-]?(?:\.?\d[\w.+-]*|inf|nan)|True|False|None)`
+// python's {1, 2} and {'a', 'b'}: values in braces with no colon
+const SET = new RegExp(String.raw`\{\s*${LITERAL}(?:\s*,\s*${LITERAL})*\s*,?\s*\}`, "y")
+// {color: #fff} and [#fff, #000] hold colors, not comments
+const COLOR = /\s*(#[0-9a-f]{3,8})(?=\s*(?:[,;}]|\/[/*])|[^\S\n]*\n)/iy
+const COLOR_IN_LIST = /\s*(#[0-9a-f]{3,8})(?=\s*[,;\])])/iy
+// after another kind of item, "#123" at the end of a line is a comment
+const COLOR_AMONG_OTHERS = /\s*(#[0-9a-f]{3,8})(?=[^\S\n]*[,;\])])/iy
+const NEXT_TEXT = /\s*(\+\s*)?([bBuUrRfF]{1,2})?(?=["'`“”‘’])/y
+// + and a whole text, or one that was cut off
+const PLUS_TEXT = /\+\s*(["'`])(?:(?!\1)[^\\\n]|\\.)*(?:\1\s*(?:[+,;}\])/]|$)|$)/y
+const KEY_ENDS = /\s*(?:[:=]|$)/y
+// python's \U0001f600 and javascript's \u{1f600} go up to 10ffff
+const CHARACTER =
+  /^(?:u[\da-fA-F]{4}|x[\da-fA-F]{2}|U(?:0010|000[\da-fA-F])[\da-fA-F]{4}|u\{(?:10|[\da-fA-F])?[\da-fA-F]{1,4}\})/
 const STRING_PREFIX = /^[bBuUrRfF]{1,2}(?=["'])/
 
 class Reader {
   private i = 0
   private depth = 0
   private inCall = false
-  readonly fixes = new Map<Fix, number>()
+  // python's r'..', where a backslash is only a backslash
+  private raw = false
+  fixes = new Map<Fix, number>()
 
   constructor(
     private readonly s: string,
@@ -86,14 +119,18 @@ class Reader {
     if (this.around) this.fix("around")
     else this.unwrap()
     const roots: JsonNode[] = []
+    let commas = 0
     this.space()
     while (this.i < this.s.length) {
       if (this.around && !this.seek()) break
       const before = this.i
       roots.push(this.value())
       this.space()
+      if (commas > 1) this.fix("comma", commas - 1)
+      commas = 0
       while (this.s[this.i] === "," || this.s[this.i] === ";") {
-        this.i++
+        if (this.s[this.i++] === ",") commas++
+        else this.fix("wrapper")
         this.space()
       }
       const extra = /^[)}\]]+(?=\s*;?\s*$)/.exec(this.s.slice(this.i))?.[0].length ?? 0
@@ -101,6 +138,7 @@ class Reader {
       if (this.i === before || extra > 0) break
     }
     if (roots.length === 0) throw new Error("nothing to repair")
+    if (commas > 0 && !this.around) this.fix("comma", commas)
     if (roots.length === 1) return roots[0]
     // prose turns into a pile of bare words, and that is not a repair
     if (!roots.every((root) => root.children)) throw new Error("not close to json")
@@ -137,7 +175,9 @@ class Reader {
   private space(): void {
     const { s } = this
     for (;;) {
-      while (this.i < s.length && /[\s\u00a0\ufeff]/.test(s[this.i])) this.i++
+      for (; this.i < s.length && /\s/.test(s[this.i]); this.i++) {
+        if (!/[ \t\r\n]/.test(s[this.i])) this.fix("space")
+      }
       if (s.startsWith("//", this.i) || s[this.i] === "#") {
         const end = s.indexOf("\n", this.i)
         this.i = end === -1 ? s.length : end
@@ -146,19 +186,35 @@ class Reader {
         const end = s.indexOf("*/", this.i + 2)
         this.i = end === -1 ? s.length : end + 2
         this.fix("comment")
-      } else if (s.startsWith("```", this.i)) this.i = s.length
-      else return
+      } else if (s.startsWith("```", this.i)) {
+        this.i = s.length
+        this.fix("wrapper")
+      } else return
     }
   }
 
-  private value(inList = false): JsonNode {
+  private value(inside = ""): JsonNode {
     this.stringPrefix()
     const at = this.i
     const char = this.s[at]
-    if (char === "{") return this.object(at)
+    if (char === "{") return this.isSet(at) ? this.array(at) : this.object(at)
     if (char === "[" || char === "(") return this.array(at)
-    if (char in QUOTES) return { kind: "string", raw: this.text(), at }
-    return this.call(at) ?? this.bare(at, inList)
+    if (char in QUOTES) return { kind: "string", raw: this.texts(inside), at }
+    return this.call(at) ?? this.bare(at, inside)
+  }
+
+  private isSet(at: number): boolean {
+    SET.lastIndex = at
+    return SET.test(this.s)
+  }
+
+  private color(pattern: RegExp): JsonNode | null {
+    pattern.lastIndex = this.i
+    const found = pattern.exec(this.s)
+    if (!found) return null
+    this.i += found[0].length
+    this.fix("bare")
+    return { kind: "string", raw: JSON.stringify(found[1]), at: this.i - found[1].length }
   }
 
   // python's b'..' and u'..'
@@ -166,6 +222,7 @@ class Reader {
     const prefix = STRING_PREFIX.exec(this.s.slice(this.i, this.i + 3))?.[0]
     if (!prefix) return
     this.i += prefix.length
+    this.raw = /r/i.test(prefix)
     this.fix("prefix")
   }
 
@@ -202,18 +259,24 @@ class Reader {
   }
 
   // skips commas between items and counts the ones that hold nothing apart
-  private separator(first: boolean): void {
+  private separator(first: boolean, color?: RegExp): number {
     let commas = 0
-    this.space()
+    const atColor = () => {
+      if (!color) return false
+      color.lastIndex = this.i
+      return color.test(this.s)
+    }
+    if (!first || !atColor()) this.space()
     while (this.s[this.i] === "," || this.s[this.i] === ";") {
       this.i++
       commas++
-      this.space()
+      if (!atColor()) this.space()
     }
     const ends = this.i >= this.s.length || "}])".includes(this.s[this.i])
     const needed = first || ends ? 0 : 1
     if (commas > needed) this.fix("comma", commas - needed)
     if (commas < needed) this.fix("missing-comma")
+    return commas
   }
 
   private close(bracket: string): void {
@@ -225,13 +288,19 @@ class Reader {
   private array(at: number): JsonNode {
     this.enter()
     const children: JsonNode[] = []
+    let commas = 0
     for (;;) {
-      this.separator(children.length === 0)
+      const last = children.at(-1)
+      const color =
+        !last || /^"#[0-9a-f]{3,8}"$/i.test(last.raw) ? COLOR_IN_LIST : COLOR_AMONG_OTHERS
+      commas += this.separator(!last, color)
       if (this.i >= this.s.length || "}])".includes(this.s[this.i])) break
-      children.push(this.value(true))
+      children.push(this.color(color) ?? this.value(this.s[at]))
     }
-    if (this.s[at] === "(") this.fix("bracket")
-    this.close(this.s[at] === "(" ? ")" : "]")
+    if (this.s[at] !== "[") this.fix("bracket")
+    this.close({ "(": ")", "{": "}" }[this.s[at]] ?? "]")
+    // python's (1) is one value, and (1,) a tuple
+    if (this.s[at] === "(" && children.length === 1 && commas === 0) return children[0]
     return { kind: "array", raw: "", children, at }
   }
 
@@ -247,6 +316,11 @@ class Reader {
       const colon = /^(?::|=>|=)/.exec(this.s.slice(this.i, this.i + 2))?.[0]
       if (colon) this.i += colon.length
       if (colon !== ":") this.fix("colon")
+      const color = this.color(COLOR)
+      if (color) {
+        children.push(color)
+        continue
+      }
       this.space()
       if (this.i >= this.s.length || ",}])".includes(this.s[this.i])) {
         children.push({ kind: "null", raw: "null", at: this.i })
@@ -260,11 +334,49 @@ class Reader {
   private key(): string {
     this.stringPrefix()
     if (this.s[this.i] in QUOTES) return this.text()
-    const word = /^[^\s:=,{}[\]"']+/.exec(this.s.slice(this.i, this.i + 256))?.[0]
-    if (!word) throw new Error("no key here")
+    // a tuple as a key has no form in json
+    const word = /^(?!\()(?:(?!\/[/*])[^\s:=,{}[\]"'])+/.exec(
+      this.s.slice(this.i, this.i + 256)
+    )?.[0]
+    // nor has a call, as in {date(2020, 1, 1)}
+    if (!word || /\([^)]*$|\\$/.test(word)) throw new Error("no key here")
     this.i += word.length
     this.fix("key")
     return JSON.stringify(word)
+  }
+
+  // python prints a long text as several side by side, and node puts a + between them
+  private texts(inside: string): string {
+    let quote = this.s[this.i]
+    const first = this.text()
+    const pieces: string[] = [JSON.parse(first)]
+    for (;;) {
+      NEXT_TEXT.lastIndex = this.i
+      const next = NEXT_TEXT.exec(this.s)
+      if (!next) break
+      // in a list a comma is more likely missing, unless python wrapped the text after a space
+      const last = pieces.at(-1)!
+      const end = last.at(-1)
+      const spaced = end !== undefined && (end <= " " || /[\s\u0085]/.test(end))
+      const wrapped = next[1] || next[2] || (spaced && (quote === "'" || last.includes("'")))
+      if (inside === "[" && !wrapped) break
+      const from = this.i
+      const fixes = new Map(this.fixes)
+      this.i += next[0].length
+      this.raw = /r/i.test(next[2] ?? "")
+      quote = this.s[this.i]
+      const piece = this.text()
+      KEY_ENDS.lastIndex = this.i
+      if (!next[1] && KEY_ENDS.test(this.s)) {
+        // a key, so only the comma in front of it is missing
+        this.i = from
+        this.fixes = fixes
+        break
+      }
+      pieces.push(JSON.parse(piece))
+      this.fix("pieces", pieces.length === 2 ? 2 : 1)
+    }
+    return pieces.length === 1 ? first : JSON.stringify(pieces.join(""))
   }
 
   private text(): string {
@@ -273,46 +385,63 @@ class Reader {
     if (open === "'" || open === "`") this.fix("single")
     else if (open !== '"') this.fix("curly")
     const closers = QUOTES[open]
+    // four in a row are an empty text in the doubled quotes of a csv cell
+    const triple =
+      s.startsWith(open.repeat(2), this.i) &&
+      (s[this.i + 2] !== open || s.startsWith(open.repeat(5), this.i)) &&
+      s.includes(open.repeat(3), this.i + 2)
+    if (triple) this.i += 2
     const from = this.i
     let out = ""
     let escaped = 0
+    let undone = 0
     // one \U shows that nobody escaped the backslashes, so the \n in C:\Users\new is not a line break
     let plain = false
+    const raw = this.raw
+    this.raw = false
     for (;;) {
       const char = s[this.i]
       if (char === undefined) {
         this.fix("text")
         break
       }
-      if (closers.includes(char) && this.closesHere()) {
-        this.i++
+      if (
+        triple ? s.startsWith(open.repeat(3), this.i) : closers.includes(char) && this.closesHere()
+      ) {
+        this.i += triple ? 3 : 1
         break
       }
       this.i++
       if (char === "\\") {
         const next = s[this.i] ?? ""
-        const code = /^(?:u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2})/.exec(s.slice(this.i, this.i + 5))?.[0]
-        if (plain) {
+        const code = CHARACTER.exec(s.slice(this.i, this.i + 10))?.[0]
+        if (raw) {
+          out += char + next
+          escaped += next === "\\" ? 2 : 1
+          this.i += next.length
+        } else if (plain) {
           if (next === "\\" || (next === open && !this.closesHere())) out += s[this.i++]
           else {
             out += "\\"
             escaped++
           }
         } else if (code) {
-          out += String.fromCharCode(parseInt(code.slice(1), 16))
-          if (code[0] === "x") escaped++
+          out += String.fromCodePoint(parseInt(code.replace(/^.\{?/, ""), 16))
+          if (!/^u[^{]/.test(code)) escaped++
           this.i += code.length
         } else if (next !== "" && '"\\/bfnrt'.includes(next)) {
           out += JSON.parse(`"\\${next}"`) as string
           this.i++
         } else if (next === "'" || next === "`" || next === "\n") {
           out += next === "\n" ? "" : next
+          undone++
           this.i++
         } else {
           plain = true
           this.i = from
           out = ""
           escaped = 0
+          undone = 0
         }
         continue
       }
@@ -320,6 +449,7 @@ class Reader {
       out += char
     }
     if (escaped > 0) this.fix("escape", escaped)
+    if (undone > 0) this.fix("undone", undone)
     return JSON.stringify(out)
   }
 
@@ -329,15 +459,34 @@ class Reader {
     while (next < this.s.length && (this.s[next] === " " || this.s[next] === "\t")) next++
     const after = this.s[next]
     if (after === undefined || ",:}])\r\n=;/#".includes(after)) return true
+    PLUS_TEXT.lastIndex = next
+    if (PLUS_TEXT.test(this.s)) return true
     return next > this.i + 1 && after in QUOTES
   }
 
-  private bare(at: number, inList: boolean): JsonNode {
-    const end = this.s.slice(at).search(/[,}\]\n\r]|:\s|\s["'“‘]|\s\/[/*]/)
-    let raw = (end === -1 ? this.s.slice(at) : this.s.slice(at, at + end)).trim()
-    if (!raw) throw new Error("no value here")
+  // up to the bracket that closes the tuple, past any pair inside the value
+  private beforeTupleEnd(text: string): string {
+    let depth = 0
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === "(") depth++
+      else if (text[i] === ")" && --depth < 0) return text.slice(0, i)
+    }
+    return text
+  }
+
+  private bare(at: number, inside: string): JsonNode {
+    const end = this.s
+      .slice(at)
+      .search(/[,}\]\n\r]|:\s|\s["'“‘]|\s\/[/*]|;(?=\s*(?:[}\]]|[\w$-]+\s*:\s))/)
+    let raw = end === -1 ? this.s.slice(at) : this.s.slice(at, at + end)
+    const noted = NOTED.exec(raw)?.[0]
+    // on a single line the comment would take the rest of the document with it
+    if (noted && (raw.startsWith("/*", noted.length) || this.s.includes("\n", at))) raw = noted
+    if (inside === "(") raw = this.beforeTupleEnd(raw)
+    raw = raw.trim()
+    if (!raw || raw.startsWith('\\"')) throw new Error("no value here")
     // [1 2 3], as numpy prints it
-    const words = inList ? raw.split(/\s+/, 50) : []
+    const words = inside ? raw.split(/\s+/, 50) : []
     if (words.length > 1 && words.every((word) => /^-?\d[\d.eE+-]*$/.test(word))) raw = words[0]
     this.i = at + raw.length
     if (raw === "true" || raw === "false") return { kind: "boolean", raw, at }
@@ -346,7 +495,7 @@ class Reader {
       this.fix("word")
       return { kind: "boolean", raw: raw.toLowerCase(), at }
     }
-    if (/^(?:None|NULL|Null|nil|undefined|NaN|nan|[+-]?Infinity)$/.test(raw)) {
+    if (/^(?:None|NULL|Null|nil|undefined|NaN|nan|[+-]?(?:Infinity|inf))$/.test(raw)) {
       this.fix("word")
       return { kind: "null", raw: "null", at }
     }
@@ -371,7 +520,28 @@ class Reader {
   }
 }
 
+// null when it is not the inside of one text
+function insideOfText(source: string): string | null {
+  const found = ESCAPED.exec(source)
+  if (!found) return null
+  const inside = source.replace(/\\?[^]/gu, (part) => {
+    if (part === "\\'") return "'"
+    // a bare " ends a text that escapes the others
+    return part[0] === "\\" || (part === '"' && found[1]) ? part : JSON.stringify(part).slice(1, -1)
+  })
+  try {
+    return JSON.parse(`"${inside}"`) as string
+  } catch {
+    return null
+  }
+}
+
 export function repairJson(source: string): JsonRepair | null {
+  const inner = insideOfText(source)
+  if (inner !== null) {
+    const { root, changes } = repairJson(inner) ?? {}
+    return root && changes ? { root, changes: [...new Set([SAID.escaped(1), ...changes])] } : null
+  }
   const found = attempt(new Reader(source, false))
   if (found || /^\s*(?:\{|\[\s*[{["'])/.test(source)) return found
   return attempt(new Reader(source, true))

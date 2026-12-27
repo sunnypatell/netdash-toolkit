@@ -64,6 +64,10 @@ describe("parsing accepts every css colour form", () => {
     for (const input of ["", "  ", "notacolor", "#ff", "#fffff", "rgb(oops)"]) {
       expect(parseColor(input), input).toBeNull()
     }
+    // culori throws on these
+    for (const input of ["rgb(255px 0 0)", "hsl(120 50px 50%)", "rgb(1e", "rgb(10em"]) {
+      expect(parseColor(input), input).toBeNull()
+    }
   })
 })
 
@@ -79,8 +83,49 @@ describe("colours as people paste them", () => {
     ["cmyk(0%, 100%, 100%, 0%)", "#ff0000ff"],
     ["cmyk(0, 100, 100, 0)", "#ff0000ff"],
     ["device-cmyk(0 1 1 0 / 50%)", "#ff000080"],
+    // one scale for the whole color: 1 beside 95 is 1%, not all of it
+    ["cmyk(95, 12, 1, 0)", "#0de0fcff"],
+    ["cmyk(100 0 1 0)", "#00fffcff"],
   ])("reads %s", (input, hex8) => {
     expect(toStrings(parsed(input)).hex8).toBe(hex8)
+  })
+
+  // from the matrices and curves in css color 4 section 10
+  it.each([
+    ["color(xyz 0.9505 1 1.089)", "#ffffff"],
+    ["color(xyz-d50 0.9643 1 0.8251)", "#ffffff"],
+    ["color(a98-rgb 0.5 0.5 0.5)", "#818181"],
+    ["color(prophoto-rgb 1 1 1)", "#ffffff"],
+  ])("reads %s", (input, hex) => {
+    expect(toStrings(parsed(input)).hex).toBe(hex)
+  })
+
+  // css color 4, 4.4: a missing channel is painted as 0
+  it("reads none as 0 in every notation", () => {
+    const hex = (text: string) => toStrings(parseColor(text)!).hex8
+    expect(hex("rgb(none 100 200)")).toBe("#0064c8ff")
+    expect(hex("rgb(none none none)")).toBe("#000000ff")
+    expect(hex("color(srgb none 0.4 0.8)")).toBe("#0066ccff")
+    expect(hex("hsl(120 none 50%)")).toBe("#808080ff")
+    expect(hex("oklch(0.6 none 50)")).toBe("#808080ff")
+    expect(hex("rgb(1 2 3 / none)")).toBe("#01020300")
+    expect(contrastCheck("rgb(none 100 200)", "#fff").ratio).toBeCloseTo(5.74, 2)
+    expect(contrastCheck("rgb(none 100 200)", "#000").ratio).toBeCloseTo(3.66, 2)
+  })
+
+  // css color 4, 5.1 and 7
+  it("clamps rgb() and a negative saturation as css does, and leaves color() alone", () => {
+    const rgb = (text: string) => toStrings(parseColor(text)!).rgb
+    expect(rgb("rgb(300 0 0)")).toBe("rgb(255 0 0)")
+    expect(rgb("rgba(300, -5, 20, 0.5)")).toBe("rgb(255 0 20 / 0.5)")
+    expect(rgb("rgb(-20% 150% 30%)")).toBe("rgb(0 255 77)")
+    expect(rgb("hsl(120 -50% 50%)")).toBe("rgb(128 128 128)")
+    expect(isInSrgbGamut(parseColor("color(srgb 1.2 0 0)")!)).toBe(false)
+  })
+
+  it("reads capitals, and refuses a channel too large to be a number", () => {
+    expect(toStrings(parseColor("RGB(255, 0, 0)")!).hex).toBe("#ff0000")
+    expect(parseColor("oklch(0.6 1e999 50)")).toBeNull()
   })
 
   it("rejects numbers that are out of range", () => {

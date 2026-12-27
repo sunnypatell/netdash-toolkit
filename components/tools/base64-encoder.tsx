@@ -32,6 +32,7 @@ import {
   toHexText,
   unpack,
   utf8Bytes,
+  type DataUrl,
   type Encoding,
   type Reading,
   type Unpacked,
@@ -298,7 +299,8 @@ export function Base64Encoder() {
                 ? () => void setQuery({ as: "text" })
                 : null
             }
-            mime={reading.as === "data-url" ? reading.mime : null}
+            url={reading.as === "data-url" ? reading : null}
+            note={reading.decoded.note}
             onAgain={change}
           />
         )
@@ -418,19 +420,22 @@ interface DecodedBytesProps {
   bytes: Uint8Array
   from: string
   // what a data url says it holds
-  mime: string | null
+  url: DataUrl | null
+  note?: string
   // set when the encoding was worked out and could be wrong
   onEncode: (() => void) | null
   onAgain: (text: string) => void
 }
 
-function DecodedBytes({ bytes, from, mime, onEncode, onAgain }: DecodedBytesProps) {
+function DecodedBytes({ bytes, from, url, note, onEncode, onAgain }: DecodedBytesProps) {
+  const mime = url?.mime ?? null
+  const charset = url?.charset ?? null
   const kind = useMemo(() => sniff(bytes), [bytes])
   const read = useMemo(() => {
-    if (kind || !isReadable(bytes)) return null
-    const found = readText(bytes)
+    if (kind || !isReadable(bytes, charset)) return null
+    const found = readText(bytes, charset)
     return found.ok ? found : null
-  }, [bytes, kind])
+  }, [bytes, kind, charset])
   const again = useMemo(() => {
     if (!read || read.text.length > 1_000_000) return null
     const found = detect(read.text)
@@ -475,8 +480,9 @@ function DecodedBytes({ bytes, from, mime, onEncode, onAgain }: DecodedBytesProp
 
   return (
     <div className="space-y-6">
-      <Answer spoken={sentence}>
+      <Answer spoken={note ? `${sentence} ${note}` : sentence}>
         {sentence}
+        {note && <span className="mt-1 block text-base">{note}</span>}
         {unsure && (
           <Suggestion
             text="If it was meant as plain text,"

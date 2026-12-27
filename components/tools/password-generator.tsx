@@ -236,7 +236,8 @@ export function PasswordGenerator() {
               csvFormat(() =>
                 toCsv(
                   [noun],
-                  made.map((value) => [value])
+                  made.map((value) => [value]),
+                  [noun]
                 )
               ),
             ]}
@@ -505,6 +506,13 @@ export function PasswordGenerator() {
         )}
         Made in this page with your browser&apos;s random number source. Nothing is sent or saved,
         so copy it before you leave.
+        {(kind === "password" || kind === "pin") && (
+          <>
+            {" "}
+            Exported files hold each {kind === "pin" ? "PIN" : "password"} exactly as shown. In a
+            spreadsheet, set the column to text first.
+          </>
+        )}
       </p>
     </div>
   )

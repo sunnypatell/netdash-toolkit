@@ -54,6 +54,8 @@ Projects stay in your browser unless you sign in, and signing in is optional. [A
 
 Tools with a longer result have an **Export** button. Depending on the tool, it saves CSV, JSON, plain text or a format for another program, such as a calendar file with certificate expiry dates.
 
+In a CSV file, text that starts with `=`, `+`, `-` or `@` gets a `'` in front, so a spreadsheet does not run it as a formula. Numbers, generated passwords and file hashes are written exactly as shown.
+
 ## Work offline
 
 Every page you open on the website is kept in your browser, up to 100 pages, so it opens without a connection. What you typed and your results are not kept with it. Tools that ask an outside service still need a connection. The desktop app has every page from the start.

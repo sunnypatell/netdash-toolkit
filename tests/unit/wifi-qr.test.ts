@@ -168,6 +168,23 @@ describe("validation follows IEEE 802.11", () => {
     expect(validateWifiConfig(config({ password: "z".repeat(64) })).errors.password).toMatch(/64/)
   })
 
+  // hostapd.conf: "SAE passwords do not have such constraints"
+  it("lets a wpa3 password be shorter or longer, and says who may refuse it", () => {
+    for (const password of ["cat", "z".repeat(64), "z".repeat(128)]) {
+      const result = validateWifiConfig(config({ security: "wpa3", password }))
+      expect(result.errors, password).toEqual({})
+      expect(result.warnings.join(" "), password).toMatch(/some routers and phones/)
+      expect(buildWifiUri(config({ security: "wpa3", password }))).toContain("T:WPA;R:1;")
+    }
+    const usual = validateWifiConfig(config({ security: "wpa3", password: "a".repeat(8) }))
+    expect(usual).toEqual({ errors: {}, warnings: [] })
+    const huge = validateWifiConfig(config({ security: "wpa3", password: "z".repeat(129) }))
+    expect(huge.errors.password).toMatch(/128.*129/)
+    const empty = validateWifiConfig(config({ security: "wpa3", password: "" }))
+    expect(empty.errors.password).toMatch(/Enter the password/)
+    expect(empty.warnings).toEqual([])
+  })
+
   it("accepts a 64 hex digit PSK, which is not a passphrase", () => {
     expect(validateWifiConfig(config({ password: "a1".repeat(32) })).errors).toEqual({})
   })
@@ -205,9 +222,10 @@ describe("validation follows IEEE 802.11", () => {
     expect(isReady(result)).toBe(false)
   })
 
-  it("does not take a raw 64 digit key for wpa3, which has no such form", () => {
+  it("reads 64 hex digits as a plain password for wpa3, which has no key form", () => {
     const result = validateWifiConfig(config({ security: "wpa3", password: "a1".repeat(32) }))
-    expect(result.errors.password).toMatch(/64/)
+    expect(result.errors).toEqual({})
+    expect(result.warnings.join(" ")).toMatch(/8 to 63/)
   })
 })
 

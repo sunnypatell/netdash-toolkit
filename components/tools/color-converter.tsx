@@ -80,7 +80,7 @@ export function ColorConverter() {
       <ToolHeader
         icon={Palette}
         title="Color Converter"
-        description="Turn any CSS color into HEX, RGB, HSL, OKLCH and CMYK, check its contrast and build a palette from it"
+        description="Turn a CSS color into HEX, RGB, HSL, OKLCH and CMYK, check its contrast and build a palette from it"
       />
 
       <div className="space-y-2">
@@ -88,7 +88,7 @@ export function ColorConverter() {
           label="Color"
           error={
             query.c.trim() && !parsed
-              ? "This is not a color CSS knows. Try #3b82f6, rgb(59 130 246) or tomato."
+              ? "This page cannot read that color. Try #3b82f6, rgb(59 130 246) or tomato."
               : null
           }
           className="max-w-xl"
@@ -330,7 +330,7 @@ function Contrast({
         label="Background"
         error={
           background.trim() && !chosen
-            ? "This background is not a color CSS knows. Try #0f172a, rgb(15 23 42) or navy."
+            ? "This page cannot read that background. Try #0f172a, rgb(15 23 42) or navy."
             : null
         }
         className="max-w-xs"

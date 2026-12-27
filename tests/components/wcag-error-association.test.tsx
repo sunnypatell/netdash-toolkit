@@ -59,7 +59,7 @@ const CASES: Case[] = [
     load: async () => (await import("@/components/tools/color-converter")).ColorConverter,
     search: "?bg=notacolour",
     field: { label: /^Background$/ },
-    says: /this background is not a color/i,
+    says: /cannot read that background/i,
   },
   {
     slug: "mac-formatter",

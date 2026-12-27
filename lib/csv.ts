@@ -2,15 +2,26 @@
 // = + - @ (or a tab or carriage return) is evaluated by excel and sheets, so it gets a leading quote
 const FORMULA = /^[=+\-@\t\r]/
 
-function cell(value: unknown): string {
+// a bare negative number is data, not a formula
+export const isFormula = (text: string) =>
+  FORMULA.test(text) && !/^-\d+(\.\d+)?(e[+-]?\d+)?$/i.test(text)
+
+function cell(value: unknown, exact = false): string {
   let text = value == null ? "" : String(value)
-  // a bare negative number is data, not a formula
-  if (FORMULA.test(text) && !/^-\d+(\.\d+)?$/.test(text)) text = `'${text}`
+  if (!exact && isFormula(text)) text = `'${text}`
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
-export function toCsv(headers: readonly string[], rows: ReadonlyArray<readonly unknown[]>): string {
-  return [headers, ...rows].map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n"
+/** `exact` names the columns that go without the guard, where one more character makes the value wrong */
+export function toCsv(
+  headers: readonly string[],
+  rows: ReadonlyArray<readonly unknown[]>,
+  exact: readonly string[] = []
+): string {
+  const lines = rows.map((row) => row.map((value, i) => cell(value, exact.includes(headers[i]))))
+  return [headers.map((name) => cell(name)), ...lines]
+    .map((line) => line.join(",") + "\r\n")
+    .join("")
 }
 
 const CELL = /(?:"([^"]*(?:""[^"]*)*)"|([^,\r\n]*))(,|\r?\n|$)/g

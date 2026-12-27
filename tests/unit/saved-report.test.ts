@@ -64,6 +64,19 @@ describe("a report as a project keeps it", () => {
     expect(parseCsv("a\r\n")).toEqual([["a"]])
   })
 
+  it("guards formulas, not numbers, and not a column that has to stay exact", () => {
+    const values = ["=1+1", "+1 555 0100", "-5 apples", "-5.0e10", "-1E-7", "-5"]
+    const rows = values.map((value) => [value, value])
+    expect(toCsv(["Text", "Password"], rows, ["Password"]).trim().split("\r\n").slice(1)).toEqual([
+      "'=1+1,=1+1",
+      "'+1 555 0100,+1 555 0100",
+      "'-5 apples,-5 apples",
+      "-5.0e10,-5.0e10",
+      "-1E-7,-1E-7",
+      "-5,-5",
+    ])
+  })
+
   it("names columns for people and drops the ones nothing fills", () => {
     expect(reportTable("days_left,Host name,ttl,limitDbm\r\n3,,60,20\r\n").head).toEqual([
       "Days left",

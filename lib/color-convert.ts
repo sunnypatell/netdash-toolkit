@@ -15,9 +15,14 @@ import {
   modeOklab,
   modeOklch,
   modeP3,
+  modeA98,
+  modeProphoto,
+  modeXyz50,
+  modeXyz65,
   formatCss,
   formatHex,
   formatHex8,
+  getMode,
   parse,
   wcagContrast,
   differenceCiede2000,
@@ -37,6 +42,11 @@ export const toOklch = registerMode(modeOklch)
 export const toP3 = registerMode(modeP3)
 registerMode(modeLrgb)
 registerMode(modeLab65)
+// more of what css color() takes. rec2020 is left out: css reads it with a 2.4 gamma and culori does not
+registerMode(modeA98)
+registerMode(modeProphoto)
+registerMode(modeXyz50)
+registerMode(modeXyz65)
 
 export interface Cmyk {
   c: number
@@ -88,10 +98,34 @@ function hue(value: number | undefined): number {
   return value === undefined ? 0 : value
 }
 
-const percent = (text: string) => {
-  const value = parseFloat(text)
-  // css writes ink as 0 to 1, print software as 0 to 100
-  return text.endsWith("%") || value > 1 ? value : value * 100
+const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
+
+// culori throws on some half-written colors, such as rgb(255px 0 0)
+function parseSafely(text: string): Color | undefined {
+  try {
+    return parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+// culori leaves a "none" channel out, and css paints it as 0
+function parseCss(input: string): Color | null {
+  const text = input.toLowerCase()
+  const parsed = parseSafely(text)
+  if (!parsed) return null
+  const color = { ...parsed } as Color & Record<string, number | undefined>
+  for (const channel of getMode(color.mode).channels) {
+    if (channel !== "alpha") color[channel] ??= 0
+  }
+  if (/\/\s*none\s*\)$/.test(text)) color.alpha = 0
+  // css clamps these when it reads them, while color(srgb ...) may go past the edge
+  if (/^rgba?\(/.test(text)) {
+    for (const channel of ["r", "g", "b"]) color[channel] = within(color[channel] ?? 0, 0, 1)
+  }
+  if (color.mode === "hsl") color.s = Math.max(0, color.s ?? 0)
+  // the search for a paintable shade never ends on an infinite channel
+  return Object.values(color).some((part) => Math.abs(Number(part)) === Infinity) ? null : color
 }
 
 /** any css colour, plus cmyk(), 0xRRGGBB, a bare hex or rgb triple, and a whole declaration */
@@ -115,16 +149,21 @@ export function parseColor(input: string): Color | null {
       : null
 
   const ink =
-    /^(?:device-)?cmyk\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)(?:\s*\/\s*([\d.]+)(%?))?\s*\)$/i.exec(
+    /^(?:device-)?cmyk\(\s*([\d.]+%?|none)[\s,]+([\d.]+%?|none)[\s,]+([\d.]+%?|none)[\s,]+([\d.]+%?|none)(?:\s*\/\s*([\d.]+)(%?))?\s*\)$/i.exec(
       text
     )
   if (ink) {
-    const [c, m, y, k] = ink.slice(1, 5).map(percent)
+    const parts = ink.slice(1, 5).map((part) => part.replace(/none/i, "0%"))
+    // css writes ink as 0 to 1, print software as 0 to 100, and one color keeps to one of them
+    const print = parts.some((part) => !part.endsWith("%") && parseFloat(part) > 1)
+    const [c, m, y, k] = parts.map(
+      (part) => parseFloat(part) * (part.endsWith("%") || print ? 1 : 100)
+    )
     if (Math.max(c, m, y, k) > 100) return null
     const alpha = ink[5] ? Math.min(1, Number(ink[5]) / (ink[6] ? 100 : 1)) : 1
     return cmykToRgb({ c, m, y, k }, alpha)
   }
-  return parse(text) ?? null
+  return parseCss(text)
 }
 
 export function rgbToCmyk(color: Color): Cmyk {

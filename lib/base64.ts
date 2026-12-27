@@ -200,25 +200,51 @@ export function decodeAs(text: string, encoding: Encoding): Decoded {
 
 export interface DataUrl {
   mime: string
+  // as the url names it
+  charset: string | null
   decoded: Decoded
 }
 
+// a % without two hex digits stays as it is, the way browsers read it
+function percentBytes(text: string): Uint8Array {
+  const raw = utf8Bytes(text)
+  let at = 0
+  for (let i = 0; i < raw.length; i++, at++) {
+    const pair = raw[i] === 37 ? String.fromCharCode(raw[i + 1], raw[i + 2]) : ""
+    const escaped = /^[0-9a-f]{2}$/i.test(pair)
+    raw[at] = escaped ? parseInt(pair, 16) : raw[i]
+    if (escaped) i += 2
+  }
+  return raw.slice(0, at)
+}
+
+// what the whatwg fetch standard makes of it, so it is the bytes a browser would load
 export function readDataUrl(text: string): DataUrl | null {
   const match = /^\s*(?:url\(["']?)?data:((?:[\w.+-]+\/[\w.+*-]+)?)((?:;[^,;]*)*),/i.exec(text)
   if (!match) return null
   const start = match[0].length
-  const body = text.slice(start).replace(/["']?\)?;?\s*$/, "")
   const mime = match[1] || "text/plain"
-  if (/;base64$/i.test(match[2])) {
-    const decoded = fromBase64(body.includes("%") ? body.replace(/%3D/gi, "=") : body)
-    if (decoded.ok || decoded.offset === null) return { mime, decoded }
-    return { mime, decoded: { ...decoded, offset: decoded.offset + start } }
+  const charset = /;\s*charset=["']?([\w-]+)/i.exec(match[2])?.[1] ?? null
+  const base64 = /; *base64 *$/i.test(match[2])
+  // in plain text a closing quote or bracket is content, unless css put it there
+  const wrapped = base64 || /^\s*url\(/i.test(text)
+  const body = text.slice(start).replace(wrapped ? /["']?\)?;?\s*$/ : /[\u0000- ]+$/, "")
+  if (!base64) {
+    const bytes = percentBytes(body.replace(/[\t\n\r]/g, ""))
+    const note = body.includes("#")
+      ? "A browser stops at the first # and leaves out the rest. Write it as %23."
+      : undefined
+    return { mime, charset, decoded: { ok: true, bytes, note } }
   }
-  try {
-    return { mime, decoded: { ok: true, bytes: utf8Bytes(decodeURIComponent(body)) } }
-  } catch {
-    return { mime, decoded: bad("The part after the comma has a broken percent escape.") }
-  }
+  const decoded = fromBase64(
+    // spaces in place of the escape keep every offset where it was
+    body.replace(
+      /%([0-9a-f]{2})/gi,
+      (_, hex: string) => `${String.fromCharCode(parseInt(hex, 16))}  `
+    )
+  )
+  if (decoded.ok || decoded.offset === null) return { mime, charset, decoded }
+  return { mime, charset, decoded: { ...decoded, offset: decoded.offset + start } }
 }
 
 export interface FileKind {
@@ -279,8 +305,7 @@ export function sniff(bytes: Uint8Array): FileKind | null {
   return found ? { label: found[1], extension: found[2], mime: found[3] } : null
 }
 
-export type ReadText =
-  { ok: true; text: string; charset: "UTF-8" | "UTF-16LE" } | { ok: false; offset: number }
+export type ReadText = { ok: true; text: string; charset: string } | { ok: false; offset: number }
 
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001a\u001c-\u001f\u007f]/
 
@@ -292,7 +317,15 @@ function looksUtf16(bytes: Uint8Array): boolean {
   return zeros >= bytes.length * 0.35
 }
 
-export function readText(bytes: Uint8Array): ReadText {
+export function readText(bytes: Uint8Array, declared: string | null = null): ReadText {
+  if (declared) {
+    try {
+      const text = new TextDecoder(declared, { fatal: true }).decode(bytes)
+      return { ok: true, text, charset: declared }
+    } catch {
+      // an unknown name, or bytes that are not in it after all
+    }
+  }
   // powershell -EncodedCommand is utf-16, which utf-8 would show as letters between nulls
   if (looksUtf16(bytes)) {
     const text = new TextDecoder("utf-16le").decode(bytes)
@@ -327,14 +360,14 @@ function firstBadByte(bytes: Uint8Array): number {
   return low
 }
 
-export const isReadable = (bytes: Uint8Array): boolean => {
-  const read = readText(bytes)
+export const isReadable = (bytes: Uint8Array, declared: string | null = null): boolean => {
+  const read = readText(bytes, declared)
   return read.ok && !CONTROL.test(read.text)
 }
 
 export type Reading =
   | { as: "text" }
-  | { as: "data-url"; mime: string; decoded: Decoded }
+  | ({ as: "data-url" } & DataUrl)
   // labelled when the paste says what it is, as pem lines do
   | { as: Encoding; decoded: Decoded; labelled?: true }
 
