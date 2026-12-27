@@ -47,7 +47,8 @@ function iscText(item: EncodedOption): string | null {
   if (item.kind !== "text") return null
   return Array.from(item.data, (byte) => {
     if (byte < 32 || byte > 126) return `\\${byte.toString(8).padStart(3, "0")}`
-    return String.fromCharCode(byte).replace(/["\\]/, "\\$&")
+    const char = String.fromCharCode(byte)
+    return char === '"' || char === "\\" ? `\\${char}` : char
   }).join("")
 }
 
