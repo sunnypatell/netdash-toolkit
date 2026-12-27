@@ -128,8 +128,8 @@ export function pageStep(block: ResponseBlock, html: string | null | undefined, 
   const step = toStep(match[2] ?? match[3] ?? match[4], url, "page")
   const stays =
     (step.kind === "go" && sameAddress(step.url, url)) ||
-    // the same steps in html: a refresh never runs script
-    (step.kind === "app" && step.url.startsWith("javascript:"))
+    // a refresh never runs script, and browsers refuse to open data: this way
+    (step.kind === "app" && /^(?:javascript|vbscript|data):/i.test(step.url))
   return stays ? { kind: "stay" } : step
 }
 

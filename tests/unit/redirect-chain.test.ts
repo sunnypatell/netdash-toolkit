@@ -328,6 +328,7 @@ describe("hops", () => {
     ["+0;url=/land", null],
     ["0x;url=/land", null],
     ["0;url=javascript:alert(1)", null],
+    ["0;url=data:text/html,hello", null],
   ])("reads a refresh of %j the way browsers do", (value, path) => {
     const at = "https://example.com/x"
     const step = path
